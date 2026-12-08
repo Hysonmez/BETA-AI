@@ -1,0 +1,1 @@
+# Model ve ses işleme bağımlılıkları Python paketleriyle kurulur.

@@ -1,0 +1,2 @@
+# Google Perch v2, CPU varyantı, sürüm 1
+perch-v2-cpu-1.tar.gz https://api.kaggle.com/v1/models/google/bird-vocalization-classifier/tensorflow2/perch_v2_cpu/1/download 85218bec58c8dd8a372fe5251b7e0266500c015c2bea4b4e91837fe700b2ba31

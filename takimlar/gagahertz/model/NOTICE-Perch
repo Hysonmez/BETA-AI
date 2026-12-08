@@ -1,0 +1,5 @@
+Perch 2.0 model weights and labels
+Copyright 2025 Google LLC
+Licensed under the Apache License, Version 2.0. See LICENSE in this directory.
+The packaged model is Google Perch 2.0 CPU, version 1, with unchanged weights.
+https://www.kaggle.com/models/google/bird-vocalization-classifier/tensorFlow2/perch_v2_cpu/1

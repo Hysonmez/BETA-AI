@@ -1,0 +1,10 @@
+**
+!Dockerfile
+!LICENSE
+!requirements.txt
+!src/
+!src/*.py
+!model/
+!model/indir.txt
+!model/LICENSE-Perch
+!model/NOTICE-Perch

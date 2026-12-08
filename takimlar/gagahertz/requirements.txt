@@ -1,0 +1,6 @@
+# CPU çıkarımı için Linux x86_64 ve AArch64 paketleri.
+numpy==2.2.6
+scipy==1.15.3
+soundfile==0.13.1
+tensorflow-cpu==2.21.0; platform_machine == "x86_64" and sys_platform == "linux"
+tensorflow==2.21.0; platform_machine == "aarch64" and sys_platform == "linux"
