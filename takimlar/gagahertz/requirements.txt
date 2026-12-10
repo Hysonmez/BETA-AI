@@ -1,6 +1,4 @@
-# CPU çıkarımı için Linux x86_64 ve AArch64 paketleri.
-numpy==2.2.6
-scipy==1.15.3
-soundfile==0.13.1
-tensorflow-cpu==2.21.0; platform_machine == "x86_64" and sys_platform == "linux"
-tensorflow==2.21.0; platform_machine == "aarch64" and sys_platform == "linux"
+# Kartta ek Python paketi gerekmiyor; dosya bilerek boş.
+# numpy ve TIDL'li onnxruntime referans imajda sistemde kurulu. Buraya yazılırsa
+# takımın sanal ortamında sistemdekinin önüne geçer (TIDL'siz onnxruntime / farklı numpy).
+# Eğitim bağımlılıkları: training/requirements.txt

@@ -1,3 +1,7 @@
-# Eğitim
+# Eğitim (yalnız PC/GPU)
 
-Bu sürüm Google’ın önceden eğitilmiş Perch v2 CPU modelini hazır ağırlıklarıyla kullanır.
+Bağımlılıklar: [requirements.txt](requirements.txt) (jüri kurmaz; kartta gerekmez).
+
+- `ogretmen/`: Google Perch v2 (TensorFlow). Eğitim kliplerine yumuşak etiket üretir ve PC'de
+  referans skor verir. Karta gitmez.
+- `ogrenci/`, `veri/`, `tidl/`: hazırlanıyor.

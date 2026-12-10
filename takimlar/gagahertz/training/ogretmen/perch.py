@@ -1,4 +1,4 @@
-"""Bir ses dosyasını Perch v2 ile çevrimdışı sınıflandırır."""
+"""Bir ses dosyasını Perch v2 (öğretmen) ile çevrimdışı sınıflandırır. Yalnız PC/eğitim içindir."""
 
 import argparse
 import csv
@@ -32,7 +32,7 @@ class Perch:
     def __init__(self, model_dizini: Path, is_parcacigi: int = 4):
         model_dizini = model_dizini.expanduser()
         if not (model_dizini / "saved_model.pb").is_file():
-            raise ValueError(f"Model bulunamadı: {model_dizini}. Önce src/modeli_hazirla.py betiğini çalıştırın.")
+            raise ValueError(f"Model bulunamadı: {model_dizini}. Önce training/ogretmen/modeli_hazirla.py betiğini çalıştırın.")
         tf.config.set_visible_devices([], "GPU")
         tf.config.threading.set_intra_op_parallelism_threads(is_parcacigi)
         tf.config.threading.set_inter_op_parallelism_threads(1)

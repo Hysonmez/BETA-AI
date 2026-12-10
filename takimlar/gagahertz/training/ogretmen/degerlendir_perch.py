@@ -1,4 +1,7 @@
-"""Etiketli seslerde pencere başına ilk tahmin doğruluğunu hesaplar."""
+"""Perch (öğretmen) ile etiketli seslerde pencere başına ilk tahmin doğruluğu: PC referansı.
+
+Eski src/degerlendir.py. Karttaki değerlendirme src/degerlendir.py (öğrenci) ile yapılır.
+"""
 
 import argparse
 import csv

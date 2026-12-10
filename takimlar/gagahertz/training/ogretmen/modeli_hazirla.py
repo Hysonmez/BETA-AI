@@ -1,4 +1,7 @@
-"""Perch arşivini doğrular ve TensorFlow modelini yerel diske kurar."""
+"""Perch (öğretmen) arşivini doğrular ve TensorFlow modelini yerel diske kurar.
+
+Yalnız PC/eğitim içindir; karta gitmez, degerlendir.sh yolunda yer almaz.
+"""
 
 import argparse
 import hashlib
@@ -9,7 +12,7 @@ import tempfile
 import urllib.request
 from pathlib import Path, PurePosixPath
 
-TAKIM_DIZINI = Path(__file__).resolve().parents[1]
+OGRETMEN_DIZINI = Path(__file__).resolve().parent
 VARSAYILAN_MODEL = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache")) / "gagahertz" / "perch-v2"
 MODEL_DOSYALARI = {
     "saved_model.pb",
@@ -22,7 +25,7 @@ MODEL_DOSYALARI = {
 
 
 def modeli_hazirla(hedef: Path, arsiv: Path | None) -> None:
-    satirlar = (TAKIM_DIZINI / "model" / "indir.txt").read_text(encoding="utf-8").splitlines()
+    satirlar = (OGRETMEN_DIZINI / "perch-indir.txt").read_text(encoding="utf-8").splitlines()
     kayit = next(satir for satir in satirlar if satir.strip() and not satir.lstrip().startswith("#"))
     ad, adres, beklenen = kayit.split()
     hedef = hedef.expanduser().resolve()
@@ -74,7 +77,7 @@ def modeli_hazirla(hedef: Path, arsiv: Path | None) -> None:
         if MODEL_DOSYALARI - bulunan:
             raise ValueError("Model arşivinde gerekli SavedModel dosyaları eksik")
         for ad in ("LICENSE-Perch", "NOTICE-Perch"):
-            shutil.copyfile(TAKIM_DIZINI / "model" / ad, cikan / ad)
+            shutil.copyfile(OGRETMEN_DIZINI / ad, cikan / ad)
         (cikan / "arsiv.sha256").write_text(beklenen + "\n", encoding="ascii")
         try:
             cikan.rename(hedef)

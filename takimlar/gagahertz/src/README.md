@@ -1,5 +1,6 @@
-# Kaynak kod
+# Kaynak kod (kartta çalışan)
 
-- `perch.py` ses dosyasını işler ve her pencere için tahminleri yazdırır.
-- `modeli_hazirla.py` Kaggle model arşivini doğrulayıp yerel model dizinini kurar.
-- `degerlendir.py` etiketli sesleri işler ve jüri betiğinin okuyacağı sonuç dosyasını hazırlar.
+Geçiş aşaması: öğrenci modelinin kart kodu (`onisleme.py`: saf numpy log-mel,
+`degerlendir.py`: onnxruntime TIDL/CPU) henüz yazılmadı.
+
+Öğretmen (Perch v2) kodu karta gitmez: [training/ogretmen/](../training/ogretmen/).
