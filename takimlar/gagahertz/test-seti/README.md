@@ -1,7 +1,30 @@
-# Başlangıç test seti
+# Test seti
 
-`girdi/` etiketli ses dosyalarını içerir. `etiketler.csv` UTF-8 biçimindedir ve her dosyayı, Perch sınıf listesindeki bilimsel tür adıyla eşler. Değerlendirme kaydın her 5 saniyelik penceresine aynı kayıt etiketini uygular.
+## Biçim
 
-Tek kayıt, ChristianSW’nin CC0 lisanslı XC1008591 çobanaldatan kaydının 10 saniyelik, mono MP3 örneğidir. [Kayıt ve lisans](https://commons.wikimedia.org/wiki/File:Caprimulgus_europaeus_-_European_Nightjar_XC1008591.mp3) · [Kullanılan MP3 kesiti](https://github.com/arunrajiah/wildecho-api/blob/main/tests/fixtures/european_nightjar_xc1008591.mp3)
+- `girdi/*.wav`: 32 kHz, mono, 16-bit PCM, tam 5 saniyelik klipler. Kartta Python'un `wave`
+  modülüyle okunur, ek paket gerekmez. Her klip bir değerlendirme örneğidir.
+- `etiketler.csv`: UTF-8, başlık `dosya,sinif`. `sinif`, `siniflar.txt`'teki bir satırla birebir aynıdır.
+- `siniflar.txt`: satır başına bir sınıf (bilimsel tür adı).
 
-Bu örnek uçtan uca çalışmayı sınar. Takım tarafından herhangi bir eğitim yapılmadı. Google'ın ön eğitiminde bu Xeno-canto kaydının yer alıp almadığı doğrulanmadı. Yarışma metriği için bağımsız saha kayıtları gerekiyor.
+## Şu anki içerik (geçici)
+
+Geçici olarak tek bir kaydın iki klibi var. Bunlar yalnızca uçtan uca çalışmayı sınamak için
+konuldu; metrik olarak anlamsız. Gerçek test seti hazırlanınca yerini o alacak: kayıt ve
+kaydeden bazında ayrılmış, en çok 500 klip.
+
+| Klip | Kayıt | Tür | Kaydeden | Lisans |
+| --- | --- | --- | --- | --- |
+| `xc1008591-000.wav` (0–5 sn), `xc1008591-005.wav` (5–10 sn) | [XC1008591](https://xeno-canto.org/1008591) | Caprimulgus europaeus (çobanaldatan) | ChristianSW | CC0 |
+
+Klipler kaydın 10 saniyelik mono MP3 kesitinden
+([kaynak](https://github.com/arunrajiah/wildecho-api/blob/main/tests/fixtures/european_nightjar_xc1008591.mp3),
+[Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Caprimulgus_europaeus_-_European_Nightjar_XC1008591.mp3))
+ffmpeg ile üretildi:
+
+```bash
+ffmpeg -i kesit.mp3 -ss 0 -t 5 -ac 1 -ar 32000 -sample_fmt s16 -map_metadata -1 xc1008591-000.wav
+```
+
+Bu bir Xeno-canto kaydı. Öğretmen model Perch v2'nin eğitim verisinde yer alıyor olabilir;
+bunu doğrulamadık. Tüm atıflar: [docs/veri-atiflari.csv](../docs/veri-atiflari.csv).

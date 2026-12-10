@@ -1,1 +1,1 @@
-# Model ve ses işleme bağımlılıkları Python paketleriyle kurulur.
+# Kartta ek sistem paketi gerekmiyor; dosya bilerek boş.
