@@ -3,8 +3,9 @@
 
 Adımlar (her biri önbellekli, yarıda kalırsa aynı komutla kaldığı yerden devam eder):
 
-  meta   API v3'ten kayıt bilgilerini (JSON) çeker: Türkiye kuş kayıtları (tür listesi için)
-         ve Avrupa/Asya/Afrika'daki CC0 + CC-BY kuş kayıtları.
+  meta   API v3'ten kayıt bilgilerini (JSON) çeker: Türkiye kuş kayıtları (tür listesi için),
+         Avrupa/Asya/Afrika'daki CC0 + CC-BY kuş kayıtları ve "kuş yok" sınıfı için dünya genelindeki
+         CC0 + CC-BY çekirge, kurbağa, yarasa ve kara memelisi kayıtları.
   sec    Türkiye'de kaydı olan türlerden, yeterli açık lisanslı kaydı ve kaydedeni olanları seçer;
          training/veri/turler.csv ve training/veri/kayitlar.csv dosyalarını yazar.
   indir  kayitlar.csv'deki sesleri veri dizinine indirir (ham ses repoya girmez).
@@ -37,9 +38,13 @@ LISANS_ETIKETLERI = ("pd", "by")  # pd = CC0, by = CC-BY
 TR_SORGUSU = "grp:birds cnt:turkey"
 UA = "xc-indir/1.0 (python-urllib)"
 BURADA = Path(__file__).resolve().parent
+HARIC = BURADA / "haric.txt"  # sunucuda artık bulunmayan (404) kayıtlar; sec bunları atlar
+# "Kuş yok" sınıfı için kuş olmayan doğa sesleri (dünya geneli; soundscape'ler kuş içerdiği için alınmaz).
+KUS_DISI_GRUPLAR = ("grasshoppers", "frogs", "bats", '"land mammals"')
+KUS_YOK = "kus_yok"
 KALITELER = {"A", "B", "C", "D"}  # E (en kötü) ve derecelendirilmemiş kayıtlar alınmaz
 
-KAYIT_ALANLARI = ["xc_no", "tur", "ingilizce_ad", "kaydeden", "kaydeden_anahtari", "lisans",
+KAYIT_ALANLARI = ["xc_no", "tur", "grup", "kaynak_tur", "ingilizce_ad", "kaydeden", "kaydeden_anahtari", "lisans",
                   "lisans_url", "url", "dosya_url", "uzunluk_sn", "kalite", "yuklenme", "kayit_tarihi",
                   "ulke", "ornekleme_hz", "arka_plan_turleri"]
 
@@ -72,6 +77,8 @@ def http_al(url, deneme=5, zaman_asimi=120):
                 break
             time.sleep(2 ** i)
     # Hata mesajında anahtar görünmesin diye adresi değil yalnız hatayı yaz.
+    if isinstance(son, urllib.error.HTTPError) and son.code == 404:
+        raise FileNotFoundError("404")
     raise RuntimeError(f"istek başarısız: {type(son).__name__}: {getattr(son, 'code', '')} {getattr(son, 'reason', son)}")
 
 
@@ -113,6 +120,10 @@ def acik_sorgular():
     return [f"grp:birds area:{a} lic:{l}" for a in ALANLAR for l in LISANS_ETIKETLERI]
 
 
+def kus_disi_sorgular():
+    return [f"grp:{g} lic:{l}" for g in KUS_DISI_GRUPLAR for l in LISANS_ETIKETLERI]
+
+
 def lisans_kisa(url):
     if "publicdomain/zero" in url:
         return "CC0"
@@ -146,12 +157,19 @@ def komut_meta(a):
     anahtar = api_anahtari()
     d = veri_dizini(a.veri_dizini) / "meta"
     log("Kayıt bilgileri çekiliyor:")
-    for s in [TR_SORGUSU] + acik_sorgular():
+    for s in [TR_SORGUSU] + acik_sorgular() + kus_disi_sorgular():
         sorgu_cek(s, d, anahtar)
+
+
+def haric_kayitlar():
+    if not HARIC.exists():
+        return set()
+    return {s.split("#")[0].strip() for s in HARIC.read_text().splitlines()} - {""}
 
 
 def komut_sec(a):
     d = veri_dizini(a.veri_dizini) / "meta"
+    haric = haric_kayitlar()
     tr = sorgu_kayitlari(d, sorgu_adi(TR_SORGUSU))
     if not tr:
         sys.exit("Önce 'meta' adımını çalıştırın.")
@@ -160,7 +178,7 @@ def komut_sec(a):
     for s in acik_sorgular():
         for x in sorgu_kayitlari(d, sorgu_adi(s)):
             acik[x["id"]] = x
-    adaylar = [x for x in acik.values() if uygun_mu(x) and tur_adi(x) in tr_sayim]
+    adaylar = [x for x in acik.values() if uygun_mu(x) and tur_adi(x) in tr_sayim and x["id"] not in haric]
 
     gruplar = collections.defaultdict(list)
     for x in adaylar:
@@ -184,20 +202,30 @@ def komut_sec(a):
         w = csv.DictWriter(f, fieldnames=list(satirlar[0]))
         w.writeheader()
         w.writerows(satirlar)
-    kayitlar = sorted((x for x in adaylar if tur_adi(x) in secili), key=lambda x: int(x["id"]))
+    kayitlar = [x for x in adaylar if tur_adi(x) in secili]
+    # Kuş dışı kayıtlar: arka planında başka tür (kuş olabilir) işaretli olanlar alınmaz.
+    kus_disi = {}
+    for s in kus_disi_sorgular():
+        for x in sorgu_kayitlari(d, sorgu_adi(s)):
+            if (x.get("file") and lisans_kisa(x["lic"]) and not x.get("also") and x.get("grp") != "birds"
+                    and uzunluk_sn(x["length"]) <= a.kus_disi_en_uzun_sn and x["id"] not in haric):
+                kus_disi[x["id"]] = x
+    kayitlar = sorted(kayitlar + list(kus_disi.values()), key=lambda x: int(x["id"]))
     with open(BURADA / "kayitlar.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=KAYIT_ALANLARI)
         w.writeheader()
         for x in kayitlar:
             w.writerow({
-                "xc_no": x["id"], "tur": tur_adi(x), "ingilizce_ad": x["en"], "kaydeden": x["rec"],
+                "xc_no": x["id"], "tur": tur_adi(x) if x["grp"] == "birds" else KUS_YOK,
+                "grup": x["grp"], "kaynak_tur": tur_adi(x), "ingilizce_ad": x["en"], "kaydeden": x["rec"],
                 "kaydeden_anahtari": kaydeden_anahtari(x["rec"]), "lisans": lisans_kisa(x["lic"]),
                 "lisans_url": x["lic"], "url": f"https://xeno-canto.org/{x['id']}", "dosya_url": x["file"],
                 "uzunluk_sn": uzunluk_sn(x["length"]), "kalite": x["q"], "yuklenme": x["uploaded"],
                 "kayit_tarihi": x["date"], "ulke": x["cnt"], "ornekleme_hz": x["smp"],
                 "arka_plan_turleri": ";".join(x.get("also") or [])})
     sure = sum(uzunluk_sn(x["length"]) for x in kayitlar) / 3600
-    log(f"turler.csv: {len(satirlar)} tür; kayitlar.csv: {len(kayitlar)} kayıt, {sure:.1f} saat")
+    log(f"turler.csv: {len(satirlar)} tür; kayitlar.csv: {len(kayitlar)} kayıt "
+        f"({len(kus_disi)} kuş dışı: {dict(collections.Counter(x['grp'] for x in kus_disi.values()))}), {sure:.1f} saat")
 
 
 def indir_bir(satir, hedef):
@@ -218,16 +246,25 @@ def komut_indir(a):
     with open(BURADA / "kayitlar.csv", encoding="utf-8") as f:
         satirlar = list(csv.DictReader(f))
     sayac = collections.Counter()
+    yok = []
     with concurrent.futures.ThreadPoolExecutor(a.paralel) as ex:
         isler = {ex.submit(indir_bir, s, hedef): s for s in satirlar}
         for i, fut in enumerate(concurrent.futures.as_completed(isler), 1):
             try:
                 sayac[fut.result()] += 1
+            except FileNotFoundError:
+                sayac["yok"] += 1
+                yok.append(isler[fut]["xc_no"])
             except Exception as e:  # noqa: BLE001 - tek dosyanın hatası tüm işi durdurmasın
                 sayac["hata"] += 1
                 log(f"  XC{isler[fut]['xc_no']}: {e}")
             if i % 100 == 0 or i == len(satirlar):
                 log(f"  {i}/{len(satirlar)} {dict(sayac)}")
+    if yok:
+        with open(HARIC, "a", encoding="utf-8") as f:
+            for n in sorted(yok, key=int):
+                f.write(f"{n}  # sunucuda yok (404)\n")
+        log(f"{len(yok)} kayıt sunucuda yok; {HARIC.name}'ye eklendi. 'sec' adımını yeniden çalıştırın.")
     if sayac["hata"]:
         log("Bazı dosyalar inmedi; komutu yeniden çalıştırmak yalnız eksikleri indirir.")
         sys.exit(1)
@@ -242,6 +279,8 @@ def main():
     s.add_argument("--tur-sayisi", type=int, default=50)
     s.add_argument("--en-az-kayit", type=int, default=15)
     s.add_argument("--en-az-kaydeden", type=int, default=3)
+    s.add_argument("--kus-disi-en-uzun-sn", type=int, default=600,
+                   help="bundan uzun kuş dışı kayıtlar alınmaz (ör. saatlerce süren yarasa kaydı)")
     s.add_argument("--test-tarihi", default="2025-09-01",
                    help="bu tarihten sonra yüklenen kayıtlar test için tercih edilir (Perch 2.0 sonrası)")
     i = alt.add_parser("indir", help="sesleri indir")
