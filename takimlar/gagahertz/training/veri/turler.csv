@@ -1,51 +1,51 @@
-tur,ingilizce_ad,kayit,kaydeden,dakika,eylul2025_sonrasi,tr_xc_kayit
-Acrocephalus scirpaceus,Eurasian Reed Warbler,31,11,28.9,9,15
-Actitis hypoleucos,Common Sandpiper,51,9,7.0,29,2
-Alauda arvensis,Eurasian Skylark,16,7,9.7,6,3
-Anthus trivialis,Tree Pipit,39,10,7.2,22,2
-Ardea cinerea,Grey Heron,45,7,14.7,25,8
-Asio otus,Long-eared Owl,19,7,18.4,11,5
-Athene noctua,Little Owl,23,10,8.1,14,6
-Botaurus stellaris,Eurasian Bittern,26,5,6.1,18,2
-Cettia cetti,Cetti's Warbler,18,7,5.8,4,33
-Charadrius hiaticula,Common Ringed Plover,23,5,7.6,15,1
-Cisticola juncidis,Zitting Cisticola,16,6,7.7,6,1
-Coloeus monedula,Western Jackdaw,23,6,6.1,16,4
-Corvus corax,Northern Raven,15,8,8.9,6,7
-Coturnix coturnix,Common Quail,23,10,5.3,5,2
-Cuculus canorus,Common Cuckoo,17,9,7.7,6,5
-Curruca communis,Common Whitethroat,15,7,8.1,4,8
-Dendrocopos major,Great Spotted Woodpecker,15,7,6.4,3,1
-Dryocopus martius,Black Woodpecker,22,6,13.1,9,2
-Emberiza citrinella,Yellowhammer,17,7,12.3,4,1
-Emberiza hortulana,Ortolan Bunting,24,6,4.7,15,14
-Emberiza schoeniclus,Common Reed Bunting,28,5,8.7,13,8
-Erithacus rubecula,European Robin,150,11,48.4,111,57
-Fringilla coelebs,Common Chaffinch,24,7,8.7,6,46
-Fulica atra,Eurasian Coot,16,8,4.5,6,5
-Gallinula chloropus,Common Moorhen,37,7,4.6,12,5
-Garrulus glandarius,Eurasian Jay,21,8,7.8,11,9
-Luscinia megarhynchos,Common Nightingale,22,8,15.9,8,32
-Motacilla flava,Western Yellow Wagtail,18,6,5.6,11,14
-Muscicapa striata,Spotted Flycatcher,35,5,7.9,15,4
-Numenius arquata,Eurasian Curlew,19,6,6.4,5,1
-Nycticorax nycticorax,Black-crowned Night Heron,43,8,10.8,29,6
-Otus scops,Eurasian Scops Owl,17,7,8.2,11,25
-Parus major,Great Tit,37,9,19.6,18,56
-Passer domesticus,House Sparrow,161,9,52.0,150,14
-Phylloscopus collybita,Common Chiffchaff,41,12,15.5,18,55
-Pica pica,Eurasian Magpie,30,5,12.6,23,5
-Pluvialis apricaria,European Golden Plover,25,9,6.7,12,5
-Prunella modularis,Dunnock,24,6,7.8,10,10
-Rallus aquaticus,Water Rail,30,7,7.1,17,9
-Regulus ignicapilla,Common Firecrest,18,7,6.1,8,5
-Regulus regulus,Goldcrest,16,6,3.8,6,10
-Sitta europaea,Eurasian Nuthatch,23,9,9.7,5,1
-Strix aluco,Tawny Owl,65,20,33.4,37,17
-Sturnus vulgaris,Common Starling,83,8,37.4,45,14
-Sylvia atricapilla,Eurasian Blackcap,27,9,17.7,12,7
-Troglodytes troglodytes,Eurasian Wren,17,8,7.2,6,23
-Turdus iliacus,Redwing,108,10,12.9,72,3
-Turdus merula,Common Blackbird,104,16,52.7,68,32
-Turdus philomelos,Song Thrush,163,12,26.6,138,12
-Tyto alba,Western Barn Owl,37,6,7.4,19,4
+tur,ingilizce_ad,kayit,kaydeden,dakika,CC0,CC-BY,CC-BY-SA,CC-BY-NC,CC-BY-NC-SA,TR,GR,BG,GE,CY,AM,inat_tr_test,inat_tr_gozlemci,test_kaydi_yok
+Acrocephalus arundinaceus,Great Reed Warbler,48,27,61.1,0,0,0,0,48,14,11,10,8,4,1,0,0,X
+Alectoris chukar,Chukar Partridge,42,18,13.0,0,0,0,0,42,3,11,4,2,22,0,0,0,X
+Athene noctua,Little Owl,40,21,38.3,1,0,1,0,38,6,12,11,0,11,0,3,3,
+Carduelis carduelis,European Goldfinch,42,18,93.2,0,0,0,0,42,21,10,6,3,2,0,4,2,
+Certhia brachydactyla,Short-toed Treecreeper,75,21,51.9,0,0,0,0,75,22,3,20,13,17,0,0,0,X
+Cettia cetti,Cetti's Warbler,135,32,77.9,0,0,0,0,135,32,63,2,1,34,3,0,0,X
+Chloris chloris,European Greenfinch,43,19,45.5,0,0,0,0,43,6,9,12,6,10,0,0,0,X
+Corvus cornix,Hooded Crow,66,27,29.2,0,0,1,0,65,25,19,9,6,5,2,1,1,
+Curruca crassirostris,Eastern Orphean Warbler,55,20,75.6,0,0,0,0,55,12,26,6,8,0,3,0,0,X
+Curruca melanocephala,Sardinian Warbler,149,25,87.4,0,0,0,2,147,37,58,0,0,54,0,2,1,
+Cyanistes caeruleus,Eurasian Blue Tit,38,20,30.6,0,0,0,0,38,11,11,9,7,0,0,0,0,X
+Emberiza caesia,Cretzschmar's Bunting,78,26,49.9,0,0,0,0,78,11,47,0,0,20,0,1,1,
+Emberiza calandra,Corn Bunting,71,32,66.1,0,0,0,0,71,15,13,13,18,11,1,2,1,
+Emberiza cia,Rock Bunting,33,19,30.1,0,0,0,0,33,12,0,1,16,0,4,0,0,X
+Emberiza cirlus,Cirl Bunting,70,29,100.0,1,0,0,0,69,2,52,16,0,0,0,1,1,
+Emberiza hortulana,Ortolan Bunting,33,24,36.5,0,0,0,0,33,9,1,10,11,0,2,2,2,
+Emberiza melanocephala,Black-headed Bunting,95,32,78.5,0,0,0,0,95,23,41,13,6,7,5,0,0,X
+Erithacus rubecula,European Robin,132,25,190.5,0,0,1,0,131,49,57,17,8,1,0,12,6,
+Ficedula semitorquata,Semicollared Flycatcher,65,18,270.9,0,0,0,0,65,3,25,22,11,1,3,0,0,X
+Francolinus francolinus,Black Francolin,36,25,31.9,0,0,0,0,36,12,0,0,4,19,1,0,0,X
+Fringilla coelebs,Common Chaffinch,121,43,122.6,1,0,1,0,119,34,33,24,25,5,0,5,4,
+Galerida cristata,Crested Lark,74,34,67.3,1,0,0,1,72,10,40,3,1,17,3,0,0,X
+Garrulus glandarius,Eurasian Jay,36,18,36.7,0,0,1,0,35,4,8,17,3,4,0,7,5,
+Hirundo rustica,Barn Swallow,26,18,31.0,0,0,0,0,26,7,6,5,5,3,0,2,2,
+Iduna pallida,Eastern Olivaceous Warbler,140,57,122.0,0,0,1,0,139,25,75,9,6,25,0,7,3,
+Lullula arborea,Woodlark,43,26,71.0,0,0,0,1,42,8,13,11,5,4,2,0,0,X
+Luscinia megarhynchos,Common Nightingale,94,35,226.2,0,0,0,0,94,26,22,17,7,22,0,2,2,
+Melanocorypha calandra,Calandra Lark,47,21,39.8,0,0,0,0,47,20,1,11,14,1,0,0,0,X
+Merops apiaster,European Bee-eater,47,24,50.1,0,0,0,0,47,7,22,9,4,5,0,3,3,
+Monticola solitarius,Blue Rock Thrush,31,18,34.4,0,0,0,0,31,1,19,0,6,3,2,2,1,
+Motacilla flava,Western Yellow Wagtail,73,17,24.7,0,0,0,0,73,11,28,6,2,26,0,0,0,X
+Oenanthe melanoleuca,Eastern Black-eared Wheatear,41,19,24.4,0,0,0,0,41,10,26,0,2,2,1,0,0,X
+Oriolus oriolus,Eurasian Golden Oriole,52,17,111.5,0,0,0,0,52,14,6,26,5,0,1,0,0,X
+Otus scops,Eurasian Scops Owl,59,35,62.1,0,0,0,0,59,19,24,14,1,1,0,1,1,
+Parus major,Great Tit,128,36,143.1,0,0,2,0,126,44,20,12,13,38,1,18,10,
+Passer domesticus,House Sparrow,29,20,28.0,0,0,0,0,29,9,11,0,6,3,0,7,5,
+Passer hispaniolensis,Spanish Sparrow,62,21,47.1,0,0,0,0,62,9,34,6,3,10,0,0,0,X
+Periparus ater,Coal Tit,167,31,193.6,0,0,0,0,167,64,5,23,19,56,0,0,0,X
+Phoenicurus phoenicurus,Common Redstart,63,19,97.3,0,0,0,0,63,2,1,5,38,13,4,1,1,
+Phylloscopus collybita,Common Chiffchaff,97,27,77.2,0,0,0,0,97,45,7,12,11,22,0,5,4,
+Phylloscopus nitidus,Green Warbler,58,21,71.5,0,0,1,0,57,5,0,0,49,0,4,2,1,
+Phylloscopus orientalis,Eastern Bonelli's Warbler,72,22,75.4,0,0,0,0,72,17,37,8,0,10,0,0,0,X
+Phylloscopus sindianus,Mountain Chiffchaff,56,20,45.0,0,0,1,0,55,2,0,0,49,0,5,0,0,X
+Sitta krueperi,Krüper's Nuthatch,92,20,90.8,0,0,0,0,92,48,29,0,15,0,0,1,1,
+Sitta neumayer,Western Rock Nuthatch,82,29,76.0,0,0,0,0,82,29,46,0,4,0,3,2,2,
+Strix aluco,Tawny Owl,45,19,54.5,0,0,0,0,45,17,9,12,7,0,0,0,0,X
+Sylvia atricapilla,Eurasian Blackcap,52,20,71.2,0,0,0,0,52,6,32,6,4,4,0,1,1,
+Troglodytes troglodytes,Eurasian Wren,44,19,29.4,0,0,0,0,44,21,11,7,1,4,0,3,2,
+Turdus merula,Common Blackbird,68,29,91.3,0,0,0,0,68,27,23,14,2,2,0,7,6,
+Turdus philomelos,Song Thrush,38,21,89.4,0,0,0,0,38,11,2,15,6,4,0,3,2,

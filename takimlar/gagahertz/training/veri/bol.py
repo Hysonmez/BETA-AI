@@ -17,21 +17,8 @@ import collections
 import csv
 import hashlib
 import re
-import sys
-from pathlib import Path
 
-BURADA = Path(__file__).resolve().parent
-TAKIM = BURADA.parent.parent
-ATIF = TAKIM / "docs" / "veri-atiflari.csv"
-
-
-def log(*a):
-    print(*a, file=sys.stderr, flush=True)
-
-
-def kisi_anahtari(ad):
-    """Kelime sırası ve ayraçlardan bağımsız kişi anahtarı ('Grange Philippe' = 'Philippe_Grange')."""
-    return " ".join(sorted(re.sub(r"[\s_.-]+", " ", ad).casefold().split()))
+from ortak import ATIF, BURADA, atif_yaz, kisi_anahtari, log
 
 
 def kaydeden_gruplari(satirlar):
@@ -133,18 +120,11 @@ def main():
         for s in satirlar:
             w.writerow([s["xc_no"], s["tur"], bolum[s["xc_no"]], grup[s["xc_no"]]])
 
-    # Atıflar: kullanılan her kayıt. Test kliplerinin kendisi test-seti/ oluşturulurken kesinleşir.
-    gecici = []
-    if ATIF.exists():
-        with open(ATIF, encoding="utf-8") as f:
-            gecici = [r for r in csv.DictReader(f) if "geçici" in r.get("kullanim", "")]
-    with open(ATIF, "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=["xc_no", "tur", "kaydeden", "lisans", "url", "kullanim"])
-        w.writeheader()
-        w.writerows(gecici)
-        for s in satirlar:
-            w.writerow({"xc_no": s["xc_no"], "tur": s["kaynak_tur"], "kaydeden": s["kaydeden"],
-                        "lisans": s["lisans"], "url": s["url"], "kullanim": bolum[s["xc_no"]]})
+    # Atıflar: kullanılan her Xeno-canto kaydı (diğer kaynakların ve geçici test satırları korunur).
+    atif_yaz("xeno-canto", [{"kaynak": "xeno-canto", "kayit_no": s["xc_no"], "tur": s["kaynak_tur"],
+                             "kaydeden": s["kaydeden"], "lisans": s["lisans"], "url": s["url"],
+                             "kullanim": bolum[s["xc_no"]]} for s in satirlar],
+             koru=lambda r: "geçici" in r["kullanim"])
 
     # Özet
     sayim = collections.Counter((bolum[s["xc_no"]], s["tur"]) for s in satirlar)
