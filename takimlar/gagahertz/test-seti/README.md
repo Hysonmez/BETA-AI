@@ -10,8 +10,13 @@
 ## Şu anki içerik (geçici)
 
 Geçici olarak tek bir kaydın iki klibi var. Bunlar yalnızca uçtan uca çalışmayı sınamak için
-konuldu; metrik olarak anlamsız. Gerçek test seti hazırlanınca yerini o alacak: kayıt ve
-kaydeden bazında ayrılmış, en çok 500 klip.
+konuldu; metrik olarak anlamsız. Gerçek test seti hazırlanınca yerini o alacak: iNaturalist
+Türkiye kayıtlarından, eğitimden kaydeden bazında ayrık, en çok 500 klip.
+
+**Lisans:** Klipler kendi kayıtlarının Creative Commons lisansıyla dağıtılır (CC0, CC-BY, CC-BY-SA,
+CC-BY-NC, CC-BY-NC-SA; ND alınmaz çünkü klip kesmek türetmedir). NC lisanslı klipler yalnız ticari
+olmayan amaçla kullanılabilir; bu yarışma ticari değildir. Her klibin kaydedeni, lisansı ve adresi
+[docs/veri-atiflari.csv](../docs/veri-atiflari.csv)'dedir.
 
 | Klip | Kayıt | Tür | Kaydeden | Lisans |
 | --- | --- | --- | --- | --- |

@@ -16,10 +16,12 @@ ATIF = TAKIM / "docs" / "veri-atiflari.csv"
 ATIF_ALANLARI = ["kaynak", "kayit_no", "tur", "kaydeden", "lisans", "url", "kullanim"]
 UA = "veri-indir/1.0 (python-urllib)"
 
-# Eğitimde izin verilen lisans türleri (sırası tablolardaki sütun sırasıdır). ND (türetme yok) hiçbir
-# yerde kullanılmaz: klip kesmek türetmedir. Repoya giren test klipleri yalnız CC0 / CC-BY.
+# İzin verilen lisans türleri (sırası tablolardaki sütun sırasıdır). ND (türetme yok) hiçbir yerde
+# kullanılmaz: klip kesmek türetmedir. Repoya giren test klipleri de bu lisanslarla dağıtılır:
+# yarışma ticari değildir (NC uygun), her klibin atfı ve lisansı docs/veri-atiflari.csv'dedir,
+# SA klipler kendi lisanslarıyla kalır.
 LISANS_TURLERI = ["CC0", "CC-BY", "CC-BY-SA", "CC-BY-NC", "CC-BY-NC-SA"]
-TEST_LISANSLARI = {"CC0", "CC-BY"}
+TEST_LISANSLARI = set(LISANS_TURLERI)
 
 
 def log(*a):
@@ -92,9 +94,11 @@ def gbif_tur_anahtari(ad, onbellek):
     Xeno-canto ve iNaturalist farklı taksonomi kullanabilir (ör. Curruca/Sylvia communis); ikisi de
     GBIF'in kabul edilen anahtarına indirgenerek karşılaştırılır.
     """
-    q = urllib.parse.urlencode({"name": ad, "class": "Aves", "strict": "true"})
+    # kingdom=Animalia: aynı adlı bitki cinsleriyle karışmasın (ör. Chloris chloris; yalnız class=Aves
+    # ile GBIF "Multiple equal matches" döndürüyor).
+    q = urllib.parse.urlencode({"name": ad, "kingdom": "Animalia", "class": "Aves", "strict": "true"})
     d = json_onbellekli(f"https://api.gbif.org/v1/species/match?{q}",
-                        Path(onbellek) / f"{re.sub(r'[^a-z0-9]+', '_', ad.lower())}.json", bekle=0.2)
+                        Path(onbellek) / f"{re.sub(r'[^a-z0-9]+', '_', ad.lower())}_a.json", bekle=0.2)
     if d.get("matchType") == "NONE":
         return None
     if d.get("rank") in ("SUBSPECIES", "VARIETY"):

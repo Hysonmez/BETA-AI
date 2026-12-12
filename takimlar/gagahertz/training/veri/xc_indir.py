@@ -7,10 +7,16 @@ Lisans: CC0, CC-BY, CC-BY-SA, CC-BY-NC, CC-BY-NC-SA. ND (türetme yok) alınmaz.
 Adımlar (her biri önbellekli, yarıda kalırsa aynı komutla kaldığı yerden devam eder):
 
   meta   API v3'ten kayıt bilgilerini (JSON) çeker: altı ülkenin kuş kayıtları ve "kuş yok" sınıfı
-         için kuş dışı doğa sesleri (altı ülke + dünya genelinde CC0/CC-BY).
-  sec    Türkiye'de Xeno-canto kaydı olan türlerden yeterli kaydı ve kaydedeni olanları seçer;
-         tur_adaylari.csv (tüm adaylar), turler.csv (seçilenler) ve kayitlar.csv yazar.
-         inat_kayitlar.csv varsa her türün iNaturalist Türkiye test kaydı sayısını ekler.
+         için kuş dışı doğa sesleri (altı ülke + dünya genelinde CC0/CC-BY). inat_kayitlar.csv varsa
+         ayrıca: GBIF'te Türkiye kuş gözlem sayıları (yaygınlık) ve Türkiye'de en yaygın türlerden
+         iNat test kaydı yeterli olanların Avrupa geneli Xeno-canto kayıtları (tamamlama için).
+  sec    Türleri ve kayıtları seçer; tur_adaylari.csv, turler.csv ve kayitlar.csv yazar.
+         --secim yayginlik (varsayılan): Türkiye'de en yaygın --yaygin-ilk tür içinden iNat Türkiye
+           test kaydı yeterli olanlar, yaygınlık sırasıyla. Altı ülkenin kayıtlarının hepsi alınır;
+           türün kaydı --hedef-kayit'tan azsa Avrupa geneli kayıtlarla tamamlanır (kalite ve kaydeden
+           çeşitliliği öncelikli, deterministik).
+         --secim test: Türkiye'de Xeno-canto kaydı olan türlerden, önce iNat test kaydı olanlar,
+           sonra kaydeden çeşitliliği (yalnız altı ülke; eski davranış).
   indir  kayitlar.csv'deki sesleri veri dizinine indirir.
 
 Anahtar XC_API_KEY ortam değişkeninden okunur; hiçbir yere yazılmaz, loglanmaz.
@@ -39,6 +45,8 @@ from ortak import (BURADA, LISANS_TURLERI, gbif_tur_anahtari, http_al, json_onbe
                    lisans_tam, lisans_turu, log, veri_dizini)
 
 API = "https://xeno-canto.org/api/3/recordings"
+GBIF_ARAMA = "https://api.gbif.org/v1/occurrence/search"
+AVRUPA_SAYFA = 500
 # Sütun kodu -> Xeno-canto ülke adı (cnt: etiketi ve kayıtlardaki 'cnt' alanı)
 ULKELER = {"TR": "Turkey", "GR": "Greece", "BG": "Bulgaria", "GE": "Georgia", "CY": "Cyprus", "AM": "Armenia"}
 ULKE_KODU = {v: k for k, v in ULKELER.items()}
@@ -74,12 +82,15 @@ def kus_disi_sorgular():
     return bolgesel + dunya
 
 
-def sorgu_cek(sorgu, dizin, anahtar):
+def sorgu_cek(sorgu, dizin, anahtar, sayfa_boyu=None):
     """Sorgunun tüm sayfalarını dizin/<ad>_pN.json olarak önbelleğe alır."""
     sayfa, toplam = 1, 1
     while sayfa <= toplam:
         dosya = dizin / f"{sorgu_adi(sorgu)}_p{sayfa}.json"
-        q = urllib.parse.urlencode({"query": sorgu, "page": sayfa, "key": anahtar})
+        prm = {"query": sorgu, "page": sayfa, "key": anahtar}
+        if sayfa_boyu:
+            prm["per_page"] = sayfa_boyu
+        q = urllib.parse.urlencode(prm)
         veri = json_onbellekli(f"{API}?{q}", dosya)
         if "error" in veri:
             dosya.unlink()
@@ -120,12 +131,61 @@ def uygun_kus(x):
             and x.get("sp") not in ("mystery", "") and x.get("gen") != "Sonus")
 
 
+def tr_yayginlik(d):
+    """GBIF'te Türkiye kuş gözlemleri (tüm veri kümeleri): [(GBIF tür anahtarı, gözlem sayısı, ad)],
+    çoktan aza. Önbellekli: aynı önbellekle aynı sıra."""
+    q = urllib.parse.urlencode({"country": "TR", "classKey": 212, "limit": 0, "facet": "speciesKey",
+                                "facetLimit": 400})
+    veri = json_onbellekli(f"{GBIF_ARAMA}?{q}", d / "gbif_tr_yayginlik.json")
+    sonuc = []
+    for c in veri["facets"][0]["counts"]:
+        k = int(c["name"])
+        ad = json_onbellekli(f"https://api.gbif.org/v1/species/{k}", d / "gbif_tur_ad" / f"{k}.json", bekle=0.1)
+        sonuc.append((k, int(c["count"]), ad.get("canonicalName") or ad.get("species")))
+    return sorted(sonuc, key=lambda x: -x[1])
+
+
+def xc_adlari(d):
+    """GBIF tür anahtarı -> altı ülke kayıtlarında Xeno-canto'nun kullandığı ad (taksonomi farkları için)."""
+    adlar = {}
+    for s in kus_sorgulari():
+        for x in sorgu_kayitlari(d, s):
+            k = gbif_tur_anahtari(tur_adi(x), d / "gbif_tur")
+            if k:
+                adlar.setdefault(k, tur_adi(x))
+    return adlar
+
+
+def avrupa_sorgusu(ad):
+    g, s = ad.split()[:2]
+    return f"gen:{g} sp:{s} area:europe"
+
+
+def avrupa_adaylari(d, a):
+    """Avrupa kayıtları çekilecek/kullanılacak türler: [(anahtar, Türkiye gözlem sayısı, XC adı, sıra)]."""
+    inat = inat_test_sayilari() or {}
+    adlar = xc_adlari(d)
+    sonuc = []
+    for sira, (k, n, ad) in enumerate(tr_yayginlik(d)[:a.yaygin_ilk], 1):
+        t, g = inat.get(k, (0, 0))
+        if ad and t >= a.en_az_test and g >= a.en_az_test_gozlemci:
+            sonuc.append((k, n, adlar.get(k, ad), sira))
+    return sonuc
+
+
 def komut_meta(a):
     anahtar = api_anahtari()
     d = veri_dizini(a.veri_dizini) / "meta"
     log("Kayıt bilgileri çekiliyor:")
     for s in kus_sorgulari() + kus_disi_sorgular():
         sorgu_cek(s, d, anahtar)
+    if not (BURADA / "inat_kayitlar.csv").exists():
+        log("inat_kayitlar.csv yok: yaygınlık ve Avrupa kayıtları atlandı (önce inat_indir.py meta).")
+        return
+    adaylar = avrupa_adaylari(d, a)
+    log(f"Avrupa geneli kayıtlar ({len(adaylar)} tür):")
+    for k, n, ad, sira in adaylar:
+        sorgu_cek(avrupa_sorgusu(ad), d / "avrupa", anahtar, AVRUPA_SAYFA)
 
 
 def inat_test_sayilari():
@@ -155,6 +215,72 @@ def inat_gozlemcileri():
         return {kisi_anahtari(r["gozlemci"]) for r in csv.DictReader(fh)}
 
 
+def kalite_sirasi(x):
+    return "ABCD".index(x["q"])
+
+
+def tamamla(mevcut, avrupa, hedef, en_uzun_sn):
+    """Altı ülke kayıtları (mevcut) hedefin altındaysa Avrupa kayıtlarından ekler: önce kalite, kaydedenler
+    arasında sırayla (çeşitlilik), kaydeden içinde sabit (hash) sıra. Deterministik."""
+    eksik = hedef - len(mevcut)
+    if eksik <= 0:
+        return []
+    var = {x["id"] for x in mevcut}
+    aday = [x for x in avrupa if x["id"] not in var and uzunluk_sn(x["length"]) <= en_uzun_sn]
+    anahtar = lambda x: (kalite_sirasi(x), hashlib.sha256(x["id"].encode()).hexdigest())
+    gruplar = collections.defaultdict(list)
+    for x in aday:
+        gruplar[kisi_anahtari(x["rec"])].append(x)
+    sirali = sorted((sorted(v, key=anahtar) for v in gruplar.values()), key=lambda v: anahtar(v[0]))
+    secilen = []
+    for katman in itertools.zip_longest(*sirali):
+        secilen += sorted((x for x in katman if x), key=anahtar)
+    return secilen[:eksik]
+
+
+def yayginlik_secimi(a, d, kus, uygun):
+    """--secim yayginlik: (satırlar, seçili türlerin kayıtları)."""
+    inat = inat_test_sayilari()
+    if inat is None:
+        sys.exit("inat_kayitlar.csv yok (önce inat_indir.py meta).")
+    alti = collections.defaultdict(list)
+    for x in kus.values():
+        if uygun(x):
+            k = gbif_tur_anahtari(tur_adi(x), d / "gbif_tur")
+            if k:
+                alti[k].append(x)
+    satirlar, kayitlar = [], []
+    for k, n_tr, ad, sira in avrupa_adaylari(d, a):
+        avr = [x for x in sorgu_kayitlari(d / "avrupa", avrupa_sorgusu(ad))
+               if uygun(x) and gbif_tur_anahtari(tur_adi(x), d / "gbif_tur") == k]
+        if not avr and not alti[k]:
+            log(f"  Uyarı: {ad} için Xeno-canto kaydı yok (taksonomi adı farklı olabilir; önce meta).")
+        ek = tamamla(alti[k], avr, a.hedef_kayit, a.avrupa_en_uzun_sn)
+        kl = alti[k] + ek
+        kaydedenler = {kisi_anahtari(x["rec"]) for x in kl}
+        t, g = inat[k]
+        satir = {"tur": ad, "ingilizce_ad": (kl or avr or [{"en": ""}])[0]["en"], "yayginlik_sira": sira,
+                 "gbif_tr_gozlem": n_tr, "kayit": len(kl), "kaydeden": len(kaydedenler),
+                 "dakika": round(sum(uzunluk_sn(x["length"]) for x in kl) / 60, 1)}
+        lis = collections.Counter(lisans_turu(x["lic"]) for x in kl)
+        ulk = collections.Counter(ULKE_KODU.get(x["cnt"]) for x in alti[k])
+        satir.update({l: lis[l] for l in LISANS_TURLERI})
+        satir.update({c: ulk[c] for c in ULKELER})
+        satir.update({"avrupa_ek": len(ek), "avrupa_havuz": len(avr), "inat_tr_test": t, "inat_tr_gozlemci": g})
+        uygun_tur = len(kl) >= a.en_az_kayit and len(kaydedenler) >= a.en_az_kaydeden
+        satir["secildi"] = "X" if uygun_tur and sum(bool(r["secildi"]) for r in satirlar) < a.tur_sayisi else ""
+        satirlar.append(satir)
+        if satir["secildi"]:
+            kayitlar += kl
+    log(f"Aday tür (ilk {a.yaygin_ilk} yaygın, iNat test >= {a.en_az_test} kayıt / {a.en_az_test_gozlemci} gözlemci): "
+        f"{len(satirlar)}; seçilen: {sum(bool(r['secildi']) for r in satirlar)}")
+    ek = [r for r in satirlar if r["secildi"]]
+    log(f"Avrupa'dan eklenen kayıt: {sum(r['avrupa_ek'] for r in ek)} "
+        f"({sum(r['avrupa_ek'] > 0 for r in ek)} tür); hedefin altında kalan tür: "
+        f"{[r['tur'] for r in ek if r['kayit'] < a.hedef_kayit]}")
+    return satirlar, kayitlar
+
+
 def komut_sec(a):
     d = veri_dizini(a.veri_dizini) / "meta"
     haric = haric_kayitlar()
@@ -171,7 +297,30 @@ def komut_sec(a):
     adaylar = [x for x in kus.values() if uygun_kus(x) and tur_adi(x) in tr_sayim and x["id"] not in haric]
     cikan = [x for x in adaylar if kisiler(x["rec"]) & test_kisileri]
     adaylar = [x for x in adaylar if not kisiler(x["rec"]) & test_kisileri]
-    log(f"iNat test gözlemcisi olduğu için eğitimden çıkarılan Xeno-canto kaydı: {len(cikan)}")
+    log(f"iNat test gözlemcisi olduğu için eğitimden çıkarılan Xeno-canto kaydı (altı ülke): {len(cikan)}")
+    if a.secim == "yayginlik":
+        satirlar, kayitlar = yayginlik_secimi(
+            a, d, kus, lambda x: uygun_kus(x) and x["id"] not in haric and not kisiler(x["rec"]) & test_kisileri)
+        tur_dosyalari_yaz(satirlar)
+    else:
+        kayitlar = test_oncelikli_secim(a, d, adaylar, tr_sayim)
+    kayitlari_yaz(a, d, kayitlar, haric, test_kisileri)
+
+
+def tur_dosyalari_yaz(satirlar):
+    with open(BURADA / "tur_adaylari.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=list(satirlar[0]))
+        w.writeheader()
+        w.writerows(satirlar)
+    secilen = sorted((r for r in satirlar if r["secildi"]), key=lambda r: r["tur"])
+    with open(BURADA / "turler.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=[k for k in satirlar[0] if k != "secildi"], extrasaction="ignore")
+        w.writeheader()
+        w.writerows(secilen)
+    return secilen
+
+
+def test_oncelikli_secim(a, d, adaylar, tr_sayim):
     inat = inat_test_sayilari()
 
     gruplar = collections.defaultdict(list)
@@ -192,24 +341,24 @@ def komut_sec(a):
             n, g = inat.get(gbif_tur_anahtari(tur, d / "gbif_tur"), (0, 0))
             satir.update({"inat_tr_test": n, "inat_tr_gozlemci": g, "test_kaydi_yok": "" if n else "X"})
         satirlar.append(satir)
-    # Önce kaydeden çeşitliliği (genelleme ve grup bölme için), sonra kayıt sayısı.
-    satirlar.sort(key=lambda r: (-r["kaydeden"], -r["kayit"], r["tur"]))
+    # Önce iNat Türkiye test kaydı olan türler (test edilebilsin), sonra kaydeden çeşitliliği
+    # (genelleme ve grup bölme için), sonra kayıt sayısı.
+    def oncelik(r):
+        test_var = a.test_oncelikli and inat is not None and r["inat_tr_test"] > 0
+        return (not test_var, -r["kaydeden"], -r["kayit"], r["tur"])
+    satirlar.sort(key=oncelik)
     for i, r in enumerate(satirlar):
         r["secildi"] = "X" if i < a.tur_sayisi else ""
     log(f"Ölçütü sağlayan tür: {len(satirlar)}; seçilen: {min(len(satirlar), a.tur_sayisi)}")
+    secili = {r["tur"] for r in tur_dosyalari_yaz(satirlar)}
+    return [x for x in adaylar if tur_adi(x) in secili]
 
-    with open(BURADA / "tur_adaylari.csv", "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=list(satirlar[0]))
-        w.writeheader()
-        w.writerows(satirlar)
-    secilen = sorted((r for r in satirlar if r["secildi"]), key=lambda r: r["tur"])
-    with open(BURADA / "turler.csv", "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=[k for k in satirlar[0] if k != "secildi"], extrasaction="ignore")
-        w.writeheader()
-        w.writerows(secilen)
-    secili = {r["tur"] for r in secilen}
 
-    kayitlar = [x for x in adaylar if tur_adi(x) in secili]
+def kayitlari_yaz(a, d, kayitlar, haric, test_kisileri):
+    # Sınıf adı: turler.csv'deki ad (Avrupa kayıtlarında Xeno-canto adı aynı türün farklı yazımı olabilir).
+    with open(BURADA / "turler.csv", encoding="utf-8") as f:
+        sinif = {gbif_tur_anahtari(r["tur"], d / "gbif_tur"): r["tur"] for r in csv.DictReader(f)}
+    sinif_adi = lambda x: sinif.get(gbif_tur_anahtari(tur_adi(x), d / "gbif_tur"), tur_adi(x))
     # Kuş dışı kayıtlar: arka planında başka tür (kuş olabilir) işaretli olanlar ve çok uzunlar alınmaz.
     kus_disi = {}
     for s in kus_disi_sorgular():
@@ -232,7 +381,7 @@ def komut_sec(a):
         w.writeheader()
         for x in kayitlar:
             w.writerow({
-                "xc_no": x["id"], "tur": tur_adi(x) if x["grp"] == "birds" else KUS_YOK,
+                "xc_no": x["id"], "tur": sinif_adi(x) if x["grp"] == "birds" else KUS_YOK,
                 "grup": x["grp"], "kaynak_tur": tur_adi(x), "ingilizce_ad": x["en"], "kaydeden": x["rec"],
                 "kaydeden_anahtari": kisi_anahtari(x["rec"]), "lisans": lisans_tam(x["lic"]),
                 "lisans_url": x["lic"], "url": f"https://xeno-canto.org/{x['id']}", "dosya_url": x["file"],
@@ -240,10 +389,8 @@ def komut_sec(a):
                 "kayit_tarihi": x["date"], "ulke": x["cnt"], "ornekleme_hz": x["smp"],
                 "arka_plan_turleri": ";".join(x.get("also") or [])})
     sure = sum(uzunluk_sn(x["length"]) for x in kayitlar) / 3600
-    log(f"turler.csv: {len(secilen)} tür; kayitlar.csv: {len(kayitlar)} kayıt "
+    log(f"turler.csv: {len(sinif)} tür; kayitlar.csv: {len(kayitlar)} kayıt "
         f"({len(kus_disi)} kuş dışı: {dict(collections.Counter(x['grp'] for x in kus_disi.values()))}), {sure:.1f} saat")
-    if inat is not None:
-        log(f"iNat Türkiye test kaydı olmayan seçili tür: {sum(bool(r['test_kaydi_yok']) for r in secilen)}")
 
 
 def indir_bir(satir, hedef):
@@ -291,13 +438,23 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--veri-dizini", help="ham veri dizini (repo dışında)")
     alt = p.add_subparsers(dest="komut", required=True)
-    alt.add_parser("meta", help="kayıt bilgilerini çek")
+    m = alt.add_parser("meta", help="kayıt bilgilerini çek")
     s = alt.add_parser("sec", help="türleri ve kayıtları seç")
+    for x in (m, s):
+        x.add_argument("--yaygin-ilk", type=int, default=150, help="GBIF Türkiye gözlem sayısına göre ilk N tür")
+        x.add_argument("--en-az-test", type=int, default=3, help="türün en az iNat Türkiye test kaydı")
+        x.add_argument("--en-az-test-gozlemci", type=int, default=2, help="türün en az iNat Türkiye test gözlemcisi")
+    s.add_argument("--secim", choices=["yayginlik", "test"], default="yayginlik")
+    s.add_argument("--hedef-kayit", type=int, default=100,
+                   help="yayginlik: altı ülke kaydı bundan azsa Avrupa kayıtlarıyla bu sayıya tamamlanır")
+    s.add_argument("--avrupa-en-uzun-sn", type=int, default=300, help="bundan uzun Avrupa kaydı eklenmez")
     s.add_argument("--tur-sayisi", type=int, default=50)
     s.add_argument("--en-az-kayit", type=int, default=15)
     s.add_argument("--en-az-kaydeden", type=int, default=3)
     s.add_argument("--kus-disi-en-uzun-sn", type=int, default=600,
                    help="bundan uzun kuş dışı kayıtlar alınmaz (ör. saatlerce süren yarasa kaydı)")
+    s.add_argument("--test-oncelikli", action=argparse.BooleanOptionalAction, default=True,
+                   help="iNat Türkiye test kaydı olan türleri önce seç")
     s.add_argument("--kus-disi-en-cok", type=int, default=800, help='"kuş yok" sınıfı için en çok kuş dışı kayıt')
     i = alt.add_parser("indir", help="sesleri indir")
     i.add_argument("--paralel", type=int, default=3)

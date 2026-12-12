@@ -1,21 +1,31 @@
 #!/usr/bin/env python3
-"""iNaturalist Türkiye kuş sesi gözlemlerinden TEST verisi (GBIF occurrence API, anahtarsız).
+"""iNaturalist kuş sesi gözlemleri (GBIF occurrence API, anahtarsız): Türkiye TEST, komşular EĞİTİM.
 
-Hiçbir iNaturalist kaydı eğitime girmez: bu betiğin çıktıları yalnız test setini kurmak için
-kullanılır; xc_indir.py / bol.py / eğitim betikleri bunları okumaz (xc_indir.py yalnız tür başına
-sayıyı tabloya yazar).
+İki küme (--kume):
+  test    Türkiye (TR) → inat_kayitlar.csv. Test setinin kaynağıdır; hiçbiri eğitime girmez.
+          xc_indir.py bu dosyadaki gözlemcilerin Xeno-canto kayıtlarını eğitimden çıkarır.
+  egitim  Yunanistan, Bulgaristan, Kıbrıs, Gürcistan, Ermenistan → inat_egitim_kayitlar.csv.
+          Telefonla alınmış kayıtlar: eğitimde Xeno-canto (yönlü mikrofon) ile test (iNat, telefon)
+          arasındaki kayıt ortamı farkını azaltır. Türkiye test gözlemcilerinin kayıtları alınmaz
+          (kaydeden ayrıklığı); önce 'test' kümesinin meta adımı çalışmalıdır.
 
-Sorgu: country=TR, mediaType=Sound, datasetKey=50c9509d-... (iNaturalist Research-grade
-Observations), classKey=212 (Aves), license=CC0_1_0 ve CC_BY_4_0.
+Sorgu: country=<ülke>, mediaType=Sound, datasetKey=50c9509d-... (iNaturalist Research-grade
+Observations), classKey=212 (Aves).
 DİKKAT: GBIF'teki 'license' GÖZLEMİN lisansıdır; ses dosyasının lisansı ayrıdır ve çoğu zaman
-farklıdır (ör. gözlem CC-BY, ses CC-BY-NC-ND). Bu yüzden her ses dosyası ayrıca kendi lisansına
-göre süzülür: yalnız CC0 ve CC-BY sesler alınır (repoya klip olarak girecekleri için).
+farklıdır (ör. gözlem CC-BY, ses CC-BY-NC-ND; ya da gözlem CC-BY-NC, ses CC-BY). Bu yüzden gözlem
+lisansıyla süzülmez (--gozlem-lisansi-cc0-by ile istenirse süzülür); her ses dosyası kendi lisansına
+göre süzülür: CC0, CC-BY, CC-BY-SA, CC-BY-NC, CC-BY-NC-SA (ND alınmaz: klip kesmek türetmedir).
 Kesin konum (koordinat) hiçbir çıktıya yazılmaz.
 
 Adımlar:
-  meta   GBIF sayfalarını önbelleğe alır, training/veri/inat_kayitlar.csv yazar (tüm türler).
+  meta   GBIF sayfalarını önbelleğe alır, kümenin CSV'sini yazar (tüm türler).
   indir  Sesleri indirir, 32 kHz mono 16-bit WAV'a çevirir (ffmpeg, yalnız PC'de) ve seçili türlerin
-         (turler.csv) kayıtlarını docs/veri-atiflari.csv'ye 'test' olarak ekler.
+         (turler.csv) kayıtlarını docs/veri-atiflari.csv'ye 'test' ya da 'egitim' olarak ekler.
+
+Örnek:
+  python3 training/veri/inat_indir.py meta                  # test (TR), önce bu
+  python3 training/veri/inat_indir.py --kume egitim meta
+  python3 training/veri/inat_indir.py --kume egitim indir
 """
 import argparse
 import collections
@@ -31,32 +41,49 @@ from ortak import (BURADA, TEST_LISANSLARI, atif_yaz, gbif_tur_anahtari, http_al
                    kisi_anahtari, lisans_tam, lisans_turu, log, veri_dizini)
 
 GBIF = "https://api.gbif.org/v1/occurrence/search"
-SORGU = {"country": "TR", "mediaType": "Sound", "datasetKey": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+SORGU = {"mediaType": "Sound", "datasetKey": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
          "classKey": "212"}
 GOZLEM_LISANSLARI = ["CC0_1_0", "CC_BY_4_0"]
+KUMELER = {"test": (["TR"], "inat_kayitlar.csv"),
+           "egitim": (["GR", "BG", "CY", "GE", "AM"], "inat_egitim_kayitlar.csv")}
 SAYFA = 300
 UZANTI = {"audio/mpeg": "mp3", "audio/vnd.wave": "wav", "audio/wav": "wav", "audio/x-wav": "wav",
           "audio/mp4": "m4a", "audio/x-m4a": "m4a", "audio/ogg": "ogg", "audio/flac": "flac"}
 ALANLAR = ["kayit_no", "gbif_key", "tur", "gbif_tur_key", "gozlemci", "lisans", "lisans_url", "inat_url",
-           "ses_url", "ses_bicimi", "tarih"]
+           "ses_url", "ses_bicimi", "tarih", "ulke"]
+
+
+def gozlemci_anahtarlari(dosya):
+    if not dosya.exists():
+        return None
+    with open(dosya, encoding="utf-8") as f:
+        return {kisi_anahtari(r["gozlemci"]) for r in csv.DictReader(f)}
 
 
 def komut_meta(a):
     d = veri_dizini(a.veri_dizini) / "inat" / "meta"
-    params = list(SORGU.items())
-    if not a.gozlem_lisansi_filtresiz:
-        params += [("license", l) for l in GOZLEM_LISANSLARI]
-    ad = "tum" if a.gozlem_lisansi_filtresiz else "cc0_by"
-    gozlemler, ofset = {}, 0
-    while True:
-        q = urllib.parse.urlencode(params + [("limit", SAYFA), ("offset", ofset)])
-        veri = json_onbellekli(f"{GBIF}?{q}", d / f"{ad}_o{ofset}.json")
-        for x in veri["results"]:
-            gozlemler[x["key"]] = x
-        if veri["endOfRecords"] or not veri["results"]:
-            break
-        ofset += SAYFA
-    log(f"GBIF: {len(gozlemler)} gözlem (bildirilen toplam {veri['count']})")
+    ulkeler, cikti = KUMELER[a.kume]
+    haric_kisiler = set()
+    if a.kume == "egitim":
+        haric_kisiler = gozlemci_anahtarlari(BURADA / KUMELER["test"][1])
+        if haric_kisiler is None:
+            sys.exit("Önce test kümesi: inat_indir.py meta")
+    ad = "cc0_by" if a.gozlem_lisansi_cc0_by else "tum"
+    gozlemler = {}
+    for ulke in ulkeler:
+        params = list(SORGU.items()) + [("country", ulke)]
+        if a.gozlem_lisansi_cc0_by:
+            params += [("license", l) for l in GOZLEM_LISANSLARI]
+        ofset, n = 0, len(gozlemler)
+        while True:
+            q = urllib.parse.urlencode(params + [("limit", SAYFA), ("offset", ofset)])
+            veri = json_onbellekli(f"{GBIF}?{q}", d / f"{ulke.lower()}_{ad}_o{ofset}.json")
+            for x in veri["results"]:
+                gozlemler[x["key"]] = x
+            if veri["endOfRecords"] or not veri["results"]:
+                break
+            ofset += SAYFA
+        log(f"GBIF {ulke}: {len(gozlemler) - n} gözlem (bildirilen toplam {veri['count']})")
 
     satirlar, ret = [], collections.Counter()
     for x in gozlemler.values():
@@ -69,19 +96,28 @@ def komut_meta(a):
             if not x.get("speciesKey"):
                 ret["tür düzeyinde tanımlanmamış"] += 1
                 continue
-            ses_id = (m.get("references") or "").rstrip("/").rsplit("/", 1)[-1]
+            gozlemci = m.get("creator") or m.get("rightsHolder") or x.get("recordedBy", "")
+            if kisi_anahtari(gozlemci) in haric_kisiler:
+                ret["Türkiye test gözlemcisi"] += 1
+                continue
+            # Ses kimliği: static.inaturalist.org/sounds/<id>.<uzantı> (references bazen SoundCloud adresi).
+            kim = re.search(r"/sounds/(\d+)", m.get("identifier") or "")
+            if not kim:
+                ret["iNat ses kimliği yok"] += 1
+                continue
+            ses_id = kim.group(1)
             satirlar.append({
                 "kayit_no": ses_id, "gbif_key": x["key"], "tur": x["species"], "gbif_tur_key": x["speciesKey"],
-                "gozlemci": m.get("creator") or m.get("rightsHolder") or x.get("recordedBy", ""),
+                "gozlemci": gozlemci,
                 "lisans": lisans_tam(m["license"]), "lisans_url": m["license"],
                 "inat_url": x.get("references", ""), "ses_url": m["identifier"], "ses_bicimi": m.get("format", ""),
-                "tarih": (x.get("eventDate") or "")[:10]})
+                "tarih": (x.get("eventDate") or "")[:10], "ulke": x.get("countryCode", "")})
     satirlar.sort(key=lambda r: int(r["kayit_no"]))
-    with open(BURADA / "inat_kayitlar.csv", "w", newline="", encoding="utf-8") as f:
+    with open(BURADA / cikti, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=ALANLAR)
         w.writeheader()
         w.writerows(satirlar)
-    log(f"inat_kayitlar.csv: {len(satirlar)} ses dosyası, {len({r['gbif_key'] for r in satirlar})} gözlem, "
+    log(f"{cikti}: {len(satirlar)} ses dosyası, {len({r['gbif_key'] for r in satirlar})} gözlem, "
         f"{len({r['gbif_tur_key'] for r in satirlar})} tür, {len({kisi_anahtari(r['gozlemci']) for r in satirlar})} gözlemci")
     log(f"Alınmayan ses dosyaları: {dict(ret)}")
 
@@ -109,7 +145,7 @@ def komut_indir(a):
     ham, wav = kok / "inat" / "ham", kok / "inat" / "wav"
     ham.mkdir(parents=True, exist_ok=True)
     wav.mkdir(parents=True, exist_ok=True)
-    with open(BURADA / "inat_kayitlar.csv", encoding="utf-8") as f:
+    with open(BURADA / KUMELER[a.kume][1], encoding="utf-8") as f:
         satirlar = list(csv.DictReader(f))
     sinif = secili_tur_anahtarlari(kok / "meta")
     sayac = collections.Counter()
@@ -132,16 +168,18 @@ def komut_indir(a):
             log(f"  inat{r['kayit_no']}: {e}")
     log(f"Ses: {dict(sayac)} -> {wav}")
 
-    # Atıflar: yalnız seçili türlerin (test setine aday) kayıtları.
+    # Atıflar: yalnız seçili türlerin kayıtları (diğer kümenin satırları korunur).
     test = [r for r in satirlar if int(r["gbif_tur_key"]) in sinif]
     atif_yaz("inaturalist", [{
         "kaynak": "inaturalist", "kayit_no": r["kayit_no"], "tur": sinif[int(r["gbif_tur_key"])],
-        "kaydeden": r["gozlemci"], "lisans": r["lisans"], "url": r["inat_url"], "kullanim": "test"} for r in test])
-    log(f"Atıf: {len(test)} kayıt (seçili {len(set(sinif.values()))} türün {len({r['gbif_tur_key'] for r in test})}'i)")
+        "kaydeden": r["gozlemci"], "lisans": r["lisans"], "url": r["inat_url"], "kullanim": a.kume} for r in test],
+        koru=lambda r: r["kullanim"] != a.kume)
+    log(f"Atıf ({a.kume}): {len(test)} kayıt (seçili {len(set(sinif.values()))} türün "
+        f"{len({r['gbif_tur_key'] for r in test})}'i)")
 
     # Eğitimden ayrıklık denetimi: iNat gözlemcisi Xeno-canto eğitim kaydedenleriyle çakışıyor mu?
     xc = BURADA / "kayitlar.csv"
-    if xc.exists():
+    if a.kume == "test" and xc.exists():
         with open(xc, encoding="utf-8") as f:
             xc_kisiler = {kisi_anahtari(p) for r in csv.DictReader(f)
                           for p in re.split(r"\s*(?:,|;|&|/)\s*", r["kaydeden"])}
@@ -155,10 +193,12 @@ def komut_indir(a):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--veri-dizini", help="ham veri dizini (repo dışında)")
+    p.add_argument("--kume", choices=sorted(KUMELER), default="test",
+                   help="test: Türkiye (varsayılan); egitim: komşu ülkeler")
     alt = p.add_subparsers(dest="komut", required=True)
     m = alt.add_parser("meta", help="GBIF'ten kayıt bilgileri")
-    m.add_argument("--gozlem-lisansi-filtresiz", action="store_true",
-                   help="GBIF gözlem lisansı filtresini kaldır (ses lisansı süzgeci yine uygulanır)")
+    m.add_argument("--gozlem-lisansi-cc0-by", action="store_true",
+                   help="GBIF'te gözlem lisansını da CC0/CC-BY ile sınırla (ses lisansı süzgeci her zaman uygulanır)")
     alt.add_parser("indir", help="sesleri indir, WAV'a çevir, atıf ekle")
     a = p.parse_args()
     {"meta": komut_meta, "indir": komut_indir}[a.komut](a)
