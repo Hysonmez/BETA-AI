@@ -8,7 +8,10 @@ Bağımlılıklar: [requirements.txt](requirements.txt) (jüri kurmaz; kartta ge
   iNaturalist/GBIF (`inat_indir.py`), bölme (`bol.py`). Seçilen türler `turler.csv`'de, kayıtlar
   `kayitlar.csv` / `inat_kayitlar.csv` / `inat_egitim_kayitlar.csv`'de, bölme `bolme.csv`'de.
   Ham ses repoya girmez; `~/.cache/gagahertz/veri` altına iner (`--veri-dizini` ile değişir).
-- `ogrenci/`, `tidl/`: hazırlanıyor.
+- `ogrenci/`: öğrenci (küçük CNN). `pencere_cikar.py` eğitim/doğrulama kayıtlarından 5 sn pencere,
+  log-mel ve Perch logitleri (yumuşak etiket) üretir (önbellekli); `egit.py` CE + damıtma (KL) ile eğitir;
+  `disa_aktar.py` ONNX'e aktarır (`model/ogrenci.onnx`).
+- `tidl/`: TIDL 8-bit derleme (Docker, edgeai-tidl-tools 11_00_06_00), bkz. [tidl/README.md](tidl/README.md).
 
 ## Veri
 
