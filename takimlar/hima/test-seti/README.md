@@ -16,8 +16,10 @@ test-seti/
 ```
 
 - **Etiket biçimi:** her satır bir araç: `0 x_merkez y_merkez genislik yukseklik` (0 ile 1 arası sayılar).
-- **Toplam:** 500 resim, 10.626 araç kutusu, 457 farklı araç (takip numarası). Boş resim yok.
-- **Araç ne sayıldı:** otomobil, taksi, minibüs, otobüs, kamyon, motosiklet (sürücüsüyle birlikte tek kutu). Bisiklet araç sayılmadı.
+- **Toplam:** 500 resim, 6.975 araç kutusu, 334 farklı araç (takip numarası). Boş resim yok.
+- **Araç ne sayıldı:** yol bölgesindeki (şeritteki) her otomobil, taksi, minibüs, otobüs ve kamyon. Trafikte durmuş araçlar da sayıldı (yoksa kilitli trafikte sayım sıfır çıkar).
+- **Sayılmayanlar:** motosiklet ve bisiklet; otoparktaki ve yol kenarına park etmiş araçlar; yol bölgesi dışında kalan araçlar.
+- **Yol bölgesi (ROI):** her klip için yolu kapsayan çokgenler [`../model/roi.json`](../model/roi.json) içindedir. Bir araç, kutusunun alt orta noktası (yere değdiği yer) çokgenin içindeyse sayılır. Modelin çıktısına da aynı bölge uygulanır, böylece puan ile demo aynı kuralı kullanır.
 
 ## Resimler nereden geldi
 
@@ -25,9 +27,9 @@ Takımımızın üst geçitten çektiği 3 videodan 35'er saniyelik parçalar:
 
 | Parça | Video | Süre aralığı | Resim sayısı | Araç sayısı (farklı) |
 |---|---|---|---|---|
-| klip1 | IMG_0722 | 1:45 – 2:20 | 166 | 116 |
-| klip2 | IMG_0720 | 0:45 – 1:20 | 167 | 60 |
-| klip3 | IMG_0735 | 0:30 – 1:05 | 167 | 281 |
+| klip1 | IMG_0722 | 1:45 – 2:20 | 166 | 60 |
+| klip2 | IMG_0720 | 0:45 – 1:20 | 167 | 27 |
+| klip3 | IMG_0735 | 0:30 – 1:05 | 167 | 247 |
 
 Videolar saniyede 30 karedir. Her parçadan **6 karede bir** resim alındı (saniyede 5 resim). Böylece her parçanın neredeyse tamamı (yaklaşık 33 saniye) kapsandı, art arda gelen resimler birbirinin kopyası olmadı, ama takip puanı ölçülebilecek kadar sık kaldı.
 
@@ -37,7 +39,7 @@ Bu süre aralıkları modeli eğitmek için **asla kullanılmadı**.
 
 ## Etiketler nasıl yapıldı
 
-Önce bir yapay zeka modeli kutuları kendiliğinden çizdi, sonra tüm kutular CVAT programında elle tek tek düzeltildi. Kopya (aynı araca iki kutu) kutular temizlendi.
+Önce bir yapay zeka modeli kutuları kendiliğinden çizdi, sonra tüm kutular CVAT programında elle tek tek düzeltildi. Kopya (aynı araca iki kutu) kutular temizlendi. Sonra yukarıdaki kurala göre motosikletler (22 araç), park halindeki araçlar ve yol bölgesi dışındaki kutular silindi. Hem `etiketler/` hem `takip/gt.txt` aynı şekilde güncellendi. Silinen park araçları, ekranda bütün klip boyunca kıpırdamadan yol kenarında ya da otoparkta duranlardır.
 
 ## Takip dosyası (takip/gt.txt)
 

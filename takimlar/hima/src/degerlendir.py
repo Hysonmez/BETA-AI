@@ -9,6 +9,9 @@
   ek_metrikler.json    sonuc.json'a eklenecek ek sayılar (araç sayma hatası vb.)
   gorseller/           --gorsel verilirse çizilmiş görüntüler
 
+Yol bölgesi: model/roi.json'da klip adıyla (klip1, klip2, ...) bir çokgen varsa, kutusunun alt orta
+noktası bu çokgenin dışında kalan tespitler atılır (tahmin dosyasına da takipçiye de girmez).
+
 Kareler test-seti/takip/kareler.txt sırasıyla işlenir. Takipçi her klibin başında sıfırlanır
 (klip adı = dosya adındaki son "_" öncesi, ör. klip1_000006.jpg -> klip1).
 
@@ -32,6 +35,7 @@ sys.path.insert(0, str(KOK))
 
 from goruntu import klasordeki_goruntuler, oku  # noqa: E402
 from metrikler import mot_satiri, yolo_dosyasi_oku, yolo_tahmin_yaz  # noqa: E402
+from roi import roi_maskesi, roi_oku  # noqa: E402
 from takipci import Takipci, takip_ayarlari  # noqa: E402
 from yogunluk import YogunlukOlcer  # noqa: E402
 
@@ -68,11 +72,17 @@ def main() -> int:
     a.add_argument("--test-seti", type=Path, required=True)
     a.add_argument("--cikti", type=Path, required=True)
     a.add_argument("--model", type=Path, default=KOK.parent / "model", help="model klasörü ya da .onnx dosyası")
+    a.add_argument("--parcali", action="store_true",
+                   help="parçalı çıkarım: tam kare + izgara x izgara örtüşen parça (küçük araçlar için, daha yavaş)")
+    a.add_argument("--izgara", type=int, default=2, help="parçalı çıkarımda parça sayısı (2 -> 2x2)")
+    a.add_argument("--oran", type=float, default=0.6, help="parça boyu / görüntü boyu")
     a.add_argument("--cihaz", choices=["otomatik", "tidl", "cpu"], default="otomatik")
     a.add_argument("--fps", type=float, default=5.0,
                    help="test setindeki ardışık iki karenin arası (saniyede kare). Bizim set: 30 fps videodan her 6. kare = 5")
     a.add_argument("--guven", type=float, default=0.05, help="tahmin dosyalarına yazılacak en düşük güven")
     a.add_argument("--gorsel", type=int, default=0, help="çizilmiş görüntü kaydet: her N karede bir (0 = kapalı)")
+    a.add_argument("--roi", type=Path, default=KOK.parent / "model" / "roi.json",
+                   help="yol bölgeleri; klip adıyla eşleşen çokgen dışındaki tespitler atılır (dosya yoksa filtre yok)")
     a.add_argument("--gt-tespit", action="store_true", help="model yerine gerçek etiketleri kullan (takipçi denemesi)")
     ay = a.parse_args()
 
@@ -89,6 +99,10 @@ def main() -> int:
         from dedektor import Dedektor
 
         dedektor = Dedektor(ay.model, guven_esigi=ay.guven, cihaz=ay.cihaz)
+        if ay.parcali:  # küçük araçlar için parçalı çıkarım (model kare başına 1 + izgara² kez çalışır)
+            from parcali_deney import ParcaliDedektor
+
+            dedektor = ParcaliDedektor(dedektor, izgara=ay.izgara, oran=ay.oran)
         print(dedektor.ozet(), flush=True)
         ilk = oku(kareler[0][1])
         for _ in range(3):  # ısınma: ilk çalıştırmalar yavaş olur, süreye katılmaz
@@ -98,9 +112,13 @@ def main() -> int:
         import cv2  # çizim için OpenCV gerekir
 
         from cizim import ciz
+        from roi import roi_ciz
         (ay.cikti / "gorseller").mkdir(exist_ok=True)
 
-    takipci = Takipci(**takip_ayarlari(ay.model))
+    roi = roi_oku(ay.roi)
+    if roi:
+        print(f"yol bölgesi (ROI): {', '.join(sorted(roi))}", flush=True)
+    takipci = Takipci(**takip_ayarlari(ay.model, ay.parcali))
     olcer = YogunlukOlcer(fps=ay.fps)
     mot, sureler, yog_satirlar = [], [], []
     sayim_farki = []
@@ -118,6 +136,7 @@ def main() -> int:
 
         t0 = time.perf_counter()
         tespit = gt_tespitleri(etiket, W, H) if ay.gt_tespit else dedektor(g)
+        tespit = tespit[roi_maskesi(tespit, roi.get(klip), W, H)]  # yol dışındakiler sayılmaz
         izler = takipci.guncelle(tespit)
         yog = olcer.olc(takipci.gorunen_izler(), W, H)
         sureler.append((time.perf_counter() - t0) * 1000.0)
@@ -132,7 +151,9 @@ def main() -> int:
             sayim_farki.append(abs(yog["arac_sayisi"] - len(yolo_dosyasi_oku(etiket))))
 
         if ay.gorsel and sira % ay.gorsel == 0:
-            cv2.imwrite(str(ay.cikti / "gorseller" / yol.name), ciz(g, izler, yog))
+            cizilmis = ciz(g, izler, yog)
+            roi_ciz(cizilmis, roi.get(klip))
+            cv2.imwrite(str(ay.cikti / "gorseller" / yol.name), cizilmis)
         if (sira + 1) % 50 == 0:
             print(f"{sira + 1}/{len(kareler)} kare, ortalama {np.mean(sureler):.1f} ms", flush=True)
 

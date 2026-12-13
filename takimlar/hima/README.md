@@ -62,6 +62,9 @@ sudo python3 olcum/calistir.py --takim hima
 
 Kodun ayrıntıları: [src/README.md](src/README.md).
 
+Yalnızca yol bölgesindeki (ROI) araçlar sayılır. Bölgeler [model/roi.json](model/roi.json) içindedir; kamera için
+`canli` bölgesi kamera yerine konunca `python3 src/roi_ciz.py --kaynak /dev/video2` ile fareyle çizilir.
+
 USB kamera (Logitech Brio 100) kartta `/dev/video2` olarak görünür, 640×480 kullanılır. Referans imajda UVC
 sürücüsü yok; kamera için kartta bir kez `sudo apt install kernel-module-uvcvideo-6.12.24-ti` kurulmalı. Bu paket
 `apt.txt`'ye yazılmadı: jüri değerlendirmesi kamerasız, test-seti/ ile yapılır ve paket gerekmez.
@@ -74,7 +77,7 @@ sürücüsü yok; kamera için kartta bir kez `sudo apt install kernel-module-uv
 - **Görev türü:** nesne tespiti (tek sınıf: `arac`) + çoklu nesne takibi + trafik yoğunluğu
 - **Başarım metriği ve gerekçesi:** Ana metrik mAP@0.5: yoğunluk ve akış hesabının temeli araçların doğru bulunmasıdır; yüksekten çekilen görüntüde araçlar küçük olduğundan 0.5 IoU eşiği uygun bir sıkılıktır. Takip için MOTA ve IDF1, sayım için kare başına araç sayısı hatası (`arac_sayim_mae`) da `sonuc.json`'a yazılır.
 - **Eğitim verisi:** VisDrone2019-DET (7.019 görüntü, İHA'dan çekilmiş). car, van, truck, bus sınıfları tek `arac` sınıfında birleştirildi. VisDrone akademik/ticari olmayan kullanım koşullarıyla yayımlanır.
-- **Test verisi:** Takımın üst geçitten çektiği 3 videodan 500 görüntü, 10.626 elle düzeltilmiş araç kutusu, 457 araç izi. Bu süre aralıkları eğitimde kullanılmadı. Plakalar ve yüzler bulanıklaştırıldı. Ayrıntılar: [test-seti/README.md](test-seti/README.md).
+- **Test verisi:** Takımın üst geçitten çektiği 3 videodan 500 görüntü, 6.975 elle düzeltilmiş araç kutusu, 334 araç izi. Yalnızca yol bölgesindeki araçlar etiketli (motosiklet ve park halindeki araçlar hariç). Bu süre aralıkları eğitimde kullanılmadı. Plakalar ve yüzler bulanıklaştırıldı. Ayrıntılar: [test-seti/README.md](test-seti/README.md).
 - **Eğitim süreci:** TI edgeai-modelmaker ile yolox_nano_lite (COCO ön eğitimli) 30 epoch ince ayar. Doğrulama kümesinde mAP@0.5 = 0.578.
 - **Hızlandırıcıya derleme:** edgeai-modelmaker içindeki TIDL araçlarıyla AM67A için INT8 derlendi (16 karelik kalibrasyon). `model/artifacts/` varsa kod modeli TIDLExecutionProvider ile çalıştırır, yoksa CPU'da çalışır.
 - **Hızlandırıcıda / CPU'da çalışan kısım:** Hızlandırıcıda: modelin evrişim katmanları. CPU'da: görüntü okuma, yeniden boyutlandırma, kutu çözme + NMS, takip (Kalman + Macar eşleştirme), yoğunluk hesabı ve çizim.
@@ -87,14 +90,15 @@ TIDL hızlandırıcısıyla ölçüldü (yalnız model, 100 tekrar ortalaması).
 
 | | Değer |
 |---|---|
-| mAP@0.5 (ana metrik) | 0.477 |
-| mAP@0.5:0.95 | 0.241 |
-| Precision / recall (güven ≥ 0.25) | 0.54 / 0.53 |
-| MOTA / IDF1 (takip) | 0.26 / 0.45 |
-| Araç sayma hatası (kare başına, ort.) | 8.7 |
+| mAP@0.5 (ana metrik) | 0.586 |
+| mAP@0.5:0.95 | 0.304 |
+| Precision / recall (güven ≥ 0.25) | 0.61 / 0.60 |
+| MOTA / IDF1 (takip) | 0.36 / 0.53 |
+| Araç sayma hatası (kare başına, ort.) | 5.9 |
+| Parçalı çıkarımla (`PARCALI=1`): mAP@0.5 / MOTA / IDF1 | 0.643 / 0.32 / 0.55 |
 | Kartta model süresi, TIDL (ölçüldü) | ~9.7 ms (~103 FPS) |
 | Kartta model süresi, yalnız CPU (ölçüldü) | ~321 ms (~3.1 FPS) |
-| Uçtan uca gecikme ort. / p95, geliştirme bilgisayarı CPU | 19.6 / 33.8 ms |
+| Uçtan uca gecikme ort. / p95, geliştirme bilgisayarı CPU | 14.1 / 24.8 ms |
 
 TIDL hızlandırıcısı modeli kartın CPU'suna göre yaklaşık 33 kat hızlandırıyor (321 ms → 9.7 ms; 271 düğümün tamamı hızlandırıcıda). Model INT8'e çevrildiği için doğruluk ONNX/CPU sonucundan biraz farklı olabilir; kartta `degerlendir.sh` ile ölçülecek.
 

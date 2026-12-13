@@ -8,6 +8,9 @@
 #    Ana metrik mAP@0.5; ek olarak mAP@0.5:0.95, precision, recall, MOTA, IDF1, FPS, gecikme.
 set -euo pipefail
 
+# Parçalı çıkarım (küçük araçlar için, daha yavaş) açmak için: PARCALI=1 ./degerlendir.sh
+PARCALI="${PARCALI:-}"
+
 TAKIM_DIZINI="${TAKIM_DIZINI:-$(cd "$(dirname "$0")" && pwd)}"
 TEST_SETI="${TEST_SETI:-$TAKIM_DIZINI/test-seti}"
 CIKTI_DIZINI="${CIKTI_DIZINI:-$TAKIM_DIZINI/cikti}"
@@ -22,7 +25,8 @@ fi
 python3 src/degerlendir.py \
     --test-seti "$TEST_SETI" \
     --cikti     "$CIKTI_DIZINI" \
-    --model     model
+    --model     model \
+    ${PARCALI:+--parcali}
 
 TAKIP_ARG=()
 if [ -f "$TEST_SETI/takip/gt.txt" ]; then

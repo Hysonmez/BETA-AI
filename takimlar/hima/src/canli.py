@@ -27,6 +27,7 @@ sys.path.insert(0, str(KOK))
 from cizim import ciz  # noqa: E402
 from dedektor import Dedektor  # noqa: E402
 from goruntu import klasordeki_goruntuler  # noqa: E402
+from roi import roi_ciz, roi_maskesi, roi_oku  # noqa: E402
 from takipci import Takipci, takip_ayarlari  # noqa: E402
 from yogunluk import YogunlukOlcer  # noqa: E402
 
@@ -66,10 +67,16 @@ def main() -> int:
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     a.add_argument("--kaynak", required=True, help="kamera numarası, /dev/videoN, video dosyası ya da görüntü klasörü")
     a.add_argument("--model", type=Path, default=KOK.parent / "model")
+    a.add_argument("--parcali", action="store_true",
+                   help="parçalı çıkarım: tam kare + izgara x izgara örtüşen parça (küçük araçlar için, daha yavaş)")
+    a.add_argument("--izgara", type=int, default=2, help="parçalı çıkarımda parça sayısı (2 -> 2x2)")
+    a.add_argument("--oran", type=float, default=0.6, help="parça boyu / görüntü boyu")
     a.add_argument("--cihaz", choices=["otomatik", "tidl", "cpu"], default="otomatik")
     a.add_argument("--fps", type=float, help="kaynağın kare hızı (verilmezse videodan okunur, yoksa 30)")
     a.add_argument("--genislik", type=int, default=640, help="kamera görüntü genişliği")
     a.add_argument("--yukseklik", type=int, default=480, help="kamera görüntü yüksekliği")
+    a.add_argument("--roi", type=Path, default=KOK.parent / "model" / "roi.json", help="yol bölgeleri dosyası")
+    a.add_argument("--roi-adi", default="canli", help="roi.json içindeki çokgenin adı (varsayılan: canli)")
     a.add_argument("--atla", type=int, default=1, help="her N karede bir işle (yavaş kartta hız için)")
     a.add_argument("--cikis", type=Path, help="çizilmiş videoyu kaydet (.mp4)")
     a.add_argument("--csv", type=Path, help="kare başına yoğunluk değerlerini yaz")
@@ -77,8 +84,14 @@ def main() -> int:
     ay = a.parse_args()
 
     dedektor = Dedektor(ay.model, guven_esigi=0.1, cihaz=ay.cihaz)
+    if ay.parcali:  # küçük araçlar için parçalı çıkarım (model kare başına 1 + izgara² kez çalışır)
+        from parcali_deney import ParcaliDedektor
+
+        dedektor = ParcaliDedektor(dedektor, izgara=ay.izgara, oran=ay.oran)
     print(dedektor.ozet(), flush=True)
-    takipci = Takipci(**takip_ayarlari(ay.model))
+    cokgenler = roi_oku(ay.roi).get(ay.roi_adi)
+    print(f"yol bölgesi: {ay.roi_adi}" if cokgenler else "yol bölgesi yok: tüm görüntü kullanılıyor", flush=True)
+    takipci = Takipci(**takip_ayarlari(ay.model, ay.parcali))
     olcer = None
     yazici = None
     csv_dosya = csv_yaz = None
@@ -97,12 +110,15 @@ def main() -> int:
                 fps = (ay.fps or kaynak_fps or 30.0) / ay.atla
                 olcer = YogunlukOlcer(fps=fps)
             H, W = g.shape[:2]
-            izler = takipci.guncelle(dedektor(g))
+            tespit = dedektor(g)
+            tespit = tespit[roi_maskesi(tespit, cokgenler, W, H)]  # yol dışındakiler sayılmaz
+            izler = takipci.guncelle(tespit)
             yog = olcer.olc(takipci.gorunen_izler(), W, H)
             simdi = time.perf_counter()
             anlik_fps = 0.9 * anlik_fps + 0.1 * (1.0 / max(simdi - son, 1e-6)) if anlik_fps else 1.0 / max(simdi - son, 1e-6)
             son = simdi
             out = ciz(g, izler, yog, anlik_fps)
+            roi_ciz(out, cokgenler)
             if csv_yaz:
                 csv_yaz.writerow([i, yog["arac_sayisi"], f"{yog['hiz']:.3f}", f"{yog['doluluk']:.3f}", yog["durum"]])
             if ay.cikis:

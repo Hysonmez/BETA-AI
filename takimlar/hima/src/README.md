@@ -15,6 +15,9 @@ görüntü ──> goruntu.py ──> dedektor.py ──> takipci.py ──> yog
 | `dedektor.py` | ONNX modelini çalıştırır. Kartta derlenmiş `model/artifacts/` varsa TIDL hızlandırıcısını, yoksa CPU'yu kullanır. YOLOX, YOLO (ultralytics) ve NMS'i içinde olan (TI model-maker) çıktıları tanır. Tüm araç türlerini tek sınıfa (`arac` = 0) indirir. |
 | `takipci.py` | Araç takibi (ByteTrack fikri, sadece numpy). Kalman filtresiyle aracın bir sonraki yerini tahmin eder, Macar algoritmasıyla eşleştirir. Düşük puanlı (yarı kapanmış) tespitleri de kullanır. |
 | `yogunluk.py` | Her kare için araç sayısı, ortanca hız (araç boyu / saniye), doluluk ve durum: **AKICI**, **YOGUN**, **KILITLI**. |
+| `roi.py` | Yol bölgesi (ROI): kutusunun alt orta noktası `model/roi.json`'daki çokgenin dışında kalan tespitleri atar. Test setinde klip adına göre (klip1, klip2, klip3), kamerada `canli` adıyla. |
+| `roi_ciz.py` | Bir kare üzerinde fareyle tıklayarak yol çokgenini çizer ve `model/roi.json`'a yazar. |
+| `parcali_deney.py` | Parçalı çıkarım: tam kare + 2x2 örtüşen parça, NMS ile birleştirir. Küçük/uzak araçları daha iyi bulur, model kare başına 5 kez çalıştığı için daha yavaştır. `--parcali` ile açılır. |
 | `cizim.py` | Kutuları, araç numaralarını ve sol üstteki durum panelini çizer. |
 | `degerlendir.py` | Test setinin tamamını işler; tahminleri, takip dosyasını, süreleri ve `yogunluk.csv`'yi yazar. `degerlendir.sh` bunu çağırır. |
 | `canli.py` | Kamera, video ya da görüntü klasörüyle canlı çalışma (demo videosu için). |
@@ -28,6 +31,13 @@ görüntü ──> goruntu.py ──> dedektor.py ──> takipci.py ──> yog
 
 # Kamera ile canlı (ekran bağlıysa --goster; q ile çıkılır)
 python3 src/canli.py --kaynak /dev/video2 --goster
+
+# Parçalı çıkarımla (küçük araçlar için) değerlendirme / canlı
+PARCALI=1 ./degerlendir.sh
+python3 src/canli.py --kaynak /dev/video2 --parcali --goster
+
+# Kamerada yol bölgesini çiz (bir kez, kamera yerine konunca)
+python3 src/roi_ciz.py --kaynak /dev/video2 --ad canli
 
 # Video işle ve çizilmiş halini kaydet
 python3 src/canli.py --kaynak video.mp4 --cikis sonuc.mp4 --csv yogunluk.csv

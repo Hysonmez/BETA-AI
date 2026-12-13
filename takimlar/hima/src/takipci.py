@@ -21,8 +21,11 @@ import numpy as np
 from metrikler import iou_matrisi, macar_eslestirme
 
 
-def takip_ayarlari(model_yolu) -> dict:
-    """model/model.json içindeki "takip" ayarları (eşikler modelin puanlarına göre değişir)."""
+def takip_ayarlari(model_yolu, parcali: bool = False) -> dict:
+    """model/model.json içindeki "takip" ayarları (eşikler modelin puanlarına göre değişir).
+
+    parcali=True ise "takip_parcali" (varsa) "takip"in üzerine yazılır: parçalı çıkarım daha çok
+    kutu bulur, yeni iz açmak için daha yüksek güven istemek yanlış izleri azaltır."""
     import json
     from pathlib import Path
 
@@ -30,7 +33,11 @@ def takip_ayarlari(model_yolu) -> dict:
     p = (p if p.is_dir() else p.parent) / "model.json"
     if not p.is_file():
         return {}
-    return dict(json.loads(p.read_text(encoding="utf-8")).get("takip", {}))
+    veri = json.loads(p.read_text(encoding="utf-8"))
+    ayar = dict(veri.get("takip", {}))
+    if parcali:
+        ayar.update(veri.get("takip_parcali", {}))
+    return ayar
 
 
 class _Kalman:
