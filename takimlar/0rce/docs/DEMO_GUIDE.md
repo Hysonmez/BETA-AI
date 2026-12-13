@@ -65,7 +65,8 @@ randevu sonunda silinir. Edge AI paketi kurulumu ve tek yeniden başlatma bu yü
    D=$HOME/recert_$(date +%Y%m%d_%H%M)
    git clone https://github.com/sametyilmaztemel/challenge-01.git "$D/challenge-01"
    git -C "$D/challenge-01" log -1 --format=%H          # klonlanan main commit'i; not al
-   cd "$D/challenge-01" && sudo python3 olcum/calistir.py --takim 0rce --cikti "$D/sonuc"
+   # TIDL için sudo + ortam dosyası gerekir (scripts/board_day.sh ile aynı yol); çift tırnak: $D sudo'dan önce açılır
+   sudo bash -c "set +u; source /opt/t3-edgeai-env; cd $D/challenge-01 && python3 olcum/calistir.py --takim 0rce --cikti $D/sonuc"
    ```
    - [ ] Kabul: `$D/sonuc/ozet.json` → `takimlar[0]` içinde `durum` = `basarili`,
      `sonuc.ek_metrikler.tidl_aktif` = 1, `commit_disi_degisiklik` = `false`; `commit` takım klasörüne dokunan son
