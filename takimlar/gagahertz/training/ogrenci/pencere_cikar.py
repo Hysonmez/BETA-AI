@@ -55,7 +55,11 @@ def kayitlar(bolumler):
 
 
 def pencereleri_hazirla(r, adet):
-    ses = ses_yukle(r)
+    try:
+        ses = ses_yukle(r)
+    except Exception as hata:  # bozuk/okunamayan dosya: kayıt atlanır ve loglanır
+        log(f"  ATLANDI {r['kimlik']} ({r['yol'].name}): {type(hata).__name__}")
+        return r, []
     adaylar = aday_pencereler(ses, r["tur"] != KUS_YOK, adet)
     return r, [(b, sabit_uzunluk(ses[b:b + PENCERE_ORNEK])) for b, _ in adaylar]
 

@@ -1,3 +1,0 @@
-# Geçici: öğrenci modeli (ONNX + TIDL artifact .tar) henüz yok; indirilecek dosya yok.
-# Öğrenci modeli küçük (birkaç MB) olacağından doğrudan model/ altına konması planlanıyor;
-# o durumda bu dosya silinir. HuggingFace'te barındırılırsa satır biçimi: ad https-adresi sha256

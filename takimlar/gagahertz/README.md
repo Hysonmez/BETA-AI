@@ -1,23 +1,28 @@
 # Gagahertz
 
-Google Perch v2 ile kuş seslerini çevrimdışı sınıflandıran Edge AI prototipi. Bir MP3, WAV veya FLAC dosyasını 5 saniyelik pencerelerle işler ve her pencere için en yüksek skorlu üç tahmini terminale yazar.
+T3 Gemstone O1 (TI AM67A) üzerinde, 5 saniyelik ses pencerelerinden **kuş türü tespiti**: Türkiye'de
+yaygın 50 tür + "kuş yok" (`kus_yok`). Karta giden model küçük bir CNN'dir (öğrenci); 8-bit TIDL ile
+C7x/MMA hızlandırıcısında çalışır. Google Perch v2 yalnız PC'de öğretmen olarak kullanılır.
 
 ## Problem ve kullanım senaryosu
 
-Amaç, kuş çağrılarını sahadaki bir cihazda işleyip tür tahmini üretmek. Bu sürüm kayıtlı sesle çalışır. Skorlar modelin sınıflar arasındaki softmax skorlarıdır. Çıktı, kuş türlerinin yanı sıra modelin genel ses sınıflarını da içerebilir.
+Sahaya bırakılan bir cihazın mikrofondan gelen sesi buluta göndermeden işleyip hangi kuş türlerinin
+öttüğünü raporlaması (biyoçeşitlilik izleme). Her 5 sn pencere için 51 sınıfın olasılıkları üretilir.
+Bu teslimde girdi kayıtlı WAV dosyalarıdır; canlı mikrofon, pil ve iletişim kapsam dışıdır.
+Tür listesi GBIF Türkiye gözlem sayısına göre en yaygın türlerden seçildi ([ayrıntı](training/README.md#veri)).
 
 ## Donanım düzeneği
 
-Hedef cihaz T3 Gemstone O1. İlk sürüm, PC ve O1 üzerinde dosyadan CPU çıkarımı için hazırlanmıştır. Canlı USB mikrofon akışı ve kart üzerindeki performans ölçümü bekliyor.
+T3 Gemstone O1 (AM67A: 4× Cortex-A53 1,4 GHz, 2× C7x/MMA, toplam 4 TOPS 8-bit, 4 GB RAM).
+Log-mel CPU'da (numpy), CNN hızlandırıcıda (onnxruntime `TIDLExecutionProvider`). TIDL yoksa CPU'ya
+düşülür ve bu yazılır. **Kart üstünde henüz çalıştırılmadı:** aşağıdaki tüm sayılar PC'dendir.
 
 ## Kurulum ve çalıştırma
 
-> **Geçiş aşaması.** Proje, Perch-only prototipten "öğretmen PC'de, öğrenci kartta" yapısına
-> taşınıyor. Karta gidecek öğrenci modeli henüz yok; `degerlendir.sh` şu an bilerek hata verir.
-
 Referans ortam: T3 Gemstone OS Minimal v2026.1 (Ubuntu 22.04) + t3-gem-o1-edgeai 11.0.
 Kartta ek Python paketi gerekmez (`requirements.txt` bilerek boş; numpy ve TIDL'li onnxruntime
-referans imajda hazır).
+referans imajda hazır). `kurulum.sh` `model/ogrenci-tidl.tar`'ı açar; `degerlendir.sh`
+`src/degerlendir.py`'yi çalıştırır (internetsiz; PC'de 427 örnek ~8 sn).
 
 ```bash
 # Repo kök dizininden
@@ -25,32 +30,69 @@ python3 olcum/kontrol.py --takim gagahertz
 sudo python3 olcum/calistir.py --takim gagahertz
 ```
 
-### Öğretmen modeli (yalnız PC)
+### Eğitim (yalnız PC/GPU)
 
-Perch v2 kodu [training/ogretmen/](training/ogretmen/README.md) altındadır ve karta gitmez.
-Eğitim bağımlılıkları [training/requirements.txt](training/requirements.txt) içindedir.
+Bağımlılıklar [training/requirements.txt](training/requirements.txt) (jüri kurmaz). Veri indirme
+[training/README.md](training/README.md#veri), TIDL derleme [training/tidl/README.md](training/tidl/README.md).
 
 ```bash
 cd takimlar/gagahertz
 uv venv --python 3.12 ~/.cache/gagahertz/venv-egitim
 VIRTUAL_ENV=~/.cache/gagahertz/venv-egitim uv pip install -r training/requirements.txt
 py=~/.cache/gagahertz/venv-egitim/bin/python
-$py training/ogretmen/modeli_hazirla.py
-$py training/ogretmen/perch.py test-seti/girdi/inat1483152-0078.wav
+$py training/ogretmen/modeli_hazirla.py                 # Perch v2 (öğretmen)
+$py training/ogrenci/pencere_cikar.py                   # pencereler + log-mel + öğretmen logitleri (~1,5 sa, CPU)
+$py training/ogrenci/egit.py --cikti ~/.cache/gagahertz/veri/ogrenci/deney1   # ~7 dk, RTX 3070
+$py training/ogrenci/disa_aktar.py ~/.cache/gagahertz/veri/ogrenci/deney1/en_iyi.pt   # model/ogrenci.onnx
+$py training/ogretmen/degerlendir_perch.py --test-seti test-seti --cikti /tmp/perch  # öğretmen referansı
 ```
 
 ## Model
 
-- **Mimari ve giriş:** EfficientNet-B3 tabanlı Perch v2. 32 kHz mono sesin 5 saniyelik bölümleri modele verilir. Gerektiğinde ses yeniden örneklenir. Son kısa pencere sıfırla doldurulur.
-- **Model biçimi ve kaynağı:** TensorFlow SavedModel. Google Perch v2 CPU varyantı, sürüm 1, Apache 2.0. [Kaggle model kartı](https://www.kaggle.com/models/google/bird-vocalization-classifier/tensorFlow2/perch_v2_cpu/1) · [Makale](https://arxiv.org/html/2508.04665)
-- **Başarım metriği:** Pencere başına ilk tahmin doğruluğu. Doğru tür ilk sıradaysa pencere doğru sayılır. Gecikme ölçümü tek pencere için model çağrısını kapsar.
-- **Eğitim verisi ve süreci:** Google’ın önceden eğitilmiş modeli hazır ağırlıklarıyla kullanılıyor. Takım bu sürümde eğitim veya ince ayar yapmadı. [Modelin eğitim verileri](https://arxiv.org/html/2508.04665)
-- **Test verisi:** Biçim: `test-seti/girdi/*.wav` (32 kHz, mono, 16-bit, 5 sn) + `etiketler.csv` (`dosya,sinif`) + `siniflar.txt`. Şu an yalnızca uçtan uca sınama için tek bir CC0 kaydının iki klibi var. Gerçek test seti iNaturalist Türkiye kayıtlarından (ND hariç Creative Commons lisanslı, çoğu CC-BY-NC) hazırlanıyor; eğitim verisi Xeno-canto (Türkiye, komşular, Avrupa) ve komşu ülke iNaturalist kayıtlarıdır ([ayrıntılar](training/README.md#veri)). Ayrıntılar [test seti belgesinde](test-seti/README.md), atıflar [docs/veri-atiflari.csv](docs/veri-atiflari.csv) dosyasında.
-- **Hızlandırıcı ve CPU:** Perch v2 yalnız PC'de öğretmen olarak kullanılacak. Karta gidecek öğrenci modeli (küçük CNN, ONNX → TIDL 8-bit) hazırlanıyor; kart üstü ölçüm henüz yok.
+- **Öğrenci (karta giden):** 64 mel × 250 kare log-mel (32 kHz, 20 ms adım, 150 Hz–15 kHz; saf numpy,
+  [src/onisleme.py](src/onisleme.py)) → küçük CNN: Conv+BN+ReLU gövde, derinlik bazlı ayrık
+  evrişim blokları (artık bağlantılı), global ortalama havuzlama, Linear (51). 387 bin parametre,
+  118 M MAC/pencere, ONNX 1,55 MB ([model/](model/README.md)). Yalnız TIDL'in desteklediği katmanlar
+  (Conv, Relu, Add, GlobalAveragePool, Flatten, Gemm); sabit giriş 1×1×64×250. Softmax CPU'da.
+- **Öğretmen (yalnız PC):** Google Perch v2 CPU (EfficientNet-B3 tabanlı, 14 795 sınıf, Apache 2.0).
+  [Model kartı](https://www.kaggle.com/models/google/bird-vocalization-classifier/tensorFlow2/perch_v2_cpu/1) · [Makale](https://arxiv.org/html/2508.04665)
+- **Eğitim:** takım tarafından sıfırdan. 6.185 eğitim kaydından (Xeno-canto Türkiye + komşu ülkeler +
+  Avrupa tamamlama, komşu ülke iNaturalist, kuş dışı sesler) 27.283 pencere; doğrulama 650 kayıt
+  (3.282 pencere, kaydeden bazında ayrık). Kayıp = 0,5·CE(gerçek etiket) + 0,5·T²·KL(öğretmen ‖ öğrenci),
+  T = 2; öğretmen hedefi softmax([Perch'ün 50 tür logiti, 0]/T). Artırım: mixup (güç alanında),
+  zaman kaydırma, frekans eğimi (mikrofon farkı), SpecAugment. 40 dönem, AdamW, en iyi doğrulama
+  AUC'si seçildi (test seti seçimde kullanılmadı). Ayrıntı: [training/README.md](training/README.md).
+- **Başarım metriği:** makro ROC AUC (sınıf bazında bire-karşı-hepsi, ortalama; test setinde pozitifi
+  olmayan sınıf atlanır). Eşikten bağımsızdır ve az örnekli sınıflara eşit ağırlık verir; izleme
+  senaryosunda olasılık sıralaması önemlidir. Ek: top-1 doğruluk ve makro F1. Hepsi numpy
+  ([src/metrikler.py](src/metrikler.py)).
+- **Test verisi:** 427 adet 5 sn klip, 51 sınıf, iNaturalist Türkiye (347 kayıt, 142 gözlemci; hiçbiri
+  eğitimde değil, gözlemcileri de eğitimden çıkarıldı). Biçim: `test-seti/girdi/*.wav` (32 kHz, mono,
+  16-bit, 5 sn) + `etiketler.csv` (`dosya,sinif`) + `siniflar.txt`. Lisanslar ND hariç Creative Commons
+  (çoğu CC-BY-NC). Ayrıntı ve seçim kuralları [test-seti/README.md](test-seti/README.md), atıflar
+  [docs/veri-atiflari.csv](docs/veri-atiflari.csv).
+- **Hızlandırıcı ve CPU:** log-mel + softmax CPU'da; CNN'in 49 düğümünün 49'u tek TIDL alt grafı
+  olarak C7x/MMA'ya gider (8-bit, edgeai-tidl-tools 11_00_06_00, 102 kalibrasyon penceresi).
+  Hızlandırıcı/kopyalama süreleri `get_TI_benchmark_data()` ile `sonuc.json`'a yazılır
+  (`hizlandirici_ort_ms`, `tidl_kopyalama_ort_ms`); kartta ölçülmedi.
 
 ## Sonuçlar
 
-Aşağıdaki sonuç eski, Perch-only prototipe aittir (commit da8f4dc); öğrenci modeliyle yenilenecek. PC'de `olcum/calistir.py` çalışması `basarili` döndü. Tek çobanaldatan kaydının iki penceresi de doğru sınıflandırıldı. Pencere başına ortalama model çağrısı 760 ms sürdü. Bu çalışmada ilk çağrının başlangıç maliyeti ölçüme dahil. Bağımsız saha doğruluğu ve gerçek O1 gecikmesi için daha geniş veri ve fiziksel kart testi gerekir.
+Aynı test setinde (427 klip, iNaturalist Türkiye), 13 Aralık 2026. PC: Intel i7-11800H.
+**Kart üstü ölçüm henüz yok**; kart sütunları doldurulacak.
+
+| Model | Çalıştığı yer | Makro ROC AUC | Top-1 | Makro F1 | Gecikme/pencere (PC) | Gecikme (kart) |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| (a) Perch v2, TensorFlow (öğretmen) | PC CPU, 4 iş parçacığı | 0,973 | 0,726 | 0,716 | 489 ms | ölçülmedi |
+| (b) Öğrenci, ONNX float | PC CPU (onnxruntime) | 0,949 | 0,614 | 0,600 | 18,4 ms (log-mel 16,2 + CNN 2,1) | ölçülmedi |
+| (c) Öğrenci, TIDL 8-bit | PC'de TIDL emülasyonu | 0,946 | 0,607 | 0,587 | — (emülasyon hızı anlamsız) | ölçülmedi |
+
+- 8-bit nicemleme kaybı küçük (AUC −0,003; tahminlerin %96'sı float ile aynı); QAT gerekmedi.
+- Öğretmenin skoru iyimser olabilir: Perch v2 iNaturalist verisiyle de eğitildi; 2024 ve öncesi
+  test kayıtlarını görmüş olabilir. Öğrenci bu kayıtların hiçbirini görmedi.
+- Öğrenci doğrulama bölmesinde (Xeno-canto, kaydeden bazında ayrık) AUC 0,985, top-1 0,805;
+  testte (telefon kayıtları, Türkiye) top-1 0,614: alan kayması belirgin.
+- Az kayıtlı türlerde (3–4 kayıt) test metrikleri gürültülüdür; tür bazında tahminler `tahminler.csv`'de.
 
 ## Demo videosu
 
@@ -58,7 +100,10 @@ Yarışma videosu için canlı USB mikrofon düzeneği ve fiziksel O1 testi plan
 
 ## Bu yarışmadaki katkı
 
-Perch v2 modelinin çevrimdışı ses dosyası uygulaması, ARM64 dağıtımı ve jürinin betiğiyle çalışan ses testi bu proje için hazırlandı.
+- Türkiye için açık lisanslı ses veri seti derlemesi (Xeno-canto + iNaturalist + GBIF; atıflı, kaydeden
+  bazında ayrık bölme) ve iNaturalist Türkiye'den sızıntısız test seti.
+- Perch v2'den küçük, TIDL uyumlu bir CNN'e bilgi damıtma; tamamen hızlandırıcıya inen 8-bit model.
+- Kartta ek paket gerektirmeyen saf numpy ön işleme ve metrikler; eğitimle birebir aynı kod.
 
 ## Kullanılan yapay zekâ araçları
 
@@ -70,4 +115,8 @@ OpenAI Codex ilk prototipin kaynak kodu, Dockerfile ve Türkçe kullanım belgel
 - **Takım kodu:** [MIT](LICENSE).
 - **Perch v2 ve TensorFlow (yalnız eğitimde, karta gitmez):** Apache 2.0. [Model lisansı](training/ogretmen/LICENSE-Perch) · [TensorFlow](https://github.com/tensorflow/tensorflow)
 - **NumPy, SciPy ve SoundFile:** BSD 3-Clause. SoundFile'ın paketlediği libsndfile LGPL 2.1 veya sonraki sürümler. [NumPy](https://github.com/numpy/numpy) · [SciPy](https://github.com/scipy/scipy) · [SoundFile](https://github.com/bastibe/python-soundfile) · [libsndfile](https://github.com/libsndfile/libsndfile)
-- **Deneme kaydı:** CC0. [Test seti kaynak bilgileri](test-seti/README.md)
+- **PyTorch (yalnız eğitim):** BSD 3-Clause. **ONNX, onnxruntime:** Apache 2.0 / MIT.
+- **TI edgeai-tidl-tools (yalnız PC derleme, repoya girmez):** TI Text File License / BSD 3-Clause.
+- **Ses verisi:** her kaydın kendi Creative Commons lisansı (CC0, CC-BY, CC-BY-SA, CC-BY-NC, CC-BY-NC-SA;
+  ND yok). Eğitim verisinin çoğu NC olduğundan öğrenci ağırlıkları ticari olmayan kullanım içindir.
+  [Atıflar](docs/veri-atiflari.csv) · [Test seti kaynakları](test-seti/kaynaklar.csv)

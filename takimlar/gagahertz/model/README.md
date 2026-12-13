@@ -1,10 +1,12 @@
 # model/
 
-Karta giden öğrenci modeli burada olacak:
+Karta giden öğrenci modeli (`training/ogrenci/disa_aktar.py` ve `training/tidl/derle.py` üretir):
 
-- `ogrenci.onnx`: küçük CNN, log-mel giriş, sabit giriş şekli (CPU yedeği için de kullanılır).
-- `ogrenci-tidl.tar`: x86'da `edgeai-tidl-tools` 11_00 ile derlenmiş TIDL artifact klasörü;
+- `ogrenci.onnx`: küçük CNN, girdi `logmel` [1, 1, 64, 250] float32 (src/onisleme.girdi), çıktı `logit` [1, 51].
+  CPU yedeği için de kullanılır.
+- `ogrenci-tidl.tar`: edgeai-tidl-tools 11_00_06_00 (AM67A) ile derlenmiş 8-bit TIDL artifact'ları;
   `kurulum.sh` bunu `model/ogrenci-tidl/` altına açar.
+- `siniflar.txt`: çıktı sırası (50 tür + `kus_yok`).
 
-Henüz eğitilmiş öğrenci modeli yok (geçiş aşaması). Öğretmen model Perch v2 karta gitmez;
-kodu ve lisansı `training/ogretmen/` altındadır.
+Kaynak checkpoint: `deney1/en_iyi.pt` (40. dönem, doğrulama makro AUC 0,985). Öğretmen Perch v2 karta
+gitmez; kodu ve lisansı `training/ogretmen/` altındadır.
