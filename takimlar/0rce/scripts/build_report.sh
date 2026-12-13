@@ -28,7 +28,8 @@ for c in "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" google-c
     if command -v "$c" >/dev/null 2>&1 || [ -x "$c" ]; then CHROME="$c"; break; fi
 done
 if [ -n "$CHROME" ]; then
-    "$CHROME" --headless=new --disable-gpu --no-pdf-header-footer --print-to-pdf="$HERE/docs/TEKNIK_RAPOR.pdf" \
+    # Untagged PDF: the tagged structure tree added about 0.4 MB (1.4 MB vs 1.0 MB for the same HTML, 2026-12-13).
+    "$CHROME" --headless=new --disable-gpu --no-pdf-header-footer --disable-pdf-tagging --print-to-pdf="$HERE/docs/TEKNIK_RAPOR.pdf" \
         "file://$HERE/docs/TEKNIK_RAPOR.html" 2>/dev/null
     echo "PDF: docs/TEKNIK_RAPOR.pdf"
 else

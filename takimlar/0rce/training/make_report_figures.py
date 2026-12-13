@@ -28,7 +28,7 @@ SEQ = ["#f4f8fd", "#cfe2f8", "#8fbcef", "#4f94e6", "#257de0", "#1a5aa3"]  # one 
 plt.rcParams.update({
     "font.family": "DejaVu Sans", "font.size": 10, "axes.edgecolor": GRID, "axes.labelcolor": TEXT2,
     "xtick.color": TEXT2, "ytick.color": TEXT2, "axes.titlesize": 11, "axes.titleweight": "bold",
-    "axes.titlecolor": TEXT, "axes.spines.top": False, "axes.spines.right": False, "figure.dpi": 150,
+    "axes.titlecolor": TEXT, "axes.spines.top": False, "axes.spines.right": False, "figure.dpi": 130,
     "savefig.bbox": "tight", "savefig.facecolor": "white",
 })
 
