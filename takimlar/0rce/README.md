@@ -55,7 +55,12 @@ görünümü) ve 0,56 (resmî tanım) verdi; yani 0,925 iyimser bir başlıktır
 tabanlı boşta kapısından gelir; model masada duran kartı tek başına titreşim sanar. Başka bir drone'a (DronePropA)
 eğitimsiz aktarımda sınıflandırıcı şans düzeyindedir (AUROC 0,475 / 0,481; sensör zinciri eşlenince de ≤ 0,60;
 [ADR-0018](docs/adr/0018-external-validation-dronepropa.md), [ADR-0019](docs/adr/0019-external-validation-matched-chain.md)).
-Genellemeyi artırmak için önceden kayıtlı üç yöntem denendi, hiçbiri kuralı geçemedi; jüri modeli değişmedi
+Aynı LOMO düzeninde klasik RandomForest (elle tasarlanmış öznitelikler) CNN'den geri kalmadı: 2 sınıf ortanca
+RF 0,773 ↔ CNN 0,740; fark önceden yazılan eşiğin (0,05) altında olduğu için "fark yok" sayıldı, ama ikincil
+göstergelerin hepsi RF yönünde. Yani CNN'in tek doğrulama bölmesindeki üstünlüğü (0,919 ↔ 0,847) motorlar arası
+genellemeye taşınmıyor ([ADR-0022](docs/adr/0022-lomo-classical-baseline.md)). CNN'in seçilme gerekçesi bu
+yüzden doğruluk üstünlüğü değil; TIDL hızlandırıcıda uçtan uca çalışabilmesi ve aynı çıkarımda şiddet başlığı
+ile gömme özniteliği vermesidir. Genellemeyi artırmak için önceden kayıtlı üç yöntem denendi, hiçbiri kuralı geçemedi; jüri modeli değişmedi
 ([ADR-0021](docs/adr/0021-generalisation-lomo.md)). Ayrıntılı sayılar: [docs/SONUCLAR_AYRINTI.md](docs/SONUCLAR_AYRINTI.md),
 [teknik rapor (PDF)](docs/TEKNIK_RAPOR.pdf), [sınırlamalar](docs/LIMITATIONS.md).
 

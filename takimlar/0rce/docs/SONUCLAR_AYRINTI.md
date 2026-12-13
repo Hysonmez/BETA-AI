@@ -241,7 +241,7 @@ Ham çıktılar: [`benchmarks/dogrulama_2026-12-09/`](../benchmarks/dogrulama_20
 | Soru | Bulgu |
 |---|---|
 | Örnekleme hızı | 100 Hz'de val macro F1 0,686 ± 0,004, 375 Hz'de 0,982 ± 0,004 (E03 yapılandırması). Rotorun 1× bileşeni ≈100–108 Hz'dedir (ESC ≈6000–6500 rpm); 100 Hz'de (Nyquist 50 Hz) kaybolur. |
-| Küçük CNN ↔ klasik yöntemler | TinyMotionNet 0,98 (E03, yönelim artırımsız) / 0,919 (seçilen E08yfw, montaja dayanıklı model) ↔ en iyi klasik (RandomForest, 6 eksen × 14 = 84 öznitelik) 0,847; eşik kuralları ≤ 0,652; IsolationForest ikili 0,30 |
+| Küçük CNN ↔ klasik yöntemler | TinyMotionNet 0,98 (E03, yönelim artırımsız) / 0,919 (seçilen E08yfw, montaja dayanıklı model) ↔ en iyi klasik (RandomForest, 6 eksen × 14 = 84 öznitelik) 0,847; eşik kuralları ≤ 0,652; IsolationForest ikili 0,30. **Motorlar arası (LOMO) karşılaştırmada fark yok sayıldı, ikincil göstergeler RF yönünde: 2 sınıf ortanca RF 0,7734 ↔ CNN 0,7399 ([ADR-0022](adr/0022-lomo-classical-baseline.md)).** |
 | Çok eksen ↔ alt kümeler | RandomForest ile: 6 eksen 0,847 > yalnız ivme 0,826 > tek eksen 0,766 > yalnız jiroskop 0,728 |
 | Uçuş bazlı ↔ rastgele pencere bölme | Rastgele bölme başarımı şişiriyor (ikili görev, test dışı 14 uçuşta 5 katlı çapraz doğrulama, havuzlanmış katlar dışı tahmin): RF 0,946 → 0,641, küçük CNN (8-16-32) 0,959 → 0,775. Bu yüzden tüm sonuçlar uçuş bazlı ayrımla raporlanır. |
 | Yönelim dayanıklılığı | İlk model (E03) temiz 0,98 iken ters montajda 0,17'ye düşüyordu. Seçilen model temiz 0,919 / ters 0,914 / düzlem içi + ters 0,915 (3 tohum). Düz montajda daha yüksek skorlu E05dc (0,987) önceden yazılan dayanıklılık kuralını geçemediği için seçilmedi. |

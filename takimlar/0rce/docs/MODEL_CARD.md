@@ -24,6 +24,9 @@ UAV-FD (CC BY 4.0): gerçek altı rotorlu İHA, kırık pervane kanadı arızala
 
 ## Başarım
 - Doğrulama (3 tohum ort.): temiz 0,919; ters montaj 0,914; düzlem içi döndürme + ters 0,915; tam 3B rastgele 0,743.
+- Motorlar arası (LOMO, test kullanılmadı): gerçek veri F1 2 sınıf ortancası 0,7399; aynı katlarda klasik RandomForest
+  0,7734 (ADR-0022: önceden yazılan eşiğe göre fark yok, ikincil göstergeler RF yönünde). CNN'in seçilme gerekçesi
+  doğruluk üstünlüğü değil, TIDL'de uçtan uca çalışması ve şiddet başlığı ile gömme özniteliği vermesidir.
 - Test (dondurulmuş model): macro F1 0,950 (ARM64 CPU FP32) / 0,9499 (x86 TIDL INT8 emülasyonu); gerçek veri macro F1 0,925.
   v2 ile yeniden koşuda aynı (0,949951 / 0,949904). **Gerçek O1'de (resmî betik, TIDL, `tidl_aktif=1`):** `basarili`,
   macro F1 0,9499, gerçek veri macro F1 0,9249, aynı kartta TIDL ↔ CPU karar uyumu 0,983
