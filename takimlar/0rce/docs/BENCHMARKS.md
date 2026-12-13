@@ -27,7 +27,9 @@ INT8 ↔ FP32: macro F1 farkı ≈0,00005 (0,005 yüzde puanı; hedef ≤ 2 puan
 8,81 s (sınırlar 3600 / 1800 s). Resmî betik aynı oturumda düzeltilmiş `remote_session.sh` içinden ikinci kez
 çalıştırıldı ve aynı sonucu verdi (`oturum_olcumleri_r2/calistir/ozet.json`). Resmî özet, ölçülen commit'i
 `3e12c23` ve `commit_disi_degisiklik: true` olarak kaydeder; yani kartta takım klasöründe commit dışı bir değişiklik
-vardı. Değişikliğin ne olduğu dosyada kayıtlı değildir; model SHA256 bağı runtime tarafından denetlenir.
+vardı. Değişikliğin ne olduğu dosyada kayıtlı değildir; model SHA256 bağı runtime tarafından denetlenir. Bir sonraki
+randevuda `main`'in temiz klonundan yeniden koşu planlandı (`commit_disi_degisiklik` false beklenir;
+[DEMO_GUIDE.md](DEMO_GUIDE.md) §0.0); sonucu henüz yok.
 
 **Genelleme aralığı (test dışı, ADR-0020):** bir-motor-dışarıda çapraz doğrulamada gerçek veri F1'i resmî tanımla
 ortanca 0,5624 (0,3742–0,7440), 2 sınıf görünümüyle 0,7399 (0,4807–0,8437); test değeri 0,9249 bu aralığın üstünde
@@ -71,13 +73,15 @@ sıfırlaması görülmedi (`queue_overflow=0`, `dropped_out_of_order=0`, `windo
 (1,37 ↔ 1,06 ms); TIDL'e veri aktarma ve çağrı maliyeti hesaplamanın kendisinden büyüktür. CPU yükü de azalmaz:
 30 s canlı izlemede süreç TIDL ile tek çekirdeğin %44,1'ini, CPU arka ucuyla %40,9'unu kullandı (kart 4 çekirdekli;
 `o1_2026-12-11/cpu_kullanimi.json`). Hedef (≤ 10 ms) iki arka uçta da karşılanır. TIDL, yarışmanın hızlandırıcı
-koşulu ve daha büyük modellere ölçeklenebilirlik için kullanılır; hız ya da CPU kazancı iddia edilmez.
+koşulu için kullanılır; hız ya da CPU kazancı iddia edilmez. Daha büyük modellerde kazanç sağlayacağı ölçülmedi,
+bu yüzden ölçeklenebilirlik iddiası da yoktur.
 
 **15 dakikalık O1 dayanıklılık testi.** 907,5 s, 337.568 örnek, etkin örnekleme hızı 372,0 Hz (beklenen 375; ~%0,8
 örnek kaçtı). Dakika başına çıkarım ortalaması 1,73–1,75 ms (ısınma ya da kayma yok), uçtan uca p95 15,5 ms, RSS
 sabit 59,8 MB, yanlış anomali alarmı 0. **255 pencere (%2,4) `timestamp_gap` ile geçersiz**; 54 kısa SENSOR_INVALID
-bölümü. Neden: sürücü sensörü donanım FIFO'su olmadan zamanlayıcıyla yokluyor; düzeltme (FIFO ile okuma) yapılmadı
-([LIMITATIONS.md](LIMITATIONS.md)).
+bölümü. Neden: varsayılan `poll` kipinde sürücü sensörü donanım FIFO'su olmadan zamanlayıcıyla yokluyor. Donanım
+FIFO okuma kipi uygulandı, isteğe bağlı (`--imu-read-mode fifo` / `TINY_AERO_IMU_READ_MODE`), kartta henüz
+doğrulanmadı ([LIMITATIONS.md](LIMITATIONS.md) md. 28, [SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §3b).
 
 ## Tüm işlem hattı, pencere başına (aşama profili; `python -m tiny_aero profile`, 1950 pencere, sentetik akış)
 

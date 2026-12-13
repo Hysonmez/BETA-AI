@@ -1,9 +1,9 @@
 # Demo videosu rehberi
 
-Son güncelleme: 2026-12-12. Durum: **kartta prova yapıldı, video çekilmedi.** İlk uzaktan erişim oturumunda
-(2026-12-11) otomatik prova ve `demo_remote.sh` + pano gerçek O1'de çalıştı
+Son güncelleme: 2026-12-13. Durum: **kartta prova yapıldı, demo videosu henüz çekilmedi.** İlk uzaktan erişim
+oturumunda (2026-12-11) otomatik prova ve `demo_remote.sh` + pano gerçek O1'de çalıştı
 ([`benchmarks/o1_2026-12-11/README.md`](../benchmarks/o1_2026-12-11/README.md) §6). Bir sonraki randevu için
-çekim akışı: §0.1 (zamanlı), §0.3 (`demo_remote.sh --prepare` / `--show --auto-stimulus`), §0.5 (açıklama metni). Forumdaki resmî cevaba
+sıra: **§0.0 (oturum kontrol listesi)**; çekim ayrıntıları §0.1 (zamanlı), §0.3 (`demo_remote.sh --prepare` / `--show --auto-stimulus`), §0.5 (açıklama metni). Forumdaki resmî cevaba
 göre demo uzaktan erişim kartında çekilebilir ([/t/1049](https://community.t3gemstone.org/t/1049)). Belgelerle
 çelişki için bkz. [ADR-0013](adr/0013-remote-board-demo.md) ve [`BLOCKERS.md`](BLOCKERS.md) B5/B9.
 
@@ -41,6 +41,63 @@ ve `oturum_olcumleri_r2/on_kontrol.txt`):
 - Uzaktan bekleme döngülerinde `pgrep -f <desen>` kullanılmaz: desen, döngüyü çalıştıran `ssh` komut satırının
   kendisiyle de eşleşir ve döngü hiç bitmez. PID dosyası ya da `ps -eo pid,args | grep '[t]iny_aero'` kullanılır.
 
+### 0.0 Oturum kontrol listesi (bir sonraki randevu)
+
+Bu liste randevunun sırasıdır; her adımın ayrıntısı aşağıdaki bölümlerdedir. Öncelik: kurulum → temiz yeniden
+sertifikalama → video → arşiv. FIFO testi ve hızlandırıcı ölçümü bunlardan sonra, zaman kalırsa yapılır.
+FIFO testi tek başına 900 s (15 dk) sürer; 1 saatlik bir randevuya video ile birlikte sığmayabilir. Kurallar en
+çok 4 saatlik randevuya izin verir (yukarıda), bu yüzden tüm liste için 2 saatlik bir randevu daha uygundur.
+
+**Her randevuda baştan:** organizatör e-postasına göre `/home` dışındaki her şey, kurulan paketler dahil, her
+randevu sonunda silinir. Edge AI paketi kurulumu ve tek yeniden başlatma bu yüzden her randevuda tekrarlanır.
+`/home` altındaki repo ve sonuç dosyaları kalır (en çok 2 GB). `/tmp` kalmaz.
+
+1. **Kurulum** (§0.1, §0.2)
+   - [ ] SSH ile bağlan; `PS1='$ '`; `cd ~/challenge-01/takimlar/0rce && git pull`.
+   - [ ] `sudo bash scripts/remote_session.sh --setup` → çıkış kodu 10 ise `sudo systemctl reboot`, yeniden
+     bağlan, `--setup` bir kez daha → `HAZIR` (çıkış kodu 0). İkinci denemede de TIDL açılmazsa ikinci kez
+     yeniden başlatılmaz: §0.1 "Yedek yollar".
+2. **Temiz yeniden sertifikalama** (`main`'in taze klonundan resmî betik). İlk oturumdaki resmî özet
+   `commit_disi_degisiklik: true` kaydetti (`benchmarks/o1_2026-12-11/resmi_calistir/ozet.json`); bu koşu onu
+   temiz bir klonla tekrarlar. Çıktı klasörü takım klasörünün **dışında** olmalıdır (içeride olunca ilk oturumda
+   "olcum_hatasi" verdi):
+   ```bash
+   D=$HOME/recert_$(date +%Y%m%d_%H%M)
+   git clone https://github.com/sametyilmaztemel/challenge-01.git "$D/challenge-01"
+   git -C "$D/challenge-01" log -1 --format=%H          # klonlanan main commit'i; not al
+   cd "$D/challenge-01" && sudo python3 olcum/calistir.py --takim 0rce --cikti "$D/sonuc"
+   ```
+   - [ ] Kabul: `$D/sonuc/ozet.json` → `takimlar[0]` içinde `durum` = `basarili`,
+     `sonuc.ek_metrikler.tidl_aktif` = 1, `commit_disi_degisiklik` = `false`; `commit` takım klasörüne dokunan son
+     commit'tir (`git -C "$D/challenge-01" log -1 --format=%H -- takimlar/0rce`). Biri tutmazsa sonuç olduğu gibi kaydedilir ve nedeni not edilir; tekrar denemeden önce videoya geçilir.
+   - [ ] Bu klonda başka hiçbir şey çalıştırılmaz (demo ve ölçümler takım klasörüne dosya yazar).
+3. **Video çekimi** (§0.1, §0.3, §0.5; bu adım `~/challenge-01` klonunda yapılır)
+   - [ ] Kamera dışı: `sudo bash scripts/demo_remote.sh --prepare` → son satır `READY backend=tidl ...`.
+   - [ ] Pano tüneli bilgisayarda; kayıt başlar → `sudo bash scripts/demo_remote.sh --show --auto-stimulus` →
+     `özet:` satırı → kayıt durur. İyi bir kayıttan sonra bir yedek çekim.
+   - [ ] Anlatım / açıklama noktaları (§0.5 metni bunları içerir):
+     - Kart organizatörün uzaktan erişim kartıdır; uzaktan çekime forumdaki resmî cevap izin verir
+       ([/t/1049](https://community.t3gemstone.org/t/1049)).
+     - Uyarım, sensörün **elektriksel öz-testidir**; mekanik bir arıza ya da kartın hareketi değildir.
+     - Canlı sensör verisi hiçbir zaman eğitim ya da test setine girmez; test seti ve model çekimden önce
+       dondurulmuştur.
+4. **FIFO dayanıklılık testi, 15 dk** (§0.4) — zaman varsa; demo durdurulduktan sonra
+   - [ ] `sudo bash scripts/demo_remote.sh --stop`; `ps -eo pid,args | grep '[t]iny_aero'` boş.
+   - [ ] §0.4'teki komut (`--imu-read-mode fifo`, 900 s); bitince `training/soak_summary.py` özeti.
+     Kart hareketsiz kalır; aynı anda demo ya da başka IMU okuyucu çalışmaz.
+5. **Hızlandırıcı başarım ölçümü** — zaman varsa
+   - [ ] Başka bir paketle eklenmekte olan `scripts/tidl_perf.py` (hızlandırıcı ölçümü) ve
+     `scripts/board_session.sh` (oturum betiği) kullanılır; kullanım ve çıktı yolları için betiklerin kendi
+     `--help` çıktısına bakılır. Bu betikler repoda yoksa adım atlanır ve önceki ölçüm paketi
+     (`sudo bash scripts/remote_session.sh`, §0.2) kullanılır.
+6. **Arşiv** (§0.1 "Sonuçları kopyalama")
+   - [ ] Çekim kayıtları (`benchmarks/o1_<tarih>/demo_cekim/`), yeniden sertifikalama çıktısı (`$D/sonuc`),
+     FIFO özeti ve ölçüm paketleri tek `tar czf` ile `/home` altında toplanır; `scp` ile (ya da `--base64` ile)
+     bilgisayara alınır ve sha256 karşılaştırılır.
+7. **Durdurma** — son 5 dakika organizatörün yedekleme/sıfırlama süresidir
+   - [ ] Randevu bitimine 5 dakika kala her şey durmuş olmalı: `sudo bash scripts/demo_remote.sh --stop`,
+     `ps -eo pid,args | grep '[t]iny_aero'` boş, oturum kapatılır.
+
 ### 0.1 Bir sonraki randevu: zamanlı akış (tek operatör, kesintisiz çekim)
 
 Hedef: tek randevuda en az bir **kullanılabilir, 30–90 s, kesintisiz** ekran kaydı. Önce çekim, sonra ölçüm:
@@ -62,7 +119,7 @@ canlı izleme sürdükçe bekler, bu yüzden "~60 s" model açılış süresi ka
 | 14–15 | Pano tüneli | Bilgisayarda ikinci terminal: `ssh -N -L 8765:127.0.0.1:8765 <kullanici>@<kart>`; tarayıcıda `http://127.0.0.1:8765/?view=demo` |
 | 15–30 | **Çekim (birkaç deneme)** | Kaydı başlat → `sudo bash scripts/demo_remote.sh --show --auto-stimulus` → ~60 s sonra `özet:` satırı → kaydı durdur. Her deneme ~2 dk; iyi bir kayıt olunca bir yedek daha |
 | 30–36 | Ölçüm paketi (zaman varsa) | `sudo bash scripts/demo_remote.sh --stop`, sonra `sudo bash scripts/remote_session.sh` (~4,5 dk) |
-| 36–48 | İsteğe bağlı | §0.4 FIFO dayanıklılık testi; aynı anda demo çalışmaz |
+| 36–48 | İsteğe bağlı | §0.4 FIFO dayanıklılık testi 900 s (15 dk) sürer ve bu aralığa sığmaz: 1 saatlik randevuda atlanır, daha uzun randevuda çekim ve arşivden sonra yapılır (§0.0); aynı anda demo çalışmaz |
 | 48–52 | Sonuçları al | Aşağıdaki "Sonuçları kopyalama"; `/tmp` randevu sonunda silinir |
 | 52–55 | Temizlik | `sudo bash scripts/demo_remote.sh --stop`; `ps -eo pid,args \| grep '[t]iny_aero'` boş olmalı; oturumu kapat |
 
@@ -217,24 +274,26 @@ yüzden darbe içermez. `--show --auto-stimulus` akışı yalnızca kart dışı
 (`TINY_AERO_DRY_RUN=1`, simüle IMU, CPU; `tests/test_demo_remote.py`) denendi; gerçek O1'de ilk kez bir sonraki
 randevuda çalışacak.
 
-### 0.4 Sonraki oturumda ölçülecek: FIFO okuma modu dayanıklılık testi
+### 0.4 Sonraki oturumda ölçülecek: FIFO okuma kipi dayanıklılık testi
 
 15 dakikalık TIDL dayanıklılık testinde pencerelerin %2,4'ü (255/10 546) `timestamp_gap` yüzünden geçersiz
-sayıldı ve etkin hız 372,0 Hz oldu (beklenen 375). Neden: sürücü sensörü zamanlayıcıyla tek tek örnekliyor,
-donanım FIFO'su kullanılmıyor; süreç kısa süre beklediğinde örnek kaçıyor. Yanlış alarm 0'dı
+sayıldı ve etkin hız 372,0 Hz oldu (beklenen 375). Neden: varsayılan `poll` kipinde sürücü sensörü
+zamanlayıcıyla tek tek örnekliyor, donanım FIFO'su kullanılmıyor; süreç kısa süre beklediğinde örnek kaçıyor. Yanlış alarm 0'dı
 ([`benchmarks/o1_2026-12-11/README.md`](../benchmarks/o1_2026-12-11/README.md) §9).
 
-Sonraki randevuda, ICM-20948 FIFO okuma modu koda eklenmişse (bu belge yazılırken eklenmemişti), aynı test
-o modla tekrarlanır ve yan yana raporlanır:
+ICM-20948 donanım FIFO okuma kipi uygulandı, isteğe bağlı (`--imu-read-mode fifo` / `TINY_AERO_IMU_READ_MODE`),
+kartta henüz doğrulanmadı ([`SENSOR_INTEGRATION.md`](SENSOR_INTEGRATION.md) §3b, S6). Sonraki randevuda aynı test
+bu kiple tekrarlanır ve `poll` sonucuyla yan yana raporlanır:
 ```bash
 # takım klasöründen; çift tırnak: $PWD ve $HOME sudo'dan önce, kullanıcının değerleriyle açılır
 sudo bash -c "set +u; source /opt/t3-edgeai-env; export PYTHONPATH=$PWD/src;
-  python3 -m tiny_aero live --backend tidl --seconds 900 --quiet --log $HOME/soak_fifo.jsonl <FIFO modu seçeneği>"
+  python3 -m tiny_aero live --backend tidl --seconds 900 --quiet --log $HOME/soak_fifo.jsonl --imu-read-mode fifo"
 python3 training/soak_summary.py ~/soak_fifo.jsonl ~/soak_fifo_ozet.json
 ```
 Karşılaştırma ölçütleri: geçersiz pencere oranı (%2,4'e karşı), etkin örnekleme hızı (372,0 Hz'e karşı), yanlış
-alarm (0 kalmalı), çıkarım gecikmesi ve tepe bellek. Sonuç ne çıkarsa çıksın olduğu gibi yazılır; FIFO modu yoksa
-bu adım atlanır ve süre çekime verilir. Test süresince kart hareketsiz kalır, aynı anda demo çalıştırılmaz
+alarm (0 kalmalı), çıkarım gecikmesi ve tepe bellek; ayrıca `sensor_stats` içindeki `fifo_resets`, `dropped`,
+`late`, `read_errors`. Sonuç ne çıkarsa çıksın olduğu gibi yazılır. Zaman yetmezse bu adım atlanır ve süre
+çekime verilir; FIFO kipi o zaman kartta doğrulanmamış olarak kalır. Test süresince kart hareketsiz kalır, aynı anda demo çalıştırılmaz
 (ikisi de aynı IMU'yu kullanır).
 
 Şartname md. 5 ve "Değerlendirme ve Teslim" sayfası: 30–90 s, **tek çekim, kesintisiz, kurgusuz**, gerçek

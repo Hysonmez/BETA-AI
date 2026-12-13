@@ -1,6 +1,6 @@
 # Teslim kontrol listesi
 
-Son güncelleme: 2026-12-11. **Son teslim: 20 Aralık 2026, 23.59 TSİ** (başvuru formu, tek adımda; sonra
+Son güncelleme: 2026-12-13. **Son teslim: 20 Aralık 2026, 23.59 TSİ** (başvuru formu, tek adımda; sonra
 kabul edilmez). Her madde [`COMPETITION_COMPLIANCE.md`](COMPETITION_COMPLIANCE.md) satır numarasına (No)
 bağlıdır; kabul testi oradadır. Sahip: **Kaptan** = Takım Kaptanı (hesap, form, GitHub ayarları);
 **Yazılım** = yazılım ekibi. Engeller: [`BLOCKERS.md`](BLOCKERS.md).
@@ -31,7 +31,9 @@ bağlıdır; kabul testi oradadır. Sahip: **Kaptan** = Takım Kaptanı (hesap, 
       pencere zaman boşluğu (B11) — No 2, 9, 34, B3
 - [x] (Yazılım) `benchmark --backend tidl/cpu` ve `calistir.py` sonuçları README "Sonuçlar" tablosuna, kaynak dosya
       yoluyla yazıldı (ARM64/emülasyon sayıları kart sonucu olarak yazılmadı) — No 9
-- [ ] (Yazılım) Donanım FIFO'lu okuma düzeltmesi ve kartta yeniden ölçüm — B11 (teslim için zorunlu değil; sınırlama olarak raporlandı)
+- [x] (Yazılım) Donanım FIFO okuma kipi uygulandı, isteğe bağlı (`--imu-read-mode fifo` / `TINY_AERO_IMU_READ_MODE`); varsayılan `poll` — B11
+- [ ] (Yazılım) FIFO kipi kartta henüz doğrulanmadı: sonraki randevuda 15 dk dayanıklılık testi ([`DEMO_GUIDE.md`](DEMO_GUIDE.md) §0.0, §0.4) — B11 (teslim için zorunlu değil; sınırlama olarak raporlandı)
+- [ ] (Yazılım) Temiz yeniden sertifikalama: `main`'in taze klonundan `calistir.py` → `basarili`, `tidl_aktif` 1, `commit_disi_degisiklik` false (ilk oturumda `true` kaydedildi; [`BENCHMARKS.md`](BENCHMARKS.md)) — No 36, [`DEMO_GUIDE.md`](DEMO_GUIDE.md) §0.0
 
 ## D. Repo ve dokümantasyon
 
@@ -44,7 +46,7 @@ bağlıdır; kabul testi oradadır. Sahip: **Kaptan** = Takım Kaptanı (hesap, 
 - [x] (Yazılım) Test verisine her erişim [`EXPERIMENTS.md`](EXPERIMENTS.md) erişim kaydında; ham kanıt dizini [`../benchmarks/README.md`](../benchmarks/README.md)
 - [x] (Yazılım) Üçüncü taraf veri setleri (UAV-FD, DronePropA; CC BY 4.0) README, [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) ve rapor Kaynakça'sında
 
-## E. Demo videosu (erişim var; kayıt yeni bir randevuda)
+## E. Demo videosu (erişim var; henüz çekilmedi, sonraki randevuda: [`DEMO_GUIDE.md`](DEMO_GUIDE.md) §0.0)
 
 - [x] (Kaptan) Uzaktan demo kuralı için ek soru gönderildi (2026-12-11); takım kararı: demo uzaktan erişim kartında, videoda açıkça belirtilerek ([`BLOCKERS.md`](BLOCKERS.md) B9)
 - [ ] (Kaptan) Forum /t/1049 cevabının tarihli ekran görüntüsü ya da PDF'i `docs/forum_t1049_<tarih>.pdf` olarak eklendi (B9 ve uyum tablosu No 42'deki alıntının repodaki kanıtı; şu an yok)
@@ -57,9 +59,9 @@ bağlıdır; kabul testi oradadır. Sahip: **Kaptan** = Takım Kaptanı (hesap, 
 
 ## F. GitHub ve teslim
 
-- [ ] (Yazılım) `tiny-aero/dev` → `main` birleştirildi; `git ls-remote origin main` = teslim commit'i — No 24, B7
-- [ ] (Kaptan) Fork'ta **Actions** etkinleştirildi; son push'ta "Takım klasörü kontrolü" yeşil — No 23, B8
-- [ ] (Kaptan) Fork **public**: `gh repo view --json visibility -q .visibility` → `PUBLIC` — No 12
+- [ ] (Yazılım) `tiny-aero/dev` → `main` birleştirildi; `git ls-remote origin main` = teslim commit'i — No 24, B7 (2026-12-13: `main` = `tiny-aero/dev` = `dd5a7b9`; son gün yeniden kontrol)
+- [ ] (Kaptan) Fork'ta **Actions** etkinleştirildi (2026-12-13: etkin) ve son push'ta "Takım klasörü kontrolü" yeşil (henüz hiç koşu yok) — No 23, B8
+- [x] (Kaptan) Fork **public**: `gh repo view --json visibility -q .visibility` → `PUBLIC` (2026-12-13) — No 12
 - [ ] (Kaptan) Değişiklikler yalnızca `takimlar/0rce/` altında — No 11
 - [ ] (Kaptan) Tüm üyeler T3 Gemstone Forum üyesi; profil bağlantıları hazır — No 45
 - [ ] (Kaptan) Takım yapısı, kaptan, gerekiyorsa veli onayı / danışman — No 46, 47

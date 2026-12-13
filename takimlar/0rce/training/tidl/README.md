@@ -36,8 +36,9 @@ TIDL_HOST=<ssh-alias> \
 ```
 
 `run_on_host.sh` emülasyon girdisini konteynere `<ad>_test.npy` adıyla kopyalar. Bu yüzden
-`model/manifest.json` → `extra.tidl.host_emulation_vs_cpu.inputs` alanında `final_full_test.npy` görünür; içerik
-`val_emul_258.npy`, yani 258 **doğrulama** penceresidir, test seti değildir.
+v1 manifestinde `extra.tidl.host_emulation_vs_cpu.inputs` alanında `final_full_test.npy`, bugünkü v2
+`model/manifest.json`'da `sev_v2_test.npy` görünür; ikisinde de içerik `val_emul_258.npy`, yani 258 **doğrulama**
+penceresidir, test seti değildir ([`docs/REPRODUCIBILITY.md`](../../docs/REPRODUCIBILITY.md) §4, §4a).
 
 Board'a kopyalanacak olan: `<out>/artifacts/` içindeki `allowedNode.txt`, `onnxrtMetaData.txt`,
 `subgraph_0_tidl_net.bin`, `subgraph_0_tidl_io_1.bin` (+ `model.onnx`). `tempDir/` sadece debug içindir.
@@ -47,8 +48,16 @@ Board'a kopyalanacak olan: `<out>/artifacts/` içindeki `allowedNode.txt`, `onnx
 1 alt-graf, 11/11 düğüm C7x'te (Gemm dahil, `--deny-op` yok), INT8, eğitim kümesinden 64 kalibrasyon karesi,
 `11_00_06_00` + `c7x_firmware_version=11_00_00_00`. 258 doğrulama penceresinde x86 emülasyonu ↔ CPU FP32 argmax
 uyumu 0,992 (maks. logit farkı 2,05). Gemm'i CPU'da bırakmak argmax uyumunu değiştirmedi (0,992), bu yüzden tek
-alt-graf korundu ([`docs/EXPERIMENTS.md`](../../docs/EXPERIMENTS.md)). Bölümleme x86 derleyici raporundandır;
-**kartta doğrulanmadı.**
+alt-graf korundu ([`docs/EXPERIMENTS.md`](../../docs/EXPERIMENTS.md)). Bu v1 bölümlemesi x86 derleyici
+raporundandır ve v1 kartta çalıştırılmadı.
+
+## Güncel model (`tmn-w-375hz-dcyf-sev-v2`) ve kartta doğrulama
+
+v2 aynı ayarlarla derlendi: 1 alt-graf, 14/14 düğüm C7x'te, CPU'da kalan düğüm yok; 258 doğrulama penceresinde
+x86 emülasyonu ↔ CPU argmax uyumu 0,992 (`model/manifest.json` → `extra.tidl`). **Bu bölümleme 2026-12-11'de
+gerçek T3 Gemstone O1'de doğrulandı:** resmî `calistir.py` koşusunun TIDL günlüğü "Offloaded Nodes - 14, Total
+Nodes - 14" yazar (`benchmarks/o1_2026-12-11/resmi_calistir/0rce/calistirma.log`, satır 6; özet:
+[`benchmarks/o1_2026-12-11/README.md`](../../benchmarks/o1_2026-12-11/README.md)).
 
 ## Ön bulgular (eğitilmemiş yer tutucu modeller, rastgele kalibrasyon, 11_00_08_00; tarihsel)
 

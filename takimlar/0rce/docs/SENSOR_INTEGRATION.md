@@ -1,13 +1,14 @@
 # Sensör entegrasyonu: kart üstü ICM-20948
 
-Son güncelleme: 2026-12-11.
+Son güncelleme: 2026-12-13.
 
-> **Durum (2026-12-11):** varsayılan **yoklamalı okuma kipi (`poll`) gerçek O1 kartında çalıştırıldı**
+> **Durum (2026-12-13):** varsayılan **yoklamalı okuma kipi (`poll`) gerçek O1 kartında çalıştırıldı**
 > ([`benchmarks/o1_2026-12-11/README.md`](../benchmarks/o1_2026-12-11/README.md) §4, §5, §9): kısa okumada
 > 375,0 Hz ve 0 kayıp, öz-test tepkisi ölçüldü; ancak 15 dakikalık dayanıklılık testinde etkin hız 372,0 Hz'e
 > düştü ve pencerelerin %2,4'ü `timestamp_gap` ile geçersiz sayıldı (§9). Bunun için **donanım FIFO kipi
-> (`fifo`) eklendi; FIFO kipi kartta HENÜZ DOĞRULANMADI**, yalnızca yazmaç simülatörüyle test edildi
-> (§3b). DLPF seçimi ile eksen dönüşümü (§5, §6) hâlâ kartta doğrulanmadı.
+> (`fifo`) uygulandı, isteğe bağlı (`--imu-read-mode fifo` / `TINY_AERO_IMU_READ_MODE`), kartta henüz
+> doğrulanmadı**; yalnızca yazmaç simülatörüyle test edildi (§3b). Varsayılan `poll` kalır; kart testi bir sonraki
+> randevuda ([`DEMO_GUIDE.md`](DEMO_GUIDE.md) §0.0, §0.4). DLPF seçimi ile eksen dönüşümü (§5, §6) hâlâ kartta doğrulanmadı.
 
 ## 1. Donanım bağlantısı
 
@@ -134,7 +135,7 @@ Simülatör (`sim_icm20948.py`): `FIFO_EN`, `FIFO_EN_2`, `FIFO_MODE` (akış / a
 `split_next_frame` (yarım yazılmış çerçeve), `fifo_fail_reads` (yarıda kesilen okuma) ve doğrudan `fifo`
 erişimi (hizanın kayması). Belgelenmiş yazmaç davranışının modelidir; gerçek çipin zamanlamasının değil.
 
-**Bir sonraki kart oturumunda yapılacak (S6):** aynı koşulda (kart masada hareketsiz)
+**Bir sonraki kart oturumunda yapılacak (S6; oturum sırası [`DEMO_GUIDE.md`](DEMO_GUIDE.md) §0.0):** aynı koşulda (kart masada hareketsiz)
 `TINY_AERO_IMU_READ_MODE=fifo python -m tiny_aero live --backend tidl --seconds 900` (ya da
 `--imu-read-mode fifo`) çalıştırılıp `training/soak_summary.py` ile README §9'daki `poll` sonucu (372,0 Hz,
 %2,4 `timestamp_gap`) ile karşılaştırılacak; `sensor_stats` içindeki `fifo_resets`, `dropped`, `late` ve
@@ -172,8 +173,8 @@ süresidir; 2,67 ms periyoda göre küçüktür. Python ioctl ek yükü ve kulla
 gerçek O1'de ölçüldü (2026-12-11, `benchmarks/o1_2026-12-11/`): 3 s ham okumada 1125 örnek, 375,0 Hz, 0 kayıp, örnek
 aralığı medyan 2,67 ms, en çok 3,78 ms. 15 dakikalık TIDL testinde ise etkin hız 372,0 Hz'e indi (~%0,8 örnek kaçtı)
 ve pencerelerin %2,4'ü `timestamp_gap` ile geçersiz sayıldı: zamanlayıcıyla yoklama, Linux süreci kısa süre
-beklettiğinde örnek kaçırıyor. Düzeltme ICM-20948 donanım FIFO'su ile okumadır (yapılmadı;
-[`LIMITATIONS.md`](LIMITATIONS.md) md. 28). Gerekirse saat 7 MHz'e kadar artırılabilir.
+beklettiğinde örnek kaçırıyor. Düzeltme ICM-20948 donanım FIFO'su ile okumadır: `fifo` kipi uygulandı, isteğe bağlı (`--imu-read-mode fifo` /
+`TINY_AERO_IMU_READ_MODE`), kartta henüz doğrulanmadı (§3b, S6; [`LIMITATIONS.md`](LIMITATIONS.md) md. 28). Gerekirse saat 7 MHz'e kadar artırılabilir.
 
 ## 5. Filtre ve ölçek seçimi (eğitim verisini taklit)
 
@@ -254,7 +255,7 @@ beklemelerini (ortalama 2 ms aşım, %1 olasılıkla 20–80 ms duraklama) simü
 örnek kaybeder ve `timestamp_gap` üretir, `fifo` kaybetmez. Bu bir simülasyondur, kart ölçümü değildir.
 
 ```bash
-python -m pytest tests/test_sensors.py -q      # 2026-12-11: 84 passed
+python -m pytest tests/test_sensors.py -q      # 2026-12-13: 84 passed
 ```
 
 ## 8. Açık işler
