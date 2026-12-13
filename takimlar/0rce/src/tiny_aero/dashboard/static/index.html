@@ -73,7 +73,10 @@ body.demo #cspec h2.s2{margin-top:6px}
 body.demo #spnote{font-size:clamp(10px,.7vw,13px)}
 body.demo #cuav .row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 body.demo #cuav .ood{font-size:clamp(11px,.78vw,15px)}
-body.demo #cuav .bar .n{width:140px}
+body.demo #cuav .bar .n{width:10.5em}
+body.demo #cuav .sub{margin:4px 0 2px;font-size:clamp(11px,.78vw,15px)}
+body.demo #cuav .bar .t{height:clamp(10px,.9vw,16px)}
+body.demo #cuav .bar .n,body.demo #cuav .bar .v{font-size:clamp(12px,.85vw,16px)}
 body.demo #uev tr:nth-child(n+4){display:none}
 @media (max-height:800px){body.demo #uev tr:nth-child(n+3){display:none}body.demo #cuav .bar{margin:2px 0}body.demo #cuav .ood{margin:4px 0}}
 body.demo #dev .barsub{display:none}
@@ -107,7 +110,8 @@ footer{padding:12px 20px;color:var(--mut);font-size:12px;border-top:1px solid va
 <section id="cuav" class="card"><h2 id="uavt">İHA sınıflandırıcısı</h2>
 <div class="ood">Masadaki kart bu modelin eğitim alanı dışında (ADR-0018): buradaki sınıf etiketi bir teşhis değildir; yalnızca modelin cihazda çalıştığını gösterir.</div>
 <div class="row"><span class="mut">Durum makinesi</span><span id="ubadge" class="badge">-</span><span class="mut">son tahmin</span><span id="upred" class="mono">-</span><span id="uconf" class="mut mono"></span></div>
-<div id="uprobs" style="margin-top:6px"></div>
+<div class="sub" style="margin-top:6px">CNN sınıf olasılıkları (son pencere, modelin ham çıktısı; alan dışı, teşhis değil)</div>
+<div id="uprobs"></div>
 <table style="margin-top:6px"><thead><tr><th>Zaman (s)</th><th>Geçiş</th><th>Neden</th></tr></thead><tbody id="uev"></tbody></table></section>
 <section class="card span2"><h2>Son alarm açıklaması</h2><div id="expl" class="mut">Henüz alarm açıklaması yok.</div></section>
 <section class="card span2"><h2>Sağlık ve örüntü olayları</h2><table><thead><tr><th>Zaman (s)</th><th>Tür</th><th>Durum</th><th>Neden</th></tr></thead><tbody id="hev"></tbody></table></section>
@@ -271,20 +275,26 @@ function renderDevice(s){
   h+='<div class="mut" style="margin-top:6px">Etiket gerektirmez: taban bu kartın kendi verisinden öğrenilir (ADR-0009); sınıflandırıcının kararını değiştirmez, ayrı bir katmandır.</div>';
   el.innerHTML=h;
 }
+// Turkish DISPLAY labels for the demo screen only; the log, the API and every JSON key keep the machine names
+const TR_STATE={NORMAL:"NORMAL",SUSPECTED_ANOMALY:"ŞÜPHELİ",ANOMALY:"ANOMALİ",SENSOR_INVALID:"SENSÖR GEÇERSİZ",
+  INITIALIZING:"BAŞLIYOR",UNKNOWN:"BİLİNMİYOR",DEGRADED:"BOZULMUŞ"};
+const TR_CLASS={normal:"normal",abnormal_vibration:"anormal titreşim",impact_or_shock:"darbe",idle:"boşta",unknown:"bilinmiyor"};
+const trState=x=>TR_STATE[x]||String(x==null?"-":x),trClass=x=>TR_CLASS[x]||String(x==null?"-":x);
 function renderUav(s){
   const lw=s.last_window,st=s.state||"UNKNOWN",be=lw?lw.backend:null;
-  $("uavt").textContent="İHA sınıflandırıcısı ("+(be==="tidl"?"TIDL":be?String(be).toUpperCase():"-")+")";
-  const b=$("ubadge");b.textContent=st;b.style.background=COL[st]||COL.UNKNOWN;
-  $("upred").textContent=lw?predText(lw):"-";$("uconf").textContent=lw&&lw.predicted!=="idle"?"güven "+f(lw.confidence,2):"";
-  $("uprobs").innerHTML=lw?Object.entries(lw.probs||{}).map(([k,v])=>barRow(k,v)).join(""):'<span class="mut">pencere yok</span>';
-  $("uev").innerHTML=s.events.slice(-3).reverse().map(e=>"<tr><td class='mono'>"+f(e.t_mono,2)+"</td><td><span style='color:"+(COL[e.state]||"#fff")+"'>"+esc(e.previous)+" &rarr; "+esc(e.state)+"</span></td><td class='mut'>"+esc(e.reason)+"</td></tr>").join("")||"<tr><td colspan=3 class='mut'>geçiş yok</td></tr>";
+  $("uavt").textContent="İHA sınıflandırıcısı — eğitilmiş CNN ("+(be==="tidl"?"TIDL, C7x":be?String(be).toUpperCase():"-")+")";
+  const b=$("ubadge");b.textContent=trState(st);b.style.background=COL[st]||COL.UNKNOWN;
+  $("upred").textContent=lw?predText(lw,true):"-";$("uconf").textContent=lw&&lw.predicted!=="idle"?"güven "+f(lw.confidence,2):"";
+  $("uprobs").innerHTML=lw?Object.entries(lw.probs||{}).map(([k,v])=>barRow(trClass(k),v)).join(""):'<span class="mut">pencere yok</span>';
+  $("uev").innerHTML=s.events.slice(-3).reverse().map(e=>"<tr><td class='mono'>"+f(e.t_mono,2)+"</td><td><span style='color:"+(COL[e.state]||"#fff")+"'>"+esc(trState(e.previous))+" &rarr; "+esc(trState(e.state))+"</span></td><td class='mut'>"+esc(e.reason)+"</td></tr>").join("")||"<tr><td colspan=3 class='mut'>geçiş yok</td></tr>";
 }
 // "idle" is the rule-based rest gate (valid, still window), not a model class: say so and show the model's
 // own top class next to it, so the label and the probability bars never read as a contradiction
-function predText(lw){
-  if(lw.predicted!=="idle")return lw.predicted;
+function predText(lw,tr){
+  const c=tr?trClass:(x=>x);
+  if(lw.predicted!=="idle")return c(lw.predicted);
   const top=Object.entries(lw.probs||{}).sort((a,b)=>b[1]-a[1])[0];
-  return "idle (boşta kapısı, model kararı değil)"+(top?" · model: "+top[0]+" %"+f(top[1]*100,0):"");
+  return c("idle")+" (boşta kapısı, model kararı değil)"+(top?" · model: "+c(top[0])+" %"+f(top[1]*100,0):"");
 }
 function safe(fn,s){try{fn(s)}catch(e){}}
 let LAST=null;

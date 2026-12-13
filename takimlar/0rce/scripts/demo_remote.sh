@@ -118,6 +118,34 @@ identity() {  # printed once, on camera (--show and the old single-step form)
     local t; t="$(soc_temp)"; echo "SoC sıcaklık: ${t:-okunamadı}"
     if [ "$DRY" -eq 1 ]; then echo "sensör      : SİMÜLE (kuru çalıştırma)"
     else echo "sensör      : $IMU_DEV (kart üstü ICM-20948)"; fi
+    model_lines
+    echo "commit      : $(git_commit)"
+}
+# model identity and TIDL partition from model/manifest.json (written by packaging, never edited here)
+MODEL_PY='import json, sys
+from pathlib import Path
+m = json.loads((Path(sys.argv[1]) / "manifest.json").read_text())
+e = m.get("extra") or {}
+t = e.get("tidl") or {}
+tr = {"normal": "normal", "abnormal_vibration": "anormal titreşim", "impact_or_shock": "darbe"}
+cls = ", ".join(tr.get(c, c) for c in m.get("classes", []))
+n = e.get("params_onnx_after_bn_fold") or e.get("params", "?")  # the deployed ONNX graph, as in the README
+print("model       : %s (eğitilmiş CNN, ONNX'"'"'te %s parametre; sınıflar: %s)" % (m.get("model_version", "?"), n, cls))
+if t.get("nodes_total"):
+    print("tidl derleme: %s alt-graf, %s/%s düğüm C7x hızlandırıcıya devredildi, INT%s (derleyici raporu, model/manifest.json)"
+          % (t.get("subgraphs", "?"), t.get("nodes_delegated", "?"), t["nodes_total"], (t.get("options") or {}).get("tensor_bits", "?")))'
+model_lines() {
+    local d="${TINY_AERO_MODEL_DIR:-$HERE/model}"
+    python3 -c "$MODEL_PY" "$d" 2>/dev/null || echo "model       : manifest okunamadı ($d)"
+    # the TIDL runtime prints its own partition when a session opens; --prepare keeps that line from the probe
+    if [ -n "${TIDL_RUNTIME:-}" ]; then echo "tidl kartta : $TIDL_RUNTIME (TIDL çalışma zamanı günlüğü, hazırlıktaki oturum)"; fi
+}
+git_commit() {  # short hash + whether tracked files differ from it; sudo-safe (repo owned by the operator)
+    local h dirty
+    h="$(git -c safe.directory='*' -C "$HERE" rev-parse --short HEAD 2>/dev/null)" || { echo "bilinmiyor (git deposu değil)"; return 0; }
+    dirty="$(git --no-optional-locks -c safe.directory='*' -C "$HERE" status --porcelain --untracked-files=no -- . 2>/dev/null | head -1)"
+    if [ -n "$dirty" ]; then echo "$h (DİKKAT: izlenen dosyalarda commit dışı değişiklik var)"
+    else echo "$h (izlenen dosyalar commit ile aynı)"; fi
 }
 
 need_root() {
@@ -148,6 +176,14 @@ m = OnnxModel(d, backend="tidl", probe_timeout_s=float(sys.argv[1]))
 z = m.logits(np.zeros(m.manifest.input_shape, np.float32))
 assert np.isfinite(z).all(), "non-finite logits"
 print("TIDL_PROBE_OK", m.info.active, m.info.session_providers)'
+tidl_partition() {  # "1 alt-graf; Offloaded Nodes - 14, Total Nodes - 14" from a TIDL runtime log, else empty
+    local line n
+    line="$(grep -m1 -o 'Offloaded Nodes - [0-9]*, *Total Nodes - [0-9]*' "$1" 2>/dev/null || true)"
+    [ -n "$line" ] || return 0
+    n="$(grep -m1 -o 'subgraphs created are *: *[0-9]*' "$1" 2>/dev/null | grep -o '[0-9]*$' || true)"
+    echo "${n:+$n alt-graf; }$line"
+}
+TIDL_RUNTIME=""
 probe_tidl() {  # 0 if the model opens on TIDL and runs one window, within PROBE_S (+15 s hard limit)
     local log rc
     log="$(mktemp "${TMPDIR:-/tmp}/tiny-aero-probe.XXXXXX")"
@@ -156,6 +192,8 @@ probe_tidl() {  # 0 if the model opens on TIDL and runs one window, within PROBE
     with_timeout "$((PROBE_S + 15))" python3 -c "$PROBE_PY" "$PROBE_S" "${TINY_AERO_MODEL_DIR:-}" > "$log" 2>&1 || rc=$?
     if [ "$rc" -eq 0 ] && grep -q TIDL_PROBE_OK "$log"; then
         grep TIDL_PROBE_OK "$log" | sed 's/^TIDL_PROBE_OK/tidl        : açıldı, arka uç/'
+        TIDL_RUNTIME="$(tidl_partition "$log")"
+        [ -n "$TIDL_RUNTIME" ] && echo "tidl kartta : $TIDL_RUNTIME"
         rm -f "$log"; return 0
     fi
     [ "$rc" -eq 124 ] && echo "TIDL denemesi $((PROBE_S + 15)) s içinde bitmedi (zaman aşımı)"
@@ -313,6 +351,7 @@ write_state() {
         echo "BE=$BE"; echo "KIND=$KIND"; echo "BASELINE=$BASELINE"; echo "LOG=$LOG"; echo "DIR=$DIR"
         echo "PORT=$PORT"; echo "DASH_PID=${DASH:-}"; echo "BOOT=$(boot_id)"; echo "DRY=$DRY"
         echo "LEARN_S=$LEARN_S"; echo "CPU=$CPU"; echo "PREPARED_AT=$(date +%s)"
+        if [ "$BE" = tidl ]; then echo "TIDL_RUNTIME=$TIDL_RUNTIME"; fi
     } > "$STATE"
 }
 read_state() {  # key=value parser (never sourced)
@@ -323,6 +362,7 @@ read_state() {  # key=value parser (never sourced)
             BE) S_BE="$v" ;; KIND) S_KIND="$v" ;; BASELINE) S_BASELINE="$v" ;; LOG) S_LOG="$v" ;; DIR) S_DIR="$v" ;;
             PORT) S_PORT="$v" ;; DASH_PID) S_DASH="$v" ;; BOOT) S_BOOT="$v" ;; DRY) S_DRY="$v" ;;
             LEARN_S) LEARN_S="$v" ;; CPU) if [ "$v" = 1 ]; then CPU=1; fi ;;
+            TIDL_RUNTIME) TIDL_RUNTIME="$v" ;;
         esac
     done < "$STATE"
     return 0

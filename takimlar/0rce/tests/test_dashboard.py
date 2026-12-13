@@ -567,3 +567,24 @@ def test_stream_ends_after_max_duration(tmp_path):
         httpd.shutdown()
         tailer.stop()
         httpd.server_close()
+
+
+def test_demo_view_shows_cnn_probabilities_with_turkish_display_labels(srv):
+    """The demo card shows the CNN's per-window class probabilities next to the out-of-domain caveat; the
+    Turkish names are display-only (same labels as the terminal), the API keeps the machine names."""
+    import re
+
+    from tiny_aero.cli import CLASS_LABEL_TR, STATE_LABEL_TR
+    from tiny_aero.dashboard.server import STATIC_INDEX
+    html = STATIC_INDEX.read_text(encoding="utf-8")
+    assert "CNN sınıf olasılıkları (son pencere" in html and 'id="uprobs"' in html
+    assert "eğitim alanı dışında (ADR-0018)" in html and "teşhis değil" in html
+    assert "barRow(trClass(k),v)" in html and "trState(st)" in html
+    for js, py in (("TR_STATE", STATE_LABEL_TR), ("TR_CLASS", CLASS_LABEL_TR)):
+        body = re.search(js + r"=\{(.*?)\};", html, re.S).group(1)
+        got = dict(re.findall(r'(\w+):"([^"]*)"', body))
+        assert got == py, js
+    port, _ = srv
+    s = _wait(port, lambda s: s["last_window"] is not None)
+    assert set(s["last_window"]["probs"]) == {"normal", "abnormal_vibration", "impact_or_shock"}
+    assert s["state"] in STATE_LABEL_TR

@@ -105,9 +105,18 @@ def _log_stream(path: Optional[str]):
     return JsonlLogger(f), f
 
 
+# Turkish display labels for the per-window terminal line only; logs and JSON keep the machine names
+STATE_LABEL_TR = {"NORMAL": "NORMAL", "SUSPECTED_ANOMALY": "ŞÜPHELİ", "ANOMALY": "ANOMALİ",
+                  "SENSOR_INVALID": "SENSÖR GEÇERSİZ", "INITIALIZING": "BAŞLIYOR", "UNKNOWN": "BİLİNMİYOR",
+                  "DEGRADED": "BOZULMUŞ"}
+CLASS_LABEL_TR = {"normal": "normal", "abnormal_vibration": "anormal titreşim", "impact_or_shock": "darbe",
+                  "idle": "boşta", "unknown": "bilinmiyor"}
+
+
 def _print_state(r, state) -> None:
+    tr = f"{STATE_LABEL_TR.get(state.value, state.value)} · {CLASS_LABEL_TR.get(r.predicted, r.predicted)}"
     print(f"[{state.value:<17}] {r.source:<22} {r.predicted:<20} conf={r.confidence:.2f} "
-          f"valid={int(r.valid)} infer={r.latency_ms:.2f}ms backend={r.backend}", file=sys.stderr)
+          f"valid={int(r.valid)} infer={r.latency_ms:.2f}ms backend={r.backend} | {tr}", file=sys.stderr)
 
 
 def cmd_evaluate(a) -> int:

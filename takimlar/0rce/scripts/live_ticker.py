@@ -24,9 +24,12 @@ import time
 from pathlib import Path
 from typing import Callable, Optional, TextIO
 
+# Turkish DISPLAY labels only (terminal and take file); the JSONL log keeps the machine names
 FSM_LABEL = {"NORMAL": "NORMAL", "SUSPECTED_ANOMALY": "ŞÜPHELİ", "ANOMALY": "ANOMALİ",
-             "INITIALIZING": "BAŞLIYOR", "SENSOR_INVALID": "GEÇERSİZ", "UNKNOWN": "BİLİNMİYOR",
+             "INITIALIZING": "BAŞLIYOR", "SENSOR_INVALID": "SENSÖR GEÇERSİZ", "UNKNOWN": "BİLİNMİYOR",
              "DEGRADED": "BOZULMUŞ"}
+CLASS_LABEL = {"normal": "normal", "abnormal_vibration": "anormal titreşim", "impact_or_shock": "darbe",
+               "idle": "boşta", "unknown": "bilinmiyor"}
 
 
 def _now() -> str:
@@ -74,7 +77,8 @@ class Ticker:
               else "skor -")
         lat = w.get("latency_ms")
         lat_s = f"{lat:.1f} ms" if isinstance(lat, (int, float)) else "-"
-        return (f"cihaz {dev:<7} {sc} | sınıf {str(w.get('predicted', '-')):<18} "
+        pred = str(w.get("predicted", "-"))
+        return (f"cihaz {dev:<7} {sc} | sınıf {CLASS_LABEL.get(pred, pred):<16} "
                 f"({FSM_LABEL.get(self.fsm, self.fsm)}) | {be} {lat_s} | {self.stimulus}")
 
     def feed(self, rec: dict) -> None:
