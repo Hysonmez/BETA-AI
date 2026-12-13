@@ -565,3 +565,24 @@ def test_selftest_rule_points_to_the_pre_registered_amendment():
     assert "PROVISIONAL" not in cli.SELFTEST_VERDICT_RULE
     assert "ADR-0013 amendment 2026-12-12" in cli.SELFTEST_VERDICT_RULE
     assert cli.SELFTEST_SNR_MIN == 5.0
+
+
+def test_per_window_line_adds_turkish_display_labels_and_keeps_machine_fields(capsys):
+    """The old single-step demo prints one line per window: the machine fields stay first and unchanged,
+    the Turkish labels are only appended for the screen."""
+    from types import SimpleNamespace
+
+    from tiny_aero.cli import CLASS_LABEL_TR, STATE_LABEL_TR, _print_state
+    from tiny_aero.events import State
+
+    r = SimpleNamespace(source="icm20948-spi", predicted="abnormal_vibration", confidence=0.91, valid=True,
+                        latency_ms=1.37, backend="tidl")
+    _print_state(r, State.SENSOR_INVALID)
+    line = capsys.readouterr().err.strip()
+    assert line.startswith("[SENSOR_INVALID   ] icm20948-spi") and "abnormal_vibration" in line
+    assert "backend=tidl | SENSÖR GEÇERSİZ · anormal titreşim" in line
+    assert {STATE_LABEL_TR[s] for s in ("NORMAL", "SUSPECTED_ANOMALY", "ANOMALY", "SENSOR_INVALID")} == {
+        "NORMAL", "ŞÜPHELİ", "ANOMALİ", "SENSÖR GEÇERSİZ"}
+    assert [CLASS_LABEL_TR[c] for c in ("normal", "abnormal_vibration", "impact_or_shock", "idle")] == [
+        "normal", "anormal titreşim", "darbe", "boşta"]
+    assert set(STATE_LABEL_TR) == {s.value for s in State}  # every state has a display label

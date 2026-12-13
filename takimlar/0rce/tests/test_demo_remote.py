@@ -88,6 +88,21 @@ def test_ticker_prints_changes_and_one_status_line_per_period():
     assert "arka uç CPU" in t.final() and "cihaz anomalisi bölümü 1" in t.final()
 
 
+def test_ticker_uses_turkish_display_labels_only_on_screen():
+    """Status line shows Turkish class/state names; the same labels as the dashboard and the CLI line."""
+    from tiny_aero.cli import CLASS_LABEL_TR, STATE_LABEL_TR
+    assert lt.CLASS_LABEL == CLASS_LABEL_TR and lt.FSM_LABEL == STATE_LABEL_TR
+    lines = []
+    t = lt.Ticker(every_s=0.5, out=lines.append, clock=lambda: 0.0, stamp=lambda: "T")
+    t.feed({"kind": "event", "state": "SENSOR_INVALID", "previous": "NORMAL"})
+    t.feed({"kind": "window", "predicted": "abnormal_vibration", "backend": "tidl", "latency_ms": 1.4})
+    assert "sınıf anormal titreşim" in lines[-1] and "(SENSÖR GEÇERSİZ)" in lines[-1] and "| TIDL 1.4 ms" in lines[-1]
+    assert "abnormal_vibration" not in lines[-1]
+    for pred, tr in (("idle", "boşta"), ("impact_or_shock", "darbe"), ("normal", "normal")):
+        t.window = {"predicted": pred, "backend": "tidl", "latency_ms": 1.0}
+        assert f"sınıf {tr}" in t.status()
+
+
 def test_ticker_never_shows_the_stale_episode_score_after_the_anomaly_ends():
     lines, clock = [], {"t": 0.0}
     t = lt.Ticker(every_s=1.0, out=lines.append, clock=lambda: clock["t"], stamp=lambda: "T")
@@ -153,6 +168,7 @@ def demo(tmp_path):
     (fake / "python3").write_text(
         "#!/bin/bash\n"
         'if [ "${1:-}" = -c ] && [ -f "$FAKE_STATE/tidl_ok" ] && [[ "${2:-}" == *TIDL_PROBE_OK* ]]; then\n'
+        "  echo 'Final number of subgraphs created are : 1, - Offloaded Nodes - 14, Total Nodes - 14 '\n"
         "  echo \"TIDL_PROBE_OK tidl ['TIDLExecutionProvider']\"; exit 0; fi\n"
         f'exec "{sys.executable}" "$@"\n')
     (fake / "id").write_text('#!/bin/bash\n[ "${1:-}" = -u ] && { echo "${FAKE_UID:-1000}"; exit 0; }\n'
@@ -260,6 +276,46 @@ def test_legacy_cpu_is_refused_while_tidl_works(demo):
     assert r.returncode == 2 and "yalnızca TIDL açılmadığında" in r.stdout, r.stdout + r.stderr
     assert "TIDL denemesi" in r.stdout or "tidl        : açıldı" in r.stdout
     assert "CPU ARKA UCU" not in r.stdout
+    # the probe keeps the runtime's own partition line (shown again in the --show identity block)
+    assert "tidl kartta : 1 alt-graf; Offloaded Nodes - 14, Total Nodes - 14" in r.stdout
+
+
+def test_show_identity_shows_the_cnn_the_tidl_partition_and_the_commit(demo):
+    """--show after a TIDL --prepare: model line, compile report, the runtime partition kept by --prepare
+    and the git commit, before anything else runs (the live run itself fails here: no TIDL)."""
+    _board_state(demo, be="tidl")
+    st = demo.team / ".demo_remote_state"
+    st.write_text(st.read_text() + "TIDL_RUNTIME=1 alt-graf; Offloaded Nodes - 14, Total Nodes - 14\n")
+    r = demo("--show", "--seconds", "1", dry=False, uid=0, timeout=120)
+    out = r.stdout
+    man = json.loads((ROOT / "model" / "manifest.json").read_text())
+    assert f"model       : {man['model_version']} (eğitilmiş CNN, {man['extra']['params']} parametre" in out
+    assert "sınıflar: normal, anormal titreşim, darbe" in out
+    t = man["extra"]["tidl"]
+    assert (f"tidl derleme: {t['subgraphs']} alt-graf, {t['nodes_delegated']}/{t['nodes_total']} düğüm C7x"
+            in out)
+    assert "tidl kartta : 1 alt-graf; Offloaded Nodes - 14, Total Nodes - 14" in out
+    assert "commit      : bilinmiyor (git deposu değil)" in out  # the temp team folder is not a repository
+    assert "arka uç     : TIDL" in out
+
+
+def test_identity_commit_line_in_a_git_checkout(demo):
+    """In a repository the identity block names the short commit and whether tracked files differ from it."""
+    env = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "test",
+           "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "test"}
+    g = ["git", "-C", str(demo.team)]
+    subprocess.run([*g, "init", "-q"], check=True, env=env)
+    subprocess.run([*g, "add", "scripts"], check=True, env=env)
+    subprocess.run([*g, "commit", "-q", "-m", "x"], check=True, env=env)
+    head = subprocess.run([*g, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
+    _board_state(demo, be="tidl")
+    r = demo("--show", "--seconds", "1", dry=False, uid=0, timeout=120)
+    assert f"commit      : {head} (izlenen dosyalar commit ile aynı)" in r.stdout, r.stdout
+    assert "tidl kartta" not in r.stdout  # no runtime line kept: only the compile report is shown
+    with open(demo.team / "scripts" / "stimulus.sh", "a") as fh:
+        fh.write("# local edit\n")
+    r = demo("--show", "--seconds", "1", dry=False, uid=0, timeout=120)
+    assert f"commit      : {head} (DİKKAT: izlenen dosyalarda commit dışı değişiklik var)" in r.stdout
 
 
 @pytest.mark.skipif(os.geteuid() == 0, reason="needs a pid this user cannot signal")
@@ -324,6 +380,7 @@ def test_prepare_show_stop_dry_run_end_to_end(demo):
     assert out.count("== kimlik") == 1 and "kernel      :" in out and "edgeai      :" in out
     assert "onnxruntime :" in out and "açık kalma  :" in out and "SoC sıcaklık:" in out
     assert "TIDL BU OTURUMDA YOK - CPU ARKA UCU" in out and "öz-test" in out
+    assert "model       : tmn-" in out and "tidl derleme:" in out and "commit      :" in out
     assert "UYARIM KOMUTU: square 8" in out and "CİHAZ ANOMALİSİ" in out and "özet:" in out
     assert len([ln for ln in out.splitlines() if "| CPU " in ln]) >= 3  # compact status lines, CPU label
     txt = next(takes.glob("take_*.txt")).read_text()
