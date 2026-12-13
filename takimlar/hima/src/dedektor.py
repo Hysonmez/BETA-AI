@@ -141,8 +141,18 @@ class Dedektor:
                                                    providers=["TIDLExecutionProvider", "CPUExecutionProvider"],
                                                    provider_options=[secenek, {}])
                 self.cihaz = "TIDL"
+                # onnxruntime TIDL'i başlatamazsa hata vermeden CPU'ya düşebilir (örn. root olmadan
+                # /dev/mem'e erişilemez). Gerçekte hangi sağlayıcının etkin olduğunu kontrol et.
+                etkin = self.oturum.get_providers()
+                if not etkin or etkin[0] != "TIDLExecutionProvider":
+                    self.cihaz = "CPU"
+                    _uyari("UYARI: TIDL hızlandırıcısı başlatılamadı, model CPU'da çalışıyor (çok yavaş olur). "
+                           "Kartta hızlandırıcı için root gerekir: sudo ile çalıştırın.")
             except Exception as h:  # derleme dosyaları bu modele ait değilse vb.
-                _uyari(f"TIDL ile açılamadı, CPU kullanılacak: {h}")
+                _uyari(f"UYARI: TIDL ile açılamadı, CPU kullanılacak: {h}")
+            if self.cihaz == "TIDL" and hasattr(os, "geteuid") and os.geteuid() != 0:
+                _uyari("UYARI: root olmadan çalışıyorsunuz; TIDL hızlandırıcısı root yetkisi ister. "
+                       "Hız beklenenden düşükse sudo ile çalıştırın.")
         elif cihaz == "tidl":
             _uyari("TIDL istendi ama " + ("artifacts klasörü yok" if tidl_var else
                                           "onnxruntime'da TIDLExecutionProvider yok") + "; CPU kullanılacak")

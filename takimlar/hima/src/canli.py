@@ -84,6 +84,10 @@ def main() -> int:
     ay = a.parse_args()
 
     dedektor = Dedektor(ay.model, guven_esigi=0.1, cihaz=ay.cihaz)
+    if ay.cihaz == "tidl" and dedektor.cihaz != "TIDL":
+        print("HATA: --cihaz tidl istendi ama hızlandırıcı kullanılamıyor (sudo ile çalıştırdınız mı?). "
+              "CPU'da demo çok yavaş olacağı için çıkılıyor.", file=sys.stderr)
+        return 2
     if ay.parcali:  # küçük araçlar için parçalı çıkarım (model kare başına 1 + izgara² kez çalışır)
         from parcali_deney import ParcaliDedektor
 
