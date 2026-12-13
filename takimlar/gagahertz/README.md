@@ -36,7 +36,7 @@ uv venv --python 3.12 ~/.cache/gagahertz/venv-egitim
 VIRTUAL_ENV=~/.cache/gagahertz/venv-egitim uv pip install -r training/requirements.txt
 py=~/.cache/gagahertz/venv-egitim/bin/python
 $py training/ogretmen/modeli_hazirla.py
-$py training/ogretmen/perch.py test-seti/girdi/xc1008591-000.wav
+$py training/ogretmen/perch.py test-seti/girdi/inat1483152-0078.wav
 ```
 
 ## Model

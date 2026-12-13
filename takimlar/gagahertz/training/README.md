@@ -45,10 +45,15 @@ Bu bir alan kayması: kayıtların yarısı Türkiye dışından (Avrupa'dakiler
 Almanya). Model Türkiye'de sahada doğrulanmadı.
 
 **Test: iNaturalist Türkiye** (`inat_indir.py`, araştırma düzeyi gözlemler). Seçili türlerde
-606 ses kaydı, 431 gözlemci; tür başına en az 3, medyan 7 kayıt. Lisans: 604 CC-BY-NC, 145 CC-BY,
-33 CC0, 1 CC-BY-NC-SA (tüm türler). Hiçbiri eğitime girmez. Test gözlemcilerinin Xeno-canto ve
+606 ses kaydı, 182 gözlemci; tür başına en az 3, medyan 7 kayıt. Lisans: 470 CC-BY-NC, 111 CC-BY,
+24 CC0, 1 CC-BY-NC-SA (seçili türler; tüm türlerde 783 kayıt, 219 gözlemci). Hiçbiri eğitime girmez. Test gözlemcilerinin Xeno-canto ve
 komşu ülke iNaturalist kayıtları eğitimden çıkarılır (kaydeden ayrıklığı, ad eşleşmesiyle).
-Test seti (en çok 500 adet 5 sn klip) bu kayıtlardan kesilecek.
+Test seti (en çok 500 adet 5 sn klip) bu kayıtlardan kesilir: `test_seti_yap.py`, ayrıntı
+[test-seti/README.md](../test-seti/README.md).
+
+**Test "kuş yok": iNaturalist Türkiye kuş dışı** (`inat_indir.py --kume kusdisi`): 95 ses kaydı
+(56 böcek, 20 memeli, 17 amfibi, 2 sürüngen; 25 takson, 54 gözlemci). Lisans: 74 CC-BY-NC, 15 CC-BY,
+6 CC0. Hiçbiri eğitime girmez; gözlemcisi eğitim verisinde kaydı olanlar test seçiminde atlanır.
 
 **"Kuş yok" sınıfı (`kus_yok`):** altı ülke ve dünya genelindeki çekirge, kurbağa, yarasa ve kara
 memelisi kayıtları (arka planında başka tür işaretli olanlar ve 10 dakikadan uzunlar hariç; gruplar
@@ -66,6 +71,8 @@ python3 training/veri/xc_indir.py sec                  # turler.csv, kayitlar.cs
 python3 training/veri/xc_indir.py indir                # sesler; yarıda kalırsa yeniden çalıştırın
 python3 training/veri/inat_indir.py indir              # iNat sesleri -> WAV (ffmpeg)
 python3 training/veri/inat_indir.py --kume egitim indir
+python3 training/veri/inat_indir.py --kume kusdisi meta   # iNat Türkiye kuş dışı (test kus_yok)
+python3 training/veri/inat_indir.py --kume kusdisi indir
 python3 training/veri/bol.py                           # bolme.csv, docs/veri-atiflari.csv
 ```
 

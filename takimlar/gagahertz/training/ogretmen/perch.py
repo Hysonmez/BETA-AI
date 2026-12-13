@@ -43,6 +43,27 @@ class Perch:
             next(satirlar)
             self.siniflar = [satir[0] for satir in satirlar]
 
+    @staticmethod
+    def normalle(mono: np.ndarray) -> np.ndarray | None:
+        """Ortalamayı çıkarır, tepe genliği 0,25'e getirir; sessiz pencere için None."""
+        mono = mono - mono.mean()
+        tepe = np.max(np.abs(mono))
+        if tepe == 0:
+            return None
+        return (mono * (np.float32(0.25) / tepe)).astype(np.float32)
+
+    def logitler(self, pencereler: np.ndarray, parti: int = 32) -> np.ndarray:
+        """[N, 160000] 32 kHz pencereler → [N, sınıf] ham logit (normalleştirme burada yapılır).
+        Sessiz pencerelerin satırı NaN olur."""
+        cikti = np.full((len(pencereler), len(self.siniflar)), np.nan, dtype=np.float32)
+        normal = [(i, self.normalle(p)) for i, p in enumerate(pencereler)]
+        normal = [(i, p) for i, p in normal if p is not None]
+        for b in range(0, len(normal), parti):
+            grup = normal[b:b + parti]
+            x = tf.convert_to_tensor(np.stack([p for _, p in grup]))
+            cikti[[i for i, _ in grup]] = self.cikarim(inputs=x)["label"].numpy()
+        return cikti
+
     def ses_dosyasini_isle(self, yol: Path) -> Iterator[PencereSonucu]:
         with sf.SoundFile(yol) as ses:
             if not ses.frames:
@@ -59,12 +80,10 @@ class Perch:
                 eksik = PENCERE_ORNEK - len(mono)
                 if eksik > 0:
                     mono = np.pad(mono, (eksik // 2, eksik - eksik // 2))
-                mono -= mono.mean()
-                tepe = np.max(np.abs(mono))
-                if tepe == 0:
+                mono = self.normalle(mono)
+                if mono is None:
                     yield PencereSonucu(baslangic, konum / kaynak_hiz, 0.0, [])
                     continue
-                mono *= np.float32(0.25) / tepe
 
                 baslama = time.perf_counter()
                 logitler = self.cikarim(inputs=tf.convert_to_tensor(mono[None, :]))["label"].numpy()[0]
