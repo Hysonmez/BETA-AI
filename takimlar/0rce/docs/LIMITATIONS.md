@@ -35,8 +35,10 @@
    yaklaşık −3,25'te doyuyor. Bu durum INT16'da ve kırpma ayarı kapatıldığında da sürüyor. Sınıf kararını nadiren
    etkiliyor (test argmax uyumu 0,983, F1 farkı ≈0,00005, yani 0,005 yüzde puanı). Gerçek O1'de de aynı kartta TIDL
    ↔ CPU argmax uyumu 0,9833, en büyük logit farkı 3,03 (`benchmarks/o1_2026-12-11/resmi_calistir/ozet.json`).
-7. **Sensör okuma.** Sürücü FIFO ya da veri-hazır kesmesi yerine 375 Hz'de yoklama yapar. Okuma ayrı iş
-   parçacığında, sınırlı kuyrukla yapılır. Gerçek O1'deki etkisi ölçüldü: md. 28.
+7. **Sensör okuma.** Varsayılan kipte (`poll`) sürücü veri-hazır kesmesi ya da FIFO yerine 375 Hz'de yoklama
+   yapar. Okuma ayrı iş parçacığında, sınırlı kuyrukla yapılır. Gerçek O1'deki etkisi ölçüldü: md. 28. Donanım
+   FIFO okuma kipi uygulandı, isteğe bağlı (`--imu-read-mode fifo` / `TINY_AERO_IMU_READ_MODE`), kartta henüz
+   doğrulanmadı ([SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §3b).
 8. **Sensör zinciri farkı.** Eğitim verisi ArduPilot'un filtrelediği IMU loglarından geliyor (ivme 20 Hz, jiro
    46 Hz); kartta ICM-20948 DLPF'si (ivme 23,9 Hz, jiro 51,2 Hz) yakın bant genişliğine ayarlandı ama filtre
    türleri farklıdır. Modelin en çok dayandığı ~100 Hz bileşeni her iki zincirde de durdurma bandındadır, yani
@@ -63,7 +65,12 @@
 15. **Kapsam dışı bırakılanlar.** Barometre/pusula füzyonu ve ArduPilot/JSBSim dijital ikizi bu teslimde yok:
     etiketli veri ve kart doğrulaması olmadan eklemek doğrulanamaz iddia olurdu.
 16. **Kaynak izlenebilirliği.** `run.json` dosyalarında ve `manifest.extra` içinde `git_sha` "unknown"dır;
-    sonuçlar modele yalnızca `onnx_sha256` (ve kontrol noktası SHA256'sı) ile bağlıdır.
+    sonuçlar modele yalnızca `onnx_sha256` (ve kontrol noktası SHA256'sı) ile bağlıdır. Köken notu: bugünkü
+    `model/tinymotionnet.onnx` dosyasının SHA256'sı `model/manifest.json` → `onnx_sha256` ile aynıdır
+    (`3f25a9a1…5031853`); bu dosya repoya `83f6449` commit'iyle (2026-12-10, v2 şiddet başlığı) girdi ve o tarihten
+    beri değişmedi. Sonraki `67e98d4` yalnızca `manifest.json`'a alan ekledi, ONNX'e dokunmadı. İlk final model
+    (v1, `a286798f…`) `2161a73` ile girmişti. Bu bağ git geçmişinden okunur (`git log -- model/`); modeli
+    üreten eğitim koşusunun commit'i manifestte kayıtlı değildir.
 17. **Hasar şiddeti uçuş koşullarıyla karışabilir.** Her motor için yalnızca bir %5 ve bir %10 uçuşu var; başlık
     hasar düzeyi yerine uçuşa özgü koşulları (batarya, rüzgâr) da öğrenmiş olabilir. Görülmemiş M4 motorunda
     FAULT_M4_10 pencerelerinin %32'si (60/187) `hafif` sayıldı (uçuş doğruluğu 0,679); baskın hata ağırın hafif
@@ -103,7 +110,8 @@
    sınıflandırıcı etiketi ise dinlenme pencerelerinin 105/530'unda `abnormal_vibration` idi
    (`benchmarks/o1_2026-12-11/oturum_olcumleri/selftest.json`, `rehearsal_ozet.json`). Uyarım yine de mekanik değildir
    ve sınıflandırıcının bu sırada verdiği etiket teşhis sayılmaz. Uzaktan demonun kurallara uygunluğu forumda
-   (/t/1049) destekleniyor ama belgelerle çelişiyor ve SSS'ye girmedi.
+   (/t/1049) destekleniyor ama belgelerle çelişiyor; 2026-12-13 itibarıyla SSS'ye girmedi ve 2026-12-11 tarihli ek
+   soru yanıtsız.
 25. **Olay düzeyinde yanlış alarm ve gecikme takası.** Sağlam test uçuşlarında (117 s) varsayılan ayarla hâlâ 3 yanlış
    alarm bölümü var (eski ayarla 8). Kalıcılık artırıldığı için hafif hasarda (%5) tespit 4,7–4,9 s'ye uzadı.
    Eğitim/doğrulamada seçilen ayarın test gecikmesi seçim verisindekinden kötü (ortanca 2,74 s ↔ 0,80 s). Uçuşlar
@@ -133,18 +141,20 @@
    `guven_araliklari.json`).
 28. **Gerçek O1'de yoklamalı okuma zaman boşlukları üretiyor.** 15 dakikalık TIDL testinde (kart hareketsiz) etkin
    örnekleme hızı 372,0 Hz (beklenen 375, ~%0,8 örnek kaçtı) ve pencerelerin **%2,4'ü (255) `timestamp_gap`** ile
-   geçersiz sayıldı; 54 kısa SENSOR_INVALID bölümü (her biri ~4 pencere, aralar 2,7–55 s). Sürücü sensörü donanım
-   FIFO'su olmadan zamanlayıcıyla yokluyor; Linux süreci kısa süre beklettiğinde örnek kaçıyor. Güvenlik mantığı
+   geçersiz sayıldı; 54 kısa SENSOR_INVALID bölümü (her biri ~4 pencere, aralar 2,7–55 s). Ölçüm varsayılan `poll` kipiyle yapıldı: sürücü
+   sensörü donanım FIFO'su olmadan zamanlayıcıyla yokluyor; Linux süreci kısa süre beklettiğinde örnek kaçıyor. Güvenlik mantığı
    tasarlandığı gibi çalıştı (alarm yerine "sensör verisi geçersiz", yanlış anomali alarmı 0), ama bu sürelerde izleme
    kör kalır. Kart dışındaki uzun süreli akış testi (ARM64, 3 × 20 dk) sentetik kaynakla yapıldığı için bu kayıp orada
-   görülemezdi. Düzeltme
-   (ICM-20948 donanım FIFO'su ile okuma) yapılmadı ve kartta yeniden ölçülmedi
-   (`benchmarks/o1_2026-12-11/dayaniklilik_15dk/`).
+   görülemezdi (`benchmarks/o1_2026-12-11/dayaniklilik_15dk/`). Önerilen düzeltme olan ICM-20948 donanım FIFO
+   okuma kipi uygulandı, isteğe bağlı (`--imu-read-mode fifo` / `TINY_AERO_IMU_READ_MODE`), kartta henüz
+   doğrulanmadı: yalnızca yazmaç simülatörüyle test edildi, varsayılan `poll` kaldı. Kart ölçümü bir sonraki
+   randevuda yapılacak ([DEMO_GUIDE.md](DEMO_GUIDE.md) §0.4, [SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §3b).
 29. **Bu küçük modelde TIDL CPU'dan hızlı değil ve CPU'yu boşaltmıyor.** Gerçek O1'de model tek başına TIDL ile
    1,37 ms, Cortex-A53 CPU ile 1,06 ms (2000 tekrar); 30 s canlı izlemede süreç TIDL ile tek çekirdeğin %44,1'ini, CPU
    arka ucuyla %40,9'unu kullandı. TIDL'e veri aktarma ve çağrı maliyeti ≈24 bin parametrelik (ONNX) modelin hesabından
    büyük; yükün çoğu sensör okuma ve izleme katmanlarından geliyor (tüm hat pencere başına 13,3 ms, çıkarım 1,7 ms).
-   TIDL hızlandırıcı koşulu ve ölçeklenebilirlik için kullanılır; hız ya da CPU kazancı iddia edilmez
+   TIDL, yarışmanın hızlandırıcı kullanımı koşulu için kullanılır; hız ya da CPU kazancı iddia edilmez. Daha
+   büyük modellerde TIDL'in kazanç sağlayacağı da bu projede ölçülmedi, bu yüzden ölçeklenebilirlik iddiası yoktur
    (`benchmarks/o1_2026-12-11/oturum_olcumleri/benchmark_*.txt`, `cpu_kullanimi.json`).
 30. **Alarm kuralı modelin görmediği uçuşlarda çok yanlış alarm veriyor (OOF).** ADR-0016'nın (6, 3) kuralı LOMO
    modelleriyle katlar dışında (ADR-0020 (c), 3,44 dk sağlam akış) 29 yanlış alarm bölümü verdi (saatte 506; sayım %95

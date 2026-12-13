@@ -1,11 +1,17 @@
 # Proje durumu
 
-Son güncelleme: 2026-12-11. Genel durum: **YAZILIM HAZIR / GERÇEK O1'DE ÇALIŞTI (uzaktan erişim kartı) / DEMO VİDEOSU BEKLİYOR**.
+Son güncelleme: 2026-12-13. Genel durum: **YAZILIM HAZIR / İLK GERÇEK O1 OTURUMU YAPILDI (2026-12-11, uzaktan erişim kartı) / DEMO VİDEOSU HENÜZ ÇEKİLMEDİ / SONRAKİ RANDEVU PLANLANDI**.
+
+Kısaca: ilk uzaktan erişim oturumunda resmî `calistir.py` kartta TIDL ile `basarili` döndü
+([`benchmarks/o1_2026-12-11/README.md`](../benchmarks/o1_2026-12-11/README.md)). Demo videosu kaydedilmedi.
+Sonraki randevuda yapılacakların sırası [DEMO_GUIDE.md](DEMO_GUIDE.md) §0.0'dadır: kurulum, temiz klondan
+yeniden resmî koşu, video çekimi, 15 dk FIFO dayanıklılık testi, hızlandırıcı ölçümü. Teslim son tarihi
+20 Aralık 2026 23.59 TSİ.
 
 ## Tamamlananlar
 - Resmî şartname, doküman sayfaları, `olcum/` betikleri ve forum Edge AI kategorisi incelendi; uyumluluk matrisi: [COMPETITION_COMPLIANCE.md](COMPETITION_COMPLIANCE.md).
 - Fork ve takım klasörü `takimlar/0rce/`; `olcum/kontrol.py --takim 0rce` hatasız.
-- Runtime: sensör soyutlaması (ICM-20948 SPI, CSV oynatma, sentetik), doğrulayıcı, ONNX/TIDL backend politikası, olay durum makinesi, CLI, çevrimdışı pano; 370 otomatik test ([TESTING.md](TESTING.md)).
+- Runtime: sensör soyutlaması (ICM-20948 SPI, CSV oynatma, sentetik), doğrulayıcı, ONNX/TIDL backend politikası, olay durum makinesi, CLI, çevrimdışı pano; 464 otomatik test (2026-12-13, `python -m pytest -q tests`: 464 passed; [TESTING.md](TESTING.md)).
 - Sağlık katmanı: sağlık skoru ve sağlık uyarısı (kademeli düşüş; öncü süre iddia edilmez), açıklanabilir alarm, bilinmeyen örüntü dedektörü, jiroskop sapma izleme; doğrulama ham çıktıları `benchmarks/dogrulama_2026-12-09/`.
 - Tek komutlu demo başlatıcı `scripts/demo.sh` ([DEMO_GUIDE.md](DEMO_GUIDE.md)).
 - E04 (dar ağ, 2.723 parametre): doğrulama 0,967 ± 0,007 (3 tohum; yeniden çalıştırıldı).
@@ -42,18 +48,27 @@ Son güncelleme: 2026-12-11. Genel durum: **YAZILIM HAZIR / GERÇEK O1'DE ÇALI�
 
 - **Gerçek O1 oturumu (2026-12-11, uzaktan erişim kartı):** Edge AI paketi oturumda kuruldu (1 yeniden başlatma). Resmî `calistir.py` TIDL ile `basarili` (macro F1 0,9499, `tidl_aktif` 1, TIDL ↔ CPU uyumu 0,9833, 1,47 / 1,54 ms); canlı ICM-20948 375,0 Hz; öz-test tepkisi güçlü (ivme ~437–533 mg); TIDL + öz-test demo provası (cihaz anomalisi 0,60–0,92 s, dinlenmede yanlış bölüm 0); servis + MAVLink 60 s (1195 çerçeve, 0 hata); 15 dk TIDL dayanıklılık testi (yanlış alarm 0, RSS sabit 59,8 MB). Olumsuz bulgular: TIDL bu modelde CPU'dan hızlı değil (1,37 ↔ 1,06 ms) ve CPU yükünü azaltmıyor (%44,1 ↔ %40,9); yoklamalı okuma 15 dakikada pencerelerin %2,4'ünü geçersiz kıldı (`benchmarks/o1_2026-12-11/`). Oturumda bulunan çıktı yolu hatası `board_day.sh`'ta düzeltildi (`055f130`).
 
+- Donanım FIFO okuma kipi (`7c21116`, ilk O1 oturumundan sonra): uygulandı, isteğe bağlı (`--imu-read-mode fifo` / `TINY_AERO_IMU_READ_MODE`), kartta henüz doğrulanmadı; varsayılan `poll` kaldı. Yalnızca yazmaç simülatörüyle test edildi ([SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §3b).
+
+- Tek randevuda çekim için `demo_remote.sh --prepare` / `--show --auto-stimulus` / `--cpu` / `--stop` ve ön kayıtlı öz-test kuralı (ADR-0013 ek 2026-12-12); yalnızca kart dışı kuru çalıştırmayla denendi.
+
+- ADR-0021 (ön kayıtlı genelleme denemeleri, LOMO): üç aday da olumsuz; jüri modeli değişmedi ([LIMITATIONS.md](LIMITATIONS.md) md. 27).
+
 - Belgeler (2026-12-11): README'ye "Bir bakışta" bloğu, test erişim kaydının tamamlanması, DronePropA atfı, ham kanıt dizini (`benchmarks/README.md`), güven aralıkları (`benchmarks/guven_araliklari.json`), teknik rapora ADR-0017/0018.
 
-## Bekleyenler (donanım)
-- Demo videosu: uzaktan erişim kartında yeni bir randevuyla çekilecek (akış ve prova hazır; [BLOCKERS.md](BLOCKERS.md) B5).
-- Yoklamalı okuma boşlukları: ICM-20948 donanım FIFO'su ile okuma düzeltmesi ve kartta yeniden ölçüm (yapılmadı; [LIMITATIONS.md](LIMITATIONS.md) md. 28).
+## Bekleyenler (donanım; sonraki randevu, [DEMO_GUIDE.md](DEMO_GUIDE.md) §0.0)
+- Demo videosu: henüz çekilmedi; bir sonraki uzaktan erişim randevusunda çekilecek (akış ve prova hazır; [BLOCKERS.md](BLOCKERS.md) B5).
+- Temiz yeniden sertifikalama: ilk oturumdaki resmî özet `commit_disi_degisiklik: true` kaydetti; `main`'in temiz klonundan `calistir.py` yeniden koşulacak (`basarili`, `tidl_aktif` 1, `commit_disi_degisiklik` false).
+- Yoklamalı okuma boşlukları: donanım FIFO okuma kipi uygulandı, isteğe bağlı (`--imu-read-mode fifo` / `TINY_AERO_IMU_READ_MODE`), kartta henüz doğrulanmadı; 15 dk kart testi bekliyor ([LIMITATIONS.md](LIMITATIONS.md) md. 28, [BLOCKERS.md](BLOCKERS.md) B11).
 - ADR-0020 tohum 2 ve 3 (makine boşalınca; koşulamazsa sınırlama olarak kalır, LIMITATIONS md. 31).
 - Uzaktan demo: takım kararı, demo uzaktan erişim kartında çekilir ve videoda açıkça belirtilir; ek sorunun yanıtı bekleniyor (BLOCKERS B9).
-- Teslim: `tiny-aero/dev` → `main` birleştirme, Actions etkinleştirme, başvuru formu ([SUBMISSION_CHECKLIST.md](SUBMISSION_CHECKLIST.md)).
+- Teslim: fork public ve `main` 2026-12-13 itibarıyla güncel; Actions etkin ama henüz koşu yok (B8); sonraki değişikliklerin `main`'e alınması ve başvuru formu ([SUBMISSION_CHECKLIST.md](SUBMISSION_CHECKLIST.md)).
 
 ## Yeni bir kart oturumunda ilk komutlar
+Tam sıra: [DEMO_GUIDE.md](DEMO_GUIDE.md) §0.0.
 ```bash
 cd <fork>/takimlar/0rce
+sudo bash scripts/remote_session.sh --setup   # her randevuda: Edge AI paketi kurulumu (gerekirse bir kez reboot)
 bash scripts/remote_session.sh --check   # ortam ön kontrolü
 sudo bash scripts/remote_session.sh      # board_day.sh + otomatik demo provası + sonuç paketi (scp / --base64)
 cat benchmarks/o1_*/OZET.md      # ilk oturumun sonuçları: benchmarks/o1_2026-12-11/README.md
