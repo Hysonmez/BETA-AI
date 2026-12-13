@@ -289,7 +289,10 @@ def test_show_identity_shows_the_cnn_the_tidl_partition_and_the_commit(demo):
     r = demo("--show", "--seconds", "1", dry=False, uid=0, timeout=120)
     out = r.stdout
     man = json.loads((ROOT / "model" / "manifest.json").read_text())
-    assert f"model       : {man['model_version']} (eğitilmiş CNN, {man['extra']['params']} parametre" in out
+    # the deployed ONNX graph's count (as in the README), not the training-time trunk + head count
+    n = man["extra"]["params_onnx_after_bn_fold"]
+    assert f"model       : {man['model_version']} (eğitilmiş CNN, ONNX'te {n} parametre" in out
+    assert f" {man['extra']['params']} parametre" not in out
     assert "sınıflar: normal, anormal titreşim, darbe" in out
     t = man["extra"]["tidl"]
     assert (f"tidl derleme: {t['subgraphs']} alt-graf, {t['nodes_delegated']}/{t['nodes_total']} düğüm C7x"
@@ -316,6 +319,8 @@ def test_identity_commit_line_in_a_git_checkout(demo):
         fh.write("# local edit\n")
     r = demo("--show", "--seconds", "1", dry=False, uid=0, timeout=120)
     assert f"commit      : {head} (DİKKAT: izlenen dosyalarda commit dışı değişiklik var)" in r.stdout
+    # run as root in the operator's repo: git status must not refresh (and re-own) .git/index
+    assert "git --no-optional-locks" in (ROOT / "scripts" / "demo_remote.sh").read_text()
 
 
 @pytest.mark.skipif(os.geteuid() == 0, reason="needs a pid this user cannot signal")

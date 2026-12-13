@@ -172,6 +172,10 @@ t = {}
 if p.is_file():
     o = json.loads(p.read_text(encoding="utf-8"))
     t = next((x for x in o.get("takimlar", []) if x.get("takim") == team), {})
+    # calistir.py records the board host name (platform.node()); it never reaches an archived file
+    if isinstance(o.get("ortam"), dict) and "makine" in o["ortam"]:
+        o["ortam"]["makine"] = "<kaldirildi>"
+        p.write_text(json.dumps(o, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 s = t.get("sonuc") or {}
 print(json.dumps({
     "kaynak_depo": url, "dal": branch, "klon_commit": head,
@@ -179,6 +183,7 @@ print(json.dumps({
     "durum": t.get("durum"), "hata": t.get("hata"), "metrik_adi": s.get("metrik_adi"),
     "metrik_degeri": s.get("metrik_degeri"), "tidl_aktif": (s.get("ek_metrikler") or {}).get("tidl_aktif"),
     "temiz": t.get("durum") == "basarili" and t.get("commit_disi_degisiklik") is False,
+    "not": "ozet.json içindeki ortam.makine (kartın ana makine adı) arşivlenirken '<kaldirildi>' yapıldı",
 }, ensure_ascii=False, indent=1))
 EOF
     local home_pair=()
@@ -261,6 +266,10 @@ out = {"fifo": metrics(dst / "live_fifo.jsonl"),
 if ref.is_file():
     out["poll_2026_12_11"] = metrics(ref)
     out["poll_kaynak"] = "benchmarks/o1_2026-12-11/dayaniklilik_15dk/live_tidl_15dk.jsonl.gz"
+out["yontem_notu"] = ("İki sütun da ham kayıtlardan bu betikle aynı yöntemle yeniden hesaplandı: süre = "
+                     "summary kaydındaki elapsed_s, p99 = pencere latency_ms değerlerinin numpy yüzdeliği. "
+                     "Bu yüzden poll (2026-12-11) sütunu, o klasördeki ozet.json/README ile son basamakta "
+                     "farklı olabilir (ör. süre 907,5 / 907,2 s); bu bir çelişki değil, hesap yöntemi farkıdır.")
 if dry:
     out["uyari"] = "KURU ÇALIŞTIRMA: simüle IMU, CPU; O1 sonucu DEĞİLDİR"
 print(json.dumps(out, ensure_ascii=False, indent=1))
@@ -287,6 +296,12 @@ echo "çıktı       : ${OUT#"$HERE"/}"
 [ "$DO_PERF" -eq 1 ] && step "hızlandırıcı ölçümü (tidl_perf.py)" perf
 [ "${#STEPS[@]}" -gt 0 ] || { echo "HATA: tüm adımlar atlandı"; exit 2; }
 
+# every archived text file, not only the official step: absolute paths (operator home, team folder) never
+# reach a file meant for benchmarks/ (tidl_perf console, TIDL/EP error text, soak console)
+SCRUB_PAIRS=("$HERE" "<takim>")
+[ "${#OPHOME}" -gt 1 ] && SCRUB_PAIRS+=("$OPHOME" "~")
+scrub "$OUT" "${SCRUB_PAIRS[@]}" || echo "UYARI: yol temizliği başarısız"
+
 {
     echo "# Kart oturumu ölçümleri ($DAY)"
     echo
@@ -294,7 +309,8 @@ echo "çıktı       : ${OUT#"$HERE"/}"
         echo "**KURU ÇALIŞTIRMA: simüle IMU ve CPU; bu klasör O1 doğrulaması DEĞİLDİR.**"
     else
         echo "Bu klasördeki dosyalar \`scripts/board_session.sh\` ile üretildi. Kartın kimliği ve Edge AI sürümleri"
-        echo "her alt klasörün kendi kaydındadır (\`resmi_calistir_temiz/ozet.json\` → \`ortam\`, \`tidl_perf/tidl_perf.json\` → \`ortam\`)."
+        echo "her alt klasörün kendi kaydındadır (\`resmi_calistir_temiz/ozet.json\` → \`ortam\`, \`tidl_perf/tidl_perf.json\` → \`ortam\`;"
+        echo "kartın ana makine adı ve mutlak yollar arşivlenmeden önce kaldırılır)."
     fi
     echo
     echo "| Adım | Durum |"
@@ -338,6 +354,8 @@ if k:
     for name, key, nd in rows:
         print(f"| {name} | {f(a.get(key), nd)} | {f(b.get(key), nd)} |")
     print(f"\nFIFO modu kayıtta doğrulandı (konsol satırı): {k.get('fifo_okuma_modu_kullanildi')}\n")
+    if k.get("yontem_notu"):
+        print(f"Not: {k['yontem_notu']}\n")
 p = load("tidl_perf/tidl_perf.json")
 if p:
     print("## Hızlandırıcı ölçümü (`tidl_perf/tidl_perf.json`)\n")

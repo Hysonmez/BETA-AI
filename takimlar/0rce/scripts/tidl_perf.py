@@ -258,7 +258,10 @@ def _time_session(name: str, sess, inp: str, shape: List[int], a, log: Callable[
     return res
 
 
-def measure_backend(name: str, a, log: Callable[[str], None]) -> Dict[str, Any]:
+def measure_backend(name: str, a, log: Callable[[str], None],
+                    checkpoint: Optional[Callable[[Dict[str, Any]], None]] = None) -> Dict[str, Any]:
+    """``checkpoint(res)`` is called with the timing result before profiling opens a second session, so a
+    native crash or hang there never loses the idle / under-load timings already on disk."""
     model, status = open_backend(name, Path(a.model_dir), a.probe_timeout)
     if model is None:
         log(f"{name}: {status['durum']} ({status['neden']})")
@@ -271,6 +274,8 @@ def measure_backend(name: str, a, log: Callable[[str], None]) -> Dict[str, Any]:
     art = (model.model_dir / model.manifest.tidl_artifacts_dir) if model.manifest.tidl_artifacts_dir else None
     del model  # release the timed session before the profiling session opens
     gc.collect()
+    if checkpoint is not None:
+        checkpoint({**res, "ort_profili": {"durum": "yarım", "neden": "profil oturumu henüz bitmedi"}})
     if a.profile_runs > 0:
         log(f"{name}: ONNX Runtime profili ({a.profile_runs} çağrı)")
         if name == "tidl":
@@ -345,9 +350,23 @@ def main(argv=None) -> int:
         "ayarlar": {"iterations": a.iterations, "warmup": a.warmup, "load_procs": a.load_procs,
                     "profile_runs": a.profile_runs, "intra_op_threads": 1},
         "arka_uclar": {},
+        "tamamlandi": False,
     }
+    out_path = Path(a.out)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+
+    def save() -> None:  # whole file rewritten each time (atomic rename): a partial run still leaves valid JSON
+        tmp = out_path.with_name(out_path.name + ".tmp")
+        tmp.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        os.replace(tmp, out_path)
+
     for b in backends:
-        out["arka_uclar"][b] = measure_backend(b, a, log)
+        def checkpoint(partial: Dict[str, Any], b: str = b) -> None:
+            out["arka_uclar"][b] = partial
+            save()
+
+        out["arka_uclar"][b] = measure_backend(b, a, log, checkpoint)
+        save()
     ab = out["arka_uclar"]
     if all(isinstance(ab.get(k), dict) and ab[k].get("durum") == "olculdu" for k in ("tidl", "cpu")):
         out["karsilastirma"] = compare(ab["tidl"], ab["cpu"])
@@ -359,8 +378,8 @@ def main(argv=None) -> int:
     if not out["o1_tidl_olcumu"]:
         out["uyari"] = ("TIDL ölçülmedi ya da kuru çalıştırma: bu dosya O1 hızlandırıcı ölçümü DEĞİLDİR "
                         "(yalnızca yazılımın sınaması)")
-    Path(a.out).parent.mkdir(parents=True, exist_ok=True)
-    Path(a.out).write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    out["tamamlandi"] = True
+    save()
     for b, r in ab.items():
         if r.get("durum") == "olculdu":
             i = r["bosta"]
@@ -369,7 +388,11 @@ def main(argv=None) -> int:
                 + (f"yük altında p50 {y['p50_ms']:.3f} ms p99 {y['p99_ms']:.3f} ms" if "p50_ms" in y else "yük yok"))
         else:
             log(f"{b.upper()}: {r.get('durum')} ({r.get('neden')})")
-    log(f"yazıldı: {a.out}")
+    try:  # relative path only: an absolute one would put the operator's home folder into an archived console
+        shown = str(out_path.resolve().relative_to(HERE))
+    except ValueError:
+        shown = out_path.name
+    log(f"yazıldı: {shown}")
     return 0 if any(r.get("durum") == "olculdu" for r in ab.values()) else 1
 
 

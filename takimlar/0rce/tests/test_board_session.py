@@ -128,6 +128,9 @@ def test_official_step_archives_a_clean_clone_run(tmp_path, fake_repo):
     log = (dst / "0rce" / "calistirma.log").read_text()
     assert "<cikti>/x" in log and "~/y" in log and str(tmp_path) not in log  # temp and home paths scrubbed
     assert "uygun" in (dst / "kontrol.txt").read_text()
+    # the board host name recorded by calistir.py (ortam.makine) is never archived
+    assert json.loads((dst / "ozet.json").read_text())["ortam"]["makine"] == "<kaldirildi>"
+    assert "makine" not in (dst / "ozet.csv").read_text()
     # the clone (under the operator's home) and the calistir.py output are removed
     assert not list((tmp_path / "home").glob("tiny-aero-*"))
     assert not list(tmp_path.glob("tiny-aero-calistir.*"))  # calistir.py output lived in TMPDIR, removed too
@@ -157,6 +160,7 @@ def test_soak_and_perf_dry_run_end_to_end(tmp_path):
     k = json.loads((soak / "karsilastirma.json").read_text())
     assert k["kuru_calistirma"] is True and "DEĞİLDİR" in k["uyari"]
     assert k["fifo_okuma_modu_kullanildi"] is True
+    assert "ham kayıtlardan" in k["yontem_notu"]  # recomputed columns may differ from the committed summary
     assert k["fifo"]["kaynak"].startswith("dryrun-sim:") and k["fifo"]["arka_uc"] == "cpu"
     assert k["fifo"]["pencere"] > 0 and k["fifo"]["etkin_ornekleme_hz"] > 0
     # the reference column is read from the committed 2026-12-11 poll-mode soak, not typed in
@@ -169,6 +173,40 @@ def test_soak_and_perf_dry_run_end_to_end(tmp_path):
     assert p["arka_uclar"]["cpu"]["durum"] == "olculdu"
     ozet = (out / "OZET.md").read_text()
     assert "KURU ÇALIŞTIRMA" in ozet and "FIFO" in ozet and "poll (2026-12-11)" in ozet and "CPU | boşta" in ozet
+    assert "hesap yöntemi farkıdır" in ozet
+
+
+def test_whole_output_folder_is_scrubbed_of_home_and_team_paths(tmp_path):
+    """Output under the operator's home: tidl_perf console and every other archived text file name no
+    absolute home or team-folder path (only the official step had its own scrub before)."""
+    pytest.importorskip("onnxruntime")
+    home = tmp_path / "home"
+    out = home / "bench" / "o1_x"
+    r = _run(tmp_path, "--skip-official", "--skip-soak", TINY_AERO_BOARD_OUT=str(out),
+             TINY_AERO_PERF_ARGS="--backends cpu --iterations 10 --warmup 1 --no-load --profile-runs 3")
+    assert r.returncode == 0, r.stdout + r.stderr
+    texts = {f: f.read_text() for f in out.rglob("*") if f.is_file()}
+    assert any(f.name == "konsol.txt" for f in texts) and "[tidl_perf] yazıldı: " in texts[out / "tidl_perf" / "konsol.txt"]
+    for f, t in texts.items():
+        assert str(home) not in t and str(ROOT) not in t, f
+    assert not list(out.rglob("*.tmp"))
+
+
+def test_scrub_replaces_home_and_team_paths_in_all_text_files(tmp_path):
+    """The final whole-folder scrub (OPHOME -> '~', team folder -> '<takim>'), longest path first."""
+    home = tmp_path / "home"
+    team = home / "repo" / "takimlar" / "0rce"
+    d = tmp_path / "out" / "x"
+    d.mkdir(parents=True)
+    (d / "a.json").write_text(json.dumps({"neden": f"artifacts at {team}/model/a.bin"}))
+    (d / "b.txt").write_text(f"log {home}/z\n")
+    (d / "c.bin").write_bytes(str(home).encode())
+    py = SCRIPT.read_text().split("SCRUB_PY='", 1)[1].split("'\n", 1)[0]
+    subprocess.run([sys.executable, "-c", py, str(tmp_path / "out"), str(team), "<takim>", str(home), "~"],
+                   check=True)
+    assert json.loads((d / "a.json").read_text())["neden"] == "artifacts at <takim>/model/a.bin"
+    assert (d / "b.txt").read_text() == "log ~/z\n"
+    assert (d / "c.bin").read_bytes() == str(home).encode()  # binary / unknown suffix untouched
 
 
 # ------------------------------------------------------------------------------------------ tidl_perf
@@ -233,3 +271,35 @@ def test_tidl_perf_dry_run_never_tries_tidl(tmp_path, monkeypatch):
 def test_tidl_perf_rejects_bad_arguments(tmp_path, argv):
     assert tp.main(["--out", str(tmp_path / "p.json"), *argv]) == 2
     assert not (tmp_path / "p.json").exists()
+
+
+def test_tidl_perf_writes_timings_before_profiling(tmp_path, monkeypatch):
+    """A crash or hang in the profiling session (second in-process session) never loses the timings: the
+    JSON on disk already holds them, marked incomplete."""
+    pytest.importorskip("onnxruntime")
+    monkeypatch.delenv("TINY_AERO_DRY_RUN", raising=False)
+    out = tmp_path / "p.json"
+    seen = {}
+
+    def crash(*_a, **_k):
+        seen.update(json.loads(out.read_text()))
+        raise KeyboardInterrupt  # stands in for a crash that 'except Exception' would not catch
+
+    monkeypatch.setattr(tp, "ort_profile", crash)
+    with pytest.raises(KeyboardInterrupt):
+        tp.main(["--out", str(out), "--backends", "cpu", "--iterations", "10", "--warmup", "1", "--no-load"])
+    d = json.loads(out.read_text())
+    assert d == seen and d["tamamlandi"] is False
+    c = d["arka_uclar"]["cpu"]
+    assert c["durum"] == "olculdu" and c["bosta"]["n"] == 10 and c["ort_profili"]["durum"] == "yarım"
+
+
+def test_tidl_perf_final_file_is_complete_and_names_no_absolute_path(tmp_path, monkeypatch, capsys):
+    pytest.importorskip("onnxruntime")
+    monkeypatch.delenv("TINY_AERO_DRY_RUN", raising=False)
+    out = tmp_path / "p.json"
+    assert tp.main(["--out", str(out), "--backends", "cpu", "--iterations", "5", "--warmup", "1", "--no-load",
+                    "--no-profile"]) == 0
+    assert json.loads(out.read_text())["tamamlandi"] is True and not list(tmp_path.glob("*.tmp"))
+    err = capsys.readouterr().err
+    assert "[tidl_perf] yazıldı: p.json" in err and str(tmp_path) not in err

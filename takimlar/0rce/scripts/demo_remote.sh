@@ -129,7 +129,8 @@ e = m.get("extra") or {}
 t = e.get("tidl") or {}
 tr = {"normal": "normal", "abnormal_vibration": "anormal titreşim", "impact_or_shock": "darbe"}
 cls = ", ".join(tr.get(c, c) for c in m.get("classes", []))
-print("model       : %s (eğitilmiş CNN, %s parametre; sınıflar: %s)" % (m.get("model_version", "?"), e.get("params", "?"), cls))
+n = e.get("params_onnx_after_bn_fold") or e.get("params", "?")  # the deployed ONNX graph, as in the README
+print("model       : %s (eğitilmiş CNN, ONNX'"'"'te %s parametre; sınıflar: %s)" % (m.get("model_version", "?"), n, cls))
 if t.get("nodes_total"):
     print("tidl derleme: %s alt-graf, %s/%s düğüm C7x hızlandırıcıya devredildi, INT%s (derleyici raporu, model/manifest.json)"
           % (t.get("subgraphs", "?"), t.get("nodes_delegated", "?"), t["nodes_total"], (t.get("options") or {}).get("tensor_bits", "?")))'
@@ -142,7 +143,7 @@ model_lines() {
 git_commit() {  # short hash + whether tracked files differ from it; sudo-safe (repo owned by the operator)
     local h dirty
     h="$(git -c safe.directory='*' -C "$HERE" rev-parse --short HEAD 2>/dev/null)" || { echo "bilinmiyor (git deposu değil)"; return 0; }
-    dirty="$(git -c safe.directory='*' -C "$HERE" status --porcelain --untracked-files=no -- . 2>/dev/null | head -1)"
+    dirty="$(git --no-optional-locks -c safe.directory='*' -C "$HERE" status --porcelain --untracked-files=no -- . 2>/dev/null | head -1)"
     if [ -n "$dirty" ]; then echo "$h (DİKKAT: izlenen dosyalarda commit dışı değişiklik var)"
     else echo "$h (izlenen dosyalar commit ile aynı)"; fi
 }
