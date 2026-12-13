@@ -2,7 +2,7 @@
 
 # Tiny-Aero Edge AI: Teknik Rapor
 
-<div class="alt">T3 Gemstone Challenge 2026, Edge AI — Takım 0rce. Belge sürümü: kaynak bölümleri değiştiren son commit a73cdf4; derleme tarihi 2026-12-12.</div>
+<div class="alt">T3 Gemstone Challenge 2026, Edge AI — Takım 0rce. Belge sürümü: kaynak bölümleri değiştiren son commit 4818650; derleme tarihi 2026-12-13.</div>
 
 </div>
 
@@ -297,11 +297,13 @@ Kaynak: `benchmarks/dogrulama_2026-12-09/guven_kalibrasyonu.json`. T < 1 olması
 
 ## 4. Sonuçlar ve bilimsel bulgular
 
-Gerçek T3 Gemstone O1 kartında ölçülen sayılar yalnızca 4.1'deki O1 sütununda ve 4.8'dedir; bunlar
+Gerçek T3 Gemstone O1 kartında ölçülen sayılar yalnızca 4.1'deki O1 sütununda, 4.8'de ve 4.11'deki uçuş dökümünün
+O1 sütunundadır; bunlar
 2026-12-11'de organizatörün uzaktan erişim kartında alınmıştır (`benchmarks/o1_2026-12-11/`). Diğer tüm sayılar O1
 dışıdır. 4.1 model dondurulduktan sonra test verisinden, 4.2–4.3 doğrulama bölmesinden gelir; 4.4–4.6'da her
 sayının hangi bölmeden geldiği ayrıca belirtilmiştir. 4.7, UAV-FD dışındaki bir veri setinde (DronePropA) yapılan
-sıfır atış dış doğrulamadır; 4.9, test verisine dokunmadan yapılan alan içi istatistiksel sağlamlık çalışmasıdır.
+sıfır atış dış doğrulamadır; 4.9–4.11, test verisine dokunmadan yapılan alan içi istatistiksel sağlamlık
+çalışmalarıdır (4.11'deki uçuş dökümü yalnızca mevcut test tahmin dosyalarını okur).
 
 ### 4.1 Final test sonuçları
 
@@ -352,7 +354,8 @@ gerçek verideki başarımı yalnızca 0,925 olan gerçek veri macro F1'i göste
 
 ### 4.2 Hipotezler
 
-**H1 (küçük CNN klasik yöntemleri geçer): destekleniyor.** Doğrulamada en iyi klasik yöntem RandomForest (6 eksen,
+**H1 (küçük CNN klasik yöntemleri geçer): yalnızca alan içi doğrulama bölmesinde destekleniyor; bir-motor-dışarıda
+çapraz doğrulamada fark yok (4.11).** Doğrulamada en iyi klasik yöntem RandomForest (6 eksen,
 84 öznitelik) 0,847 macro F1 verdi (`benchmarks/dogrulama_2026-12-09/hipotezler_h2_h5.json`; büyüklükler eklenmiş
 112 öznitelikle 0,835); lojistik regresyon 0,812, eşik kuralları ≤ 0,652
 (`benchmarks/dogrulama_2026-12-09/klasik_yontemler.json`). TinyMotionNet (E03) 0,982, montaja dayanıklı seçilen
@@ -604,6 +607,52 @@ ortancasında en az +0,05, hiçbir katta 0,05'ten fazla düşüş yok, alan içi
 yükseltmedi. AdaBN her katta zarar verdi; keşif amaçlı bir kontrol, BatchNorm istatistikleri eğitim uçuşlarından
 yeniden kestirildiğinde de aynı düşüşü gösterdi. Tek tohum (`benchmarks/dogrulama_2026-12-13/genelleme_lomo.json`).
 
+### 4.11 Klasik taban ve tohum değişkenliği LOMO'da; test hatalarının uçuş dökümü (ADR-0022; ön kayıtlı)
+
+**Soru:** CNN'in klasik yönteme üstünlüğü (4.2, H1) tek bir doğrulama bölmesinde gösterilmişti. Aynı beş LOMO katında
+E01'in en iyi klasik modeli (RandomForest, 84 elle tasarlanmış öznitelik, hiperparametre ayarı yok) yeniden eğitildi;
+ölçüler ve veri ADR-0020 ile aynı, test uçuşları kullanılmadı. Önceden yazılan kural: 2 sınıf ortancasında 0,05'ten
+küçük fark "fark yok" sayılır.
+
+| Kat | CNN tohum 1 | CNN tohum 1–3 ortalaması | RF tohum 1 |
+|---|---|---|---|
+| M1 | 0,4807 | 0,5059 | 0,6499 |
+| M2 | 0,5613 | 0,6328 | 0,8081 |
+| M3 | 0,8437 | 0,8647 | 0,7734 |
+| M5 | 0,7440 | 0,7446 | 0,8835 |
+| M6 | 0,7399 | 0,7327 | 0,6859 |
+| **Ortanca** | **0,7399** | **0,7327** | **0,7734** |
+
+*Gerçek veri F1, 2 sınıf görünümü, son dönem (`benchmarks/dogrulama_2026-12-14/lomo_klasik_rf.json`,
+`lomo_cnn_tohum_1_3.json`).*
+
+- **Sonuç: kurala göre fark yok** (RF − CNN = +0,0335). İkincil göstergelerin hepsi RF yönündedir: RF 5 katın 3'ünde
+  önde, en kötü katta 0,6499'a karşı 0,4807; havuzlanmış katlar dışı tahminde RF 0,7969, CNN 0,6877. **Motorlar arası
+  genellemede küçük CNN klasik tabandan daha iyi değildir**; H1 yalnızca alan içi doğrulama bölmesi için geçerlidir.
+  CNN montaj yönüne dayanıklılık (ADR-0007) ve TIDL üzerinde tek grafik olarak çalışması için seçildi; RF'nin yön
+  değişimine dayanıklılığı sınanmadı. Jüri modeli değişmedi.
+- Hata türleri farklıdır: CNN arızalı uçuşları "normal" sayar (FAULT_M2_5 doğruluğu 0,0543), RF sağlam uçuşları
+  "titreşim" sayar (NO_FAULT1 0,2340 ve 0,3177). NO_FAULT1 iki modelde de en zor uçuştur.
+- **Tohum değişkenliği (ADR-0020 ön kaydı tamamlandı):** CNN tohum 2 ve 3 aynı tarifle eğitildi. Tohum başına ortanca
+  0,7399 / 0,6846 / 0,7447, tohum ortalamalarının ortancası 0,7327; bir katta tohumlar arası fark 0,1249'a çıkıyor (M2).
+  Test değeri 0,9249 hiçbir tohumda ve katta aşılmıyor (en yüksek 0,8979); test başlığının iyimser olduğu yorumu
+  üç tohumla da geçerli.
+
+**Test hatalarının uçuş dökümü.** Resmî çalıştırmaların daha önce üretilmiş tahmin dosyalarından (yeni çıkarım yok;
+dosyalardan hesaplanan macro F1 resmî 0,949951 ve O1 0,949904 değerlerini birebir verir) uçuş başına doğruluk
+(`ucus_dokumu_test.json`):
+
+| Test uçuşu | Gerçek pencere doğruluğu, CPU [Wilson %95] | O1 (TIDL) |
+|---|---|---|
+| NO_FAULT5 (normal) | 69/72 = 0,9583 [0,8845–0,9857] | 70/72 |
+| NO_FAULT6 (normal) | 84/88 = 0,9545 [0,8889–0,9822] | 85/88 |
+| FAULT_M4_5 (%5 hasar) | 60/76 = 0,7895 [0,6850–0,8660] | 58/76 |
+| FAULT_M4_10 (%10 hasar) | 83/84 = 0,9881 [0,9356–0,9979] | 83/84 |
+
+24 hatanın 16'sı hafif hasarlı uçuştadır: sistemin en zayıf olduğu durum hafif hasardır. 160 darbe örneği 160 ayrı
+taban penceresinden gelir; 66'sının tabanı sette gerçek örnek olarak da vardır ve iki grupta da darbe doğruluğu 1,0'dır
+(darbe sınıfı yarı sentetik olduğundan bu yine üst sınırdır).
+
 
 ## 5. İzleme sistemi, ürün modu ve uzaktan demo
 
@@ -756,7 +805,8 @@ Aşağıdaki liste bir özettir; tam liste, ayrıntı ve kanıt dosyaları `docs
 **Veri ve genelleme**
 
 - **Başka bir drone'a genelleme gösterilemedi (en önemli sınırlama).** Hiç eğitim yapılmadan başka bir dört rotorlu araçta (DronePropA, QDrone 2) sınıflandırıcı şans düzeyinde kaldı (pencere AUROC 0,475 / 0,481), sağlam pencerelerin %57–72'sini anomali saydı. Sensör zinciri eşlenmiş tekrarda (ADR-0019) da sonuç değişmedi (0,449; tüm varyantlarda ≤ 0,60). "Öğren ve izle" SP2'de 0,74–0,90 verdi ama karıştırıcı nedeniyle aktarılabilirlik kanıtı sayılmaz (`benchmarks/dis_dogrulama_dronepropa.json`, `dis_dogrulama_dronepropa_v2.json`, `docs/LIMITATIONS.md` md. 26). Yeni bir platformda uyarlama gerekir.
-- **Test başlığı tek motora dayanıyor ve iyimser.** Bir-motor-dışarıda çapraz doğrulamada gerçek veri F1 ortancası resmî tanımla 0,5624 (0,3742–0,7440), 2 sınıf görünümüyle 0,7399; test değeri 0,9249 bu aralığın üstünde. Yalnızca tohum 1 koştu; tohum değişkenliği ölçülmedi (Bölüm 4.9; md. 27, 31).
+- **Test başlığı tek motora dayanıyor ve iyimser.** Bir-motor-dışarıda çapraz doğrulamada gerçek veri F1 ortancası resmî tanımla 0,5624 (0,3742–0,7440), 2 sınıf görünümüyle 0,7399; test değeri 0,9249 bu aralığın üstünde. Üç tohumla 2 sınıf görünümünde tohum ortalamalarının ortancası 0,7327; tohumlar arası fark bir katta 0,1249'a çıkıyor ve test değeri hiçbir tohumda aşılmıyor (Bölüm 4.9, 4.11; md. 27, 31).
+- **LOMO'da CNN klasik tabandan daha iyi değil.** Aynı katlarda RandomForest (84 öznitelik) 2 sınıf ortancası 0,7734, CNN 0,7399; önceden yazılan kurala göre fark yok, ikincil göstergeler RF yönünde. CNN'in seçilme gerekçesi montaj dayanıklılığı ve TIDL'dir, genelleme üstünlüğü değil (Bölüm 4.11; `benchmarks/dogrulama_2026-12-14/lomo_klasik_rf.json`).
 
 - **Alan farkı (İHA → masa).** Model uçan bir hexarotorun titreşimiyle eğitildi. Sentetik "masada duran kart" vekilinde seçilen model pencerelerin 400/400'ünü `abnormal_vibration` olarak sınıflıyor; durağan durumda NORMAL kararı modelden değil, kural tabanlı boşta kapısından (`idle`) gelir. 30 Hz / 2 m/s² sinüs vekili %100 `impact_or_shock` sınıflanıyor (`benchmarks/dogrulama_2026-12-09/dayaniklilik.json`, `bilinmeyen_oruntu.json`). Masadaki bir fanın hangi sınıfı alacağı kartta ölçülmeden bilinemez.
 - **Darbe sınıfı yarı sentetik.** Gerçek pencerelere modellenmiş şok eklenerek üretildi ve kolay ayırt ediliyor (test F1 1,0). Bu yüzden yalnızca gerçek pencerelerden hesaplanan macro F1 ayrıca verilir: 0,925 (CPU FP32), 3 sınıflı 0,950'ye karşı (`benchmarks/final_test_2026-12-10_v2/arm64_cpu_calistir_sonuc.json`).
@@ -803,7 +853,7 @@ Tiny-Aero, ICM-20948 IMU penceresinden normal, anormal titreşim ve darbe/şok s
 Öncelik sırasıyla gelecek çalışmalar:
 
 1. **Kart üstü sensör okumasının düzeltilmesi ve fiziksel doğrulama.** ICM-20948 donanım FIFO'su ile okuma ve 15 dakikalık testin kartta yinelenmesi; titreşim altında DLPF 23,9 Hz ile atlatma + yazılım FIR süzgecinin karşılaştırılması; gerekirse kart kayıtlarıyla başlık uyarlaması (ADR-0012; uyarlanmış model yalnızca demoda kullanılır).
-2. **Genelleme.** ADR-0020'nin tohum 2 ve 3 koşuları; yeni platformda az etiketli veriyle uyarlama; kanıt biriktiren alarm kuralları (EWMA/CUSUM) için daha uzun sağlam akış verisi.
+2. **Genelleme.** Uçuş düzeyi değişkenliğe dayanıklı öğrenme (ADR-0021 (B) en kötü katları iyileştirdi) ve klasik öznitelikleri CNN ile birleştiren denemeler (ADR-0022); yeni platformda az etiketli veriyle uyarlama; kanıt biriktiren alarm kuralları (EWMA/CUSUM) için daha uzun sağlam akış verisi.
 3. **Gerçek arıza kayıtları.** Yarı sentetik darbe yerine gerçek darbe ve kademeli bozulma kayıtları; şiddet başlığı için her hasar düzeyinde birden çok uçuş.
 4. **Yerel (native) çalışma zamanı.** Python yoklama döngüsü yerine FIFO/kesme tabanlı okuma ve C/C++ çalışma zamanı ile zamanlama belirsizliğinin azaltılması.
 5. **Çoklu sensör füzyonu.** Barometre, pusula ve motor telemetrisi; ancak etiketli veri ve kart doğrulaması olduğunda.

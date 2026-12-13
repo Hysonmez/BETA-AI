@@ -37,6 +37,9 @@ H2 çok eksen alt kümelerden iyidir, H3 INT8 kuantalama başarımı korur, H5 r
 | 2026-12-11 | Sensör zinciri eşlenmiş dış doğrulama (ADR-0019, DronePropA). | **Test kullanılmadı:** UAV-FD test uçuşları yüklenmedi. |
 | 2026-12-11 | Alan içi istatistiksel sağlamlık (ADR-0020): LOMO, kesin aralıklar, OOF alarm, öğren-izle eşiği, darbe stres, şiddet kontrolleri, DLPF, boşta kapısı. | **Test kullanılmadı:** test uçuşları ve `test-seti/` hiçbir analizde yüklenmedi; `guven_araliklari.json` yalnızca commit edilmiş test özetlerini okur. |
 | 2026-12-12 | Motorlar arası genelleme müdahaleleri (ADR-0021): AdaBN, uçuş düzeyi artırım, mixup; LOMO, tek tohum. | **Test kullanılmadı:** test uçuşları ve `test-seti/` yüklenmedi. |
+| 2026-12-13 | Klasik taban LOMO'da ve CNN LOMO tohum 2–3 (ADR-0022 A, B). | **Test kullanılmadı:** test uçuşları ve `test-seti/` yüklenmedi. |
+| 2026-12-13 | Değişiklik sonrası denetim: resmî `degerlendir.sh` bu Mac'te (CPU geri dönüşü, O1 değil) `test-seti/` üzerinde çalıştırıldı. | Yalnızca sonucun değişmediğini doğrulamak için: macro F1 0,949951, sınıf adları aynı, `tahminler.csv` 2026-12-10 ARM64 koşusuyla bayt düzeyinde aynı. Hiçbir karar için kullanılmadı. |
+| 2026-12-13 | Test tahminlerinin uçuş dökümü (ADR-0022 C, `training/flight_breakdown.py`). | **Yeni çıkarım yok, model çalıştırılmadı:** yalnızca resmî koşuların daha önce üretilmiş `tahminler.csv` dosyaları (ARM64 CPU 2026-12-10, O1 TIDL 2026-12-11) ile `test-seti/etiketler.csv` ve `kaynak_bilgisi.json` okundu; pencere verisi okunmadı. Resmî macro F1 dosyalardan birebir yeniden üretildi (0,949951; 0,949904). Tanımlayıcıdır, hiçbir seçimde kullanılmadı. |
 
 Türetilmiş istatistikler (ör. güven aralıkları, `benchmarks/guven_araliklari.json`) yalnızca
 yukarıdaki koşuların repoya yazılmış sayılarından hesaplanır; yeni erişim değildir. Dış doğrulama (ADR-0018,
@@ -379,7 +382,8 @@ sapmalar: [ADR-0019](adr/0019-external-validation-matched-chain.md) "Sonuç". Ka
 
 Ön kayıt: [ADR-0020](adr/0020-in-domain-statistical-rigour.md). Ham çıktılar:
 [`benchmarks/dogrulama_2026-12-12/`](../benchmarks/dogrulama_2026-12-12/README.md) (kod commit'i `d26e76a`).
-Bütçe kuralı gereği yalnızca tohum 1 koştu (ön kayıt 3 tohum istiyordu); tohum değişkenliği ölçülmedi. Erken
+Bütçe kuralı gereği yalnızca tohum 1 koştu (ön kayıt 3 tohum istiyordu); tohum 2 ve 3 sonradan ADR-0022 (B) ile
+tamamlandı (aşağıda). Erken
 durdurma kapatıldı (son dönem birincil). Çalışma zamanı varsayılanları değişmedi.
 
 | Analiz | Bulgu | Kaynak |
@@ -400,6 +404,21 @@ Gerçek veri F1 (2 sınıf görünümü) LOMO ortancası: taban 0,7399; (A) AdaB
 (C) mixup 0,7329. Üçü de önceden yazılan kuralı (ortanca +0,05) geçemedi → **olumsuz**, jüri modeli değişmedi.
 (B) en kötü iki katı iyileştirdi (M1 0,48 → 0,65, M2 0,56 → 0,62) ama ortancayı yükseltmedi. AdaBN tüm katlarda
 zarar verdi; keşif amaçlı kontrol, bunun nedeninin BatchNorm istatistiklerinin yeniden kestirilmesi olduğunu gösteriyor.
+
+## Klasik taban ve CNN tohum değişkenliği LOMO'da; test uçuş dökümü (ADR-0022)
+
+Ön kayıt: [ADR-0022](adr/0022-lomo-classical-baseline.md). Ham çıktılar:
+[`benchmarks/dogrulama_2026-12-14/`](../benchmarks/dogrulama_2026-12-14/README.md).
+
+| Analiz | Bulgu | Kaynak |
+|---|---|---|
+| (A) RandomForest (E01'in en iyisi, 84 öznitelik), aynı 5 LOMO katı, tohum 1 | Gerçek veri F1 2 sınıf ortancası RF **0,7734** (0,6499–0,8835), CNN 0,7399 (0,4807–0,8437); fark +0,0335 < 0,05 → ön kayıtlı kurala göre **fark yok sayılır**. RF 3/5 katta önde; resmî tanımla RF 0,6499, CNN 0,5624; 3 sınıf RF 0,8488, CNN 0,8263. Havuzlanmış OOF 2 sınıf RF 0,7969, CNN 0,6877 (eşleştirilmiş fark CNN − RF −0,1092 [−0,1263; −0,0922], uçuş içi bloklar, dar). RF tohum 1/2/3: 0,7734 / 0,7736 / 0,7691. E01 yeniden üretimi (M3, `random_state=0`): 0,8475 = 0,8475. **LOMO'da CNN üstünlüğü görülmedi** | `lomo_klasik_rf.json` |
+| (B) CNN LOMO tohum 2 ve 3 (Apollon, Docker; ADR-0020 ön kaydı tamamlandı) | Tohum başına 2 sınıf ortanca 0,7399 / 0,6846 / 0,7447; tohum ortalamalarının ortancası **0,7327** (0,5059–0,8647), resmî tanımla 0,5765; tohumlar arası en büyük kat farkı 0,1249 (M2). Test 0,9249 hiçbir tohum ve katta aşılmıyor (en yüksek 0,8979) | `lomo_cnn_tohum_1_3.json` |
+| (C) Test tahminlerinin uçuş dökümü (yeni çıkarım yok) | Gerçek pencere doğruluğu (CPU): NO_FAULT5 69/72, NO_FAULT6 84/88, **FAULT_M4_5 60/76 = 0,7895** [0,6850–0,8660], FAULT_M4_10 83/84; 24 hatanın 16'sı hafif hasarlı uçuşta. O1 TIDL: 70/72, 85/88, 58/76, 83/84. Darbe: 160 örnek 160 ayrı taban penceresinden, 66'sının tabanı sette gerçek örnek; ikisinde de 1,0. CPU ↔ O1 8 örnekte farklı | `ucus_dokumu_test.json` |
+
+Hata türleri farklı: CNN arızalı uçuşları "normal" sayıyor (FAULT_M2_5 0,0543), RF sağlam uçuşları "titreşim"
+sayıyor (NO_FAULT1 0,2340 / 0,3177). Jüri modeli değişmedi; CNN montaj dayanıklılığı (ADR-0007) ve TIDL için seçildi,
+RF'nin yön değişimine dayanıklılığı bu çalışmada sınanmadı.
 
 ## Gerçek O1 oturumu (2026-12-11; uzaktan erişim kartı, kart hareketsiz)
 
