@@ -234,6 +234,44 @@ def wav_yaz(yol, ses):
         w.writeframes(x.tobytes())
 
 
+KARARLAR = ("temiz", "konusma")
+
+
+def kontrolu_oku(yol):
+    """konusma_kontrol.csv → {klip: karar}. Boş karar = dinlenmedi. Bilinmeyen karar hata verir
+    (yazım hatası sessizce yok sayılmasın)."""
+    if not yol.exists():
+        return {}
+    kontrol, hatali = {}, []
+    with open(yol, encoding="utf-8") as f:
+        for n, r in enumerate(csv.DictReader(f), 2):
+            karar = (r.get("karar") or "").strip().lower()
+            if not karar:
+                continue
+            if karar not in KARARLAR:
+                hatali.append(f"satır {n} {r['klip']}: '{r['karar']}'")
+            elif r["klip"] in kontrol and kontrol[r["klip"]] != karar:
+                hatali.append(f"satır {n} {r['klip']}: çelişen karar")
+            kontrol[r["klip"].strip()] = karar
+    if hatali:
+        sys.exit(f"{yol.name}: karar yalnız {'/'.join(KARARLAR)} ya da boş olabilir: " + "; ".join(hatali))
+    return kontrol
+
+
+def kontrolu_tamamla(yol, klipler):
+    """Dinlenecek her klip için kontrol dosyasında satır olsun (karar boş); var olan satırlar korunur."""
+    satirlar = []
+    if yol.exists():
+        with open(yol, encoding="utf-8") as f:
+            satirlar = list(csv.DictReader(f))
+    var = {r["klip"] for r in satirlar}
+    satirlar += [{"klip": k, "karar": "", "not": ""} for k in klipler if k not in var]
+    with open(yol, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, ["klip", "karar", "not"], extrasaction="ignore")
+        w.writeheader()
+        w.writerows(satirlar)
+
+
 def komut_yaz(a):
     onbellek = veri_dizini() / "test_seti" / "skorlar.jsonl"
     skor = {}
@@ -241,15 +279,17 @@ def komut_yaz(a):
         if s.strip():
             d = json.loads(s)
             skor[d["kayit"]] = d
-    kontrol = {}
-    if KONUSMA_KONTROL.exists():
-        with open(KONUSMA_KONTROL, encoding="utf-8") as f:
-            kontrol = {r["klip"]: r["karar"].strip() for r in csv.DictReader(f) if r.get("karar", "").strip()}
+    kontrol_yolu = Path(a.kontrol)
+    kontrol = kontrolu_oku(kontrol_yolu)
 
     kayitlar = kayitlari_yukle()
     eksik = [k["kayit_no"] for k in kayitlar if f"{k['kaynak']}:{k['kayit_no']}" not in skor]
     if eksik:
         sys.exit(f"{len(eksik)} kayıt skorlanmamış; önce 'skorla'.")
+    bilinen = {klip_kimligi(k, p["bas"]) for k in kayitlar for p in skor[f"{k['kaynak']}:{k['kayit_no']}"]["pencereler"]}
+    yabanci = sorted(set(kontrol) - bilinen)
+    if yabanci:
+        sys.exit(f"{kontrol_yolu.name}: aday pencerelerde olmayan klip(ler): {yabanci}")
 
     with open(BURADA / "turler.csv", encoding="utf-8") as f:
         turler = {r["tur"] for r in csv.DictReader(f)}
@@ -309,6 +349,13 @@ def komut_yaz(a):
     if len(secilen) > 500:
         sys.exit(f"{len(secilen)} klip > 500; --sinif-en-cok küçültün.")
 
+    # Önceki test setiyle fark (yalnız rapor).
+    onceki = {}
+    if (TEST_DIZINI / "etiketler.csv").exists():
+        with open(TEST_DIZINI / "etiketler.csv", encoding="utf-8") as f:
+            onceki = {r["dosya"][:-4]: r["sinif"] for r in csv.DictReader(f)}
+    yeni = {p["klip"]: k["sinif"] for k, p in secilen}
+
     # Yaz.
     girdi = TEST_DIZINI / "girdi"
     if girdi.exists():
@@ -355,9 +402,7 @@ def komut_yaz(a):
             wav_yaz(dinle / f"{p['klip']}.wav", sabit_uzunluk(ses[p["bas"]:p["bas"] + PENCERE_ORNEK]))
             w.writerow([p["klip"], k["sinif"], *p["insan"], p["ilk3"][0][0], k["url"],
                         f"{p['bas'] / ORNEKLEME_HIZI:.2f}"])
-    if not KONUSMA_KONTROL.exists():
-        with open(KONUSMA_KONTROL, "w", newline="", encoding="utf-8") as f:
-            csv.writer(f).writerow(["klip", "karar", "not"])
+    kontrolu_tamamla(kontrol_yolu, [p["klip"] for _, p in sorted(sinirda, key=lambda t: -t[1]["insan"][1])])
 
     readme_yaz(secilen, neden, len(sinirda), a)
     sayi = collections.Counter(k["sinif"] for k, _ in secilen)
@@ -366,6 +411,13 @@ def komut_yaz(a):
         f"medyan {int(np.median(list(sayi.values())))}; kus_yok {sayi[KUS_YOK]} "
         f"(yedek XC {sum(k['yedek'] for k, _ in secilen)})")
     log(f"Sınırda (dinlenecek): {len(sinirda)} → {SINIRDA_LISTE.name}, WAV'lar {dinle}")
+    cikan = sorted(set(onceki) - set(yeni))
+    giren = sorted(set(yeni) - set(onceki))
+    log(f"Önceki test setine göre: çıkan {len(cikan)}, giren {len(giren)}")
+    for kim in cikan:
+        log(f"  - {kim}  {onceki[kim]}" + (f"  (elle: {kontrol[kim]})" if kim in kontrol else ""))
+    for kim in giren:
+        log(f"  + {kim}  {yeni[kim]}" + (f"  (elle: {kontrol[kim]})" if kim in kontrol else ""))
 
 
 def lisans_turu_kisa(l):
@@ -478,6 +530,8 @@ def main():
     s.add_argument("--is-parcacigi", type=int, default=16)
     y = alt.add_parser("yaz", help="eşikler, seçim, test-seti/ dosyaları")
     y.add_argument("--sinif-en-cok", type=int, default=10)
+    y.add_argument("--kontrol", default=str(KONUSMA_KONTROL),
+                   help="elle dinleme kararları: klip,karar,not (karar: temiz | konusma | boş)")
     y.add_argument("--konusma-sira", type=int, default=5, help="insan sesi sınıfı ilk N'deyse ele")
     y.add_argument("--konusma-sinirda-sira", type=int, default=30, help="insan sesi ilk N'deyse sınırda")
     y.add_argument("--kus-ust", type=float, default=10.0, help="kus_yok: herhangi bir kuş logiti >= ise ele")

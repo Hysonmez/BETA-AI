@@ -79,6 +79,24 @@ python3 training/veri/inat_indir.py --kume kusdisi indir
 python3 training/veri/bol.py                           # bolme.csv, docs/veri-atiflari.csv
 ```
 
+### Test setinde konuşma kontrolü (elle dinleme)
+
+Perch'ün insan sesi sırası sınırda olan pencereler (`konusma_sinirda.csv`) dinlenene kadar test setine
+**alınmaz**; dinlemek için WAV'ları `~/.cache/gagahertz/veri/test_seti/dinle/` altındadır.
+`konusma_kontrol.csv`'de her klibin `karar` sütununa `temiz` ya da `konusma` yazın (boş = dinlenmedi;
+başka değer hata verir). Test setindeki herhangi bir klip de `konusma` işaretlenebilir.
+
+```bash
+py=~/.cache/gagahertz/venv-egitim/bin/python
+$py training/veri/test_seti_yap.py yaz      # çıkan/giren klipleri raporlar; test-seti/ yeniden yazılır
+$py training/sonuclari_hesapla.py           # (a) Perch, (b) öğrenci CPU, (c) TIDL emülasyonu → tablo
+```
+
+`konusma` işaretlenen klip çıkar, yerine aynı sınıftan sıradaki aday girer (seçim deterministik;
+diğer klipler değişmez). `temiz` işaretlenen klip aday olur: sınıfı 10'dan azsa eklenir, doluysa
+sırası gelirse o sınıfın son klibinin yerini alır. Öğretmen etiketleri ve öğrenci eğitimi test setinden
+bağımsızdır (test kayıtları ve gözlemcileri eğitimden zaten çıkarılmıştır); yeniden eğitim gerekmez.
+
 ### Bölme (`bol.py`, deterministik)
 
 - **Test: kaydeden bazında ayrık.** Aynı kişinin farklı yazımları ("Philippe Grange" /
