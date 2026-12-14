@@ -495,22 +495,32 @@ def merge_foveated_detections(full_dets, zoom_dets, crop_rect, orig_wh, conf_thr
         if suppressed[i]:
             continue
         for j in range(i + 1, len(boxes)):
-            if suppressed[j] or cids[i] != cids[j]:
+            if suppressed[j]:
                 continue
             ix1 = max(boxes[i, 0], boxes[j, 0])
             iy1 = max(boxes[i, 1], boxes[j, 1])
             ix2 = min(boxes[i, 2], boxes[j, 2])
             iy2 = min(boxes[i, 3], boxes[j, 3])
             inter = max(0.0, ix2 - ix1) * max(0.0, iy2 - iy1)
-            if inter > 0.0 and (inter / min(areas[i], areas[j])) >= 0.82:
-                suppressed[j] = True
+            if inter <= 0.0:
+                continue
+            min_ratio = inter / min(areas[i], areas[j])
+            if cids[i] == cids[j]:
+                if min_ratio >= 0.82:
+                    suppressed[j] = True
+            else:
+                union = areas[i] + areas[j] - inter
+                iou_ij = (inter / union) if union > 0.0 else 0.0
+                if iou_ij >= 0.55 or min_ratio >= 0.85:
+                    suppressed[j] = True
     keep = ~suppressed
     return boxes[keep], scores[keep], cids[keep]
 
 
 def configure_runtime_threads(tidl_active):
     if tidl_active:
-        cv2.setNumThreads(1)
+        # Leave OpenCV up to 2 threads for NEON Bayer/LUT/MJPEG while keeping ORT intra-op single-threaded
+        cv2.setNumThreads(min(2, os.cpu_count() or 2))
         return 1
     return os.cpu_count() or 4
 

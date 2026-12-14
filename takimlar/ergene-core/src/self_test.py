@@ -72,6 +72,16 @@ def test_engine_preprocess_and_decode():
     assert len(bx) == 1 and int(cid[0]) == 3 and abs(float(sc[0]) - 0.90) < 1e-5
     bx0, sc0, cid0 = engine.decode_outputs([dets, lbls], 0.5, (800, 600), 31, conf_threshold=0.95)
     assert len(bx0) == 0 and len(sc0) == 0 and len(cid0) == 0
+
+    mb, ms, mc = engine.merge_foveated_detections(
+        (np.array([[200.0, 200.0, 260.0, 260.0]], np.float32), np.array([0.55], np.float32), np.array([3], np.int64)),
+        (np.array([[40.0, 40.0, 100.0, 100.0]], np.float32), np.array([0.84], np.float32), np.array([23], np.int64)),
+        (160, 160, 400, 400),
+        (1280, 720),
+        conf_threshold=0.20,
+        iou_threshold=0.55,
+    )
+    assert len(mb) == 1 and int(mc[0]) == 23, "Ayni cisme farkli sinif cift kutusu bastirilmali"
     print("[PASS] engine.py PreprocessBuffer bit-esitligi, post-resize LUT ve fast decode")
 
 
@@ -106,6 +116,12 @@ def test_infer_env_and_fault_isolation():
         assert infer._aggregate_c7x_ms((10.0, 12.5), True) == 12.5
         assert infer._aggregate_c7x_ms((10.0, 12.5), False) == 22.5
         assert infer._aggregate_c7x_ms((None, None), True) is None
+
+        zt = infer._SmartZoomTracker(hold_frames=3, ema_alpha=0.3, deadband_px=10)
+        r0, l0 = zt.next_crop(1280, 720, (416, 416), [(np.array([100.0, 100.0, 160.0, 160.0]), 0.8)])
+        r1, l1 = zt.next_crop(1280, 720, (416, 416), [])
+        assert l0 == "Dinamik Hedef" and l1 == "Dinamik Hedef" and r1 == r0
+        assert (r1[2] - r1[0]) >= 416 and (r1[3] - r1[1]) >= 416
 
         vid_path = Path(td) / "mock_cam.mp4"
         vw = cv2.VideoWriter(str(vid_path), cv2.VideoWriter_fourcc(*"mp4v"), 30.0, (1280, 720))
@@ -246,6 +262,29 @@ def test_tracker_contracts():
                 now=20.0 + i * 0.04,
             )
         assert len(out_sm) == 1 and out_sm[0]["track_id"] == 1
+
+        # 6-frame dropout survival (max_age=12) + 1.25x class hysteresis + UnknownFOD (-1) upgrade
+        trk_stab = tracker.FODTracker(high_thresh=0.30, min_hits=2)
+        for i in range(3):
+            out_st = trk_stab.update(
+                np.array([[400, 400, 424, 424]], np.float32),
+                np.array([0.80], np.float32),
+                np.array([3], np.int64),
+                now=30.0 + i * 0.04,
+            )
+        assert len(out_st) == 1 and out_st[0]["class_id"] == 3
+        for gap in range(6):
+            out_gap = trk_stab.update(
+                np.empty((0, 4), np.float32), np.empty((0,), np.float32), np.empty((0,), np.int64),
+                now=30.12 + gap * 0.04,
+            )
+        assert len(out_gap) == 1 and out_gap[0]["track_id"] == 1
+        # UnknownFOD (-1) track must immediately promote when a real class arrives
+        trk_unk = tracker.FODTracker(high_thresh=0.30, min_hits=2)
+        for i in range(2):
+            trk_unk.update(np.array([[200, 200, 230, 230]], np.float32), np.array([0.75], np.float32), np.array([-1], np.int64), now=40.0 + i * 0.04)
+        out_unk = trk_unk.update(np.array([[200, 200, 230, 230]], np.float32), np.array([0.70], np.float32), np.array([3], np.int64), now=40.08)
+        assert len(out_unk) == 1 and out_unk[0]["class_id"] == 3
         print("[PASS] tracker.py (+ A1 saha kararliligi kontrolleri)")
     else:
         print("[PASS] tracker.py temel kontrolleri (A1 win-opt merge bekleniyor)")

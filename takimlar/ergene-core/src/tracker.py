@@ -110,7 +110,7 @@ def compute_sector(box, frame_wh):
 
 
 class FODTracker:
-    def __init__(self, high_thresh=0.30, low_thresh=None, alpha=0.65, min_hits=3, max_age=5):
+    def __init__(self, high_thresh=0.30, low_thresh=None, alpha=0.45, min_hits=3, max_age=12):
         self.high_thresh = float(high_thresh)
         self.low_thresh = float(low_thresh) if low_thresh is not None else max(0.12, self.high_thresh * 0.45)
         self.alpha = alpha
@@ -148,7 +148,7 @@ class FODTracker:
                 matched_ok = iou >= iou_thr
                 match_metric = iou
 
-                if (not matched_ok) and (not same_class) and det_small:
+                if (not matched_ok) and det_small:
                     tw = max(0.0, float(tbox[2] - tbox[0]))
                     th = max(0.0, float(tbox[3] - tbox[1]))
                     if max(tw, th) <= 44.0:
@@ -156,7 +156,8 @@ class FODTracker:
                         dist = math.hypot(dcx - tcx, dcy - tcy)
                         ref_diag = max(12.0, math.hypot(max(bw, tw), max(bh, th)))
                         max_dist = max(18.0, 0.75 * ref_diag)
-                        if iou >= 0.35 and dist <= max_dist:
+                        min_iou = 0.05 if same_class else 0.12
+                        if dist <= max_dist and (iou >= min_iou or (same_class and dist <= 0.5 * max_dist)):
                             matched_ok = True
                             match_metric = iou + 0.25 * (1.0 - dist / max_dist)
 
@@ -177,9 +178,16 @@ class FODTracker:
                 trk["score"] = (0.25 * score + 0.75 * trk["score"]) if is_low_stage else (0.55 * score + 0.45 * trk["score"])
                 votes = trk["class_votes"]
                 for k in list(votes.keys()):
-                    votes[k] *= 0.85
+                    votes[k] *= 0.92
                 votes[cid] = votes.get(cid, 0.0) + score
-                trk["class_id"] = max(votes, key=votes.get)
+                best_cid = max(votes, key=votes.get)
+                cur_cid = trk["class_id"]
+                if best_cid != cur_cid:
+                    # Hysteresis: require +25% vote lead to dethrone a real class, while always letting a real class replace UnknownFOD (-1)
+                    if cur_cid < 0 and best_cid >= 0:
+                        trk["class_id"] = best_cid
+                    elif cur_cid >= 0 and best_cid >= 0 and votes[best_cid] >= votes.get(cur_cid, 0.0) * 1.25:
+                        trk["class_id"] = best_cid
                 trk["hits"] += 1
                 if not is_low_stage:
                     trk["high_hits"] = trk.get("high_hits", 0) + 1
@@ -219,7 +227,7 @@ class FODTracker:
         rem_high = [i for i in high_indices if i not in matched_high]
         if rem_high:
             matched_high |= self._match_stage(
-                rem_high, boxes, scores_arr, class_ids, 0.65, matched_tracks, now, diag, imu_shaking, same_class=False, is_low_stage=False
+                rem_high, boxes, scores_arr, class_ids, 0.45, matched_tracks, now, diag, imu_shaking, same_class=False, is_low_stage=False
             )
 
         matched_low = self._match_stage(
@@ -228,10 +236,10 @@ class FODTracker:
         rem_low = [i for i in low_indices if i not in matched_low]
         if rem_low:
             self._match_stage(
-                rem_low, boxes, scores_arr, class_ids, 0.70, matched_tracks, now, diag, imu_shaking, same_class=False, is_low_stage=True
+                rem_low, boxes, scores_arr, class_ids, 0.50, matched_tracks, now, diag, imu_shaking, same_class=False, is_low_stage=True
             )
 
-        tentative_max_age = min(2, self.max_age)
+        tentative_max_age = min(4, self.max_age)
         effective_max_age = self.max_age + (2 if imu_shaking else 0)
         surviving = []
         for trk_idx, trk in enumerate(self.tracks):
@@ -659,7 +667,7 @@ class StaticBackgroundCalibrator:
                 return boxes, scores, class_ids, 0
             return boxes[keep], scores[keep], class_ids[keep], suppressed
 
-    def filter_with_frame(self, frame_bgr, boxes, scores, class_ids, now, diff_thresh=22.0):
+    def filter_with_frame(self, frame_bgr, boxes, scores, class_ids, now, diff_thresh=15.0):
         with self._lock:
             if not self.enabled:
                 return boxes, scores, class_ids, 0, []
@@ -691,7 +699,7 @@ class StaticBackgroundCalibrator:
                     for m in self.masks
                 )
                 is_pixel_static = False
-                if diff_map is not None:
+                if (not is_mask_ghost) and s < 0.55 and diff_map is not None:
                     rx1 = max(0, min(self._REF_W - 1, int(b[0] * sx)))
                     ry1 = max(0, min(self._REF_H - 1, int(b[1] * sy)))
                     rx2 = max(rx1 + 1, min(self._REF_W, int(math.ceil(b[2] * sx))))
@@ -701,7 +709,7 @@ class StaticBackgroundCalibrator:
                         p88 = float(np.percentile(roi, 88))
                         changed_frac = float(np.mean(roi >= diff_thresh))
                         # If almost nothing changed inside the box compared to the clean runway, it is static background
-                        if p88 < diff_thresh or changed_frac < 0.04:
+                        if p88 < diff_thresh or changed_frac < 0.02:
                             is_pixel_static = True
                 if is_mask_ghost or is_pixel_static:
                     suppressed += 1
