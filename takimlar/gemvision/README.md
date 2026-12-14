@@ -21,7 +21,7 @@ Uçta (kart üzerinde) çalışmanın gerekçesi: İniş kararı uçuş sırası
 ## Donanım düzeneği
 
 - **Kart:** T3-GEM-O1
-- **Kamera:** TODO (kamera modeli ve bağlantı şekli: MIPI CSI / USB)
+- **Kamera:** Logitech C270, USB
 
 ![Düzenek](docs/duzenek.jpg) <!-- TODO: docs/duzenek.jpg fotoğrafını ekleyin -->
 
@@ -54,6 +54,37 @@ python3 src/kartta_dene.py --paket model --goruntuler <jpg klasörü> --cikti ci
 # test-seti/ ile değerlendirme (repo kök dizininden; degerlendir.sh'ı çalıştırır)
 sudo python3 olcum/calistir.py --takim gemvision
 ```
+
+## Kartta tek komutla demo (`kur_ve_calistir.sh`)
+
+Kartı açtıktan sonra canlı demoya yaklaşık 5 dakikada geçmek için. Kartta, takım klasöründe:
+
+```bash
+cd takimlar/gemvision          # reponun kartta bulunduğu yere göre
+sudo bash kur_ve_calistir.sh
+```
+
+Betik sırayla şunları yapar ve her adımda Türkçe olarak ne olduğunu yazar:
+
+1. Root yetkisini alır ve Edge AI ortamını (`/opt/t3-edgeai-env`) kendi içinde yükler. Ayrıca `sudo su` ya da `source` yazmanız gerekmez.
+2. Hızlandırıcının (C7x) hazır olduğunu denetler. Edge AI paketi ya da firmware kurulduktan sonra kart yeniden başlatılmadıysa durur ve `sudo reboot` demenizi ister (yoksa model açılırken `Unable to create TX channels for CPU [c7x_1]` hatası gelir).
+3. İnterneti denetler. İnternet var ama adresler çözülmüyorsa (`Could not resolve host`) DNS olarak 8.8.8.8'i ekler. İnternet yoksa güncellemeyi atlar; demo internetsiz de çalışır.
+4. `git pull` ile kodu günceller. Başarısız olursa karttaki kodla devam eder.
+5. USB kamera sürücüsü (`uvcvideo`) yüklü değilse küçük `kernel-module-uvcvideo-<çekirdek>` paketini kurar ve yükler. Büyük paketleri (ör. 370 MB'lık `t3-gem-o1-edgeai`) yeniden kurmaz.
+6. Kamerayı kendisi bulur (`/dev/video0` ve `video1` kartın video kodlayıcısınındır; C270 genelde `video2` olur ama numaraya güvenmez).
+7. Canlı uygulamayı başlatır ve dizüstü bilgisayarda Chrome'da açılacak adresi yazar, ör. `http://192.168.1.42:8080`. Bilgisayar kartla aynı Wi-Fi'de olmalıdır. Durdurmak için Ctrl+C'ye bir kez basıp kapanmasını bekleyin.
+
+Diğer kullanımlar:
+
+```bash
+sudo bash kur_ve_calistir.sh --olcum            # resmi ölçüm: olcum/calistir.py --takim gemvision
+sudo bash kur_ve_calistir.sh --kontrol          # yalnızca kontroller, demo başlamaz
+sudo bash kur_ve_calistir.sh --kaynak /dev/video4   # kamerayı elle seç (ya da bir video dosyası)
+sudo bash kur_ve_calistir.sh --port 8081        # 8080 doluysa
+sudo bash kur_ve_calistir.sh --guncelleme-yok   # git pull yapma
+```
+
+**Güvenlik:** Kartta yanık kokusu gelirse **hemen fişini çekin** ve kartı soğumadan yeniden açmayın. 11 Aralık'ta yanık kokusundan sonra kartta disk okuma/yazma (I/O) hataları görüldü. Kartı iletken olmayan bir yüzeye koyun ve havalandırmasını kapatmayın.
 
 ## Canlı uygulama (`src/canli.py`)
 
