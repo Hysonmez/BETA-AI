@@ -4,8 +4,13 @@ STATUS: the default polled read mode (``read_mode="poll"``) has been run on a re
 (benchmarks/o1_2026-12-11/README.md): 375 Hz in short runs, but over a 15 min soak the timer-driven
 polling missed samples (372.0 Hz effective, 2.4 % of windows flagged ``timestamp_gap``). The hardware
 FIFO read mode (``read_mode="fifo"``) addresses that, but it has ONLY been exercised against the
-register-map simulators (``sim_icm20948.py``, ``tests/test_sensors.py``); it is NOT yet verified on the
-board and therefore not the default.
+register-map simulators at first and was verified on the O1 on 2026-12-14 (240 s TIDL soak, 0 invalid
+windows: benchmarks/o1_2026-12-14/dayaniklilik_fifo/). It stays opt-in (``--imu-read-mode fifo``).
+
+Self-test stimulus (ADR-0013) in FIFO mode: implemented and tested against the simulator only; NOT yet run on the
+board. The self-test bits are written between FIFO drains (never inside one) and every frame is labelled with the
+self-test state in force at its own timestamp (see ``_fifo_stimulus_step``). Callers keep the polled mode as the
+default for a self-test run until this is verified on the board.
 
 Hardware context: on the T3 Gemstone O1 (TI AM67A / J722S) the ICM-20948 is exposed to
 userspace as ``/dev/spidev0.3`` (compatible "invensense,icm20948-spidev" in the base
@@ -314,7 +319,7 @@ class Icm20948Config:
     # "poll": one register-block read per sample on a host timer (default; run on the O1, see module doc).
     # "fifo": the chip queues accel+gyro frames in its 512-byte FIFO and the host drains every complete frame
     #         every ``fifo_drain_samples`` periods, so a host stall shorter than the FIFO depth (42 frames,
-    #         112 ms at 375 Hz) loses nothing. NOT yet verified on the board -> not the default.
+    #         112 ms at 375 Hz) loses nothing. Verified on the O1 2026-12-14 (240 s soak); opt-in, not the default.
     read_mode: str = "poll"
     fifo_drain_samples: int = 8  # drain cadence in sample periods (8 -> 21.3 ms at 375 Hz)
     fifo_max_burst_frames: int = FIFO_MAX_FRAMES  # frames per SPI transfer (42 -> 505-byte transfer)
@@ -355,7 +360,7 @@ class Icm20948Config:
 
 
 class Icm20948Provider(SensorProvider):
-    """Live ICM-20948 provider (``is_live=True``). Poll mode was run on the O1; FIFO mode is not yet verified there.
+    """Live ICM-20948 provider (``is_live=True``). Both read modes were run on the O1 (FIFO: 2026-12-14 soak).
 
     Parameters
     ----------
@@ -366,8 +371,9 @@ class Icm20948Provider(SensorProvider):
     device, speed_hz : used only by the default transport factory
     clock, sleep : injectable for tests; defaults are ``time.monotonic`` and a stop-aware
         wait. ``settle_sleep`` is used for the fixed delays of the init sequence.
-    stimulus : self-test stimulus control (ADR-0013); requires ``config.read_mode == "poll"`` because the
-        stimulus state is applied and labelled per read.
+    stimulus : self-test stimulus control (ADR-0013). Poll mode applies and labels it per read. FIFO mode applies
+        it between drains (plus one extra wake-up per scheduled edge) and labels each frame by its timestamp;
+        FIFO + stimulus is simulator-tested only, not yet run on the board.
     """
 
     SOURCE_ID = "icm20948-spi"
@@ -392,8 +398,6 @@ class Icm20948Provider(SensorProvider):
         # can never present self-test actuation as ordinary live motion.
         source = self.SOURCE_ID + ("+selftest" if stimulus is not None else "")
         super().__init__(source, self.config.odr_hz, is_live=True, clock=clock, sleep=sleep)
-        if stimulus is not None and self.config.read_mode != "poll":
-            raise ValueError("a self-test stimulus requires read_mode='poll' (state is switched and labelled per read)")
         self.stimulus = stimulus  # tiny_aero.stimulus.StimulusControl or None
         self._st_masks = SELFTEST_AXES[selftest_axes]
         self._st_applied = False  # True whenever self-test bits may be set (see set_self_test)
@@ -420,6 +424,11 @@ class Icm20948Provider(SensorProvider):
         self._last_frame_clock = 0.0  # host clock when the last frame was drained (stall detection)
         self._partial_cycles = 0  # consecutive drains that saw a count that is not a whole number of frames
         self._gap_reason: Optional[str] = None  # set by a FIFO reset; labels the next sample
+        # FIFO mode + self-test stimulus: (host time the bits took their state, bits possibly on, command label),
+        # oldest first; a frame is labelled with the last entry at or before its timestamp
+        self._st_marks: Deque[Tuple[float, bool, str]] = deque()
+        self._st_eval_t = -math.inf  # host time of the last stimulus evaluation (FIFO mode)
+        self._st_retry = False  # a self-test write failed half-way (FIFO mode): redo it at the next step
 
     # ------------------------------------------------------------------ register access
     def _bus(self) -> SpiTransport:
@@ -501,6 +510,11 @@ class Icm20948Provider(SensorProvider):
         self._partial_cycles = 0
         self._gap_reason = None
         self._last_frame_clock = self._clock()
+        self._st_marks.clear()
+        self._st_eval_t = -math.inf
+        self._st_retry = False
+        if self.stimulus is not None:
+            self._st_marks.append((-math.inf, False, self.stimulus.spec.label()))
         if self.config.read_mode == "fifo":
             self._deadline = self._clock() + self._drain_period
         else:
@@ -721,11 +735,21 @@ class Icm20948Provider(SensorProvider):
             if self._pending:
                 return self._pending.popleft()
             now = self._clock()
-            if now < self._deadline:
-                self._wait(self._deadline - now)
+            wake, drain_due = self._deadline, True
+            edge = self._stimulus_edge()
+            if edge is not None and edge < wake:
+                wake, drain_due = edge, False  # self-test edge before the next drain slot: wake for it alone
+            if now < wake:
+                self._wait(wake - now)
                 if self.stop_event.is_set():
                     return None
-            elif now - self._deadline >= self._drain_period:
+                now = self._clock()
+            if not drain_due and now >= self._deadline:
+                drain_due = True  # the edge wake-up overshot into the drain slot
+            if not drain_due:
+                self._fifo_stimulus_step()
+                continue
+            if now - self._deadline >= self._drain_period:
                 self.stats.late += 1
                 self._deadline = now
             self._deadline += self._drain_period
@@ -758,7 +782,61 @@ class Icm20948Provider(SensorProvider):
                         f"ICM-20948: {self._consecutive_errors} consecutive FIFO drains without a sample "
                         f"(last FIFO reset: {self._gap_reason})"
                     )
+            self._fifo_stimulus_step()  # register writes only here: after a drain, never inside one
         return None
+
+    # ------------------------------------------------------------------ FIFO mode + self-test stimulus
+    def _stimulus_edge(self) -> Optional[float]:
+        """Next scheduled self-test edge (square edge, pulse end, auto-off) still to be evaluated, or None."""
+        if self.stimulus is None or self._st_eval_t == -math.inf:
+            return None  # nothing evaluated yet: the control starts "off"
+        edge = self.stimulus.next_change(self._st_eval_t)
+        if edge is None or edge <= self._st_eval_t:  # already evaluated: never spin on a stale edge
+            return None
+        return edge
+
+    def _fifo_stimulus_step(self) -> None:
+        """Evaluate the stimulus control and, if needed, switch the self-test bits; FIFO mode only.
+
+        Called between drains (after a drain, or at a scheduled edge), so the bank switch of set_self_test never
+        interleaves with a FIFO_COUNT/FIFO_R_W sequence; the FIFO itself is not touched (no reset needed, the
+        chip keeps queuing frames in bank 2). The time the bits took their new state is recorded and each frame
+        is labelled by its own timestamp (_stimulus_label_at), so the ``stimulus`` meta and the run log's
+        stimulus records stay aligned with the samples even though frames are drained in bursts. Timestamps
+        are reconstructed (see _drain_fifo), so a frame within about half a period of the switch can carry the
+        neighbouring state. A failed write counts as a read error; the bits then count as possibly on
+        (``_st_applied``) and the write is retried at the next step."""
+        if self.stimulus is None:
+            return
+        now = self._clock()
+        self._st_eval_t = now
+        want = self.stimulus.active(now)
+        t_mark = now
+        if want != self._st_applied or self._st_retry:
+            try:
+                self.set_self_test(*(self._st_masks if want else (0, 0)))
+                self._st_retry = False
+            except OSError as exc:
+                self._st_retry = True  # bits in an unknown state: write again at the next step
+                self.stats.read_errors += 1
+                self._consecutive_errors += 1
+                self._bank = None  # force a bank re-select before the next FIFO access
+                if self._consecutive_errors >= self.config.max_consecutive_errors:
+                    raise SensorError(
+                        f"ICM-20948: {self._consecutive_errors} consecutive errors (self-test write): {exc}"
+                    ) from exc
+            t_mark = self._clock()  # frames before the last bit was written keep the previous state
+        label = self.stimulus.spec.label()
+        last = self._st_marks[-1] if self._st_marks else None
+        if last is None or last[1] != self._st_applied or last[2] != label:
+            self._st_marks.append((t_mark, self._st_applied, label))
+
+    def _stimulus_label_at(self, t: float) -> Tuple[bool, str]:
+        """Self-test state and command label in force at sample time ``t`` (non-decreasing across calls)."""
+        marks = self._st_marks
+        while len(marks) > 1 and marks[1][0] <= t:
+            marks.popleft()
+        return marks[0][1], marks[0][2]
 
     def _fifo_resync(self, reason: str) -> None:
         """Reset the FIFO and restart the timestamp anchor. The next sample is labelled with ``reason`` and is
@@ -854,6 +932,10 @@ class Icm20948Provider(SensorProvider):
             if k == 0:
                 meta.update(meta0)
             dead = frame == b"\xff" * FIFO_FRAME_LEN or frame == b"\x00" * FIFO_FRAME_LEN
+            if self.stimulus is not None:
+                on, label = self._stimulus_label_at(t)
+                meta["stimulus"] = 1 if on else 0
+                meta["stimulus_mode"] = label
             valid = self._validity(raw, dead, meta)
             self._pending.append(SensorSample(
                 t_mono=t, source=self.source_id, seq=self._take_seq(),

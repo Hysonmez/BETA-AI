@@ -43,7 +43,7 @@ DEFAULTS: Dict[str, Any] = {
     "probe_timeout_s": 180.0,  # TIDL availability probe (child process); generous: a service may boot cold
     "device": "/dev/spidev0.3",
     "spi_hz": 1_000_000,
-    "imu_read_mode": "poll",  # "fifo": hardware FIFO (docs/SENSOR_INTEGRATION.md), not yet verified on the O1
+    "imu_read_mode": "poll",  # "fifo": hardware FIFO (docs/SENSOR_INTEGRATION.md), verified on the O1 2026-12-14
     "stride": 32,
     "baseline": None,
     "log_dir": "/var/log/tiny-aero",

@@ -30,6 +30,7 @@ from .sensors.base import SensorProvider
 DEFAULT_CONTROL = "/tmp/tiny-aero-uyarim"
 MAX_SQUARE_HZ = 20.0  # keep toggling well below the accel DLPF (23.9 Hz) and the SPI budget
 MAX_ON_S = 120.0  # safety: a stimulus left on is switched off automatically
+EDGE_EPS_S = 1e-6  # next_change() lands this far past an edge (floating-point safety margin)
 
 STIMULUS_KINDS = ("selftest", "selftest-accel", "selftest-gyro", "inject-vibration", "inject-impact")
 
@@ -150,6 +151,27 @@ class StimulusControl:
             self._revert_off(t)  # a finished pulse is OFF again (log/banner must not keep saying "on")
             return False
         return False
+
+    def next_change(self, t: float) -> Optional[float]:
+        """Earliest time after ``t`` at which :meth:`active` changes on its own for the CURRENT command (square
+        edge, end of a pulse, safety auto-off), plus ``EDGE_EPS_S`` so that ``active()`` evaluated at the
+        returned time is already past the edge. None when the command is "off". A new command written to the
+        control file is not predicted: it is seen at the next ``active()`` call (at most ``poll_s`` late).
+
+        Used by the FIFO read mode of the ICM-20948 driver, which evaluates the stimulus between FIFO drains
+        and schedules an extra wake-up for each edge instead of evaluating it per sample. Does not poll."""
+        s = self.spec
+        if s.mode == "off":
+            return None
+        limit = self.since + self.max_on_s
+        if s.mode == "square":
+            half = 0.5 / s.hz
+            edge = self.since + (math.floor((t - self.since) / half) + 1) * half
+        elif s.mode == "pulse":
+            edge = self.since + s.ms / 1000.0
+        else:  # "on"
+            edge = limit
+        return min(edge, limit) + EDGE_EPS_S
 
     def _revert_off(self, t: float) -> None:
         self.spec, self.since = StimulusSpec(), t

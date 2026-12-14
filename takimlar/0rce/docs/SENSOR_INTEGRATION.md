@@ -8,8 +8,10 @@ Son güncelleme: 2026-12-14.
 > düştü ve pencerelerin %2,4'ü `timestamp_gap` ile geçersiz sayıldı (§9). Bunun için eklenen **donanım FIFO kipi
 > (`fifo`) 2026-12-14'te kartta doğrulandı**: 240 s TIDL testinde geçersiz pencere 0, etkin hız 376,6 Hz
 > ([`benchmarks/o1_2026-12-14/`](../benchmarks/o1_2026-12-14/OZET.md), §3b). FIFO isteğe bağlıdır
-> (`--imu-read-mode fifo` / `TINY_AERO_IMU_READ_MODE`); varsayılan `poll` kalır, çünkü öz-test uyarımı `poll`
-> gerektirir. DLPF seçimi ile eksen dönüşümü (§5, §6) hâlâ kartta doğrulanmadı.
+> (`--imu-read-mode fifo` / `TINY_AERO_IMU_READ_MODE`); varsayılan `poll` kalır. **Öz-test uyarımı FIFO kipinde
+> de uygulandı ve simülatörde sınandı, ama kartta henüz doğrulanmadı** (§3b "Öz-test"); bu yüzden öz-test
+> çalıştırması açıkça `fifo` istenmedikçe `poll` kullanır. DLPF seçimi ile eksen dönüşümü (§5, §6) hâlâ kartta
+> doğrulanmadı.
 
 ## 1. Donanım bağlantısı
 
@@ -85,8 +87,8 @@ tamponuna bırakır.
 Seçim: `live`, `record` ve `learn` için `--imu-read-mode poll|fifo`; verilmezse `TINY_AERO_IMU_READ_MODE`
 ortam değişkeni (betik değiştirmeden denemek için), o da yoksa `poll`. Servis (`serve`) için yapılandırma
 anahtarı `"imu_read_mode": "poll"|"fifo"` (varsayılan `poll`; servis ortam değişkenine bakmaz). Kod:
-`Icm20948Config.read_mode`. **Varsayılan `poll` kalır:** öz-test uyarımı (demo) `poll` gerektirir (aşağıda
-"Öz-test"); FIFO kartta doğrulandı ama isteğe bağlıdır.
+`Icm20948Config.read_mode`. **Varsayılan `poll` kalır:** FIFO kartta doğrulandı ama isteğe bağlıdır; öz-test
+uyarımı (demo) FIFO kipinde yalnızca simülatörde sınandı (aşağıda "Öz-test").
 
 `fifo` kipinin ayrıntıları (`icm20948_spi.py`, `Icm20948Provider._drain_fifo`):
 
@@ -125,10 +127,27 @@ anahtarı `"imu_read_mode": "poll"|"fifo"` (varsayılan `poll`; servis ortam de�
   `max_consecutive_errors` (10) hatada `SensorError`. Hiç örnek üretmeyen taşma/hiza sıfırlamaları da aynı
   sayaca girer: çerçeve düzeni hiç tutmazsa (ör. çipin FIFO çerçevesi varsayılan 12 bayt değilse) sürücü
   sonsuza dek sıfırlamak yerine `SensorError` verir (`... drains without a sample`).
-- **Öz-test (ADR-0013):** `selftest` komutu her zaman `poll` kullanır (tepki her `set_self_test`
-  çağrısından hemen sonra ortalanır; FIFO önce anahtarlamadan önce kuyruğa girmiş çerçeveleri verirdi).
-  `live --stimulus selftest*` de `poll`'a döner ve uyarı basar; sürücü `stimulus` ile `fifo`'yu birlikte kabul
-  etmez. Öz-test ölçümü bu nedenle O1'de çalıştırıldığı gibi kalır.
+- **Öz-test (ADR-0013). Durum: uygulandı, simülatörde sınandı, kartta henüz doğrulanmadı.** `selftest`
+  ölçüm komutu her zaman `poll` kullanır (go/no-go ölçümü O1'de çalıştırıldığı gibi kalır). Canlı öz-test
+  uyarımı (`live --stimulus selftest*`) yalnızca `fifo` açıkça istenirse (`--imu-read-mode fifo` ya da
+  `TINY_AERO_IMU_READ_MODE=fifo`) FIFO kipinde çalışır ve "kartta henüz doğrulanmadı" uyarısı basar; hiçbir
+  şey istenmezse `poll` kalır. FIFO kipinde (`Icm20948Provider._fifo_stimulus_step`):
+  - Kontrol dosyası her boşaltmadan sonra değerlendirilir; öz-test bitleri yalnızca **iki boşaltma
+    arasında** yazılır (bank 2 oku-değiştir-yaz → bank 0), hiçbir zaman `FIFO_COUNT` ile `FIFO_R_W` okumaları
+    arasına girmez. FIFO sıfırlanmaz; çip bank 2'deyken de çerçeve yazmaya devam eder.
+  - Kare dalga kenarı, darbe sonu ve 120 s güvenlik kapanışı için ayrıca tam o ana uyanılır
+    (`StimulusControl.next_change`), böylece anahtarlama 21,3 ms'lik boşaltma aralığına yuvarlanmaz ve 5 ms'lik
+    darbe kaybolmaz.
+  - Bitlerin yazıldığı an kaydedilir; her çerçevenin `stimulus` / `stimulus_mode` etiketi **kendi zaman
+    damgasında** geçerli olan duruma göre verilir. Günlükteki `stimulus` kayıtları da bu yüzden örnek zaman
+    damgalarıyla hizalıdır. Zaman damgaları yeniden kurulduğu için anahtarlamaya yarım periyottan yakın bir
+    çerçeve komşu durumu taşıyabilir (simülatör testlerinde geçiş başına en çok 1 çerçeve).
+  - Yazma hatası `stats.read_errors`'a sayılır; bitler "açık olabilir" sayılır (etiket 1) ve bir sonraki
+    adımda yeniden yazılır. Kapanışta bitler her zaman temizlenir.
+  - Doğrulayıcı gevşetilmedi: FIFO derinliğinden uzun bir duraklama öz-test sırasında da taşma sıfırlaması,
+    `stats.dropped` ve `timestamp_gap` üretir.
+  - Kartta bakılacaklar: öz-test bitlerinin yazılmasının gerçek çipte FIFO'yu bozup bozmadığı (simülatör bunu
+    modellemez), `fifo_resets`/`dropped`/geçersiz pencere sayıları ve tepkinin `poll` kipindeki ölçümle uyumu.
 - **Kuru çalıştırma** (`TINY_AERO_DRY_RUN=1`): simülatör FIFO'yu da modeller; FIFO hızı bölücüden
   hesaplanır.
 
@@ -152,7 +171,8 @@ testiyle aynı betikle karşılaştırıldı (`karsilastirma.json`):
 `sensor_stats` (`ozet.json`): `dropped` 0, `read_errors` 0, `fifo_resets` 0, `timestamp_reanchors` 0, `late` 1.
 Konsolda FIFO kipinin kullanıldığı doğrulandı. Yapılmayanlar: test 15 dk değil 240 s sürdü; kısa
 `record --imu-read-mode fifo` ile eksen/işaret karşılaştırması bu oturumda kayıtlı değil. Varsayılan `fifo`
-yapılmadı, çünkü demo için gereken öz-test uyarımı `poll` kipinde çalışır; bu yüzden demo videosu `poll` kipinde
+yapılmadı, çünkü demo için gereken öz-test uyarımı o tarihte yalnızca `poll` kipinde çalışıyordu (FIFO desteği
+sonradan eklendi, kartta henüz doğrulanmadı; §3b "Öz-test"); bu yüzden demo videosu `poll` kipinde
 çekildi ve "sensör geçersiz" pencereleri gösterir (çekimde 609 pencerenin 236'sı).
 
 S6 kart kontrol listesi (`fifo` kipinin DS-000189'a karşı yeniden doğrulanmamış varsayımları; kartta takılma
@@ -248,7 +268,11 @@ O1'de ölçülen (2026-12-11): ivme 442,8 / 436,8 / 532,5 mg (x / y / z, gürül
 `live --stimulus selftest|selftest-accel|selftest-gyro` her örnekten önce kontrol dosyasını (en çok 10 Hz)
 okur ve bitleri yalnızca durum değiştiğinde yazar (bank 2 → yaz → bank 0). Kaynak kimliği
 `icm20948-spi+selftest` olur, örneklerin `meta` alanında `stimulus` ve `stimulus_mode` taşınır. Bu kartın
-hareketi değildir. Simülatör: `training/sim_icm.py` (varsayılan büyüklükler), testler: `tests/test_stimulus.py`.
+hareketi değildir. Yukarıdaki akış `poll` kipidir; FIFO kipinde bitler boşaltmalar arasında yazılır ve etiketler
+çerçeve zaman damgalarına göre verilir (§3b "Öz-test"; simülatörde sınandı, kartta henüz doğrulanmadı).
+`scripts/demo_remote.sh`, `TINY_AERO_IMU_READ_MODE` tanımlıysa onu öğrenme ve canlı izlemeye
+`--imu-read-mode` olarak geçirir ve `--prepare` değerini `--show`'a taşır.
+Simülatör: `training/sim_icm.py` (varsayılan büyüklükler), testler: `tests/test_stimulus.py`.
 
 ## 7. Testler
 
@@ -266,6 +290,14 @@ FIFO, CLI/servis seçimi. `test_fifo_survives_host_jitter_that_makes_poll_mode_l
 beklemelerini (ortalama 2 ms aşım, %1 olasılıkla 20–80 ms duraklama) simüle eder: aynı koşulda `poll`
 örnek kaybeder ve `timestamp_gap` üretir, `fifo` kaybetmez. Bu bir simülasyondur, kart ölçümü değildir.
 
+FIFO + öz-test testleri (`tests/test_fifo_selftest.py`, simülatör): yazmaç sırası (öz-test yazımı hiçbir
+boşaltmanın içine girmez, FIFO sıfırlanmaz, bank 0'a dönülür, kapanışta temizlenir, eksen seçimi), etiketlerin
+çerçevenin kendi örnek anındaki bitlerle eşleşmesi (çeşitli çip fazları ve 371–379 Hz; geçiş başına en çok 1
+çerçeve fark), 20 Hz kare dalga kenarlarının boşaltma aralığına yuvarlanmaması, 5 ms darbe, güvenlik kapanışı,
+yazma hatasında yeniden deneme, demo takviminde ana makine titreşimiyle geçersiz pencere olmaması ve FIFO
+derinliğinden uzun duraklamanın hâlâ `timestamp_gap` vermesi. Simülatör (`record_frames=True`) her çerçevenin
+yazıldığı andaki öz-test bitlerini kaydeder; bit yazımından önce vadesi gelen çerçeveler eski bitlerle yazılır.
+
 ```bash
 python -m pytest tests/test_sensors.py -q      # 2026-12-13: 84 passed
 ```
@@ -279,4 +311,4 @@ python -m pytest tests/test_sensors.py -q      # 2026-12-13: 84 passed
 | S3 | Eksen dönüşüm matrisi | §6 |
 | S4 | Kartta doğrulama | **Yapıldı (2026-12-11):** 375,0 Hz, 3 s'de 0 kayıp ve 0 okuma hatası, 25 s ve 15 dk canlı akış (`benchmarks/o1_2026-12-11/`). FIFO kipi 2026-12-14'te doğrulandı (S6). Açık: DLPF/eksen (§5, §6) |
 | S5 | Root gereksinimi | **Kontrol edildi:** `/dev/spidev0.3` root:spi 660; oturumda root ile çalışıldı (`oturum_olcumleri/on_kontrol.txt`) |
-| S6 | FIFO kipinin kartta doğrulanması | **Yapıldı (2026-12-14):** 240 s `live --imu-read-mode fifo`, geçersiz pencere 0 (`poll`: %2,4); §3b. Varsayılan `poll` kalır (öz-test uyarımı `poll` ister) |
+| S6 | FIFO kipinin kartta doğrulanması | **Yapıldı (2026-12-14):** 240 s `live --imu-read-mode fifo`, geçersiz pencere 0 (`poll`: %2,4); §3b. Varsayılan `poll` kalır. FIFO + öz-test uyarımı uygulandı, simülatörde sınandı, kartta henüz doğrulanmadı (§3b) |
