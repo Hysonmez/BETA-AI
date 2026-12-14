@@ -739,17 +739,22 @@ class Icm20948Provider(SensorProvider):
             edge = self._stimulus_edge()
             if edge is not None and edge < wake:
                 wake, drain_due = edge, False  # self-test edge before the next drain slot: wake for it alone
+            waited = False
             if now < wake:
                 self._wait(wake - now)
                 if self.stop_event.is_set():
                     return None
+                waited = True
                 now = self._clock()
             if not drain_due and now >= self._deadline:
                 drain_due = True  # the edge wake-up overshot into the drain slot
             if not drain_due:
                 self._fifo_stimulus_step()
                 continue
-            if now - self._deadline >= self._drain_period:
+            # Lateness is judged only when no wait came first (as before the stimulus): a wait that overshoots
+            # its target catches up by one period instead of counting as late, so ``stats.late`` keeps the
+            # meaning it had in the poll-free FIFO soak.
+            if not waited and now - self._deadline >= self._drain_period:
                 self.stats.late += 1
                 self._deadline = now
             self._deadline += self._drain_period

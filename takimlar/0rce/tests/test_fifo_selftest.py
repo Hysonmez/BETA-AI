@@ -270,6 +270,29 @@ def test_validator_still_flags_a_real_gap_with_the_stimulus_on():
     assert any("timestamp_gap" in i for i in _window_issues(got))
 
 
+def test_wait_overshoot_without_stimulus_is_not_counted_late():
+    """Without a stimulus the FIFO pacing is the one soaked on the board: a wait that overshoots its drain slot by
+    more than one drain period (30 ms > 21.3 ms) catches up without adding to ``stats.late``, as before."""
+    clock = SimClock()
+    sim = SimIcm20948(clock, seed=1, odr_hz=RATE, phase=0.5)
+    stall = {"armed": False}
+
+    def sleep(dt):
+        clock.sleep(dt + (0.03 if stall["armed"] else 0.0))
+        stall["armed"] = False
+
+    prov = Icm20948Provider(Icm20948Config(read_mode="fifo"), transport=sim, clock=clock, sleep=sleep,
+                            settle_sleep=clock.sleep)
+    with prov:
+        for _ in range(500):
+            assert prov.read() is not None
+        stall["armed"] = True
+        for _ in range(500):
+            assert prov.read() is not None
+    assert not stall["armed"]  # the overshoot was applied
+    assert prov.stats.late == 0 and prov.stats.dropped == 0 and prov.stats.fifo_resets == 0
+
+
 def test_run_stream_stimulus_records_carry_sample_timestamps(tmp_path):
     pytest.importorskip("onnxruntime")
     from tiny_aero.events import JsonlLogger

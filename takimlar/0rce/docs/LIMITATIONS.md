@@ -41,7 +41,7 @@
 7. **Sensör okuma.** Varsayılan kipte (`poll`) sürücü veri-hazır kesmesi ya da FIFO yerine 375 Hz'de yoklama
    yapar. Okuma ayrı iş parçacığında, sınırlı kuyrukla yapılır. Gerçek O1'deki etkisi ölçüldü: md. 28. Donanım
    FIFO okuma kipi isteğe bağlıdır (`--imu-read-mode fifo` / `TINY_AERO_IMU_READ_MODE`) ve kartta 240 s'lik testle
-   doğrulandı; öz-test uyarımı `poll` gerektirdiği için varsayılan değildir ([SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §3b).
+   doğrulandı; FIFO + öz-test uyarımı kartta henüz doğrulanmadığı için varsayılan değildir ([SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §3b).
 8. **Sensör zinciri farkı.** Eğitim verisi ArduPilot'un filtrelediği IMU loglarından geliyor (ivme 20 Hz, jiro
    46 Hz); kartta ICM-20948 DLPF'si (ivme 23,9 Hz, jiro 51,2 Hz) yakın bant genişliğine ayarlandı ama filtre
    türleri farklıdır. Modelin en çok dayandığı ~100 Hz bileşeni her iki zincirde de durdurma bandındadır, yani
@@ -151,8 +151,9 @@
    görülemezdi (`benchmarks/o1_2026-12-11/dayaniklilik_15dk/`). Düzeltme olan ICM-20948 donanım FIFO okuma kipi
    (`--imu-read-mode fifo` / `TINY_AERO_IMU_READ_MODE`) 2026-12-14'te aynı koşulda kartta denendi: 240 s'de 2812
    pencere, geçersiz pencere 0, etkin hız 376,6 Hz, yanlış alarm 0 (`benchmarks/o1_2026-12-14/dayaniklilik_fifo/`).
-   Sınırlar: FIFO testi 15 dk değil 240 s sürdü; FIFO isteğe bağlı kalır, varsayılan `poll`'dur, çünkü öz-test
-   uyarımı `poll` gerektirir (`src/tiny_aero/cli.py` öz-testte `poll`'a döner). Bu yüzden demo videosu `poll`
+   Sınırlar: FIFO testi 15 dk değil 240 s sürdü; FIFO isteğe bağlı kalır, varsayılan `poll`'dur; FIFO + öz-test
+   uyarımı uygulandı ama yalnızca simülatörde sınandı, kartta henüz doğrulanmadı (`src/tiny_aero/cli.py` açıkça
+   `fifo` istenmedikçe `poll` kullanır). Bu yüzden demo videosu `poll`
    kipinde çekildi ve videoda "sensör geçersiz" pencereleri görünür (çekimde 609 pencerenin 236'sı;
    `benchmarks/o1_2026-12-14/demo_cekim/take_183342.txt`) ([SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §3b).
 29. **Bu küçük modelde TIDL CPU'dan hızlı değil ve CPU'yu boşaltmıyor.** Gerçek O1'de model tek başına TIDL ile

@@ -289,7 +289,7 @@ zamanlayıcıyla tek tek örnekliyor, donanım FIFO'su kullanılmıyor; süreç 
 ICM-20948 donanım FIFO okuma kipi isteğe bağlıdır (`--imu-read-mode fifo` / `TINY_AERO_IMU_READ_MODE`).
 **2026-12-14 sonucu:** 240 s TIDL testinde geçersiz pencere 0, etkin hız 376,6 Hz, yanlış alarm 0
 ([`benchmarks/o1_2026-12-14/dayaniklilik_fifo/`](../benchmarks/o1_2026-12-14/OZET.md), [`SENSOR_INTEGRATION.md`](SENSOR_INTEGRATION.md) §3b, S6).
-Öz-test uyarımı `poll` gerektirdiği için demo çekimi yine `poll` kipindedir. Testi tekrarlamak için:
+FIFO + öz-test uyarımı kartta henüz doğrulanmadığı için demo çekimi yine `poll` kipindedir. Testi tekrarlamak için:
 ```bash
 # takım klasöründen; çift tırnak: $PWD ve $HOME sudo'dan önce, kullanıcının değerleriyle açılır
 sudo bash -c "set +u; source /opt/t3-edgeai-env; export PYTHONPATH=$PWD/src;

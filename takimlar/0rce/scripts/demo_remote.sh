@@ -479,7 +479,7 @@ do_show() {
     KIND="$S_KIND"; LOG="$S_LOG"; PORT="${S_PORT:-$PORT}"; DIR="$S_DIR"; BASELINE="$S_BASELINE"
     case "${S_READ_MODE:-}" in poll|fifo) ;; *) S_READ_MODE="" ;; esac
     if [ -z "$READ_MODE" ]; then READ_MODE="$S_READ_MODE"
-    elif [ "$READ_MODE" != "${S_READ_MODE:-}" ]; then
+    elif [ "$READ_MODE" != "${S_READ_MODE:-poll}" ]; then
         echo "UYARI: IMU okuma kipi hazırlıkta '${S_READ_MODE:-poll}' idi, şimdi '$READ_MODE' (taban o kiple öğrenildi)"
     fi
     [ -d "$DIR" ] || { DIR="$(mktemp -d "${TMPDIR:-/tmp}/tiny-aero-demo.XXXXXX")"; chmod 755 "$DIR"; LOG="$DIR/canli.jsonl"; }
