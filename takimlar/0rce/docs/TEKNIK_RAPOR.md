@@ -2,11 +2,11 @@
 
 # Tiny-Aero Edge AI: Teknik Rapor
 
-<div class="alt">T3 Gemstone Challenge 2026, Edge AI — Takım 0rce. Belge sürümü: kaynak bölümleri değiştiren son commit c76e1e2; derleme tarihi 2026-12-15.</div>
+<div class="alt">T3 Gemstone Challenge 2026, Edge AI — Takım 0rce. Belge sürümü: kaynak bölümleri değiştiren son commit d5f6b6a; derleme tarihi 2026-12-15.</div>
 
 </div>
 
-<div class="not">Gerçek T3 Gemstone O1 ölçümleri (2026-12-11, uzaktan erişim kartı) yalnızca "O1" diye belirtilen tablo ve bölümlerdedir (benchmarks/o1_2026-12-11/); diğer tüm sonuçlar O1 dışındadır (ARM64 sunucu konteyneri, x86 TIDL emülasyonu, simülasyon). Ölçüm ortamı her tabloda ve figürde yazılıdır. Her sayının kaynağı repodaki ham dosyadır.</div>
+<div class="not">Gerçek T3 Gemstone O1 ölçümleri (2026-12-11 ve 2026-12-14, uzaktan erişim kartı) yalnızca "O1" diye belirtilen tablo ve bölümlerdedir (benchmarks/o1_2026-12-11/, benchmarks/o1_2026-12-14/); diğer tüm sonuçlar O1 dışındadır (ARM64 sunucu konteyneri, x86 TIDL emülasyonu, simülasyon). Ölçüm ortamı her tabloda ve figürde yazılıdır. Her sayının kaynağı repodaki ham dosyadır.</div>
 
 ## 1. Özet ve giriş
 
@@ -60,8 +60,8 @@ Hesaplamanın uçta, yani kart üzerinde yapılmasının gerekçeleri şunlardı
 
 ### 1.2 Katkılar
 
-Aşağıdaki katkılar bu projede tasarlanıp ölçülmüştür; literatürde ilk olma iddiası yoktur (`README.md`, "Özgün
-katkılar").
+Aşağıdaki katkılar bu projede tasarlanıp ölçülmüştür; literatürde ilk olma iddiası yoktur (`README.md`, "Bu
+yarışmadaki katkı").
 
 1. Kart üstü IMU için 375 Hz'de çalışan, derleyici raporuna göre tamamı (14/14 düğüm) TIDL'ye derlenen küçük bir
    CNN ve aynı çıkarımda ek maliyetsiz bir hasar şiddeti başlığı (yok / hafif / ağır). Şiddet başlığı, hiç
@@ -119,6 +119,9 @@ kullanılmamıştır. Test verisine yapılan tüm erişimler tarihleriyle erişi
 | 2026-12-10 | v2 model, resmî betik; güven kalibrasyonu yalnızca raporlama (ADR-0010) | Sınıflandırma v1 ile aynı |
 | 2026-12-11 | Olay düzeyi (ADR-0015) ve alarm kalıcılığı (ADR-0016), test uçuşları | Her biri tek çalıştırma |
 | 2026-12-11 | Dondurulmuş v2 model, gerçek O1'de resmî betik (TIDL) | Jüri yolunun kartta doğrulanması; ilk deneme betik yolu hatasıyla sonuç üretmedi, sonraki iki koşu aynı sonuç |
+| 2026-12-13 | Değişiklik sonrası denetim, resmî `degerlendir.sh` (Mac, CPU; O1 değil) | Yalnızca sonucun değişmediğini doğrulamak için (0,949951); hiçbir kararda kullanılmadı |
+| 2026-12-13 | Test tahminlerinin uçuş dökümü (ADR-0022 C) | Yeni çıkarım yok; yalnızca mevcut `tahminler.csv` dosyaları okundu; tanımlayıcı |
+| 2026-12-14 | Dondurulmuş v2 model, gerçek O1'de `main`'in temiz klonundan resmî betik (TIDL) | `basarili`, 0,949904, `commit_disi_degisiklik: false`; jüri yolunun yeniden doğrulanması, hiçbir kararda kullanılmadı |
 
 ADR-0017 ve ADR-0020 test verisine dokunmamıştır; ADR-0018 ve ADR-0019 UAV-FD test uçuşlarını kullanmaz.
 
@@ -130,7 +133,9 @@ aynı gerçek taban pencereyi paylaşır (`README.md`, "Sonuçlar").
 **Gerçek O1'de doğrulananlar ve doğrulanmayanlar.** 2026-12-11 oturumunda (uzaktan erişim kartı, kart masada
 hareketsiz) TIDL bölümlemesi (14/14 düğüm), C7x ve CPU gecikmesi, resmî `calistir.py`'nin `basarili` vermesi, numpy
 varlığı, `/dev/spidev0.3` ve root erişimi, ICM-20948 öz-test tepkisinin büyüklüğü, servis + MAVLink ve 15 dakikalık
-dayanıklılık ölçülmüştür (`benchmarks/o1_2026-12-11/`). Hâlâ doğrulanmayanlar (`docs/LIMITATIONS.md`, madde 1, 3,
+dayanıklılık ölçülmüştür (`benchmarks/o1_2026-12-11/`). 2026-12-14 oturumunda resmî betik `main`'in temiz
+klonundan yeniden `basarili` verdi (`commit_disi_degisiklik: false`), FIFO okuma kipi ve demo çekimi kartta
+çalıştı (`benchmarks/o1_2026-12-14/`). Hâlâ doğrulanmayanlar (`docs/LIMITATIONS.md`, madde 1, 3,
 8 ve 28):
 
 - sensör filtrelerinin titreşim altındaki gerçek davranışı (kart hareketsizdi; yalnızca öykünme, Bölüm 4.9);
@@ -299,8 +304,8 @@ Kaynak: `benchmarks/dogrulama_2026-12-09/guven_kalibrasyonu.json`. T < 1 olması
 
 Gerçek T3 Gemstone O1 kartında ölçülen sayılar yalnızca 4.1'deki O1 sütununda, 4.8'de ve 4.11'deki uçuş dökümünün
 O1 sütunundadır; bunlar
-2026-12-11'de organizatörün uzaktan erişim kartında alınmıştır (`benchmarks/o1_2026-12-11/`). Diğer tüm sayılar O1
-dışıdır. 4.1 model dondurulduktan sonra test verisinden, 4.2–4.3 doğrulama bölmesinden gelir; 4.4–4.6'da her
+2026-12-11 ve 2026-12-14'te organizatörün uzaktan erişim kartında alınmıştır (`benchmarks/o1_2026-12-11/`,
+`benchmarks/o1_2026-12-14/`). Diğer tüm sayılar O1 dışıdır. 4.1 model dondurulduktan sonra test verisinden, 4.2–4.3 doğrulama bölmesinden gelir; 4.4–4.6'da her
 sayının hangi bölmeden geldiği ayrıca belirtilmiştir. 4.7, UAV-FD dışındaki bir veri setinde (DronePropA) yapılan
 sıfır atış dış doğrulamadır; 4.9–4.11, test verisine dokunmadan yapılan alan içi istatistiksel sağlamlık
 çalışmalarıdır (4.11'deki uçuş dökümü yalnızca mevcut test tahmin dosyalarını okur).
@@ -505,7 +510,7 @@ geçemez (0,643) ve SP2'de arızalı uçuşların sağlam tekrarlardan farklı o
 Sabit eşikte arıza yakalama düşüktür (≤ %29). Sonuç: model ve izleme katmanları başka bir platforma doğrudan
 taşınamaz; yeni bir platformda o platformun verisiyle uyarlama gerekir (ADR-0012 araçları).
 
-### 4.8 Gerçek O1 kartında ölçümler (2026-12-11)
+### 4.8 Gerçek O1 kartında ölçümler (2026-12-11, 2026-12-14)
 
 Ölçümler organizatörün uzaktan erişim laboratuvarındaki bir T3 Gemstone O1 kartında (TI AM67A / J722S; Ubuntu
 22.04.5, çekirdek 6.12.24-ti, `t3-gem-o1-edgeai` 11.0-3, ONNX Runtime 1.15.0) yapılmıştır. Edge AI paketi kartta
@@ -523,8 +528,8 @@ fiziksel uyarım verilemedi. Jüri modeli değiştirilmedi. Kaynak: `benchmarks/
 TIDL'e veri aktarma ve çağrı maliyeti hesaplamanın kendisinden büyüktür; TIDL, CPU'dan hızlı değildir ve CPU yükünü
 de azaltmaz. Tüm hattın büyük kısmı modelden değil izleme katmanlarından gelir (TIDL profilinde yenilik denetimi
 2,8 ms, spektrum 2,5 ms, doğrulama 1,9 ms, çıkarım 1,7 ms). Gecikme hedefi (≤ 10 ms) iki arka uçta da karşılanır;
-tüm hat 85,3 ms'lik pencere bütçesinin ~%16'sını kullanır. TIDL, yarışmanın hızlandırıcı koşulu ve daha büyük
-modellere ölçeklenebilirlik için kullanılır; hız ya da CPU kazancı iddia edilmez.
+tüm hat 85,3 ms'lik pencere bütçesinin ~%16'sını kullanır. TIDL, yarışmanın hızlandırıcı kullanımı koşulu için
+kullanılır; hız, CPU ya da ölçeklenebilirlik kazancı iddia edilmez (daha büyük modeller ölçülmedi).
 
 | Ölçüm (gerçek O1, TIDL) | Sonuç | Kaynak |
 |---|---|---|
@@ -539,9 +544,21 @@ modellere ölçeklenebilirlik için kullanılır; hız ya da CPU kazancı iddia 
 yerine sensörün kendi öz-testiyle yapılabilir. 15 dakikalık testte geçersiz pencerelerin tamamı zaman damgası
 boşluğundandır: sürücü sensörü donanım FIFO'su olmadan zamanlayıcıyla yoklar, Linux süreci kısa süre beklettiğinde
 örnekler kaçar. Doğrulayıcı bu pencereleri doğru biçimde geçersiz sayar ve sistem alarm yerine SENSOR_INVALID'e
-geçer; ancak bu kayıp, sentetik kaynakla yapılan kart dışı uzun süreli testlerde görülemezdi. Düzeltme (FIFO ile
-okuma) yapılmamıştır. Oturumda ayrıca oturum betiğinin resmî betik çıktısını takım klasörünün içine yazdığı bir hata
+geçer; ancak bu kayıp, sentetik kaynakla yapılan kart dışı uzun süreli testlerde görülemezdi. Düzeltme olarak
+isteğe bağlı donanım FIFO okuma kipi eklendi; 2026-12-14'te kartta 240 s'lik testte geçersiz pencere 0 (2812 pencere,
+376,6 Hz; `benchmarks/o1_2026-12-14/OZET.md`). Varsayılan `poll` kaldı; FIFO ile 15 dakikalık test yapılmadı.
+Oturumda ayrıca oturum betiğinin resmî betik çıktısını takım klasörünün içine yazdığı bir hata
 bulundu ve düzeltildi; düzeltilmiş betik aynı oturumda `basarili` verdi.
+
+**2026-12-14 oturumu** (aynı tür uzaktan erişim kartı; `benchmarks/o1_2026-12-14/OZET.md`):
+
+| Ölçüm (gerçek O1) | Sonuç | Kaynak |
+|---|---|---|
+| `main`'in temiz klonundan resmî `kontrol.py` + `calistir.py` (TIDL) | `basarili`, macro F1 0,9499 (0,949904), gerçek veri macro F1 0,9249, `tidl_aktif=1`, `commit_disi_degisiklik: false`; FPS 533,8, ort. / p95 1,48 / 1,57 ms, tepe RSS 60,9 MB | `resmi_calistir_temiz/ozet.json` |
+| FIFO okuma kipi, 240 s hareketsiz | 2812 pencere, geçersiz 0, etkin 376,6 Hz, yanlış alarm 0, çıkarım ort. / p99 1,83 / 2,99 ms, RSS 59,4 MB | `dayaniklilik_fifo/` |
+| Model tek başına, p50 / p99, boşta (`tidl_perf.py`) | TIDL 1,20 / 3,23 ms; CPU 0,89 / 1,15 ms | `tidl_perf/tidl_perf.json` |
+| Aynısı, 3 yük süreciyle çekirdekler meşgul | TIDL 1,27 / 1,56 ms; CPU 1,05 / 6,24 ms; süreç CPU'su / çağrı 0,73 ↔ 1,11 ms (tek oturum, kazanç iddiası değildir) | aynı |
+| Demo çekimi, FIFO + öz-test (`take_193452`, 64 s) | Geçersiz pencere 0 / 609; cihaz anomalisi 8 Hz'de 0,29 s, 3 Hz'de 0,28 s sonra; dinlenmede cihaz alarmı yok | `demo_cekim/` |
 
 ### 4.9 Alan içi istatistiksel sağlamlık (ADR-0020; test verisine dokunulmadı)
 
@@ -753,19 +770,24 @@ gerçek bir uçuş kontrolcüsü ya da yer istasyonuyla denenmemiştir.
 
 ### 5.5 Uzaktan kart demosu (ADR-0013)
 
-Takımın kendi kartı yoktur; demo organizatörün uzaktan erişim kartında çekilecektir. Forumdaki resmî geliştirici
-cevabı (2026-12-10, /t/1049): "Uzaktan erişimle demo videosu çekmeye ilişkin herhangi bir kısıt
-bulunmamaktadır." "Uzaktan Erişim" ve "Katılım" sayfaları ise hâlâ takımın kendi düzeneğini anar; takımın ek
-sorusu yanıt bekler. Takım, yanıttan bağımsız olarak demoyu uzaktan erişim kartında çekmeye ve bunu videoda
-açıkça belirtmeye karar vermiştir (`docs/BLOCKERS.md` B9). Uzaktan erişimle ilk oturum 2026-12-11'de yapılmış ve
-akışın tamamı kartta prova edilmiştir; demo videosu 2026-12-14'te çekildi; YouTube'a yüklenmedi, bağlantı eklenecek (B5). Organizatör, finalist takımlara O1 kartı verileceğini bildirmiştir
+Takımın kendi kartı yoktur; demo organizatörün uzaktan erişim kartında çekildi (2026-12-14). Forumdaki resmî
+geliştirici cevabı (2026-12-10, /t/1049): "Uzaktan erişimle demo videosu çekmeye ilişkin herhangi bir kısıt
+bulunmamaktadır." "Uzaktan Erişim" ve "Katılım" sayfaları ise takımın kendi düzeneğini anar; takımın 2026-12-11
+tarihli ek sorusu forumda yanıtsız kaldı. Organizatörün katılımcı WhatsApp grubundaki duyurusu (2026-12-14) konuyu
+netleştirdi: "Bu durumda kullanılan verilerin simülasyon verisi olduğunu belirtmeniz yeterlidir." Duyuruya göre,
+uzaktan erişimde fiziksel müdahale gerektiren sensör verisi simülasyonla oluşturulabilir (`docs/BLOCKERS.md` B9).
+Uzaktan erişimle ilk oturum 2026-12-11'de yapılmış ve akışın tamamı kartta prova edilmiştir; demo videosu
+2026-12-14'te çekildi; YouTube'a yüklenmedi, bağlantı eklenecek (B5). Video, uzaktan erişim kartının ekran
+kaydıdır: kart fiziksel olarak uzaktadır ve görüntüde görünmez; kartın kimliği ekrandaki model sürümü, TIDL
+derleyici raporu ve commit ile gösterilir. Organizatör, finalist takımlara O1 kartı verileceğini bildirmiştir
 (`docs/DEMO_GUIDE.md`).
 
 Uzaktaki karta dokunulamadığı için uyarım, ICM-20948'in kendi **öz-testi** ile yapılır: sensör ölçüm
 elemanını kendisi saptırır; kart hareket etmez ve bu mekanik bir arıza değildir. Yedek, gerçek akışa etiketli
 yazılım enjeksiyonudur. Etiketleme kod düzeyinde zorunludur (kaynak kimliği `+selftest`/`+inject`, `stimulus`
-kaydı, panoda bant). Ana demo sinyali "öğren ve izle"dir; öz-test sırasında sınıflandırıcı etiketi arıza teşhisi
-olarak yorumlanmamalıdır.
+kaydı, panoda bant). Ana demo sinyali "öğren ve izle"nin cihaz anomalisidir. Öz-test sırasında İHA sınıflandırıcısının
+satırı "darbe" gösterir; masadaki bir kartın öz-test sinyali sınıflandırıcının eğitim alanının dışındadır, bu yüzden
+oradaki sınıf etiketi anlamlı değildir ve arıza teşhisi olarak yorumlanmamalıdır.
 
 ![Uzaktan demo simülasyonu](rapor/uzaktan_demo_simulasyon.png)
 
@@ -784,8 +806,11 @@ gürültünün yüzlerce katıdır ve simülasyonun varsayılan değerinin (100 
 kalmadı. TIDL + öz-test provasında cihaz anomalisi 8 Hz kare dalgada 0,92 s, 3 Hz'de 0,60 s'de yakalandı ve uyarım
 kapanınca 0,63 / 0,88 s'de bitti; dinlenmede yanlış cihaz-anomalisi bölümü 0'dır (sınıflandırıcı etiketi ise dinlenme
 pencerelerinin 105/530'unda `abnormal_vibration`; bu yüzden demo sinyali öğren-izledir). 50 ms'lik tek darbe, 6 ardışık pencere isteyen
-alarm kuralı yüzünden beklendiği gibi alarm üretmedi. Kartta gecikmeler simülasyondakinden (0,30–0,46 s) uzundur
-(`benchmarks/o1_2026-12-11/oturum_olcumleri/selftest.json`, `rehearsal_ozet.json`).
+alarm kuralı yüzünden beklendiği gibi alarm üretmedi. 2026-12-11 provasında kart gecikmeleri simülasyondakinden
+(0,30–0,46 s) uzundu (`benchmarks/o1_2026-12-11/oturum_olcumleri/selftest.json`, `rehearsal_ozet.json`).
+2026-12-14'te yayımlanan FIFO + öz-test çekiminde (`take_193452`, 64 s) cihaz anomalisi 8 Hz'de 0,29 s, 3 Hz'de
+0,28 s sonra başladı, her uyarım kapanınca bitti ve 609 pencerenin hiçbiri geçersiz değildi
+(`benchmarks/o1_2026-12-14/OZET.md`).
 
 
 ## 6. Sınırlamalar, yeniden üretim ve sonuç
