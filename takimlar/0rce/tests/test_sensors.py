@@ -1004,11 +1004,11 @@ def test_cli_read_mode_resolution(monkeypatch, capsys):
     with prov:  # the dry-run simulator serves the FIFO too
         assert prov.read() is not None
     assert "fifo" in capsys.readouterr().err
-    # an explicitly requested FIFO mode is honoured with a self-test stimulus, with a "not yet on the board" warning
+    # an explicitly requested FIFO mode is honoured with a self-test stimulus; the console line states the first O1 run
     prov = cli.make_live_source(375.0, a, stimulus=types.SimpleNamespace())
     assert prov.config.read_mode == "fifo"
-    assert "NOT yet verified on the O1" in capsys.readouterr().err
-    # ...but nothing asked for -> the self-test run stays on poll (the default until verified on the board)
+    assert "first run on the O1 2026-12-14" in capsys.readouterr().err
+    # ...but nothing asked for -> the self-test run stays on poll (the default read mode)
     monkeypatch.delenv(cli.IMU_READ_MODE_ENV, raising=False)
     prov = cli.make_live_source(375.0, types.SimpleNamespace(device="/dev/null", spi_hz=1_000_000, imu_read_mode=None),
                                 stimulus=types.SimpleNamespace())
