@@ -1,12 +1,16 @@
 import glob
 import os
 import platform
+import re
+import shutil
 import struct
+import subprocess
 import threading
 import time
 from pathlib import Path
 
 import cv2
+import numpy as np
 
 try:
     import fcntl
@@ -96,9 +100,174 @@ def _decode_fourcc(fourcc_val):
         return "AUTO"
 
 
+def _detect_ov5647_csi():
+    if platform.system() != "Linux" or not shutil.which("media-ctl") or not shutil.which("v4l2-ctl"):
+        return None
+    for media_dev in sorted(glob.glob("/dev/media[0-9]*")):
+        try:
+            out = subprocess.check_output(["media-ctl", "-d", media_dev, "-p"], text=True, stderr=subprocess.DEVNULL, timeout=2)
+        except Exception:
+            continue
+        m_ent = re.search(r"entity \d+:\s+(ov5647\s+[\w-]+)", out)
+        if not m_ent:
+            continue
+        sensor_ent = m_ent.group(1).strip()
+        m_sub = re.search(rf"{re.escape(sensor_ent)}.*?device node name\s+(/dev/v4l-subdev\d+)", out, re.S)
+        subdev = m_sub.group(1) if m_sub else "/dev/v4l-subdev2"
+        m_vid = re.search(r"ticsi2rx context 0.*?device node name\s+(/dev/video\d+)", out, re.S)
+        video_dev = m_vid.group(1) if m_vid else "/dev/video2"
+        return {"media": media_dev, "sensor": sensor_ent, "subdev": subdev, "video": video_dev}
+    return None
+
+
+class Ov5647CsiCapture:
+    """Native T3 Gemstone O1 CSI0 OV5647 (RPi Cam v1.3) RAW10 capture + fast software ISP (AE/AWB/Gamma)."""
+
+    _GAMMA_LUT = np.array([min(255, int(round(((i / 255.0) ** (1.0 / 1.95)) * 255.0))) for i in range(256)], dtype=np.uint8)
+
+    def __init__(self, info, width=1296, height=972):
+        self._info = info
+        self._w = int(width)
+        self._h = int(height)
+        self._cap = None
+        self._opened = False
+        self._exp = 650
+        self._gain = 96
+        self._wb_gain = np.array([1.0, 1.0, 1.0], dtype=np.float32)
+        self._frame_cnt = 0
+        self._configure_pipeline()
+
+    def _configure_pipeline(self):
+        media = self._info["media"]
+        sensor = self._info["sensor"]
+        video = self._info["video"]
+        fmt = f"SBGGR10_1X10/{self._w}x{self._h} field:none"
+        cmds = [
+            ["media-ctl", "-d", media, "-V", f'"{sensor}":0 [fmt:{fmt}]'],
+            ["media-ctl", "-d", media, "-V", f'"cdns_csi2rx.30101000.csi-bridge":0 [fmt:{fmt}]'],
+            ["media-ctl", "-d", media, "-V", f'"cdns_csi2rx.30101000.csi-bridge":1 [fmt:{fmt}]'],
+            ["media-ctl", "-d", media, "-V", f'"30102000.ticsi2rx":0 [fmt:{fmt}]'],
+            ["media-ctl", "-d", media, "-V", f'"30102000.ticsi2rx":1 [fmt:{fmt}]'],
+            ["v4l2-ctl", "-d", video, f"--set-fmt-video=width={self._w},height={self._h},pixelformat=BG10"],
+        ]
+        for cmd in cmds:
+            subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=2)
+        self._apply_exposure(self._exp, self._gain)
+        idx, _ = _v4l2_device_index(video)
+        cap = cv2.VideoCapture(idx if idx is not None else video, cv2.CAP_V4L2)
+        if cap.isOpened():
+            cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"BG10"))
+            cap.set(cv2.CAP_PROP_FRAME_WIDTH, self._w)
+            cap.set(cv2.CAP_PROP_FRAME_HEIGHT, self._h)
+            cap.set(cv2.CAP_PROP_CONVERT_RGB, 0)
+            if hasattr(cv2, "CAP_PROP_BUFFERSIZE"):
+                cap.set(cv2.CAP_PROP_BUFFERSIZE, 2)
+            self._cap = cap
+            self._opened = True
+
+    def _apply_exposure(self, exp, gain):
+        subdev = self._info.get("subdev")
+        if not subdev:
+            return
+        try:
+            subprocess.run(
+                ["v4l2-ctl", "-d", subdev, f"--set-ctrl=exposure={int(exp)},analogue_gain={int(gain)}"],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=1,
+            )
+        except Exception:
+            pass
+
+    def isOpened(self):
+        return bool(self._opened and self._cap is not None and self._cap.isOpened())
+
+    def get(self, prop_id):
+        if prop_id == cv2.CAP_PROP_FRAME_WIDTH:
+            return float(self._w)
+        if prop_id == cv2.CAP_PROP_FRAME_HEIGHT:
+            return float(self._h)
+        if prop_id == cv2.CAP_PROP_FPS:
+            return 25.0
+        if prop_id == cv2.CAP_PROP_FOURCC:
+            return float(cv2.VideoWriter_fourcc(*"BG10"))
+        return self._cap.get(prop_id) if self._cap is not None else 0.0
+
+    def read(self):
+        if not self.isOpened():
+            return False, None
+        ok, raw_buf = self._cap.read()
+        if not ok or raw_buf is None:
+            return False, None
+        expected = self._w * self._h * 2
+        if raw_buf.nbytes < expected:
+            return False, None
+        f16 = raw_buf.view(np.uint16).reshape(-1)[: self._w * self._h].reshape(self._h, self._w)
+        # Black-level subtraction (blc=16) + 10-bit -> 8-bit linear
+        f8 = np.clip((f16.astype(np.int32) - 16) >> 2, 0, 255).astype(np.uint8)
+        bgr = cv2.cvtColor(f8, cv2.COLOR_BayerBG2BGR)
+        self._frame_cnt += 1
+
+        # Smooth AE & AWB every 6 frames on a downsampled thumbnail (<0.1ms)
+        if self._frame_cnt % 6 == 1:
+            thumb = bgr[::16, ::16]
+            mean_bgr = thumb.reshape(-1, 3).mean(axis=0).astype(np.float32) + 1e-4
+            # Gray-world AWB (clamped so dark runway never shifts color)
+            target_g = float(mean_bgr.mean())
+            inst_wb = np.clip(target_g / mean_bgr, 0.72, 1.85)
+            self._wb_gain = 0.75 * self._wb_gain + 0.25 * inst_wb
+            # Auto-exposure targeting linear mean ~62 (gamma 1.95 maps 62 -> ~125)
+            luma = float(mean_bgr.mean())
+            if luma < 44.0 or luma > 88.0:
+                ratio = max(0.65, min(1.55, 62.0 / max(luma, 6.0)))
+                new_exp = int(max(40, min(960, round(self._exp * ratio))))
+                new_gain = self._gain
+                if new_exp >= 940 and luma < 44.0:
+                    new_gain = int(min(512, max(16, round(self._gain * min(1.4, ratio)))))
+                elif new_exp <= 180 and self._gain > 32:
+                    new_gain = int(max(32, round(self._gain * 0.8)))
+                if abs(new_exp - self._exp) >= 12 or abs(new_gain - self._gain) >= 8:
+                    self._exp, self._gain = new_exp, new_gain
+                    self._apply_exposure(self._exp, self._gain)
+
+        wb_bgr = np.clip(bgr.astype(np.float32) * self._wb_gain[None, None, :], 0, 255).astype(np.uint8)
+        return True, cv2.LUT(wb_bgr, self._GAMMA_LUT)
+
+    def release(self):
+        self._opened = False
+        if self._cap is not None:
+            try:
+                self._cap.release()
+            except Exception:
+                pass
+            self._cap = None
+
+
 def open_video_source(source, cam_width=1280, cam_height=720, cam_fourcc="auto"):
     src_str = str(source).strip()
     video_exts = {".mp4", ".avi", ".mkv", ".mov", ".webm", ".m4v"}
+    if src_str.lower().startswith(("http://", "https://", "rtsp://")):
+        cap = cv2.VideoCapture(src_str)
+        if cap.isOpened():
+            if hasattr(cv2, "CAP_PROP_BUFFERSIZE"):
+                cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
+            for _ in range(5):
+                ok, test_frame = cap.read()
+                if ok and test_frame is not None and test_frame.size > 0:
+                    h, w = test_frame.shape[:2]
+                    print(f"Ag kamerasi hazir: {src_str} ({w}x{h})")
+                    return cap, src_str
+                time.sleep(0.05)
+            cap.release()
+        return None, src_str
+    if src_str.lower() in ("ov5647", "csi", "csi0"):
+        info = _detect_ov5647_csi()
+        if info is not None:
+            csi_cap = Ov5647CsiCapture(info, width=1296, height=972)
+            if csi_cap.isOpened():
+                print(f"CSI OV5647 kamera hazir: {info['video']} (1296x972 BG10 + AE/AWB/Gamma)")
+                return csi_cap, f"ov5647:{info['video']}"
+        return None, src_str
     if src_str.lower() != "auto":
         src_path = Path(src_str)
         if src_path.is_file():
@@ -109,7 +278,23 @@ def open_video_source(source, cam_width=1280, cam_height=720, cam_fourcc="auto")
         if src_path.suffix.lower() in video_exts:
             return None, src_str
 
+    if src_str.lower() == "auto" and not glob.glob("/dev/v4l/by-id/*") and not Path("/dev/video-usb-cam0").exists():
+        info = _detect_ov5647_csi()
+        if info is not None:
+            csi_cap = Ov5647CsiCapture(info, width=1296, height=972)
+            if csi_cap.isOpened():
+                print(f"CSI OV5647 kamera hazir: {info['video']} (1296x972 BG10 + AE/AWB/Gamma)")
+                return csi_cap, f"ov5647:{info['video']}"
+
     raw_candidates = []
+    if src_str.lower() in ("ov5647", "csi", "csi0"):
+        info = _detect_ov5647_csi()
+        if info is not None:
+            csi_cap = Ov5647CsiCapture(info, width=1296, height=972)
+            if csi_cap.isOpened():
+                print(f"CSI OV5647 kamera hazir: {info['video']} (1296x972 BG10 + AE/AWB/Gamma)")
+                return csi_cap, f"ov5647:{info['video']}"
+        return None, src_str
     if src_str.lower() != "auto":
         raw_candidates.append(int(src_str) if src_str.isdigit() else src_str)
 
@@ -178,6 +363,14 @@ def open_video_source(source, cam_width=1280, cam_height=720, cam_fourcc="auto")
         except Exception:
             if cap is not None:
                 cap.release()
+
+    if src_str.lower() == "auto":
+        info = _detect_ov5647_csi()
+        if info is not None:
+            csi_cap = Ov5647CsiCapture(info, width=1296, height=972)
+            if csi_cap.isOpened():
+                print(f"CSI OV5647 kamera hazir: {info['video']} (1296x972 BG10 + AE/AWB/Gamma)")
+                return csi_cap, f"ov5647:{info['video']}"
     return None, src_str
 
 
