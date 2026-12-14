@@ -10,6 +10,11 @@ from pathlib import Path
 import numpy as np
 
 try:
+    import cv2
+except ImportError:
+    cv2 = None
+
+try:
     import fcntl
 except ImportError:
     fcntl = None
@@ -43,7 +48,15 @@ HIGH_CLASSES = {
     "Hose",
     "LuggagePart",
     "Wood",
+    "UnknownFOD",
 }
+
+
+def resolve_class_name(classes, class_id):
+    cid = int(class_id)
+    if 0 <= cid < len(classes):
+        return classes[cid]
+    return "UnknownFOD"
 
 
 def get_risk_tier(class_name):
@@ -275,7 +288,7 @@ def compute_runway_status(confirmed_tracks, classes):
     if not confirmed_tracks:
         return "CLEAR"
     for trk in confirmed_tracks:
-        if get_risk_tier(classes[trk["class_id"]]) == "CRITICAL":
+        if get_risk_tier(resolve_class_name(classes, trk["class_id"])) == "CRITICAL":
             return "CLOSED_CRITICAL"
     return "CAUTION_HIGH"
 
@@ -431,17 +444,25 @@ class ICM20948Monitor:
 
 
 class StaticBackgroundCalibrator:
-    """Learns recurring static false-positive zones during empty-runway calibration."""
+    """Learns recurring static false-positive zones and clean-runway pixel reference."""
+
+    _REF_W = 320
+    _REF_H = 180
 
     def __init__(self, duration_sec=0.0, iou_thresh=0.45, min_hits=3, score_margin=0.12):
         self.duration_sec = max(0.0, float(duration_sec))
         self.iou_thresh = float(iou_thresh)
         self.min_hits = max(1, int(min_hits))
         self.score_margin = float(score_margin)
+        self._lock = threading.Lock()
         self._start_ts = None
         self._finalized = self.duration_sec <= 0.0
         self._clusters = []
         self.masks = []
+        self._ref_gray = None
+        self._ref_noise = None
+        self._ref_frames = 0
+        self._suppressed_total = 0
 
     @property
     def enabled(self):
@@ -450,6 +471,35 @@ class StaticBackgroundCalibrator:
     @property
     def mask_count(self):
         return len(self.masks)
+
+    @property
+    def has_pixel_reference(self):
+        return self._ref_gray is not None and self._finalized
+
+    def trigger_calibration(self, duration_sec=2.0, now=None):
+        ts = time.monotonic() if now is None else float(now)
+        with self._lock:
+            self.duration_sec = max(0.5, float(duration_sec))
+            self._start_ts = ts
+            self._finalized = False
+            self._clusters = []
+            self.masks = []
+            self._ref_gray = None
+            self._ref_noise = None
+            self._ref_frames = 0
+            self._suppressed_total = 0
+
+    def clear_calibration(self):
+        with self._lock:
+            self.duration_sec = 0.0
+            self._start_ts = None
+            self._finalized = True
+            self._clusters = []
+            self.masks = []
+            self._ref_gray = None
+            self._ref_noise = None
+            self._ref_frames = 0
+            self._suppressed_total = 0
 
     def _ensure_started(self, now):
         if self._start_ts is None:
@@ -484,6 +534,29 @@ class StaticBackgroundCalibrator:
             if cl["hits"] >= self.min_hits
         ]
 
+    @classmethod
+    def _prep_gray(cls, frame_bgr):
+        if cv2 is None or frame_bgr is None or frame_bgr.size == 0:
+            return None
+        small = cv2.resize(frame_bgr, (cls._REF_W, cls._REF_H), interpolation=cv2.INTER_AREA)
+        gray = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY) if small.ndim == 3 else small
+        return cv2.GaussianBlur(gray, (5, 5), 0).astype(np.float32)
+
+    def observe_frame(self, frame_bgr):
+        g = self._prep_gray(frame_bgr)
+        if g is None:
+            return
+        if self._ref_gray is None:
+            self._ref_gray = g
+            self._ref_noise = np.full_like(g, 6.0, dtype=np.float32)
+            self._ref_frames = 1
+        else:
+            diff = np.abs(g - self._ref_gray)
+            alpha = 1.0 / min(self._ref_frames + 1, 12)
+            self._ref_gray = (1.0 - alpha) * self._ref_gray + alpha * g
+            self._ref_noise = 0.8 * self._ref_noise + 0.2 * diff
+            self._ref_frames += 1
+
     def observe(self, boxes, scores, class_ids, now):
         if not self.is_calibrating(now):
             return
@@ -504,31 +577,152 @@ class StaticBackgroundCalibrator:
                 if s > matched["max_score"]:
                     matched["max_score"] = s
 
+    def _compute_diff_map(self, frame_bgr):
+        if self._ref_gray is None:
+            return None
+        g = self._prep_gray(frame_bgr)
+        if g is None:
+            return None
+        raw_diff = np.abs(g - self._ref_gray)
+        # Compensate slight global exposure drift via median residual
+        med = float(np.median(raw_diff))
+        if med > 2.0 and med < 25.0:
+            raw_diff = np.maximum(0.0, raw_diff - med)
+        noise = self._ref_noise if self._ref_noise is not None else 6.0
+        return np.maximum(0.0, raw_diff - 1.5 * noise)
+
+    def _extract_change_boxes(self, diff_map, orig_wh, diff_thresh=22.0, min_area_ratio=0.00022, max_area_ratio=0.28):
+        if cv2 is None or diff_map is None:
+            return []
+        fg = (diff_map >= float(diff_thresh)).astype(np.uint8) * 255
+        k_open = np.ones((3, 3), np.uint8)
+        k_close = np.ones((5, 5), np.uint8)
+        fg = cv2.morphologyEx(fg, cv2.MORPH_OPEN, k_open)
+        fg = cv2.morphologyEx(fg, cv2.MORPH_CLOSE, k_close)
+        contours, _ = cv2.findContours(fg, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        if not contours:
+            return []
+        orig_w, orig_h = int(orig_wh[0]), int(orig_wh[1])
+        sx = orig_w / float(self._REF_W)
+        sy = orig_h / float(self._REF_H)
+        ref_area = float(self._REF_W * self._REF_H)
+        out = []
+        for cnt in contours:
+            area = float(cv2.contourArea(cnt))
+            ratio = area / ref_area
+            if ratio < min_area_ratio or ratio > max_area_ratio:
+                continue
+            rx, ry, rw, rh = cv2.boundingRect(cnt)
+            roi = diff_map[ry : ry + rh, rx : rx + rw]
+            peak = float(np.percentile(roi, 90)) if roi.size > 0 else 0.0
+            if peak < diff_thresh * 1.05:
+                continue
+            pad_x = max(6.0, rw * sx * 0.12)
+            pad_y = max(6.0, rh * sy * 0.12)
+            x1 = max(0.0, rx * sx - pad_x)
+            y1 = max(0.0, ry * sy - pad_y)
+            x2 = min(float(orig_w), (rx + rw) * sx + pad_x)
+            y2 = min(float(orig_h), (ry + rh) * sy + pad_y)
+            score = min(0.88, max(0.42, 0.35 + (peak / 95.0) * 0.55))
+            out.append((np.array([x1, y1, x2, y2], dtype=np.float32), float(score)))
+        out.sort(key=lambda item: item[1], reverse=True)
+        return out[:6]
+
     def filter_detections(self, boxes, scores, class_ids, now):
-        if not self.enabled:
-            return boxes, scores, class_ids, 0
-        if self.is_calibrating(now):
-            self.observe(boxes, scores, class_ids, now)
-            empty_b = np.empty((0, 4), dtype=np.float32)
-            empty_s = np.empty((0,), dtype=np.float32)
-            empty_c = np.empty((0,), dtype=np.int64)
-            return empty_b, empty_s, empty_c, len(boxes)
-        if not self.masks or len(boxes) == 0:
-            return boxes, scores, class_ids, 0
-        keep = []
-        suppressed = 0
-        for idx, (box, sc) in enumerate(zip(boxes, scores)):
-            b = np.asarray(box, dtype=np.float32)
-            s = float(sc)
-            is_ghost = any(
-                compute_iou_xyxy(b, m["box"]) >= self.iou_thresh
-                and s <= (m["max_score"] + self.score_margin)
-                for m in self.masks
-            )
-            if is_ghost:
-                suppressed += 1
-            else:
-                keep.append(idx)
-        if suppressed == 0:
-            return boxes, scores, class_ids, 0
-        return boxes[keep], scores[keep], class_ids[keep], suppressed
+        with self._lock:
+            if not self.enabled:
+                return boxes, scores, class_ids, 0
+            if self.is_calibrating(now):
+                self.observe(boxes, scores, class_ids, now)
+                empty_b = np.empty((0, 4), dtype=np.float32)
+                empty_s = np.empty((0,), dtype=np.float32)
+                empty_c = np.empty((0,), dtype=np.int64)
+                return empty_b, empty_s, empty_c, len(boxes)
+            if not self.masks or len(boxes) == 0:
+                return boxes, scores, class_ids, 0
+            keep = []
+            suppressed = 0
+            for idx, (box, sc) in enumerate(zip(boxes, scores)):
+                b = np.asarray(box, dtype=np.float32)
+                s = float(sc)
+                is_ghost = any(
+                    compute_iou_xyxy(b, m["box"]) >= self.iou_thresh
+                    and s <= (m["max_score"] + self.score_margin)
+                    for m in self.masks
+                )
+                if is_ghost:
+                    suppressed += 1
+                else:
+                    keep.append(idx)
+            self._suppressed_total += suppressed
+            if suppressed == 0:
+                return boxes, scores, class_ids, 0
+            return boxes[keep], scores[keep], class_ids[keep], suppressed
+
+    def filter_with_frame(self, frame_bgr, boxes, scores, class_ids, now, diff_thresh=22.0):
+        with self._lock:
+            if not self.enabled:
+                return boxes, scores, class_ids, 0, []
+            if self.is_calibrating(now):
+                self.observe_frame(frame_bgr)
+                self.observe(boxes, scores, class_ids, now)
+                empty_b = np.empty((0, 4), dtype=np.float32)
+                empty_s = np.empty((0,), dtype=np.float32)
+                empty_c = np.empty((0,), dtype=np.int64)
+                return empty_b, empty_s, empty_c, len(boxes), []
+
+            orig_h, orig_w = frame_bgr.shape[:2]
+            diff_map = self._compute_diff_map(frame_bgr)
+            change_boxes = self._extract_change_boxes(diff_map, (orig_w, orig_h), diff_thresh=diff_thresh)
+
+            if len(boxes) == 0:
+                return boxes, scores, class_ids, 0, change_boxes
+
+            sx = self._REF_W / float(max(1, orig_w))
+            sy = self._REF_H / float(max(1, orig_h))
+            keep = []
+            suppressed = 0
+            for idx, (box, sc) in enumerate(zip(boxes, scores)):
+                b = np.asarray(box, dtype=np.float32)
+                s = float(sc)
+                is_mask_ghost = any(
+                    compute_iou_xyxy(b, m["box"]) >= self.iou_thresh
+                    and s <= (m["max_score"] + self.score_margin)
+                    for m in self.masks
+                )
+                is_pixel_static = False
+                if diff_map is not None:
+                    rx1 = max(0, min(self._REF_W - 1, int(b[0] * sx)))
+                    ry1 = max(0, min(self._REF_H - 1, int(b[1] * sy)))
+                    rx2 = max(rx1 + 1, min(self._REF_W, int(math.ceil(b[2] * sx))))
+                    ry2 = max(ry1 + 1, min(self._REF_H, int(math.ceil(b[3] * sy))))
+                    roi = diff_map[ry1:ry2, rx1:rx2]
+                    if roi.size > 0:
+                        p88 = float(np.percentile(roi, 88))
+                        changed_frac = float(np.mean(roi >= diff_thresh))
+                        # If almost nothing changed inside the box compared to the clean runway, it is static background
+                        if p88 < diff_thresh or changed_frac < 0.04:
+                            is_pixel_static = True
+                if is_mask_ghost or is_pixel_static:
+                    suppressed += 1
+                else:
+                    keep.append(idx)
+
+            self._suppressed_total += suppressed
+            if suppressed == 0:
+                return boxes, scores, class_ids, 0, change_boxes
+            return boxes[keep], scores[keep], class_ids[keep], suppressed, change_boxes
+
+    def status_snapshot(self, now=None):
+        ts = time.monotonic() if now is None else float(now)
+        with self._lock:
+            cal = self.is_calibrating(ts)
+            rem = self.remaining_sec(ts) if cal else 0.0
+            return {
+                "enabled": self.enabled,
+                "calibrating": cal,
+                "remaining_sec": round(rem, 1),
+                "has_reference": self._ref_gray is not None and self._finalized,
+                "mask_count": len(self.masks),
+                "suppressed_total": int(self._suppressed_total),
+            }

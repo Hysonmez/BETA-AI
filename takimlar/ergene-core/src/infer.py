@@ -105,11 +105,13 @@ from tracker import (
     compute_runway_status,
     compute_sector,
     get_risk_tier,
+    resolve_class_name,
     risk_color,
 )
 from web_radar import (
     DASHBOARD_HTML,
     AsyncJpegEncoder,
+    AsyncVideoRecorder,
     IncidentManager,
     ThreadedHTTPServer,
     start_web_server,
@@ -160,6 +162,22 @@ class UdpTelemetrySender:
             self._sock = None
 
 
+def _compute_smart_zoom_crop(orig_w, orig_h, target_hw, change_boxes):
+    if change_boxes:
+        bx1, by1, bx2, by2 = [float(v) for v in change_boxes[0][0]]
+        cx = 0.5 * (bx1 + bx2)
+        cy = 0.5 * (by1 + by2)
+        bw = max(1.0, bx2 - bx1)
+        bh = max(1.0, by2 - by1)
+        crop_w = int(max(target_hw[1], min(orig_w, max(bw * 3.0, orig_w * 0.42))))
+        crop_h = int(max(target_hw[0], min(orig_h, max(bh * 3.0, orig_h * 0.50))))
+        x1 = int(round(max(0.0, min(orig_w - crop_w, cx - crop_w * 0.5))))
+        y1 = int(round(max(0.0, min(orig_h - crop_h, cy - crop_h * 0.5))))
+        return (x1, y1, min(orig_w, x1 + crop_w), min(orig_h, y1 + crop_h)), "Dinamik Hedef"
+    rect = compute_zoom_crop(orig_w, orig_h, target_hw)
+    return rect, ("Merkez Zoom" if rect is not None else "Tam Kare")
+
+
 def run_camera_demo(
     camera_src,
     model_path,
@@ -176,11 +194,12 @@ def run_camera_demo(
     cores="auto",
     dual_zoom="auto",
     snapshot_dir="/tmp/ergene-fod-snapshots",
-    cam_width=640,
-    cam_height=480,
+    cam_width=1280,
+    cam_height=720,
     cam_fourcc="auto",
     calibrate_bg_sec=0.0,
     udp_json=None,
+    hybrid_fod=True,
 ):
     classes = load_classes(classes_file)
     num_classes = len(classes)
@@ -209,10 +228,72 @@ def run_camera_demo(
         raise RuntimeError(f"Kamera/video acilamadi: {camera_src}")
     print(f"Kamera acildi: {resolved_cam}")
 
-    low_thresh = max(0.12, float(conf_th) * 0.45)
+    low_thresh = max(0.10, float(conf_th) * 0.45)
     tracker = FODTracker(high_thresh=conf_th, low_thresh=low_thresh, alpha=0.65, min_hits=min_hits, max_age=5)
-    incidents = IncidentManager(snapshot_dir=snapshot_dir, max_events=50, max_snapshots=20)
+    incidents = IncidentManager(snapshot_dir=snapshot_dir, max_events=60, max_snapshots=40)
+    video_dir = (incidents.snapshot_dir / "videos") if incidents.snapshot_dir is not None else None
+    video_recorder = AsyncVideoRecorder(video_dir=video_dir) if video_dir is not None else None
     imu_monitor = ICM20948Monitor()
+
+    bg_calibrator = StaticBackgroundCalibrator(duration_sec=calibrate_bg_sec)
+    bg_cal_announced = not bg_calibrator.enabled
+    runtime_cfg = {
+        "conf_th": float(conf_th),
+        "low_thresh": float(low_thresh),
+        "hybrid_enabled": bool(hybrid_fod),
+        "latest_frame": None,
+        "display_fps": 18.0,
+    }
+    runtime_lock = threading.Lock()
+
+    def _handle_web_control(action, body):
+        if action == "calibrate_bg":
+            dur = max(0.5, min(15.0, float(body.get("duration", 2.0))))
+            bg_calibrator.trigger_calibration(duration_sec=dur)
+            with runtime_lock:
+                tracker.tracks.clear()
+            return {"ok": True, "duration": dur}
+        if action == "clear_bg":
+            bg_calibrator.clear_calibration()
+            return {"ok": True}
+        if action == "set_conf":
+            val = max(0.10, min(0.85, float(body.get("value", 0.30))))
+            lt = max(0.08, val * 0.45)
+            with runtime_lock:
+                runtime_cfg["conf_th"] = val
+                runtime_cfg["low_thresh"] = lt
+                tracker.high_thresh = val
+                tracker.low_thresh = lt
+            return {"ok": True, "conf_th": val}
+        if action == "set_hybrid":
+            en = bool(body.get("enabled", True))
+            with runtime_lock:
+                runtime_cfg["hybrid_enabled"] = en
+            return {"ok": True, "hybrid_enabled": en}
+        if action == "clear_events":
+            incidents.clear_events()
+            return {"ok": True}
+        if action == "snapshot":
+            with runtime_lock:
+                frm = runtime_cfg["latest_frame"]
+                frm_copy = frm.copy() if frm is not None else None
+            if frm_copy is None:
+                return {"ok": False, "error": "Henuz kare yok"}
+            url = incidents.capture_manual_snapshot(frm_copy)
+            return {"ok": bool(url), "snapshot_url": url}
+        if action == "record_start":
+            if video_recorder is None:
+                return {"ok": False, "error": "Video kayit dizini pasif"}
+            with runtime_lock:
+                cur_fps = runtime_cfg["display_fps"]
+            ok, info = video_recorder.start(fps=cur_fps)
+            return {"ok": ok, "file": info if ok else None, "error": None if ok else info}
+        if action == "record_stop":
+            if video_recorder is None:
+                return {"ok": False, "error": "Video kayit dizini pasif"}
+            fname = video_recorder.stop_recording()
+            return {"ok": True, "file": fname}
+        return {"ok": False, "error": f"Bilinmeyen komut: {action}"}
 
     writer = None
     fps_out = 30.0
@@ -239,15 +320,25 @@ def run_camera_demo(
         "jpeg": None,
         "jpeg_idx": -1,
         "snapshot_dir": str(incidents.snapshot_dir) if incidents.snapshot_dir is not None else None,
+        "video_dir": str(video_dir) if video_dir is not None else None,
+        "control_handler": _handle_web_control,
+        "csv_exporter": incidents.export_csv,
+        "video_lister": video_recorder.list_videos if video_recorder is not None else (lambda: []),
         "events": [],
         "status": {
             "provider": provider_tag,
+            "camera_res": f"{int(cap.get(cv2.CAP_PROP_FRAME_WIDTH) or cam_width)}x{int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT) or cam_height)}",
             "fps": 0.0,
             "npu_fps_cap": 0.0,
             "latency_ms": 0.0,
             "c7x_ms": 0.0,
             "active_cores": active_cores,
             "dual_zoom": False,
+            "zoom_mode": "Tam Kare",
+            "conf_th": float(conf_th),
+            "hybrid_enabled": bool(hybrid_fod),
+            "bg": bg_calibrator.status_snapshot(),
+            "recording": video_recorder.status() if video_recorder is not None else {"recording": False, "video_count": 0},
             "imu": imu_monitor.snapshot(),
             "runway_status": "CLEAR",
             "frame_idx": 0,
@@ -278,8 +369,6 @@ def run_camera_demo(
     buf_full = PreprocessBuffer(target_hw)
     buf_zoom = PreprocessBuffer(target_hw)
 
-    bg_calibrator = StaticBackgroundCalibrator(duration_sec=calibrate_bg_sec)
-    bg_cal_announced = not bg_calibrator.enabled
     udp_sender = UdpTelemetrySender(udp_json) if udp_json else None
     if bg_calibrator.enabled:
         print(f"Bos pist kalibrasyonu aktif: ilk {calibrate_bg_sec:.1f}s statik hayalet bolgeleri ogrenilecek.")
@@ -300,7 +389,7 @@ def run_camera_demo(
         signal.signal(signal.SIGINT, handle_stop)
         signal.signal(signal.SIGTERM, handle_stop)
 
-    def _infer_frame_package(frm, orig_wh, crop_rect):
+    def _infer_frame_package(frm, orig_wh, crop_rect, cur_low_th):
         nonlocal zoom_disabled, zoom_errors, zoom_executor
         zoom_future = None
         if crop_rect is not None and not zoom_disabled and zoom_executor is not None and sess1 is not None:
@@ -315,7 +404,7 @@ def run_camera_demo(
                 layout,
                 dtype,
                 num_classes,
-                low_thresh,
+                cur_low_th,
                 enhance_lowlight,
                 buf_zoom,
             )
@@ -329,7 +418,7 @@ def run_camera_demo(
             layout,
             dtype,
             num_classes,
-            low_thresh,
+            cur_low_th,
             enhance_lowlight,
             buf_full,
         )
@@ -362,14 +451,14 @@ def run_camera_demo(
                 layout,
                 dtype,
                 num_classes,
-                low_thresh,
+                cur_low_th,
                 enhance_lowlight,
                 buf_zoom,
             )
 
         if zoom_dets is not None and crop_rect is not None:
             boxes, scores, class_ids = merge_foveated_detections(
-                full_dets, zoom_dets, crop_rect, orig_wh, conf_threshold=low_thresh, iou_threshold=0.55
+                full_dets, zoom_dets, crop_rect, orig_wh, conf_threshold=cur_low_th, iou_threshold=0.55
             )
             zoom_active = True
         else:
@@ -387,6 +476,7 @@ def run_camera_demo(
     user_quit = False
     last_log_ts = 0.0
     last_log_sig = None
+    last_change_boxes = []
 
     try:
         while not stop_event.is_set():
@@ -415,11 +505,18 @@ def run_camera_demo(
             orig_wh = (orig_w, orig_h)
             imu_state = imu_monitor.snapshot()
             imu_shaking = bool(imu_state["shaking"])
-            crop_rect = compute_zoom_crop(orig_w, orig_h, target_hw) if (use_zoom and not zoom_disabled) else None
+            with runtime_lock:
+                cur_low_th = runtime_cfg["low_thresh"]
+                cur_conf_th = runtime_cfg["conf_th"]
+                cur_hybrid = runtime_cfg["hybrid_enabled"]
+            if use_zoom and not zoom_disabled:
+                crop_rect, zoom_mode_lbl = _compute_smart_zoom_crop(orig_w, orig_h, target_hw, last_change_boxes)
+            else:
+                crop_rect, zoom_mode_lbl = None, "Tam Kare"
 
             t0 = time.perf_counter()
             if display and display_infer_exec is not None:
-                infer_future = display_infer_exec.submit(_infer_frame_package, frame, orig_wh, crop_rect)
+                infer_future = display_infer_exec.submit(_infer_frame_package, frame, orig_wh, crop_rect, cur_low_th)
                 if pending_display_frame is not None:
                     try:
                         cv2.imshow("ErgeneCore FOD Edge AI", pending_display_frame)
@@ -431,14 +528,38 @@ def run_camera_demo(
                 if user_quit:
                     break
             else:
-                boxes, scores, class_ids, c7x_ms, zoom_active = _infer_frame_package(frame, orig_wh, crop_rect)
+                boxes, scores, class_ids, c7x_ms, zoom_active = _infer_frame_package(frame, orig_wh, crop_rect, cur_low_th)
 
-            boxes, scores, class_ids, _ = bg_calibrator.filter_detections(boxes, scores, class_ids, now=now_mono)
+            boxes, scores, class_ids, _, change_boxes = bg_calibrator.filter_with_frame(
+                frame, boxes, scores, class_ids, now=now_mono
+            )
+            last_change_boxes = change_boxes
             if bg_calibrator.enabled and not bg_cal_announced and not bg_calibrator.is_calibrating(now_mono):
                 bg_cal_announced = True
-                print(f"Bos pist kalibrasyonu tamamlandi: {bg_calibrator.mask_count} statik hayalet bolgesi maskelendi.")
+                print(f"Bos pist kalibrasyonu tamamlandi: {bg_calibrator.mask_count} statik hayalet bolgesi + piksel referansi aktif.")
 
-            confirmed = tracker.update(boxes, scores, class_ids, now=now_mono, frame_wh=orig_wh, imu_shaking=imu_shaking)
+            # Hybrid FOD: if calibrated runway has a newly dropped object missed by 31-class AI, inject UnknownFOD
+            if cur_hybrid and bg_calibrator.has_pixel_reference and change_boxes and not imu_shaking:
+                extra_b, extra_s, extra_c = [], [], []
+                for cb, csc in change_boxes:
+                    overlapped = any(compute_iou_xyxy(cb, b) >= 0.15 for b in boxes)
+                    if not overlapped and csc >= cur_conf_th:
+                        extra_b.append(cb)
+                        extra_s.append(csc)
+                        extra_c.append(-1)
+                if extra_b:
+                    eb = np.asarray(extra_b, dtype=np.float32)
+                    es = np.asarray(extra_s, dtype=np.float32)
+                    ec = np.asarray(extra_c, dtype=np.int64)
+                    if len(boxes) > 0:
+                        boxes = np.concatenate([boxes, eb], axis=0)
+                        scores = np.concatenate([scores, es], axis=0)
+                        class_ids = np.concatenate([class_ids, ec], axis=0)
+                    else:
+                        boxes, scores, class_ids = eb, es, ec
+
+            with runtime_lock:
+                confirmed = tracker.update(boxes, scores, class_ids, now=now_mono, frame_wh=orig_wh, imu_shaking=imu_shaking)
             infer_ms = (time.perf_counter() - t0) * 1000.0
             infer_ms_ema = infer_ms if infer_ms_ema <= 0.0 else (0.85 * infer_ms_ema + 0.15 * infer_ms)
             npu_cap_fps = 1000.0 / max(infer_ms_ema, 0.1)
@@ -450,19 +571,21 @@ def run_camera_demo(
                 with web_state["lock"]:
                     has_viewers = web_state["stream_clients"] > 0
 
+            is_web_rec = video_recorder is not None and video_recorder.status()["recording"]
             need_render = (
                 display
                 or bool(save_video)
                 or (writer is not None)
                 or has_viewers
+                or is_web_rec
                 or (incidents.snapshot_dir is not None and len(confirmed) > 0)
             )
 
             if need_render:
                 if zoom_active and crop_rect is not None:
                     zx1, zy1, zx2, zy2 = crop_rect
-                    bl = 20
-                    zc = (220, 190, 60)
+                    bl = 22
+                    zc = (255, 200, 60) if zoom_mode_lbl == "Dinamik Hedef" else (200, 175, 60)
                     cv2.line(frame, (zx1, zy1), (zx1 + bl, zy1), zc, 2)
                     cv2.line(frame, (zx1, zy1), (zx1, zy1 + bl), zc, 2)
                     cv2.line(frame, (zx2, zy1), (zx2 - bl, zy1), zc, 2)
@@ -474,25 +597,35 @@ def run_camera_demo(
 
                 for trk in confirmed:
                     x1, y1, x2, y2 = [int(round(v)) for v in trk["box"]]
-                    cname = classes[trk["class_id"]]
+                    cname = resolve_class_name(classes, trk["class_id"])
                     tier = get_risk_tier(cname)
                     sec_code, _, _ = compute_sector(trk["box"], orig_wh)
                     color = risk_color(tier)
                     cv2.rectangle(frame, (x1, y1), (x2, y2), color, 2)
-                    label = f"[{tier}] {cname} {trk['score']:.2f} #{trk['track_id']} {sec_code} {trk['state']} {trk['dwell_sec']:.1f}s"
-                    cv2.putText(frame, label, (x1, max(20, y1 - 6)), cv2.FONT_HERSHEY_SIMPLEX, 0.5, color, 2)
+                    label = f"[{tier}] {cname} {trk['score']:.2f} #{trk['track_id']} {sec_code} {trk['dwell_sec']:.1f}s"
+                    (tw, th), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.52, 2)
+                    ly = max(th + 8, y1 - 4)
+                    cv2.rectangle(frame, (x1, ly - th - 6), (x1 + tw + 8, ly + 2), (10, 14, 22), -1)
+                    cv2.putText(frame, label, (x1 + 4, ly - 2), cv2.FONT_HERSHEY_SIMPLEX, 0.52, color, 2)
 
-                hud_color = (0, 220, 0) if runway_status == "CLEAR" else ((0, 140, 255) if runway_status == "CAUTION_HIGH" else (0, 0, 255))
+                hud_color = (80, 235, 120) if runway_status == "CLEAR" else ((40, 175, 255) if runway_status == "CAUTION_HIGH" else (70, 70, 255))
                 c7x_tag = f" | C7x:{c7x_ms:.1f}ms" if c7x_ms is not None else ""
                 imu_tag = " | IMU:SARSINTI!" if imu_shaking else ""
-                zoom_tag = " | ZOOM" if zoom_active else ""
                 cal_tag = (
                     f" | KALIBRASYON:{bg_calibrator.remaining_sec(now_mono):.1f}s"
                     if bg_calibrator.is_calibrating(now_mono)
-                    else (f" | BG-MASK:{bg_calibrator.mask_count}" if bg_calibrator.mask_count > 0 else "")
+                    else (" | BG-REF" if bg_calibrator.has_pixel_reference else "")
                 )
-                hud = f"{provider_tag}{zoom_tag}{cal_tag} | Akis:{display_fps:.1f} FPS | Cikarim:{infer_ms:.1f}ms{c7x_tag}{imu_tag} | {runway_status} | FOD:{len(confirmed)}"
-                cv2.putText(frame, hud, (12, 28), cv2.FONT_HERSHEY_SIMPLEX, 0.62, hud_color, 2)
+                hud = f"{provider_tag}{cal_tag} | {orig_w}x{orig_h} | {display_fps:.1f} FPS{c7x_tag}{imu_tag} | {runway_status} | FOD:{len(confirmed)}"
+                cv2.rectangle(frame, (0, 0), (orig_w, 34), (8, 12, 20), -1)
+                cv2.putText(frame, hud, (12, 23), cv2.FONT_HERSHEY_SIMPLEX, 0.58, hud_color, 2)
+
+            with runtime_lock:
+                runtime_cfg["latest_frame"] = frame
+                runtime_cfg["display_fps"] = display_fps
+
+            if video_recorder is not None and is_web_rec:
+                video_recorder.submit(frame)
 
             telemetry_list, active_sectors = incidents.update(confirmed, classes, orig_wh, frame, imu_shaking=imu_shaking)
             recent_events = incidents.snapshot_events()
@@ -512,16 +645,23 @@ def run_camera_demo(
                 )
 
             if web_server is not None:
+                rec_status = video_recorder.status() if video_recorder is not None else {"recording": False, "video_count": 0}
                 with web_state["lock"]:
                     web_state["events"] = recent_events
                     web_state["status"] = {
                         "provider": provider_tag,
+                        "camera_res": f"{orig_w}x{orig_h}",
                         "fps": round(display_fps, 1),
                         "npu_fps_cap": round(npu_cap_fps, 1),
                         "latency_ms": round(infer_ms, 1),
                         "c7x_ms": round(c7x_ms, 2) if c7x_ms is not None else 0.0,
                         "active_cores": active_cores,
                         "dual_zoom": zoom_active,
+                        "zoom_mode": zoom_mode_lbl,
+                        "conf_th": round(cur_conf_th, 2),
+                        "hybrid_enabled": cur_hybrid,
+                        "bg": bg_calibrator.status_snapshot(now_mono),
+                        "recording": rec_status,
                         "imu": imu_state,
                         "runway_status": runway_status,
                         "frame_idx": frame_idx,
@@ -531,7 +671,7 @@ def run_camera_demo(
                     }
                     has_viewers = web_state["stream_clients"] > 0
                 if has_viewers and jpeg_encoder is not None:
-                    enc_frame = frame.copy() if (save_video or display) else frame
+                    enc_frame = frame.copy() if (save_video or display or is_web_rec) else frame
                     jpeg_encoder.submit(enc_frame, frame_idx)
 
             if save_video and writer is None:
@@ -574,6 +714,8 @@ def run_camera_demo(
         if web_server is not None:
             web_server.shutdown()
             web_server.server_close()
+        if video_recorder is not None:
+            video_recorder.close()
         if hasattr(incidents, "stop"):
             incidents.stop()
         if udp_sender is not None:
@@ -620,10 +762,11 @@ def main():
     parser.add_argument("--cores", choices=["auto", "1", "2"], default="auto")
     parser.add_argument("--dual-zoom", choices=["auto", "on", "off"], default="auto")
     parser.add_argument("--snapshot-dir", default="/tmp/ergene-fod-snapshots")
-    parser.add_argument("--cam-width", type=int, default=640)
-    parser.add_argument("--cam-height", type=int, default=480)
+    parser.add_argument("--cam-width", type=int, default=1280)
+    parser.add_argument("--cam-height", type=int, default=720)
     parser.add_argument("--cam-fourcc", default="auto")
     parser.add_argument("--calibrate-bg", type=float, default=0.0)
+    parser.add_argument("--no-hybrid-fod", action="store_true")
     parser.add_argument("--udp-json", default=None)
     parser.add_argument("--no-delegate", action="store_true")
     parser.add_argument("--cpu-only", action="store_true")
@@ -654,6 +797,7 @@ def main():
             cam_fourcc=args.cam_fourcc,
             calibrate_bg_sec=args.calibrate_bg,
             udp_json=args.udp_json,
+            hybrid_fod=not args.no_hybrid_fod,
         )
         return
 

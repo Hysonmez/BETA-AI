@@ -96,7 +96,7 @@ def _decode_fourcc(fourcc_val):
         return "AUTO"
 
 
-def open_video_source(source, cam_width=640, cam_height=480, cam_fourcc="auto"):
+def open_video_source(source, cam_width=1280, cam_height=720, cam_fourcc="auto"):
     src_str = str(source).strip()
     video_exts = {".mp4", ".avi", ".mkv", ".mov", ".webm", ".m4v"}
     if src_str.lower() != "auto":
@@ -182,7 +182,7 @@ def open_video_source(source, cam_width=640, cam_height=480, cam_fourcc="auto"):
 
 
 class LatestCameraReader:
-    def __init__(self, cap, reopen_source=None, cam_width=640, cam_height=480, cam_fourcc="auto"):
+    def __init__(self, cap, reopen_source=None, cam_width=1280, cam_height=720, cam_fourcc="auto"):
         self._cap = cap
         self._reopen_source = reopen_source
         self._cam_width = int(cam_width)
