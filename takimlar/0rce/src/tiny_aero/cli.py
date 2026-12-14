@@ -205,8 +205,10 @@ def make_live_source(rate_hz: float, a, **kw):
     Chooses the sample-rate divider for ``rate_hz`` (warns if the chip cannot hit it within 1 %), applies
     ``--device``/``--spi-hz`` from ``a`` and honours the dry-run switch (:func:`_icm_provider`). Not opened.
 
-    IMU read mode (:func:`imu_read_mode`): "poll" (default) or "fifo" (hardware FIFO, not yet verified on the
-    O1). A self-test stimulus run always uses "poll": the stimulus is switched and labelled per read."""
+    IMU read mode (:func:`imu_read_mode`): "poll" (default) or "fifo" (hardware FIFO, opt-in; verified on the O1
+    2026-12-14, benchmarks/o1_2026-12-14/dayaniklilik_fifo/). A self-test stimulus run also stays on "poll" unless
+    "fifo" is asked for explicitly (flag or $TINY_AERO_IMU_READ_MODE): FIFO + self-test is simulator-tested only,
+    not yet run on the board, so that combination prints a warning."""
     from .sensors.icm20948_spi import Icm20948Config, divider_for_rate, odr_hz
 
     div = divider_for_rate(rate_hz)
@@ -214,12 +216,13 @@ def make_live_source(rate_hz: float, a, **kw):
         print(f"[tiny-aero] WARNING: sensor ODR {odr_hz(div):.2f} Hz != requested rate {rate_hz} Hz",
               file=sys.stderr)
     mode = imu_read_mode(a)
-    if mode == "fifo" and kw.get("stimulus") is not None:
-        print("[tiny-aero] WARNING: self-test stimulus needs the polled read mode; using --imu-read-mode poll",
-              file=sys.stderr)
-        mode = "poll"
     if mode == "fifo":
-        print("[tiny-aero] IMU read mode: fifo (hardware FIFO; NOT yet verified on the O1 board)", file=sys.stderr)
+        print("[tiny-aero] IMU read mode: fifo (hardware FIFO; verified on the O1 2026-12-14, 240 s soak)",
+              file=sys.stderr)
+        if kw.get("stimulus") is not None:
+            print("[tiny-aero] WARNING: self-test stimulus in FIFO mode (bits switched between FIFO drains, labels "
+                  "aligned to frame timestamps): simulator-tested only, NOT yet verified on the O1 board",
+                  file=sys.stderr)
     return _icm_provider(Icm20948Config(sample_rate_div=div, read_mode=mode), a, **kw)
 
 
@@ -377,8 +380,9 @@ def cmd_selftest(a) -> int:
 
     from .sensors.icm20948_spi import ACCEL_ST_BITS, GYRO_ST_BITS, Icm20948Config
 
-    # Always the polled read mode: the response is averaged right after each set_self_test() call, and the
-    # FIFO mode would first hand out frames queued before the switch (ADR-0013 measurement stays as run on the O1).
+    # Always the polled read mode: this is the ADR-0013 go/no-go MEASUREMENT, kept exactly as run on the O1 (the
+    # response is averaged right after each set_self_test() call with fixed settle reads). The live self-test
+    # stimulus can use FIFO mode (make_live_source); the measurement does not need it.
     cfg = Icm20948Config(read_mode="poll")
     n = max(10, int(a.seconds * cfg.odr_hz))
 
@@ -609,8 +613,9 @@ def cmd_info(a) -> int:
 
 def _add_read_mode_arg(p: argparse.ArgumentParser) -> None:
     p.add_argument("--imu-read-mode", choices=("poll", "fifo"), default=None,
-                   help="ICM-20948 read mode: poll (default, run on the O1) or fifo (hardware FIFO, not yet "
-                        "verified on the board); default from $TINY_AERO_IMU_READ_MODE, else poll")
+                   help="ICM-20948 read mode: poll (default) or fifo (hardware FIFO, verified on the O1 "
+                        "2026-12-14; with a self-test stimulus simulator-tested only); default from "
+                        "$TINY_AERO_IMU_READ_MODE, else poll")
 
 
 def build_parser() -> argparse.ArgumentParser:

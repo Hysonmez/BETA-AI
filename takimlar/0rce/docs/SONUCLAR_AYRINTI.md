@@ -326,7 +326,7 @@ kısım" altındadır (TIDL bu modelde hız ya da CPU kazancı sağlamıyor). T�
 2026-12-14'te uzaktan erişim kartında çekildi: 67 s, tek çekim, kurgusuz; henüz YouTube'a yüklenmedi, bağlantı
 burada ve başvuru formunda paylaşılacak. Çekim günlüğüne göre (arka uç TIDL, kaynak `icm20948-spi+selftest`,
 uyarım ekranda "öz-test, simüle") cihaz anomalisi 8 Hz uyarımda 0,87 s, 3 Hz'de 1,02 s sonra başladı, uyarım
-kapanınca 0,67 / 1,02 s sonra bitti, dinlenmede cihaz alarmı olmadı. Öz-test `poll` kipi gerektirdiği için videoda
+kapanınca 0,67 / 1,02 s sonra bitti, dinlenmede cihaz alarmı olmadı. Çekim sırasında öz-test yalnızca `poll` kipinde çalıştığı için videoda
 "sensör geçersiz" pencereleri görünür (609 pencerenin 236'sı) ([`benchmarks/o1_2026-12-14/OZET.md`](../benchmarks/o1_2026-12-14/OZET.md)).
 Organizatör 2026-12-14'te (WhatsApp bilgi grubu) uzaktan erişim kartlarında fiziksel müdahale gerektiren verinin
 simüle olduğu belirtilerek simüle edilebileceğini bildirdi. Akış önce 2026-12-11'de prova edilmişti (bu bölümün devamı).

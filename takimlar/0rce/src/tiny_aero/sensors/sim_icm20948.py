@@ -22,7 +22,13 @@ frame per tick of its own sample clock (``odr_hz``, or 1125 / (1 + GYRO_SMPLRT_D
 into a 512-byte buffer. Fault hooks for tests: ``split_next_frame`` (the next frame is written in two halves
 and the next FIFO_COUNT read lands between them), ``fifo_fail_reads`` (a FIFO data read pops half the bytes, then fails)
 and direct access to ``fifo`` (a bytearray) for misalignment cases. A model of the documented register
-behaviour, not of the real chip's timing; the FIFO path is NOT yet verified on the board.
+behaviour, not of the real chip's timing (the driver's FIFO path itself was verified on the O1 on 2026-12-14).
+
+FIFO + self-test: a write to GYRO_CONFIG_2 / ACCEL_CONFIG_2 first queues every frame due before the write with
+the OLD self-test bits, so a frame's content follows the bits in force at its own sample tick. With
+``record_frames=True`` every frame pushed into the FIFO is logged in ``frame_log`` as (chip time, accel ST bits,
+gyro ST bits), the ground truth for label-alignment tests. Whether the real chip's FIFO is disturbed by a
+self-test switch is NOT modelled (not known; to be checked on the board).
 """
 
 from __future__ import annotations
@@ -30,7 +36,7 @@ from __future__ import annotations
 import math
 import random
 import struct
-from typing import Callable, Dict, List, Optional
+from typing import Callable, Dict, List, Optional, Tuple
 
 from . import icm20948_spi as icm
 from .icm20948_spi import SpiTransport
@@ -47,7 +53,8 @@ GYRO_BW_HZ = 51.2  # DLPF 3
 
 class SimIcm20948(SpiTransport):
     def __init__(self, clock: Callable[[], float], st_accel_mg: float = 300.0, st_gyro_dps: float = 60.0,
-                 seed: int = 0, odr_hz: Optional[float] = None, phase: float = 0.5) -> None:
+                 seed: int = 0, odr_hz: Optional[float] = None, phase: float = 0.5,
+                 record_frames: bool = False) -> None:
         self.clock = clock
         if odr_hz is not None and not odr_hz > 0:
             raise ValueError("odr_hz must be > 0")
@@ -70,6 +77,8 @@ class SimIcm20948(SpiTransport):
         self.fifo_fail_reads = 0
         self.fifo_read_sizes: List[int] = []  # bytes requested per FIFO_R_W burst
         self.fifo_overflows = 0
+        self.record_frames = bool(record_frames)
+        self.frame_log: List[Tuple[float, int, int]] = []  # (chip time, accel ST bits, gyro ST bits) per frame
         self._power_on()
 
     def _power_on(self) -> None:
@@ -123,7 +132,11 @@ class SimIcm20948(SpiTransport):
             self._fifo_n = k - 2 * icm.FIFO_MAX_FRAMES
         while self._fifo_n < k:
             self._fifo_n += 1
-            frame = self._sample(t=(self._fifo_n - self.phase) / odr)[:icm.FIFO_FRAME_LEN]
+            t_frame = (self._fifo_n - self.phase) / odr
+            frame = self._sample(t=t_frame)[:icm.FIFO_FRAME_LEN]
+            if self.record_frames:
+                self.frame_log.append((t_frame, self.regs[2].get(icm.REG_B2_ACCEL_CONFIG_2, 0) & icm.ACCEL_ST_BITS,
+                                       self.regs[2].get(icm.REG_B2_GYRO_CONFIG_2, 0) & icm.GYRO_ST_BITS))
             if self._fifo_hold:  # a frame is still being written: later frames queue behind it
                 self._fifo_hold += frame
                 continue
@@ -236,6 +249,7 @@ class SimIcm20948(SpiTransport):
             self._fifo_n = None if not self._fifo_enabled() else self._fifo_n
             return
         if self.bank == 2 and reg in (icm.REG_B2_GYRO_CONFIG_2, icm.REG_B2_ACCEL_CONFIG_2):
+            self._fifo_advance()  # frames due before the switch carry the old self-test bits
             if self.regs[2].get(reg, 0) != val:
                 self.self_test_toggles += 1
         self.regs[self.bank][reg] = val

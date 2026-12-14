@@ -473,3 +473,24 @@ def test_remote_session_applies_the_rule_from_todays_selftest_json(tmp_path):
     (out / "selftest.json").write_text("{broken")
     assert rule() == "uyarım: inject-vibration"
     assert not (out / "OZET.md").exists()  # the check-only mode records nothing
+
+
+def test_imu_read_mode_is_passed_through_and_kept_from_prepare_to_show(demo):
+    """TINY_AERO_IMU_READ_MODE=fifo reaches learn and live as --imu-read-mode fifo (dry run); --show without the
+    variable keeps the --prepare value; a bad value is refused."""
+    pytest.importorskip("onnxruntime")
+    assert demo("--prepare", TINY_AERO_IMU_READ_MODE="dma").returncode == 2
+    r = demo("--prepare", "--cpu", TINY_AERO_IMU_READ_MODE="fifo")
+    assert r.returncode == 0, r.stdout + r.stderr
+    ready = [ln for ln in r.stdout.splitlines() if ln.startswith("READY ")]
+    assert ready and "imu=fifo" in ready[0]
+    assert "READ_MODE=fifo" in (demo.team / ".demo_remote_state").read_text()
+    r = demo("--show", "--auto-stimulus", TINY_AERO_AUTO_TIMELINE="1 off,3 square 8,2 off")
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "imu okuma   : fifo" in r.stdout and "kartta henüz doğrulanmadı" in r.stdout
+    assert "IMU read mode: fifo" in r.stdout + r.stderr  # the live process's own start-up line (ticker echo)
+    takes = demo.tmp / "out" / "demo_cekim"
+    recs = [json.loads(x) for x in gzip.open(next(takes.glob("take_*.jsonl.gz")), "rt") if x.strip()]
+    assert any(x["kind"] == "stimulus" and x.get("active") for x in recs)
+    summ = [x for x in recs if x["kind"] == "summary"]
+    assert summ and summ[0]["error"] is None

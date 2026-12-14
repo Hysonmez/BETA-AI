@@ -18,7 +18,9 @@
 # Ortam değişkenleri: TINY_AERO_LEARN_S (30), TINY_AERO_LIVE_S, TINY_AERO_DEMO_LOG, TINY_AERO_BASELINE,
 #   TINY_AERO_DASH_PORT (8765), TINY_AERO_STIMULUS_CONTROL (/tmp/tiny-aero-uyarim), TINY_AERO_MODEL_DIR,
 #   TINY_AERO_PROBE_S (TIDL denemesi üst süresi, 30), TINY_AERO_AUTO_TIMELINE, TINY_AERO_IMU_DEV,
-#   TINY_AERO_SELFTEST_S (1), TINY_AERO_BOARD_OUT, TINY_AERO_DRY_RUN=1 (kart yok: simüle IMU, CPU).
+#   TINY_AERO_SELFTEST_S (1), TINY_AERO_BOARD_OUT, TINY_AERO_DRY_RUN=1 (kart yok: simüle IMU, CPU),
+#   TINY_AERO_IMU_READ_MODE=poll|fifo (öğrenme ve canlı izlemeye --imu-read-mode olarak geçer; boşsa poll.
+#   fifo + öz-test yalnızca simülatörde sınandı, kartta henüz doğrulanmadı. sudo ile: sudo TINY_AERO_IMU_READ_MODE=fifo bash ...).
 # Elle uyarım (ikinci SSH terminali):  bash scripts/stimulus.sh square 8   ...   bash scripts/stimulus.sh off
 # Pano: bilgisayarda  ssh -L 8765:127.0.0.1:8765 <kullanici>@<kart>  ve tarayıcıda http://127.0.0.1:8765/?view=demo
 set -euo pipefail
@@ -59,6 +61,8 @@ PROBE_S="${TINY_AERO_PROBE_S:-30}"
 IMU_DEV="${TINY_AERO_IMU_DEV:-/dev/spidev0.3}"
 DEV_ARG=()
 [ -n "${TINY_AERO_IMU_DEV:-}" ] && DEV_ARG=(--device "$TINY_AERO_IMU_DEV")
+READ_MODE="${TINY_AERO_IMU_READ_MODE:-}"  # empty: the CLI default (poll); --show falls back to the --prepare value
+case "$READ_MODE" in ""|poll|fifo) ;; *) echo "HATA: TINY_AERO_IMU_READ_MODE poll ya da fifo olmalı: $READ_MODE"; exit 2 ;; esac
 STATE="$HERE/.demo_remote_state"  # git-ignored; written by --prepare, read by --show/--stop
 BOOT_ID_FILE="${TINY_AERO_BOOT_ID_FILE:-/proc/sys/kernel/random/boot_id}"
 THERMAL_DIR="${TINY_AERO_THERMAL_DIR:-/sys/class/thermal}"
@@ -241,8 +245,9 @@ start_dashboard() {  # start_dashboard <log> <dash.log>: detached, as the invoki
 
 learn_baseline() {  # learn_baseline <backend> <out>
     echo "== kartın dinlenme normali öğreniliyor (${LEARN_S} s; uyarım yok)"
-    python3 -m tiny_aero learn ${MODEL_ARG[@]+"${MODEL_ARG[@]}"} ${DEV_ARG[@]+"${DEV_ARG[@]}"} --backend "$1" --seconds "$LEARN_S" \
-        --ignore-idle-gate --out "$2" --note "remote board at rest"
+    local rm=(); [ -n "$READ_MODE" ] && rm=(--imu-read-mode "$READ_MODE")
+    python3 -m tiny_aero learn ${MODEL_ARG[@]+"${MODEL_ARG[@]}"} ${DEV_ARG[@]+"${DEV_ARG[@]}"} ${rm[@]+"${rm[@]}"} \
+        --backend "$1" --seconds "$LEARN_S" --ignore-idle-gate --out "$2" --note "remote board at rest"
 }
 
 timeline_valid() {
@@ -307,6 +312,10 @@ run_take() {  # run_take <compact 0|1> <backend> <baseline> <seconds>: live moni
     local live=(python3 -m tiny_aero live ${MODEL_ARG[@]+"${MODEL_ARG[@]}"} ${DEV_ARG[@]+"${DEV_ARG[@]}"}
                 --backend "$be" --log "$LOG" --baseline "$bl" --stimulus "$KIND" --stimulus-control "$CTL"
                 --seconds "$secs")
+    if [ -n "$READ_MODE" ]; then
+        live+=(--imu-read-mode "$READ_MODE")
+        echo "imu okuma   : $READ_MODE (TINY_AERO_IMU_READ_MODE)$([ "$READ_MODE" = fifo ] && [ "${KIND#selftest}" != "$KIND" ] && echo '; fifo + öz-test kartta henüz doğrulanmadı')"
+    fi
     if [ "$compact" -eq 1 ]; then
         "${live[@]}" --quiet 2> "$errf" &   # stderr is echoed by the ticker (start-up lines and errors)
     else
@@ -350,7 +359,7 @@ write_state() {
     {
         echo "BE=$BE"; echo "KIND=$KIND"; echo "BASELINE=$BASELINE"; echo "LOG=$LOG"; echo "DIR=$DIR"
         echo "PORT=$PORT"; echo "DASH_PID=${DASH:-}"; echo "BOOT=$(boot_id)"; echo "DRY=$DRY"
-        echo "LEARN_S=$LEARN_S"; echo "CPU=$CPU"; echo "PREPARED_AT=$(date +%s)"
+        echo "LEARN_S=$LEARN_S"; echo "CPU=$CPU"; echo "PREPARED_AT=$(date +%s)"; echo "READ_MODE=$READ_MODE"
         if [ "$BE" = tidl ]; then echo "TIDL_RUNTIME=$TIDL_RUNTIME"; fi
     } > "$STATE"
 }
@@ -363,6 +372,7 @@ read_state() {  # key=value parser (never sourced)
             PORT) S_PORT="$v" ;; DASH_PID) S_DASH="$v" ;; BOOT) S_BOOT="$v" ;; DRY) S_DRY="$v" ;;
             LEARN_S) LEARN_S="$v" ;; CPU) if [ "$v" = 1 ]; then CPU=1; fi ;;
             TIDL_RUNTIME) TIDL_RUNTIME="$v" ;;
+            READ_MODE) S_READ_MODE="$v" ;;
         esac
     done < "$STATE"
     return 0
@@ -441,12 +451,12 @@ do_prepare() {
     write_state
     fix_owner
     echo
-    echo "READY backend=$BE stimulus=$KIND baseline=$(basename "$BASELINE") dashboard=$(dashboard_up "$DASH" "$DIR/pano.log" && echo "127.0.0.1:$PORT" || echo YOK) ($(( $(date +%s) - t0 )) s)"
+    echo "READY backend=$BE stimulus=$KIND baseline=$(basename "$BASELINE") dashboard=$(dashboard_up "$DASH" "$DIR/pano.log" && echo "127.0.0.1:$PORT" || echo YOK) imu=${READ_MODE:-poll} ($(( $(date +%s) - t0 )) s)"
     echo "Sıradaki (kamerada): sudo bash scripts/demo_remote.sh --show --auto-stimulus"
 }
 
 do_show() {
-    S_BE=""; S_KIND=""; S_BASELINE=""; S_LOG=""; S_DIR=""; S_PORT=""; S_DASH=""; S_BOOT=""; S_DRY=""
+    S_BE=""; S_KIND=""; S_BASELINE=""; S_LOG=""; S_DIR=""; S_PORT=""; S_DASH=""; S_BOOT=""; S_DRY=""; S_READ_MODE=""
     read_state || { echo "HATA: hazırlık yok. Önce (kamera dışı): sudo bash scripts/demo_remote.sh --prepare"; exit 1; }
     local now; now="$(boot_id)"
     if [ -n "$S_BOOT" ] && [ -n "$now" ] && [ "$S_BOOT" != "$now" ]; then
@@ -467,6 +477,11 @@ do_show() {
         echo "UYARI: uyarım türü hazırlıkta $S_KIND olarak belirlendi (öz-test kuralı); $KIND yok sayıldı"
     fi
     KIND="$S_KIND"; LOG="$S_LOG"; PORT="${S_PORT:-$PORT}"; DIR="$S_DIR"; BASELINE="$S_BASELINE"
+    case "${S_READ_MODE:-}" in poll|fifo) ;; *) S_READ_MODE="" ;; esac
+    if [ -z "$READ_MODE" ]; then READ_MODE="$S_READ_MODE"
+    elif [ "$READ_MODE" != "${S_READ_MODE:-poll}" ]; then
+        echo "UYARI: IMU okuma kipi hazırlıkta '${S_READ_MODE:-poll}' idi, şimdi '$READ_MODE' (taban o kiple öğrenildi)"
+    fi
     [ -d "$DIR" ] || { DIR="$(mktemp -d "${TMPDIR:-/tmp}/tiny-aero-demo.XXXXXX")"; chmod 755 "$DIR"; LOG="$DIR/canli.jsonl"; }
     DASH="$S_DASH"
     if ! dashboard_up "$DASH" "$DIR/pano.log"; then

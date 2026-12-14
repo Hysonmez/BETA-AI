@@ -32,7 +32,7 @@ bağlıdır; kabul testi oradadır. Sahip: **Kaptan** = Takım Kaptanı (hesap, 
 - [x] (Yazılım) `benchmark --backend tidl/cpu` ve `calistir.py` sonuçları README "Sonuçlar" tablosuna, kaynak dosya
       yoluyla yazıldı (ARM64/emülasyon sayıları kart sonucu olarak yazılmadı) — No 9
 - [x] (Yazılım) Donanım FIFO okuma kipi uygulandı, isteğe bağlı (`--imu-read-mode fifo` / `TINY_AERO_IMU_READ_MODE`); varsayılan `poll` — B11
-- [x] (Yazılım) FIFO kipi kartta doğrulandı (2026-12-14): 240 s TIDL testinde geçersiz pencere 0 (`poll`: %2,4), etkin hız 376,6 Hz; isteğe bağlı kalır, öz-test `poll` ister (`benchmarks/o1_2026-12-14/dayaniklilik_fifo/`) — B11
+- [x] (Yazılım) FIFO kipi kartta doğrulandı (2026-12-14): 240 s TIDL testinde geçersiz pencere 0 (`poll`: %2,4), etkin hız 376,6 Hz; isteğe bağlı kalır, FIFO + öz-test kartta henüz doğrulanmadı (`benchmarks/o1_2026-12-14/dayaniklilik_fifo/`) — B11
 - [x] (Yazılım) Temiz yeniden sertifikalama (2026-12-14): `main`'in temiz klonundan (`ea64bcf`) `calistir.py` → `basarili`, macro F1 0,949904, `tidl_aktif` 1, `commit_disi_degisiklik` false (`benchmarks/o1_2026-12-14/resmi_calistir_temiz/ozet.json`) — No 1, 36
 
 ## D. Repo ve dokümantasyon

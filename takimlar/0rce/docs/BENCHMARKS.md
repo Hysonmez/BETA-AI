@@ -128,7 +128,7 @@ farklı olabilir):
 FIFO sürücü sayaçları (`dayaniklilik_fifo/ozet.json` → `sensor_stats`): `dropped` 0, `read_errors` 0,
 `fifo_resets` 0, `timestamp_reanchors` 0, `late` 1. Uçtan uca p95 33,8 ms (`poll`'da 15,5 ms; fark büyük
 olasılıkla FIFO'nun varsayılan olarak 21,3 ms'de bir boşaltılmasından; pencere bütçesi 85,3 ms). Test 240 s sürdü (15 dk değil). Varsayılan `poll` kalır:
-öz-test uyarımı `poll` gerektirir ([SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §3b).
+FIFO + öz-test uyarımı kartta henüz doğrulanmadı ([SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §3b).
 
 **Hızlandırıcı ölçümü** (`tidl_perf/tidl_perf.json`; 2000 çağrı, 100 ısınma, meşgul koşulda 3 yük süreci):
 

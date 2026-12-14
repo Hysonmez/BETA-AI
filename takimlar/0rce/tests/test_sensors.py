@@ -734,8 +734,8 @@ def test_fifo_config_validation_and_default_is_poll():
                 dict(fifo_max_burst_frames=0), dict(fifo_max_burst_frames=43)):
         with pytest.raises(ValueError):
             Icm20948Config(**bad)
-    with pytest.raises(ValueError, match="poll"):
-        Icm20948Provider(Icm20948Config(read_mode="fifo"), stimulus=object())
+    # a self-test stimulus is accepted in FIFO mode too (tests/test_fifo_selftest.py); the source id says so
+    assert Icm20948Provider(Icm20948Config(read_mode="fifo"), stimulus=object()).source_id.endswith("+selftest")
 
 
 def test_fifo_init_sequence():
@@ -1004,10 +1004,15 @@ def test_cli_read_mode_resolution(monkeypatch, capsys):
     with prov:  # the dry-run simulator serves the FIFO too
         assert prov.read() is not None
     assert "fifo" in capsys.readouterr().err
-    # a self-test stimulus run falls back to poll, with a warning
+    # an explicitly requested FIFO mode is honoured with a self-test stimulus, with a "not yet on the board" warning
     prov = cli.make_live_source(375.0, a, stimulus=types.SimpleNamespace())
-    assert prov.config.read_mode == "poll"
-    assert "needs the polled read mode" in capsys.readouterr().err
+    assert prov.config.read_mode == "fifo"
+    assert "NOT yet verified on the O1" in capsys.readouterr().err
+    # ...but nothing asked for -> the self-test run stays on poll (the default until verified on the board)
+    monkeypatch.delenv(cli.IMU_READ_MODE_ENV, raising=False)
+    prov = cli.make_live_source(375.0, types.SimpleNamespace(device="/dev/null", spi_hz=1_000_000, imu_read_mode=None),
+                                stimulus=types.SimpleNamespace())
+    assert prov.config.read_mode == "poll" and "fifo" not in capsys.readouterr().err
 
 
 def test_cli_parsers_accept_read_mode():

@@ -72,7 +72,7 @@ ile gömme özniteliği vermesidir. Genellemeyi artırmak için önceden kayıtl
   Ayar: ±8 g, ±2000 °/s, **375 Hz**; kartta 375,0 Hz örnekleme ölçüldü.
 - **Okuma kipi:** varsayılan `poll` (zamanlayıcıyla yoklama). Donanım FIFO'lu okuma kipi isteğe bağlıdır
   (`--imu-read-mode fifo` ya da `TINY_AERO_IMU_READ_MODE=fifo`) ve O1'de doğrulandı: 240 s testte geçersiz pencere 0
-  (`poll`: %2,4). Varsayılan `poll` kalır, çünkü öz-test uyarımı `poll` gerektirir
+  (`poll`: %2,4). Varsayılan `poll` kalır, çünkü FIFO + öz-test uyarımı kartta henüz doğrulanmadı
   ([docs/SENSOR_INTEGRATION.md](docs/SENSOR_INTEGRATION.md) §3b).
 - **Demo düzeneği:** takımın kendi kartı yok; organizatörün uzaktan erişim kartı kullanılır. Karta dokunulamadığı
   için uyarım sensörün kendi öz-testiyle verilir ([ADR-0013](docs/adr/0013-remote-board-demo.md)).
@@ -178,8 +178,8 @@ verildi ve ekranda "simüle" diye yazılıdır (organizatör, 2026-12-14: uzakta
 gerektiren veri simüle olduğu belirtilerek kullanılabilir). Video mekanik arıza teşhisi değil, gerçek ICM-20948
 verisinin O1'de TIDL ile gerçek zamanlı işlendiğini ve öğren-izle katmanının sapmayı yakaladığını gösterir: çekim
 günlüğünde cihaz anomalisi 8 Hz uyarımda 0,87 s, 3 Hz'de 1,02 s sonra başladı, uyarım kapanınca 0,67 / 1,02 s sonra
-bitti, dinlenmede cihaz alarmı olmadı ([çekim özeti](benchmarks/o1_2026-12-14/OZET.md)). Öz-test `poll` kipi
-gerektirdiği için videoda "sensör geçersiz" pencereleri görünür (çekimde 609 pencerenin 236'sı).
+bitti, dinlenmede cihaz alarmı olmadı ([çekim özeti](benchmarks/o1_2026-12-14/OZET.md)). Çekim sırasında öz-test yalnızca
+`poll` kipinde çalıştığı için videoda "sensör geçersiz" pencereleri görünür (çekimde 609 pencerenin 236'sı).
 Test verisinin avantaj sağlamadığı: bölme uçuş bazlıdır ve videodaki canlı akış modelin hiç görmediği veridir.
 Ayrıntı: [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md), [docs/SONUCLAR_AYRINTI.md §12](docs/SONUCLAR_AYRINTI.md).
 
