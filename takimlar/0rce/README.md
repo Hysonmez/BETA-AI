@@ -41,7 +41,7 @@ kurulumdan sonra her şey çevrimdışı çalışır.
   (1,56 ↔ 6,24 ms; boşta tersine 3,23 ↔ 1,15 ms) ve çağrı başına daha az süreç CPU'su harcadı (0,73 ↔ 1,11 ms);
   hız kazancı iddiası değildir.
 - **Sınırlar açık:** darbe sınıfı yarı sentetik, başka bir drone'a eğitimsiz aktarım başarısız, demo videosu
-  çekildi ama henüz yüklenmedi; hepsi aşağıda ve [docs/LIMITATIONS.md](docs/LIMITATIONS.md) içinde yazılı.
+  uzaktan erişim kartının ekran kaydıdır ([YouTube](https://youtu.be/DUqiuAoEDVY)); hepsi aşağıda ve [docs/LIMITATIONS.md](docs/LIMITATIONS.md) içinde yazılı.
 
 | Ne | Sonuç | Kaynak |
 |---|---|---|
@@ -193,7 +193,7 @@ sınıf bazında sonuçlar, bilimsel bulgular, sağlık katmanları, genelleme, 
 ## Demo videosu
 
 **Video 2026-12-14'te çekildi (64 s, tek çekim, kurgusuz; anlatım sesi sonradan ayrı ses kanalı olarak eklendi,
-görüntü değiştirilmedi); henüz YouTube'a yüklenmedi, bağlantı buraya eklenecek.** Organizatörün uzaktan erişim
+görüntü değiştirilmedi): <https://youtu.be/DUqiuAoEDVY> (YouTube, liste dışı).** Organizatörün uzaktan erişim
 kartında çekildi ve uzaktan erişim oturumunun ekran kaydıdır: kart fiziksel olarak uzaktadır ve görüntüde görünmez;
 kartın kimliği ekrandaki model sürümü, TIDL derleyici raporu ve commit ile gösterilir. Karta dokunulamadığı için
 uyarım sensörün öz-testiyle verildi ve ekranda "simüle" diye yazılıdır. Dayanak, organizatörün katılımcı WhatsApp

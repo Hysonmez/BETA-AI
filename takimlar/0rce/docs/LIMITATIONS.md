@@ -6,8 +6,8 @@
    2026-12-14'te `main`'in temiz klonundan resmî koşu (`basarili`, `commit_disi_degisiklik: false`), 240 s FIFO
    okuma testi ve demo videosu çekimi yapıldı ([`benchmarks/o1_2026-12-14/`](../benchmarks/o1_2026-12-14/OZET.md)).
    Kart masada hareketsizdi ve uzaktaydı: **fiziksel titreşim ya da darbe, gerçek bir İHA üzerinde çalışma ve
-   15 dakikadan uzun ısınma etkisi kartta doğrulanmadı**; demo videosu çekildi ama henüz yüklenmedi, bağlantı
-   eklenecek ([BLOCKERS.md](BLOCKERS.md) B5).
+   15 dakikadan uzun ısınma etkisi kartta doğrulanmadı**; demo videosu uzaktan erişim kartının ekran kaydıdır
+   (https://youtu.be/DUqiuAoEDVY; [BLOCKERS.md](BLOCKERS.md) B5).
    Doğruluk ve izleme katmanlarının sayıları (test seti dışındakiler) O1 dışı ortamlardandır. Edge AI paketi
    kartta hazır değildi; oturumda `apt` ile kuruldu ve kart bir kez yeniden başlatıldı.
 2. **Darbe sınıfı yarı sentetik.** Gerçek pencerelere modellenmiş şok eklenerek üretildi; ayırt edilmesi kolay

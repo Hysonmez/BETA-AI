@@ -1,8 +1,8 @@
 # Demo videosu rehberi
 
 Son güncelleme: 2026-12-14. Durum: **demo videosu 2026-12-14'te uzaktan erişim kartında çekildi (64 s, tek çekim, okuma kipi `fifo`, geçersiz pencere 0;
-çekim günlüğü [`benchmarks/o1_2026-12-14/demo_cekim/`](../benchmarks/o1_2026-12-14/OZET.md)); henüz YouTube'a
-yüklenmedi, bağlantı eklenecek.** İlk uzaktan erişim
+çekim günlüğü [`benchmarks/o1_2026-12-14/demo_cekim/`](../benchmarks/o1_2026-12-14/OZET.md)); YouTube (liste dışı):
+https://youtu.be/DUqiuAoEDVY.** İlk uzaktan erişim
 oturumunda (2026-12-11) otomatik prova ve `demo_remote.sh` + pano gerçek O1'de çalıştı
 ([`benchmarks/o1_2026-12-11/README.md`](../benchmarks/o1_2026-12-11/README.md) §6). Bir sonraki randevu için
 sıra: **§0.0 (oturum kontrol listesi)**; çekim ayrıntıları §0.1 (zamanlı), §0.3 (`demo_remote.sh --prepare` / `--show --auto-stimulus`), §0.5 (açıklama metni). Forumdaki resmî cevaba

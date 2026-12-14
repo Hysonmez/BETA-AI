@@ -6,7 +6,7 @@ Kısaca: ilk uzaktan erişim oturumunda resmî `calistir.py` kartta TIDL ile `ba
 ([`benchmarks/o1_2026-12-11/README.md`](../benchmarks/o1_2026-12-11/README.md)). İkinci oturumda (2026-12-14)
 `main`'in temiz klonundan aynı sonuç alındı (`commit_disi_degisiklik: false`), FIFO okuma kipi kartta doğrulandı,
 hızlandırıcı ölçümü tekrarlandı ve demo videosu çekildi ([`benchmarks/o1_2026-12-14/`](../benchmarks/o1_2026-12-14/OZET.md)).
-Video henüz YouTube'a yüklenmedi; bağlantı README'ye eklenecek. Teslim son tarihi 20 Aralık 2026 23.59 TSİ.
+Video YouTube'a liste dışı yüklendi: https://youtu.be/DUqiuAoEDVY. Teslim son tarihi 20 Aralık 2026 23.59 TSİ.
 
 ## Tamamlananlar
 - Resmî şartname, doküman sayfaları, `olcum/` betikleri ve forum Edge AI kategorisi incelendi; uyumluluk matrisi: [COMPETITION_COMPLIANCE.md](COMPETITION_COMPLIANCE.md).
@@ -59,7 +59,7 @@ Video henüz YouTube'a yüklenmedi; bağlantı README'ye eklenecek. Teslim son t
 - Belgeler (2026-12-11): README'ye "Bir bakışta" bloğu, test erişim kaydının tamamlanması, DronePropA atfı, ham kanıt dizini (`benchmarks/README.md`), güven aralıkları (`benchmarks/guven_araliklari.json`), teknik rapora ADR-0017/0018.
 
 ## Bekleyenler
-- Demo videosu: 2026-12-14'te çekildi; YouTube'a yükleme ve bağlantının README "Demo videosu" başlığına ve forma eklenmesi kaldı ([BLOCKERS.md](BLOCKERS.md) B5).
+- Demo videosu: 2026-12-14'te çekildi, 2026-12-15'te YouTube'a liste dışı yüklendi (https://youtu.be/DUqiuAoEDVY); bağlantının forma eklenmesi kaldı ([BLOCKERS.md](BLOCKERS.md) B5).
 - FIFO kipi: kartta doğrulandı ama isteğe bağlı (varsayılan `poll`); dayanıklılık testi 240 s sürdü (15 dk değil); FIFO + öz-test yalnızca bir oturumda (demo çekimi, geçersiz pencere 0) sınandı ([LIMITATIONS.md](LIMITATIONS.md) md. 28, [BLOCKERS.md](BLOCKERS.md) B11).
 - ADR-0020 tohum 2 ve 3 (makine boşalınca; koşulamazsa sınırlama olarak kalır, LIMITATIONS md. 31).
 - Uzaktan demo: demo uzaktan erişim kartında çekildi ve videoda uyarımın simüle olduğu yazılı; organizatör 2026-12-14'te uzaktan erişim kartlarında simüle olduğu belirtilen verinin kullanılabileceğini bildirdi (BLOCKERS B9).

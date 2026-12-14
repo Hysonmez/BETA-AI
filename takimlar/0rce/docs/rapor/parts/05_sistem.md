@@ -104,7 +104,7 @@ tarihli ek sorusu forumda yanıtsız kaldı. Organizatörün katılımcı WhatsA
 netleştirdi: "Bu durumda kullanılan verilerin simülasyon verisi olduğunu belirtmeniz yeterlidir." Duyuruya göre,
 uzaktan erişimde fiziksel müdahale gerektiren sensör verisi simülasyonla oluşturulabilir (`docs/BLOCKERS.md` B9).
 Uzaktan erişimle ilk oturum 2026-12-11'de yapılmış ve akışın tamamı kartta prova edilmiştir; demo videosu
-2026-12-14'te çekildi; YouTube'a yüklenmedi, bağlantı eklenecek (B5). Video, uzaktan erişim kartının ekran
+2026-12-14'te çekildi ve YouTube'a liste dışı yüklendi: <https://youtu.be/DUqiuAoEDVY> (B5). Video, uzaktan erişim kartının ekran
 kaydıdır: kart fiziksel olarak uzaktadır ve görüntüde görünmez; kartın kimliği ekrandaki model sürümü, TIDL
 derleyici raporu ve commit ile gösterilir. Organizatör, finalist takımlara O1 kartı verileceğini bildirmiştir
 (`docs/DEMO_GUIDE.md`).

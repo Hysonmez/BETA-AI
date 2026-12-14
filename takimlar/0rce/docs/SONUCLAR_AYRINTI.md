@@ -11,7 +11,7 @@ sınırlamalar: [LIMITATIONS.md](LIMITATIONS.md).
 
 | Gerçek O1'de ölçüldü (2026-12-11 ve 2026-12-14, uzaktan erişim kartı) | O1 dışında kanıtlandı (ARM64 / x86 sunucu) | Yalnızca emülasyon / simülasyon ya da hâlâ bekliyor |
 |---|---|---|
-| Resmî `calistir.py` TIDL ile `basarili` (kurulum 3,5 s, çalıştırma 8,8 s); kartta 1 alt-graf 14/14 düğüm hızlandırıcıda; numpy 1.26.4 mevcut; canlı ICM-20948 `/dev/spidev0.3` 375,0 Hz, 3 s'de 0 kayıp; öz-test tepkisi gürültünün yüzlerce katı; demo provası (öz-test + TIDL); servis + MAVLink 60 s; 15 dk TIDL dayanıklılık testi; 2026-12-14: `main`'in temiz klonundan resmî koşu (`basarili`, `commit_disi_degisiklik: false`), FIFO okuma kipiyle 240 s test (geçersiz pencere 0), demo videosu çekimi ([kaynak](../benchmarks/o1_2026-12-14/OZET.md)) | Ön kayıtlı test değerlendirmeleri (CPU FP32); 20 dk sentetik akış; otomatik testler; LOMO ve OOF alarm çalışmaları (ADR-0020) | Fiziksel titreşim/darbe (kart uzakta); gerçek bir İHA; demo videosunun yüklenmesi (çekildi, bağlantı eklenecek); FIFO kipinin 15 dk'lık testi (kartta yalnız 240 s) |
+| Resmî `calistir.py` TIDL ile `basarili` (kurulum 3,5 s, çalıştırma 8,8 s); kartta 1 alt-graf 14/14 düğüm hızlandırıcıda; numpy 1.26.4 mevcut; canlı ICM-20948 `/dev/spidev0.3` 375,0 Hz, 3 s'de 0 kayıp; öz-test tepkisi gürültünün yüzlerce katı; demo provası (öz-test + TIDL); servis + MAVLink 60 s; 15 dk TIDL dayanıklılık testi; 2026-12-14: `main`'in temiz klonundan resmî koşu (`basarili`, `commit_disi_degisiklik: false`), FIFO okuma kipiyle 240 s test (geçersiz pencere 0), demo videosu çekimi ([kaynak](../benchmarks/o1_2026-12-14/OZET.md)) | Ön kayıtlı test değerlendirmeleri (CPU FP32); 20 dk sentetik akış; otomatik testler; LOMO ve OOF alarm çalışmaları (ADR-0020) | Fiziksel titreşim/darbe (kart uzakta); gerçek bir İHA; FIFO kipinin 15 dk'lık testi (kartta yalnız 240 s) |
 
 **O1'deki dürüst bulgular:** (a) bu küçük modelde TIDL CPU'dan **hızlı değil** (çıkarım 1,37 ms TIDL ↔ 1,06 ms CPU) ve CPU
 yükünü de azaltmıyor (süreç tek çekirdeğin %44,1'i ↔ %40,9'u); (b) 15 dakikalık testte pencerelerin **%2,4'ü**
@@ -324,8 +324,7 @@ kısım" altındadır (TIDL bu modelde hız ya da CPU kazancı sağlamıyor). T�
 ## 12. Demo: nerede, nasıl, neyi gösterir
 
 2026-12-14'te uzaktan erişim kartında çekildi: 64 s, tek çekim, kurgusuz (anlatım sesi sonradan ayrı ses kanalı
-olarak eklendi, görüntü değiştirilmedi); henüz YouTube'a yüklenmedi, bağlantı
-burada ve başvuru formunda paylaşılacak. Çekim günlüğüne göre (`take_193452.*`; arka uç TIDL, kaynak
+olarak eklendi, görüntü değiştirilmedi); YouTube (liste dışı): https://youtu.be/DUqiuAoEDVY. Çekim günlüğüne göre (`take_193452.*`; arka uç TIDL, kaynak
 `icm20948-spi+selftest`, uyarım ekranda "öz-test, simüle") cihaz anomalisi 8 Hz uyarımda 0,29 s, 3 Hz'de 0,28 s sonra
 başladı, her uyarım kapanınca bitti, dinlenmede cihaz alarmı olmadı. Çekim donanım FIFO okuma kipindedir
 (`TINY_AERO_IMU_READ_MODE=fifo`): 609 pencerenin hiçbiri "sensör geçersiz" değildir (aynı gün `poll` kipli ilk çekimde

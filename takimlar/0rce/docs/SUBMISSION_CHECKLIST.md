@@ -46,7 +46,7 @@ bağlıdır; kabul testi oradadır. Sahip: **Kaptan** = Takım Kaptanı (hesap, 
 - [x] (Yazılım) Test verisine her erişim [`EXPERIMENTS.md`](EXPERIMENTS.md) erişim kaydında; ham kanıt dizini [`../benchmarks/README.md`](../benchmarks/README.md)
 - [x] (Yazılım) Üçüncü taraf veri setleri (UAV-FD, DronePropA; CC BY 4.0) README, [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) ve rapor Kaynakça'sında
 
-## E. Demo videosu (2026-12-14'te çekildi; YouTube yüklemesi ve bağlantı bekliyor)
+## E. Demo videosu (2026-12-14'te çekildi; 2026-12-15'te YouTube'a yüklendi)
 
 - [x] (Kaptan) Uzaktan demo kuralı için ek soru gönderildi (2026-12-11); takım kararı: demo uzaktan erişim kartında, videoda açıkça belirtilerek ([`BLOCKERS.md`](BLOCKERS.md) B9)
 - [ ] (Kaptan) Forum /t/1049 cevabının tarihli ekran görüntüsü ya da PDF'i `docs/forum_t1049_<tarih>.pdf` olarak eklendi (B9 ve uyum tablosu No 42'deki alıntının repodaki kanıtı; şu an yok)
@@ -56,7 +56,7 @@ bağlıdır; kabul testi oradadır. Sahip: **Kaptan** = Takım Kaptanı (hesap, 
       katı (ivme ~437–533 mg), yedek gerekmedi; TIDL + öz-test provası geçti — [`DEMO_GUIDE.md`](DEMO_GUIDE.md) §0
 - [x] (Yazılım) Tek çekim, kurgusuz, 64 s, gerçek O1 (uzaktan erişim kartı), `scripts/demo_remote.sh --show --auto-stimulus`,
       arka uç TIDL, kaynak `icm20948-spi+selftest`, okuma kipi `fifo`, 609 pencerede geçersiz 0 (2026-12-14, `take_193452.*`; `benchmarks/o1_2026-12-14/demo_cekim/`) — No 42, 43
-- [ ] (Kaptan) YouTube'a liste dışı ya da herkese açık yüklendi; bağlantı README "Demo videosu" başlığında — No 42
+- [x] (Kaptan) YouTube'a liste dışı yüklendi (https://youtu.be/DUqiuAoEDVY); bağlantı README "Demo videosu" başlığında — No 42
 
 ## F. GitHub ve teslim
 
