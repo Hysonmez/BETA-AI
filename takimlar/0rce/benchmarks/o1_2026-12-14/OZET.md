@@ -63,5 +63,27 @@ uyarım = ICM-20948 öz-testi, simüle). Ekran kaydı repoda değil; buradaki ç
 | Dinlenmede cihaz alarmı | yok |
 | Video süresi | 67 s (kural 30–90 s) |
 
-Not: poll okuma modunda pencerelerin bir kısmı "sensör geçersiz" (örnek aralığı) olarak işaretlenir; öz-test
-uyarımı poll modu gerektirdiği için çekim poll modundadır. FIFO modu (yukarıda) bu sorunu gideriyor.
+Not: bu ilk çekim `poll` kipindedir (o tarihte öz-test uyarımı yalnızca `poll` kipinde çalışıyordu); 609 pencerenin
+236'sı "sensör geçersiz" (örnek aralığı) olarak işaretlendi. Çekim günlüğü: `take_183342.*`.
+
+### Son çekim: FIFO + öz-test (`take_193452.*`) — yayımlanan video bu çekimdir
+
+Aynı oturumda (ikinci randevu, kart yeniden kuruldu) öz-test uyarımı FIFO kipinde ilk kez kartta çalıştırıldı
+(`TINY_AERO_IMU_READ_MODE=fifo`; öz-test oranı ivme 478,5 / jiroskop 1709,9 → kip `selftest`, `selftest_192852.json`,
+öğrenilen normal `baseline_192934.json`).
+
+| Kontrol (çekim günlüğünden) | Sonuç |
+|---|---|
+| Arka uç | tidl |
+| Kaynak / okuma kipi | icm20948-spi+selftest / fifo |
+| Uyarım sırası | off → square:8Hz → off → square:3Hz → off |
+| Geçersiz pencere | **0 / 609** (ilk çekimde 236 / 609) |
+| 8 Hz uyarımda cihaz anomalisi | 0.29 s sonra |
+| 3 Hz uyarımda cihaz anomalisi | 0.28 s sonra |
+| Uyarım kapanınca normale dönüş | iki uyarımda da evet |
+| Dinlenmede cihaz alarmı | yok |
+| Video süresi | 64 s (kural 30–90 s), 2880×1620 |
+
+Aynı kipte bir ara çekim (`take_193007`, konsolda eski "henüz doğrulanmadı" satırıyla) de 0 geçersiz pencere verdi;
+repoya yalnızca yayımlanan çekim eklendi. Ekran kaydı repoda değildir; anlatım sesi kayda sonradan ses kanalı olarak
+eklendi, görüntü verisi değiştirilmedi (video akışı MD5'i ham kayıtla aynı).
