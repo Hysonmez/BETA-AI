@@ -20,7 +20,7 @@
 #   TINY_AERO_PROBE_S (TIDL denemesi üst süresi, 30), TINY_AERO_AUTO_TIMELINE, TINY_AERO_IMU_DEV,
 #   TINY_AERO_SELFTEST_S (1), TINY_AERO_BOARD_OUT, TINY_AERO_DRY_RUN=1 (kart yok: simüle IMU, CPU),
 #   TINY_AERO_IMU_READ_MODE=poll|fifo (öğrenme ve canlı izlemeye --imu-read-mode olarak geçer; boşsa poll.
-#   fifo + öz-test yalnızca simülatörde sınandı, kartta henüz doğrulanmadı. sudo ile: sudo TINY_AERO_IMU_READ_MODE=fifo bash ...).
+#   fifo + öz-test kartta ilk kez 2026-12-14 demo çekiminde çalıştı (0 geçersiz pencere). sudo ile: sudo TINY_AERO_IMU_READ_MODE=fifo bash ...).
 # Elle uyarım (ikinci SSH terminali):  bash scripts/stimulus.sh square 8   ...   bash scripts/stimulus.sh off
 # Pano: bilgisayarda  ssh -L 8765:127.0.0.1:8765 <kullanici>@<kart>  ve tarayıcıda http://127.0.0.1:8765/?view=demo
 set -euo pipefail
@@ -314,7 +314,7 @@ run_take() {  # run_take <compact 0|1> <backend> <baseline> <seconds>: live moni
                 --seconds "$secs")
     if [ -n "$READ_MODE" ]; then
         live+=(--imu-read-mode "$READ_MODE")
-        echo "imu okuma   : $READ_MODE (TINY_AERO_IMU_READ_MODE)$([ "$READ_MODE" = fifo ] && [ "${KIND#selftest}" != "$KIND" ] && echo '; fifo + öz-test kartta henüz doğrulanmadı')"
+        echo "imu okuma   : $READ_MODE (TINY_AERO_IMU_READ_MODE)$([ "$READ_MODE" = fifo ] && [ "${KIND#selftest}" != "$KIND" ] && echo '; fifo + öz-test (kartta 2026-12-14 çekiminde 0 geçersiz pencere)')"
     fi
     if [ "$compact" -eq 1 ]; then
         "${live[@]}" --quiet 2> "$errf" &   # stderr is echoed by the ticker (start-up lines and errors)

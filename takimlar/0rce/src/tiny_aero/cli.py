@@ -220,8 +220,8 @@ def make_live_source(rate_hz: float, a, **kw):
         print("[tiny-aero] IMU read mode: fifo (hardware FIFO; verified on the O1 2026-12-14, 240 s soak)",
               file=sys.stderr)
         if kw.get("stimulus") is not None:
-            print("[tiny-aero] WARNING: self-test stimulus in FIFO mode (bits switched between FIFO drains, labels "
-                  "aligned to frame timestamps): simulator-tested only, NOT yet verified on the O1 board",
+            print("[tiny-aero] self-test stimulus in FIFO mode (bits switched between FIFO drains, labels aligned to "
+                  "frame timestamps; first run on the O1 2026-12-14: 0 invalid windows in the demo take)",
                   file=sys.stderr)
     return _icm_provider(Icm20948Config(sample_rate_div=div, read_mode=mode), a, **kw)
 
