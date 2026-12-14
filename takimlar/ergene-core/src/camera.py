@@ -233,8 +233,8 @@ class Ov5647CsiCapture:
         if raw_buf.nbytes < expected:
             return False, None
         f16 = raw_buf.view(np.uint16).reshape(-1)[: self._w * self._h].reshape(self._h, self._w)
-        # Fast uint16 -> uint8 BLC + 10-bit scale via 1024-entry LUT (zero int32/float32 allocs)
-        f8 = self._RAW10_LUT[f16 & 0x3FF]
+        # Fast C++ NEON uint16 -> uint8 BLC (16) + 10-bit scale (~7ms vs 27ms numpy LUT)
+        f8 = cv2.convertScaleAbs(f16, alpha=0.253, beta=-4.0)
         # OpenCV naming is inverted vs V4L2 SBGGR -> COLOR_BayerRG2BGR gives true BGR (no R/B swap)
         bgr = cv2.cvtColor(f8, cv2.COLOR_BayerRG2BGR)
         self._frame_cnt += 1

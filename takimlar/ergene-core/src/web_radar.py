@@ -881,9 +881,10 @@ class IncidentManager:
 
 
 class AsyncJpegEncoder:
-    def __init__(self, web_state, quality=82):
+    def __init__(self, web_state, quality=76, max_stream_width=864):
         self._state = web_state
         self._params = [int(cv2.IMWRITE_JPEG_QUALITY), int(quality)]
+        self._max_w = int(max_stream_width)
         self._cond = threading.Condition()
         self._pending_frame = None
         self._pending_idx = -1
@@ -911,7 +912,13 @@ class AsyncJpegEncoder:
             if frm is None:
                 continue
             last_encoded = idx
-            ok_jpg, jpg_buf = cv2.imencode(".jpg", frm, self._params)
+            fh, fw = frm.shape[:2]
+            if self._max_w > 0 and fw > self._max_w:
+                nh = max(1, int(round(fh * (self._max_w / float(fw)))))
+                enc_src = cv2.resize(frm, (self._max_w, nh), interpolation=cv2.INTER_LINEAR)
+            else:
+                enc_src = frm
+            ok_jpg, jpg_buf = cv2.imencode(".jpg", enc_src, self._params)
             if ok_jpg:
                 jpg_bytes = jpg_buf.tobytes()
                 with self._state["cond"]:
