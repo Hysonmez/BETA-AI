@@ -186,13 +186,15 @@ olması, numpy AUROC hesabı.
 | TIDL emülasyonu | `training/tidl/emulate_compare.py` → `emulate_report.json` | INT8/16 nicemleme farkı, argmax uyumu (x86 emülasyon) | C7x gecikmesi |
 | Şablon uyumu | `python3 olcum/kontrol.py --takim 0rce` | Klasör yapısı, lisans, gizli bilgi taraması | Çalışma zamanı |
 | **Gerçek O1 oturumu** (2026-12-11, uzaktan erişim kartı) | `scripts/remote_session.sh` / `scripts/board_day.sh` → [`benchmarks/o1_2026-12-11/`](../benchmarks/o1_2026-12-11/README.md) | Resmî `calistir.py` TIDL ile `basarili`; gerçek `TIDLExecutionProvider` oturumu (14/14 düğüm); ICM-20948 375,0 Hz; öz-test tepkisi; demo provası; servis + MAVLink 60 s; 15 dk TIDL dayanıklılık (RSS sabit, yanlış alarm 0, %2,4 zaman boşluğu) | Fiziksel titreşim/darbe, gerçek İHA, 15 dakikadan uzun sıcaklık davranışı |
+| **İkinci gerçek O1 oturumu** (2026-12-14, uzaktan erişim kartı) | `main`'in temiz klonu → [`benchmarks/o1_2026-12-14/`](../benchmarks/o1_2026-12-14/OZET.md) | Resmî `calistir.py` `basarili`, `commit_disi_degisiklik: false`; FIFO kipi 240 s TIDL testinde geçersiz pencere 0; demo videosu çekimi (çekim günlüğü) | 15 dakikalık FIFO testi, fiziksel titreşim/darbe |
 
 ## 4. Test edilmeyenler
 
 - **Gerçek donanımda kısmen:** pytest O1 üzerinde çalıştırılmadı; kart doğrulaması yukarıdaki O1 oturumu
   ölçümleriyle yapıldı. Kartta doğrulanmayanlar: DLPF'nin titreşim altındaki etkisi (kart hareketsizdi), eksen
-  yönünün hareketle doğrulanması, donanım FIFO'lu okuma (yapılmadı; yoklamalı okuma 15 dakikada pencerelerin %2,4'ünü
-  geçersiz kıldı, [`LIMITATIONS.md`](LIMITATIONS.md) md. 28).
+  yönünün hareketle doğrulanması, donanım FIFO'lu okumanın 15 dakikalık testi (FIFO kipi 2026-12-14'te yalnız
+  240 s denendi: geçersiz pencere 0; yoklamalı okuma 15 dakikada pencerelerin %2,4'ünü geçersiz kıldı,
+  [`LIMITATIONS.md`](LIMITATIONS.md) md. 28).
 - Birim testlerinde gerçek `TIDLExecutionProvider` yoktur (yalnızca sağlayıcının yokluğu ve sahte artefaktlar
   denenir); gerçek oturum yalnızca O1 oturumunda çalıştı.
 - 15 dakikadan uzun canlı çalışmada bellek ve sıcaklık davranışı (15 dakikada RSS sabit 59,8 MB, çıkarım süresinde kayma yok).

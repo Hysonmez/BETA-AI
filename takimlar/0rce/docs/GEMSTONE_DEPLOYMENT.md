@@ -14,6 +14,7 @@ Gerçek O1'de öğrenilen, olumsuz olanlar dahil (aynı kaynak):
   (CPU) kullandı (`cpu_kullanimi.json`). Hız ya da CPU kazancı iddia edilmez.
 - 15 dk TIDL dayanıklılık testinde pencerelerin %2,4'ü `timestamp_gap` ile geçersiz sayıldı (etkin hız
   372,0 Hz); neden, sensörün donanım FIFO'su yerine zamanlayıcıyla tek tek okunması. Yanlış alarm 0 (o1 README §9).
+  2026-12-14: isteğe bağlı FIFO kipiyle 240 s'de geçersiz pencere 0; varsayılan `poll` (`docs/BENCHMARKS.md`).
 
 İlgili belgeler: [`ARCHITECTURE.md`](ARCHITECTURE.md), [`SENSOR_INTEGRATION.md`](SENSOR_INTEGRATION.md),
 [`DEMO_GUIDE.md`](DEMO_GUIDE.md), [`SUBMISSION_CHECKLIST.md`](SUBMISSION_CHECKLIST.md),

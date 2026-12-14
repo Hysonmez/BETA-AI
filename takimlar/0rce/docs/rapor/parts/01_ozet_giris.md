@@ -125,5 +125,5 @@ dayanıklılık ölçülmüştür (`benchmarks/o1_2026-12-11/`). Hâlâ doğrula
 
 - sensör filtrelerinin titreşim altındaki gerçek davranışı (kart hareketsizdi; yalnızca öykünme, Bölüm 4.9);
 - fiziksel titreşim ya da darbe, gerçek bir İHA üzerinde çalışma;
-- donanım FIFO'lu okuma düzeltmesi (yapılmadı);
-- demo videosu (henüz çekilmemiştir).
+- donanım FIFO'lu okumanın 15 dakikalık testi (isteğe bağlı FIFO kipi 2026-12-14'te kartta 240 s'de geçersiz pencere 0 verdi; varsayılan `poll`, çünkü öz-test uyarımı `poll` gerektirir);
+- demo videosunun yayını (video 2026-12-14'te çekildi; YouTube'a yüklenmedi, bağlantı eklenecek).

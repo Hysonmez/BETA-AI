@@ -1,13 +1,14 @@
 # Ham kanıt dizini
 
 README ve teknik rapordaki her sayının kaynağı bu klasördedir. **Gerçek T3 Gemstone O1 ölçümleri yalnızca
-`o1_<tarih>/` klasörlerindedir** (ilk oturum: [`o1_2026-12-11/`](o1_2026-12-11/README.md)); diğer tüm dosyalar O1
+`o1_<tarih>/` klasörlerindedir** (ilk oturum: [`o1_2026-12-11/`](o1_2026-12-11/README.md), ikinci: [`o1_2026-12-14/`](o1_2026-12-14/OZET.md)); diğer tüm dosyalar O1
 dışında (ARM64 / x86 sunucu, geliştirme makinesi, simülasyon) üretilmiştir.
 Test verisine her erişim [`../docs/EXPERIMENTS.md`](../docs/EXPERIMENTS.md) erişim kaydındadır.
 
 | Yol | İddia | README / rapor bölümü | Bölme / veri |
 |---|---|---|---|
 | [`o1_2026-12-11/`](o1_2026-12-11/README.md) | **Gerçek O1 (uzaktan erişim kartı):** resmî `calistir.py` TIDL ile `basarili` (macro F1 0,9499, `tidl_aktif` 1, TIDL ↔ CPU uyumu 0,9833, 1,47 / 1,54 ms); TIDL 1,37 ↔ CPU 1,06 ms; süreç CPU %44,1 ↔ %40,9; aşama profili 13,3 ms; IMU 375 Hz; öz-test tepkisi; demo provası; servis + MAVLink; 15 dk TIDL dayanıklılık (%2,4 `timestamp_gap`) | README "Bir bakışta", "Sonuçlar", "Hızlandırıcıda / CPU'da çalışan kısım", "Demo videosu"; rapor §4.8, §5 | `test-seti/` (480) ve canlı kart sensörü (kart hareketsiz); model değiştirilmedi |
+| [`o1_2026-12-14/`](o1_2026-12-14/OZET.md) | **Gerçek O1 (uzaktan erişim kartı), ikinci oturum:** `main`'in temiz klonundan resmî `calistir.py` `basarili` (macro F1 0,949904, `tidl_aktif` 1, `commit_disi_degisiklik: false`); FIFO okuma kipiyle 240 s dayanıklılık (geçersiz pencere 0, 376,6 Hz); `tidl_perf.py` (TIDL ortancada CPU'dan hızlı değil); demo videosu çekim günlüğü | README "Bir bakışta", "Donanım düzeneği", "Demo videosu" | `test-seti/` (480) ve canlı kart sensörü (kart hareketsiz; uyarım öz-test, simüle); model değiştirilmedi |
 | [`final_test_2026-12-10_v2/`](final_test_2026-12-10_v2/) | Teslim edilen v2 modelin resmî `calistir.py` sonuçları: macro F1, gerçek veri macro F1, şiddet, FPS, gecikme, INT8 uyumu | README "Bir bakışta", "Sonuçlar"; rapor §1, §4.1 | `test-seti/` (480), ARM64 CPU + x86 TIDL emülasyonu |
 | [`final_test_2026-12-09/`](final_test_2026-12-09/) | İlk final koşusu (v1, yalnız sınıflandırma çıkışı); sınıflandırma v2 ile bit düzeyinde aynı | README "Sonuçlar" (v1 notu) | `test-seti/` (480) |
 | [`dogrulama_2026-12-09/`](dogrulama_2026-12-09/README.md) | Doğrulama deneyleri, izleme katmanları, simülasyonlar ve ön kayıtlı tek seferlik test koşuları (dosya bazında tablo kendi README'sinde) | README "Bilimsel bulgular", "Sistem sağlığı katmanı", "Teşhis ve uyarlama"; rapor §4–§5 | çoğunlukla doğrulama; `*_test*.json` test uçuşları |

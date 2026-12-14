@@ -1,9 +1,10 @@
 # Ölçümler
 
 Her ölçüm ortamıyla birlikte verilir; ortamlar birbirine eşdeğer **değildir**. **O1** yazan satırlar gerçek bir
-T3 Gemstone O1 kartında (organizatörün uzaktan erişim laboratuvarı, 2026-12-11; Ubuntu 22.04.5, çekirdek
-6.12.24-ti, `t3-gem-o1-edgeai` 11.0-3, ONNX Runtime 1.15.0) ölçüldü; kaynak
-[`benchmarks/o1_2026-12-11/`](../benchmarks/o1_2026-12-11/README.md). Diğer satırlar O1 dışıdır.
+T3 Gemstone O1 kartında (organizatörün uzaktan erişim laboratuvarı, 2026-12-11 ve 2026-12-14; Ubuntu 22.04.5,
+çekirdek 6.12.24-ti, `t3-gem-o1-edgeai` 11.0-3, ONNX Runtime 1.15.0) ölçüldü; kaynak
+[`benchmarks/o1_2026-12-11/`](../benchmarks/o1_2026-12-11/README.md) ve
+[`benchmarks/o1_2026-12-14/`](../benchmarks/o1_2026-12-14/OZET.md) (son bölüm). Diğer satırlar O1 dışıdır.
 
 Model: repodaki güncel model `tmn-w-375hz-dcyf-sev-v2` (ONNX SHA256 `3f25a9a156d0f52f…`, `model/manifest.json`);
 sınıflandırma yolu ilk final model `tmn-w-375hz-dcyf-v1` (ONNX SHA256 `a286798f8013c775…`) ile bit düzeyinde
@@ -21,15 +22,17 @@ eklenmiştir.
 | ARM64 sunucu konteyneri, resmî `olcum/calistir.py`, internetsiz (**v2**) | CPU FP32 | 0,9500 (0,949951) | 0,9249 | `benchmarks/final_test_2026-12-10_v2/arm64_cpu_calistir_sonuc.json` |
 | x86 TIDL emülasyonu (**v2**) | TIDL INT8 **emülasyonu** | 0,9499 (0,949904) | 0,9249 | `benchmarks/final_test_2026-12-10_v2/x86_tidl_emulasyon_sonuc.json` |
 | **T3 Gemstone O1**, resmî `olcum/calistir.py`, internetsiz, `tidl_aktif=1` (**v2**) | TIDL INT8 (C7x/MMA, kartta 1 alt-graf 14/14 düğüm) | **0,9499 (0,949904)**, `basarili` | 0,9249 | `benchmarks/o1_2026-12-11/resmi_calistir/ozet.json` |
+| **T3 Gemstone O1**, `main`'in temiz klonu (`ea64bcf`), resmî `olcum/calistir.py`, internetsiz, `tidl_aktif=1`, `commit_disi_degisiklik: false` (**v2**, 2026-12-14) | TIDL INT8 (C7x/MMA) | **0,9499 (0,949904)**, `basarili` | 0,9249 (0,924856) | `benchmarks/o1_2026-12-14/resmi_calistir_temiz/ozet.json` |
 
 INT8 ↔ FP32: macro F1 farkı ≈0,00005 (0,005 yüzde puanı; hedef ≤ 2 puan); pencere bazında argmax uyumu 0,983
 (v1 ve v2'de aynı; gerçek O1'de aynı kartta TIDL ↔ CPU uyumu da 0,9833). O1 koşusunda kurulum 3,51 s, çalıştırma
 8,81 s (sınırlar 3600 / 1800 s). Resmî betik aynı oturumda düzeltilmiş `remote_session.sh` içinden ikinci kez
 çalıştırıldı ve aynı sonucu verdi (`oturum_olcumleri_r2/calistir/ozet.json`). Resmî özet, ölçülen commit'i
 `3e12c23` ve `commit_disi_degisiklik: true` olarak kaydeder; yani kartta takım klasöründe commit dışı bir değişiklik
-vardı. Değişikliğin ne olduğu dosyada kayıtlı değildir; model SHA256 bağı runtime tarafından denetlenir. Bir sonraki
-randevuda `main`'in temiz klonundan yeniden koşu planlandı (`commit_disi_degisiklik` false beklenir;
-[DEMO_GUIDE.md](DEMO_GUIDE.md) §0.0); sonucu henüz yok.
+vardı. Değişikliğin ne olduğu dosyada kayıtlı değildir; model SHA256 bağı runtime tarafından denetlenir.
+2026-12-14'te `main`'in temiz klonundan (`ea64bcf`) yeniden koşuldu: `basarili`, macro F1 0,949904, `tidl_aktif` 1,
+`commit_disi_degisiklik: false`, kurulum 3,91 s, çalıştırma 9,02 s; aynı oturumda resmî `kontrol.py` → `0rce: uygun`
+(`benchmarks/o1_2026-12-14/resmi_calistir_temiz/ozet.json`, `kontrol.txt`).
 
 **Genelleme aralığı (test dışı, ADR-0020):** bir-motor-dışarıda çapraz doğrulamada gerçek veri F1'i resmî tanımla
 ortanca 0,5624 (0,3742–0,7440), 2 sınıf görünümüyle 0,7399 (0,4807–0,8437); test değeri 0,9249 bu aralığın üstünde
@@ -65,6 +68,8 @@ Isınma turları (değerlendirmede 10, `benchmark` komutunda 50) ölçüme katı
 | **O1**, `tiny_aero benchmark --backend tidl` (2000 tur; `o1_2026-12-11/oturum_olcumleri/benchmark_tidl.txt`) | kart, TIDL | 1,37 | 1,33 | 1,50 | 1,77 | 58,0 |
 | **O1**, `tiny_aero benchmark --backend cpu` (2000 tur, Cortex-A53; `benchmark_cpu.txt`) | kart, CPU | 1,06 | 1,04 | 1,20 | 1,29 | 50,1 |
 | **O1**, 15 dk canlı izleme, TIDL, gerçek ICM-20948 (10.546 pencere; `o1_2026-12-11/dayaniklilik_15dk/ozet.json`) | kart, uzun süreli | 1,74 | 1,72 | 1,86 | 2,08 | 59,8 |
+| **O1**, resmî `calistir.py`, `main` temiz klonu (480 test penceresi, v2, TIDL; `o1_2026-12-14/resmi_calistir_temiz/ozet.json`) | resmî betik, kart | 1,48 | 1,47 | 1,57 | 1,61 | 60,9 |
+| **O1**, 240 s canlı izleme, TIDL, gerçek ICM-20948, **FIFO** okuma kipi (2812 pencere; `o1_2026-12-14/dayaniklilik_fifo/ozet.json`) | kart, FIFO | 1,82 | 1,75 | 2,11 | 2,99 | 59,4 |
 
 x86 emülasyon süreleri C7x hızını göstermez. ARM64 uzun süreli testinde kuyruk taşması, sıra dışı örnek ya da pencere
 sıfırlaması görülmedi (`queue_overflow=0`, `dropped_out_of_order=0`, `window_resets=0`).
@@ -79,9 +84,10 @@ bu yüzden ölçeklenebilirlik iddiası da yoktur.
 **15 dakikalık O1 dayanıklılık testi.** 907,5 s, 337.568 örnek, etkin örnekleme hızı 372,0 Hz (beklenen 375; ~%0,8
 örnek kaçtı). Dakika başına çıkarım ortalaması 1,73–1,75 ms (ısınma ya da kayma yok), uçtan uca p95 15,5 ms, RSS
 sabit 59,8 MB, yanlış anomali alarmı 0. **255 pencere (%2,4) `timestamp_gap` ile geçersiz**; 54 kısa SENSOR_INVALID
-bölümü. Neden: varsayılan `poll` kipinde sürücü sensörü donanım FIFO'su olmadan zamanlayıcıyla yokluyor. Donanım
-FIFO okuma kipi uygulandı, isteğe bağlı (`--imu-read-mode fifo` / `TINY_AERO_IMU_READ_MODE`), kartta henüz
-doğrulanmadı ([LIMITATIONS.md](LIMITATIONS.md) md. 28, [SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §3b).
+bölümü. Neden: varsayılan `poll` kipinde sürücü sensörü donanım FIFO'su olmadan zamanlayıcıyla yokluyor. İsteğe
+bağlı donanım FIFO okuma kipi (`--imu-read-mode fifo` / `TINY_AERO_IMU_READ_MODE`) 2026-12-14'te kartta denendi:
+240 s'de geçersiz pencere 0 (aşağıda "O1 oturumu 2026-12-14"; [LIMITATIONS.md](LIMITATIONS.md) md. 28,
+[SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §3b).
 
 ## Tüm işlem hattı, pencere başına (aşama profili; `python -m tiny_aero profile`, 1950 pencere, sentetik akış)
 
@@ -93,6 +99,54 @@ doğrulanmadı ([LIMITATIONS.md](LIMITATIONS.md) md. 28, [SENSOR_INTEGRATION.md]
 | **O1, CPU** | 13,0 | 17,5 | 1,40 | yenilik 2,8, spektrum 2,5, doğrulama 1,9 | `o1_2026-12-11/oturum_olcumleri/profile_cpu.json` |
 
 Pencere bütçesi 85,3 ms (adım 32 / 375 Hz); O1'de tüm hat bütçenin ~%16'sını kullanır.
+
+## O1 oturumu 2026-12-14 (`benchmarks/o1_2026-12-14/`)
+
+Aynı uzaktan erişim kartı türü, aynı Edge AI sürümleri (`resmi_calistir_temiz/ozet.json` → `ortam`). Özet:
+[`OZET.md`](../benchmarks/o1_2026-12-14/OZET.md).
+
+**Temiz resmî koşu** (`resmi_calistir_temiz/ozet.json`): `main`'in temiz klonu, commit `ea64bcf`,
+`commit_disi_degisiklik: false`, internetsiz; `basarili`, macro F1 0,949904, gerçek veri macro F1 0,924856, şiddet
+macro F1 0,789212, `tidl_aktif` 1, TIDL ↔ CPU karar uyumu 0,983333; FPS 533,8, gecikme ort. / p95 / p99
+1,4827 / 1,5694 / 1,6101 ms, tepe RSS 60,9 MB; kurulum 3,91 s, çalıştırma 9,02 s.
+
+**FIFO okuma kipi dayanıklılık testi** (TIDL, kart hareketsiz; `dayaniklilik_fifo/karsilastirma.json`; iki sütun
+aynı betikle ham kayıtlardan yeniden hesaplandı, bu yüzden `poll` sütunu yukarıdaki 15 dk satırından son basamakta
+farklı olabilir):
+
+| | FIFO (2026-12-14) | `poll` (2026-12-11) |
+|---|---|---|
+| Süre (s) | 239,2 | 907,5 |
+| Pencere | 2812 | 10.546 |
+| Geçersiz pencere | 0 | 255 (`timestamp_gap`) |
+| Geçersiz oran | 0,0000 | 0,0242 |
+| Etkin örnekleme (Hz) | 376,6 | 372,0 |
+| Geçerli pencerede alarm etiketi / ANOMALY'ye geçiş | 0 / 0 | 0 / 0 |
+| Çıkarım ort. / p99 (ms) | 1,825 / 2,990 | 1,740 / 2,075 |
+| Tepe bellek (MB) | 59,4 | 59,8 |
+
+FIFO sürücü sayaçları (`dayaniklilik_fifo/ozet.json` → `sensor_stats`): `dropped` 0, `read_errors` 0,
+`fifo_resets` 0, `timestamp_reanchors` 0, `late` 1. Uçtan uca p95 33,8 ms (`poll`'da 15,5 ms; fark büyük
+olasılıkla FIFO'nun varsayılan olarak 21,3 ms'de bir boşaltılmasından; pencere bütçesi 85,3 ms). Test 240 s sürdü (15 dk değil). Varsayılan `poll` kalır:
+öz-test uyarımı `poll` gerektirir ([SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §3b).
+
+**Hızlandırıcı ölçümü** (`tidl_perf/tidl_perf.json`; 2000 çağrı, 100 ısınma, meşgul koşulda 3 yük süreci):
+
+| Arka uç | Koşul | p50 (ms) | p99 (ms) | std (ms) | süreç CPU / çağrı (ms) |
+|---|---|---|---|---|---|
+| TIDL | boşta | 1,201 | 3,229 | 0,473 | 0,856 |
+| TIDL | meşgul çekirdekler | 1,266 | 1,564 | 0,181 | 0,728 |
+| CPU | boşta | 0,887 | 1,147 | 0,075 | 0,911 |
+| CPU | meşgul çekirdekler | 1,051 | 6,242 | 1,144 | 1,111 |
+
+Ortanca gecikmede TIDL bu modelde hâlâ CPU'dan hızlı değil (boşta 1,201 ↔ 0,887 ms, meşgulde 1,266 ↔ 1,051 ms).
+Meşgul çekirdeklerde bu ölçümde TIDL'in p99'u CPU'nunkinden düşük çıktı (1,564 ↔ 6,242 ms); tek ölçümdür, hız
+kazancı iddiası değildir.
+
+**Demo videosu çekimi** (`demo_cekim/take_183342.txt`, özet `OZET.md`): arka uç TIDL, kaynak
+`icm20948-spi+selftest`, uyarım öz-testtir (simüle). Cihaz anomalisi 8 Hz uyarımda 0,87 s, 3 Hz'de 1,02 s sonra
+başladı; uyarım kapanınca 0,67 / 1,02 s sonra bitti; dinlenmede cihaz alarmı yok; video 67 s. Çekim `poll`
+kipindedir (öz-test gereği): 609 pencerenin 236'sı "sensör geçersiz", ortalama çıkarım 1,92 ms.
 
 ## Model boyutu
 

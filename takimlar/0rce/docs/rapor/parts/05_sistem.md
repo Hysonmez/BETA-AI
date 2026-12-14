@@ -102,7 +102,7 @@ cevabı (2026-12-10, /t/1049): "Uzaktan erişimle demo videosu çekmeye ilişkin
 bulunmamaktadır." "Uzaktan Erişim" ve "Katılım" sayfaları ise hâlâ takımın kendi düzeneğini anar; takımın ek
 sorusu yanıt bekler. Takım, yanıttan bağımsız olarak demoyu uzaktan erişim kartında çekmeye ve bunu videoda
 açıkça belirtmeye karar vermiştir (`docs/BLOCKERS.md` B9). Uzaktan erişimle ilk oturum 2026-12-11'de yapılmış ve
-akışın tamamı kartta prova edilmiştir; video kaydı henüz yapılmamıştır (B5). Organizatör, finalist takımlara O1 kartı verileceğini bildirmiştir
+akışın tamamı kartta prova edilmiştir; demo videosu 2026-12-14'te çekildi; YouTube'a yüklenmedi, bağlantı eklenecek (B5). Organizatör, finalist takımlara O1 kartı verileceğini bildirmiştir
 (`docs/DEMO_GUIDE.md`).
 
 Uzaktaki karta dokunulamadığı için uyarım, ICM-20948'in kendi **öz-testi** ile yapılır: sensör ölçüm

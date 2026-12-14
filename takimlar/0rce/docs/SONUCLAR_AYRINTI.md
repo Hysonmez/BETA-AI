@@ -9,9 +9,9 @@ sınırlamalar: [LIMITATIONS.md](LIMITATIONS.md).
 
 **Test seti (480 pencere, dondurulmuş v2 model):** gerçek veri macro F1 **0,925** · 3 sınıf macro F1 0,950 (darbe sınıfı yarı sentetik, üst sınır) · hasar şiddeti macro F1 0,789 (TIDL) / 0,802 (CPU). **Gerçek T3 Gemstone O1'de, resmî `calistir.py` ile TIDL etkin (`tidl_aktif=1`):** `basarili`, macro F1 0,9499, gerçek veri macro F1 0,9249, aynı kartta TIDL ↔ CPU karar uyumu 0,983, model çıkarımı ort. / p95 1,47 / 1,54 ms ([O1 kaynak](../benchmarks/o1_2026-12-11/README.md), [O1 dışı kaynak](../benchmarks/final_test_2026-12-10_v2/)).
 
-| Gerçek O1'de ölçüldü (2026-12-11, uzaktan erişim kartı) | O1 dışında kanıtlandı (ARM64 / x86 sunucu) | Yalnızca emülasyon / simülasyon ya da hâlâ bekliyor |
+| Gerçek O1'de ölçüldü (2026-12-11 ve 2026-12-14, uzaktan erişim kartı) | O1 dışında kanıtlandı (ARM64 / x86 sunucu) | Yalnızca emülasyon / simülasyon ya da hâlâ bekliyor |
 |---|---|---|
-| Resmî `calistir.py` TIDL ile `basarili` (kurulum 3,5 s, çalıştırma 8,8 s); kartta 1 alt-graf 14/14 düğüm hızlandırıcıda; numpy 1.26.4 mevcut; canlı ICM-20948 `/dev/spidev0.3` 375,0 Hz, 3 s'de 0 kayıp; öz-test tepkisi gürültünün yüzlerce katı; demo provası (öz-test + TIDL); servis + MAVLink 60 s; 15 dk TIDL dayanıklılık testi | Ön kayıtlı test değerlendirmeleri (CPU FP32); 20 dk sentetik akış; otomatik testler; LOMO ve OOF alarm çalışmaları (ADR-0020) | Fiziksel titreşim/darbe (kart uzakta); gerçek bir İHA; demo videosu (henüz çekilmedi); donanım FIFO'lu okuma kipi (uygulandı, isteğe bağlı; kartta henüz doğrulanmadı) |
+| Resmî `calistir.py` TIDL ile `basarili` (kurulum 3,5 s, çalıştırma 8,8 s); kartta 1 alt-graf 14/14 düğüm hızlandırıcıda; numpy 1.26.4 mevcut; canlı ICM-20948 `/dev/spidev0.3` 375,0 Hz, 3 s'de 0 kayıp; öz-test tepkisi gürültünün yüzlerce katı; demo provası (öz-test + TIDL); servis + MAVLink 60 s; 15 dk TIDL dayanıklılık testi; 2026-12-14: `main`'in temiz klonundan resmî koşu (`basarili`, `commit_disi_degisiklik: false`), FIFO okuma kipiyle 240 s test (geçersiz pencere 0), demo videosu çekimi ([kaynak](../benchmarks/o1_2026-12-14/OZET.md)) | Ön kayıtlı test değerlendirmeleri (CPU FP32); 20 dk sentetik akış; otomatik testler; LOMO ve OOF alarm çalışmaları (ADR-0020) | Fiziksel titreşim/darbe (kart uzakta); gerçek bir İHA; demo videosunun yüklenmesi (çekildi, bağlantı eklenecek); FIFO kipinin 15 dk'lık testi (kartta yalnız 240 s) |
 
 **O1'deki dürüst bulgular:** (a) bu küçük modelde TIDL CPU'dan **hızlı değil** (çıkarım 1,37 ms TIDL ↔ 1,06 ms CPU) ve CPU
 yükünü de azaltmıyor (süreç tek çekirdeğin %44,1'i ↔ %40,9'u); (b) 15 dakikalık testte pencerelerin **%2,4'ü**
@@ -230,8 +230,9 @@ bir kısmı motordan değil uçuştan geliyor: NO_FAULT1 sağlam uçuşu, dışa
   sürücü sensörü donanım FIFO'su olmadan zamanlayıcıyla yokluyor; Linux süreci kısa süre beklettiğinde örnek
   kaçıyor ve sistem tasarlandığı gibi alarm yerine SENSOR_INVALID'e geçiyor. Bu kayıp, sentetik kaynakla yapılan
   kart dışı testlerde görülemezdi. Düzeltme olarak ICM-20948 donanım FIFO'su ile okuma kipi sonradan eklendi; isteğe bağlıdır
-  (`--imu-read-mode fifo` ya da `TINY_AERO_IMU_READ_MODE=fifo`; varsayılan `poll`) ve **kartta henüz doğrulanmadı**
-  ([SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md))
+  (`--imu-read-mode fifo` ya da `TINY_AERO_IMU_READ_MODE=fifo`; varsayılan `poll`, çünkü öz-test uyarımı `poll`
+  gerektirir). 2026-12-14'te kartta 240 s'lik testte geçersiz pencere 0, etkin hız 376,6 Hz, yanlış alarm 0
+  ([`benchmarks/o1_2026-12-14/dayaniklilik_fifo/`](../benchmarks/o1_2026-12-14/OZET.md), [SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md))
   ([`benchmarks/o1_2026-12-11/dayaniklilik_15dk/`](../benchmarks/o1_2026-12-11/README.md)).
 
 ## 7. Bilimsel bulgular (doğrulama verisi; ayrıntı ve komutlar [EXPERIMENTS.md](EXPERIMENTS.md))
@@ -322,10 +323,15 @@ kısım" altındadır (TIDL bu modelde hız ya da CPU kazancı sağlamıyor). T�
 
 ## 12. Demo: nerede, nasıl, neyi gösterir
 
-Henüz çekilmedi. Bağlantı burada ve başvuru formunda paylaşılacak (30–90 s, tek çekim, kurgusuz). Çekimin
-yapılacağı uzaktan erişim kartında ilk oturum 2026-12-11'de yapıldı; tüm demo akışı orada prova edildi (bu bölümün devamı).
+2026-12-14'te uzaktan erişim kartında çekildi: 67 s, tek çekim, kurgusuz; henüz YouTube'a yüklenmedi, bağlantı
+burada ve başvuru formunda paylaşılacak. Çekim günlüğüne göre (arka uç TIDL, kaynak `icm20948-spi+selftest`,
+uyarım ekranda "öz-test, simüle") cihaz anomalisi 8 Hz uyarımda 0,87 s, 3 Hz'de 1,02 s sonra başladı, uyarım
+kapanınca 0,67 / 1,02 s sonra bitti, dinlenmede cihaz alarmı olmadı. Öz-test `poll` kipi gerektirdiği için videoda
+"sensör geçersiz" pencereleri görünür (609 pencerenin 236'sı) ([`benchmarks/o1_2026-12-14/OZET.md`](../benchmarks/o1_2026-12-14/OZET.md)).
+Organizatör 2026-12-14'te (WhatsApp bilgi grubu) uzaktan erişim kartlarında fiziksel müdahale gerektiren verinin
+simüle olduğu belirtilerek simüle edilebileceğini bildirdi. Akış önce 2026-12-11'de prova edilmişti (bu bölümün devamı).
 
-**Nerede:** Takımın kendi kartı yok. Demo, organizatörün uzaktan erişim kartında çekilecek. Forumdaki resmî
+**Nerede:** Takımın kendi kartı yok. Demo, organizatörün uzaktan erişim kartında çekildi. Forumdaki resmî
 geliştirici cevabı (2026-12-10, [/t/1049](https://community.t3gemstone.org/t/1049)): "Uzaktan erişimle demo
 videosu çekmeye ilişkin herhangi bir kısıt bulunmamaktadır." Resmî "Uzaktan Erişim" ve "Katılım" sayfaları ise
 demonun takımın kendi düzeneğiyle yapılacağını yazıyor ve bu cevap henüz SSS'ye eklenmedi. Takımın 2026-12-11

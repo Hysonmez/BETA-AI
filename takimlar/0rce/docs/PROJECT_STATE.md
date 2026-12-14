@@ -1,12 +1,12 @@
 # Proje durumu
 
-Son güncelleme: 2026-12-13. Genel durum: **YAZILIM HAZIR / İLK GERÇEK O1 OTURUMU YAPILDI (2026-12-11, uzaktan erişim kartı) / DEMO VİDEOSU HENÜZ ÇEKİLMEDİ / SONRAKİ RANDEVU PLANLANDI**.
+Son güncelleme: 2026-12-14. Genel durum: **YAZILIM HAZIR / `main` GERÇEK O1'DE TEMİZ KLONDAN YENİDEN DOĞRULANDI (2026-12-14) / DEMO VİDEOSU ÇEKİLDİ, YÜKLEME VE BAĞLANTI BEKLİYOR**.
 
 Kısaca: ilk uzaktan erişim oturumunda resmî `calistir.py` kartta TIDL ile `basarili` döndü
-([`benchmarks/o1_2026-12-11/README.md`](../benchmarks/o1_2026-12-11/README.md)). Demo videosu kaydedilmedi.
-Sonraki randevuda yapılacakların sırası [DEMO_GUIDE.md](DEMO_GUIDE.md) §0.0'dadır: kurulum, temiz klondan
-yeniden resmî koşu, video çekimi, 15 dk FIFO dayanıklılık testi, hızlandırıcı ölçümü. Teslim son tarihi
-20 Aralık 2026 23.59 TSİ.
+([`benchmarks/o1_2026-12-11/README.md`](../benchmarks/o1_2026-12-11/README.md)). İkinci oturumda (2026-12-14)
+`main`'in temiz klonundan aynı sonuç alındı (`commit_disi_degisiklik: false`), FIFO okuma kipi kartta doğrulandı,
+hızlandırıcı ölçümü tekrarlandı ve demo videosu çekildi ([`benchmarks/o1_2026-12-14/`](../benchmarks/o1_2026-12-14/OZET.md)).
+Video henüz YouTube'a yüklenmedi; bağlantı README'ye eklenecek. Teslim son tarihi 20 Aralık 2026 23.59 TSİ.
 
 ## Tamamlananlar
 - Resmî şartname, doküman sayfaları, `olcum/` betikleri ve forum Edge AI kategorisi incelendi; uyumluluk matrisi: [COMPETITION_COMPLIANCE.md](COMPETITION_COMPLIANCE.md).
@@ -48,20 +48,21 @@ yeniden resmî koşu, video çekimi, 15 dk FIFO dayanıklılık testi, hızland�
 
 - **Gerçek O1 oturumu (2026-12-11, uzaktan erişim kartı):** Edge AI paketi oturumda kuruldu (1 yeniden başlatma). Resmî `calistir.py` TIDL ile `basarili` (macro F1 0,9499, `tidl_aktif` 1, TIDL ↔ CPU uyumu 0,9833, 1,47 / 1,54 ms); canlı ICM-20948 375,0 Hz; öz-test tepkisi güçlü (ivme ~437–533 mg); TIDL + öz-test demo provası (cihaz anomalisi 0,60–0,92 s, dinlenmede yanlış bölüm 0); servis + MAVLink 60 s (1195 çerçeve, 0 hata); 15 dk TIDL dayanıklılık testi (yanlış alarm 0, RSS sabit 59,8 MB). Olumsuz bulgular: TIDL bu modelde CPU'dan hızlı değil (1,37 ↔ 1,06 ms) ve CPU yükünü azaltmıyor (%44,1 ↔ %40,9); yoklamalı okuma 15 dakikada pencerelerin %2,4'ünü geçersiz kıldı (`benchmarks/o1_2026-12-11/`). Oturumda bulunan çıktı yolu hatası `board_day.sh`'ta düzeltildi (`055f130`).
 
-- Donanım FIFO okuma kipi (`7c21116`, ilk O1 oturumundan sonra): uygulandı, isteğe bağlı (`--imu-read-mode fifo` / `TINY_AERO_IMU_READ_MODE`), kartta henüz doğrulanmadı; varsayılan `poll` kaldı. Yalnızca yazmaç simülatörüyle test edildi ([SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §3b).
+- Donanım FIFO okuma kipi (`7c21116`, ilk O1 oturumundan sonra): isteğe bağlı (`--imu-read-mode fifo` / `TINY_AERO_IMU_READ_MODE`); varsayılan `poll` kaldı, çünkü öz-test uyarımı `poll` gerektirir ([SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §3b).
 
-- Tek randevuda çekim için `demo_remote.sh --prepare` / `--show --auto-stimulus` / `--cpu` / `--stop` ve ön kayıtlı öz-test kuralı (ADR-0013 ek 2026-12-12); yalnızca kart dışı kuru çalıştırmayla denendi.
+- **İkinci gerçek O1 oturumu (2026-12-14, uzaktan erişim kartı; [`benchmarks/o1_2026-12-14/`](../benchmarks/o1_2026-12-14/OZET.md)):** `main`'in temiz klonundan (`ea64bcf`) resmî `kontrol.py` → `0rce: uygun`, `calistir.py` → `basarili`, macro F1 0,949904, `tidl_aktif` 1, `commit_disi_degisiklik: false`; FIFO kipi 240 s TIDL testinde geçersiz pencere 0 (`poll`: %2,4), etkin hız 376,6 Hz, yanlış alarm 0; `tidl_perf.py`: ortanca gecikmede TIDL hâlâ CPU'dan hızlı değil (boşta p50 1,201 ↔ 0,887 ms); demo videosu çekildi (67 s, tek çekim, TIDL, öz-test uyarımı ekranda simüle diye yazılı; cihaz anomalisi 0,87 / 1,02 s sonra, dinlenmede cihaz alarmı yok).
+
+- Tek randevuda çekim için `demo_remote.sh --prepare` / `--show --auto-stimulus` / `--cpu` / `--stop` ve ön kayıtlı öz-test kuralı (ADR-0013 ek 2026-12-12); `--prepare` ve `--show --auto-stimulus` 2026-12-14'te gerçek O1'de çalıştı (`benchmarks/o1_2026-12-14/demo_cekim/`); `--cpu` yalnızca kart dışında kuru çalıştırmayla denendi.
 
 - ADR-0021 (ön kayıtlı genelleme denemeleri, LOMO): üç aday da olumsuz; jüri modeli değişmedi ([LIMITATIONS.md](LIMITATIONS.md) md. 27).
 
 - Belgeler (2026-12-11): README'ye "Bir bakışta" bloğu, test erişim kaydının tamamlanması, DronePropA atfı, ham kanıt dizini (`benchmarks/README.md`), güven aralıkları (`benchmarks/guven_araliklari.json`), teknik rapora ADR-0017/0018.
 
-## Bekleyenler (donanım; sonraki randevu, [DEMO_GUIDE.md](DEMO_GUIDE.md) §0.0)
-- Demo videosu: henüz çekilmedi; bir sonraki uzaktan erişim randevusunda çekilecek (akış ve prova hazır; [BLOCKERS.md](BLOCKERS.md) B5).
-- Temiz yeniden sertifikalama: ilk oturumdaki resmî özet `commit_disi_degisiklik: true` kaydetti; `main`'in temiz klonundan `calistir.py` yeniden koşulacak (`basarili`, `tidl_aktif` 1, `commit_disi_degisiklik` false).
-- Yoklamalı okuma boşlukları: donanım FIFO okuma kipi uygulandı, isteğe bağlı (`--imu-read-mode fifo` / `TINY_AERO_IMU_READ_MODE`), kartta henüz doğrulanmadı; 15 dk kart testi bekliyor ([LIMITATIONS.md](LIMITATIONS.md) md. 28, [BLOCKERS.md](BLOCKERS.md) B11).
+## Bekleyenler
+- Demo videosu: 2026-12-14'te çekildi; YouTube'a yükleme ve bağlantının README "Demo videosu" başlığına ve forma eklenmesi kaldı ([BLOCKERS.md](BLOCKERS.md) B5).
+- FIFO kipi: kartta doğrulandı ama isteğe bağlı; test 240 s sürdü (15 dk değil). Demo `poll` kipinde çekildiği için videoda "sensör geçersiz" pencereleri görünür ([LIMITATIONS.md](LIMITATIONS.md) md. 28, [BLOCKERS.md](BLOCKERS.md) B11).
 - ADR-0020 tohum 2 ve 3 (makine boşalınca; koşulamazsa sınırlama olarak kalır, LIMITATIONS md. 31).
-- Uzaktan demo: takım kararı, demo uzaktan erişim kartında çekilir ve videoda açıkça belirtilir; ek sorunun yanıtı bekleniyor (BLOCKERS B9).
+- Uzaktan demo: demo uzaktan erişim kartında çekildi ve videoda uyarımın simüle olduğu yazılı; organizatör 2026-12-14'te uzaktan erişim kartlarında simüle olduğu belirtilen verinin kullanılabileceğini bildirdi (BLOCKERS B9).
 - Teslim: fork public ve `main` 2026-12-13 itibarıyla güncel; Actions etkin ama henüz koşu yok (B8); sonraki değişikliklerin `main`'e alınması ve başvuru formu ([SUBMISSION_CHECKLIST.md](SUBMISSION_CHECKLIST.md)).
 
 ## Yeni bir kart oturumunda ilk komutlar

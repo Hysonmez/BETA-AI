@@ -1,6 +1,8 @@
 # Demo videosu rehberi
 
-Son güncelleme: 2026-12-13. Durum: **kartta prova yapıldı, demo videosu henüz çekilmedi.** İlk uzaktan erişim
+Son güncelleme: 2026-12-14. Durum: **demo videosu 2026-12-14'te uzaktan erişim kartında çekildi (67 s, tek çekim;
+çekim günlüğü [`benchmarks/o1_2026-12-14/demo_cekim/`](../benchmarks/o1_2026-12-14/OZET.md)); henüz YouTube'a
+yüklenmedi, bağlantı eklenecek.** İlk uzaktan erişim
 oturumunda (2026-12-11) otomatik prova ve `demo_remote.sh` + pano gerçek O1'de çalıştı
 ([`benchmarks/o1_2026-12-11/README.md`](../benchmarks/o1_2026-12-11/README.md) §6). Bir sonraki randevu için
 sıra: **§0.0 (oturum kontrol listesi)**; çekim ayrıntıları §0.1 (zamanlı), §0.3 (`demo_remote.sh --prepare` / `--show --auto-stimulus`), §0.5 (açıklama metni). Forumdaki resmî cevaba
@@ -42,6 +44,8 @@ ve `oturum_olcumleri_r2/on_kontrol.txt`):
   kendisiyle de eşleşir ve döngü hiç bitmez. PID dosyası ya da `ps -eo pid,args | grep '[t]iny_aero'` kullanılır.
 
 ### 0.0 Oturum kontrol listesi (bir sonraki randevu)
+
+2026-12-14 oturumunda uygulandı; sonuçlar [`benchmarks/o1_2026-12-14/OZET.md`](../benchmarks/o1_2026-12-14/OZET.md) (FIFO testi 900 s yerine 240 s).
 
 Bu liste randevunun sırasıdır; her adımın ayrıntısı aşağıdaki bölümlerdedir. Öncelik: kurulum → temiz yeniden
 sertifikalama → video → arşiv. FIFO testi ve hızlandırıcı ölçümü bunlardan sonra, zaman kalırsa yapılır.
@@ -108,7 +112,7 @@ Süre kaynakları: paket kurulumu (~5 dk, indirme dahil) ve yeniden başlatma 20
 gözlemidir, kayıtlı ölçüm değildir**. Ölçüm paketinin ~4,5 dk'sı kayıttan çıkarılır (prova adımı betiğin 145.
 saniyesinde başladı, `oturum_olcumleri_r2/rehearsal.txt`; üstüne 30 s öğrenme + 75 s canlı izleme + paketleme).
 `--prepare` ve çekim süreleri betik ayarlarından gelir (30 s öğrenme, TIDL denemesi en çok 45 s, takvim 50 s);
-gerçek kartta henüz ölçülmedi. `--show` modeli TIDL'de yeniden açar; otomatik uyarım takvimi ilk pencereyi
+gerçek kartta ayrı bir süre ölçümü olarak kaydedilmedi (akış 2026-12-14'te çalıştı). `--show` modeli TIDL'de yeniden açar; otomatik uyarım takvimi ilk pencereyi
 canlı izleme sürdükçe bekler, bu yüzden "~60 s" model açılış süresi kadar uzayabilir. Son 5 dakika organizatöre ayrılmıştır: **55. dakikada her şey bitmiş olmalı.**
 
 | Dakika | Adım | Komut / beklenen |
@@ -271,20 +275,21 @@ Gerçek O1'deki ilk provada (TIDL + öz-test, `oturum_olcumleri/`) cihaz anomali
 provada (`oturum_olcumleri_r2/rehearsal.txt`) gecikmeler 0,575 s / 0,591 s, bitişler 0,618 s / 0,879 s idi. Öz-test tepkisi ivmeölçerde
 437–533 mg, gürültü ~1,2 mg (aynı belge §5). Önceki kart dışı simülasyon değerleri
 (`benchmarks/dogrulama_2026-12-09/uzaktan_demo_simulasyon.json`) yalnızca tarihsel kayıttır. Takvim bu
-yüzden darbe içermez. `--show --auto-stimulus` akışı yalnızca kart dışında kuru çalıştırmayla
-(`TINY_AERO_DRY_RUN=1`, simüle IMU, CPU; `tests/test_demo_remote.py`) denendi; gerçek O1'de ilk kez bir sonraki
-randevuda çalışacak.
+yüzden darbe içermez. `--show --auto-stimulus` akışı önce kart dışında kuru çalıştırmayla
+(`TINY_AERO_DRY_RUN=1`, simüle IMU, CPU; `tests/test_demo_remote.py`) denendi; 2026-12-14'te gerçek O1'de demo
+çekiminde çalıştı ([`benchmarks/o1_2026-12-14/demo_cekim/`](../benchmarks/o1_2026-12-14/OZET.md)).
 
-### 0.4 Sonraki oturumda ölçülecek: FIFO okuma kipi dayanıklılık testi
+### 0.4 FIFO okuma kipi dayanıklılık testi (2026-12-14'te 240 s yapıldı)
 
 15 dakikalık TIDL dayanıklılık testinde pencerelerin %2,4'ü (255/10 546) `timestamp_gap` yüzünden geçersiz
 sayıldı ve etkin hız 372,0 Hz oldu (beklenen 375). Neden: varsayılan `poll` kipinde sürücü sensörü
 zamanlayıcıyla tek tek örnekliyor, donanım FIFO'su kullanılmıyor; süreç kısa süre beklediğinde örnek kaçıyor. Yanlış alarm 0'dı
 ([`benchmarks/o1_2026-12-11/README.md`](../benchmarks/o1_2026-12-11/README.md) §9).
 
-ICM-20948 donanım FIFO okuma kipi uygulandı, isteğe bağlı (`--imu-read-mode fifo` / `TINY_AERO_IMU_READ_MODE`),
-kartta henüz doğrulanmadı ([`SENSOR_INTEGRATION.md`](SENSOR_INTEGRATION.md) §3b, S6). Sonraki randevuda aynı test
-bu kiple tekrarlanır ve `poll` sonucuyla yan yana raporlanır:
+ICM-20948 donanım FIFO okuma kipi isteğe bağlıdır (`--imu-read-mode fifo` / `TINY_AERO_IMU_READ_MODE`).
+**2026-12-14 sonucu:** 240 s TIDL testinde geçersiz pencere 0, etkin hız 376,6 Hz, yanlış alarm 0
+([`benchmarks/o1_2026-12-14/dayaniklilik_fifo/`](../benchmarks/o1_2026-12-14/OZET.md), [`SENSOR_INTEGRATION.md`](SENSOR_INTEGRATION.md) §3b, S6).
+Öz-test uyarımı `poll` gerektirdiği için demo çekimi yine `poll` kipindedir. Testi tekrarlamak için:
 ```bash
 # takım klasöründen; çift tırnak: $PWD ve $HOME sudo'dan önce, kullanıcının değerleriyle açılır
 sudo bash -c "set +u; source /opt/t3-edgeai-env; export PYTHONPATH=$PWD/src;

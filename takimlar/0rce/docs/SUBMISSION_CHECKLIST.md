@@ -1,6 +1,6 @@
 # Teslim kontrol listesi
 
-Son güncelleme: 2026-12-13. **Son teslim: 20 Aralık 2026, 23.59 TSİ** (başvuru formu, tek adımda; sonra
+Son güncelleme: 2026-12-14. **Son teslim: 20 Aralık 2026, 23.59 TSİ** (başvuru formu, tek adımda; sonra
 kabul edilmez). Her madde [`COMPETITION_COMPLIANCE.md`](COMPETITION_COMPLIANCE.md) satır numarasına (No)
 bağlıdır; kabul testi oradadır. Sahip: **Kaptan** = Takım Kaptanı (hesap, form, GitHub ayarları);
 **Yazılım** = yazılım ekibi. Engeller: [`BLOCKERS.md`](BLOCKERS.md).
@@ -21,7 +21,7 @@ bağlıdır; kabul testi oradadır. Sahip: **Kaptan** = Takım Kaptanı (hesap, 
 - [x] (Yazılım) Artefaktlar `model/tidl/`'de; `compile_report.json` → `onnx_sha256` = manifest — No 8, 15
 - [x] (Yazılım) [`GEMSTONE_DEPLOYMENT.md`](GEMSTONE_DEPLOYMENT.md) §5 katman dağılımı tablosu rapordan dolduruldu ve README "Model" başlığına işlendi — No 8
 
-## C. Gerçek O1 üzerinde (ilk oturum 2026-12-11; kanıt [`../benchmarks/o1_2026-12-11/`](../benchmarks/o1_2026-12-11/README.md))
+## C. Gerçek O1 üzerinde (oturumlar 2026-12-11 ve 2026-12-14; kanıt [`../benchmarks/o1_2026-12-11/`](../benchmarks/o1_2026-12-11/README.md), [`../benchmarks/o1_2026-12-14/`](../benchmarks/o1_2026-12-14/OZET.md))
 
 - [x] (Kaptan) Uzaktan erişim sağlandı; ilk oturum 2026-12-11 (Edge AI paketi oturumda kuruldu, 1 yeniden başlatma) — B1
 - [x] (Yazılım) Referans ortam doğrulandı: `TIDLExecutionProvider` listede, numpy 1.26.4 — No 6, B4
@@ -32,8 +32,8 @@ bağlıdır; kabul testi oradadır. Sahip: **Kaptan** = Takım Kaptanı (hesap, 
 - [x] (Yazılım) `benchmark --backend tidl/cpu` ve `calistir.py` sonuçları README "Sonuçlar" tablosuna, kaynak dosya
       yoluyla yazıldı (ARM64/emülasyon sayıları kart sonucu olarak yazılmadı) — No 9
 - [x] (Yazılım) Donanım FIFO okuma kipi uygulandı, isteğe bağlı (`--imu-read-mode fifo` / `TINY_AERO_IMU_READ_MODE`); varsayılan `poll` — B11
-- [ ] (Yazılım) FIFO kipi kartta henüz doğrulanmadı: sonraki randevuda 15 dk dayanıklılık testi ([`DEMO_GUIDE.md`](DEMO_GUIDE.md) §0.0, §0.4) — B11 (teslim için zorunlu değil; sınırlama olarak raporlandı)
-- [ ] (Yazılım) Temiz yeniden sertifikalama: `main`'in taze klonundan `calistir.py` → `basarili`, `tidl_aktif` 1, `commit_disi_degisiklik` false (ilk oturumda `true` kaydedildi; [`BENCHMARKS.md`](BENCHMARKS.md)) — No 36, [`DEMO_GUIDE.md`](DEMO_GUIDE.md) §0.0
+- [x] (Yazılım) FIFO kipi kartta doğrulandı (2026-12-14): 240 s TIDL testinde geçersiz pencere 0 (`poll`: %2,4), etkin hız 376,6 Hz; isteğe bağlı kalır, öz-test `poll` ister (`benchmarks/o1_2026-12-14/dayaniklilik_fifo/`) — B11
+- [x] (Yazılım) Temiz yeniden sertifikalama (2026-12-14): `main`'in temiz klonundan (`ea64bcf`) `calistir.py` → `basarili`, macro F1 0,949904, `tidl_aktif` 1, `commit_disi_degisiklik` false (`benchmarks/o1_2026-12-14/resmi_calistir_temiz/ozet.json`) — No 1, 36
 
 ## D. Repo ve dokümantasyon
 
@@ -46,15 +46,16 @@ bağlıdır; kabul testi oradadır. Sahip: **Kaptan** = Takım Kaptanı (hesap, 
 - [x] (Yazılım) Test verisine her erişim [`EXPERIMENTS.md`](EXPERIMENTS.md) erişim kaydında; ham kanıt dizini [`../benchmarks/README.md`](../benchmarks/README.md)
 - [x] (Yazılım) Üçüncü taraf veri setleri (UAV-FD, DronePropA; CC BY 4.0) README, [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) ve rapor Kaynakça'sında
 
-## E. Demo videosu (erişim var; henüz çekilmedi, sonraki randevuda: [`DEMO_GUIDE.md`](DEMO_GUIDE.md) §0.0)
+## E. Demo videosu (2026-12-14'te çekildi; YouTube yüklemesi ve bağlantı bekliyor)
 
 - [x] (Kaptan) Uzaktan demo kuralı için ek soru gönderildi (2026-12-11); takım kararı: demo uzaktan erişim kartında, videoda açıkça belirtilerek ([`BLOCKERS.md`](BLOCKERS.md) B9)
 - [ ] (Kaptan) Forum /t/1049 cevabının tarihli ekran görüntüsü ya da PDF'i `docs/forum_t1049_<tarih>.pdf` olarak eklendi (B9 ve uyum tablosu No 42'deki alıntının repodaki kanıtı; şu an yok)
-- [ ] (Kaptan) Video açıklamasına ve ekrana: "Organizatörün uzaktan erişim kartında çekildi (/t/1049); uyarım sensör öz-testidir, mekanik arıza değildir"
+- [x] (Yazılım) Ekranda uyarımın simüle olduğu yazılı ("öz-test, simüle; kart hareket etmiyor"; `benchmarks/o1_2026-12-14/demo_cekim/take_183342.txt`); organizatör kuralı 2026-12-14: uzaktan erişim kartlarında simüle olduğu belirtilen veri kullanılabilir — B9
+- [ ] (Kaptan) Video açıklamasına: "Organizatörün uzaktan erişim kartında çekildi (/t/1049); uyarım sensör öz-testidir (simüle), mekanik arıza değildir"
 - [x] (Yazılım) Uzaktan kartta `scripts/board_day.sh` çalıştı; `selftest.json` öz-test tepkisi gürültünün yüzlerce
       katı (ivme ~437–533 mg), yedek gerekmedi; TIDL + öz-test provası geçti — [`DEMO_GUIDE.md`](DEMO_GUIDE.md) §0
-- [ ] (Yazılım) 60–75 s tek çekim, gerçek O1, `scripts/demo_remote.sh`, kaynak `icm20948-spi+selftest` ve uyarım
-      bandı görünür — No 42, 43
+- [x] (Yazılım) Tek çekim, kurgusuz, 67 s, gerçek O1 (uzaktan erişim kartı), `scripts/demo_remote.sh --show --auto-stimulus`,
+      arka uç TIDL, kaynak `icm20948-spi+selftest` (2026-12-14; `benchmarks/o1_2026-12-14/demo_cekim/`) — No 42, 43
 - [ ] (Kaptan) YouTube'a liste dışı ya da herkese açık yüklendi; bağlantı README "Demo videosu" başlığında — No 42
 
 ## F. GitHub ve teslim

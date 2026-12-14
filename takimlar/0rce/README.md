@@ -22,16 +22,17 @@ kurulumdan sonra her şey çevrimdışı çalışır.
 ## Bir bakışta
 
 - **Gerçek kartta çalıştı:** O1 üzerinde resmî `calistir.py`, TIDL hızlandırıcısı etkinken (`tidl_aktif=1`)
-  `basarili` sonucu ve macro F1 **0,9499** verdi; modelin 14/14 düğümü hızlandırıcıda koştu.
+  `basarili` sonucu ve macro F1 **0,9499** verdi; modelin 14/14 düğümü hızlandırıcıda koştu. 2026-12-14'te
+  `main`'in temiz klonundan yeniden koşuldu: aynı sonuç, `commit_disi_degisiklik: false`.
 - **Gerçek veride iyi, ama iyimser:** yalnız gerçek uçuş verisinde macro F1 **0,925**; test verisine dokunmadan
   yapılan çapraz doğrulama (LOMO) daha temkinli bir beklenti veriyor (aşağıda "Güvenilirlik").
 - **Dürüst donanım bulgusu:** bu küçük modelde TIDL CPU'dan hızlı değil (1,37 ↔ 1,06 ms); ikisi de 85 ms bütçenin altında.
-- **Sınırlar açık:** darbe sınıfı yarı sentetik, başka bir drone'a eğitimsiz aktarım başarısız, demo videosu henüz
-  çekilmedi; hepsi aşağıda ve [docs/LIMITATIONS.md](docs/LIMITATIONS.md) içinde yazılı.
+- **Sınırlar açık:** darbe sınıfı yarı sentetik, başka bir drone'a eğitimsiz aktarım başarısız, demo videosu
+  çekildi ama henüz yüklenmedi; hepsi aşağıda ve [docs/LIMITATIONS.md](docs/LIMITATIONS.md) içinde yazılı.
 
 | Ne | Sonuç | Kaynak |
 |---|---|---|
-| Resmî değerlendirme, gerçek O1, TIDL INT8 | `basarili`, macro F1 **0,9499** (480 pencere) | [O1 özeti](benchmarks/o1_2026-12-11/resmi_calistir/ozet.json) |
+| Resmî değerlendirme, gerçek O1, TIDL INT8 (2026-12-14, `main`'in temiz klonu) | `basarili`, macro F1 **0,9499** (480 pencere), `commit_disi_degisiklik: false` | [O1 özeti](benchmarks/o1_2026-12-14/resmi_calistir_temiz/ozet.json) |
 | Gerçek veri macro F1 (normal ↔ titreşim, 320 gerçek pencere) | **0,925** (O1 TIDL ve kart dışı CPU'da aynı) | [O1 README](benchmarks/o1_2026-12-11/README.md) |
 | Aynı ölçü, motor-dışarıda çapraz doğrulama (LOMO, 5 kat, tek tohum) | ortanca 2 sınıf **0,74** (0,48–0,84), resmî tanım **0,56** (0,37–0,74) | [`lomo_cv.json`](benchmarks/dogrulama_2026-12-12/lomo_cv.json) |
 | INT8 / TIDL derleme | 1 alt-graf, **14/14 düğüm** C7x/MMA'da; TIDL ↔ CPU karar uyumu 0,983 | [O1 README](benchmarks/o1_2026-12-11/README.md) |
@@ -69,9 +70,10 @@ ile gömme özniteliği vermesidir. Genellemeyi artırmak için önceden kayıtl
 - **Kart:** T3 Gemstone O1 (TI AM67A / J722S), harici çevre birimi yok. Kart düz durur; düzlem içi açı serbest, ters olabilir (ADR-0007).
 - **Sensör:** kart üstü **InvenSense ICM-20948** IMU (ivmeölçer + jiroskop), SPI üzerinden `/dev/spidev0.3`.
   Ayar: ±8 g, ±2000 °/s, **375 Hz**; kartta 375,0 Hz örnekleme ölçüldü.
-- **Okuma kipi:** varsayılan `poll` (zamanlayıcıyla yoklama; O1'de ölçülen kip). Donanım FIFO'lu okuma kipi
-  uygulandı ve isteğe bağlıdır (`--imu-read-mode fifo` ya da `TINY_AERO_IMU_READ_MODE=fifo`), ancak **kartta
-  henüz doğrulanmadı** ([docs/SENSOR_INTEGRATION.md](docs/SENSOR_INTEGRATION.md)).
+- **Okuma kipi:** varsayılan `poll` (zamanlayıcıyla yoklama). Donanım FIFO'lu okuma kipi isteğe bağlıdır
+  (`--imu-read-mode fifo` ya da `TINY_AERO_IMU_READ_MODE=fifo`) ve O1'de doğrulandı: 240 s testte geçersiz pencere 0
+  (`poll`: %2,4). Varsayılan `poll` kalır, çünkü öz-test uyarımı `poll` gerektirir
+  ([docs/SENSOR_INTEGRATION.md](docs/SENSOR_INTEGRATION.md) §3b).
 - **Demo düzeneği:** takımın kendi kartı yok; organizatörün uzaktan erişim kartı kullanılır. Karta dokunulamadığı
   için uyarım sensörün kendi öz-testiyle verilir ([ADR-0013](docs/adr/0013-remote-board-demo.md)).
 
@@ -162,19 +164,24 @@ küçük bir modelde hızlandırıcıya veri aktarma ve çağrı maliyeti hesapl
 hızlandırıcı kullanımı koşulu için kullanılır, hız ya da CPU kazancı iddia edilmez.
 
 **O1'de 15 dakikalık dayanıklılık testi** (TIDL, kart hareketsiz): yanlış anomali alarmı 0, bellek sabit, ama
-yoklamalı okumada pencerelerin %2,4'ü zaman boşluğu yüzünden geçersiz sayıldı. Ayrıntılar (belirsizlik aralıkları,
+yoklamalı okumada pencerelerin %2,4'ü zaman boşluğu yüzünden geçersiz sayıldı. 2026-12-14'te isteğe bağlı FIFO
+okuma kipiyle 240 s'lik testte geçersiz pencere 0, etkin örnekleme 376,6 Hz
+([FIFO özeti](benchmarks/o1_2026-12-14/OZET.md)). Ayrıntılar (belirsizlik aralıkları,
 sınıf bazında sonuçlar, bilimsel bulgular, sağlık katmanları, genelleme, teşhis/uyarlama, ürün modu):
 [docs/SONUCLAR_AYRINTI.md](docs/SONUCLAR_AYRINTI.md).
 
 ## Demo videosu
 
-**Video henüz çekilmedi; bağlantı teslimden önce eklenecek.** Video organizatörün uzaktan erişim kartında çekilecek;
-uyarım sensörün öz-testiyle verildiği için video mekanik arıza teşhisi değil, gerçek ICM-20948 verisinin O1'de TIDL ile
-gerçek zamanlı işlendiğini ve öğren-izle katmanının sapmayı yakaladığını gösterecek. Bu akış 2026-12-11'de kartta
-prova edildi: cihaz anomalisi 0,60–0,92 s'de yakalandı, dinlenmede yanlış bölüm 0 oldu
-([O1 README](benchmarks/o1_2026-12-11/README.md) §6). Test verisinin avantaj sağlamadığı: bölme uçuş bazlıdır ve
-videodaki canlı akış modelin hiç görmediği veridir. Ayrıntı: [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md),
-[docs/SONUCLAR_AYRINTI.md §12](docs/SONUCLAR_AYRINTI.md).
+**Video 2026-12-14'te çekildi (67 s, tek çekim, kurgusuz); henüz YouTube'a yüklenmedi, bağlantı buraya
+eklenecek.** Organizatörün uzaktan erişim kartında çekildi; karta dokunulamadığı için uyarım sensörün öz-testiyle
+verildi ve ekranda "simüle" diye yazılıdır (organizatör, 2026-12-14: uzaktan erişim kartlarında fiziksel müdahale
+gerektiren veri simüle olduğu belirtilerek kullanılabilir). Video mekanik arıza teşhisi değil, gerçek ICM-20948
+verisinin O1'de TIDL ile gerçek zamanlı işlendiğini ve öğren-izle katmanının sapmayı yakaladığını gösterir: çekim
+günlüğünde cihaz anomalisi 8 Hz uyarımda 0,87 s, 3 Hz'de 1,02 s sonra başladı, uyarım kapanınca 0,67 / 1,02 s sonra
+bitti, dinlenmede cihaz alarmı olmadı ([çekim özeti](benchmarks/o1_2026-12-14/OZET.md)). Öz-test `poll` kipi
+gerektirdiği için videoda "sensör geçersiz" pencereleri görünür (çekimde 609 pencerenin 236'sı).
+Test verisinin avantaj sağlamadığı: bölme uçuş bazlıdır ve videodaki canlı akış modelin hiç görmediği veridir.
+Ayrıntı: [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md), [docs/SONUCLAR_AYRINTI.md §12](docs/SONUCLAR_AYRINTI.md).
 
 ## Bu yarışmadaki katkı
 
