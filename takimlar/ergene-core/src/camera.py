@@ -205,7 +205,8 @@ class Ov5647CsiCapture:
         f16 = raw_buf.view(np.uint16).reshape(-1)[: self._w * self._h].reshape(self._h, self._w)
         # Black-level subtraction (blc=16) + 10-bit -> 8-bit linear
         f8 = np.clip((f16.astype(np.int32) - 16) >> 2, 0, 255).astype(np.uint8)
-        bgr = cv2.cvtColor(f8, cv2.COLOR_BayerBG2BGR)
+        # OpenCV naming is inverted vs V4L2 SBGGR -> COLOR_BayerRG2BGR gives true BGR (no R/B swap)
+        bgr = cv2.cvtColor(f8, cv2.COLOR_BayerRG2BGR)
         self._frame_cnt += 1
 
         # Smooth AE & AWB every 6 frames on a downsampled thumbnail (<0.1ms)
