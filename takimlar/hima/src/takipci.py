@@ -121,6 +121,48 @@ class Iz:
         if len(self.gecmis) > 60:
             del self.gecmis[0]
 
+def _sinirli_macar(maliyet: np.ndarray, esik: float) -> list[tuple[int, int]]:
+    """Macar eşleştirmesi, ama yalnızca birbirine yakın (maliyet <= esik) iz/tespit grupları ayrı ayrı çözülür.
+
+    Aynı sonuçları verir, çünkü esik üstü çiftler zaten kullanılmıyor; ama O(n^3) iş küçük gruplara bölündüğü için
+    kalabalık karelerde (onlarca iz, yüzlerce tespit) çok daha hızlıdır.
+    """
+    n_sat, n_sut = maliyet.shape
+    uygun = maliyet <= esik
+    if not uygun.any():
+        return []
+    ebeveyn = list(range(n_sat + n_sut))
+
+    def bul(a: int) -> int:
+        while ebeveyn[a] != a:
+            ebeveyn[a] = ebeveyn[ebeveyn[a]]
+            a = ebeveyn[a]
+        return a
+
+    for i, j in zip(*np.nonzero(uygun)):
+        ri, rj = bul(int(i)), bul(n_sat + int(j))
+        if ri != rj:
+            ebeveyn[ri] = rj
+    gruplar: dict[int, tuple[list[int], list[int]]] = {}
+    for i in np.flatnonzero(uygun.any(axis=1)):
+        gruplar.setdefault(bul(int(i)), ([], []))[0].append(int(i))
+    for j in np.flatnonzero(uygun.any(axis=0)):
+        gruplar[bul(n_sat + int(j))][1].append(int(j))
+    sonuc: list[tuple[int, int]] = []
+    for sat, sut in gruplar.values():
+        for a, b in macar_eslestirme(maliyet[np.ix_(sat, sut)]):
+            sonuc.append((sat[a], sut[b]))
+    return sonuc
+
+
+def _eslestir(maliyet: np.ndarray, esik: float) -> list[tuple[int, int]]:
+    """Mümkünse scipy'nin C ile yazılmış çözücüsü; yoksa gruplara bölünmüş Macar algoritması."""
+    try:
+        from scipy.optimize import linear_sum_assignment
+    except Exception:  # scipy kurulu değil
+        return _sinirli_macar(maliyet, esik)
+    satir, sutun = linear_sum_assignment(maliyet)
+    return list(zip(satir.tolist(), sutun.tolist()))
 
 class Takipci:
     """Kullanım:  t = Takipci();  her kare için  izler = t.guncelle(tespitler)
@@ -171,7 +213,7 @@ class Takipci:
         m = self._maliyet(izler, kutular)
         if m.size == 0:
             return [], list(range(len(izler))), list(range(len(kutular)))
-        ciftler = [(i, j) for i, j in macar_eslestirme(m) if m[i, j] <= esik]
+        ciftler = [(i, j) for i, j in _eslestir(m, esik) if m[i, j] <= esik]
         ei = {i for i, _ in ciftler}
         ej = {j for _, j in ciftler}
         return ciftler, [i for i in range(len(izler)) if i not in ei], [j for j in range(len(kutular)) if j not in ej]
