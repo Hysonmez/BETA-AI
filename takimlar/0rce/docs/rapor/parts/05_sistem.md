@@ -97,19 +97,24 @@ gerçek bir uçuş kontrolcüsü ya da yer istasyonuyla denenmemiştir.
 
 ### 5.5 Uzaktan kart demosu (ADR-0013)
 
-Takımın kendi kartı yoktur; demo organizatörün uzaktan erişim kartında çekilecektir. Forumdaki resmî geliştirici
-cevabı (2026-12-10, /t/1049): "Uzaktan erişimle demo videosu çekmeye ilişkin herhangi bir kısıt
-bulunmamaktadır." "Uzaktan Erişim" ve "Katılım" sayfaları ise hâlâ takımın kendi düzeneğini anar; takımın ek
-sorusu yanıt bekler. Takım, yanıttan bağımsız olarak demoyu uzaktan erişim kartında çekmeye ve bunu videoda
-açıkça belirtmeye karar vermiştir (`docs/BLOCKERS.md` B9). Uzaktan erişimle ilk oturum 2026-12-11'de yapılmış ve
-akışın tamamı kartta prova edilmiştir; demo videosu 2026-12-14'te çekildi; YouTube'a yüklenmedi, bağlantı eklenecek (B5). Organizatör, finalist takımlara O1 kartı verileceğini bildirmiştir
+Takımın kendi kartı yoktur; demo organizatörün uzaktan erişim kartında çekildi (2026-12-14). Forumdaki resmî
+geliştirici cevabı (2026-12-10, /t/1049): "Uzaktan erişimle demo videosu çekmeye ilişkin herhangi bir kısıt
+bulunmamaktadır." "Uzaktan Erişim" ve "Katılım" sayfaları ise takımın kendi düzeneğini anar; takımın 2026-12-11
+tarihli ek sorusu forumda yanıtsız kaldı. Organizatörün katılımcı WhatsApp grubundaki duyurusu (2026-12-14) konuyu
+netleştirdi: "Bu durumda kullanılan verilerin simülasyon verisi olduğunu belirtmeniz yeterlidir." Duyuruya göre,
+uzaktan erişimde fiziksel müdahale gerektiren sensör verisi simülasyonla oluşturulabilir (`docs/BLOCKERS.md` B9).
+Uzaktan erişimle ilk oturum 2026-12-11'de yapılmış ve akışın tamamı kartta prova edilmiştir; demo videosu
+2026-12-14'te çekildi; YouTube'a yüklenmedi, bağlantı eklenecek (B5). Video, uzaktan erişim kartının ekran
+kaydıdır: kart fiziksel olarak uzaktadır ve görüntüde görünmez; kartın kimliği ekrandaki model sürümü, TIDL
+derleyici raporu ve commit ile gösterilir. Organizatör, finalist takımlara O1 kartı verileceğini bildirmiştir
 (`docs/DEMO_GUIDE.md`).
 
 Uzaktaki karta dokunulamadığı için uyarım, ICM-20948'in kendi **öz-testi** ile yapılır: sensör ölçüm
 elemanını kendisi saptırır; kart hareket etmez ve bu mekanik bir arıza değildir. Yedek, gerçek akışa etiketli
 yazılım enjeksiyonudur. Etiketleme kod düzeyinde zorunludur (kaynak kimliği `+selftest`/`+inject`, `stimulus`
-kaydı, panoda bant). Ana demo sinyali "öğren ve izle"dir; öz-test sırasında sınıflandırıcı etiketi arıza teşhisi
-olarak yorumlanmamalıdır.
+kaydı, panoda bant). Ana demo sinyali "öğren ve izle"nin cihaz anomalisidir. Öz-test sırasında İHA sınıflandırıcısının
+satırı "darbe" gösterir; masadaki bir kartın öz-test sinyali sınıflandırıcının eğitim alanının dışındadır, bu yüzden
+oradaki sınıf etiketi anlamlı değildir ve arıza teşhisi olarak yorumlanmamalıdır.
 
 ![Uzaktan demo simülasyonu](rapor/uzaktan_demo_simulasyon.png)
 
@@ -128,5 +133,8 @@ gürültünün yüzlerce katıdır ve simülasyonun varsayılan değerinin (100 
 kalmadı. TIDL + öz-test provasında cihaz anomalisi 8 Hz kare dalgada 0,92 s, 3 Hz'de 0,60 s'de yakalandı ve uyarım
 kapanınca 0,63 / 0,88 s'de bitti; dinlenmede yanlış cihaz-anomalisi bölümü 0'dır (sınıflandırıcı etiketi ise dinlenme
 pencerelerinin 105/530'unda `abnormal_vibration`; bu yüzden demo sinyali öğren-izledir). 50 ms'lik tek darbe, 6 ardışık pencere isteyen
-alarm kuralı yüzünden beklendiği gibi alarm üretmedi. Kartta gecikmeler simülasyondakinden (0,30–0,46 s) uzundur
-(`benchmarks/o1_2026-12-11/oturum_olcumleri/selftest.json`, `rehearsal_ozet.json`).
+alarm kuralı yüzünden beklendiği gibi alarm üretmedi. 2026-12-11 provasında kart gecikmeleri simülasyondakinden
+(0,30–0,46 s) uzundu (`benchmarks/o1_2026-12-11/oturum_olcumleri/selftest.json`, `rehearsal_ozet.json`).
+2026-12-14'te yayımlanan FIFO + öz-test çekiminde (`take_193452`, 64 s) cihaz anomalisi 8 Hz'de 0,29 s, 3 Hz'de
+0,28 s sonra başladı, her uyarım kapanınca bitti ve 609 pencerenin hiçbiri geçersiz değildi
+(`benchmarks/o1_2026-12-14/OZET.md`).

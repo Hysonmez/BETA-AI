@@ -50,8 +50,8 @@ Hesaplamanın uçta, yani kart üzerinde yapılmasının gerekçeleri şunlardı
 
 ### 1.2 Katkılar
 
-Aşağıdaki katkılar bu projede tasarlanıp ölçülmüştür; literatürde ilk olma iddiası yoktur (`README.md`, "Özgün
-katkılar").
+Aşağıdaki katkılar bu projede tasarlanıp ölçülmüştür; literatürde ilk olma iddiası yoktur (`README.md`, "Bu
+yarışmadaki katkı").
 
 1. Kart üstü IMU için 375 Hz'de çalışan, derleyici raporuna göre tamamı (14/14 düğüm) TIDL'ye derlenen küçük bir
    CNN ve aynı çıkarımda ek maliyetsiz bir hasar şiddeti başlığı (yok / hafif / ağır). Şiddet başlığı, hiç
@@ -109,6 +109,9 @@ kullanılmamıştır. Test verisine yapılan tüm erişimler tarihleriyle erişi
 | 2026-12-10 | v2 model, resmî betik; güven kalibrasyonu yalnızca raporlama (ADR-0010) | Sınıflandırma v1 ile aynı |
 | 2026-12-11 | Olay düzeyi (ADR-0015) ve alarm kalıcılığı (ADR-0016), test uçuşları | Her biri tek çalıştırma |
 | 2026-12-11 | Dondurulmuş v2 model, gerçek O1'de resmî betik (TIDL) | Jüri yolunun kartta doğrulanması; ilk deneme betik yolu hatasıyla sonuç üretmedi, sonraki iki koşu aynı sonuç |
+| 2026-12-13 | Değişiklik sonrası denetim, resmî `degerlendir.sh` (Mac, CPU; O1 değil) | Yalnızca sonucun değişmediğini doğrulamak için (0,949951); hiçbir kararda kullanılmadı |
+| 2026-12-13 | Test tahminlerinin uçuş dökümü (ADR-0022 C) | Yeni çıkarım yok; yalnızca mevcut `tahminler.csv` dosyaları okundu; tanımlayıcı |
+| 2026-12-14 | Dondurulmuş v2 model, gerçek O1'de `main`'in temiz klonundan resmî betik (TIDL) | `basarili`, 0,949904, `commit_disi_degisiklik: false`; jüri yolunun yeniden doğrulanması, hiçbir kararda kullanılmadı |
 
 ADR-0017 ve ADR-0020 test verisine dokunmamıştır; ADR-0018 ve ADR-0019 UAV-FD test uçuşlarını kullanmaz.
 
@@ -120,7 +123,9 @@ aynı gerçek taban pencereyi paylaşır (`README.md`, "Sonuçlar").
 **Gerçek O1'de doğrulananlar ve doğrulanmayanlar.** 2026-12-11 oturumunda (uzaktan erişim kartı, kart masada
 hareketsiz) TIDL bölümlemesi (14/14 düğüm), C7x ve CPU gecikmesi, resmî `calistir.py`'nin `basarili` vermesi, numpy
 varlığı, `/dev/spidev0.3` ve root erişimi, ICM-20948 öz-test tepkisinin büyüklüğü, servis + MAVLink ve 15 dakikalık
-dayanıklılık ölçülmüştür (`benchmarks/o1_2026-12-11/`). Hâlâ doğrulanmayanlar (`docs/LIMITATIONS.md`, madde 1, 3,
+dayanıklılık ölçülmüştür (`benchmarks/o1_2026-12-11/`). 2026-12-14 oturumunda resmî betik `main`'in temiz
+klonundan yeniden `basarili` verdi (`commit_disi_degisiklik: false`), FIFO okuma kipi ve demo çekimi kartta
+çalıştı (`benchmarks/o1_2026-12-14/`). Hâlâ doğrulanmayanlar (`docs/LIMITATIONS.md`, madde 1, 3,
 8 ve 28):
 
 - sensör filtrelerinin titreşim altındaki gerçek davranışı (kart hareketsizdi; yalnızca öykünme, Bölüm 4.9);

@@ -36,7 +36,7 @@ kurulumdan sonra her şey çevrimdışı çalışır.
   `main`'in temiz klonundan yeniden koşuldu: aynı sonuç, `commit_disi_degisiklik: false`.
 - **Gerçek veride iyi, ama iyimser:** yalnız gerçek uçuş verisinde macro F1 **0,925**; test verisine dokunmadan
   yapılan çapraz doğrulama (LOMO) daha temkinli bir beklenti veriyor (aşağıda "Güvenilirlik").
-- **Dürüst donanım bulgusu:** bu küçük modelde (24 bin parametre) TIDL ortancada CPU'dan hızlı değil (1,37 ↔ 1,06 ms);
+- **Dürüst donanım bulgusu:** bu küçük modelde (24 bin parametre) TIDL ortalamada CPU'dan hızlı değil (1,37 ↔ 1,06 ms; ortanca 1,20 ↔ 0,89 ms);
   ikisi de 85 ms bütçenin altında. Tek bir oturumda, çekirdekler meşgulken TIDL p99'u CPU'dan düşük çıktı
   (1,56 ↔ 6,24 ms; boşta tersine 3,23 ↔ 1,15 ms) ve çağrı başına daha az süreç CPU'su harcadı (0,73 ↔ 1,11 ms);
   hız kazancı iddiası değildir.
@@ -109,7 +109,7 @@ sudo python3 olcum/calistir.py --takim 0rce
 
 ```bash
 # Uygulamayı çalıştırma (kart üstü IMU ile canlı izleme; hızlandırıcı root ister: önce sudo -i)
-source /opt/t3-edgeai-env && cd challenge-01/takimlar/0rce
+source /opt/t3-edgeai-env && cd <repo-kökü>/takimlar/0rce   # challenge-01 reposunun klonlandığı yer
 PYTHONPATH=src python3 -m tiny_aero info                                  # TIDLExecutionProvider listede mi?
 PYTHONPATH=src python3 -m tiny_aero live --backend tidl --log /tmp/canli.jsonl
 PYTHONPATH=src python3 -m tiny_aero learn --seconds 60 --backend tidl     # öğren-izle tabanı
@@ -160,16 +160,18 @@ Kart dışı değerlendirme, pano ve diğer komutlar: [docs/SONUCLAR_AYRINTI.md 
 Resmî betikle (`olcum/calistir.py`) `test-seti/` üzerinde, dondurulmuş v2 modeliyle. Test seti hiçbir seçim ya da
 eşik kararında kullanılmadı; her erişim [docs/EXPERIMENTS.md](docs/EXPERIMENTS.md) kaydındadır.
 
-| | **T3 Gemstone O1**, TIDL INT8, `tidl_aktif=1` | ARM64 sunucu, CPU FP32 (kart dışı) |
+| | **T3 Gemstone O1**, TIDL INT8, `tidl_aktif=1` (2026-12-14, `main`'in temiz klonu) | ARM64 sunucu, CPU FP32 (kart dışı) |
 |---|---|---|
 | Macro F1 (3 sınıf, resmî `metrik_degeri`) | **0,9499** (`basarili`) | 0,9500 |
 | Gerçek veri macro F1 | 0,9249 | 0,9249 |
 | Hasar şiddeti macro F1 (320 gerçek örnek) | 0,789 | 0,802 |
-| FPS (yalnızca model çıkarımı) | 539 | 7600 |
-| Gecikme ortalama / p95 (ms) | 1,47 / 1,54 | 0,103 / 0,124 |
-| Tepe bellek (RSS) | 60,6 MB | 47,4 MB |
+| FPS (yalnızca model çıkarımı) | 534 | 7600 |
+| Gecikme ortalama / p95 (ms) | 1,48 / 1,57 | 0,103 / 0,124 |
+| Tepe bellek (RSS) | 60,9 MB | 47,4 MB |
 
-Kaynak: [O1](benchmarks/o1_2026-12-11/resmi_calistir/ozet.json), [ARM64](benchmarks/final_test_2026-12-10_v2/).
+Kaynak: [O1](benchmarks/o1_2026-12-14/resmi_calistir_temiz/ozet.json) (`commit_disi_degisiklik: false`; 2026-12-11
+koşusu [aynı F1'i](benchmarks/o1_2026-12-11/resmi_calistir/ozet.json) verdi: FPS 539, 1,47 / 1,54 ms, 60,6 MB),
+[ARM64](benchmarks/final_test_2026-12-10_v2/).
 ARM64 sunucu çekirdeği Cortex-A53'ten güçlüdür; o sütun kart sonucu değildir.
 
 **Hızlandırıcı ↔ CPU:** INT8 kuantalama doğruluğu korudu (FP32 ↔ INT8 macro F1 farkı ≈0,00005; aynı O1'de karar
@@ -190,15 +192,22 @@ sınıf bazında sonuçlar, bilimsel bulgular, sağlık katmanları, genelleme, 
 
 ## Demo videosu
 
-**Video 2026-12-14'te çekildi (64 s, tek çekim, kurgusuz); henüz YouTube'a yüklenmedi, bağlantı buraya
-eklenecek.** Organizatörün uzaktan erişim kartında çekildi; karta dokunulamadığı için uyarım sensörün öz-testiyle
-verildi ve ekranda "simüle" diye yazılıdır (organizatör, 2026-12-14: uzaktan erişim kartlarında fiziksel müdahale
-gerektiren veri simüle olduğu belirtilerek kullanılabilir). Video mekanik arıza teşhisi değil, gerçek ICM-20948
+**Video 2026-12-14'te çekildi (64 s, tek çekim, kurgusuz; anlatım sesi sonradan ayrı ses kanalı olarak eklendi,
+görüntü değiştirilmedi); henüz YouTube'a yüklenmedi, bağlantı buraya eklenecek.** Organizatörün uzaktan erişim
+kartında çekildi ve uzaktan erişim oturumunun ekran kaydıdır: kart fiziksel olarak uzaktadır ve görüntüde görünmez;
+kartın kimliği ekrandaki model sürümü, TIDL derleyici raporu ve commit ile gösterilir. Karta dokunulamadığı için
+uyarım sensörün öz-testiyle verildi ve ekranda "simüle" diye yazılıdır. Dayanak, organizatörün katılımcı WhatsApp
+grubundaki duyurusudur (2026-12-14), aynen: "Karta uzaktan erişim sağladığınız için sensör veya kamera verilerinin
+temin edilmesi fiziksel müdahale gerektiriyorsa, ilgili verileri simülasyon yoluyla oluşturabilirsiniz. Bu durumda
+kullanılan verilerin simülasyon verisi olduğunu belirtmeniz yeterlidir." Duyurunun tarihli ekran görüntüsü henüz
+repoda yok ([BLOCKERS B9](docs/BLOCKERS.md)). Video mekanik arıza teşhisi değil, gerçek ICM-20948
 verisinin O1'de TIDL ile gerçek zamanlı işlendiğini ve öğren-izle katmanının sapmayı yakaladığını gösterir: çekim
 günlüğünde cihaz anomalisi 8 Hz uyarımda 0,29 s, 3 Hz'de 0,28 s sonra başladı, her uyarım kapanınca bitti, dinlenmede
 cihaz alarmı olmadı ([çekim özeti](benchmarks/o1_2026-12-14/OZET.md), `take_193452.*`). Çekim donanım FIFO okuma
 kipindedir (`TINY_AERO_IMU_READ_MODE=fifo`): 609 pencerenin hiçbiri "sensör geçersiz" değildir (aynı gün `poll` kipli
-ilk çekimde 236'sı geçersizdi).
+ilk çekimde 236'sı geçersizdi). Ana sinyal öğren-izle katmanının cihaz anomalisidir. Öz-test sırasında İHA
+sınıflandırıcısının satırı "darbe" gösterir: masadaki kartın öz-test sinyali sınıflandırıcının eğitim alanının
+dışındadır, bu yüzden oradaki sınıf etiketi anlamlı değildir ve gerçek darbe tespiti değildir.
 Test verisinin avantaj sağlamadığı: bölme uçuş bazlıdır ve videodaki canlı akış modelin hiç görmediği veridir.
 Ayrıntı: [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md), [docs/SONUCLAR_AYRINTI.md §12](docs/SONUCLAR_AYRINTI.md).
 

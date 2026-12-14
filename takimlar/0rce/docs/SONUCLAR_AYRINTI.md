@@ -323,22 +323,25 @@ kısım" altındadır (TIDL bu modelde hız ya da CPU kazancı sağlamıyor). T�
 
 ## 12. Demo: nerede, nasıl, neyi gösterir
 
-2026-12-14'te uzaktan erişim kartında çekildi: 64 s, tek çekim, kurgusuz; henüz YouTube'a yüklenmedi, bağlantı
+2026-12-14'te uzaktan erişim kartında çekildi: 64 s, tek çekim, kurgusuz (anlatım sesi sonradan ayrı ses kanalı
+olarak eklendi, görüntü değiştirilmedi); henüz YouTube'a yüklenmedi, bağlantı
 burada ve başvuru formunda paylaşılacak. Çekim günlüğüne göre (`take_193452.*`; arka uç TIDL, kaynak
 `icm20948-spi+selftest`, uyarım ekranda "öz-test, simüle") cihaz anomalisi 8 Hz uyarımda 0,29 s, 3 Hz'de 0,28 s sonra
 başladı, her uyarım kapanınca bitti, dinlenmede cihaz alarmı olmadı. Çekim donanım FIFO okuma kipindedir
 (`TINY_AERO_IMU_READ_MODE=fifo`): 609 pencerenin hiçbiri "sensör geçersiz" değildir (aynı gün `poll` kipli ilk çekimde
 236'sı; FIFO + öz-test tek oturumda sınandı) ([`benchmarks/o1_2026-12-14/OZET.md`](../benchmarks/o1_2026-12-14/OZET.md)).
-Organizatör 2026-12-14'te (WhatsApp bilgi grubu) uzaktan erişim kartlarında fiziksel müdahale gerektiren verinin
-simüle olduğu belirtilerek simüle edilebileceğini bildirdi. Akış önce 2026-12-11'de prova edilmişti (bu bölümün devamı).
+Organizatörün katılımcı WhatsApp grubundaki duyurusu (2026-12-14), aynen: "Karta uzaktan erişim sağladığınız için
+sensör veya kamera verilerinin temin edilmesi fiziksel müdahale gerektiriyorsa, ilgili verileri simülasyon yoluyla
+oluşturabilirsiniz. Bu durumda kullanılan verilerin simülasyon verisi olduğunu belirtmeniz yeterlidir." Duyurunun
+tarihli ekran görüntüsü henüz repoda yok (BLOCKERS B9). Akış önce 2026-12-11'de prova edilmişti (bu bölümün devamı).
 
 **Nerede:** Takımın kendi kartı yok. Demo, organizatörün uzaktan erişim kartında çekildi. Forumdaki resmî
 geliştirici cevabı (2026-12-10, [/t/1049](https://community.t3gemstone.org/t/1049)): "Uzaktan erişimle demo
 videosu çekmeye ilişkin herhangi bir kısıt bulunmamaktadır." Resmî "Uzaktan Erişim" ve "Katılım" sayfaları ise
-demonun takımın kendi düzeneğiyle yapılacağını yazıyor ve bu cevap henüz SSS'ye eklenmedi. Takımın 2026-12-11
-tarihli ek sorusu yanıt bekliyor. Takımın kararı: demo yanıttan bağımsız olarak uzaktan erişim kartında çekilir;
-videonun açıklamasında ve ekranda bunun organizatörün uzaktan erişim kartı olduğu (/t/1049) ve uyarımın yapay
-(sensör öz-testi) olduğu açıkça yazılır ([BLOCKERS.md](BLOCKERS.md) B9). Uzaktan erişim 2026-12-11'deki ilk
+demonun takımın kendi düzeneğiyle yapılacağını yazıyor. Takımın forumdaki 2026-12-11 tarihli ek sorusu yanıtsız
+kaldı; organizatör 2026-12-14'te katılımcı WhatsApp grubundaki duyuruyla konuyu netleştirdi (yukarıda). Demo
+uzaktan erişim kartında çekildi; videonun açıklamasında ve ekranda bunun organizatörün uzaktan erişim kartı olduğu
+(/t/1049) ve uyarımın yapay (sensör öz-testi, simüle) olduğu açıkça yazılır ([BLOCKERS.md](BLOCKERS.md) B9). Uzaktan erişim 2026-12-11'deki ilk
 oturumla sağlandı (B1 kapandı); Edge AI paketi oturumda kuruldu ve kart bir kez yeniden başlatıldı. Oturum kuralları (randevu, `/home` kalıcılığı, kayıt) ve
 organizatörün finalist takımlara O1 kartı verileceği bildirimi [DEMO_GUIDE.md](DEMO_GUIDE.md) içindedir.
 
@@ -351,8 +354,9 @@ akışa etiketli yazılım enjeksiyonu yapılabilir. İkisi de panoda büyük bi
 - Gösterir: gerçek ICM-20948 verisinin O1 üzerinde, TIDL hızlandırıcısında gerçek zamanlı işlendiğini (kimlik
   satırları, `TIDLExecutionProvider`, veri tazeliği); kartın dinlenme normalinden sapmanın "öğren ve izle"
   katmanınca saniyenin altında yakalanıp uyarım kapanınca sona erdiğini.
-- Göstermez: gerçek mekanik arıza teşhisini. Öz-test sırasında sınıflandırıcının verdiği etiket bir İHA arızası
-  teşhisi olarak yorumlanmamalıdır. Sınıflandırıcının başarımı §6'daki test seti sonuçlarıdır.
+- Göstermez: gerçek mekanik arıza teşhisini. Ana sinyal öğren-izle katmanının cihaz anomalisidir. Öz-test sırasında
+  İHA sınıflandırıcısının satırı "darbe" gösterir; masadaki kartın öz-test sinyali sınıflandırıcının eğitim alanının
+  dışındadır, bu yüzden oradaki sınıf etiketi anlamlı değildir ve gerçek darbe tespiti değildir. Sınıflandırıcının başarımı §6'daki test seti sonuçlarıdır.
 - **Gerçek O1'de ölçülen (2026-12-11):** öz-test tepkisi ivmede 442,8 / 436,8 / 532,5 mg (x / y / z), jiroskopta
   111,2 / 130,8 / 150,7 dps; gürültü std ~1,2 mg ve ~0,09 dps, yani tepki gürültünün yüzlerce katı (kart dışı
   simülasyonun varsayılan 100 mg'ı gerçeğin ~4–5 katı altındaydı). Bu yüzden yazılım enjeksiyonu yedeğine gerek
@@ -361,7 +365,9 @@ akışa etiketli yazılım enjeksiyonu yapılabilir. İkisi de panoda büyük bi
   isteyen alarm kuralı (ADR-0016) yüzünden beklendiği gibi yakalanmadı. `demo_remote.sh` panoyla denendi: kaynak
   `icm20948-spi+selftest`, CANLI, uyarım açılınca "CİHAZ ANOMALİSİ"
   ([`benchmarks/o1_2026-12-11/`](../benchmarks/o1_2026-12-11/README.md) §5–§6).
-- Henüz bilinmeyen: kartı gösteren bir kamera olup olmadığı. Fiziksel titreşim ya da darbe uzaktan verilemez.
+- Kartın kendisi videoda görünmez: video, uzaktan erişim oturumunun ekran kaydıdır ve kart fiziksel olarak
+  uzaktadır; kartı gösteren bir kamera kullanılmadı. Kartın kimliği ekrandaki model sürümü, TIDL derleyici raporu ve
+  commit ile gösterilir. Fiziksel titreşim ya da darbe uzaktan verilemez.
 
 **Test verisinin avantaj sağlamadığının kanıtı:**
 - Bölme uçuş bazlıdır: test uçuşları (NO_FAULT5, NO_FAULT6, M4 motoru) eğitimde ve doğrulamada hiç yoktur;

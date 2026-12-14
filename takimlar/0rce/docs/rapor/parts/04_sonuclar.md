@@ -2,8 +2,8 @@
 
 Gerçek T3 Gemstone O1 kartında ölçülen sayılar yalnızca 4.1'deki O1 sütununda, 4.8'de ve 4.11'deki uçuş dökümünün
 O1 sütunundadır; bunlar
-2026-12-11'de organizatörün uzaktan erişim kartında alınmıştır (`benchmarks/o1_2026-12-11/`). Diğer tüm sayılar O1
-dışıdır. 4.1 model dondurulduktan sonra test verisinden, 4.2–4.3 doğrulama bölmesinden gelir; 4.4–4.6'da her
+2026-12-11 ve 2026-12-14'te organizatörün uzaktan erişim kartında alınmıştır (`benchmarks/o1_2026-12-11/`,
+`benchmarks/o1_2026-12-14/`). Diğer tüm sayılar O1 dışıdır. 4.1 model dondurulduktan sonra test verisinden, 4.2–4.3 doğrulama bölmesinden gelir; 4.4–4.6'da her
 sayının hangi bölmeden geldiği ayrıca belirtilmiştir. 4.7, UAV-FD dışındaki bir veri setinde (DronePropA) yapılan
 sıfır atış dış doğrulamadır; 4.9–4.11, test verisine dokunmadan yapılan alan içi istatistiksel sağlamlık
 çalışmalarıdır (4.11'deki uçuş dökümü yalnızca mevcut test tahmin dosyalarını okur).
@@ -208,7 +208,7 @@ geçemez (0,643) ve SP2'de arızalı uçuşların sağlam tekrarlardan farklı o
 Sabit eşikte arıza yakalama düşüktür (≤ %29). Sonuç: model ve izleme katmanları başka bir platforma doğrudan
 taşınamaz; yeni bir platformda o platformun verisiyle uyarlama gerekir (ADR-0012 araçları).
 
-### 4.8 Gerçek O1 kartında ölçümler (2026-12-11)
+### 4.8 Gerçek O1 kartında ölçümler (2026-12-11, 2026-12-14)
 
 Ölçümler organizatörün uzaktan erişim laboratuvarındaki bir T3 Gemstone O1 kartında (TI AM67A / J722S; Ubuntu
 22.04.5, çekirdek 6.12.24-ti, `t3-gem-o1-edgeai` 11.0-3, ONNX Runtime 1.15.0) yapılmıştır. Edge AI paketi kartta
@@ -226,8 +226,8 @@ fiziksel uyarım verilemedi. Jüri modeli değiştirilmedi. Kaynak: `benchmarks/
 TIDL'e veri aktarma ve çağrı maliyeti hesaplamanın kendisinden büyüktür; TIDL, CPU'dan hızlı değildir ve CPU yükünü
 de azaltmaz. Tüm hattın büyük kısmı modelden değil izleme katmanlarından gelir (TIDL profilinde yenilik denetimi
 2,8 ms, spektrum 2,5 ms, doğrulama 1,9 ms, çıkarım 1,7 ms). Gecikme hedefi (≤ 10 ms) iki arka uçta da karşılanır;
-tüm hat 85,3 ms'lik pencere bütçesinin ~%16'sını kullanır. TIDL, yarışmanın hızlandırıcı koşulu ve daha büyük
-modellere ölçeklenebilirlik için kullanılır; hız ya da CPU kazancı iddia edilmez.
+tüm hat 85,3 ms'lik pencere bütçesinin ~%16'sını kullanır. TIDL, yarışmanın hızlandırıcı kullanımı koşulu için
+kullanılır; hız, CPU ya da ölçeklenebilirlik kazancı iddia edilmez (daha büyük modeller ölçülmedi).
 
 | Ölçüm (gerçek O1, TIDL) | Sonuç | Kaynak |
 |---|---|---|
@@ -242,9 +242,21 @@ modellere ölçeklenebilirlik için kullanılır; hız ya da CPU kazancı iddia 
 yerine sensörün kendi öz-testiyle yapılabilir. 15 dakikalık testte geçersiz pencerelerin tamamı zaman damgası
 boşluğundandır: sürücü sensörü donanım FIFO'su olmadan zamanlayıcıyla yoklar, Linux süreci kısa süre beklettiğinde
 örnekler kaçar. Doğrulayıcı bu pencereleri doğru biçimde geçersiz sayar ve sistem alarm yerine SENSOR_INVALID'e
-geçer; ancak bu kayıp, sentetik kaynakla yapılan kart dışı uzun süreli testlerde görülemezdi. Düzeltme (FIFO ile
-okuma) yapılmamıştır. Oturumda ayrıca oturum betiğinin resmî betik çıktısını takım klasörünün içine yazdığı bir hata
+geçer; ancak bu kayıp, sentetik kaynakla yapılan kart dışı uzun süreli testlerde görülemezdi. Düzeltme olarak
+isteğe bağlı donanım FIFO okuma kipi eklendi; 2026-12-14'te kartta 240 s'lik testte geçersiz pencere 0 (2812 pencere,
+376,6 Hz; `benchmarks/o1_2026-12-14/OZET.md`). Varsayılan `poll` kaldı; FIFO ile 15 dakikalık test yapılmadı.
+Oturumda ayrıca oturum betiğinin resmî betik çıktısını takım klasörünün içine yazdığı bir hata
 bulundu ve düzeltildi; düzeltilmiş betik aynı oturumda `basarili` verdi.
+
+**2026-12-14 oturumu** (aynı tür uzaktan erişim kartı; `benchmarks/o1_2026-12-14/OZET.md`):
+
+| Ölçüm (gerçek O1) | Sonuç | Kaynak |
+|---|---|---|
+| `main`'in temiz klonundan resmî `kontrol.py` + `calistir.py` (TIDL) | `basarili`, macro F1 0,9499 (0,949904), gerçek veri macro F1 0,9249, `tidl_aktif=1`, `commit_disi_degisiklik: false`; FPS 533,8, ort. / p95 1,48 / 1,57 ms, tepe RSS 60,9 MB | `resmi_calistir_temiz/ozet.json` |
+| FIFO okuma kipi, 240 s hareketsiz | 2812 pencere, geçersiz 0, etkin 376,6 Hz, yanlış alarm 0, çıkarım ort. / p99 1,83 / 2,99 ms, RSS 59,4 MB | `dayaniklilik_fifo/` |
+| Model tek başına, p50 / p99, boşta (`tidl_perf.py`) | TIDL 1,20 / 3,23 ms; CPU 0,89 / 1,15 ms | `tidl_perf/tidl_perf.json` |
+| Aynısı, 3 yük süreciyle çekirdekler meşgul | TIDL 1,27 / 1,56 ms; CPU 1,05 / 6,24 ms; süreç CPU'su / çağrı 0,73 ↔ 1,11 ms (tek oturum, kazanç iddiası değildir) | aynı |
+| Demo çekimi, FIFO + öz-test (`take_193452`, 64 s) | Geçersiz pencere 0 / 609; cihaz anomalisi 8 Hz'de 0,29 s, 3 Hz'de 0,28 s sonra; dinlenmede cihaz alarmı yok | `demo_cekim/` |
 
 ### 4.9 Alan içi istatistiksel sağlamlık (ADR-0020; test verisine dokunulmadı)
 

@@ -1,6 +1,6 @@
 # Testler
 
-Son güncelleme: 2026-12-11. İlgili: [`ARCHITECTURE.md`](ARCHITECTURE.md), [`SECURITY.md`](SECURITY.md),
+Son güncelleme: 2026-12-15. İlgili: [`ARCHITECTURE.md`](ARCHITECTURE.md), [`SECURITY.md`](SECURITY.md),
 [`INFRASTRUCTURE.md`](INFRASTRUCTURE.md).
 
 ## 1. Çalıştırma
@@ -15,26 +15,31 @@ python -m pytest tests/test_core.py -q -k evaluate_end_to_end
 `tests/conftest.py`, `src/` ve takım kökünü `sys.path`'e ekler; kurulum gerekmez. `torch`/`onnxruntime`
 yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`pytest.importorskip`).
 
-2026-12-12 çıktısı (bu belge yazılırken, geliştirme iş istasyonunda, `python -m pytest -q tests`; tek komutluk tüm denetimler: `bash scripts/quality_gate.sh`):
+2026-12-15 çıktısı (geliştirme iş istasyonunda, `python -m pytest -q tests`: 517 passed; dosya başına sayılar `--collect-only` ile; tek komutluk tüm denetimler: `bash scripts/quality_gate.sh`):
 
 | Dosya | Sonuç |
 |---|---|
 | `tests/test_baseline.py` | 12 passed |
 | `tests/test_baselines.py` | 14 passed |
+| `tests/test_board_session.py` | 22 passed |
 | `tests/test_calibration.py` | 9 passed |
-| `tests/test_cli_dryrun.py` | 46 passed |
+| `tests/test_cli_dryrun.py` | 47 passed |
 | `tests/test_collect_results.py` | 1 passed |
 | `tests/test_confidence_intervals.py` | 3 passed |
 | `tests/test_core.py` | 28 passed |
-| `tests/test_dashboard.py` | 27 passed |
+| `tests/test_dashboard.py` | 28 passed |
 | `tests/test_data_pipeline.py` | 6 passed |
+| `tests/test_demo_remote.py` | 38 passed |
 | `tests/test_device_update.py` | 7 passed |
 | `tests/test_event_eval.py` | 5 passed |
 | `tests/test_explain.py` | 10 passed |
 | `tests/test_external_v2.py` | 17 passed |
 | `tests/test_fault_isolation.py` | 9 passed |
 | `tests/test_fetch_dronepropa_inflate.py` | 3 passed |
+| `tests/test_fifo_selftest.py` | 17 passed |
+| `tests/test_flight_augment.py` | 5 passed |
 | `tests/test_health.py` | 12 passed |
+| `tests/test_lomo_classical.py` | 8 passed |
 | `tests/test_mavlink.py` | 26 passed |
 | `tests/test_monitor.py` | 6 passed |
 | `tests/test_ood.py` | 7 passed |
@@ -47,7 +52,7 @@ yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`
 | `tests/test_severity.py` | 6 passed |
 | `tests/test_spectrum.py` | 4 passed |
 | `tests/test_stimulus.py` | 16 passed |
-| **Toplam** (`pytest tests -q`) | **425 passed** |
+| **Toplam** (`pytest tests -q`) | **517 passed** |
 
 ## 2. Envanter
 

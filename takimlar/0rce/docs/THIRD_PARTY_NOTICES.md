@@ -11,7 +11,7 @@ Takımın kendi çalışması, referans repodaki lisansa (MIT, `LICENSE`) tabidi
 |---|---|---|---|---|
 | ONNX Runtime (Microsoft) | Çıkarım motoru; kartta TI'ın TIDL destekli sürümü (`t3-onnxruntime`, `t3-gem-o1-edgeai` paketinden) | MIT | Hayır (sistem paketi) | `requirements.txt` ile kurulmaz (ADR-0001) |
 | TI TIDL çalışma zamanı ve C7x ürün yazılımı | `TIDLExecutionProvider` ile hızlandırıcıda çıkarım | TI lisansları, `t3-gem-o1-edgeai` paketiyle gelir | Hayır | Kart imajının parçası; repo yeniden dağıtmaz |
-| numpy | Ön işleme, metrikler | BSD-3-Clause | Hayır | Referans imajda varlığı doğrulanacak (BLOCKERS B4) |
+| numpy | Ön işleme, metrikler | BSD-3-Clause | Hayır | Referans imajda mevcut (kartta numpy 1.26.4 doğrulandı; `benchmarks/o1_2026-12-11/resmi_calistir/0rce/kurulum.log`, BLOCKERS B4) |
 | Python standart kütüphanesi | spidev ioctl, CSV, JSON | PSF License | Hayır | — |
 
 ## Eğitim, dışa aktarma ve derleme (yalnızca geliştirme makineleri)

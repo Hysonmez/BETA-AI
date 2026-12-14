@@ -114,8 +114,11 @@
    sınıflandırıcı etiketi ise dinlenme pencerelerinin 105/530'unda `abnormal_vibration` idi
    (`benchmarks/o1_2026-12-11/oturum_olcumleri/selftest.json`, `rehearsal_ozet.json`). Uyarım yine de mekanik değildir
    ve sınıflandırıcının bu sırada verdiği etiket teşhis sayılmaz. Uzaktan demonun kurallara uygunluğu forumda
-   (/t/1049) destekleniyor ama belgelerle çelişiyor; 2026-12-13 itibarıyla SSS'ye girmedi ve 2026-12-11 tarihli ek
-   soru yanıtsız.
+   (/t/1049) destekleniyor ama belgelerle çelişiyordu; forumdaki 2026-12-11 tarihli ek soru yanıtsız kaldı.
+   Organizatörün katılımcı WhatsApp grubundaki duyurusu (2026-12-14), uzaktan erişimde fiziksel müdahale gerektiren
+   sensör verisinin simülasyonla oluşturulabileceğini ve bunun belirtilmesinin yeterli olduğunu bildirdi; video buna
+   göre çekildi (BLOCKERS B9). Duyurunun tarihli ekran görüntüsü henüz repoda yok. Video uzaktan erişim oturumunun
+   ekran kaydıdır; kart fiziksel olarak görünmez.
 25. **Olay düzeyinde yanlış alarm ve gecikme takası.** Sağlam test uçuşlarında (117 s) varsayılan ayarla hâlâ 3 yanlış
    alarm bölümü var (eski ayarla 8). Kalıcılık artırıldığı için hafif hasarda (%5) tespit 4,7–4,9 s'ye uzadı.
    Eğitim/doğrulamada seçilen ayarın test gecikmesi seçim verisindekinden kötü (ortanca 2,74 s ↔ 0,80 s). Uçuşlar

@@ -81,8 +81,10 @@ durur ve `--setup`'ı gösterir. Kart dışında `bash scripts/remote_session.sh
 
 Bir saatlik randevu (ayrıntılı tablo, yedek yollar, çekim yöntemi, video açıklaması ve SSH anahtarı notu
 [DEMO_GUIDE.md](DEMO_GUIDE.md) §0.1–0.5'te; önce çekim, sonra ölçüm). Kurulum, yeniden başlatma ve ölçüm
-paketi süreleri 2026-12-11 oturumundandır; `--prepare` ve çekim süreleri betik ayarlarından gelir, kartta
-henüz ölçülmedi. Ölçüm paketinin süresi kayıttan çıkarılır: prova adımı betiğin
+paketi süreleri 2026-12-11 oturumundandır. `--prepare` ve çekim 2026-12-14'te kartta çalıştı (çekim 64 s;
+`benchmarks/o1_2026-12-14/demo_cekim/`). `--prepare`'ın toplam süresi kaydedilmedi; dosya adlarındaki zaman
+damgalarına göre öz-test kaydından öğrenilen normalin kaydına iki çekimde de ~42 s geçti (30 s öğrenme dahil;
+`selftest_183230` → `baseline_183312`, `selftest_192852` → `baseline_192934`). Ölçüm paketinin süresi kayıttan çıkarılır: prova adımı betiğin
 145. saniyesinde başladı (`benchmarks/o1_2026-12-11/oturum_olcumleri_r2/rehearsal.txt`), üstüne 30 s öğrenme +
 75 s canlı izleme + paketleme ≈ 4,5 dk. Paket kurulumu ve yeniden başlatma süreleri operatör gözlemidir.
 

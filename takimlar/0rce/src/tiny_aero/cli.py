@@ -207,8 +207,8 @@ def make_live_source(rate_hz: float, a, **kw):
 
     IMU read mode (:func:`imu_read_mode`): "poll" (default) or "fifo" (hardware FIFO, opt-in; verified on the O1
     2026-12-14, benchmarks/o1_2026-12-14/dayaniklilik_fifo/). A self-test stimulus run also stays on "poll" unless
-    "fifo" is asked for explicitly (flag or $TINY_AERO_IMU_READ_MODE): FIFO + self-test is simulator-tested only,
-    not yet run on the board, so that combination prints a warning."""
+    "fifo" is asked for explicitly (flag or $TINY_AERO_IMU_READ_MODE); FIFO + self-test ran on the O1 2026-12-14
+    (one session, final demo take, 0/609 invalid windows) and that combination prints a console line saying so."""
     from .sensors.icm20948_spi import Icm20948Config, divider_for_rate, odr_hz
 
     div = divider_for_rate(rate_hz)
@@ -614,7 +614,7 @@ def cmd_info(a) -> int:
 def _add_read_mode_arg(p: argparse.ArgumentParser) -> None:
     p.add_argument("--imu-read-mode", choices=("poll", "fifo"), default=None,
                    help="ICM-20948 read mode: poll (default) or fifo (hardware FIFO, verified on the O1 "
-                        "2026-12-14; with a self-test stimulus simulator-tested only); default from "
+                        "2026-12-14; with a self-test stimulus also run on the O1 2026-12-14, one session); default from "
                         "$TINY_AERO_IMU_READ_MODE, else poll")
 
 

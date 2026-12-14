@@ -46,15 +46,15 @@ içinde düzeltildi (`055f130`).
 | TIDL (C7x) | 1,37 ms | 1,77 ms | 58,0 MB |
 | CPU (Cortex-A53, 1 iş parçacığı) | 1,06 ms | 1,29 ms | 50,1 MB |
 
-**Dürüst bulgu:** bu kadar küçük bir modelde (≈21 bin parametre, tek pencere) hızlandırıcı CPU'dan
+**Dürüst bulgu:** bu kadar küçük bir modelde (≈24 bin parametre (ONNX, v2), tek pencere) hızlandırıcı CPU'dan
 **hızlı değil**; TIDL'e veri aktarma ve çağrı maliyeti hesaplamanın kendisinden büyük. Hedef
 (≤10 ms) iki arka uçta da rahatça karşılanıyor. Hızlandırıcının CPU'yu boşaltıp boşaltmadığı da ölçüldü (`cpu_kullanimi.json`, 30 s canlı izleme):
 TIDL ile süreç tek çekirdeğin **%44,1**'ini, CPU arka ucuyla **%40,9**'unu kullandı (4 çekirdekten
 birinin yarısından az). Yani bu modelde hızlandırıcı CPU yükünü de azaltmıyor; yükün çoğu sensör
-okuma ve izleme katmanlarından geliyor. TIDL, yarışmanın hızlandırıcı kullanımı koşulu ve daha
-büyük modellere ölçeklenebilirlik için kullanılıyor; hız ya da CPU kazancı iddia edilmiyor.
+okuma ve izleme katmanlarından geliyor. TIDL, yarışmanın hızlandırıcı kullanımı koşulu için
+kullanılıyor; hız, CPU ya da ölçeklenebilirlik kazancı iddia edilmiyor (daha büyük modeller ölçülmedi).
 
-### 3. Tüm işlem hattının aşama profili (`oturum_olcumleri/profile_*.json`, 2000 pencere)
+### 3. Tüm işlem hattının aşama profili (`oturum_olcumleri/profile_*.json`, 1950 pencere; 50 ısınma penceresi hariç)
 
 Pencere başına toplam: TIDL 13,3 ms, CPU 13,0 ms (gerçek zaman sınırı: 85,3 ms → pay ~%85).
 En pahalı aşamalar model değil, izleme katmanları: yenilik denetimi 2,8 ms, spektrum 2,5 ms,
@@ -122,7 +122,8 @@ FIFO'su kullanılmıyor). Linux süreci kısa süre beklettiğinde örnekler ka�
 pencereleri doğru biçimde geçersiz sayıyor ve sistem alarm yerine "sensör verisi geçersiz"
 durumuna geçiyor. Güvenlik mantığı tasarlandığı gibi çalıştı, ama gerçek kayıp oranı kart dışı
 testlerde görülemezdi (oradaki 1 saatlik ARM64 testi sentetik kaynakla yapılmıştı). Düzeltme: ICM-20948 donanım FIFO'su ile
-okuma (yapılacak; kartta yeniden ölçülecek).
+okuma. (Güncelleme 2026-12-14: isteğe bağlı FIFO kipi kartta 240 s'lik testte 0 geçersiz pencere verdi, demo
+çekiminde 0/609; bkz. `benchmarks/o1_2026-12-14/OZET.md`. Varsayılan `poll` kaldı; FIFO ile 15 dk test yapılmadı.)
 
 ### 10. Düzeltilmiş oturum betiğinin doğrulaması (`055f130`)
 

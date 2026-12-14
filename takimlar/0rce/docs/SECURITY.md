@@ -140,4 +140,6 @@ derleme betikleri (`training/`), yardımcı betikler (`scripts/`). İlgili: [`AR
   kullanmaz.
 - `SensorSample.valid` bitleri pencere doğrulayıcısında kullanılmıyor; doyma pencere düzeyinde eşikle
   ayrıca tespit ediliyor (`ValidatorConfig.accel_limit`).
-- Kart üzerinde izinler (`/dev/spidev0.3`) ve root gereksinimi doğrulanmadı ([`SENSOR_INTEGRATION.md`](SENSOR_INTEGRATION.md) S5).
+- Kartta kontrol edildi (2026-12-11): `/dev/spidev0.3` root:spi 660, oturumda root ile çalışıldı
+  (`benchmarks/o1_2026-12-11/oturum_olcumleri/on_kontrol.txt`; [`SENSOR_INTEGRATION.md`](SENSOR_INTEGRATION.md) S5); root
+  olmayan `spi` grubu kullanıcısıyla çalışma denenmedi.

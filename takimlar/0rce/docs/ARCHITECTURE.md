@@ -1,7 +1,9 @@
 # Mimari
 
-Son güncelleme: 2026-12-10. Bu belge kodun bugünkü hâlini anlatır; alan adları doğrudan kaynak koddan
-alınmıştır. Kart üzerinde henüz hiçbir şey çalıştırılmadı ([`BLOCKERS.md`](BLOCKERS.md) B1).
+Son güncelleme: 2026-12-15. Bu belge kodun bugünkü hâlini anlatır; alan adları doğrudan kaynak koddan
+alınmıştır. Kod gerçek O1'de çalıştırıldı: 2026-12-11 ilk oturum, 2026-12-14 `main`'in temiz klonundan resmî koşu
+`basarili` ([`benchmarks/o1_2026-12-11/README.md`](../benchmarks/o1_2026-12-11/README.md),
+[`benchmarks/o1_2026-12-14/OZET.md`](../benchmarks/o1_2026-12-14/OZET.md); [`BLOCKERS.md`](BLOCKERS.md) B1 çözüldü).
 
 İlgili belgeler: [`GEMSTONE_DEPLOYMENT.md`](GEMSTONE_DEPLOYMENT.md) (kart kurulumu ve derleme),
 [`SENSOR_INTEGRATION.md`](SENSOR_INTEGRATION.md) (ICM-20948), [`SECURITY.md`](SECURITY.md),
