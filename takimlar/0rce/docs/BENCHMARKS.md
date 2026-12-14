@@ -143,8 +143,8 @@ Ortanca gecikmede TIDL bu modelde hâlâ CPU'dan hızlı değil (boşta 1,201 �
 Meşgul çekirdeklerde bu ölçümde TIDL'in p99'u CPU'nunkinden düşük çıktı (1,564 ↔ 6,242 ms); tek ölçümdür, hız
 kazancı iddiası değildir. Aynı meşgul koşulda TIDL çağrı başına daha az süreç CPU'su harcadı (0,728 ↔ 1,111 ms) ve
 gecikmesi daha az saçıldı (std 0,181 ↔ 1,144 ms): hesap C7x'e (14/14 düğüm) gittiği için CPU'daki yük süreçleriyle
-daha az yarışıyor olabilir. Bu tek oturumluk bir gözlemdir; boşta kart için geçerli değildir (boşta TIDL p99 3,229 ↔
-CPU 1,147 ms) ve 30 s canlı izlemedeki toplam süreç CPU payında da TIDL kazancı görülmedi (%44,1 ↔ %40,9, yukarıda).
+daha az yarışıyor olabilir. Bu tek oturumluk bir gözlemdir; p99 üstünlüğü boşta kartta geçerli değildir (boşta TIDL
+p99 3,229 ↔ CPU 1,147 ms) ve 30 s canlı izlemedeki toplam süreç CPU payında da TIDL kazancı görülmedi (%44,1 ↔ %40,9, yukarıda).
 
 **Demo videosu çekimi** (`demo_cekim/take_183342.txt`, özet `OZET.md`): arka uç TIDL, kaynak
 `icm20948-spi+selftest`, uyarım öz-testtir (simüle). Cihaz anomalisi 8 Hz uyarımda 0,87 s, 3 Hz'de 1,02 s sonra

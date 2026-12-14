@@ -7,7 +7,10 @@ internetsiz bildiren bir sistem sağlığı izleme uygulaması.
 
 *Gerçek T3 Gemstone O1 (organizatörün uzaktan erişim kartı), 2026-12-14 kesintisiz demo çekiminden bir kare. Kart
 hareket etmiyor; titreşim yerine sensörün 8 Hz öz-test uyarımı açık (benzetim, ekranda mavi şeritle yazılı) ve
-öğren-izle katmanı bunu CİHAZ ANOMALİSİ olarak işaretliyor. Sağdaki CNN paneli masadaki kart için teşhis değildir.*
+öğren-izle katmanı bunu CİHAZ ANOMALİSİ olarak işaretliyor. Sağdaki CNN paneli masadaki kart için teşhis değildir.
+Durum makinesindeki SENSÖR GEÇERSİZ, yoklamalı okumadaki zaman boşluğundan (validator: timestamp_gap) gelir. Makine
+kimliği karede gizlendi. Kanıt: [take_183342.txt](benchmarks/o1_2026-12-14/demo_cekim/take_183342.txt) (18:34:00,
+skor 156.9/10.1).*
 
 ## Problem ve kullanım senaryosu
 
@@ -33,8 +36,9 @@ kurulumdan sonra her şey çevrimdışı çalışır.
 - **Gerçek veride iyi, ama iyimser:** yalnız gerçek uçuş verisinde macro F1 **0,925**; test verisine dokunmadan
   yapılan çapraz doğrulama (LOMO) daha temkinli bir beklenti veriyor (aşağıda "Güvenilirlik").
 - **Dürüst donanım bulgusu:** bu küçük modelde (24 bin parametre) TIDL ortancada CPU'dan hızlı değil (1,37 ↔ 1,06 ms);
-  ikisi de 85 ms bütçenin altında. Tek bir oturumda, çekirdekler meşgulken TIDL'in kuyruk gecikmesi düşük kaldı
-  (p99 1,56 ↔ 6,24 ms) ve çağrı başına daha az süreç CPU'su harcadı (0,73 ↔ 1,11 ms); hız kazancı iddiası değil.
+  ikisi de 85 ms bütçenin altında. Tek bir oturumda, çekirdekler meşgulken TIDL p99'u CPU'dan düşük çıktı
+  (1,56 ↔ 6,24 ms; boşta tersine 3,23 ↔ 1,15 ms) ve çağrı başına daha az süreç CPU'su harcadı (0,73 ↔ 1,11 ms);
+  hız kazancı iddiası değildir.
 - **Sınırlar açık:** darbe sınıfı yarı sentetik, başka bir drone'a eğitimsiz aktarım başarısız, demo videosu
   çekildi ama henüz yüklenmedi; hepsi aşağıda ve [docs/LIMITATIONS.md](docs/LIMITATIONS.md) içinde yazılı.
 
@@ -169,9 +173,11 @@ ARM64 sunucu çekirdeği Cortex-A53'ten güçlüdür; o sütun kart sonucu deği
 **Hızlandırıcı ↔ CPU:** INT8 kuantalama doğruluğu korudu (FP32 ↔ INT8 macro F1 farkı ≈0,00005; aynı O1'de karar
 uyumu 0,983). Hız kazancı yok: model tek başına TIDL 1,37 ms ↔ CPU 1,06 ms, süreç CPU kullanımı %44,1 ↔ %40,9. Bu kadar
 küçük bir modelde hızlandırıcıya veri aktarma ve çağrı maliyeti hesaplamanın kendisinden büyüktür; TIDL yarışmanın
-hızlandırıcı kullanımı koşulu için kullanılır, hız ya da CPU kazancı iddia edilmez. 2026-12-14'teki tek ölçümde 3 yük
+hızlandırıcı kullanımı koşulu için kullanılır, genel hız ya da CPU kazancı iddia edilmez. 2026-12-14'teki tek ölçümde 3 yük
 süreciyle çekirdekler meşgulken TIDL p99 1,56 ↔ CPU 6,24 ms, süreç CPU'su / çağrı 0,73 ↔ 1,11 ms çıktı; ortanca yine
-CPU lehine (1,27 ↔ 1,05 ms) ([tidl_perf.json](benchmarks/o1_2026-12-14/tidl_perf/tidl_perf.json)).
+CPU lehine (1,27 ↔ 1,05 ms) (tek oturum; boşta p99 tersine 3,23 ↔ 1,15 ms; 30 s canlı izlemede toplam süreç CPU
+payında kazanç yok, bu yüzden kazanç iddiası değildir;
+[tidl_perf.json](benchmarks/o1_2026-12-14/tidl_perf/tidl_perf.json)).
 
 **O1'de 15 dakikalık dayanıklılık testi** (TIDL, kart hareketsiz): yanlış anomali alarmı 0, bellek sabit, ama
 yoklamalı okumada pencerelerin %2,4'ü zaman boşluğu yüzünden geçersiz sayıldı. 2026-12-14'te isteğe bağlı FIFO
