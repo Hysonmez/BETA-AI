@@ -32,7 +32,7 @@ bağlıdır; kabul testi oradadır. Sahip: **Kaptan** = Takım Kaptanı (hesap, 
 - [x] (Yazılım) `benchmark --backend tidl/cpu` ve `calistir.py` sonuçları README "Sonuçlar" tablosuna, kaynak dosya
       yoluyla yazıldı (ARM64/emülasyon sayıları kart sonucu olarak yazılmadı) — No 9
 - [x] (Yazılım) Donanım FIFO okuma kipi uygulandı, isteğe bağlı (`--imu-read-mode fifo` / `TINY_AERO_IMU_READ_MODE`); varsayılan `poll` — B11
-- [x] (Yazılım) FIFO kipi kartta doğrulandı (2026-12-14): 240 s TIDL testinde geçersiz pencere 0 (`poll`: %2,4), etkin hız 376,6 Hz; isteğe bağlı kalır, FIFO + öz-test kartta henüz doğrulanmadı (`benchmarks/o1_2026-12-14/dayaniklilik_fifo/`) — B11
+- [x] (Yazılım) FIFO kipi kartta doğrulandı (2026-12-14): 240 s TIDL testinde geçersiz pencere 0 (`poll`: %2,4), etkin hız 376,6 Hz; isteğe bağlı kalır; FIFO + öz-test demo çekiminde kartta çalıştı, 609 pencerede geçersiz 0 (`benchmarks/o1_2026-12-14/dayaniklilik_fifo/`, `demo_cekim/take_193452.*`) — B11
 - [x] (Yazılım) Temiz yeniden sertifikalama (2026-12-14): `main`'in temiz klonundan (`ea64bcf`) `calistir.py` → `basarili`, macro F1 0,949904, `tidl_aktif` 1, `commit_disi_degisiklik` false (`benchmarks/o1_2026-12-14/resmi_calistir_temiz/ozet.json`) — No 1, 36
 
 ## D. Repo ve dokümantasyon
@@ -50,12 +50,12 @@ bağlıdır; kabul testi oradadır. Sahip: **Kaptan** = Takım Kaptanı (hesap, 
 
 - [x] (Kaptan) Uzaktan demo kuralı için ek soru gönderildi (2026-12-11); takım kararı: demo uzaktan erişim kartında, videoda açıkça belirtilerek ([`BLOCKERS.md`](BLOCKERS.md) B9)
 - [ ] (Kaptan) Forum /t/1049 cevabının tarihli ekran görüntüsü ya da PDF'i `docs/forum_t1049_<tarih>.pdf` olarak eklendi (B9 ve uyum tablosu No 42'deki alıntının repodaki kanıtı; şu an yok)
-- [x] (Yazılım) Ekranda uyarımın simüle olduğu yazılı ("öz-test, simüle; kart hareket etmiyor"; `benchmarks/o1_2026-12-14/demo_cekim/take_183342.txt`); organizatör kuralı 2026-12-14: uzaktan erişim kartlarında simüle olduğu belirtilen veri kullanılabilir — B9
+- [x] (Yazılım) Ekranda uyarımın simüle olduğu yazılı ("öz-test, simüle; kart hareket etmiyor"; `benchmarks/o1_2026-12-14/demo_cekim/take_193452.txt`); organizatör kuralı 2026-12-14: uzaktan erişim kartlarında simüle olduğu belirtilen veri kullanılabilir — B9
 - [ ] (Kaptan) Video açıklamasına: "Organizatörün uzaktan erişim kartında çekildi (/t/1049); uyarım sensör öz-testidir (simüle), mekanik arıza değildir"
 - [x] (Yazılım) Uzaktan kartta `scripts/board_day.sh` çalıştı; `selftest.json` öz-test tepkisi gürültünün yüzlerce
       katı (ivme ~437–533 mg), yedek gerekmedi; TIDL + öz-test provası geçti — [`DEMO_GUIDE.md`](DEMO_GUIDE.md) §0
-- [x] (Yazılım) Tek çekim, kurgusuz, 67 s, gerçek O1 (uzaktan erişim kartı), `scripts/demo_remote.sh --show --auto-stimulus`,
-      arka uç TIDL, kaynak `icm20948-spi+selftest` (2026-12-14; `benchmarks/o1_2026-12-14/demo_cekim/`) — No 42, 43
+- [x] (Yazılım) Tek çekim, kurgusuz, 64 s, gerçek O1 (uzaktan erişim kartı), `scripts/demo_remote.sh --show --auto-stimulus`,
+      arka uç TIDL, kaynak `icm20948-spi+selftest`, okuma kipi `fifo`, 609 pencerede geçersiz 0 (2026-12-14, `take_193452.*`; `benchmarks/o1_2026-12-14/demo_cekim/`) — No 42, 43
 - [ ] (Kaptan) YouTube'a liste dışı ya da herkese açık yüklendi; bağlantı README "Demo videosu" başlığında — No 42
 
 ## F. GitHub ve teslim

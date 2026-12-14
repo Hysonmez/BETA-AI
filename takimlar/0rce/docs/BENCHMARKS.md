@@ -127,8 +127,8 @@ farklı olabilir):
 
 FIFO sürücü sayaçları (`dayaniklilik_fifo/ozet.json` → `sensor_stats`): `dropped` 0, `read_errors` 0,
 `fifo_resets` 0, `timestamp_reanchors` 0, `late` 1. Uçtan uca p95 33,8 ms (`poll`'da 15,5 ms; fark büyük
-olasılıkla FIFO'nun varsayılan olarak 21,3 ms'de bir boşaltılmasından; pencere bütçesi 85,3 ms). Test 240 s sürdü (15 dk değil). Varsayılan `poll` kalır:
-FIFO + öz-test uyarımı kartta henüz doğrulanmadı ([SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §3b).
+olasılıkla FIFO'nun varsayılan olarak 21,3 ms'de bir boşaltılmasından; pencere bütçesi 85,3 ms). Test 240 s sürdü (15 dk değil). Varsayılan `poll` kalır (FIFO isteğe bağlı);
+FIFO + öz-test uyarımı aynı gün demo çekiminde kartta çalıştı (aşağıda; [SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §3b).
 
 **Hızlandırıcı ölçümü** (`tidl_perf/tidl_perf.json`; 2000 çağrı, 100 ısınma, meşgul koşulda 3 yük süreci):
 
@@ -146,10 +146,12 @@ gecikmesi daha az saçıldı (std 0,181 ↔ 1,144 ms): hesap C7x'e (14/14 düğ�
 daha az yarışıyor olabilir. Bu tek oturumluk bir gözlemdir; p99 üstünlüğü boşta kartta geçerli değildir (boşta TIDL
 p99 3,229 ↔ CPU 1,147 ms) ve 30 s canlı izlemedeki toplam süreç CPU payında da TIDL kazancı görülmedi (%44,1 ↔ %40,9, yukarıda).
 
-**Demo videosu çekimi** (`demo_cekim/take_183342.txt`, özet `OZET.md`): arka uç TIDL, kaynak
-`icm20948-spi+selftest`, uyarım öz-testtir (simüle). Cihaz anomalisi 8 Hz uyarımda 0,87 s, 3 Hz'de 1,02 s sonra
-başladı; uyarım kapanınca 0,67 / 1,02 s sonra bitti; dinlenmede cihaz alarmı yok; video 67 s. Çekim `poll`
-kipindedir (öz-test gereği): 609 pencerenin 236'sı "sensör geçersiz", ortalama çıkarım 1,92 ms.
+**Demo videosu çekimleri** (`demo_cekim/`, özet `OZET.md`): arka uç TIDL, kaynak `icm20948-spi+selftest`, uyarım
+öz-testtir (simüle). Yayımlanan video son çekimdir (`take_193452.*`, okuma kipi `fifo`; öz-test oranı ivme 478,5 /
+jiroskop 1709,9): 609 pencerede geçersiz 0; cihaz anomalisi 8 Hz uyarımda 0,29 s, 3 Hz'de 0,28 s sonra başladı ve her
+uyarım kapanınca bitti; dinlenmede cihaz alarmı yok; ortalama çıkarım 1,79 ms; video 64 s. Aynı gün ilk çekim
+(`take_183342.*`) `poll` kipindeydi (o sırada öz-test uyarımı yalnızca bu kipte çalışıyordu): 609 pencerenin 236'sı
+"sensör geçersiz", cihaz anomalisi 0,87 / 1,02 s sonra, ortalama çıkarım 1,92 ms. FIFO + öz-test tek oturumda sınandı.
 
 ## Model boyutu
 

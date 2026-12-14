@@ -1,6 +1,6 @@
 # Demo videosu rehberi
 
-Son güncelleme: 2026-12-14. Durum: **demo videosu 2026-12-14'te uzaktan erişim kartında çekildi (67 s, tek çekim;
+Son güncelleme: 2026-12-14. Durum: **demo videosu 2026-12-14'te uzaktan erişim kartında çekildi (64 s, tek çekim, okuma kipi `fifo`, geçersiz pencere 0;
 çekim günlüğü [`benchmarks/o1_2026-12-14/demo_cekim/`](../benchmarks/o1_2026-12-14/OZET.md)); henüz YouTube'a
 yüklenmedi, bağlantı eklenecek.** İlk uzaktan erişim
 oturumunda (2026-12-11) otomatik prova ve `demo_remote.sh` + pano gerçek O1'de çalıştı
@@ -289,7 +289,9 @@ zamanlayıcıyla tek tek örnekliyor, donanım FIFO'su kullanılmıyor; süreç 
 ICM-20948 donanım FIFO okuma kipi isteğe bağlıdır (`--imu-read-mode fifo` / `TINY_AERO_IMU_READ_MODE`).
 **2026-12-14 sonucu:** 240 s TIDL testinde geçersiz pencere 0, etkin hız 376,6 Hz, yanlış alarm 0
 ([`benchmarks/o1_2026-12-14/dayaniklilik_fifo/`](../benchmarks/o1_2026-12-14/OZET.md), [`SENSOR_INTEGRATION.md`](SENSOR_INTEGRATION.md) §3b, S6).
-FIFO + öz-test uyarımı kartta henüz doğrulanmadığı için demo çekimi yine `poll` kipindedir. Testi tekrarlamak için:
+FIFO + öz-test uyarımı da aynı gün kartta çalıştı: yayımlanan demo çekimi `TINY_AERO_IMU_READ_MODE=fifo` ile yapıldı
+ve 609 pencerede geçersiz 0 verdi (`poll` kipli ilk çekimde 236; tek oturum,
+[`OZET.md`](../benchmarks/o1_2026-12-14/OZET.md)). Varsayılan yine `poll`'dur. Testi tekrarlamak için:
 ```bash
 # takım klasöründen; çift tırnak: $PWD ve $HOME sudo'dan önce, kullanıcının değerleriyle açılır
 sudo bash -c "set +u; source /opt/t3-edgeai-env; export PYTHONPATH=$PWD/src;

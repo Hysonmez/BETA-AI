@@ -41,7 +41,8 @@
 7. **Sensör okuma.** Varsayılan kipte (`poll`) sürücü veri-hazır kesmesi ya da FIFO yerine 375 Hz'de yoklama
    yapar. Okuma ayrı iş parçacığında, sınırlı kuyrukla yapılır. Gerçek O1'deki etkisi ölçüldü: md. 28. Donanım
    FIFO okuma kipi isteğe bağlıdır (`--imu-read-mode fifo` / `TINY_AERO_IMU_READ_MODE`) ve kartta 240 s'lik testle
-   doğrulandı; FIFO + öz-test uyarımı kartta henüz doğrulanmadığı için varsayılan değildir ([SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §3b).
+   doğrulandı; FIFO + öz-test uyarımı da 2026-12-14 demo çekiminde kartta çalıştı (tek oturum). FIFO isteğe bağlı kalır,
+   varsayılan `poll`'dur ([SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §3b).
 8. **Sensör zinciri farkı.** Eğitim verisi ArduPilot'un filtrelediği IMU loglarından geliyor (ivme 20 Hz, jiro
    46 Hz); kartta ICM-20948 DLPF'si (ivme 23,9 Hz, jiro 51,2 Hz) yakın bant genişliğine ayarlandı ama filtre
    türleri farklıdır. Modelin en çok dayandığı ~100 Hz bileşeni her iki zincirde de durdurma bandındadır, yani
@@ -152,10 +153,10 @@
    (`--imu-read-mode fifo` / `TINY_AERO_IMU_READ_MODE`) 2026-12-14'te aynı koşulda kartta denendi: 240 s'de 2812
    pencere, geçersiz pencere 0, etkin hız 376,6 Hz, yanlış alarm 0 (`benchmarks/o1_2026-12-14/dayaniklilik_fifo/`).
    Sınırlar: FIFO testi 15 dk değil 240 s sürdü; FIFO isteğe bağlı kalır, varsayılan `poll`'dur; FIFO + öz-test
-   uyarımı uygulandı ama yalnızca simülatörde sınandı, kartta henüz doğrulanmadı (`src/tiny_aero/cli.py` açıkça
-   `fifo` istenmedikçe `poll` kullanır). Bu yüzden demo videosu `poll`
-   kipinde çekildi ve videoda "sensör geçersiz" pencereleri görünür (çekimde 609 pencerenin 236'sı;
-   `benchmarks/o1_2026-12-14/demo_cekim/take_183342.txt`) ([SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §3b).
+   uyarımı kartta yalnızca bir oturumda (2026-12-14 demo çekimi) çalıştırıldı: 609 pencerede geçersiz 0 (aynı gün `poll`
+   kipli ilk çekimde 236; `benchmarks/o1_2026-12-14/demo_cekim/take_193452.txt`, `take_183342.txt`). Yayımlanan demo
+   videosu bu FIFO çekimidir; `src/tiny_aero/cli.py` açıkça `fifo` istenmedikçe yine `poll` kullanır
+   ([SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §3b).
 29. **Bu küçük modelde TIDL CPU'dan hızlı değil ve CPU'yu boşaltmıyor.** Gerçek O1'de model tek başına TIDL ile
    1,37 ms, Cortex-A53 CPU ile 1,06 ms (2000 tekrar); 30 s canlı izlemede süreç TIDL ile tek çekirdeğin %44,1'ini, CPU
    arka ucuyla %40,9'unu kullandı. TIDL'e veri aktarma ve çağrı maliyeti ≈24 bin parametrelik (ONNX) modelin hesabından

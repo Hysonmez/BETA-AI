@@ -9,8 +9,8 @@ Son güncelleme: 2026-12-14.
 > (`fifo`) 2026-12-14'te kartta doğrulandı**: 240 s TIDL testinde geçersiz pencere 0, etkin hız 376,6 Hz
 > ([`benchmarks/o1_2026-12-14/`](../benchmarks/o1_2026-12-14/OZET.md), §3b). FIFO isteğe bağlıdır
 > (`--imu-read-mode fifo` / `TINY_AERO_IMU_READ_MODE`); varsayılan `poll` kalır. **Öz-test uyarımı FIFO kipinde
-> de uygulandı ve simülatörde sınandı, ama kartta henüz doğrulanmadı** (§3b "Öz-test"); bu yüzden öz-test
-> çalıştırması açıkça `fifo` istenmedikçe `poll` kullanır. DLPF seçimi ile eksen dönüşümü (§5, §6) hâlâ kartta
+> de 2026-12-14'te kartta çalıştı** (tek oturum; yayımlanan demo çekimi, 609 pencerede geçersiz 0; §3b "Öz-test");
+> öz-test çalıştırması yine açıkça `fifo` istenmedikçe `poll` kullanır. DLPF seçimi ile eksen dönüşümü (§5, §6) hâlâ kartta
 > doğrulanmadı.
 
 ## 1. Donanım bağlantısı
@@ -88,7 +88,7 @@ Seçim: `live`, `record` ve `learn` için `--imu-read-mode poll|fifo`; verilmezs
 ortam değişkeni (betik değiştirmeden denemek için), o da yoksa `poll`. Servis (`serve`) için yapılandırma
 anahtarı `"imu_read_mode": "poll"|"fifo"` (varsayılan `poll`; servis ortam değişkenine bakmaz). Kod:
 `Icm20948Config.read_mode`. **Varsayılan `poll` kalır:** FIFO kartta doğrulandı ama isteğe bağlıdır; öz-test
-uyarımı (demo) FIFO kipinde yalnızca simülatörde sınandı (aşağıda "Öz-test").
+uyarımı (demo) FIFO kipinde kartta yalnızca bir oturumda sınandı (aşağıda "Öz-test").
 
 `fifo` kipinin ayrıntıları (`icm20948_spi.py`, `Icm20948Provider._drain_fifo`):
 
@@ -127,11 +127,14 @@ uyarımı (demo) FIFO kipinde yalnızca simülatörde sınandı (aşağıda "Öz
   `max_consecutive_errors` (10) hatada `SensorError`. Hiç örnek üretmeyen taşma/hiza sıfırlamaları da aynı
   sayaca girer: çerçeve düzeni hiç tutmazsa (ör. çipin FIFO çerçevesi varsayılan 12 bayt değilse) sürücü
   sonsuza dek sıfırlamak yerine `SensorError` verir (`... drains without a sample`).
-- **Öz-test (ADR-0013). Durum: uygulandı, simülatörde sınandı, kartta henüz doğrulanmadı.** `selftest`
+- **Öz-test (ADR-0013). Durum: uygulandı, simülatörde sınandı, 2026-12-14'te kartta çalıştı (tek oturum).** `selftest`
   ölçüm komutu her zaman `poll` kullanır (go/no-go ölçümü O1'de çalıştırıldığı gibi kalır). Canlı öz-test
   uyarımı (`live --stimulus selftest*`) yalnızca `fifo` açıkça istenirse (`--imu-read-mode fifo` ya da
-  `TINY_AERO_IMU_READ_MODE=fifo`) FIFO kipinde çalışır ve "kartta henüz doğrulanmadı" uyarısı basar; hiçbir
-  şey istenmezse `poll` kalır. FIFO kipinde (`Icm20948Provider._fifo_stimulus_step`):
+  `TINY_AERO_IMU_READ_MODE=fifo`) FIFO kipinde çalışır ve bunu konsolda bir satırla bildirir; hiçbir
+  şey istenmezse `poll` kalır. Kartta sonuç (2026-12-14, `benchmarks/o1_2026-12-14/demo_cekim/take_193452.*`):
+  go/no-go ölçümünde (`poll`) öz-test oranı ivme 478,5 / jiroskop 1709,9; FIFO kipindeki demo çekiminde 609 pencerede
+  geçersiz 0, cihaz anomalisi 8 Hz uyarımda 0,29 s, 3 Hz'de 0,28 s sonra, her uyarım kapanınca normale dönüş,
+  dinlenmede alarm yok (aynı gün `poll` kipli ilk çekimde 236 / 609 geçersiz pencere). FIFO kipinde (`Icm20948Provider._fifo_stimulus_step`):
   - Kontrol dosyası her boşaltmadan sonra değerlendirilir; öz-test bitleri yalnızca **iki boşaltma
     arasında** yazılır (bank 2 oku-değiştir-yaz → bank 0), hiçbir zaman `FIFO_COUNT` ile `FIFO_R_W` okumaları
     arasına girmez. FIFO sıfırlanmaz; çip bank 2'deyken de çerçeve yazmaya devam eder.
@@ -170,10 +173,10 @@ testiyle aynı betikle karşılaştırıldı (`karsilastirma.json`):
 
 `sensor_stats` (`ozet.json`): `dropped` 0, `read_errors` 0, `fifo_resets` 0, `timestamp_reanchors` 0, `late` 1.
 Konsolda FIFO kipinin kullanıldığı doğrulandı. Yapılmayanlar: test 15 dk değil 240 s sürdü; kısa
-`record --imu-read-mode fifo` ile eksen/işaret karşılaştırması bu oturumda kayıtlı değil. Varsayılan `fifo`
-yapılmadı, çünkü demo için gereken öz-test uyarımı o tarihte yalnızca `poll` kipinde çalışıyordu (FIFO desteği
-sonradan eklendi, kartta henüz doğrulanmadı; §3b "Öz-test"); bu yüzden demo videosu `poll` kipinde
-çekildi ve "sensör geçersiz" pencereleri gösterir (çekimde 609 pencerenin 236'sı).
+`record --imu-read-mode fifo` ile eksen/işaret karşılaştırması bu oturumda kayıtlı değil. Bu test sırasında öz-test
+uyarımı henüz yalnızca `poll` kipinde çalışıyordu; FIFO desteği sonradan eklendi ve aynı gün demo çekiminde kartta
+çalıştı (§3b "Öz-test"). Yayımlanan demo videosu bu FIFO çekimidir (609 pencerede geçersiz 0; `poll` kipli ilk
+çekimde 236). Sonuç tek oturumluk olduğu ve 15 dk FIFO testi yapılmadığı için varsayılan `fifo` yapılmadı, `poll` kalır.
 
 S6 kart kontrol listesi (`fifo` kipinin DS-000189'a karşı yeniden doğrulanmamış varsayımları; kartta takılma
 ya da hiza sorunu görülürse ilk bakılacak yerler):
@@ -269,7 +272,7 @@ O1'de ölçülen (2026-12-11): ivme 442,8 / 436,8 / 532,5 mg (x / y / z, gürül
 okur ve bitleri yalnızca durum değiştiğinde yazar (bank 2 → yaz → bank 0). Kaynak kimliği
 `icm20948-spi+selftest` olur, örneklerin `meta` alanında `stimulus` ve `stimulus_mode` taşınır. Bu kartın
 hareketi değildir. Yukarıdaki akış `poll` kipidir; FIFO kipinde bitler boşaltmalar arasında yazılır ve etiketler
-çerçeve zaman damgalarına göre verilir (§3b "Öz-test"; simülatörde sınandı, kartta henüz doğrulanmadı).
+çerçeve zaman damgalarına göre verilir (§3b "Öz-test"; 2026-12-14 demo çekiminde kartta çalıştı).
 `scripts/demo_remote.sh`, `TINY_AERO_IMU_READ_MODE` tanımlıysa onu öğrenme ve canlı izlemeye
 `--imu-read-mode` olarak geçirir ve `--prepare` değerini `--show`'a taşır.
 Simülatör: `training/sim_icm.py` (varsayılan büyüklükler), testler: `tests/test_stimulus.py`.
@@ -311,4 +314,4 @@ python -m pytest tests/test_sensors.py -q      # 2026-12-13: 84 passed
 | S3 | Eksen dönüşüm matrisi | §6 |
 | S4 | Kartta doğrulama | **Yapıldı (2026-12-11):** 375,0 Hz, 3 s'de 0 kayıp ve 0 okuma hatası, 25 s ve 15 dk canlı akış (`benchmarks/o1_2026-12-11/`). FIFO kipi 2026-12-14'te doğrulandı (S6). Açık: DLPF/eksen (§5, §6) |
 | S5 | Root gereksinimi | **Kontrol edildi:** `/dev/spidev0.3` root:spi 660; oturumda root ile çalışıldı (`oturum_olcumleri/on_kontrol.txt`) |
-| S6 | FIFO kipinin kartta doğrulanması | **Yapıldı (2026-12-14):** 240 s `live --imu-read-mode fifo`, geçersiz pencere 0 (`poll`: %2,4); §3b. Varsayılan `poll` kalır. FIFO + öz-test uyarımı uygulandı, simülatörde sınandı, kartta henüz doğrulanmadı (§3b) |
+| S6 | FIFO kipinin kartta doğrulanması | **Yapıldı (2026-12-14):** 240 s `live --imu-read-mode fifo`, geçersiz pencere 0 (`poll`: %2,4); §3b. Varsayılan `poll` kalır. FIFO + öz-test uyarımı 2026-12-14 demo çekiminde kartta çalıştı, 609 pencerede geçersiz 0 (tek oturum; §3b) |

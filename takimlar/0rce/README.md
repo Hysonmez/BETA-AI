@@ -5,10 +5,11 @@ internetsiz bildiren bir sistem sağlığı izleme uygulaması.
 
 ![Gerçek O1 üzerinde canlı pano: CİHAZ ANOMALİSİ](docs/img/o1_canli_pano_cihaz_anomalisi.jpg)
 
-*Gerçek T3 Gemstone O1 (organizatörün uzaktan erişim kartı), 2026-12-14 kesintisiz demo çekiminden bir kare. Kart
+*Gerçek T3 Gemstone O1 (organizatörün uzaktan erişim kartı), 2026-12-14 ilk kesintisiz demo çekiminden (`poll` kipi) bir kare. Kart
 hareket etmiyor; titreşim yerine sensörün 8 Hz öz-test uyarımı açık (benzetim, ekranda mavi şeritle yazılı) ve
 öğren-izle katmanı bunu CİHAZ ANOMALİSİ olarak işaretliyor. Sağdaki CNN paneli masadaki kart için teşhis değildir.
-Durum makinesindeki SENSÖR GEÇERSİZ, yoklamalı okumadaki zaman boşluğundan (validator: timestamp_gap) gelir. Makine
+Durum makinesindeki SENSÖR GEÇERSİZ, yoklamalı okumadaki zaman boşluğundan (validator: timestamp_gap) gelir; yayımlanan
+video aynı günün FIFO kipindeki son çekimidir ve orada geçersiz pencere yoktur. Makine
 kimliği karede gizlendi. Kanıt: [take_183342.txt](benchmarks/o1_2026-12-14/demo_cekim/take_183342.txt) (18:34:00,
 skor 156.9/10.1).*
 
@@ -84,7 +85,8 @@ ile gömme özniteliği vermesidir. Genellemeyi artırmak için önceden kayıtl
   Ayar: ±8 g, ±2000 °/s, **375 Hz**; kartta 375,0 Hz örnekleme ölçüldü.
 - **Okuma kipi:** varsayılan `poll` (zamanlayıcıyla yoklama). Donanım FIFO'lu okuma kipi isteğe bağlıdır
   (`--imu-read-mode fifo` ya da `TINY_AERO_IMU_READ_MODE=fifo`) ve O1'de doğrulandı: 240 s testte geçersiz pencere 0
-  (`poll`: %2,4). Varsayılan `poll` kalır, çünkü FIFO + öz-test uyarımı kartta henüz doğrulanmadı
+  (`poll`: %2,4). FIFO + öz-test uyarımı da 2026-12-14'te kartta çalıştı (tek oturum; demo çekiminde 609 pencerede
+  geçersiz 0). FIFO isteğe bağlı kalır, varsayılan `poll`'dur; demo `TINY_AERO_IMU_READ_MODE=fifo` ile çekildi
   ([docs/SENSOR_INTEGRATION.md](docs/SENSOR_INTEGRATION.md) §3b).
 - **Demo düzeneği:** takımın kendi kartı yok; organizatörün uzaktan erişim kartı kullanılır. Karta dokunulamadığı
   için uyarım sensörün kendi öz-testiyle verilir ([ADR-0013](docs/adr/0013-remote-board-demo.md)).
@@ -188,14 +190,15 @@ sınıf bazında sonuçlar, bilimsel bulgular, sağlık katmanları, genelleme, 
 
 ## Demo videosu
 
-**Video 2026-12-14'te çekildi (67 s, tek çekim, kurgusuz); henüz YouTube'a yüklenmedi, bağlantı buraya
+**Video 2026-12-14'te çekildi (64 s, tek çekim, kurgusuz); henüz YouTube'a yüklenmedi, bağlantı buraya
 eklenecek.** Organizatörün uzaktan erişim kartında çekildi; karta dokunulamadığı için uyarım sensörün öz-testiyle
 verildi ve ekranda "simüle" diye yazılıdır (organizatör, 2026-12-14: uzaktan erişim kartlarında fiziksel müdahale
 gerektiren veri simüle olduğu belirtilerek kullanılabilir). Video mekanik arıza teşhisi değil, gerçek ICM-20948
 verisinin O1'de TIDL ile gerçek zamanlı işlendiğini ve öğren-izle katmanının sapmayı yakaladığını gösterir: çekim
-günlüğünde cihaz anomalisi 8 Hz uyarımda 0,87 s, 3 Hz'de 1,02 s sonra başladı, uyarım kapanınca 0,67 / 1,02 s sonra
-bitti, dinlenmede cihaz alarmı olmadı ([çekim özeti](benchmarks/o1_2026-12-14/OZET.md)). Çekim sırasında öz-test yalnızca
-`poll` kipinde çalıştığı için videoda "sensör geçersiz" pencereleri görünür (çekimde 609 pencerenin 236'sı).
+günlüğünde cihaz anomalisi 8 Hz uyarımda 0,29 s, 3 Hz'de 0,28 s sonra başladı, her uyarım kapanınca bitti, dinlenmede
+cihaz alarmı olmadı ([çekim özeti](benchmarks/o1_2026-12-14/OZET.md), `take_193452.*`). Çekim donanım FIFO okuma
+kipindedir (`TINY_AERO_IMU_READ_MODE=fifo`): 609 pencerenin hiçbiri "sensör geçersiz" değildir (aynı gün `poll` kipli
+ilk çekimde 236'sı geçersizdi).
 Test verisinin avantaj sağlamadığı: bölme uçuş bazlıdır ve videodaki canlı akış modelin hiç görmediği veridir.
 Ayrıntı: [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md), [docs/SONUCLAR_AYRINTI.md §12](docs/SONUCLAR_AYRINTI.md).
 

@@ -230,8 +230,8 @@ bir kısmı motordan değil uçuştan geliyor: NO_FAULT1 sağlam uçuşu, dışa
   sürücü sensörü donanım FIFO'su olmadan zamanlayıcıyla yokluyor; Linux süreci kısa süre beklettiğinde örnek
   kaçıyor ve sistem tasarlandığı gibi alarm yerine SENSOR_INVALID'e geçiyor. Bu kayıp, sentetik kaynakla yapılan
   kart dışı testlerde görülemezdi. Düzeltme olarak ICM-20948 donanım FIFO'su ile okuma kipi sonradan eklendi; isteğe bağlıdır
-  (`--imu-read-mode fifo` ya da `TINY_AERO_IMU_READ_MODE=fifo`; varsayılan `poll`, çünkü öz-test uyarımı `poll`
-  gerektirir). 2026-12-14'te kartta 240 s'lik testte geçersiz pencere 0, etkin hız 376,6 Hz, yanlış alarm 0
+  (`--imu-read-mode fifo` ya da `TINY_AERO_IMU_READ_MODE=fifo`; varsayılan `poll`; FIFO + öz-test uyarımı da
+  2026-12-14 demo çekiminde kartta çalıştı). 2026-12-14'te kartta 240 s'lik testte geçersiz pencere 0, etkin hız 376,6 Hz, yanlış alarm 0
   ([`benchmarks/o1_2026-12-14/dayaniklilik_fifo/`](../benchmarks/o1_2026-12-14/OZET.md), [SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md))
   ([`benchmarks/o1_2026-12-11/dayaniklilik_15dk/`](../benchmarks/o1_2026-12-11/README.md)).
 
@@ -323,11 +323,12 @@ kısım" altındadır (TIDL bu modelde hız ya da CPU kazancı sağlamıyor). T�
 
 ## 12. Demo: nerede, nasıl, neyi gösterir
 
-2026-12-14'te uzaktan erişim kartında çekildi: 67 s, tek çekim, kurgusuz; henüz YouTube'a yüklenmedi, bağlantı
-burada ve başvuru formunda paylaşılacak. Çekim günlüğüne göre (arka uç TIDL, kaynak `icm20948-spi+selftest`,
-uyarım ekranda "öz-test, simüle") cihaz anomalisi 8 Hz uyarımda 0,87 s, 3 Hz'de 1,02 s sonra başladı, uyarım
-kapanınca 0,67 / 1,02 s sonra bitti, dinlenmede cihaz alarmı olmadı. Çekim sırasında öz-test yalnızca `poll` kipinde çalıştığı için videoda
-"sensör geçersiz" pencereleri görünür (609 pencerenin 236'sı) ([`benchmarks/o1_2026-12-14/OZET.md`](../benchmarks/o1_2026-12-14/OZET.md)).
+2026-12-14'te uzaktan erişim kartında çekildi: 64 s, tek çekim, kurgusuz; henüz YouTube'a yüklenmedi, bağlantı
+burada ve başvuru formunda paylaşılacak. Çekim günlüğüne göre (`take_193452.*`; arka uç TIDL, kaynak
+`icm20948-spi+selftest`, uyarım ekranda "öz-test, simüle") cihaz anomalisi 8 Hz uyarımda 0,29 s, 3 Hz'de 0,28 s sonra
+başladı, her uyarım kapanınca bitti, dinlenmede cihaz alarmı olmadı. Çekim donanım FIFO okuma kipindedir
+(`TINY_AERO_IMU_READ_MODE=fifo`): 609 pencerenin hiçbiri "sensör geçersiz" değildir (aynı gün `poll` kipli ilk çekimde
+236'sı; FIFO + öz-test tek oturumda sınandı) ([`benchmarks/o1_2026-12-14/OZET.md`](../benchmarks/o1_2026-12-14/OZET.md)).
 Organizatör 2026-12-14'te (WhatsApp bilgi grubu) uzaktan erişim kartlarında fiziksel müdahale gerektiren verinin
 simüle olduğu belirtilerek simüle edilebileceğini bildirdi. Akış önce 2026-12-11'de prova edilmişti (bu bölümün devamı).
 
