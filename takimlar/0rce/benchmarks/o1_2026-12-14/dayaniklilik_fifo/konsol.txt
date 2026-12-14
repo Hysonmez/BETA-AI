@@ -1,0 +1,36 @@
+libtidl_onnxrt_EP loaded 0xaaaafef819f0 
+Final number of subgraphs created are : 1, - Offloaded Nodes - 14, Total Nodes - 14 
+APP: Init ... !!!
+1059987.462693 s: MEM: Init ... !!!
+1059987.462799 s: MEM: Initialized DMA HEAP (fd=5) !!!
+1059987.463064 s: MEM: Init ... Done !!!
+1059987.463115 s: IPC: Init ... !!!
+1059987.476460 s: IPC: Init ... Done !!!
+REMOTE_SERVICE: Init ... !!!
+REMOTE_SERVICE: Init ... Done !!!
+1059987.487742 s: GTC Frequency = 200 MHz
+APP: Init ... Done !!!
+1059987.488078 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_ERROR
+1059987.488134 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_WARNING
+1059987.488166 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_INFO
+1059987.489264 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-0 
+1059987.489714 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-1 
+1059987.490433 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-2 
+1059987.490856 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-3 
+1059987.490952 s:  VX_ZONE_INFO: [tivxInitLocal:202] Initialization Done !!!
+1059987.491011 s:  VX_ZONE_INFO: Globally Disabled VX_ZONE_INFO
+[tiny-aero] model=tmn-w-375hz-dcyf-sev-v2 backend=tidl providers=['TIDLExecutionProvider', 'CPUExecutionProvider']
+[tiny-aero] IMU read mode: fifo (hardware FIFO; NOT yet verified on the O1 board)
+[tiny-aero] LIVE sensor: icm20948-spi @ 375.0 Hz
+{"samples": 90080.0, "windows": 2812.0, "invalid_windows": 0.0, "peak_rss_mb": 59.5703125, "elapsed_s": 239.202872404, "infer_mean_ms": 1.824512501422475, "infer_p95_ms": 2.1076649499999998, "infer_p99_ms": 2.9897117799999946, "e2e_mean_ms": 24.078015707181184, "e2e_p95_ms": 33.752115072260835, "e2e_p99_ms": 39.62244698848792}
+APP: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... Done !!!
+1060227.011606 s: IPC: Deinit ... !!!
+1060227.013039 s: IPC: DeInit ... Done !!!
+1060227.013175 s: MEM: Deinit ... !!!
+1060227.013219 s: DDR_SHARED_MEM: Alloc's: 9 alloc's of 1781072 bytes 
+1060227.013249 s: DDR_SHARED_MEM: Free's : 9 free's  of 1781072 bytes 
+1060227.013276 s: DDR_SHARED_MEM: Open's : 0 allocs  of 0 bytes 
+1060227.013321 s: MEM: Deinit ... Done !!!
+APP: Deinit ... Done !!!

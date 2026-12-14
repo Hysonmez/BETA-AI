@@ -1,0 +1,14 @@
+{
+ "kaynak_depo": "https://github.com/sametyilmaztemel/challenge-01.git",
+ "dal": "main",
+ "klon_commit": "ea64bcf0b120ac9b1fefe7841a57147c0c24fcf7",
+ "calistir_commit": "ea64bcf0b120ac9b1fefe7841a57147c0c24fcf7",
+ "commit_disi_degisiklik": false,
+ "durum": "basarili",
+ "hata": null,
+ "metrik_adi": "macro_f1",
+ "metrik_degeri": 0.949904,
+ "tidl_aktif": 1.0,
+ "temiz": true,
+ "not": "ozet.json içindeki ortam.makine (kartın ana makine adı) arşivlenirken '<kaldirildi>' yapıldı"
+}

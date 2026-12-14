@@ -1,0 +1,40 @@
+{
+ "fifo": {
+  "pencere": 2812,
+  "gecersiz_pencere": 0,
+  "gecersiz_oran": 0.0,
+  "gecersiz_nedenleri": {},
+  "etkin_ornekleme_hz": 376.60337873301137,
+  "gecerli_pencerede_alarm_etiketi": 0,
+  "anomaly_durumuna_gecis": 0,
+  "cikarim_ort_ms": 1.824512501422475,
+  "cikarim_p99_ms": 2.9897117799999946,
+  "tepe_bellek_mb": 59.4453125,
+  "sure_s": 239.190631542,
+  "kaynak": "icm20948-spi",
+  "arka_uc": "tidl",
+  "ozet_kaydi_var": true
+ },
+ "fifo_okuma_modu_kullanildi": true,
+ "kuru_calistirma": false,
+ "poll_2026_12_11": {
+  "pencere": 10546,
+  "gecersiz_pencere": 255,
+  "gecersiz_oran": 0.024179783804285985,
+  "gecersiz_nedenleri": {
+   "timestamp_gap": 255
+  },
+  "etkin_ornekleme_hz": 371.96388818349294,
+  "gecerli_pencerede_alarm_etiketi": 0,
+  "anomaly_durumuna_gecis": 0,
+  "cikarim_ort_ms": 1.7403929911814904,
+  "cikarim_p99_ms": 2.0751719499999997,
+  "tepe_bellek_mb": 59.828125,
+  "sure_s": 907.5289583850001,
+  "kaynak": "icm20948-spi",
+  "arka_uc": "tidl",
+  "ozet_kaydi_var": true
+ },
+ "poll_kaynak": "benchmarks/o1_2026-12-11/dayaniklilik_15dk/live_tidl_15dk.jsonl.gz",
+ "yontem_notu": "İki sütun da ham kayıtlardan bu betikle aynı yöntemle yeniden hesaplandı: süre = summary kaydındaki elapsed_s, p99 = pencere latency_ms değerlerinin numpy yüzdeliği. Bu yüzden poll (2026-12-11) sütunu, o klasördeki ozet.json/README ile son basamakta farklı olabilir (ör. süre 907,5 / 907,2 s); bu bir çelişki değil, hesap yöntemi farkıdır."
+}

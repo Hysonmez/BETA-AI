@@ -1,0 +1,3 @@
+{"kaynak": "icm20948-spi", "backend": "tidl", "model_version": "tmn-w-375hz-dcyf-sev-v2", "pencere": 2812, "sure_s": 238.9, "etiketler": {"idle": 2812}, "gecersiz_pencere": 0, "sorunlar": {}, "cikarim_ms": {"ort": 1.824512501422475, "medyan": 1.754272, "p95": 2.106958, "p99": 2.994189, "max": 14.731541}, "durum_gecisleri": [["INITIALIZING", "NORMAL", "normal windows"]], "saglik_min": 100.0, "erken_uyari_sayisi": 0}
+ozet {'samples': 90080.0, 'windows': 2812.0, 'peak_rss_mb': 59.4453125, 'elapsed_s': 239.190631542, 'e2e_p95_ms': 33.752115072260835, 'dropped_out_of_order': 0, 'queue_overflow': 0}
+dakika {0: 1.84, 1: 1.815, 2: 1.828, 3: 1.815}
