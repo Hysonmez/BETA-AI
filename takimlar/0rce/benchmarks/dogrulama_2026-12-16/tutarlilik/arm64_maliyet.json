@@ -1,0 +1,1 @@
+{"what": "ConsistencyMonitor.update per idle window, ARM64 container (Neoverse-N1, numpy 1.21, --cpus=1.5), board CSV windows x3", "n": 2100, "mean_us": 74.78064047619047, "p50_us": 71.48, "p95_us": 89.84294999999999, "p99_us": 139.49139999999974, "numpy": "1.21.5"}

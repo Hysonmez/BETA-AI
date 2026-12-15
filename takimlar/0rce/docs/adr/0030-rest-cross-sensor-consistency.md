@@ -1,6 +1,8 @@
 # ADR-0030: Dinlenmede sensörler arası tutarlılık (ön kayıt)
 
-- Durum: Ön kayıt (2026-12-15). Kural, eşikler ve veri kümeleri **değerlendirme koşusundan önce** yazıldı ve commit
+- Durum: Kabul; sonuç **olumsuz** (K1 geçti, K2'nin tespit kısmı 40/40 geçti, K2'nin "üç IMU" kapsama koşulu
+  sağlanmadı: `NO_FAULT4` IMU 1'de hiç dinlenme penceresi yok). İzleyici isteğe bağlı ve varsayılan kapalı kalır.
+  Ön kayıt commit'i `fae907c` (2026-12-15). Kural, eşikler ve veri kümeleri **değerlendirme koşusundan önce** yazıldı ve commit
   edildi. "Karar" bölümü sonuçlar görüldükten sonra değiştirilmez; sapma olursa "Sonuç" bölümündeki
   "Plandan sapmalar"da gerekçesiyle yazılır.
 - İlgili: `src/tiny_aero/health.py` (`HealthTracker` jiroskop bias/kayma izleyicisi; bu ADR onu değiştirmez),
@@ -143,4 +145,38 @@ etiketler. Kart koşusu bu ADR'nin kararına girmez (kart şu an erişilebilir d
 
 ## Sonuç
 
-(Değerlendirmeden sonra doldurulacak.)
+Ayrıntı ve dosyalar: `benchmarks/dogrulama_2026-12-16/tutarlilik/README.md`. Değerlendirme ön kayıt commit'inden
+(`fae907c`) sonra, betik değiştirilmeden bir kez çalıştırıldı.
+
+| Denetim | Sonuç |
+|---|---|
+| K1 — B1 kart ham dinlenme (700 dinlenme penceresi) | **0 bayrak** (norm 0,988–0,992 g, eğim ≤ 0,074°, jiroskop artığı ≤ 0,053 °/s) |
+| K1 — V1 `NO_FAULT4` IMU 0 / IMU 2 (211 / 211 dinlenme penceresi) | **0 bayrak** |
+| K1 — V1 `NO_FAULT4` IMU 1 | 0 dinlenme penceresi → ölçülemedi (kural "üç IMU'nun tamamında sıfır" diyor; sıfır pencerede sıfır bayrak boş bir geçiştir) |
+| K2 — tespit (değerlendirilebilen tüm denemeler) | **40/40**: ölçek +%5 4/4, jiroskop +1 °/s 12/12, takılı kanal 24/24; jiroskop 1., diğerleri 2. dinlenme penceresinde |
+| K2 — her tür üç IMU'da | **sağlanmadı**: yalnız IMU 0 ve IMU 2 |
+| Bilgi — B2 kart JSONL vekili (5 günlük) | 0 açılış; bias değişimi en çok 0,129 °/s |
+| Bilgi — V2 `FAULT_M3_5/_10` | IMU 0/2'de 0 bayrak; IMU 1'de dinlenme penceresi yok |
+| Bilgi — (c) jiroskop basamaklarında aralık sonu etiketi | 12/12 `aciklanamayan` (beklenen) |
+| Bilgi — CPU, dinlenme penceresi başına | Mac ort. 84 µs; ARM64 kapsayıcısı ort. 75 µs, p99 139 µs (≈ %0,1 çekirdek; kartta ölçülmedi) |
+
+**Karar: olumsuz.** Ön kayıtlı kural K1 ve K2'nin birlikte, K2'nin de üç IMU kapsamasıyla sağlanmasını istiyordu;
+IMU 1 hiç dinlenme penceresi vermediği için kural sağlanmadı. Bu bir eşik hatası değil, dağıtılmış dinlenme kapısının
+(`idle_gate`, eğitim işletim pencerelerinden türetilmiş, bu ADR'nin parametresi değil) IMU 1'in yer gürültüsünü
+(ivme AC RMS ≈ 0,08–0,09 m/s², kapı 0,060) "çalışıyor" saymasıdır. Kapı değiştirilmedi; değiştirmek jüri
+davranışını etkileyen ayrı bir karar olur.
+
+Yorum (karar değil): ölçülebildiği her yerde (kart ham dinlenmesi, iki doğrulama IMU'su) yanlış bayrak yok ve tüm
+enjeksiyonlar 1–2 pencerede yakalandı; eşikler ile gözlenen değerler arasında geniş pay var (norm sapması ≤ %0,4,
+jiroskop artığı ≤ 0,19 °/s ↔ eşikler %3/%2 ve 0,5 °/s). Ancak: (1) kart verisinde sıcaklık yok, (c) kartta hiç
+denenmedi; doğrulama verisinde sıcaklık aralığı < 1 °C olduğundan `sicaklik_iliskili` dalı gerçek veride hiç
+çalışmadı (yalnız birim testinde); (2) kart B1 yalnız 60 s; uzun dinlenmede (ısınma) jiroskop tabanının 0,5 °/s'yi
+aşıp aşmadığı bilinmiyor (B2 vekili 10 dk'da en çok 0,13 °/s gösteriyor). İzleyici `TINY_AERO_CONSISTENCY=1` ile
+açılabilir; kart koşusu için `scripts/board_consistency_check.sh` hazır (ARM64 kapsayıcısında `--dry-run` geçti,
+çıktısı SİMÜLASYON olarak etiketli).
+
+### Plandan sapmalar
+
+- Yok. Betik, eşikler ve veri kümeleri ön kayıttaki gibi kullanıldı. IMU 1'in neden dinlenme penceresi vermediği
+  değerlendirmeden **sonra** tanı amaçlı bakıldı (`ac_rms`, NO_FAULT4 ilk yer parçası); bu sonuçlara ya da karara
+  geri beslenmedi.
