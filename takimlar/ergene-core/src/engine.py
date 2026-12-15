@@ -441,7 +441,7 @@ def compute_zoom_crop(orig_w, orig_h, target_hw):
     return (cx1, cy1, cx1 + side, cy1 + side)
 
 
-def merge_foveated_detections(full_dets, zoom_dets, crop_rect, orig_wh, conf_threshold, iou_threshold=0.55):
+def merge_foveated_detections(full_dets, zoom_dets, crop_rect, orig_wh, conf_threshold, iou_threshold=0.55, zoom_score_boost=1.0):
     f_boxes, f_scores, f_cids = full_dets
     z_boxes, z_scores, z_cids = zoom_dets
     if crop_rect is None or len(z_boxes) == 0:
@@ -470,6 +470,8 @@ def merge_foveated_detections(full_dets, zoom_dets, crop_rect, orig_wh, conf_thr
     z_boxes_s[:, [0, 2]] += float(cx1)
     z_boxes_s[:, [1, 3]] += float(cy1)
     z_scores_s = z_scores[keep_z]
+    if zoom_score_boost != 1.0:
+        z_scores_s = np.minimum(0.99, z_scores_s * float(zoom_score_boost)).astype(np.float32)
     z_cids_s = z_cids[keep_z]
 
     if len(f_boxes) == 0:

@@ -1062,6 +1062,131 @@ refreshVideos();
 """
 
 
+CALIBRATE_HTML = r"""<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ErgeneCore · Kamera Hizalama &amp; Oto-Etiket Stüdyosu</title>
+<style>
+body{margin:0;padding:14px 18px 28px;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#060a11;color:#e6edf7;}
+.wrap{max-width:1360px;margin:0 auto;display:grid;grid-template-columns:1.75fr 1fr;gap:14px;align-items:start;}
+.card{background:#0d1422;border:1px solid #1e2d47;border-radius:12px;padding:14px;margin-bottom:14px;}
+.top{max-width:1360px;margin:0 auto 12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;background:#0d1422;border:1px solid #1e2d47;border-radius:12px;padding:10px 14px;}
+h1{margin:0;font-size:16px;}
+.btn{cursor:pointer;border:1px solid #2b3f63;background:#132038;color:#e6edf7;padding:8px 12px;border-radius:8px;font-size:13px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:6px;}
+.btn:hover{border-color:#38bdf8;background:#1a2d4d;}
+.btn-primary{background:rgba(56,189,248,.2);border-color:#38bdf8;color:#e0f2fe;}
+.btn-ok{background:rgba(34,197,94,.22);border-color:#22c55e;color:#dcfce7;width:100%;justify-content:center;padding:12px;font-size:14px;}
+select{width:100%;padding:9px 10px;border-radius:8px;background:#111b2e;border:1px solid #2b3f63;color:#e6edf7;font-size:13px;margin:6px 0 10px;}
+img{width:100%;border-radius:10px;background:#000;display:block;border:1px solid #1e2d47;}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+.pill{font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:#111b2e;border:1px solid #2b3f63;color:#93c5fd;}
+.counts{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:10px;max-height:260px;overflow-y:auto;}
+.cnt-item{background:#111b2e;border:1px solid #1e2d47;border-radius:7px;padding:6px 8px;font-size:12px;display:flex;justify-content:space-between;}
+.msg{margin-top:10px;padding:8px 10px;border-radius:8px;font-size:12px;background:#111b2e;border:1px solid #2b3f63;color:#bae6fd;min-height:36px;}
+@media(max-width:960px){.wrap{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>ErgeneCore · Kamera Hizalama &amp; v3 Oto-Etiket Stüdyosu</h1>
+  <div style="display:flex;gap:8px;align-items:center;">
+    <span id="bg-st" class="pill">BG: Bekleniyor</span>
+    <span id="res-st" class="pill">Kamera: -</span>
+    <a class="btn" href="/">Ana Kokpite Don</a>
+  </div>
+</div>
+<div class="wrap">
+  <div class="card">
+    <img id="stream" src="/stream.mjpg" alt="Canli Kamera" onerror="setTimeout(()=>{this.src='/stream.mjpg?t='+Date.now()},800)">
+    <div class="row">
+      <button id="btn-grid" class="btn btn-primary" onclick="toggleGrid()">Hizalama Izgarasi: ACIK</button>
+      <button class="btn" onclick="calibrateBg()">1. Bos Pisti Ogren (2sn)</button>
+      <button class="btn" onclick="clearBg()">Kalibrasyonu Sifirla</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3 style="margin:0 0 8px;font-size:13px;color:#93c5fd;text-transform:uppercase;">2. Tek Parca Birak &amp; Oto-Etiketle</h3>
+    <p style="margin:0 0 10px;font-size:12px;color:#94a3b8;line-height:1.45;">
+      Once kamerayi hizalayip <b>Bos Pisti Ogren</b> tusuna basin. Sonra piste tek bir parca birakin (yesil <b>OTO-ETIKET KUTUSU</b> cikinca) asagidan sinifini secip <b>Space</b> veya dugmeye basin.
+    </p>
+    <label style="font-size:12px;color:#cbd5e1;font-weight:600;">Etiketlenecek Sinif:</label>
+    <select id="cls-sel"><option value="EMPTY_BG">EMPTY_BG (Bos Pist Negatifi)</option></select>
+    <button class="btn btn-ok" onclick="captureSample()">Kareyi Kaydet (Space)</button>
+    <div id="msg" class="msg">Hazir. Hizalama izgarasi aciliyor...</div>
+    <div style="margin-top:12px;font-size:12px;color:#93c5fd;font-weight:700;">Toplanan v3 Seti: <span id="tot-cnt">0</span> kare</div>
+    <div id="counts" class="counts"></div>
+  </div>
+</div>
+<script>
+let gridOn = true;
+async function postCtrl(action, extra){
+  const r = await fetch("/api/control", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(Object.assign({action}, extra || {}))});
+  return r.json();
+}
+function setMsg(t){ document.getElementById("msg").textContent = t; }
+async function toggleGrid(){
+  gridOn = !gridOn;
+  document.getElementById("btn-grid").textContent = "Hizalama Izgarasi: " + (gridOn ? "ACIK" : "KAPALI");
+  await postCtrl("set_align_grid", {enabled: gridOn});
+}
+async function calibrateBg(){
+  await postCtrl("calibrate_bg", {duration: 2.0});
+  setMsg("Bos pist ogreniliyor (2 sn sabit tutun)...");
+}
+async function clearBg(){
+  await postCtrl("clear_bg", {});
+  setMsg("Kalibrasyon sifirlandi.");
+}
+function renderStats(d){
+  document.getElementById("tot-cnt").textContent = String(d.total || 0);
+  const by = d.by_class || {};
+  const keys = Object.keys(by).sort();
+  document.getElementById("counts").innerHTML = keys.length ? keys.map(k => "<div class='cnt-item'><span>" + k + "</span><b>" + by[k] + "</b></div>").join("") : "<div style='color:#64748b;font-size:12px;'>Henuz kare kaydedilmedi</div>";
+}
+async function captureSample(){
+  const cls = document.getElementById("cls-sel").value;
+  setMsg("Kaydediliyor...");
+  const res = await postCtrl("capture_labeled", {class_name: cls});
+  if(res.ok){
+    setMsg("Kaydedildi: " + res.file + " (" + res.boxes + " kutu)");
+    renderStats(res);
+  }else{
+    setMsg("Uyari: " + (res.error || "kayit basarisiz"));
+  }
+}
+async function init(){
+  await postCtrl("set_align_grid", {enabled: true});
+  const st = await postCtrl("dataset_stats", {});
+  if(st && st.classes){
+    const sel = document.getElementById("cls-sel");
+    st.classes.forEach(c => { const o = document.createElement("option"); o.value = c; o.textContent = c; sel.appendChild(o); });
+    renderStats(st);
+  }
+  setMsg("Hizalama izgarasi acik. Kamerayi pistin ustune sabitleyip Bos Pisti Ogren tusuna basin.");
+}
+async function poll(){
+  try{
+    const r = await fetch("/api/status");
+    const d = await r.json();
+    if(d.camera_res) document.getElementById("res-st").textContent = "Kamera: " + d.camera_res;
+    const bg = d.bg || {};
+    document.getElementById("bg-st").textContent = bg.calibrating ? ("BG: Ogreniyor " + bg.remaining_sec + "s") : (bg.has_reference ? "BG: REF AKTIF" : "BG: Pasif");
+  }catch(_){}
+}
+window.addEventListener("keydown", e => {
+  if(e.code === "Space" && document.activeElement.tagName !== "SELECT"){ e.preventDefault(); captureSample(); }
+});
+window.addEventListener("beforeunload", () => { navigator.sendBeacon("/api/control", JSON.stringify({action:"set_align_grid", enabled:false})); });
+init();
+setInterval(poll, 600);
+</script>
+</body>
+</html>
+"""
+
+
 class AsyncSnapshotWriter:
     def __init__(self, snapshot_dir, max_snapshots, rec_lock):
         self._dir = Path(snapshot_dir)
@@ -1545,6 +1670,10 @@ def start_web_server(port, state):
             req_path = self.path.split("?", 1)[0]
             if req_path == "/" or req_path == "/index.html":
                 self._send_bytes(200, "text/html; charset=utf-8", DASHBOARD_HTML.encode("utf-8"))
+                return
+
+            if req_path == "/calibrate":
+                self._send_bytes(200, "text/html; charset=utf-8", CALIBRATE_HTML.encode("utf-8"))
                 return
 
             if req_path == "/api/status":

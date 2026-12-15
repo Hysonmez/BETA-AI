@@ -163,6 +163,26 @@ class UdpTelemetrySender:
             self._sock = None
 
 
+_DARK_LIFT_LUT = np.array(
+    [min(255, int(round(((i / 255.0) ** (1.0 / 1.42)) * 255.0))) for i in range(256)],
+    dtype=np.uint8,
+)
+_ZOOM_CLAHE = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(4, 4))
+
+
+def _lift_dark_crop(crop_bgr):
+    """Gently lifts shadows on dark-board zoom crops so contrast resembles FOD-A concrete."""
+    if crop_bgr is None or crop_bgr.size == 0:
+        return crop_bgr
+    sample = crop_bgr[::8, ::8] if (crop_bgr.shape[0] >= 16 and crop_bgr.shape[1] >= 16) else crop_bgr
+    if float(sample.mean()) >= 82.0:
+        return crop_bgr
+    lifted = cv2.LUT(crop_bgr, _DARK_LIFT_LUT)
+    lab = cv2.cvtColor(lifted, cv2.COLOR_BGR2LAB)
+    lab[:, :, 0] = _ZOOM_CLAHE.apply(lab[:, :, 0])
+    return cv2.cvtColor(lab, cv2.COLOR_LAB2BGR)
+
+
 def _compute_smart_zoom_crop(orig_w, orig_h, target_hw, change_boxes):
     if change_boxes and len(change_boxes) < 4:
         bx1, by1, bx2, by2 = [float(v) for v in change_boxes[0][0]]
@@ -170,8 +190,9 @@ def _compute_smart_zoom_crop(orig_w, orig_h, target_hw, change_boxes):
         cy = 0.5 * (by1 + by2)
         bw = max(1.0, bx2 - bx1)
         bh = max(1.0, by2 - by1)
-        crop_w = int(max(target_hw[1], min(orig_w, max(bw * 3.0, orig_w * 0.42))))
-        crop_h = int(max(target_hw[0], min(orig_h, max(bh * 3.0, orig_h * 0.50))))
+        min_side = min(orig_w, orig_h, max(240, int(min(target_hw[0], target_hw[1]) * 0.65)))
+        crop_w = int(max(min_side, min(orig_w, max(bw * 2.8, orig_w * 0.28))))
+        crop_h = int(max(min_side, min(orig_h, max(bh * 2.8, orig_h * 0.34))))
         x1 = int(round(max(0.0, min(orig_w - crop_w, cx - crop_w * 0.5))))
         y1 = int(round(max(0.0, min(orig_h - crop_h, cy - crop_h * 0.5))))
         return (x1, y1, min(orig_w, x1 + crop_w), min(orig_h, y1 + crop_h)), "Dinamik Hedef"
@@ -283,10 +304,27 @@ def run_camera_demo(
         "conf_th": float(conf_th),
         "low_thresh": float(low_thresh),
         "hybrid_enabled": bool(hybrid_fod),
+        "align_grid": False,
         "latest_frame": None,
+        "latest_raw_frame": None,
+        "latest_auto_boxes": [],
         "display_fps": 18.0,
     }
     runtime_lock = threading.Lock()
+    dataset_root = (incidents.snapshot_dir / "dataset_v3") if incidents.snapshot_dir is not None else Path("/tmp/ergene-dataset-v3")
+
+    def _dataset_counts():
+        lbl_dir = dataset_root / "labels"
+        counts = {}
+        total = 0
+        if lbl_dir.is_dir():
+            for p in lbl_dir.glob("*.txt"):
+                total += 1
+                stem = p.stem
+                parts = stem.split("_")
+                cname = parts[1] if len(parts) >= 3 else "EMPTY"
+                counts[cname] = counts.get(cname, 0) + 1
+        return {"total": total, "by_class": counts, "dir": str(dataset_root)}
 
     def _handle_web_control(action, body):
         if action == "calibrate_bg":
@@ -298,6 +336,45 @@ def run_camera_demo(
         if action == "clear_bg":
             bg_calibrator.clear_calibration()
             return {"ok": True}
+        if action == "set_align_grid":
+            en = bool(body.get("enabled", False))
+            with runtime_lock:
+                runtime_cfg["align_grid"] = en
+            return {"ok": True, "align_grid": en}
+        if action == "dataset_stats":
+            return {"ok": True, "classes": list(classes), **_dataset_counts()}
+        if action == "capture_labeled":
+            cls_name = str(body.get("class_name", "EMPTY_BG")).strip()
+            with runtime_lock:
+                raw_f = runtime_cfg["latest_raw_frame"]
+                raw_copy = raw_f.copy() if raw_f is not None else None
+                auto_boxes = list(runtime_cfg["latest_auto_boxes"])
+            if raw_copy is None:
+                return {"ok": False, "error": "Henuz ham kamera karesi yok"}
+            img_dir = dataset_root / "images"
+            lbl_dir = dataset_root / "labels"
+            img_dir.mkdir(parents=True, exist_ok=True)
+            lbl_dir.mkdir(parents=True, exist_ok=True)
+            rh, rw = raw_copy.shape[:2]
+            ts_tag = time.strftime("%Y%m%d_%H%M%S") + f"_{int((time.time() % 1.0) * 1000):03d}"
+            lines = []
+            if cls_name != "EMPTY_BG":
+                if cls_name not in classes:
+                    return {"ok": False, "error": f"Gecersiz sinif: {cls_name}"}
+                cid = classes.index(cls_name)
+                if not auto_boxes:
+                    return {"ok": False, "error": "Piste yeni cisim bulunamadi (once Bos Pisti Ogren yapip tek parca birakin)"}
+                bx1, by1, bx2, by2 = [float(v) for v in auto_boxes[0]]
+                xc = max(0.0, min(1.0, ((bx1 + bx2) * 0.5) / float(rw)))
+                yc = max(0.0, min(1.0, ((by1 + by2) * 0.5) / float(rh)))
+                bw = max(0.002, min(1.0, (bx2 - bx1) / float(rw)))
+                bh = max(0.002, min(1.0, (by2 - by1) / float(rh)))
+                lines.append(f"{cid} {xc:.6f} {yc:.6f} {bw:.6f} {bh:.6f}")
+            safe_cls = "EMPTY" if cls_name == "EMPTY_BG" else cls_name
+            stem = f"saha_{safe_cls}_{ts_tag}"
+            cv2.imwrite(str(img_dir / f"{stem}.jpg"), raw_copy, [int(cv2.IMWRITE_JPEG_QUALITY), 95])
+            (lbl_dir / f"{stem}.txt").write_text("\n".join(lines) + ("\n" if lines else ""), encoding="utf-8")
+            return {"ok": True, "file": f"{stem}.jpg", "boxes": len(lines), **_dataset_counts()}
         if action == "set_conf":
             val = max(0.10, min(0.85, float(body.get("value", 0.30))))
             lt = max(0.08, val * 0.45)
@@ -436,12 +513,13 @@ def run_camera_demo(
         zoom_future = None
         if crop_rect is not None and not zoom_disabled and zoom_executor is not None and sess1 is not None:
             cx1, cy1, cx2, cy2 = crop_rect
+            zoom_crop_img = _lift_dark_crop(frm[cy1:cy2, cx1:cx2])
             zoom_future = zoom_executor.submit(
                 _run_single_infer,
                 sess1,
                 in1_name,
                 output_names1,
-                frm[cy1:cy2, cx1:cx2],
+                zoom_crop_img,
                 target_hw,
                 layout,
                 dtype,
@@ -484,11 +562,12 @@ def run_camera_demo(
                     print("c7x_2 ardisik hata verdi, tek C7x tam-kare moduna geciliyor.")
         elif crop_rect is not None and not zoom_disabled:
             cx1, cy1, cx2, cy2 = crop_rect
+            zoom_crop_img = _lift_dark_crop(frm[cy1:cy2, cx1:cx2])
             zoom_dets, c7x_ms1 = _run_single_infer(
                 sess0,
                 input_name,
                 output_names0,
-                frm[cy1:cy2, cx1:cx2],
+                zoom_crop_img,
                 target_hw,
                 layout,
                 dtype,
@@ -500,7 +579,7 @@ def run_camera_demo(
 
         if zoom_dets is not None and crop_rect is not None:
             boxes, scores, class_ids = merge_foveated_detections(
-                full_dets, zoom_dets, crop_rect, orig_wh, conf_threshold=cur_low_th, iou_threshold=0.55
+                full_dets, zoom_dets, crop_rect, orig_wh, conf_threshold=cur_low_th, iou_threshold=0.55, zoom_score_boost=1.18
             )
             zoom_active = True
         else:
@@ -519,6 +598,7 @@ def run_camera_demo(
     last_log_ts = 0.0
     last_log_sig = None
     last_change_boxes = []
+    last_confirmed_boxes = []
     zoom_smoother = _SmartZoomTracker(hold_frames=10, ema_alpha=0.28, deadband_px=12)
     lowlight_active = False
 
@@ -553,6 +633,7 @@ def run_camera_demo(
                 cur_low_th = runtime_cfg["low_thresh"]
                 cur_conf_th = runtime_cfg["conf_th"]
                 cur_hybrid = runtime_cfg["hybrid_enabled"]
+                cur_align_grid = runtime_cfg["align_grid"]
             if enhance_lowlight:
                 luma_sample = frame[::16, ::16] if (orig_h >= 32 and orig_w >= 32) else frame
                 mean_luma = float(luma_sample.mean())
@@ -561,8 +642,9 @@ def run_camera_demo(
                 elif lowlight_active and mean_luma > 82.0:
                     lowlight_active = False
             use_lowlight_frame = bool(enhance_lowlight and lowlight_active)
+            zoom_targets = last_change_boxes if last_change_boxes else last_confirmed_boxes
             if use_zoom and not zoom_disabled:
-                crop_rect, zoom_mode_lbl = zoom_smoother.next_crop(orig_w, orig_h, target_hw, last_change_boxes)
+                crop_rect, zoom_mode_lbl = zoom_smoother.next_crop(orig_w, orig_h, target_hw, zoom_targets)
             else:
                 crop_rect, zoom_mode_lbl = None, "Tam Kare"
 
@@ -616,6 +698,10 @@ def run_camera_demo(
 
             with runtime_lock:
                 confirmed = tracker.update(boxes, scores, class_ids, now=now_mono, frame_wh=orig_wh, imu_shaking=imu_shaking)
+                runtime_cfg["latest_raw_frame"] = frame.copy() if (cur_align_grid or web_server is not None) else None
+                auto_b = [cb for cb, _ in stable_changes] if stable_changes else [trk["box"] for trk in confirmed]
+                runtime_cfg["latest_auto_boxes"] = auto_b
+            last_confirmed_boxes = [(trk["box"], float(trk["score"])) for trk in confirmed[:3]]
             infer_ms = (time.perf_counter() - t0) * 1000.0
             infer_ms_ema = infer_ms if infer_ms_ema <= 0.0 else (0.85 * infer_ms_ema + 0.15 * infer_ms)
             npu_cap_fps = 1000.0 / max(infer_ms_ema, 0.1)
@@ -638,6 +724,22 @@ def run_camera_demo(
             )
 
             if need_render:
+                if cur_align_grid:
+                    gx1, gx2 = orig_w // 3, (2 * orig_w) // 3
+                    gy1, gy2 = orig_h // 3, (2 * orig_h) // 3
+                    gc_col = (0, 230, 180)
+                    cv2.line(frame, (gx1, 0), (gx1, orig_h), gc_col, 1)
+                    cv2.line(frame, (gx2, 0), (gx2, orig_h), gc_col, 1)
+                    cv2.line(frame, (0, gy1), (orig_w, gy1), gc_col, 1)
+                    cv2.line(frame, (0, gy2), (orig_w, gy2), gc_col, 1)
+                    cxm, cym = orig_w // 2, orig_h // 2
+                    cv2.line(frame, (cxm - 28, cym), (cxm + 28, cym), (0, 255, 255), 2)
+                    cv2.line(frame, (cxm, cym - 28), (cxm, cym + 28), (0, 255, 255), 2)
+                    cv2.rectangle(frame, (int(orig_w * 0.08), int(orig_h * 0.08)), (int(orig_w * 0.92), int(orig_h * 0.92)), gc_col, 1)
+                    if stable_changes:
+                        abx1, aby1, abx2, aby2 = [int(round(v)) for v in stable_changes[0][0]]
+                        cv2.rectangle(frame, (abx1, aby1), (abx2, aby2), (0, 255, 120), 2)
+                        cv2.putText(frame, "OTO-ETIKET KUTUSU", (abx1, max(24, aby1 - 8)), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (0, 255, 120), 2)
                 if zoom_active and crop_rect is not None:
                     zx1, zy1, zx2, zy2 = crop_rect
                     bl = 22
