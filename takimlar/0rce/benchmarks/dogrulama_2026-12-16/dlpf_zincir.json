@@ -1,0 +1,296 @@
+{
+ "protocol": "docs/adr/0023-ardupilot-sensor-chain.md",
+ "adr_commit": "677849acec606db18d35e91893ab8b0a723a6d8a",
+ "git_commit": "7ea15abc45d388a189c12e4356983a04d8da2f67",
+ "test_flights_used": false,
+ "model": {
+  "onnx_sha256": "3f25a9a156d0f52fd25bf34c7dd8467654e366f3574544c1d92228cee5031853",
+  "model_version": "tmn-w-375hz-dcyf-sev-v2",
+  "backend": "cpu"
+ },
+ "data": "validation split, all 5828 windows (real + semi-synthetic impacts)",
+ "form": "replace: training filter (2nd-order Butterworth 20/46 Hz, bilinear at 1125 Hz) equalised away",
+ "dlpf_model": "2nd-order Butterworth at the datasheet 3 dB bandwidth (approximation)",
+ "noise": {
+  "accel_ug_rthz": 230.0,
+  "gyro_dps_rthz": 0.015,
+  "seed": 7
+ },
+ "reference_no_chain": {
+  "macro_f1_3class": 0.9279,
+  "real_macro_f1": 0.5959,
+  "real_macro_f1_2class": 0.8938,
+  "recall": {
+   "normal": {
+    "k": 843,
+    "n": 954,
+    "p": 0.8836,
+    "wilson95": [
+     0.8617,
+     0.9025
+    ]
+   },
+   "abnormal_vibration": {
+    "k": 2726,
+    "n": 2932,
+    "p": 0.9297,
+    "wilson95": [
+     0.9199,
+     0.9384
+    ]
+   },
+   "impact_or_shock": {
+    "k": 1937,
+    "n": 1942,
+    "p": 0.9974,
+    "wilson95": [
+     0.994,
+     0.9989
+    ]
+   }
+  },
+  "real_windows_called_impact": 2
+ },
+ "decision_rule": "real_macro_f1_2class >= reference - 0.02 = 0.8738 (ADR-0023 rule 1); adoption also needs the board check (rule 2); default stays dlpf until then",
+ "chains": {
+  "dlpf_current_replace": {
+   "macro_f1_3class": 0.8596,
+   "real_macro_f1": 0.5267,
+   "real_macro_f1_2class": 0.79,
+   "recall": {
+    "normal": {
+     "k": 533,
+     "n": 954,
+     "p": 0.5587,
+     "wilson95": [
+      0.527,
+      0.5899
+     ]
+    },
+    "abnormal_vibration": {
+     "k": 2818,
+     "n": 2932,
+     "p": 0.9611,
+     "wilson95": [
+      0.9535,
+      0.9675
+     ]
+    },
+    "impact_or_shock": {
+     "k": 1941,
+     "n": 1942,
+     "p": 0.9995,
+     "wilson95": [
+      0.9971,
+      0.9999
+     ]
+    }
+   },
+   "real_windows_called_impact": 2,
+   "delta_real_f1_2class_vs_reference": -0.1038,
+   "chain": "dlpf (accel 23.9 / gyro 51.2 Hz), replace form of ADR-0020 (f)",
+   "reproduces_dlpf_taramasi": true,
+   "rest_check_information_only": {
+    "windows": 278,
+    "idle_share": 1.0,
+    "accel_ac_rms_median": 0.01989,
+    "gyro_ac_rms_median": 0.00336,
+    "idle_gate": {
+     "acc_ac_rms": 0.06043,
+     "gyro_ac_rms": 0.02051
+    }
+   }
+  },
+  "ardupilot-1125": {
+   "macro_f1_3class": 0.9348,
+   "real_macro_f1": 0.602,
+   "real_macro_f1_2class": 0.9031,
+   "recall": {
+    "normal": {
+     "k": 829,
+     "n": 954,
+     "p": 0.869,
+     "wilson95": [
+      0.8461,
+      0.8889
+     ]
+    },
+    "abnormal_vibration": {
+     "k": 2774,
+     "n": 2932,
+     "p": 0.9461,
+     "wilson95": [
+      0.9373,
+      0.9537
+     ]
+    },
+    "impact_or_shock": {
+     "k": 1940,
+     "n": 1942,
+     "p": 0.999,
+     "wilson95": [
+      0.9963,
+      0.9997
+     ]
+    }
+   },
+   "real_windows_called_impact": 1,
+   "delta_real_f1_2class_vs_reference": 0.0093,
+   "chain": {
+    "accel_dlpfcfg": 7,
+    "gyro_dlpfcfg": 7,
+    "chip_bw_hz": [
+     473.0,
+     361.4
+    ],
+    "chip_rate_hz": 1125.0,
+    "software_biquad_hz": [
+     20.0,
+     46.0
+    ],
+    "decimation": 3
+   },
+   "emulation_condition_pass": true,
+   "rest_check_information_only": {
+    "windows": 278,
+    "idle_share": 1.0,
+    "accel_ac_rms_median": 0.0181,
+    "gyro_ac_rms_median": 0.00316,
+    "idle_gate": {
+     "acc_ac_rms": 0.06043,
+     "gyro_ac_rms": 0.02051
+    }
+   }
+  },
+  "ardupilot-375": {
+   "macro_f1_3class": 0.7466,
+   "real_macro_f1": 0.4136,
+   "real_macro_f1_2class": 0.6204,
+   "recall": {
+    "normal": {
+     "k": 736,
+     "n": 954,
+     "p": 0.7715,
+     "wilson95": [
+      0.7438,
+      0.797
+     ]
+    },
+    "abnormal_vibration": {
+     "k": 1780,
+     "n": 2932,
+     "p": 0.6071,
+     "wilson95": [
+      0.5893,
+      0.6246
+     ]
+    },
+    "impact_or_shock": {
+     "k": 1942,
+     "n": 1942,
+     "p": 1.0,
+     "wilson95": [
+      0.998,
+      1.0
+     ]
+    }
+   },
+   "real_windows_called_impact": 4,
+   "delta_real_f1_2class_vs_reference": -0.2734,
+   "chain": {
+    "accel_dlpfcfg": 2,
+    "gyro_dlpfcfg": 2,
+    "chip_bw_hz": [
+     111.4,
+     119.5
+    ],
+    "chip_rate_hz": 375.0,
+    "software_biquad_hz": [
+     20.0,
+     46.0
+    ],
+    "decimation": 1
+   },
+   "emulation_condition_pass": false,
+   "rest_check_information_only": {
+    "windows": 278,
+    "idle_share": 1.0,
+    "accel_ac_rms_median": 0.018,
+    "gyro_ac_rms_median": 0.00308,
+    "idle_gate": {
+     "acc_ac_rms": 0.06043,
+     "gyro_ac_rms": 0.02051
+    }
+   }
+  }
+ },
+ "summary": {
+  "ardupilot-1125": "0.7900 -> 0.9031",
+  "ardupilot-375": "0.7900 -> 0.6204"
+ },
+ "additional_not_preregistered_gain_vs_training_filter": {
+  "dlpf_current_replace": {
+   "accel": {
+    "5Hz": 1.001,
+    "10Hz": 1.015,
+    "20Hz": 1.159,
+    "46Hz": 1.405,
+    "60Hz": 1.421,
+    "100Hz": 1.428,
+    "150Hz": 1.429
+   },
+   "gyro": {
+    "5Hz": 1.0,
+    "10Hz": 1.0,
+    "20Hz": 1.006,
+    "46Hz": 1.102,
+    "60Hz": 1.165,
+    "100Hz": 1.229,
+    "150Hz": 1.24
+   }
+  },
+  "ardupilot-1125": {
+   "accel": {
+    "5Hz": 1.0,
+    "10Hz": 1.0,
+    "20Hz": 1.0,
+    "46Hz": 1.0,
+    "60Hz": 1.0,
+    "100Hz": 1.0,
+    "150Hz": 1.0
+   },
+   "gyro": {
+    "5Hz": 1.0,
+    "10Hz": 1.0,
+    "20Hz": 1.0,
+    "46Hz": 1.0,
+    "60Hz": 1.0,
+    "100Hz": 0.999,
+    "150Hz": 0.997
+   }
+  },
+  "ardupilot-375": {
+   "accel": {
+    "5Hz": 1.0,
+    "10Hz": 1.001,
+    "20Hz": 1.0,
+    "46Hz": 0.918,
+    "60Hz": 0.836,
+    "100Hz": 0.478,
+    "150Hz": 0.089
+   },
+   "gyro": {
+    "5Hz": 1.0,
+    "10Hz": 1.0,
+    "20Hz": 1.002,
+    "46Hz": 0.991,
+    "60Hz": 0.923,
+    "100Hz": 0.549,
+    "150Hz": 0.107
+   }
+  }
+ },
+ "interpretation": "consistency check in emulation: the software biquad is the training filter by design, so values near the reference are expected; NOT an on-board accuracy (no labelled vibration on the board)",
+ "limitation": "UAV-FD is already filtered at 20/46 Hz and was logged near 375 Hz: content above ~187 Hz and the real chip DLPF shape are not represented; H_train is modelled at 1125 Hz although ArduPilot ran it at its own backend rate",
+ "seconds": 4.0
+}

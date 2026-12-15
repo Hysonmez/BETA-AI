@@ -172,9 +172,12 @@ def cmd_live(a) -> int:
         print(f"[tiny-aero] STIMULUS available: {a.stimulus} = {what}; control file {a.stimulus_control} "
               f"(scripts/stimulus.sh on|off|square <hz>|pulse <ms>)", file=sys.stderr)
     try:
+        # identity first (it may run slow system queries), THEN open the sensor: in FIFO mode the reader thread
+        # must start within the FIFO depth after open (37 ms at 1125 Hz for the ardupilot-1125 chain)
+        ident = identity_record(model, source=inner.source_id)
         with inner as prov:
             print(f"[tiny-aero] LIVE sensor: {prov.source_id} @ {prov.nominal_rate_hz:.1f} Hz", file=sys.stderr)
-            logger.write("identity", identity_record(model, source=prov.source_id))  # first record of the log
+            logger.write("identity", ident)  # first record of the log
             src = ThreadedSource(prov, maxsize=int(10 * prov.nominal_rate_hz))  # 10 s of buffering
             stats = run_stream(src, model, logger, stride=a.stride, stop=stop, max_windows=max_windows,
                                device_baseline=a.baseline,
@@ -208,13 +211,19 @@ def make_live_source(rate_hz: float, a, **kw):
     IMU read mode (:func:`imu_read_mode`): "poll" (default) or "fifo" (hardware FIFO, opt-in; verified on the O1
     2026-12-14, benchmarks/o1_2026-12-14/dayaniklilik_fifo/). A self-test stimulus run also stays on "poll" unless
     "fifo" is asked for explicitly (flag or $TINY_AERO_IMU_READ_MODE); FIFO + self-test ran on the O1 2026-12-14
-    (one session, final demo take, 0/609 invalid windows) and that combination prints a console line saying so."""
+    (one session, final demo take, 0/609 invalid windows) and that combination prints a console line saying so.
+
+    Sensor chain (:func:`sensor_chain`, ADR-0023): "dlpf" (default) is the path above; "ardupilot-375" /
+    "ardupilot-1125" go through :func:`_chain_source` (wide on-chip DLPF + software training filter, FIFO only)."""
     from .sensors.icm20948_spi import Icm20948Config, divider_for_rate, odr_hz
 
     div = divider_for_rate(rate_hz)
     if abs(odr_hz(div) - rate_hz) > 0.01 * rate_hz:
         print(f"[tiny-aero] WARNING: sensor ODR {odr_hz(div):.2f} Hz != requested rate {rate_hz} Hz",
               file=sys.stderr)
+    chain = sensor_chain(a)
+    if chain != "dlpf":
+        return _chain_source(chain, rate_hz, a, **kw)
     mode = imu_read_mode(a)
     if mode == "fifo":
         print("[tiny-aero] IMU read mode: fifo (hardware FIFO; verified on the O1 2026-12-14, 240 s soak)",
@@ -227,6 +236,47 @@ def make_live_source(rate_hz: float, a, **kw):
 
 
 IMU_READ_MODE_ENV = "TINY_AERO_IMU_READ_MODE"
+SENSOR_CHAIN_ENV = "TINY_AERO_SENSOR_CHAIN"
+
+
+def sensor_chain(a) -> str:
+    """``--sensor-chain`` if given, else $TINY_AERO_SENSOR_CHAIN, else "dlpf" (the chain run on the O1).
+
+    ADR-0023: "dlpf" = on-chip DLPF 23.9 / 51.2 Hz (default); "ardupilot-375" / "ardupilot-1125" = wide on-chip DLPF
+    + the training-data filter (20 / 46 Hz biquad) in software, FIFO mode only, NOT yet verified on the O1. The
+    environment variable also reaches ``serve`` and unchanged board scripts."""
+    import os
+
+    from .sensors.chain import CHAINS
+
+    name = getattr(a, "sensor_chain", None) or os.environ.get(SENSOR_CHAIN_ENV) or "dlpf"
+    if name not in CHAINS:
+        raise SystemExit(f"[tiny-aero] invalid sensor chain {name!r} (expected one of {', '.join(CHAINS)})")
+    return name
+
+
+def _chain_source(chain: str, rate_hz: float, a, **kw):
+    """Live provider for a software chain (ADR-0023): chip in FIFO mode wrapped in SensorChainProvider.
+
+    The chain's output rate must match ``rate_hz`` (the model's 375 Hz) within 1 %, otherwise the run stops: the
+    validator and the model assume the manifest rate. A requested "poll" read mode is overridden (with a warning
+    line), because the chains are defined on the hardware FIFO only."""
+    from .sensors.chain import CHAIN_SPECS, SensorChainProvider
+
+    spec = CHAIN_SPECS[chain]
+    if abs(spec.output_rate_hz - rate_hz) > 0.01 * rate_hz:
+        raise SystemExit(f"[tiny-aero] sensor chain {chain} outputs {spec.output_rate_hz:.2f} Hz, but {rate_hz} Hz "
+                         "is required (model manifest / --rate)")
+    if imu_read_mode(a) != "fifo":
+        print(f"[tiny-aero] WARNING: sensor chain {chain} runs on the hardware FIFO only; read mode poll overridden",
+              file=sys.stderr)
+    cfg = spec.chip_config()
+    print(f"[tiny-aero] sensor chain: {chain} (chip ACCEL/GYRO_DLPFCFG {cfg.accel_dlpf}/{cfg.gyro_dlpf}, "
+          f"{spec.chip_rate_hz:.0f} Hz FIFO, software biquad {spec.accel_hz:g}/{spec.gyro_hz:g} Hz"
+          f"{', 1 of 3 kept' if spec.decimation == 3 else ''} -> {spec.output_rate_hz:.0f} Hz; ADR-0023, "
+          "simulator only, NOT yet verified on the O1)", file=sys.stderr)
+    inner = _icm_provider(cfg, a, **kw)
+    return SensorChainProvider(inner, spec)
 
 
 def imu_read_mode(a) -> str:
@@ -618,6 +668,13 @@ def _add_read_mode_arg(p: argparse.ArgumentParser) -> None:
                         "$TINY_AERO_IMU_READ_MODE, else poll")
 
 
+def _add_sensor_chain_arg(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--sensor-chain", choices=("dlpf", "ardupilot-375", "ardupilot-1125"), default=None,
+                   help="sensor filter chain (ADR-0023): dlpf (default, on-chip DLPF 23.9/51.2 Hz) or the training "
+                        "filter in software, ardupilot-375 / ardupilot-1125 (FIFO only; not yet verified on the O1); "
+                        "default from $TINY_AERO_SENSOR_CHAIN, else dlpf")
+
+
 def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="tiny_aero", description="Tiny-Aero Edge AI IMU anomaly monitor")
     ap.add_argument("--version", action="version", version=__version__)
@@ -650,6 +707,7 @@ def build_parser() -> argparse.ArgumentParser:
                            help="SPI clock (<= 7 MHz per board DTS)")
             p.add_argument("--seconds", type=_nonneg_float, default=0.0, help="0 = until Ctrl+C")
             _add_read_mode_arg(p)
+            _add_sensor_chain_arg(p)
             p.add_argument("--stimulus", default=None,
                            choices=("selftest", "selftest-accel", "selftest-gyro", "inject-vibration", "inject-impact"),
                            help="remote-board stimulus (ADR-0013), switched with scripts/stimulus.sh; labelled in "
@@ -671,6 +729,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--device", default="/dev/spidev0.3")
     p.add_argument("--spi-hz", type=_positive_int, default=1_000_000)
     _add_read_mode_arg(p)
+    _add_sensor_chain_arg(p)
     p.set_defaults(func=cmd_record)
 
     p = sub.add_parser("serve", help="unattended monitoring service: config file, log rotation, auto-recovery")
@@ -705,6 +764,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--spi-hz", type=_positive_int, default=1_000_000)
     p.add_argument("--note", default="")
     _add_read_mode_arg(p)
+    _add_sensor_chain_arg(p)
     p.set_defaults(func=cmd_learn)
 
     p = sub.add_parser("benchmark", help="inference latency benchmark")

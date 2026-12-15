@@ -1,6 +1,6 @@
 # Sensör entegrasyonu: kart üstü ICM-20948
 
-Son güncelleme: 2026-12-14.
+Son güncelleme: 2026-12-15.
 
 > **Durum (2026-12-14):** varsayılan **yoklamalı okuma kipi (`poll`) gerçek O1 kartında çalıştırıldı**
 > ([`benchmarks/o1_2026-12-11/README.md`](../benchmarks/o1_2026-12-11/README.md) §4, §5, §9): kısa okumada
@@ -240,6 +240,113 @@ Tam ölçek: ±8 g / ±2000 °/s (O1 `imu` örneğiyle aynı). Hazırlanmış ve
 pencerelerde ivme en çok 6,33 g, jiroskop en çok 173,9 °/s. İkisi de seçilen ölçeğin altındadır. Ölçek sınırı
 (hesap): ±8 g → 7,9998 g, ±2000 °/s → 1998,0 °/s.
 
+## 5b. Eğitim süzgecini kopyalayan zincir (ADR-0023; kartta henüz doğrulanmadı)
+
+> **Durum (2026-12-15):** kod, simülatör testleri ve öykünme hazır; **kart ölçümü yok**. Varsayılan zincir
+> `dlpf` (§5) kalır. Bir zincir yalnızca ön kayıtlı kart denetimi de geçerse varsayılan olur
+> ([ADR-0023](adr/0023-ardupilot-sensor-chain.md) kural 3).
+
+§5'teki risk, yonga DLPF'sinin eğitim süzgecinin yerini tutmamasıdır. Bunun yerine yonganın DLPF'si geniş tutulur
+ve eğitim süzgeci yazılımda aynı tasarımla uygulanır. Bu tasarım ArduPilot `LowPassFilter2p`'dir: 2. derece
+Butterworth, ön bükmeli çift doğrusal dönüşüm, ivme 20 Hz, jiroskop 46 Hz.
+
+| `--sensor-chain` | Yonga (banka 2) | Yazılım | Çıkış | FIFO payı (42 çerçeve) |
+|---|---|---|---|---|
+| `dlpf` (varsayılan) | ACCEL_DLPFCFG 4, GYRO_DLPFCFG 3, bölücü 2; `poll` ya da `fifo` | yok | 375 Hz | 112 ms (`fifo`) |
+| `ardupilot-1125` | DLPFCFG 7 (ivme 473 Hz, jiroskop 361,4 Hz), bölücü 0 (1125 Hz); yalnızca `fifo` | biquad 20/46 Hz, 1125 Hz'de; 3'te 1 tutulur | 375 Hz | 37 ms |
+| `ardupilot-375` | DLPFCFG 2 (111,4 / 119,5 Hz), bölücü 2; yalnızca `fifo` | biquad 20/46 Hz, 375 Hz'de | 375 Hz | 112 ms |
+
+Yazmaç değerleri (±8 g, ±2000 °/s): `ardupilot-1125` → `GYRO_CONFIG_1` 0x3F, `ACCEL_CONFIG` 0x3D,
+`GYRO_SMPLRT_DIV` 0, `ACCEL_SMPLRT_DIV_2` 0. `ardupilot-375` → 0x17, 0x15, 2, 2 (simülatör yazmaç haritasında
+testli).
+
+**Seçim:** `live`, `learn`, `record` için `--sensor-chain`. Verilmezse `TINY_AERO_SENSOR_CHAIN` kullanılır; bu
+değişken `serve` ve değiştirilmemiş betiklere de ulaşır. O da yoksa `dlpf`. Yazılım zincirleri FIFO kipini zorlar:
+istenen `poll` uyarı satırıyla geçersiz sayılır. Zincirin çıkış hızı manifestteki 375 Hz'den %1'den fazla farklıysa
+çalıştırma durur. Kaynak kimliği `icm20948-spi[+selftest]+chain-<ad>` olur. Pano izin listesi (`icm20948` öneki)
+değişmez.
+
+**Kod:** `src/tiny_aero/sensors/chain.py`
+- `butter2_lowpass`: katsayılar `scipy.signal.butter` ile aynı.
+- `ChainFilter`: 6 kanal, devrik doğrudan biçim II, saf Python.
+- `SensorChainProvider`: canlı sağlayıcıyı sarar ve her FIFO boşaltmasını tek blok işler
+  (`Icm20948Provider.buffered_samples`).
+
+Kurallar:
+- Süzgeç ilk örnekte kararlı hâlde başlar.
+- FIFO sıfırlaması / kayıp çerçeve, 1,5 periyottan uzun zaman boşluğu ya da `valid == 0` örnek süzgeci ve seyreltme
+  fazını yeniden başlatır (meta `chain_reset`). Ölü veri yolu çerçevesi süzgeç durumuna hiç girmez.
+- İstisna: sürücünün `timestamp_reanchor` ile işaretlediği ileri zaman sıçraması, FIFO sıfırlaması ya da kayıp
+  çerçeve yoksa boşluk sayılmaz. Bu yalnızca zaman çizelgesinin düzeltilmesidir; FIFO çerçeveleri kesintisizdir ve
+  süzgeç çalışmaya devam eder. Simülatörde %4 yavaş bir yonga saatiyle (1080 Hz) bu düzeltme olmadan 20 s'de 64
+  gereksiz yeniden başlatma oluyordu (test: `test_forward_timestamp_reanchor_does_not_restart_the_chain_on_simulator`).
+- Yeniden başlatmalar nedenine göre sayılır ve `sensor_stats`'a girer: `chain_resets_gap`, `chain_resets_fifo_reset`,
+  `chain_resets_invalid_sample`, `chain_reanchor_continued`, `chain_partial_dropped`, `startup_flushes`.
+- Seyreltmede grubun **en yeni** örneği tutulur (zaman damgası ve öz-test etiketi onun). Geçerlilik grup içinde VE
+  ile birleştirilir. Eski örneklerin işaretleri (FIFO sıfırlaması, doyma, ...) taşınır.
+- Zaman damgaları süzgecin grup gecikmesi kadar düzeltilmez.
+
+**1125 Hz FIFO payı:** 512 baytlık FIFO 1125 Hz'de yalnızca 37 ms tutar. Boşaltma her 8 çerçevede (7,1 ms) yapıldığı
+için ana makine en çok ~30 ms bekletilebilir (375 Hz'de ~91 ms). Bu yüzden iki önlem eklendi:
+- `cmd_live` kimlik kaydını sensörü açmadan önce hazırlar.
+- Sürücü, ilk örnek teslim edilmeden önce dolan FIFO'yu bir kez boşaltır. Bu bir FIFO sıfırlaması sayılmaz, çünkü
+  akıştan örnek kaybolmaz. İlk örnek `fifo_startup_flush` meta'sını taşır. Zincirli koşularda sayı `sensor_stats`
+  içinde `startup_flushes` alanındadır ve kart kararında (`karar.json` → `candidate_rest.startup_flushes`) ayrıca
+  yazılır. `dlpf` + `fifo` yolunda sayı yalnızca süreç içinde görünür (o yolun günlük biçimi değişmedi).
+  İkinci taşma normal sıfırlamadır.
+
+Mac'teki kuru çalıştırmalarda 1125 Hz zincirde akış sırasında FIFO sıfırlamaları görüldü. Bu makine başka işlerle
+paylaşılıyordu ve simülatör okuma iş parçacığında çalışıyordu, bu yüzden bu bir kart ölçümü değildir. Yine de
+1125 Hz zincirin asıl riski budur ve kart denetimi bunu ölçer.
+
+**Öykünme sonucu** (`benchmarks/dogrulama_2026-12-16/dlpf_zincir.json`):
+- Yöntem: ADR-0023 "yerine koyma" biçimi, yalnızca doğrulama bölmesi, dondurulmuş jüri modeli, CPU.
+- Test uçuşlarına ve `test-seti/`'ne dokunulmadı.
+- Birincil ölçü: gerçek veri F1, 2 sınıf görünümü. Zincirsiz referans **0,8938**, eşik 0,8738.
+
+| Zincir | Gerçek veri F1 (2 sınıf) | 3 sınıf F1 | Kural 1 (≥ 0,8738) | Eğitim süzgecine göre kazanç, 100 Hz (ivme / jiroskop) |
+|---|---|---|---|---|
+| `dlpf`, yerine koyma (taban) | 0,7900 (ADR-0020 (f) ile aynı) | 0,8596 | (taban) | 1,428 / 1,229 |
+| `ardupilot-1125` | **0,9031** | 0,9348 | **geçti** | 1,000 / 0,999 |
+| `ardupilot-375` | 0,6204 | 0,7466 | geçmedi | 0,478 / 0,549 |
+
+Okuma:
+- Öykünmede `ardupilot-1125` zinciri **0,79 → 0,90** verdi. Yazılım süzgeci tasarım gereği eğitim süzgecidir, bu
+  yüzden bu sonuç bir **tutarlılık denetimidir**; kart üstü doğruluk değildir.
+- `ardupilot-375` beklenenden kötü çıktı ve ön kayıtlı kural gereği aday değildir. Nedeni analitik olarak
+  görülüyor (sonuçtan sonra eklenen, ön kayıtta olmayan tanı): 375 Hz'deki çift doğrusal süzgeç Nyquist'e (187,5 Hz)
+  yakın frekansları 1125 Hz tasarımından çok daha fazla bastırıyor. Kazanç ivmede 100 Hz'de 0,478, 150 Hz'de 0,089.
+  Olası açıklama (ölçülmedi): model ~100 Hz rotor bileşeninin sızıntısını kullanıyorsa bu bastırma başarımı
+  düşürür. Dolaylı destek: 100 Hz örneklemeyle (Nyquist 50 Hz) F1'in düşmesi ([`EXPERIMENTS.md`](EXPERIMENTS.md)
+  E-RATE). Frekans bandı başına ablasyon yapılmadı.
+- Bilgi amaçlı sentetik durgun kart testinde (yalnızca gürültü) üç zincirde de pencerelerin tamamı boşta kapısının
+  altında kaldı.
+- Sınırlama: UAV-FD 375 Hz civarında kaydedildi, bu yüzden ~187 Hz üstü içerik ve gerçek DLPF biçimi öykünmede yok.
+  Eğitim süzgeci 1125 Hz'de modellendi; ArduPilot onu kendi örnekleme hızında çalıştırdı.
+
+**Kart ölçüm planı** (tek 1 saatlik randevu, `sudo bash scripts/board_chain_check.sh`; tahmini 30–40 dk, TIDL açılışları dâhil). Önce her randevuda
+`remote_session.sh --setup` çalıştırılır.
+1. Öz-test basamak tepkisi: 3 zincir × ~12 s, 2 Hz kare dalga. 10–90 % yükselme süresi, analitik zincir modeliyle
+   karşılaştırılır ("öz-test eyleyicisi dâhil tüm zincir").
+2. Dinlenme, TIDL, `fifo`: `dlpf` 600 s (CPU referansı) ve `ardupilot-1125` 600 s. İki koşu aynı uzunluktadır,
+   çünkü süreç CPU'su açılış maliyetini de içerir. Ölçülenler: geçersiz pencere, FIFO sıfırlaması / okuma hatası,
+   etkin hız, boşta oranı, `ANOMALY` olayı, süreç CPU'su; bilgi için başlangıç boşaltması ve zincir yeniden
+   başlatmaları.
+3. `ardupilot-1125` ile 30 s öğrenme, ardından öz-test 8 Hz kare dalga (60 s): cihaz anomalisi gecikmesi ve
+   dinlenmede yanlış bölüm. Kural `rehearsal_summary.py` çıkış 0'dır (her dilimde bölümün uyarım kapanınca bitmesi,
+   arka uç, hata yok, sensör sorunu yok dâhil); çıkış kodu `selftest_<zincir>_rc.txt`'ye yazılır ve karar hem onu
+   hem aynı ölçütü özet dosyası üzerinde yeniden denetler.
+4. `ardupilot-375` dinlenme 180 s (bilgi amaçlı).
+5. `board_chain_check.py verdict` → `karar.json`, ADR-0023 kural 2. Aday dinlenme koşusu 600 s'den (%1 pay)
+   kısaysa karar geçmez. Ardından `OZET.md` ve `.tar.gz` paketi.
+
+Kurallar: `/boot`'a ve imaja dokunulmaz. Uyarım kontrol dosyası ve arka plan süreçleri çıkışta temizlenir.
+`--quick` kısa provadır ve karar vermez: `karar.json`'da `"quick": true` ve `"pass": false` yazar ve ayrı bir
+klasöre (`sensor_chain_prova/`) yazılır. Hedef klasör doluysa `_2`, `_3` ekli yeni klasör açılır; iki oturumun
+dosyaları karışmaz ve hiçbir dosya silinmez. `--dry-run` kart olmadan simülatörle provadır. Mac'te uçtan uca
+çalıştırıldı, ama çıktısı repoya konmadı; kanıt sayılmaz.
+Kart sonuçları `benchmarks/o1_<tarih>/sensor_chain/` altına yazılır. Varsayılan değişikliği ayrı commit'le yapılır.
+
 ## 6. Eksen ve yönelim
 
 - Eğitim verisi ArduPilot gövde ekseni **FRD**'dedir (x ileri, y sağ, z aşağı). Ölçülen özgül kuvvet nedeniyle
@@ -301,8 +408,20 @@ yazma hatasında yeniden deneme, demo takviminde ana makine titreşimiyle geçer
 derinliğinden uzun duraklamanın hâlâ `timestamp_gap` vermesi. Simülatör (`record_frames=True`) her çerçevenin
 yazıldığı andaki öz-test bitlerini kaydeder; bit yazımından önce vadesi gelen çerçeveler eski bitlerle yazılır.
 
+Sensör zinciri testleri (`tests/test_sensor_chain.py`, ADR-0023; simülatör ve sentetik veri):
+- katsayılar `scipy.signal.butter` ile aynı; rastgele blok bölmeleriyle akış süzme = tüm akışta `lfilter`;
+- seyreltme fazı ve zaman damgaları; etiket, geçerlilik ve işaretlerin taşınması; FIFO sıfırlaması / boşluk /
+  geçersiz örnekte yeniden başlama;
+- simülatör yazmaç haritasında DLPF ve bölücü değerleri; 1125 Hz FIFO'da taşma yok (0–4 ms ana makine
+  titreşimiyle de);
+- FIFO derinliğinden uzun duraklama görünür boşluk verir; ilk okumadan önceki taşma bir kez boşaltılır;
+- öz-test etiketleri zincirden geçer;
+- öykünmedeki yazılım aşaması çalışma zamanı zinciriyle aynı; CLI seçimi ve hız denetimi;
+- kart betiği yardımcıları: analitik yükselme süresi, kenar analizi, ön kayıtlı karar kuralı, CPU sarmalayıcı.
+
 ```bash
 python -m pytest tests/test_sensors.py -q      # 2026-12-13: 84 passed
+python -m pytest tests/test_sensor_chain.py -q # 2026-12-15: 35 passed
 ```
 
 ## 8. Açık işler
@@ -315,3 +434,4 @@ python -m pytest tests/test_sensors.py -q      # 2026-12-13: 84 passed
 | S4 | Kartta doğrulama | **Yapıldı (2026-12-11):** 375,0 Hz, 3 s'de 0 kayıp ve 0 okuma hatası, 25 s ve 15 dk canlı akış (`benchmarks/o1_2026-12-11/`). FIFO kipi 2026-12-14'te doğrulandı (S6). Açık: DLPF/eksen (§5, §6) |
 | S5 | Root gereksinimi | **Kontrol edildi:** `/dev/spidev0.3` root:spi 660; oturumda root ile çalışıldı (`oturum_olcumleri/on_kontrol.txt`) |
 | S6 | FIFO kipinin kartta doğrulanması | **Yapıldı (2026-12-14):** 240 s `live --imu-read-mode fifo`, geçersiz pencere 0 (`poll`: %2,4); §3b. Varsayılan `poll` kalır. FIFO + öz-test uyarımı 2026-12-14 demo çekiminde kartta çalıştı, 609 pencerede geçersiz 0 (tek oturum; §3b) |
+| S7 | Eğitim süzgecini kopyalayan zincir (ADR-0023) | **Kart dışı hazır (2026-12-15):** kod, testler, öykünme (`ardupilot-1125` 0,79 → 0,90, kural 1'i geçti; `ardupilot-375` 0,62, geçmedi). Açık: kart denetimi (`scripts/board_chain_check.sh`, §5b); o geçene kadar varsayılan `dlpf` |
