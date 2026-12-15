@@ -8,8 +8,15 @@ C7x/MMA hızlandırıcısında çalışır. Google Perch v2 yalnız PC'de öğre
 
 Sahaya bırakılan bir cihazın mikrofondan gelen sesi buluta göndermeden işleyip hangi kuş türlerinin
 öttüğünü raporlaması (biyoçeşitlilik izleme). Her 5 sn pencere için 51 sınıfın olasılıkları üretilir.
-Bu teslimde girdi kayıtlı WAV dosyalarıdır; canlı mikrofon, pil ve iletişim kapsam dışıdır.
+Jüri değerlendirmesi kayıtlı WAV test setiyle (`degerlendir.sh`), canlı çalışma mikrofonla
+[src/canli.py](src/canli.py) üzerinden yapılır. Pil, muhafaza ve uzaktan iletişim bu teslimin kapsamı dışındadır.
 Tür listesi GBIF Türkiye gözlem sayısına göre en yaygın türlerden seçildi ([ayrıntı](training/README.md#veri)).
+
+**Neden uçta?** Hedef senaryo, internet ve şebeke elektriği olmayan bir sahada haftalarca dinlemedir. Ham sesi sürekli
+buluta göndermek orada bant genişliği ve enerji açısından uygun değildir; kayda insan konuşması da girebileceği için
+mahremiyet sorunu doğurur. Ses cihazda işlenirse dışarı çıkması gereken tek bilgi "zaman, tür, olasılık" satırıdır.
+Küçük bir model ve 8-bit hızlandırıcı bu yüzden seçildi. Bu bir tasarım gerekçesidir: güç tüketimi ve uzun süreli
+çalışma henüz ölçülmedi.
 
 ## Donanım düzeneği
 
@@ -59,7 +66,7 @@ $py training/ogretmen/degerlendir_perch.py --test-seti test-seti --cikti /tmp/pe
   [Model kartı](https://www.kaggle.com/models/google/bird-vocalization-classifier/tensorFlow2/perch_v2_cpu/1) · [Makale](https://arxiv.org/html/2508.04665)
 - **Eğitim:** takım tarafından sıfırdan. 6.185 eğitim kaydından (Xeno-canto Türkiye + komşu ülkeler +
   Avrupa tamamlama, komşu ülke iNaturalist, kuş dışı sesler) 27.283 pencere; doğrulama 650 kayıt
-  (3.282 pencere, kaydeden bazında ayrık). Kayıp = 0,5·CE(gerçek etiket) + 0,5·T²·KL(öğretmen ‖ öğrenci),
+  (3.282 pencere; kayıt bazında ayrık, aynı kaydeden eğitimde de olabilir). Kayıp = 0,5·CE(gerçek etiket) + 0,5·T²·KL(öğretmen ‖ öğrenci),
   T = 2; öğretmen hedefi softmax([Perch'ün 50 tür logiti, 0]/T). Artırım: mixup (güç alanında),
   zaman kaydırma, frekans eğimi (mikrofon farkı), SpecAugment. 40 dönem, AdamW, en iyi doğrulama
   AUC'si seçildi (test seti seçimde kullanılmadı). Ayrıntı: [training/README.md](training/README.md).
@@ -80,10 +87,33 @@ $py training/ogretmen/degerlendir_perch.py --test-seti test-seti --cikti /tmp/pe
   Hızlandırıcı/kopyalama süreleri `get_TI_benchmark_data()` ile `sonuc.json`'a yazılır
   (`hizlandirici_ort_ms`, `tidl_kopyalama_ort_ms`); kartta ölçülmedi.
 
+### Model kartı
+
+Aşağıdaki test sayıları float ONNX modelinindir (PC, 403 klip; [docs/hata-analizi.md](docs/hata-analizi.md)).
+
+- **Ne için:** Türkiye'de kaydedilmiş sesin 5 sn'lik penceresinde, listedeki 50 yaygın türden
+  ([model/siniflar.txt](model/siniflar.txt)) baskın olanı ya da `kus_yok`'u bulmak.
+- **Ne için değil:**
+  - Gece kuşları: listedeki tek baykuş kukumavdır (*Athene noctua*); diğer baykuşlar ve çobanaldatanlar yoktur.
+  - Nadir türler ve listede olmayan her tür: model bunları tanımaz, listedeki bir türe ya da `kus_yok`'a atar.
+  - Aynı anda öten birden çok tür: olasılıklar 51 sınıfa paylaştırılır (softmax), pencere başına tek tür beklenir.
+  - Uzman doğrulaması olmadan tür varlığı kanıtı ya da birey sayımı.
+- **Bilinen zayıflıklar:**
+  - *Az eğitim verili türler.* Eğitimde en az kaydı olan iki tür, *Spilopelia senegalensis* (15 kayıt) ve
+    *Pycnonotus xanthopygos* (17), 10'ar test klibinin hiçbirinde ilk sırada bulunamadı.
+  - *`kus_yok` güvenilir değil.* 10 `kus_yok` klibinin 6'sına kuş dendi (yanlış alarm); 9 kuş klibine de `kus_yok`
+    dendi. Bu sınıf çekirge, kurbağa, yarasa ve kara memelisi sesleriyle eğitildi; insan konuşması, rüzgâr ve trafik
+    için ayrıca veri toplanmadı.
+  - *Alan kayması.* Eğitim verisinin çoğu Xeno-canto, test ise çoğunlukla telefon kaydıdır: top-1 doğrulamada 0,814,
+    testte 0,638.
+  - *Düşük olasılıklı tahminler.* Olasılığı en az 0,5 olan 240 klipte (%60) top-1 0,838'dir; canlı demo bu yüzden
+    0,5'in altına "belirsiz" der.
+- **Kullanım koşulu:** Eğitim verisinin çoğu NC lisanslı olduğundan ağırlıklar yalnız ticari olmayan kullanım içindir.
+
 ## Sonuçlar
 
 Aynı test setinde (403 klip, iNaturalist Türkiye), 15 Aralık 2026. PC: Intel i7-11800H.
-**Kart üstü ölçüm henüz yok**; kart sütunları doldurulacak.
+**Kart üstü ölçüm henüz yok**; kart sütunları [docs/kart-kontrol.md](docs/kart-kontrol.md) adımlarıyla doldurulacak.
 
 | Model | Çalıştığı yer | Makro ROC AUC | Top-1 | Makro F1 | Gecikme/pencere (PC) | Gecikme (kart) |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
@@ -95,11 +125,12 @@ Aynı test setinde (403 klip, iNaturalist Türkiye), 15 Aralık 2026. PC: Intel 
   aynı). QAT uygulanmadı.
 - Öğretmenin skoru iyimser olabilir: Perch v2 iNaturalist verisiyle de eğitildi; 2024 ve öncesi
   test kayıtlarını görmüş olabilir. Öğrenci bu kayıtların hiçbirini görmedi.
-- Öğrenci doğrulama bölmesinde (Xeno-canto, kaydeden bazında ayrık) AUC 0,987, top-1 0,814;
-  testte (telefon kayıtları, Türkiye) top-1 0,638: alan kayması belirgin.
+- Öğrenci doğrulama bölmesinde (Xeno-canto, kayıt bazında ayrık) AUC 0,987, top-1 0,814;
+  testte (telefon kayıtları, Türkiye) top-1 0,638: alan kayması belirgin. Doğrulama iyimserdir: kayıtların çoğunun
+  kaydedeni eğitimde de var; farkın bir bölümü bundan gelebilir.
 - Az klipli türlerde metrikler gürültülüdür (ör. *Motacilla alba* 1, *Anas platyrhynchos* 2 klip). *Spilopelia senegalensis*
-  ve *Pycnonotus xanthopygos* 10'ar klibin hiçbirinde ilk sırada bulunamadı; eğitimde en az kaydı olan türler
-  arasındalar (19 ve 25). Tür bazında döküm: [docs/hata-analizi.md](docs/hata-analizi.md).
+  ve *Pycnonotus xanthopygos* 10'ar klibin hiçbirinde ilk sırada bulunamadı; eğitimde en az kaydı olan
+  iki tür bunlardır (15 ve 17 kayıt). Tür bazında döküm: [docs/hata-analizi.md](docs/hata-analizi.md).
 - Test seti 15 Aralık'ta temizlendi: iki algılayıcının konuşma bulduğu klipler ve aynı sesi farklı tür adıyla taşıyan
   kayıtlar çıkarıldı (427 → 403 klip). Kurallar model sonuçlarından bağımsızdır, ama skorları yükseltti: aynı
   8-bit model eski sette AUC 0,952, top-1 0,593 alıyordu.
@@ -135,12 +166,33 @@ Alfa karşılaştırması dar modelle (48-96-192-384) yapıldı.
 
 ```bash
 arecord -l                                                  # mikrofonu bul
-python3 src/canli.py --cihaz plughw:1,0 --tarayici 8000     # http://localhost:8000
+python3 src/canli.py --cihaz plughw:1,0 --tarayici 8000 \
+    --gunluk tespitler.csv                                  # sayfa: http://localhost:8000
 ```
 
-Son 5 sn her saniye yeniden sınıflanır; olasılık 0,5'in altındaysa "belirsiz" yazılır. `arecord` (alsa-utils) gerekir.
-PC'de dahili mikrofonla, hoparlörden çalınan ve hiçbir sette olmayan 3 kayıtla denendi: bülbül (en çok %85) ve karatavuk
-(%97) bulundu, saksağan bulunamadı ("belirsiz"). Kartta denenmedi.
+Son 5 sn her saniye yeniden sınıflanır. `arecord` (alsa-utils) gerekir.
+
+- **Yumuşatma** (`--yumusatma N`, varsayılan 3; 1 = kapalı): karar, son N pencerenin olasılık ortalamasıyla verilir.
+  Ortalama 0,5'in (`--esik`) altındaysa "belirsiz" yazılır. Sessiz pencere ortalamaya girmez ve geçmişi siler.
+- **Günlük** (`--gunluk DOSYA`): eşiği geçen her pencere CSV'ye `zaman,sinif,olasilik` satırı olarak eklenir; sessiz,
+  belirsiz ve `kus_yok` sonuçları yazılmaz.
+- `canli.py` **ham sesi hiçbir yere yazmaz**; ses yalnız bellekte tutulur.
+
+**Deneme (15 Aralık 2026, PC, CPU, dahili mikrofon):** hiçbir sette olmayan 3 kayıt hoparlörden 3'er kez çalındı.
+Her çalış, yalnız bu karşılaştırma için mikrofondan dosyaya alındı ve aynı kayıt (16 pencere, 1 sn adım, eşik 0,5) iki
+ayara da verildi. Olasılık 3 çalışın aralığı, pencere sayısı çalış başınadır:
+
+| Tür | Yumuşatma | Bulunduğu çalış | En yüksek olasılık | Eşiği geçen pencere |
+| --- | --- | ---: | ---: | ---: |
+| Bülbül | 1 (kapalı) | 3/3 | %65–73 | 3, 4, 3 |
+| Bülbül | 3 | 3/3 | %55–61 | 2, 3, 3 |
+| Karatavuk | 1 (kapalı) | 3/3 | %92–96 | 6, 6, 6 |
+| Karatavuk | 3 | 3/3 | %88–92 | 6, 6, 6 |
+| Saksağan | 1 ve 3 | 0/3 ("belirsiz") | eşiğin altında | 0, 0, 0 |
+
+Yanlış tür tespiti iki ayarda da olmadı; yumuşatma ilk tespiti 0–1 sn geciktirdi. Yani bu küçük denemede yumuşatmanın
+kazancı görülmedi. Amacı gürültülü sahada tek pencerelik yanlış alarmları bastırmaktır; bu etki ölçülmedi.
+Kartta denenmedi.
 
 ## Demo videosu
 
@@ -148,14 +200,77 @@ Yarışma videosu için canlı USB mikrofon düzeneği ve fiziksel O1 testi plan
 
 ## Bu yarışmadaki katkı
 
-- Türkiye için açık lisanslı ses veri seti derlemesi (Xeno-canto + iNaturalist + GBIF; atıflı, kaydeden
-  bazında ayrık bölme) ve iNaturalist Türkiye'den sızıntısız test seti.
+- Türkiye için açık lisanslı ses veri seti derlemesi (Xeno-canto + iNaturalist + GBIF; atıflı, test
+  kaydedenleri eğitimden ayrık) ve iNaturalist Türkiye'den sızıntısız test seti.
 - Perch v2'den küçük, TIDL uyumlu bir CNN'e bilgi damıtma; tamamen hızlandırıcıya inen 8-bit model.
 - Kartta ek paket gerektirmeyen saf numpy ön işleme ve metrikler; eğitimle birebir aynı kod.
+- Canlı çalışma: mikrofondan 5 sn'lik kayan pencereyle tahmin, zamansal yumuşatma, terminal ve yerel web sayfası,
+  ham ses yazmayan tespit günlüğü ([src/canli.py](src/canli.py)). PC'de denendi, kartta denenmedi.
+- Hata analizi: tür bazında duyarlılık ve kesinlik, en sık karışan çiftler, olasılık eşiğinin etkisi
+  ([docs/hata-analizi.md](docs/hata-analizi.md)).
+
+**Hazır çözümlerden farkı.** BirdNET gibi genel modeller geniş bir tür listesiyle hazır gelir ve olduğu gibi kullanılır.
+Buradaki öğrenci ise takımca eğitildi: Perch v2'nin bilgisi Türkiye'de yaygın 50 türe damıtıldı ve mimari,
+tüm katmanları hızlandırıcıya inecek kadar küçük ve sade tutuldu. Karşılığında tür listesi dardır. BirdNET ile
+karşılaştırma yapılmadı; daha doğru olduğu iddia edilmez. Veri seçiminden TIDL derlemesine kadar bütün hat repodadır ve
+tür listesi değiştirilerek başka bir bölge için yeniden üretilebilir.
+
+### Başka bölge için
+
+Yeniden üretim tek komut değildir ve başka bir bölgeyle denenmedi. Betikler `training/veri/` altındaki listeleri,
+`docs/veri-atiflari.csv`'yi, `test-seti/`'ni ve `model/`'i yeniden yazar; repo kopyasında çalışın. Önce elle değiştirilecekler:
+
+- `training/veri/xc_indir.py`: `ULKELER` (Xeno-canto ülkeleri), `komut_sec` içindeki `ULKELER['TR']`,
+  `tr_yayginlik` içindeki `"country": "TR"` (GBIF yaygınlık sırası) ve `avrupa_sorgusu` içindeki `area:europe` (tamamlama).
+- `training/veri/inat_indir.py`: `KUMELER` (test ve kuş dışı için `TR`; eğitim için komşu ülkeler).
+- Tür sayısı 50'den farklıysa 51 sınıf sabiti: `training/ogrenci/` altında `egit.py`, `disa_aktar.py`, `karsilastir.py`.
+- `docs/tur-adlari.csv`: canlı demodaki Türkçe adlar (ad yoksa bilimsel ad gösterilir).
+
+Tür listesi elle yazılmaz: `sec`, bölgedeki GBIF gözlem sayısına ve yeterli iNaturalist test kaydına göre seçer
+(`--tur-sayisi`, `--yaygin-ilk`, `--en-az-test`). Seçilen her türün Perch v2'nin sınıf listesinde aynı bilimsel adla
+bulunması gerekir. Eğitim ortamı, `ffmpeg` ve Docker gerekir.
+
+```bash
+cd takimlar/gagahertz
+export XC_API_KEY=...                                        # xeno-canto.org/account; dosyaya yazmayın
+export GAGAHERTZ_VERI=~/.cache/gagahertz/veri-yeni           # eski bölgenin önbelleği kullanılmasın
+py=~/.cache/gagahertz/venv-egitim/bin/python
+
+# 1. Veri: kayıt bilgileri, tür seçimi, indirme, bölme
+$py training/veri/inat_indir.py meta                         # test kayıtları (önce bu)
+$py training/veri/inat_indir.py --kume egitim meta
+$py training/veri/inat_indir.py --kume kusdisi meta
+$py training/veri/xc_indir.py meta
+$py training/veri/xc_indir.py sec --tur-sayisi 50            # turler.csv, kayitlar.csv
+$py training/veri/xc_indir.py indir                          # "sunucuda yok" derse sec ve indir yinelenir
+$py training/veri/inat_indir.py indir
+$py training/veri/inat_indir.py --kume egitim indir
+$py training/veri/inat_indir.py --kume kusdisi indir
+$py training/veri/bol.py                                     # bolme.csv
+
+# 2. Öğretmen ve test seti (siniflar.txt burada yazılır)
+$py training/ogretmen/modeli_hazirla.py
+$py training/veri/test_seti_yap.py skorla
+$py training/veri/test_seti_yap.py yaz                       # konuşma kontrolü: training/README.md
+
+# 3. Öğrenci
+$py training/ogrenci/pencere_cikar.py
+$py training/ogrenci/egit.py --kanallar 96,192,384,768 --cikti $GAGAHERTZ_VERI/ogrenci/deney
+$py training/ogrenci/disa_aktar.py $GAGAHERTZ_VERI/ogrenci/deney/en_iyi.pt
+
+# 4. TIDL 8-bit derleme (x86, Docker)
+docker build --build-arg REL=11_00_06_00 -t gagahertz-tidl:11_00_06_00 training/tidl
+$py training/tidl/derle.py kalibrasyon --veri $GAGAHERTZ_VERI/ogrenci
+docker run --rm -u $(id -u):$(id -g) -v $PWD:/is -v $GAGAHERTZ_VERI/ogrenci:/veri \
+    gagahertz-tidl:11_00_06_00 python3 training/tidl/derle.py derle --kalibrasyon /veri/kalibrasyon.npy
+
+# 5. Değerlendirme: (a) Perch, (b) öğrenci CPU, (c) TIDL emülasyonu
+$py training/sonuclari_hesapla.py
+```
 
 ## Kullanılan yapay zekâ araçları
 
-OpenAI Codex ilk prototipin kaynak kodu, Dockerfile ve Türkçe kullanım belgelerinin hazırlanmasında ve denenmesinde kullanıldı. Claude Code (Anthropic) öğretmen–öğrenci yapısına geçişte kodun yeniden düzenlenmesi, betiklerin yazılması ve denenmesinde kullanıldı.
+OpenAI Codex ilk prototipin kaynak kodu, Dockerfile ve Türkçe kullanım belgelerinin hazırlanmasında ve denenmesinde kullanıldı. Claude Code (Anthropic) öğretmen–öğrenci yapısına geçişte kodun yeniden düzenlenmesi, betiklerin yazılması ve denenmesinde kullanıldı. Claude (claude.ai) proje planlamasında, veri kaynağı araştırmasında ve değerlendirme yönteminin tasarımında kullanıldı; çıktılar takımca gözden geçirildi.
 
 ## Takım ve lisans
 

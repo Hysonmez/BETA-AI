@@ -2,7 +2,7 @@
 """Öğrenciyi eğitir: gerçek etiket (CE) + öğretmen damıtması (KL, sıcaklık T). Yalnız PC/GPU.
 
 Girdi: pencere_cikar.py parçaları (<veri>/ogrenci/pencereler). Model seçimi doğrulama bölmesinin
-(Xeno-canto, kaydeden bazında ayrık) makro ROC AUC'sine göre; test seti (iNaturalist Türkiye) seçimde
+(Xeno-canto, kayıt bazında ayrık; aynı kaydeden eğitimde de olabilir) makro ROC AUC'sine göre; test seti (iNaturalist Türkiye) seçimde
 KULLANILMAZ.
 
 Öğretmen hedefi (51 sınıf): q = softmax([Perch logitleri (50 tür), c] / T). c sabit bir "kuş yok" logitidir:
