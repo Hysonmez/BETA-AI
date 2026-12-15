@@ -21,6 +21,9 @@ Adımlar:
           - kus_yok: en iyi kuş logiti >= --kus-ust VEYA en iyi kuş bizim türlerimizden biri, sırası
             <= --kus-tur-sira ve logiti >= --kus-tur-logit → elenir. (Perch tanımadığı seste çoğu zaman
             egzotik bir kuşa yüksek sıra verir; yalnız sıra ile elemek kus_yok'un çoğunu atar.)
+          - konusma_otomatik.csv'deki klipler (iki bağımsız konuşma algılayıcısı; konusma_tara.py) elenir.
+          - Aynı ses birden çok gözleme yüklenmişse: türler farklıysa hepsi elenir (etiket çelişik), aynıysa
+            yalnız biri kalır.
           - Hedef tür skoru seçimde KULLANILMAZ (öğretmenin "kolay" bulduğu kliplere kaymasın); yalnız
             kayıt altına alınır.
           - Kayıt başına en çok 2 klip, sınıf başına en çok --sinif-en-cok klip. Gözlemciler arasında
@@ -53,6 +56,7 @@ KUS_YOK = "kus_yok"
 TEST_DIZINI = TAKIM / "test-seti"
 KONUSMA_KONTROL = BURADA / "konusma_kontrol.csv"
 SINIRDA_LISTE = BURADA / "konusma_sinirda.csv"
+KONUSMA_OTOMATIK = BURADA / "konusma_otomatik.csv"     # konusma_tara.py'nin elediği klipler (dinlenmedi)
 
 # Perch v2 etiketlerinden (FSD50K kökenli) insan sesi sınıfları.
 INSAN_SESI = ["Speech", "Speech_synthesizer", "Male_speech_and_man_speaking", "Female_speech_and_woman_speaking",
@@ -294,6 +298,20 @@ def komut_yaz(a):
     with open(BURADA / "turler.csv", encoding="utf-8") as f:
         turler = {r["tur"] for r in csv.DictReader(f)}
     neden, sinirda, uygun = collections.Counter(), [], collections.defaultdict(list)
+    otomatik = set()
+    if KONUSMA_OTOMATIK.exists():
+        with open(KONUSMA_OTOMATIK, encoding="utf-8") as f:
+            otomatik = {r["klip"] for r in csv.DictReader(f)}
+    ayni_ses = collections.defaultdict(list)
+    for k in kayitlar:
+        ayni_ses[hashlib.sha1(ses_yukle(k).tobytes()).hexdigest()].append(k)
+    yinelenen = {}
+    for grup in ayni_ses.values():
+        if len(grup) > 1:
+            grup = sorted(grup, key=lambda k: ozet(k["kayit_no"]))
+            celiskili = len({k["sinif"] for k in grup}) > 1
+            for k in grup if celiskili else grup[1:]:
+                yinelenen[id(k)] = "aynı ses, çelişen tür etiketi" if celiskili else "aynı ses, yinelenen kayıt"
     for k in kayitlar:
         d = skor[f"{k['kaynak']}:{k['kayit_no']}"]
         k["ornek"] = d["ornek"]
@@ -302,6 +320,12 @@ def komut_yaz(a):
             p.update(klip=kim, kisa=d["ornek"] < PENCERE_ORNEK)
             if p.get("sessiz"):
                 neden["sessiz"] += 1
+                continue
+            if id(k) in yinelenen:
+                neden[yinelenen[id(k)]] += 1
+                continue
+            if kim in otomatik and kontrol.get(kim) != "temiz":
+                neden["konuşma (otomatik, iki algılayıcı)"] += 1
                 continue
             isira = p["insan"][2]
             if kontrol.get(kim) == "konusma":
@@ -485,7 +509,10 @@ değildir. Atıflar: [kaynaklar.csv](kaynaklar.csv) ve [docs/veri-atiflari.csv](
    ilk {a.konusma_sinirda_sira} içindeyse **sınırda** sayıldı ve elle dinlenip
    `training/veri/konusma_kontrol.csv`'de `temiz` işaretlenmedikçe alınmadı. Logit değil sıra
    kullanıldı: Perch'ün `Human_voice` logiti kuşlu pencerelerde de yüksek (medyan ~2,2).
-   Sınırda kalan (dinlenmeyi bekleyen) pencere: {sinirda_sayi}. Perch'ün insan sesi tespiti
+   Ayrıca Perch'ten bağımsız iki algılayıcının (Silero VAD ≥ 0,1 sn konuşma **ve** YAMNet insan sesi skoru
+   ≥ 0,5) birlikte konuşma bulduğu klipler elendi (`konusma_tara.py`, `konusma_otomatik.csv`).
+   Bu eleme otomatiktir; klipler kulakla dinlenmedi.
+   Sınırda kalan (dinlenmediği için alınmayan) pencere: {sinirda_sayi}. Perch'ün insan sesi tespiti
    doğrulanmadı; konuşma içeren klip kalmış olabilir.
 3. **`kus_yok` arka plan kuş elemesi:** herhangi bir kuş sınıfının logiti ≥ {a.kus_ust} ise ya da en
    iyi kuş bizim {len(ing)} türümüzden biri, ilk {a.kus_tur_sira} içinde ve logiti ≥ {a.kus_tur_logit} ise elendi.
