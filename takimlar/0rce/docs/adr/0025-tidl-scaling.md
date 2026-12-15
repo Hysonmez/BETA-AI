@@ -103,12 +103,49 @@ yapılmadı; aşağıda hiçbir gecikme sayısı yoktur.**
   dışında eskiyle aynı, tekrarlanan tüm artefaktlar (`allowedNode.txt`, `onnxrtMetaData.txt`,
   `subgraph_0_tidl_io_1.bin`, kalibrasyon istatistikleri) bayt bayt aynı ve ilk üçü `model/manifest.json` ile
   aynı. Beslenen kalibrasyon tensörleri ve rapor anahtarları ayrıca birim testleriyle eski davranışa eşit
-  tutuldu. `model/` değişmedi. Yan bulgu: jüri modelinin `subgraph_0_tidl_net.bin` dosyası yeniden derlemeyle
-  SHA256 düzeyinde yeniden üretilemez.
+  tutuldu. `model/` değişmedi. Jüri modeli ayrıca iki kez daha derlendi (`omp1_a`, `omp1_b`; ortam ayarı
+  raporlara yazılmadı); onlar da tekrarlanmadı: beş derlemenin beşinde de `subgraph_0_tidl_net.bin` SHA256'sı
+  farklı, diğer üç dağıtım dosyası `model/manifest.json` ile aynı (`batch1_ek_derlemeler.json`). Yan bulgu:
+  jüri modelinin `subgraph_0_tidl_net.bin` dosyası yeniden derlemeyle SHA256 düzeyinde yeniden üretilemez.
+- **Derlemenin kaynağı:** 12 sonda commit edilmemiş çalışma kopyasıyla derlendi ve `compile_run.json` betik ya
+  da kalibrasyon SHA256'sı içermiyordu. Derleme sunucusunda kalan kopyalar sonradan karşılaştırıldı
+  (`derleme_kaynagi.json`): `compile_tidl.py` ve `Dockerfile` 0454037 ile bayt bayt aynı, kalibrasyon girdisi
+  `b734015a…`; `scaling_grid.py` yalnızca sunucuda çalışmayan bir özet satırında farklı. Bundan sonra
+  `compile` bu SHA256'ları `compile_run.json`'a kendisi yazar.
 - **Ön kayıtta olmayan ek (bilgi amaçlı, karara girmez):** her sonda derlendikten sonra x86 TIDL emülasyonu ile
-  CPU karşılaştırıldı (`derleme/<sonda>/emulate_report.json`). Eğitilmemiş sondalarda INT8 farkı büyük (logit
-  aralığının 0,07–0,88'i); bu yalnızca derlenen batch'in çalıştığını gösterir, doğruluk anlamı yoktur.
+  CPU karşılaştırıldı (`derleme/<sonda>/emulate_report.json`). En büyük fark logit aralığının 0,07–0,88'i,
+  argmax uyumu 0,29–1,00 (`derleme_ozeti.md`). Batch'li sondalar için ayrıca konum denetimi yapıldı
+  (`emulasyon_slot_denetimi.json`): batch içindeki ilk pencere CPU'ya yakın (en büyük fark ≤ 0,054), diğer
+  konumlarda fark daha büyük. Aynı pencereler bir sıra kaydırılınca bir pencerenin TIDL çıktısı batch 8'de
+  en çok 0,010–0,116, **batch 32'de 0,42–0,81** değişiyor (logit aralığı mertebesinde); batch 32'de TIDL satırı
+  kendi penceresinin CPU çıktısına, aynı çağrıdaki başka pencerelerinkinden pek yakın değil (ortalama fark
+  0,13–0,27 ↔ 0,18–0,32). Yani emülasyon derlenen batch'in **çalıştığıyla tutarlı**, ama batch 32 derlemelerinin
+  emülasyonda pencere başına doğru hesap yaptığı **gösterilemedi**. C7x'te aynı mı bilinmiyor; kart oturumu bunu
+  bilgi amaçlı denetler (aşağıda). Doğruluk anlamı yoktur (eğitilmemiş sondalar).
 - **Yazılım sınaması:** ölçüm döngüsünün TIDL dalı x86 TIDL imajında (PC emülasyonu) 13 varyantın 13'ünde
   TIDL oturumu açtı (`yazilim_sinamasi_x86.json`; gecikme yazılmadı, O1 ölçümü değildir).
-- **Kart oturumu:** `scripts/tidl_scaling_session.sh` hazır; plan üst sınırı ölçüm için 1170 s. Paket repoda
-  değil, oturumda scp ile kopyalanır (SHA256 `bundle_manifest.json`'da).
+- **Kart oturumu:** `scripts/tidl_scaling_session.sh` hazır; ölçüm süresi tahmini 1170 s. Bu bir üst sınır
+  değildir: "en az 20 zamanlı çağrı" kuralı çok yavaş bir varyantta (CPU'da w8_b32) koşulu bütçeden uzun
+  tutabilir; kesin sınır alt süreç zaman aşımıdır (her (varyant, arka uç) için 4 × bütçe + 240 s). Paket repoda
+  değil, oturumda scp ile kopyalanır (SHA256 `bundle_manifest.json`'da); başarısız bir oturumdan sonra paket
+  silinmez (yeniden deneme için).
+
+### Plandan sapmalar
+
+Ön kayıttan (b20c8ff) sonra değişen ya da eklenen protokol ayrıntıları; "Karar" bölümü değiştirilmedi.
+
+1. **`--batch 1` "bayt bayt aynı artefakt" ölçütü** TIDL 11_00_06_00 kendi içinde tekrarlanabilir olmadığı için
+   harfiyen uygulanamadı; yukarıdaki karşılaştırma ile değiştirildi (eski betik iki kez + yeni betik, ek iki
+   derleme `batch1_ek_derlemeler.json`'da).
+2. **x86 emülasyon denetimi** (sonda başına, `emulate_report.json`) ve **konum denetimi**
+   (`emulasyon_slot_denetimi.json`) eklendi. Bilgi amaçlıdır, karara girmez.
+3. **Kartta TIDL ↔ CPU çıktı denetimi** eklendi (`scripts/tidl_perf.py`, sonda başına TIDL alt sürecinde,
+   zamanlı ölçümlerden **sonra**: sabit girdili tek çağrı, toplam ve konum başına fark, argmax uyumu, bir sıra
+   kaydırma farkı; `OZET.md`'de ayrı tablo). Zamanlama protokolü değişmedi; sonuç kesişim kuralına girmez. Bu
+   denetim batch 32 emülasyon bulgusu kart ölçümünden **önce** görüldüğü için eklendi; bir sondanın kartta
+   tutarsız çıktı vermesi, o sondanın gecikmesinin yorumunda (raporda) belirtilir, kural yine aynı uygulanır.
+4. **Paket aktarımı:** ikili paket (~10,8 MB) repoya konmadı; oturumda scp ile kopyalanır ve SHA256'sı repodaki
+   listeyle denetlenir. Yalnızca web terminali olan bir oturumda bu ölçüm yapılamaz.
+5. **Kart sonuçlarının yeri:** kart dışı raporlar `benchmarks/tidl_olcekleme/`, kart sonuçları
+   `benchmarks/o1_<tarih>/tidl_olcekleme/` (planda `o1_2026-12-1x`).
+6. **Süre planı** "üst sınır" yerine "tahmin" olarak yazıldı (yukarıda); en az 20 çağrı kuralı değişmedi.
