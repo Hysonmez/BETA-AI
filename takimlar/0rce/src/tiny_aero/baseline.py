@@ -7,6 +7,8 @@ watch for deviation from it. No labels, no retraining.
   (``device_baseline.json``).
 * Monitoring: a window is "novel" when score > threshold; an episode (DEVICE_ANOMALY) starts after k=4
   consecutive novel windows and ends after k consecutive normal ones. Invalid / idle windows are ignored.
+  Opt-in rule "cusum" (ADR-0024 md. 2, parameters from ADR-0020 (c2)): z = ln(score / q99.5),
+  S = max(0, S + z - kappa); an episode starts when S >= h and ends when S = 0. Default stays "threshold".
 * Features: kind "bands" = ``tiny_aero.ood.features`` (32-d log band power + AC RMS) of the raw SI window;
   kind "embedding" = any caller-supplied ``feature_fn(x[N,6]) -> 1-D array`` (e.g. the ONNX ``embedding``
   output). The baseline stores the kind and dimension and refuses features of the wrong dimension.
@@ -25,9 +27,10 @@ from __future__ import annotations
 
 import json
 import math
+import os
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
@@ -44,6 +47,9 @@ NATIVE_HARMONIC_HALFWIDTH_HZ = 5.0
 DEFAULT_QUANTILE = 0.995
 DEFAULT_MULTIPLIER = 1.5
 DEFAULT_K = 4
+DEVICE_RULES = ("threshold", "cusum")
+DEVICE_ALARM_ENV = "TINY_AERO_DEVICE_ALARM"
+DEFAULT_DEVICE_CUSUM = (0.5, 2.0)  # (kappa, h): ADR-0020 (c2) selection on the leave-one-flight-out budget
 
 FeatureFn = Callable[[np.ndarray], np.ndarray]
 """feature_fn(x) -> np.ndarray: x is one raw window [N,6] in SI units (as emitted by StreamWindower, NaNs
@@ -512,17 +518,80 @@ class DeviceAnomalyResult:
     ratio: Optional[float] = None  # score / threshold
 
 
+def parse_device_alarm(spec: Optional[str]) -> Dict[str, Any]:
+    """"threshold" | "cusum" | "cusum:KAPPA,H" -> DeviceAnomalyMonitor keyword arguments (ValueError otherwise)."""
+    if spec is None or not str(spec).strip():
+        return {}
+    rule, _, params = str(spec).strip().lower().partition(":")
+    rule = rule.strip()
+    if rule not in DEVICE_RULES:
+        raise ValueError(f"device alarm rule must be one of {DEVICE_RULES} (optionally 'cusum:KAPPA,H'), got {spec!r}")
+    out: Dict[str, Any] = {"rule": rule}
+    if params:
+        if rule != "cusum":
+            raise ValueError("device alarm rule 'threshold' takes no parameters")
+        try:
+            kappa, h = (float(v) for v in params.split(","))
+        except ValueError:
+            raise ValueError(f"device cusum parameters must be two numbers, got {params!r}") from None
+        if not (math.isfinite(kappa) and math.isfinite(h) and h > 0):  # same check as DeviceAnomalyMonitor
+            raise ValueError(f"device cusum kappa must be finite and h finite and > 0, got {params!r}")
+        out.update(cusum_k=kappa, cusum_h=h)
+    return out
+
+
+def device_alarm_from_env() -> Dict[str, Any]:
+    return parse_device_alarm(os.environ.get(DEVICE_ALARM_ENV))
+
+
+class _DeviceCusum:
+    """Episode logic of the opt-in learn-and-monitor CUSUM (same as training.baseline_threshold.cusum)."""
+
+    def __init__(self, kappa: float, h: float):
+        self.kappa, self.h = float(kappa), float(h)
+        self.s = 0.0
+        self.active = False
+        self.episodes = 0
+
+    def update(self, z: Optional[float]) -> Optional[str]:
+        if z is None:
+            return None
+        self.s = max(0.0, self.s + z - self.kappa)
+        if not self.active and self.s >= self.h:
+            self.active = True
+            self.episodes += 1
+            return "start"
+        if self.active and self.s == 0.0:
+            self.active = False
+            return "end"
+        return None
+
+
 class DeviceAnomalyMonitor:
     """Per-window baseline deviation score + debounced DEVICE_ANOMALY episodes.
 
-    Episode starts after ``k`` consecutive novel windows, ends after ``k`` consecutive normal ones
-    (same debounce as NoveltyMonitor). Ignored windows (invalid / idle) do not touch the counters.
+    Rule "threshold" (default): episode starts after ``k`` consecutive novel windows, ends after ``k`` consecutive
+    normal ones (same debounce as NoveltyMonitor). Rule "cusum" (opt-in, ADR-0024): z = ln(score / q99.5),
+    S = max(0, S + z - cusum_k), start at S >= cusum_h, end at S = 0. Ignored windows (invalid / idle) do not
+    touch the counters or the CUSUM sum.
     """
 
-    def __init__(self, baseline: DeviceBaseline, feature_fn: Optional[FeatureFn] = None, k: int = DEFAULT_K):
+    def __init__(self, baseline: DeviceBaseline, feature_fn: Optional[FeatureFn] = None, k: int = DEFAULT_K,
+                 rule: str = "threshold", cusum_k: float = DEFAULT_DEVICE_CUSUM[0],
+                 cusum_h: float = DEFAULT_DEVICE_CUSUM[1]):
+        if rule not in DEVICE_RULES:
+            raise ValueError(f"rule must be one of {DEVICE_RULES}, got {rule!r}")
+        if not (math.isfinite(cusum_k) and math.isfinite(cusum_h) and cusum_h > 0):
+            raise ValueError("cusum_k must be finite and cusum_h finite and > 0")
         self.baseline = baseline
         self.feature_fn = feature_fn if feature_fn is not None else baseline.default_feature_fn()
+        self.rule = rule
         self._deb = NoveltyMonitor(k=k)
+        self._cusum = _DeviceCusum(cusum_k, cusum_h) if rule == "cusum" else None
+        q = baseline.train_quantile_score
+        if q is None or not (math.isfinite(q) and q > 0):  # older files: undo the multiplier
+            q = baseline.threshold / max(baseline.multiplier, 1e-12)
+        self.q_ref = float(q)
         self.k = int(k)
         self.windows = 0
         self.novel_windows = 0
@@ -530,28 +599,33 @@ class DeviceAnomalyMonitor:
 
     @property
     def active(self) -> bool:
-        return self._deb.active
+        return self._cusum.active if self._cusum is not None else self._deb.active
 
     @property
     def episodes(self) -> int:
-        return self._deb.episodes
+        return self._cusum.episodes if self._cusum is not None else self._deb.episodes
+
+    def _advance(self, s: Optional[float], novel: Optional[bool]) -> Optional[str]:
+        if self._cusum is not None:
+            return self._cusum.update(None if s is None else math.log(max(s, 1e-12) / self.q_ref))
+        return self._deb.update(novel)
 
     def update_features(self, f: Optional[np.ndarray]) -> DeviceAnomalyResult:
         """Score a precomputed feature vector (None or non-finite = ignored window)."""
         if f is not None and not np.all(np.isfinite(np.asarray(f, dtype=np.float64))):
             f = None
         if f is None:
-            self._deb.update(None)
+            self._advance(None, None)
             return DeviceAnomalyResult(None, None, None)
         s = self.baseline.score(f)
         if not np.isfinite(s):
-            self._deb.update(None)
+            self._advance(None, None)
             return DeviceAnomalyResult(None, None, None)
         novel = s > self.baseline.threshold
         self.windows += 1
         self.novel_windows += int(novel)
         self.last_score = s
-        change = self._deb.update(novel)
+        change = self._advance(s, novel)
         return DeviceAnomalyResult(s, novel, change, s / self.baseline.threshold)
 
     def update(self, x: np.ndarray, valid: bool = True, idle: bool = False) -> DeviceAnomalyResult:
@@ -568,6 +642,9 @@ class DeviceAnomalyMonitor:
                                       "feature_kind": self.baseline.kind,
                                       "score": round(float(res.score or 0.0), 3),
                                       "threshold": round(self.baseline.threshold, 3)}
+            if self._cusum is not None:
+                rec["rule"] = {"name": "cusum", "kappa": self._cusum.kappa, "h": self._cusum.h,
+                               "S": round(self._cusum.s, 3)}
             if x is not None:
                 f = np.asarray(self.feature_fn(x), dtype=np.float64)
                 rec["top_features"] = self.baseline.explain(f)["top_features"]
@@ -577,7 +654,11 @@ class DeviceAnomalyMonitor:
         return None
 
     def snapshot(self) -> Dict[str, object]:
-        return {"feature_kind": self.baseline.kind, "threshold": round(self.baseline.threshold, 3),
-                "last_score": None if self.last_score is None else round(self.last_score, 3),
-                "active": self.active, "episodes": self.episodes, "windows": self.windows,
-                "novel_windows": self.novel_windows}
+        snap: Dict[str, object] = {"feature_kind": self.baseline.kind, "threshold": round(self.baseline.threshold, 3),
+                                   "last_score": None if self.last_score is None else round(self.last_score, 3),
+                                   "active": self.active, "episodes": self.episodes, "windows": self.windows,
+                                   "novel_windows": self.novel_windows}
+        if self._cusum is not None:  # opt-in rule only: the default snapshot is unchanged
+            snap["rule"] = "cusum"
+            snap["cusum_S"] = round(self._cusum.s, 3)
+        return snap

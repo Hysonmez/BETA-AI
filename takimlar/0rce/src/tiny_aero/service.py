@@ -46,6 +46,11 @@ DEFAULTS: Dict[str, Any] = {
     "imu_read_mode": "poll",  # "fifo": hardware FIFO (docs/SENSOR_INTEGRATION.md), verified on the O1 2026-12-14
     "stride": 32,
     "baseline": None,
+    # ADR-0024 (opt-in): classifier alarm rule ("consecutive" | "ewma" | "cusum" | "ewma:LAMBDA,C" | "cusum:KAPPA,H")
+    # and learn-and-monitor rule ("threshold" | "cusum" | "cusum:KAPPA,H"); null -> $TINY_AERO_ALARM_MODE /
+    # $TINY_AERO_DEVICE_ALARM, else the defaults (consecutive, threshold).
+    "alarm_mode": None,
+    "device_alarm": None,
     "log_dir": "/var/log/tiny-aero",
     "log_max_mb": 20.0,
     "log_keep": 5,
@@ -87,8 +92,30 @@ def load_config(path: Optional[str]) -> Dict[str, Any]:
                     cfg[k][kk] = vv
             else:
                 cfg[k] = v
+    _resolve_alarm_env(cfg)
     _validate(cfg)
     return cfg
+
+
+ALARM_ENV_KEYS = (("alarm_mode", "TINY_AERO_ALARM_MODE"), ("device_alarm", "TINY_AERO_DEVICE_ALARM"))
+
+
+def _resolve_alarm_env(cfg: Dict[str, Any]) -> None:
+    """ADR-0024: a null alarm key takes $TINY_AERO_ALARM_MODE / $TINY_AERO_DEVICE_ALARM here, at startup, so a bad
+    value is refused before the service starts (not later inside the supervised run loop, which would restart
+    forever) and the "start" record shows the rule actually used."""
+    from .baseline import parse_device_alarm
+    from .events import parse_alarm_mode
+
+    parsers = {"alarm_mode": parse_alarm_mode, "device_alarm": parse_device_alarm}
+    for key, env in ALARM_ENV_KEYS:
+        v = os.environ.get(env)
+        if cfg[key] is None and v is not None and v.strip():
+            try:
+                parsers[key](v)
+            except ValueError as exc:
+                raise ConfigError(f"${env} (used because {key} is null): {exc}") from None
+            cfg[key] = v.strip()
 
 
 def _is_int(v) -> bool:
@@ -123,6 +150,16 @@ def _validate(cfg: Dict[str, Any]) -> None:
     bl = cfg["baseline"]
     need(bl is None or (isinstance(bl, str) and Path(bl).is_file()),
          "baseline must be null or an existing device_baseline.json (a typo would silently disable the layer)")
+    from .baseline import parse_device_alarm
+    from .events import parse_alarm_mode
+
+    for key, parse in (("alarm_mode", parse_alarm_mode), ("device_alarm", parse_device_alarm)):
+        v = cfg[key]
+        need(v is None or isinstance(v, str), f"{key} must be null or a string")
+        try:
+            parse(v)
+        except ValueError as exc:
+            raise ConfigError(f"{key}: {exc}") from None
     bo = cfg["restart_backoff_s"]
     need(isinstance(bo, list) and bo and all(_is_num(x) and x > 0 for x in bo),
          "restart_backoff_s must be a non-empty list of seconds > 0")
@@ -438,7 +475,9 @@ class Service:
                     model.failed = False
                     self.st.backend = model.info.active
                     self.st.model_version = model.manifest.model_version
-                    monitor = Monitor(model, stride=cfg["stride"], device_baseline=cfg["baseline"])
+                    monitor = Monitor(model, stride=cfg["stride"], device_baseline=cfg["baseline"],
+                                      alarm_mode=cfg["alarm_mode"], device_alarm=cfg["device_alarm"],
+                                      alarm_from_env=True)
                     src = self.open_source(cfg)
                     self._src = src
                     if self.stop_event.is_set():  # shutdown raced with opening

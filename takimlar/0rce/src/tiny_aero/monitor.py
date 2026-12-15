@@ -15,6 +15,13 @@ Layers (all on the board; only the CNN runs on the accelerator):
                                                 classifier says abnormal_vibration (ADR-0008)
 * DeviceBaseline (optional, CPU)             -> "learn and monitor": deviation from this machine's
                                                 own learned normal (ADR-0009)
+
+Alarm rules (ADR-0024): the classifier alarm rule comes from ``event_cfg`` or, when that is None, from the
+``alarm_mode`` argument ("consecutive" default, "ewma", "cusum", "ewma:LAMBDA,C", "cusum:KAPPA,H"). The
+learn-and-monitor rule comes from ``device_alarm`` ("threshold" default, "cusum", "cusum:KAPPA,H"). Only the live
+entry paths (runtime.run_stream, service) pass ``alarm_from_env=True`` so that a null argument falls back to
+$TINY_AERO_ALARM_MODE / $TINY_AERO_DEVICE_ALARM; analysis scripts that build a Monitor directly always get the
+defaults, whatever the shell exports. Both rules stay opt-in unless ADR-0024's pre-registered rule changes a default.
 """
 
 from __future__ import annotations
@@ -27,7 +34,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 
-from .events import EventConfig, EventStateMachine, State, WindowResult
+from .events import EventConfig, EventStateMachine, State, WindowResult, alarm_mode_from_env, parse_alarm_mode
 from .health import HealthConfig, HealthTracker
 from .inference import OnnxModel
 from .inference import softmax
@@ -52,12 +59,18 @@ class Monitor:
     def __init__(self, model: OnnxModel, stride: int = 32, event_cfg: Optional[EventConfig] = None,
                  health_cfg: Optional[HealthConfig] = None, novelty_k: int = 4, use_novelty: bool = True,
                  explain_alarms: bool = True, device_baseline: Optional[Path] = None,
-                 severity_tau_s: float = 3.0):
+                 severity_tau_s: float = 3.0, alarm_mode: Optional[str] = None,
+                 device_alarm: Optional[str] = None, alarm_from_env: bool = False):
         m = model.manifest
         self.model = model
         self.window_s = m.window / m.sample_rate_hz
-        self.fsm = EventStateMachine(event_cfg or EventConfig(
-            latency_budget_ms=1000.0 * stride / m.sample_rate_hz, normal_class=m.normal_class))
+        if event_cfg is None:
+            mode_kw = (parse_alarm_mode(alarm_mode) if alarm_mode
+                       else alarm_mode_from_env() if alarm_from_env else {})
+            event_cfg = EventConfig(latency_budget_ms=1000.0 * stride / m.sample_rate_hz, normal_class=m.normal_class,
+                                    **mode_kw)
+        self.fsm = EventStateMachine(event_cfg)
+        self._normal_idx = list(m.classes).index(m.normal_class) if m.normal_class in m.classes else None
         hc = health_cfg or load_health_config(model.model_dir)
         hc.nominal_dt_s = stride / m.sample_rate_hz
         self.health = HealthTracker(hc)
@@ -87,7 +100,7 @@ class Monitor:
             # a typo must not silently switch the learn-and-monitor layer off (same rule as serve's config)
             raise FileNotFoundError(f"device baseline not found: {device_baseline}")
         if device_baseline is not None:
-            from .baseline import DeviceAnomalyMonitor, DeviceBaseline
+            from .baseline import DeviceAnomalyMonitor, DeviceBaseline, device_alarm_from_env, parse_device_alarm
 
             bl = DeviceBaseline.load(Path(device_baseline))
             if bl.kind == "bands_native":
@@ -97,7 +110,10 @@ class Monitor:
                 bound = (bl.meta or {}).get("onnx_sha256")
                 if bound and bound != m.onnx_sha256:
                     raise ValueError("device baseline was learned with a different model (embedding features)")
-            self.device = DeviceAnomalyMonitor(bl, feature_fn=None if bl.kind == "bands" else (lambda x: None))
+            dev_kw = (parse_device_alarm(device_alarm) if device_alarm
+                      else device_alarm_from_env() if alarm_from_env else {})
+            self.device = DeviceAnomalyMonitor(bl, feature_fn=None if bl.kind == "bands" else (lambda x: None),
+                                               **dev_kw)
             self.device_kind = bl.kind
             self.device_scores_idle = bool((bl.meta or {}).get("learned_with_idle", False))
 
@@ -123,7 +139,8 @@ class Monitor:
                          issues=list(rep.issues), latency_ms=dt_ns / 1e6, backend=self.model.info.active,
                          model_version=m.model_version, severity=sev_out)
         prev = self.fsm.state
-        ev = self.fsm.update(r)
+        # unrounded P(normal) for the ADR-0024 evidence statistic (r.probs is rounded to 4 decimals for the log)
+        ev = self.fsm.update(r, p_normal=None if self._normal_idx is None else float(probs[self._normal_idx]))
         if ev is not None:
             records.append(("event", ev.__dict__))
             entering_alarm = (ev.state in (State.ANOMALY.value, State.SUSPECTED_ANOMALY.value)
@@ -183,6 +200,11 @@ class Monitor:
 
     def snapshot(self) -> Dict[str, Any]:
         snap = {"fsm_state": self.fsm.state.value, **self.health.snapshot()}
+        if self.fsm.cfg.alarm_mode != "consecutive":  # ADR-0024 (opt-in): expose the evidence statistic
+            evd = self.fsm._evidence
+            snap["alarm_rule"] = {"mode": self.fsm.cfg.alarm_mode,
+                                  "stat": None if evd is None or evd.stat is None else round(float(evd.stat), 3),
+                                  "active": bool(evd is not None and evd.active)}
         if self.novelty is not None:
             snap["novel_pattern_active"] = bool(self.novelty.active)
             snap["novel_episodes"] = int(self.novelty.episodes)
