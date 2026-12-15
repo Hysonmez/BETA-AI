@@ -8,9 +8,9 @@ Validation split for S1/S2, training split for calibration; the test split and t
       # jury model S1/S2 (information only)
   python -m training.int8_calib_grid commands --sets <dir> --pkg E09w2=<pkg dir> --results <dir>
       # the run_on_host.sh command of every grid cell (S1 emulation only)
-  python -m training.int8_calib_grid select --results <dir> --labels <sets dir> --out <json>
+  python -m training.int8_calib_grid select --results <dir> --sets <sets dir> --out <json>
       # rule on S1; writes the chosen (candidate, config) and nothing about S2
-  python -m training.int8_calib_grid confirm --results <dir> --labels <sets dir> --selection <json> --out <json>
+  python -m training.int8_calib_grid confirm --results <dir> --sets <sets dir> --selection <json> --out <json>
       # the single S2 look for the chosen cell
 
 The grid, the sets and the rule are fixed in docs/adr/0028-int8-calibration-grid.md before any candidate was
@@ -181,12 +181,18 @@ def macro_f1(y: np.ndarray, p: np.ndarray, n_classes: int) -> float:
     return float(np.mean(f))
 
 
-def offload_ok(compile_report: Dict[str, Any], emulate_report: Dict[str, Any]) -> bool:
+def emulation_offload_ok(emulate_report: Dict[str, Any]) -> bool:
+    """x86 emulation ran as 1 subgraph with every node offloaded (ep_offload may be missing or null)."""
     ep = emulate_report.get("ep_offload") or {}
+    return (ep.get("subgraphs") == 1 and isinstance(ep.get("offloaded"), int)
+            and ep.get("offloaded") == ep.get("total"))
+
+
+def offload_ok(compile_report: Dict[str, Any], emulate_report: Dict[str, Any]) -> bool:
     return (bool(compile_report.get("success")) and compile_report.get("subgraphs") == 1
             and compile_report.get("nodes_delegated") == compile_report.get("nodes_total")
             and not compile_report.get("not_delegated_nodes")
-            and ep.get("subgraphs") == 1 and ep.get("offloaded") == ep.get("total"))
+            and emulation_offload_ok(emulate_report))
 
 
 def score(result_dir: Path, prefix: str, labels: Optional[np.ndarray]) -> Dict[str, Any]:
@@ -325,7 +331,7 @@ def cmd_confirm(a: argparse.Namespace) -> None:
     er = json.loads((d / "emulate_s2_report.json").read_text())
     res = {"adr": "docs/adr/0028-int8-calibration-grid.md", "chosen": ch, "s2": s2,
            "ep_offload_s2": er.get("ep_offload"), "agreement_min": AGREEMENT_MIN,
-           "confirmed": confirm(s2) and er.get("ep_offload", {}).get("subgraphs") == 1}
+           "confirmed": confirm(s2) and emulation_offload_ok(er)}
     Path(a.out).write_text(json.dumps(res, indent=1) + "\n")
     print(json.dumps(res, indent=1))
 

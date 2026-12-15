@@ -20,7 +20,11 @@ EMU_ARGS=${EMU_ARGS:-}
 if command -v sha256sum >/dev/null; then H=$(sha256sum "$HERE/Dockerfile"); else H=$(shasum -a 256 "$HERE/Dockerfile"); fi
 TAG=tiny-aero-tidl:11_00_06_00-${H:0:12}
 
-ssh "$TIDL_HOST" "mkdir -p $WORK/tidl $WORK/models $WORK/out"
+# provenance (ADR-0028 follow-up): UTC start/end of every run in <local_out_dir>/run_times.txt
+mkdir -p "$LOCAL_OUT"
+echo "run=$NAME start_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)" | tee "$LOCAL_OUT/run_times.txt"
+# </dev/null: a plain ssh would swallow the caller's stdin (e.g. a `while read` driver loop)
+ssh "$TIDL_HOST" "mkdir -p $WORK/tidl $WORK/models $WORK/out" < /dev/null
 scp -q "$HERE/Dockerfile" "$HERE/compile_tidl.py" "$HERE/emulate_compare.py" "$TIDL_HOST:tiny-aero-work/tidl/"
 scp -q "$ONNX" "$TIDL_HOST:tiny-aero-work/models/$NAME.onnx"
 
@@ -49,6 +53,6 @@ docker run --rm --cpus=4 --memory=6g --shm-size=1g --network=none -u \$(id -u):\
   2>&1 | tee out/$NAME.run.log | tail -n 40
 REMOTE
 
-mkdir -p "$LOCAL_OUT"
 scp -qr "$TIDL_HOST:tiny-aero-work/out/$NAME/." "$TIDL_HOST:tiny-aero-work/out/$NAME.run.log" "$LOCAL_OUT/"
+echo "run=$NAME end_utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)" | tee -a "$LOCAL_OUT/run_times.txt"
 echo "artifacts copied to $LOCAL_OUT"

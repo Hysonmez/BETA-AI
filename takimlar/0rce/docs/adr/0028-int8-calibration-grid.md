@@ -1,8 +1,9 @@
 # ADR-0028: Geniş model için INT8 kalibrasyon ızgarası (ön kayıt)
 
 - Durum: Kabul; sonuç **olumsuz** (12 hücrenin hiçbiri S1'de 0,99 uyumu geçmedi; model klasörü eklenmedi).
-  **Izgaradaki hiçbir hücre adaylar için derlenmeden ve emüle edilmeden önce yazıldı**
-  (2026-12-15). "Karar" bölümü sonuçlar görüldükten sonra değiştirilmez; sapma olursa "Sonuç" bölümündeki
+  **G1–G5 hücreleri adaylar için derlenmeden ve emüle edilmeden önce yazıldı** (2026-12-15). G0 yeni bir hücre
+  değildir: ADR-0026'nın ayarıdır ve S1 sonucu (0,9574 / 0,9767) bu takibin nedeni olarak zaten biliniyordu; G0
+  yalnızca yeniden üretim kontrolüdür. "Karar" bölümü sonuçlar görüldükten sonra değiştirilmez; sapma olursa "Sonuç" bölümündeki
   "Plandan sapmalar"da gerekçesiyle yazılır.
 - İlgili: [ADR-0026](0026-wide-model-accelerator.md) (geniş model; sonuç **olumsuz**, (C) INT8 uyumu geçmedi),
   [ADR-0025](0025-tidl-scaling.md) (TIDL ↔ CPU kesişimi), [ADR-0012](0012-board-day-adaptation.md) (jüri modeli
@@ -130,8 +131,8 @@ etkinse ve kart bir O1 ise geçerlidir; kuru çalıştırma (`--dry-run`) hiçbi
 ## Sonuç (2026-12-15): olumsuz; hiçbir hücre S1'i geçmedi, model klasörü eklenmedi
 
 Kaynak: [`benchmarks/dogrulama_2026-12-16/genis_model_kalibrasyon/`](../../benchmarks/dogrulama_2026-12-16/genis_model_kalibrasyon/README.md)
-(`karar.json`, `secim_s1.json`, `kumeler.json`, `derleme/`). Derlemeler ön kayıt commit'i 1932544'ten sonra
-koşuldu. Test verisi okunmadı; `model/`, varsayılan model klasörü, sensör zinciri ve arka uç politikası değişmedi.
+(`karar.json`, `secim_s1.json`, `kumeler.json`, `derleme/`). Derlemelerin ön kayıt commit'i 1932544'ten sonra
+koşulduğunun kanıtı zayıftır (bkz. "Plandan sapmalar" 4). Test verisi okunmadı; `model/`, varsayılan model klasörü, sensör zinciri ve arka uç politikası değişmedi.
 Her hücrede derleme ve emülasyon 1 alt-graf, 11/11 düğüm C7x'te.
 
 | Hücre | E09w2 S1 uyum (n=258) | E09w4 S1 uyum (n=258) |
@@ -147,13 +148,24 @@ Her hücrede derleme ve emülasyon 1 alt-graf, 11/11 düğüm C7x'te.
 - **Seçilen hücre yok → sonuç olumsuz.** Kural 4 gereği S2'ye adaylar için hiç bakılmadı; `model_genis/`
   eklenmedi; kart kuralı D ölçülmeyecek ve kart betiği değiştirilmedi.
 - G0, ADR-0026'nın emülasyon çıktılarını birebir yeniden üretti (en büyük/ortalama fark, sınıf sayıları, uyum).
-- Okuma (karara girmez; neden ayrılmadı): daha çok kalibrasyon verisi ve yineleme uyumu düşürdü, kanal başına
-  ağırlık çıktıyı hiç değiştirmedi, tam 16 bit bile 0,907 / 0,926'da kaldı. Uyumsuzluk yalnızca 8 bit
-  çözünürlüğünden gelmiyor; kalibrasyondan türeyen etkinlik aralıkları (kırpma/doyma) olası bir açıklama ama bu
-  çalışmada denenmedi. Bu ızgarayla geniş adaylar TIDL'de FP32 kararlarını jüri modeli kadar korumuyor.
+- **Izgaranın etkin ayrımı altı ayardan azdı** (sonuçtan sonra ölçüldü; karar değişmez):
+  - G2'nin emüle çıktıları iki adayda da G1'inkilerle **bayt bayt aynı** (`s1_tidl.npy`, `cmp`; `net.bin` boyutu da
+    aynı), oysa derleme günlüğü seviye 15 diyor. Kanal başına ağırlık seçeneği bu araç zinciri/modelde etkisizdi;
+    G2 kanal başına nicemlemeye karşı bir kanıt **değildir**, yalnızca G1'in tekrarıdır.
+  - `bufinfolog_0.csv`'de ölçülen 16 bit katman sayısı G3'te 5 (plan 2), G4'te 8 (plan 4); G5'te de 8. Yani G4 bit
+    genişliklerinde G5'e eşit (`net.bin` boyutu da aynı); emüle çıktıları ise bayt bayt aynı değil. Izgara
+    tablosundaki 2 / 4 plandır; ölçülen değerler `karar.json`'da.
+- Okuma (karara girmez; neden ayrılmadı): G1–G5'in her biri G0'a göre **üç şeyi birden** değiştirir: kalibrasyon
+  kümesi (`calib_510`), kare sayısı (510) ve 25 yanlılık kalibrasyonu yinelemesi. Tam 16 bit (G5) bile 0,907 /
+  0,926'da kaldı ve 16 bit hücrelerde ortalama mutlak logit farkı 0,373–0,525, G0'ın 8 bitinde 0,292 / 0,203.
+  G1–G5'in hepsi aynı sapmayı gösteriyor: emüle INT8 sınıf 0'ı 98–103 kez tahmin ediyor (FP32 78 / 81, G0 89 / 87).
+  Bu örüntü, uyumsuzluğun 8 bit çözünürlüğünden çok **yanlılık kalibrasyonu yinelemeleri ya da `calib_510`
+  bileşimi**nden gelebileceğini gösterir; G0 kalibrasyonuyla 16 bit hücre olmadığı için bu açıklama ile
+  kalibrasyondan türeyen etkinlik aralıkları (kırpma/doyma) açıklaması bu çalışmada **ayrılamaz**, ikisi de
+  denenmedi. Bu ızgarayla geniş adaylar TIDL'de FP32 kararlarını jüri modeli kadar korumuyor.
 - Bilgi: emüle INT8 − FP32 macro F1 (S1, doğrulama etiketleri) G0'da +0,012 / +0,016, 16 bit hücrelerde
-  E09w2 −0,017, E09w4 +0,003. Jüri modelinin gönderilen artefaktları aynı emülasyonda S1 0,9922 (256/258), S2
-  **0,9882 (504/510)**: jüri modeli de S2 eşiğinin (505/510) altında kalıyor. Eşik ön kayıtta sabitlendiği için
+  E09w2 G3/G4 −0,017, G5 −0,016; E09w4 G3–G5 +0,003. Jüri modelinin gönderilen artefaktları aynı emülasyonda S1 0,9922 (256/258), S2
+  **0,9882 (504/510)** (komut ve günlükler `derleme/jury/`; bkz. "Plandan sapmalar" 5): jüri modeli de S2 eşiğinin (505/510) altında kalıyor. Eşik ön kayıtta sabitlendiği için
   değiştirilmedi; adaylar S1'de kaldığı için sonucu etkilemez, ama ileride benzer bir kuralın S2 eşiği jüri
   modelinin kendi uyumuna göre seçilmelidir.
 
@@ -164,4 +176,29 @@ Her hücrede derleme ve emülasyon 1 alt-graf, 11/11 düğüm C7x'te.
    hücre iki kez koşulmadı ya da değiştirilmedi; G0 sonuçları ilk koşudandır.
 2. **Seçenek sondası** ön kayıttan önce eğitilmemiş bir modelle yapıldı (yukarıda "Seçenek araştırması"); aday
    ağırlıklarıyla değil. Bu bir sapma değil, kayıt içindir.
-3. Başka sapma yok: ızgara, kümeler ve kural ön kayıttaki gibi uygulandı; sonuçlardan sonra ek hücre denenmedi.
+3. Izgara, kümeler ve kural ön kayıttaki gibi uygulandı; sonuçlardan sonra ek aday hücresi denenmedi.
+4. **Zamanlama kanıtı zayıf (inceleme sonrası not).** Ön kayıt commit'i 1932544: 2026-12-15 21:36:56 (+03:00).
+   Yerel `commands.txt` 21:35:21 tarihli (commit'ten önce yazıldı, koşulmadı). İlk G0 çıktıları yerelde 21:37:21
+   (E09w2) ve 21:37:31 (E09w4) tarihli, yani commit'ten yalnızca 25–35 s sonra; derleme süreleri kısa (G0:
+   5,2 s / 9,5 s, `compile_report.json` → `timings_s`). Koşu günlüklerinde ve `stream_*.txt`'de başlangıç zamanı
+   yok, konteyner başlama zamanları arşivlenmedi; `stream_*.txt` yalnızca G1–G5'in yeniden başlatılmasını
+   içerir, G0'ın ilk başlatılışı (ve sapma 1'deki `ssh` hatası) kayıtlı değildir. Bu yüzden "1932544'ten sonra
+   derlendi" yalnızca dosya zamanlarına ve kısa süreye dayanır, gösterilemez. G0'ın sonucu zaten bilindiği için
+   protokol zarar görmedi; G1–G5 G0'dan sonra koşuldu. Düzeltme: `training/tidl/run_on_host.sh` artık her koşunun
+   UTC başlangıç/bitişini `<çıktı>/run_times.txt`'ye yazar ve yerel `ssh` çağrısı `< /dev/null` ile çalışır.
+5. **Jüri modeli emülasyonunun kaynak izi (inceleme sonrası).** İlk jüri koşusunun (S1/S2) komut satırı ve günlüğü
+   arşivlenmemişti. Aynı imaj, aynı gönderilen `model/tidl/` artefaktları ve aynı S1/S2 dosyalarıyla
+   `derleme/jury/run_jury_emul.sh` üzerinden yeniden koşuldu (2026-12-15 19:09Z); `s1/s2_{cpu,tidl}.npy` ilk
+   koşuyla **bayt bayt aynı**, raporlar zamanlama alanları dışında aynı. Komut (`komut.txt`), günlükler
+   (`jury.run.log`, `emulate.log`, `emulate_s2.log`) ve zamanlar (`zamanlar.txt`) `derleme/jury/`'de.
+6. **Seçenek sondasının kanıtı arşivlenmedi.** "Seçenek araştırması" tablosundaki sonda günlükleri,
+   `bufinfolog_0.csv` dosyaları ve sonda betiği/tohumu ne repoda ne veri klasöründe saklandı; sondanın eğitilmemiş
+   bir modelle yapıldığı ve aday ağırlıklarının kullanılmadığı iddiası bu yüzden doğrulanamaz. Seçeneklerin aday
+   hücrelerindeki etkisi ise bağımsız olarak arşivlidir (`secim_s1.json`: G2 günlükte seviye 15; G3/G4/G5'te
+   katman başına bayt/öğe). Sonda sonradan yeniden koşulmadı (yeni bir koşu ilkini kanıtlamaz).
+7. **S2'nin ayrıklığı yalnızca indeks düzeyinde (inceleme sonrası not).** S2, S1 ile pencere indeksinde ayrıktır
+   ama aynı doğrulama kayıtlarının örtüşen kayan pencerelerinden gelir: 510 S2 indeksinin 62'si bir S1
+   indeksine bitişiktir (51'i aynı sınıf grubunda) ve ham örnek paylaşabilir. S2 bu yüzden S1'den bağımsız bir
+   doğrulama kümesi değildir; test bölmesinden (ayrı uçuşlar) ise ayrıktır. Bu çalışmada S2'ye adaylar için hiç
+   bakılmadığından etkisi yalnızca iddiayla sınırlıdır; ileride S2, herhangi bir S1 penceresiyle örtüşen
+   pencereler dışlanarak kurulmalıdır.

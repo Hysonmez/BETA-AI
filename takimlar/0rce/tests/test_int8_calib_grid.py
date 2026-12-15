@@ -154,15 +154,33 @@ def test_select_cli_from_files(tmp_path):
     d = res / "E09w2" / "G1"
     np.save(d / "s2_cpu.npy", np.eye(3, dtype=np.float32))
     np.save(d / "s2_tidl.npy", np.eye(3, dtype=np.float32))
-    d.joinpath("emulate_s2_report.json").write_text(json.dumps({"ep_offload": {"subgraphs": 1}}))
     conf = tmp_path / "conf.json"
-    g.main(["confirm", "--results", str(res), "--sets", str(sets), "--selection", str(out), "--out", str(conf)])
-    assert json.loads(conf.read_text())["confirmed"] is True
+    for ep, ok in (({"subgraphs": 1, "offloaded": 11, "total": 11}, True),
+                   ({"subgraphs": 1, "offloaded": 10, "total": 11}, False),
+                   ({"subgraphs": 1}, False),
+                   (None, False)):
+        d.joinpath("emulate_s2_report.json").write_text(json.dumps({"ep_offload": ep}))
+        g.main(["confirm", "--results", str(res), "--sets", str(sets), "--selection", str(out), "--out", str(conf)])
+        assert json.loads(conf.read_text())["confirmed"] is ok
+
+
+def test_emulation_offload_ok_handles_null_and_partial():
+    assert g.emulation_offload_ok({"ep_offload": {"subgraphs": 1, "offloaded": 11, "total": 11}})
+    assert not g.emulation_offload_ok({"ep_offload": {"subgraphs": 2, "offloaded": 11, "total": 11}})
+    assert not g.emulation_offload_ok({"ep_offload": {"subgraphs": 1, "offloaded": 10, "total": 11}})
+    assert not g.emulation_offload_ok({"ep_offload": None})
+    assert not g.emulation_offload_ok({})
+
+
+def test_docstring_usage_matches_cli():
+    assert "--labels" not in g.__doc__ and "select --results <dir> --sets" in g.__doc__
 
 
 def test_run_on_host_passes_emu_args_and_defaults_unchanged():
     s = (ROOT / "training" / "tidl" / "run_on_host.sh").read_text()
     assert 'EMU_ARGS=${EMU_ARGS:-}' in s and "$test_arg $EMU_ARGS" in s
+    assert "run_times.txt" in s and "start_utc=" in s and "end_utc=" in s
+    assert '"mkdir -p $WORK/tidl $WORK/models $WORK/out" < /dev/null' in s
     e = (ROOT / "training" / "tidl" / "emulate_compare.py").read_text()
     assert 'default="emulate_report.json"' in e and "--save-outputs" in e
 

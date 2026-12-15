@@ -1,7 +1,8 @@
 # ADR-0028 sonuçları: geniş model için INT8 kalibrasyon ızgarası (kart dışı)
 
 Ön kayıt ve yorum: [`docs/adr/0028-int8-calibration-grid.md`](../../../docs/adr/0028-int8-calibration-grid.md)
-(ön kayıt commit'i 1932544, aday derlemelerinden önce). ADR-0026'nın olumsuz sonucu görüldükten sonra tasarlanmış
+(ön kayıt commit'i 1932544; G1–G5 bu commit'te sabitlendi, G0 ADR-0026'nın sonucu zaten bilinen yeniden üretim
+kontrolüdür; koşuların commit'ten sonra olduğunun kanıtı yalnızca dosya zamanlarıdır, bkz. ADR "Plandan sapmalar" 4). ADR-0026'nın olumsuz sonucu görüldükten sonra tasarlanmış
 ayrı bir takip çalışmasıdır; ADR-0026'nın kararı değişmez.
 
 **Sonuç olumsuz:** 12 hücrenin (2 aday × 6 ayar) hiçbiri S1'de emüle INT8 ↔ FP32 argmax uyumu ≥ 0,99'a
@@ -13,9 +14,9 @@ zinciri ve arka uç politikası değişmedi. Test verisi hiçbir adımda okunmad
 |---|---|
 | `karar.json` | Hücre tablosu (S1 uyumu, macro F1, 16 bit katman sayısı, devretme), seçim, sonuç, jüri modeli bilgisi |
 | `secim_s1.json` | `python -m training.int8_calib_grid select` çıktısı (hücre başına derleme seçenekleri, kalibrasyon, katman başına çıktı bayt/öğe) |
-| `kumeler.json` | `sets` çıktısı: kalibrasyon (`calib_120`, `calib_510`), S1, S2 boyutları, sınıf dağılımı, SHA256; S1 ∩ S2 = 0 |
+| `kumeler.json` | `sets` çıktısı: kalibrasyon (`calib_120`, `calib_510`), S1, S2 boyutları, sınıf dağılımı, SHA256; S1 ∩ S2 = 0 (yalnızca indekste: aynı kayıtların örtüşen pencereleri, 62 S2 indeksi bir S1 indeksine bitişik; ADR sapma 7) |
 | `derleme/<aday>/G0..G5/` | TIDL derleme raporu (`compile_report.json`) ve S1 emülasyon raporu (`emulate_report.json`) |
-| `derleme/jury/` | Jüri modelinin gönderilen artefaktlarıyla (`model/tidl/`, yeniden derlenmedi) S1 ve S2 emülasyonu, bilgi amaçlı |
+| `derleme/jury/` | Jüri modelinin gönderilen artefaktlarıyla (`model/tidl/`, yeniden derlenmedi) S1 ve S2 emülasyonu, bilgi amaçlı; komut (`komut.txt`, `run_jury_emul.sh`), günlükler (`jury.run.log`, `emulate.log`, `emulate_s2.log`) ve zamanlar (`zamanlar.txt`) |
 
 ## Ortam
 
@@ -49,10 +50,17 @@ etiketleriyle, 3 sınıf, S1'in dengeli alt kümesinde; bilgi amaçlıdır, kara
 
 - **G0 yeniden üretimi:** emülasyon çıktıları ADR-0026 ile birebir aynı (en büyük/ortalama fark, sınıf sayıları,
   uyum); `subgraph_0_tidl_net.bin` baytları farklı (içerik farkı incelenmedi).
-- **Gözlemler (karara girmez, nedeni bu çalışmada ayrılmadı):** daha çok kalibrasyon karesi ve yinelemesi (G1)
-  uyumu iki adayda da düşürdü; kanal başına ağırlık (G2, günlükte seviye 15) çıktıları G1'den hiç değiştirmedi;
-  tam 16 bit (G5) bile 0,99'un çok altında kaldı (0,907 / 0,926). Yani fark yalnızca 8 bit çözünürlükten
-  gelmiyor; kalibrasyondan türetilen etkinlik aralıkları (doyma/kırpma) olası bir açıklama, ama denenmedi.
+- **Etkin ızgara altı ayardan azdı:** G2'nin emüle çıktıları iki adayda da G1'le bayt bayt aynı (`s1_tidl.npy`,
+  `cmp`), yani kanal başına ağırlık seçeneği (günlükte seviye 15) bu araç zinciri/modelde etkisizdi; G2 kanal
+  başına nicemlemeye karşı kanıt değildir. G4'ün ölçülen 16 bit katman sayısı (8) G5'inkine eşit (`net.bin` boyutu
+  da aynı); çıktılar bayt bayt aynı değil.
+- **Gözlemler (karara girmez, nedeni bu çalışmada ayrılmadı):** G1–G5 G0'a göre üç şeyi birden değiştirir
+  (`calib_510`, 510 kare, 25 yanlılık kalibrasyonu yinelemesi). Daha çok kare ve yineleme (G1) uyumu iki adayda da
+  düşürdü; tam 16 bit (G5) bile 0,99'un çok altında kaldı (0,907 / 0,926); 16 bit hücrelerde ortalama mutlak logit
+  farkı 0,373–0,525 (G0, 8 bit: 0,292 / 0,203); G1–G5'te emüle INT8 sınıf 0'ı 98–103 kez tahmin ediyor (FP32
+  78 / 81, G0 89 / 87). Bu, uyumsuzluğun yanlılık kalibrasyonu yinelemeleri ya da `calib_510` bileşiminden
+  gelebileceğini gösterir; G0 kalibrasyonuyla 16 bit hücre olmadığından bu açıklama ile etkinlik aralıkları
+  (doyma/kırpma) açıklaması ayrılamaz, ikisi de denenmedi.
   Emüle INT8 − FP32 macro F1 farkı (S1): E09w2 G0 +0,012, G1/G2 −0,004, G3/G4 −0,017, G5 −0,016; E09w4 G0
   +0,016, G1/G2 +0,007, G3–G5 +0,003. Kural doğruluğu değil, FP32 kararlarının korunmasını ölçer.
 
@@ -62,6 +70,9 @@ etiketleriyle, 3 sınıf, S1'in dengeli alt kümesinde; bilgi amaçlıdır, kara
 |---|---|---|---|---|
 | S1 | 258 | 0,9922 (256) | 0,9069 | 0,9069 |
 | S2 | 510 | 0,9882 (504) | 0,9353 | 0,9392 |
+
+Kaynak izi: ilk jüri koşusunun komutu/günlüğü arşivlenmemişti; aynı girdilerle yeniden koşuldu ve `s1/s2` çıktıları
+ilk koşuyla bayt bayt aynı (ADR "Plandan sapmalar" 5).
 
 Jüri modeli de S2'de 0,99 eşiğinin altında kalıyor (504/510; eşik 505/510). Bu, ADR-0028'in S2 eşiğinin jüri
 modelinin kendisinin bile karşılamadığı kadar sıkı olduğunu gösterir; kural ön kayıtta sabitlendiği için
@@ -74,5 +85,5 @@ python -m training.int8_calib_grid sets --pkg E09w2=<pkg2> --pkg E09w4=<pkg4> --
 python -m training.int8_calib_grid commands --sets <sets> --pkg E09w2=<pkg2> --pkg E09w4=<pkg4> --results <res>
 #   -> her hücre için: RUN_NAME=adr28_<aday>_<G> COMPILE_ARGS=... EMU_ARGS="--save-outputs s1" TIDL_HOST=<sunucu> training/tidl/run_on_host.sh ...
 python -m training.int8_calib_grid select --results <res> --sets <sets> --out secim_s1.json
-# jüri modeli (bilgi): model/tinymotionnet.onnx + model/tidl/ -> emulate_compare.py --save-outputs s1 / s2 --report-name emulate_s2_report.json
+# jüri modeli (bilgi): tam komutlar derleme/jury/komut.txt ve run_jury_emul.sh; günlükler derleme/jury/*.log
 ```
