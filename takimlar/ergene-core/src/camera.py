@@ -135,8 +135,8 @@ class Ov5647CsiCapture:
         self._cap = None
         self._subdev_fd = -1
         self._opened = False
-        self._exp = 720
-        self._gain = 112
+        self._exp = 900
+        self._gain = 64
         self._frame_cnt = 0
         self._configure_pipeline()
 
@@ -238,9 +238,9 @@ class Ov5647CsiCapture:
                 new_exp = int(max(40, min(1090, round(self._exp * ratio))))
                 new_gain = self._gain
                 if new_exp >= 1060 and luma < 92.0:
-                    new_gain = int(min(512, max(16, round(self._gain * min(1.35, ratio)))))
-                elif new_exp <= 200 and self._gain > 32:
-                    new_gain = int(max(32, round(self._gain * 0.8)))
+                    new_gain = int(min(112, max(16, round(self._gain * min(1.25, ratio)))))
+                elif new_exp <= 250 and self._gain > 24:
+                    new_gain = int(max(24, round(self._gain * 0.8)))
                 if abs(new_exp - self._exp) >= 12 or abs(new_gain - self._gain) >= 8:
                     self._exp, self._gain = new_exp, new_gain
                     self._apply_exposure(self._exp, self._gain)

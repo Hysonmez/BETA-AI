@@ -1548,7 +1548,7 @@ class IncidentManager:
 
 
 class AsyncJpegEncoder:
-    def __init__(self, web_state, quality=76, max_stream_width=1280):
+    def __init__(self, web_state, quality=88, max_stream_width=1280):
         self._state = web_state
         self._params = [int(cv2.IMWRITE_JPEG_QUALITY), int(quality)]
         self._max_w = int(max_stream_width)
