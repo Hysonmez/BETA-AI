@@ -2,7 +2,7 @@
 
 Called by scripts/board_consistency_check.sh. Writes into --out:
   rest_tutarlilik.jsonl.gz   live JSONL (identity, window, event, health with "consistency", health_event, summary)
-  ham_sicaklik.csv.gz        raw samples t, ax..gz (SI), temp_c (for later offline checks)
+  ham_sicaklik.csv.gz        "# source=...; SIMULATED|board" line, then raw samples t, ax..gz (SI), temp_c
   ozet.json                  flag onsets, final consistency snapshot, temperature range, simulated yes/no
 
 No injection, no stimulus. With TINY_AERO_DRY_RUN=1 the sensor is the simulated ICM-20948 and every output says
@@ -36,11 +36,17 @@ class RawTee:
         self.source_id = provider.source_id
         self.nominal_rate_hz = provider.nominal_rate_hz
         self.path = path
+        self.simulated = str(self.source_id).startswith(DRY_RUN_PREFIX)
         self.n = 0
         self.t_min = self.t_max = None
 
     def __iter__(self):
         with gzip.open(self.path, "wt", encoding="utf-8", newline="") as fh:
+            # first line: where the samples come from (organizer rule: simulated data must say so); read with
+            # comments="#" (numpy) / comment="#" (pandas)
+            fh.write(f"# source={self.source_id}; "
+                     + ("SIMULATED (simule IMU, gercek sensor degil)" if self.simulated else "board, real sensor")
+                     + "\n")
             fh.write("t,ax,ay,az,gx,gy,gz,temp_c\n")
             t0 = None
             for s in self.provider:

@@ -163,20 +163,45 @@ Ayrıntı ve dosyalar: `benchmarks/dogrulama_2026-12-16/tutarlilik/README.md`. D
 **Karar: olumsuz.** Ön kayıtlı kural K1 ve K2'nin birlikte, K2'nin de üç IMU kapsamasıyla sağlanmasını istiyordu;
 IMU 1 hiç dinlenme penceresi vermediği için kural sağlanmadı. Bu bir eşik hatası değil, dağıtılmış dinlenme kapısının
 (`idle_gate`, eğitim işletim pencerelerinden türetilmiş, bu ADR'nin parametresi değil) IMU 1'in yer gürültüsünü
-(ivme AC RMS ≈ 0,08–0,09 m/s², kapı 0,060) "çalışıyor" saymasıdır. Kapı değiştirilmedi; değiştirmek jüri
+(ivme AC RMS ≈ 0,08–0,09 m/s², kapı 0,060; arşivli tanı: `tani_imu_acrms.json`) "çalışıyor" saymasıdır. Kapı değiştirilmedi; değiştirmek jüri
 davranışını etkileyen ayrı bir karar olur.
 
 Yorum (karar değil): ölçülebildiği her yerde (kart ham dinlenmesi, iki doğrulama IMU'su) yanlış bayrak yok ve tüm
-enjeksiyonlar 1–2 pencerede yakalandı; eşikler ile gözlenen değerler arasında geniş pay var (norm sapması ≤ %0,4,
-jiroskop artığı ≤ 0,19 °/s ↔ eşikler %3/%2 ve 0,5 °/s). Ancak: (1) kart verisinde sıcaklık yok, (c) kartta hiç
+enjeksiyonlar 1–2 pencerede yakalandı. Eşiklere göre pay: norm, g0'a göre mutlak sapma kartta (B1, 0,9883–0,9916 g)
+en çok ≈ %1,2, doğrulama IMU'larında en çok ≈ %0,4 ↔ mutlak eşik %3 (kartta pay yalnızca ≈ 2,5 kat); cihazın kendi
+tabanına göre sapma en çok %0,2 ↔ eşik %2; jiroskop artığı ≤ 0,19 °/s ↔ 0,5 °/s. Ancak: (1) kart verisinde sıcaklık yok, (c) kartta hiç
 denenmedi; doğrulama verisinde sıcaklık aralığı < 1 °C olduğundan `sicaklik_iliskili` dalı gerçek veride hiç
 çalışmadı (yalnız birim testinde); (2) kart B1 yalnız 60 s; uzun dinlenmede (ısınma) jiroskop tabanının 0,5 °/s'yi
 aşıp aşmadığı bilinmiyor (B2 vekili 10 dk'da en çok 0,13 °/s gösteriyor). İzleyici `TINY_AERO_CONSISTENCY=1` ile
 açılabilir; kart koşusu için `scripts/board_consistency_check.sh` hazır (ARM64 kapsayıcısında `--dry-run` geçti,
 çıktısı SİMÜLASYON olarak etiketli).
 
+### Bilinen tasarım sınırları (değerlendirmeden sonra yazıldı; davranış ve eşikler değiştirilmedi)
+
+- **Taban bir kez öğrenilir.** `n0` ve `b0` açılıştan sonraki ilk 3 s dinlenmeden alınır ve bir daha yenilenmez.
+  Soğuk açılan kartta uzun dinlenme boyunca jiroskop ısınma kayması artığı 0,5 °/s'nin üstüne taşırsa
+  `jiroskop_tutarsiz` açılabilir. Kartta sıcaklıklı uzun dinlenme kaydı olmadığından bu ölçülmedi.
+- **Dönüş integrali sınırsız.** `rot` = `∫|ω − b0|` bir dinlenme aralığı boyunca (aralık bölünmedikçe) sınırsız
+  toplanır. Saatlerce süren dinlenmede kalan bias ve gürültü `rot`'u büyütür; `ivme_tutarsiz` toleransı
+  (2° + `rot`) genişler ve ivme denetimi sessizce duyarlılığını yitirir. Olası çözüm (kayan ufuk ya da üst sınır)
+  ayrı bir ADR'ye kalır.
+- **Kalıcılık sayaçları aralıklar arası taşınır.** `_bad_run` / `_ok_run` dinlenme dışı boşluklarda sıfırlanmaz;
+  aralarında saatlerce hareket olan iki kötü dinlenme penceresi "ardışık" sayılır.
+- Bu üç madde, kart sıcaklıklı koşusu (`scripts/board_consistency_check.sh`) incelendiğinde açılacak izleyen ADR'de
+  ele alınacak; bu ADR'nin ön kayıtlı davranışı değiştirilmedi.
+
 ### Plandan sapmalar
 
 - Yok. Betik, eşikler ve veri kümeleri ön kayıttaki gibi kullanıldı. IMU 1'in neden dinlenme penceresi vermediği
   değerlendirmeden **sonra** tanı amaçlı bakıldı (`ac_rms`, NO_FAULT4 ilk yer parçası); bu sonuçlara ya da karara
-  geri beslenmedi.
+  geri beslenmedi. Tanının komutu ve çıktısı inceleme sonrası arşivlendi (`training/consistency_diag.py acrms`,
+  `tani_imu_acrms.json`): yerde ilk 20 s'de IMU 1'in 172 geçerli penceresinin tamamı ivme kapısının üstünde
+  (ortanca 0,092 m/s²), IMU 0/2'nin ortancası ≈ 0,015 m/s².
+- İnceleme sonrası (karar ve sayıları değiştirmeyen) düzeltmeler: ilk ARM64 maliyet ölçümünün (`arm64_maliyet.json`)
+  komutu arşivlenmemişti; ölçüm arşivli betikle (`consistency_diag.py cost`) yeniden koşuldu
+  (`arm64_maliyet_yeniden.json`, ort. 74 µs, p99 129 µs). Kart betiği sertleştirildi (600 s kesin zaman aşımı, sudo
+  altında çıktının kullanıcıya geri verilmesi, kart kipinde `TINY_AERO_DRY_RUN`'ın kaldırılması, `OZET.md`
+  etiketinin `ozet.json` `simulated` alanından alınması, ham CSV'nin ilk satırında kaynak/SİMÜLASYON notu) ve
+  ARM64 kuru çalıştırması yeni betikle tekrarlandı. Panoda tutarlılık olayları olay tablosunda kendi türüyle
+  ("tutarlılık") gösteriliyor; `run_stream` son geçerli sıcaklığı `temp_c=None` örneğiyle silmiyor. Sunucu
+  sağlayıcısını gösteren çekirdek sürüm dizesi kuru çalıştırma JSONL'ının `identity` kaydında da gizlendi.

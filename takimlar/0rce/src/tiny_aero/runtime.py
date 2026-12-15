@@ -267,7 +267,9 @@ def run_stream(samples: Iterable[SensorSample], model: OnnxModel, logger: JsonlL
                 break
             stats.samples += 1
             if want_temp and s.meta:
-                temp_c = s.meta.get("temp_c", temp_c)
+                v = s.meta.get("temp_c")
+                if v is not None:  # keep the last good reading (chain.py can emit temp_c=None)
+                    temp_c = v
             mode = s.meta.get("stimulus_mode") if s.meta else None
             if mode is not None and mode != stim_state:  # log commands, not every square-wave toggle
                 stim_state = mode

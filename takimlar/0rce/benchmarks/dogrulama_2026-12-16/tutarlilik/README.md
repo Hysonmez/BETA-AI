@@ -7,7 +7,7 @@ Kart dışında üretildi; kartta yeni ölçüm yok (B1 ve B2, kartta daha önce
 **Sonuç: olumsuz** (ön kayıtlı kurala göre). Yanlış bayrak yok (K1 geçti), değerlendirilen 40 enjeksiyonun
 40'ı 3 dinlenme penceresi içinde tespit edildi; ama kapsama koşulu (her tür V1'in **üç** IMU'sunda) sağlanmadı:
 `NO_FAULT4` IMU 1'de dağıtılmış dinlenme kapısı **hiçbir** pencereyi dinlenme saymıyor (yerdeyken ivme AC RMS
-≈ 0,08–0,09 m/s² > kapı 0,060), bu yüzden IMU 1'de ne yanlış bayrak ne de tespit ölçülebildi. İzleyici varsayılan
+≈ 0,08–0,09 m/s² > kapı 0,060; sonradan yapılan tanı, `tani_imu_acrms.json`), bu yüzden IMU 1'de ne yanlış bayrak ne de tespit ölçülebildi. İzleyici varsayılan
 olarak kapalı kalır.
 
 | Dosya | İçerik |
@@ -16,8 +16,10 @@ olarak kapalı kalır.
 | `kart_dinlenme.json` | B1 (`o1_2026-12-11/kayit/dinlenme_01.csv`, ham, 60 s) özeti; B2 vekili (5 kart JSONL günlüğü); bu Mac'te pencere başına CPU maliyeti |
 | `dogrulama_temiz.json` | V1 `NO_FAULT4` ve V2 `FAULT_M3_5/_10`, IMU 0/1/2, kaydın tamamı: dinlenme pencereleri, taban anı, bayrak açılışları, norm/eğim/artık en büyükleri, sıcaklık aralığı, (c) etiketi |
 | `enjeksiyon.json` | 40 enjeksiyon denemesi (V1, IMU 0 ve 2, iki dinlenme aralığı × 10 tür): tespit penceresi, diğer bayraklar, jiroskop basamaklarında aralık sonu (c) etiketi |
-| `arm64_maliyet.json` | Pencere başına maliyet, ARM64 kapsayıcısı (Neoverse-N1, numpy 1.21, `--network none`) |
-| `arm64_kuru_calistirma/` | `scripts/board_consistency_check.sh --dry-run` çıktısı ARM64 kapsayıcısında: **SİMÜLASYON VERİSİ** (simüle ICM-20948), kart sonucu değildir |
+| `arm64_maliyet.json` | Pencere başına maliyet, ARM64 kapsayıcısı (Neoverse-N1, numpy 1.21, `--network none`); **arşivlenmemiş komutla** üretildi (aşağıya bakın) |
+| `arm64_maliyet_yeniden.json` | Aynı ölçümün arşivli betikle (`training/consistency_diag.py cost`) ARM64 kapsayıcısında yeniden koşusu |
+| `tani_imu_acrms.json` | Tanı (karara girmez, sonuçlardan sonra): `NO_FAULT4` ilk sürekli parçanın ilk 20 s'si (yerde), IMU başına geçerli pencerelerin ivme/jiroskop AC RMS dağılımı ve kapıyı aşan pencere sayısı |
+| `arm64_kuru_calistirma/` | `scripts/board_consistency_check.sh --dry-run` çıktısı ARM64 kapsayıcısında (inceleme düzeltmelerinden sonraki betikle yeniden koşuldu): **SİMÜLASYON VERİSİ** (simüle ICM-20948), kart sonucu değildir |
 
 ## Sayılar
 
@@ -35,8 +37,12 @@ olarak kapalı kalır.
   kanal 2. pencerede (kalıcılık 2). Hiçbir denemede beklenmeyen başka bayrak açılmadı. (c): 12 jiroskop basamağının
   hepsinde aralık sonunda `aciklanamayan` (sıcaklık aralığı < 1 °C iken bias değişti).
 - **CPU maliyeti** (`update`, dinlenme penceresi başına): bu Mac ortalama 84 µs (ortanca 30, p99 391 µs);
-  ARM64 kapsayıcısı ortalama 75 µs (ortanca 71, p95 90, p99 139 µs). Pencere aralığı 85,3 ms olduğundan
-  ≈ %0,1 tek çekirdek. Kartta ölçülmedi.
+  ARM64 kapsayıcısı ortalama 75 µs (ortanca 71, p95 90, p99 139 µs; arşivlenmemiş komut), arşivli betikle yeniden
+  koşu ortalama 74 µs (ortanca 70, p95 86, p99 129 µs, n = 2100). Pencere aralığı 85,3 ms olduğundan ≈ %0,1 tek
+  çekirdek. Kartta ölçülmedi.
+- **IMU 1 tanısı** (`tani_imu_acrms.json`, karara girmez): `NO_FAULT4` ilk parçanın ilk 20 s'sinde (172 geçerli
+  pencere) ivme AC RMS ortancası IMU 0 0,0148, IMU 1 0,0917, IMU 2 0,0147 m/s² (IMU 1 en düşük 0,0734, p10
+  0,0816); kapı 0,0604. IMU 1'de 172 pencerenin 172'si kapının üstünde (0 dinlenme), IMU 0 ve 2'de 162'şer dinlenme.
 
 ## Üretim
 
@@ -44,5 +50,26 @@ olarak kapalı kalır.
 python -m training.consistency_eval --out benchmarks/dogrulama_2026-12-16/tutarlilik   # ~7 s
 ```
 
-ARM64 maliyeti ve kuru çalıştırma: takım klasörü ARM64 sunucusuna kopyalandı, `tiny-aero-arm64:ubuntu2204`
-kapsayıcısında `--network none` ile çalıştırıldı, sonra sunucudaki geçici klasör silindi. `arm64_kuru_calistirma/ortam.txt` içindeki çekirdek sürüm dizesi (sunucu sağlayıcısını gösterdiği için) repoda gizlendi; başka değişiklik yok.
+Tanı ve arşivli maliyet ölçümü:
+
+```
+python -m training.consistency_diag acrms --out benchmarks/dogrulama_2026-12-16/tutarlilik/tani_imu_acrms.json
+# ARM64 kapsayıcısında (takım klasörünün src/, training/, model/manifest.json ve B1 CSV'si kopyalanarak):
+docker run --rm --network none --cpus=1.5 -v <kopya>:/w -w /w tiny-aero-arm64:ubuntu2204 \
+    python3 -m training.consistency_diag cost --repeat 3 --label "..." --out /w/arm64_maliyet_yeniden.json
+```
+
+`arm64_maliyet.json` ilk ölçümdür; onu üreten komut ya da betik arşivlenmedi (açıklamasındaki "board CSV windows
+x3" ölçümünü üreten kod repoda yoktu). Bu yüzden aynı ölçüm, yukarıdaki arşivli betikle yeniden koşuldu (`arm64_maliyet_yeniden.json`); iki
+sonuç birbirine yakındır, zamanlama ölçümü olduğundan birebir aynı değildir.
+
+ARM64 kuru çalıştırma: takım klasörünün `src/`, `scripts/`, `model/` alt klasörleri ARM64 sunucusuna kopyalandı,
+`tiny-aero-arm64:ubuntu2204` kapsayıcısında `--network none` ile
+`TINY_AERO_BOARD_OUT=<geçici> bash scripts/board_consistency_check.sh --dry-run` çalıştırıldı, çıktı alındı, sonra
+sunucudaki geçici klasör silindi.
+
+**Gizlilik notu.** Sunucu çekirdek sürüm dizesi sunucu sağlayıcısının adını içerdiği için repoda iki yerde
+`[sunucu çekirdek adı repoda gizlendi]` ile değiştirildi: `arm64_kuru_calistirma/ortam.txt` (`kernel:` satırı) ve
+`arm64_kuru_calistirma/rest_tutarlilik.jsonl.gz` (`identity` kaydının `kernel` alanı; dosya yeniden sıkıştırıldı,
+diğer satırlar aynı). Başka dosyada değişiklik yok. Bu klasördeki tüm metin dosyaları ve açılmış `.gz` dosyaları
+sağlayıcı adı için tarandı; eşleşme yok.

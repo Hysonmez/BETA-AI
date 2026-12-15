@@ -41,12 +41,26 @@ PREFIX=o1; SUB=tutarlilik; BE="${TINY_AERO_BACKEND:-auto}"
 if [ "$DRY" -eq 1 ]; then
     export TINY_AERO_DRY_RUN=1
     PREFIX=dryrun; SUB=tutarlilik_prova; BE=cpu; SECONDS_REST=20
+else
+    # a leaked TINY_AERO_DRY_RUN (e.g. sudo -E) would silently switch the sensor to the simulated IMU
+    [ -n "${TINY_AERO_DRY_RUN:-}" ] && echo "not: TINY_AERO_DRY_RUN ortamda vardı, kart koşusu için kaldırıldı" >&2
+    unset TINY_AERO_DRY_RUN
 fi
 OUT="${TINY_AERO_BOARD_OUT:-$HERE/benchmarks/${PREFIX}_$DAY}/$SUB"
 if [ -d "$OUT" ] && [ -n "$(ls -A "$OUT" 2>/dev/null)" ]; then   # never mix files of two sessions
     n=2; while [ -e "${OUT}_$n" ]; do n=$((n + 1)); done; OUT="${OUT}_$n"
 fi
+OUT_PARENT="$(dirname "$OUT")"
+NEW_PARENT=0; [ -d "$OUT_PARENT" ] || NEW_PARENT=1
 mkdir -p "$OUT"
+# under sudo: give the output (and a date folder this run created) back to the calling user, also on early exit
+give_back() {
+    if [ "$(id -u)" -eq 0 ] && [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ]; then
+        chown -R "$SUDO_USER" "$OUT" 2>/dev/null || true
+        [ "$NEW_PARENT" -eq 1 ] && chown "$SUDO_USER" "$OUT_PARENT" 2>/dev/null || true
+    fi
+}
+trap give_back EXIT
 
 if [ -f /opt/t3-edgeai-env ] && [ "$DRY" -eq 0 ]; then
     set +u
@@ -74,21 +88,30 @@ if [ "$DRY" -eq 0 ] && { [ ! -e /dev/spidev0.3 ] || [ "$(id -u)" -ne 0 ]; }; the
 fi
 
 echo "== $(date +%H:%M:%S) dinlenme koşusu ($SECONDS_REST s), kart hareketsiz kalmalı"
-python3 "$HERE/scripts/consistency_board.py" --out "$OUT" --seconds "$SECONDS_REST" --backend "$BE" \
+# hard limit: a blocked sensor read would otherwise keep the run waiting for max_windows forever
+TO=""; command -v timeout >/dev/null 2>&1 && TO="timeout -k 10 600"
+$TO python3 "$HERE/scripts/consistency_board.py" --out "$OUT" --seconds "$SECONDS_REST" --backend "$BE" \
     > "$OUT/konsol.txt" 2>&1
 RC=$?
 tail -n 3 "$OUT/konsol.txt"
 
+# the label comes from what the helper actually read (ozet.json "simulated"), not from the --dry-run flag
+SIM="$(python3 -c 'import json,sys; print(str(json.load(open(sys.argv[1])).get("simulated")).lower())' \
+    "$OUT/ozet.json" 2>/dev/null || echo bilinmiyor)"
+if [ "$RC" -eq 124 ] || [ "$RC" -eq 137 ]; then DURUM="ZAMAN AŞIMI (600 s sınırı, kod $RC)"
+elif [ "$RC" -eq 0 ]; then DURUM=tamam; else DURUM="HATA (kod $RC)"; fi
 {
     echo "# ADR-0030 dinlenme tutarlılığı ($DAY)"
     echo
-    if [ "$DRY" -eq 1 ]; then
-        echo "**SİMÜLASYON VERİSİ: kuru çalıştırma, simüle ICM-20948. Kart sonucu DEĞİLDİR.**"
+    if [ "$SIM" = true ]; then
+        echo "**SİMÜLASYON VERİSİ: simüle ICM-20948 (ozet.json simulated=true). Kart sonucu DEĞİLDİR.**"
+    elif [ "$SIM" = false ]; then
+        echo "T3 Gemstone O1 üzerinde \`scripts/board_consistency_check.sh\` ile üretildi (gerçek sensör, ozet.json simulated=false; kart hareketsiz, enjeksiyon yok)."
     else
-        echo "T3 Gemstone O1 üzerinde \`scripts/board_consistency_check.sh\` ile üretildi (kart hareketsiz, enjeksiyon yok)."
+        echo "**Veri kaynağı bilinmiyor (ozet.json yok ya da okunamadı); kart sonucu sayılmaz.**"
     fi
     echo
-    echo "Dinlenme: $SECONDS_REST s. Durum: $([ "$RC" -eq 0 ] && echo tamam || echo "HATA (kod $RC)")."
+    echo "Dinlenme: $SECONDS_REST s. Durum: $DURUM."
     echo "Ayrıntı: ozet.json (bayrak açılışları, son tutarlılık görüntüsü, sıcaklık aralığı), konsol.txt."
     echo "Kural ve eşikler: docs/adr/0030-rest-cross-sensor-consistency.md (bu koşu karara girmez)."
 } > "$OUT/OZET.md"

@@ -100,7 +100,7 @@ def _slim_event(e: dict) -> dict:
 def _slim_row(e: dict, full: bool) -> dict:
     """One health/novelty/device record with only the fields the page reads. ``top_features`` is kept in
     full (5) only on the record a card details (``full``); table rows need just the first one."""
-    keep = ("t_mono", "kind", "flag", "active", "state", "health_index", "reason", "score", "threshold",
+    keep = ("t_mono", "kind", "category", "flag", "active", "state", "health_index", "reason", "score", "threshold",
             "nearest_class", "cnn_prediction")
     out = {k: _clip(_r(e[k], 4)) for k in keep if k in e}
     tf = e.get("top_features")

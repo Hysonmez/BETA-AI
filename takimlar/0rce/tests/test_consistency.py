@@ -211,6 +211,32 @@ def test_run_stream_passes_die_temperature_and_logs_snapshot(model, monkeypatch)
     assert strip(buf) == strip(buf2)
 
 
+def test_run_stream_keeps_last_good_temperature(model):
+    """A sample whose meta says temp_c=None (sensors/chain.py can emit that) must not wipe the last reading."""
+    import io
+
+    from tiny_aero.contracts import SensorSample
+    from tiny_aero.events import JsonlLogger
+    from tiny_aero.monitor import Monitor
+    from tiny_aero.runtime import run_stream
+
+    rng = np.random.default_rng(7)
+    x = rest_stream(int(4 * FS), rng)
+    samples = [SensorSample(i / FS, "test", i, *map(float, x[i]),
+                            meta={"temp_c": 40.0 if i < 200 else None}) for i in range(len(x))]
+    mon = Monitor(model, consistency=True)
+    seen = []
+    orig = mon.process
+
+    def spy(*a, **k):
+        seen.append(k.get("temp_c"))
+        return orig(*a, **k)
+
+    mon.process = spy
+    run_stream(iter(samples), model, JsonlLogger(io.StringIO()), monitor=mon, measure_e2e=False, spectrum_every_s=0)
+    assert seen and all(v == 40.0 for v in seen)
+
+
 def test_eval_pipeline_on_synthetic_segments():
     """training/consistency_eval.py helpers on a synthetic rest stream (no recorded data is read)."""
     from training import consistency_eval as ce
@@ -237,3 +263,9 @@ def test_board_script_syntax_and_time_limit():
     assert r.returncode == 2 and "10 dk" in r.stderr  # refuses runs beyond the 10 min board budget
     text = sh.read_text(encoding="utf-8")
     assert "SİMÜLASYON" in text and "/boot" in text
+    # board-script conventions: hard timeout, output handed back to the sudo user, no leaked dry-run switch,
+    # OZET.md label taken from ozet.json "simulated" (not from the --dry-run flag)
+    assert "timeout -k 10 600" in text and 'chown -R "$SUDO_USER"' in text
+    assert "unset TINY_AERO_DRY_RUN" in text and "simulated" in text
+    helper = (ROOT / "scripts" / "consistency_board.py").read_text(encoding="utf-8")
+    assert "# source=" in helper and "SIMULATED" in helper

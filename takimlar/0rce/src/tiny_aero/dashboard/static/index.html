@@ -231,7 +231,8 @@ function renderHealth(s){
   }
   // events
   const rows=[];
-  (s.health_events||[]).forEach(e=>rows.push([e.t_mono,e.kind==="sensor"?"sensör":"sağlık",e.kind==="sensor"?(e.flag+(e.active?" AÇIK":" KAPALI")):(e.state+(typeof e.health_index==="number"?" (sağlık "+f(e.health_index,0)+")":"")),e.reason]));
+  (s.health_events||[]).forEach(e=>{const cons=e.category==="consistency",flagged=cons||e.kind==="sensor";  // ADR-0030 rows are tutarlılık flags
+    rows.push([e.t_mono,cons?"tutarlılık":e.kind==="sensor"?"sensör":"sağlık",flagged?((cons?(CONS_TR[e.flag]||e.flag):e.flag)+(e.active?" AÇIK":" KAPALI")):(e.state+(typeof e.health_index==="number"?" (sağlık "+f(e.health_index,0)+")":"")),e.reason])});
   (s.novelty||[]).forEach(e=>rows.push([e.t_mono,"örüntü",e.state,e.state==="NOVEL_PATTERN"?"skor "+f(e.score,2)+" / en yakın "+(e.nearest_class||"-"):""]));
   (s.device_events||[]).forEach(e=>rows.push([e.t_mono,"cihaz",e.state,e.state==="DEVICE_ANOMALY"?"skor "+f(e.score,2)+" / eşik "+f(e.threshold,2)+((e.top_features||[])[0]?" / "+e.top_features[0].feature:""):""]));
   rows.sort((a,b)=>(b[0]||0)-(a[0]||0));
