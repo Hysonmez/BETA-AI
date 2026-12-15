@@ -156,10 +156,10 @@ uyarım kapanınca bitti; dinlenmede cihaz alarmı yok; ortalama çıkarım 1,79
 
 ## Ön kayıtlı ek çalışmalar (2026-12-15)
 
-Altısı da ön kayıtlıdır (ADR-0028, ADR-0026'nın olumsuz sonucundan sonra tasarlanmış bir takiptir), test uçuşlarını
+Sekizi de ön kayıtlıdır (ADR-0028, ADR-0026'nın olumsuz sonucundan sonra tasarlanmış bir takiptir), test uçuşlarını
 ve `test-seti/`'ni kullanmaz, jüri modelini ve varsayılanları değiştirmez. ADR-0023 ve ADR-0025 için 2026-12-15'te
-O1'de kart ölçümü yapıldı (`benchmarks/o1_2026-12-15/`); ADR-0024, ADR-0026, ADR-0028 ve ADR-0027 (şimdilik) yalnızca
-kart dışındadır.
+O1'de kart ölçümü yapıldı (`benchmarks/o1_2026-12-15/`); ADR-0024, ADR-0026 ve ADR-0028
+yalnızca kart dışındadır; ADR-0027, ADR-0029 ve ADR-0030 (şimdilik) yalnızca kart dışındadır.
 
 **Yazılım sensör zinciri (ADR-0023; `benchmarks/dogrulama_2026-12-16/dlpf_zincir.json`).** "Yerine koyma"
 öykünmesinde (doğrulama pencereleri, dondurulmuş jüri ONNX'i, CPU FP32) gerçek veri F1 (2 sınıf); zincirsiz referans
@@ -297,6 +297,52 @@ için de geçerlidir. **E2 (bilgi amaçlı, simülatör):** okuma döngüsü iş
 Bu oranlar kartın CPU'sunu öngörmez (spidev sistem süresi ve SPI saati simülatörde yok). Kart denetimi
 (`scripts/board_chain_v2_check.sh`, ~29 dk: SPI 1/4/7 MHz × boşaltma 8/12 çerçeve ön koşusu, sonra ADR-0023 kural 2
 eşikleriyle 600 s `dlpf` ↔ v2) **henüz yapılmadı**; varsayılan `dlpf` kalır.
+
+**Canlı sensör arızası enjeksiyonu (ADR-0029; `benchmarks/dogrulama_2026-12-16/sensor_ariza/`, kart dışı; kart
+ölçümü değildir).** Gerçek akışa okunduktan sonra yazılımda dört arıza eklenir (`live --stimulus inject-freeze |
+inject-dropout | inject-saturate | inject-gyro-drift`, ya da tek koşuda kontrol komutu `on <arıza>`); enjekte edilen
+her örnek **simülasyon verisidir** (kaynak `+inject`, günlükte `simule`). Kapı K1 (beklenen neden, beklenen sürede),
+K2 (en çok 3 pencerede dönüş), K3 (önce / sonra 120 s dinlenmede sıfır sensör alarmı), K4 (etiket):
+
+| Koşu | Ortam | K1 | K2 | K3 önce / sonra | K4 | Karar |
+|---|---|---|---|---|---|---|
+| 1. benzetici (ön kayıtlı adım) | `SimClock`, Mac | 4/4 | 4/4 | geçti / geçti | geçti | **GEÇTİ** |
+| 2. kuru çalıştırma (ön kayıtlı adım) | ARM64 konteyner, `--network none`, gerçek zaman | 3/4 (kesinti) | 4/4 | KALDI / KALDI | geçti | **KALDI** |
+| bilgi: aynı komutun tekrarı | aynı | 4/4 | 4/4 | geçti / KALDI | geçti | KALDI |
+| bilgi: plan dışı | Mac, gerçek zaman, aynı anda başka yük | 3/4 (jiroskop) | 2/4 | KALDI / KALDI | geçti | KALDI |
+
+Benzeticide donma 2. pencerede `frozen_accel` + `frozen_gyro`, kesintide ilk pencerede `timestamp_gap`, doyma ilk
+pencerede `saturation`, jiroskop bayrağı eşik geçişinden 4,395 s sonra (sınır 5,43 s); her arızadan sonra 1.
+pencerede dönüş; önce / sonra fazlarında 1406 / 1407 pencerede sıfır alarm. ARM64 kuru çalıştırma enjeksiyondan
+bağımsız nedenle kaldı: `--cpus=1.5` konteynerde gerçek zamanlı yoklama 32 kez geç kaldı, 37 örnek yuvası düştü;
+dinlenmede önce 10 / sonra 27 geçersiz pencere (`timestamp_gap`). Kesinti K1'i de bu yüzden kaldı (enjeksiyondan
+0,16 s önce bir ana makine boşluğu durum makinesini zaten `SENSOR_INVALID`'e almıştı). Eşikler değiştirilmedi.
+Notlar: kesinti başlangıcı, boşluktan sonra teslim edilen ilk örnektir (gerçek etkinleşme ≈ 32 ms önce; arşiv
+günlüklerinde yok); 600 s'lik kart dinlenme kanıtı FIFO kipindedir, kart betiği yoklama kipini kullanır; arşiv
+dosyaları koşunun commit'ini kaydetmez. Kart koşusu (`sudo bash scripts/board_sensor_fault_check.sh`, ~8 dk, kart
+hareketsiz, yoklama kipi, TIDL) **yapılmadı**; ARM64 adımı geçmediği için kart sonucu "kart dışı kapıdan geçmiş"
+diye sunulmaz.
+
+**Dinlenmede sensörler arası tutarlılık (ADR-0030; `benchmarks/dogrulama_2026-12-16/tutarlilik/`, kart dışı). Sonuç
+olumsuz.** İsteğe bağlı `ConsistencyMonitor` (`TINY_AERO_CONSISTENCY=1`; varsayılan kapalı; yalnızca ek çıktı ve pano
+kartı) yalnızca dinlenme pencerelerinde yerçekimi normu, ivme ↔ jiroskop tutarsızlığı ve takılı eksen bayrakları;
+jiroskop bias ↔ sıcaklık etiketi yalnızca bilgi:
+
+| Denetim | Sonuç |
+|---|---|
+| K1: kart ham dinlenme (O1 2026-12-11 kaydı, 60 s, 700 dinlenme penceresi) | 0 bayrak (norm 0,9883–0,9916 g, eğim ≤ 0,074°, jiroskop artığı ≤ 0,053 °/s) |
+| K1: doğrulama `NO_FAULT4` IMU 0 / IMU 2 (211 / 211 dinlenme penceresi) | 0 bayrak |
+| K1: `NO_FAULT4` IMU 1 | 0 dinlenme penceresi, ölçülemedi |
+| K2: tespit (IMU 0 ve 2, 40 deneme) | 40/40: ölçek +%5 4/4, jiroskop +1 °/s 12/12, takılı kanal 24/24; jiroskop 1., diğerleri 2. dinlenme penceresinde |
+| K2: her tür üç IMU'da | **sağlanmadı** (yalnız IMU 0 ve 2) |
+| Bilgi: kart JSONL vekili (5 günlük) | 0 açılış; bias değişimi en çok 0,129 °/s |
+| Bilgi: CPU, dinlenme penceresi başına | ARM64 konteyner ort. 75 µs (p99 139 µs; arşivli betikle yeniden koşu ort. 74 µs); Mac ort. 84 µs; kartta ölçülmedi |
+
+Karar ön kayıtlı kurala göre **olumsuz**: dağıtılmış dinlenme kapısı `NO_FAULT4` IMU 1'in yer gürültüsünü (ivme AC
+RMS ≈ 0,08–0,09 m/s², kapı 0,060) dinlenme saymadığı için kapsama koşulu sağlanmadı; kapı değiştirilmedi. Sıcaklık
+dalı (`sicaklik_iliskili`) gerçek veride hiç çalışmadı (kart kaydında sıcaklık yok, doğrulama verisinde aralık
+< 1 °C). Kart betiği (`scripts/board_consistency_check.sh`, ~8 dk, isteğe bağlı; ARM64 kuru çalıştırması
+SİMÜLASYON etiketli) kartta **koşulmadı**. Yalnızca doğrulama bölmesi ve kart dinlenme kayıtları kullanıldı.
 
 ## Model boyutu
 

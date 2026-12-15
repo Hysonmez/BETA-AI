@@ -12,8 +12,9 @@
    kartta hazır değildi; oturumda `apt` ile kuruldu ve kart bir kez yeniden başlatıldı. 2026-12-15'te eklenen yazılım
    sensör zinciri (ADR-0023, md. 8) ve TIDL ölçekleme sondaları (ADR-0025, md. 29) aynı gün O1'de birer kez ölçüldü
    (tek oturum, hareketsiz kart): zincir kart denetimini geçmedi, ölçekleme sondaları eğitilmemiş gecikme
-   sondalarıdır (`benchmarks/o1_2026-12-15/`). Geniş model (ADR-0026, ADR-0028, md. 32) ve sensör zinciri v2 (ADR-0027, md. 8)
-   yalnızca kart dışında değerlendirildi.
+   sondalarıdır (`benchmarks/o1_2026-12-15/`). Geniş model (ADR-0026, ADR-0028, md. 32), sensör zinciri v2 (ADR-0027, md. 8),
+   canlı sensör arızası enjeksiyonu (ADR-0029, md. 10) ve dinlenme tutarlılık izleyicisi (ADR-0030, md. 14) yalnızca
+   kart dışında değerlendirildi.
 2. **Darbe sınıfı yarı sentetik.** Gerçek pencerelere modellenmiş şok eklenerek üretildi; ayırt edilmesi kolay
    (F1 ≈ 1,0) ve 3 sınıflı macro F1'i yukarı çeker. Bu yüzden `gercek_veri_macro_f1` ayrıca raporlanır. Stres testi
    (ADR-0020 (d), doğrulama pencereleri) sınıfın eğitimde görülmeyen kısa darbe biçimlerine genelleştiğini gösterdi
@@ -76,6 +77,15 @@
    çalıştırıldı ([EXPERIMENTS.md](EXPERIMENTS.md)). Bu sonuç hiçbir kararda kullanılmadı.
 10. **Sensör arızaları modelde yok.** Donma, doyma ve zaman boşlukları kural tabanlı doğrulayıcıyla bulunur ve
     model başarımına katılmaz.
+    Doğrulayıcının, tampon sıfırlamanın ve jiroskop sapma izleyicisinin canlı akışta doğru nedenle yakalandığı
+    yalnızca kart dışında, gerçek sürücüyle benzetilmiş ICM-20948 akışında gösterildi; gerçek IMU verisinde hiç
+    sınanmadı: canlı akışa yazılımda simüle arıza ekleyen yol (ADR-0029; enjekte örnekler `simule` etiketli,
+    fiziksel sensör arızası değildir) benzeticide ön kayıtlı kapıyı geçti, ama ARM64 konteynerdeki
+    gerçek zamanlı kuru çalıştırmada kaldı: ana makine zamanlamasından gelen zaman damgası boşlukları dinlenmede
+    önce 10 / sonra 27 geçersiz pencere verdi ve kesinti adımını da bozdu. Kart koşusu
+    (`scripts/board_sensor_fault_check.sh`, yoklama kipi) yapılmadı. Kartta temiz bir 120 s'lik yoklama kipi dinlenmesi,
+    dolayısıyla kartta K3'ün geçmesi beklenmez: md. 28'deki 15 dakikalık yoklama kipi dinlenme testinde 54
+    SENSOR_INVALID bölümü vardı (aralar 2,7–55 s) (`benchmarks/dogrulama_2026-12-16/sensor_ariza/`).
 11. **Sağlık uyarısı öncü süre sağlamıyor.** Elimizdeki veride gerçek kademeli bozulma yok. Sentetik vekilde
     sınıflandırıcı arızayı %26,7 karışımda yakalıyor (92,07 s); sağlık uyarısı (kademeli düşüş) 94,89 s'de, yani
     alarmdan sonra geliyor. Sağlık indeksi şiddet/eğilim göstergesi olarak sunulur; "erken uyarı" iddiası yoktur.
@@ -87,6 +97,13 @@
 13. **Bilinmeyen örüntü dedektörü** küçük tek öznitelik kaymalarına (ör. jiroskop sapması, zayıf 30 Hz sinüs)
     duyarsız; eşik eğitim dağılımına göre seçildi ve yeni bir platformda yeniden fit edilmelidir.
 14. **Jiro sapması** ilk 10 s boşta dönemindeki değere göre izlenir; kartta kalibrasyon doğrulanmadı.
+    Ek olarak isteğe bağlı dinlenme tutarlılık izleyicisi (ADR-0030, `TINY_AERO_CONSISTENCY=1`, varsayılan kapalı)
+    yerçekimi normunu, ivme ↔ jiroskop tutarlılığını ve takılı ekseni denetler. Ön kayıtlı sonucu olumsuzdur:
+    ölçülebildiği yerde yanlış bayrak yok ve 40 enjeksiyonun 40'ı yakalandı, ama doğrulama uçuşunun üç IMU'sundan
+    birinde dinlenme penceresi olmadığından kapsama koşulu sağlanmadı. Bias ↔ sıcaklık dalı gerçek veride hiç
+    çalışmadı (kart kaydında sıcaklık yok); taban yalnızca ilk 3 s'de öğrenilir, uzun dinlenmede ısınma kayması
+    ölçülmedi; kart betiği (`scripts/board_consistency_check.sh`) koşulmadı
+    (`benchmarks/dogrulama_2026-12-16/tutarlilik/`).
 15. **Kapsam dışı bırakılanlar.** Barometre/pusula füzyonu ve ArduPilot/JSBSim dijital ikizi bu teslimde yok:
     etiketli veri ve kart doğrulaması olmadan eklemek doğrulanamaz iddia olurdu.
 16. **Kaynak izlenebilirliği.** `run.json` dosyalarında ve `manifest.extra` içinde `git_sha` "unknown"dır;

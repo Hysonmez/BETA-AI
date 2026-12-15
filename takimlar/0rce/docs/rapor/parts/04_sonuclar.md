@@ -376,12 +376,12 @@ dosyalardan hesaplanan macro F1 resmî 0,949951 ve O1 0,949904 değerlerini bire
 taban penceresinden gelir; 66'sının tabanı sette gerçek örnek olarak da vardır ve iki grupta da darbe doğruluğu 1,0'dır
 (darbe sınıfı yarı sentetik olduğundan bu yine üst sınırdır).
 
-### 4.12 Ön kayıtlı ek çalışmalar ve kart denetimleri (ADR-0023 – ADR-0028)
+### 4.12 Ön kayıtlı ek çalışmalar ve kart denetimleri (ADR-0023 – ADR-0030)
 
-Altı çalışmanın protokolü sonuçlardan önce commit edildi ((F), (D)'nin olumsuz sonucundan sonra tasarlanmış bir
+Sekiz çalışmanın protokolü sonuçlardan önce commit edildi ((F), (D)'nin olumsuz sonucundan sonra tasarlanmış bir
 takiptir; onda yalnızca G1–G5 hücreleri sonuçlarından önce yazıldı). Hiçbiri test uçuşlarını ya da `test-seti/`'ni kullanmadı;
 jüri modeli, `degerlendir.sh` ve çalışma zamanı varsayılanları değişmedi. (A) ve (C) için 2026-12-15'te O1'de (uzaktan
-erişim kartı, kart hareketsiz, tek oturum) kart ölçümü yapıldı (`benchmarks/o1_2026-12-15/`); (B), (D), (E) ve (F) yalnızca
+erişim kartı, kart hareketsiz, tek oturum) kart ölçümü yapıldı (`benchmarks/o1_2026-12-15/`); (B), (D), (E), (F), (G) ve (H) yalnızca
 kart dışındadır.
 
 **(A) Eğitim süzgecini kopyalayan sensör zinciri (ADR-0023).** Eğitim verisi ArduPilot'un 2. derece Butterworth
@@ -560,3 +560,65 @@ Bilgi amaçlı: jüri modelinin gönderilen TIDL artefaktları aynı emülasyond
 (504/510) verdi; 0,99 eşiği jüri modelinin kendi düzeyindedir. Sınırlar: S2, S1'den yalnızca pencere indeksinde
 ayrıktır (aynı kayıtların örtüşen pencereleri); derlemelerin ön kayıt commit'inden sonra koşulduğu yalnızca dosya
 zamanlarıyla desteklenir (G0'ın sonucu zaten biliniyordu).
+
+**(G) Canlı sensör arızası enjeksiyonu (ADR-0029; kart dışı, kart ölçümü değildir; kısmen olumsuz).** Kural tabanlı
+doğrulayıcı (donma, zaman damgası boşluğu, doyma), pencereleyicinin tampon sıfırlaması ve jiroskop sapma izleyicisi
+o güne kadar yalnızca tümüyle yapay akışlarda sınanmıştı. `live --stimulus inject-*` gerçek örneklere okunduktan sonra
+yazılımda dört arıza ekler: donma (son örneğin tekrarı), kesinti (önce 12 örnek, sonra her 29 örnekte 3 örnek atılır),
+doyma (ivme z tam ölçeğe kırpılır), jiroskop sapması (x ekseninde 0,2 °/s/s rampa). Enjekte edilen her örnek
+**simülasyon verisidir** (kaynak `+inject`, günlükte `simule`). Tek koşuluk çizelge: 125 s dinlenme, donma, kesinti ve doyma
+her biri 3 s açık / 10 s kapalı, jiroskop 15 s açık, sonra 246 s dinlenme (toplam 425 s). Kapı: K1 her arıza beklenen nedene beklenen sürede (jiroskop için eşik
+geçişinden en çok 5,43 s), K2 duruştan sonra en çok 3 pencerede dönüş, K3 önce / sonra 120 s dinlenmede sıfır sensör
+alarmı, K4 etiket.
+
+| Koşu | Ortam | K1 | K2 | K3 önce / sonra | K4 | Karar |
+|---|---|---|---|---|---|---|
+| 1. benzetici (ön kayıtlı) | `SimClock` | 4/4 | 4/4 | geçti / geçti | geçti | **GEÇTİ** |
+| 2. kuru çalıştırma (ön kayıtlı) | ARM64 konteyner, gerçek zaman | 3/4 (kesinti) | 4/4 | KALDI / KALDI | geçti | **KALDI** |
+| bilgi: aynı komutun tekrarı | ARM64 konteyner | 4/4 | 4/4 | geçti / KALDI | geçti | KALDI |
+| bilgi: plan dışı | Mac, gerçek zaman, başka yük | 3/4 (jiroskop) | 2/4 | KALDI / KALDI | geçti | KALDI |
+
+*Kaynak: `benchmarks/dogrulama_2026-12-16/sensor_ariza/benzetici_karar.json`, `kuru_calistirma_arm64/karar.json`,
+`kuru_calistirma_arm64_tekrar/karar.json`, `kuru_calistirma_mac/karar.json`.*
+
+Benzeticide donma 2. pencerede `frozen_accel` + `frozen_gyro`, kesintide ilk pencerede `timestamp_gap`, doyma ilk
+pencerede `saturation` verdi; jiroskop bayrağı eşik geçişinden 4,395 s sonra açıldı; önce / sonra fazlarındaki 1406 /
+1407 pencerede alarm yoktu. ARM64 kuru çalıştırma enjeksiyondan bağımsız bir nedenle kaldı: `--cpus=1.5` konteynerde
+benzetilmiş çipi gerçek zamanlı yoklayan sürücü 32 kez geç kaldı, 37 örnek yuvası düştü; dinlenmede önce 10, sonra 27
+geçersiz pencere (`timestamp_gap`) oluştu. Kesinti K1'i de aynı nedenle kaldı: enjeksiyondan 0,16 s önce bir ana makine
+boşluğu durum makinesini zaten `SENSOR_INVALID`'e almıştı. Donma, doyma, jiroskop (4,405 s) ve K2, K4 geçti. Eşikler
+değiştirilmedi; ADR'nin "kart dışı kapı geçmeli" koşulu sağlanmadı. Sınırlar: kesintinin puanlamadaki başlangıcı
+boşluktan sonra teslim edilen ilk örnektir (gerçek etkinleşme ≈ 32 ms öncedir ve arşiv günlüklerinde yoktur); arşiv
+dosyaları koşuların commit'ini kaydetmez; kartta 600 s'lik temiz dinlenme kanıtı FIFO kipindedir, kart betiği ise
+yoklama kipini kullanır. Kart koşusu (`scripts/board_sensor_fault_check.sh`, ~8 dk) **yapılmadı**.
+
+**(H) Dinlenmede sensörler arası tutarlılık (ADR-0030; kart dışı, olumsuz sonuç).** İsteğe bağlı `ConsistencyMonitor`
+(`TINY_AERO_CONSISTENCY=1`, varsayılan kapalı; yalnızca ek `health` çıktısı ve pano kartı; sınıflandırıcı, durum
+makinesi ve alarmlar değişmez) yalnızca geçerli dinlenme pencerelerinde çalışır: yerçekimi normu (g0'a göre ±%3,
+kendi tabanına göre ±%2), ivme ↔ jiroskop tutarsızlığı (2° eğim, 0,5 °/s), takılı eksen; bayrak 2 ardışık pencerede
+açılır. Jiroskop bias ↔ kalıp sıcaklığı yalnızca bilgi etiketidir. Kural: K1 kart ham dinlenmesinde ve doğrulama
+uçuşu `NO_FAULT4`'ün üç IMU'sunda sıfır bayrak; K2 tüm değerlendirilebilen enjeksiyonların 3 dinlenme penceresinde
+tespiti **ve** her türün üç IMU'nun her birinde denenmesi.
+
+| Denetim | Sonuç |
+|---|---|
+| K1: kart ham dinlenme (O1 2026-12-11 kaydı, 700 dinlenme penceresi) | 0 bayrak (norm 0,9883–0,9916 g, eğim ≤ 0,074°, jiroskop artığı ≤ 0,053 °/s) |
+| K1: `NO_FAULT4` IMU 0 / IMU 2 (211 / 211 dinlenme penceresi) | 0 bayrak |
+| K1: `NO_FAULT4` IMU 1 | 0 dinlenme penceresi, ölçülemedi |
+| K2: tespit (IMU 0 ve 2) | 40/40: ölçek +%5 4/4, jiroskop +1 °/s 12/12, takılı kanal 24/24; jiroskop 1., diğerleri 2. dinlenme penceresinde |
+| K2: her tür üç IMU'da | sağlanmadı (yalnız IMU 0 ve 2) |
+| Bilgi: kart JSONL vekili (5 günlük) | 0 açılış; bias değişimi en çok 0,129 °/s |
+| Bilgi: `FAULT_M3_5/_10` | IMU 0/2'de 0 bayrak; IMU 1'de dinlenme penceresi yok |
+| Bilgi: CPU, dinlenme penceresi başına | ARM64 konteyner ort. 75 µs, p99 139 µs; Mac ort. 84 µs; kartta ölçülmedi |
+
+*Kaynak: `benchmarks/dogrulama_2026-12-16/tutarlilik/karar.json`, `kart_dinlenme.json`, `dogrulama_temiz.json`,
+`enjeksiyon.json`, `arm64_maliyet.json`, `arm64_maliyet_yeniden.json`.*
+
+**Sonuç olumsuz.** Ölçülebildiği her yerde yanlış bayrak yoktur ve enjeksiyonların tamamı 1–2 pencerede yakalanmıştır;
+ama dağıtılmış dinlenme kapısı `NO_FAULT4` IMU 1'in yer gürültüsünü (ivme AC RMS ≈ 0,08–0,09 m/s², kapı 0,060)
+dinlenme saymadığı için ön kayıtlı kapsama koşulu sağlanmadı. Kapı değiştirilmedi (jüri davranışını etkiler).
+Sınırlar: kart kaydında sıcaklık yoktur, doğrulama verisinde sıcaklık aralığı < 1 °C'dir; bu yüzden sıcaklıkla ilişkili
+bias dalı gerçek veride hiç çalışmadı. Kart ham dinlenmesi yalnızca 60 s'dir; taban bir kez öğrenilir, uzun dinlenmede
+ısınma kayması ölçülmedi. Kart betiği (`scripts/board_consistency_check.sh`, ~8 dk, isteğe bağlı; ADR-0030 kararına
+girmez) koşulmadı; ARM64 kuru çalıştırması SİMÜLASYON etiketlidir. Yalnızca doğrulama bölmesi ve önceden kaydedilmiş
+kart dinlenme dosyaları kullanıldı, test verisi okunmadı.

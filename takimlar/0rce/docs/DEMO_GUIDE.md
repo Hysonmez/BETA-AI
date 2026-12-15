@@ -351,6 +351,28 @@ değildir ve kaynak adı "+inject" olarak görünür.]
 İlgili belgeler: [`GEMSTONE_DEPLOYMENT.md`](GEMSTONE_DEPLOYMENT.md) (komutlar),
 [`SENSOR_INTEGRATION.md`](SENSOR_INTEGRATION.md), [`SUBMISSION_CHECKLIST.md`](SUBMISSION_CHECKLIST.md).
 
+### 0.6 Sensör arızası enjeksiyonu (ADR-0029; simülasyon verisi, isteğe bağlı, kartta henüz koşulmadı)
+
+Gerçek IMU örneklerine okunduktan sonra yazılımda arıza eklenir; **fiziksel sensör arızası değildir** ve videoda ya
+da raporda her zaman "simüle" diye yazılır (kaynak `+inject`, günlükte `simule`; panoda "YAZILIM ENJEKSİYONU AÇIK"
+bandı). Kart masada hareketsiz, başka canlı koşu yokken:
+
+```bash
+# ön kayıtlı kapı (ADR-0029 K1-K4), ~8 dk, tek komut; çıktı benchmarks/o1_<tarih>/sensor_ariza/
+sudo bash scripts/board_sensor_fault_check.sh
+# elle gösterim: canlı izleme enjeksiyon koşusu olarak açılır, ikinci terminalden arıza açılıp kapatılır
+sudo bash -c "set +u; source /opt/t3-edgeai-env; export PYTHONPATH=$PWD/src;
+  python3 -m tiny_aero live --backend tidl --stimulus inject-freeze --log /tmp/ariza.jsonl"
+bash scripts/stimulus.sh on freeze     # ya da dropout | saturate | gyro-drift
+bash scripts/stimulus.sh off
+```
+
+Beklenen (benzeticide gösterildi, kartta değil): donma `frozen_*`, kesinti `timestamp_gap`, doyma `saturation`
+nedeniyle 1–2 pencerede; jiroskop sapmasında `gyro_bias_drift` bayrağı 1 °/s eşiğinin geçilmesinden (açılıştan
+5 s sonra) 4,395 s sonra açıldı (sınır 5,43 s); bu yüzden `gyro-drift` ön kayıtlı çizelgedeki gibi 15 s açık tutulur. ARM64 kuru çalıştırma ön
+kayıtlı kapıdan kaldı (ana makine zamanlama boşlukları); kart sonucu ne çıkarsa çıksın olduğu gibi yazılır.
+Ayrıntı: [`adr/0029-live-sensor-fault-injection.md`](adr/0029-live-sensor-fault-injection.md).
+
 ## 1. Kurallar
 
 - **Oynatma ya da sentetik akış asla canlı diye gösterilmez.** Videoda yalnızca `live` komutu çalışır;

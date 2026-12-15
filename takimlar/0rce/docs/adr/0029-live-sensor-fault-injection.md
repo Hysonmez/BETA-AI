@@ -196,3 +196,7 @@ Kart dışı, 2026-12-15; dosyalar `benchmarks/dogrulama_2026-12-16/sensor_ariza
   - *Kart betiği:* kartta (kuru çalıştırma değilken) `ortam` adımı geçmezse (root değil ya da `/dev/spidev0.3`
     yok) betik canlı koşuyu başlatmadan kod 1 ile çıkar; çıkışta arka plan süreçlerinin çocukları (zaman
     çizelgesinin bekleyen `sleep`'i) da durdurulur.
+  - *Kartta yoklama kipi dinlenme kanıtı:* Sonuç'taki "yalnızca 20 s'lik koşulardan biliniyor" ifadesi eksiktir.
+    O1'de 15 dakikalık yoklama kipi TIDL dinlenme testi de var (`benchmarks/o1_2026-12-11/dayaniklilik_15dk/`,
+    `docs/LIMITATIONS.md` md. 28): 255 pencere (%2,4) `timestamp_gap` ile geçersiz, 54 `SENSOR_INVALID` bölümü,
+    aralar 2,7–55 s. Bu sıklıkta her 120 s'lik faza en az bir bölüm düşer; kartta K3'ün geçmesi beklenmez.

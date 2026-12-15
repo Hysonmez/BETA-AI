@@ -15,7 +15,7 @@ python -m pytest tests/test_core.py -q -k evaluate_end_to_end
 `tests/conftest.py`, `src/` ve takım kökünü `sys.path`'e ekler; kurulum gerekmez. `torch`/`onnxruntime`
 yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`pytest.importorskip`).
 
-2026-12-15 çıktısı (geliştirme iş istasyonunda, `python -m pytest -q tests`: 712 passed, ADR-0028 birleştirmesinden sonra; dosya başına sayılar `--collect-only` ile; tek komutluk tüm denetimler: `bash scripts/quality_gate.sh`):
+2026-12-15 çıktısı (geliştirme iş istasyonunda, `python -m pytest -q tests`: 746 passed, ADR-0030 birleştirmesinden sonra; dosya başına sayılar `--collect-only` ile; tek komutluk tüm denetimler: `bash scripts/quality_gate.sh`):
 
 | Dosya | Sonuç |
 |---|---|
@@ -28,8 +28,9 @@ yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`
 | `tests/test_cli_dryrun.py` | 47 passed |
 | `tests/test_collect_results.py` | 1 passed |
 | `tests/test_confidence_intervals.py` | 3 passed |
+| `tests/test_consistency.py` | 16 passed |
 | `tests/test_core.py` | 28 passed |
-| `tests/test_dashboard.py` | 28 passed |
+| `tests/test_dashboard.py` | 29 passed |
 | `tests/test_data_pipeline.py` | 6 passed |
 | `tests/test_demo_remote.py` | 38 passed |
 | `tests/test_device_update.py` | 7 passed |
@@ -59,9 +60,10 @@ yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`
 | `tests/test_severity.py` | 6 passed |
 | `tests/test_spectrum.py` | 4 passed |
 | `tests/test_stimulus.py` | 16 passed |
+| `tests/test_stimulus_faults.py` | 17 passed |
 | `tests/test_tidl_scaling.py` | 25 passed |
 | `tests/test_wide_model.py` | 36 passed |
-| **Toplam** (`pytest tests -q`) | **712 passed** |
+| **Toplam** (`pytest tests -q`) | **746 passed** |
 
 ## 2. Envanter
 
@@ -112,7 +114,8 @@ Durum ve sayfa sunumu, sınırlı pencere belleği, yol geçişi ve izin verilme
 dosyasının kesilmesi, eksik dosya ve bozuk satırlar, sağlık/açıklama/bilinmeyen örüntü kayıtlarının sunulması
 (`test_health_records`), spektrogram kayıtları (`test_spectrogram_records`), şiddet ve cihaz tabanı kayıtları
 (`test_severity_and_device_records`), şiddetin son pencereden alınması, son pencerede şiddet yoksa temizlenmesi
-(`test_severity_latest_window_and_clear`).
+(`test_severity_latest_window_and_clear`); tutarlılık olaylarının olay tablosunda kendi türüyle gösterilmesi
+(ADR-0030).
 
 ### `tests/test_explain.py` — alarm açıklaması
 
@@ -197,6 +200,8 @@ olması, numpy AUROC hesabı.
 | `tests/test_int8_calib_grid.py` | (2026-12-15, ADR-0028) Geniş model INT8 kalibrasyon ızgarası: sabit 6 hücre ve iki aday, G0 = ADR-0026 ayarı, G1–G5'in ortak kalibrasyonu, karma 16 bit adlarının TIDL katman çıktıları olması; S2'nin S1 ile ayrık, sınıf dengeli ve belirlenimci olması; macro F1; seçim kuralı (en az 16 bit katman, sonra uyum, sonra ızgara sırası; tam devretme şartı; aday sırası ve olumsuz sonuç), n=258'de eşik sınırı; derleme/emülasyon devretme denetimi (boş ve kısmi durumlar dahil); `select` / `confirm` CLI'ı; `run_on_host.sh`'ın emülasyon argümanlarını geçirmesi, varsayılanlarının değişmemesi ve koşu zamanlarını yazması; yerel ADR-0026 verisi varsa kalibrasyon tarifinin ADR-0026 dosyasını bayt bayt yeniden üretmesi (yoksa atlanır). TIDL, kart ya da ağ gerektirmez; test bölmesini okumaz |
 | `tests/test_chain_v2.py` | (2026-12-15, ADR-0027) Sensör zinciri v2: simülatörde v2 (kaynaşık yol + hızlı boşaltma) = v1 (dinlenme 3 tohum, ana makine gecikmesi ve duraklamalar, okuma hatası / yarım çerçeve / hiza kayması, doyan ve ölü çerçeveler, yavaş yonga, öz-test kare dalgası, boşaltma aralığı ve olay günlüğü); `push_burst` = `push` döngüsü; boşaltma başına 2 `ioctl` ve saniyede bir sıcaklık; spidev çoklu aktarım iletisi; varsayılanlar (`dlpf`, v1) ve `dlpf` yollarının değişmemesi; CLI ayarları; ön koşu seçim kuralı, eksik ızgaranın kaydı, ADR-0023 kural 2'yi kullanan karar; kart betiğinin kullanım denetimi; profil betiğinin commit ve `src/` özetini yazması. Kart ölçümü değildir |
 | `tests/test_provenance_env.py` | (2026-12-15) `.git` olmayan eğitim konteynerinde commit kökeni: `TINY_AERO_GIT_COMMIT` yalnızca git yokken ve yalnızca hash biçimindeyse kullanılır; git varsa git kazanır |
+| `tests/test_stimulus_faults.py` | (2026-12-15, ADR-0029) Canlı sensör arızası enjeksiyonu, simüle ICM-20948 + gerçek sürücü (`SimClock`): arıza komutları yalnızca `inject-*` koşusunda; CLI ve kontrol betiği arıza türlerini kabul eder; enjekte her örnek simülasyon olarak etiketli; donma son gerçek örneği tekrarlar, kesinti önce tamponu sıfırlar sonra `timestamp_gap` üretir, doyma ivme z'yi tam ölçek koduna kırpar, jiroskop sapması x ekseninde rampa; `on <arıza>` türü geçersiz kılar; enjeksiyonsuz varsayılan canlı kayıtlar değişmez; kısaltılmış çizelgede kapı geçer, eksik arıza / etiket / dinlenme alarmında kalır; ön kayıtlı çizelge ve parametreler; kesinti için gerçek etkinleşme anının kaydı (bilgi amaçlı); kart betiği ortam denetimi geçmezse canlı koşuyu başlatmaz. Kart ölçümü değildir |
+| `tests/test_consistency.py` | (2026-12-15, ADR-0030) Dinlenme tutarlılık izleyicisi, yalnızca sentetik pencereler: temiz dinlenmede bayrak yok ve taban öğrenilir; ölçek / jiroskop basamağı / takılı kanal enjeksiyonları 3 pencere içinde; dönüşsüz eğim `ivme_tutarsiz`, gerçek dönüş değil; dinlenme dışı pencereler yok sayılır ve aralığı sıfırlar; bayrağın kapanması; bias ↔ sıcaklık etiketleri; ön kayıtlı yapılandırma; `Monitor` varsayılanında izleyici yok; `run_stream` kalıp sıcaklığını geçirir, son geçerli sıcaklığı korur; değerlendirme hattı sentetik parçalarda; kart betiğinin sözdizimi ve zaman sınırı. Kayıtlı veri okumaz |
 
 ## 3. Ek doğrulamalar (pytest dışı)
 
@@ -223,7 +228,9 @@ olması, numpy AUROC hesabı.
   (`benchmarks/o1_2026-12-15/`; zincir kural 2'yi geçmedi, ölçekleme 12/12 sonda ölçüldü). EWMA / CUSUM kipleri
   (ADR-0024) kartta çalıştırılmadı. Geniş model kart betiği (ADR-0026, `scripts/board_wide_model_check.sh`) ve
   sensör zinciri v2 kart denetimi (ADR-0027, `scripts/board_chain_v2_check.sh`) yalnızca ARM64 konteynerde kuru
-  çalıştırıldı; kartta çalıştırılmadı.
+  çalıştırıldı; kartta çalıştırılmadı. Sensör arızası enjeksiyonu (ADR-0029, `scripts/board_sensor_fault_check.sh`)
+  ve tutarlılık izleyicisi (ADR-0030, `scripts/board_consistency_check.sh`) de yalnızca kart dışında koşuldu
+  (benzetici ve ARM64 kuru çalıştırma; ADR-0029'un ARM64 kuru çalıştırması ön kayıtlı kapıdan kaldı).
 - Birim testlerinde gerçek `TIDLExecutionProvider` yoktur (yalnızca sağlayıcının yokluğu ve sahte artefaktlar
   denenir); gerçek oturum yalnızca O1 oturumunda çalıştı.
 - 15 dakikadan uzun canlı çalışmada bellek ve sıcaklık davranışı (15 dakikada RSS sabit 59,8 MB, çıkarım süresinde kayma yok).

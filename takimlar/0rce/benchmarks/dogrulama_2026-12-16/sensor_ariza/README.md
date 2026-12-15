@@ -52,6 +52,10 @@ görülecek.
   `benzetici.jsonl.gz` ve `benzetici_karar.json` commit ya da zaman içermez. "Koşular `1c677ba` ile" ifadesi zaman
   sırasına dayanır; yalnızca `kuru_calistirma_mac/ortam.txt` commit'i kaydeder.
 - Dört günlük güncel kodla yeniden puanlandı: kararlar ve tüm alanlar (`gunluk` dosya adı dışında) aynı.
+- Yukarıdaki "yalnızca 20 s'lik koşulardan biliniyor" ifadesi eksiktir: O1'de 15 dakikalık yoklama kipi TIDL
+  dinlenme testi de var (`benchmarks/o1_2026-12-11/dayaniklilik_15dk/`, `docs/LIMITATIONS.md` md. 28): 255 pencere
+  (%2,4) `timestamp_gap` ile geçersiz, 54 `SENSOR_INVALID` bölümü, aralar 2,7–55 s. Kartta temiz bir 120 s'lik
+  dinlenme fazı, dolayısıyla K3'ün geçmesi beklenmez.
 
 ## Dosyalar
 

@@ -428,6 +428,27 @@ hareketi değildir. Yukarıdaki akış `poll` kipidir; FIFO kipinde bitler boşa
 `--imu-read-mode` olarak geçirir ve `--prepare` değerini `--show`'a taşır.
 Simülatör: `training/sim_icm.py` (varsayılan büyüklükler), testler: `tests/test_stimulus.py`.
 
+## 6c. Sensör sağlığı: arıza enjeksiyonu ve dinlenme tutarlılığı (ADR-0029, ADR-0030; kart dışı)
+
+Sensör arızaları modelde değil, kural tabanlı doğrulayıcıda (`preprocessing.py`: `frozen_*`, `timestamp_gap`,
+`saturation`), pencereleyicinin boşlukta tampon sıfırlamasında ve jiroskop sapma izleyicisinde (`health.py`,
+`gyro_bias_drift`) yakalanır. İki ek araç bu katmanı sınar; ikisi de jüri yolunu ve varsayılanları değiştirmez:
+
+- **Canlı arıza enjeksiyonu (ADR-0029).** `live --stimulus inject-freeze|inject-dropout|inject-saturate|inject-gyro-drift`
+  gerçek örneklere okunduktan sonra yazılımda arıza ekler (`stimulus.py`, `InjectingProvider`); kontrol dosyasına
+  `on <arıza>` (`bash scripts/stimulus.sh on freeze`) ile tek koşuda dört arıza uygulanabilir. Enjekte edilen her
+  örnek **simülasyon verisidir**: kaynak `<sensör>+inject`, `meta["simule"]=True`, günlükte `simule` ve `fault`.
+  Benzetilmiş ICM-20948 ile (gerçek IMU verisi kullanılmadı) benzeticide ön kayıtlı kapı geçti; ARM64 konteynerdeki gerçek zamanlı kuru çalıştırmada ana makine zamanlama
+  boşlukları yüzünden kaldı; kartta koşulmadı (`scripts/board_sensor_fault_check.sh`, yoklama kipi).
+- **Dinlenme tutarlılık izleyicisi (ADR-0030).** `ConsistencyMonitor` (`health.py`), yalnızca geçerli ve dinlenme
+  pencerelerinde yerçekimi normu, ivme ↔ jiroskop tutarsızlığı ve takılı eksen bayraklarını, kalıp sıcaklığı
+  (`meta["temp_c"]`) varsa bias ↔ sıcaklık etiketini (yalnızca bilgi) üretir. `TINY_AERO_CONSISTENCY=1` ile açılır,
+  **varsayılan kapalı**dır; açıkken `health` kaydına `consistency` bloğu ve `health_event` (`category: "consistency"`)
+  eklenir. Ön kayıtlı sonucu olumsuzdur (kapsama koşulu); kart betiği `scripts/board_consistency_check.sh` koşulmadı.
+
+Sonuçlar ve sınırlar: [`BENCHMARKS.md`](BENCHMARKS.md) "Ön kayıtlı ek çalışmalar", [`LIMITATIONS.md`](LIMITATIONS.md)
+md. 10 ve 14.
+
 ## 7. Testler
 
 `tests/test_sensors.py`, gerçek aygıt yerine yazmaç düzeyinde bir sahte ICM-20948 kullanır: ioctl numaraları
@@ -480,3 +501,4 @@ python -m pytest tests/test_sensor_chain.py -q # 2026-12-15: 35 passed
 | S6 | FIFO kipinin kartta doğrulanması | **Yapıldı (2026-12-14):** 240 s `live --imu-read-mode fifo`, geçersiz pencere 0 (`poll`: %2,4); §3b. Varsayılan `poll` kalır. FIFO + öz-test uyarımı 2026-12-14 demo çekiminde kartta çalıştı, 609 pencerede geçersiz 0 (tek oturum; §3b) |
 | S7 | Eğitim süzgecini kopyalayan zincir (ADR-0023) | **Kart denetiminde olumsuz (2026-12-15):** kod, testler, öykünme (`ardupilot-1125` 0,79 → 0,90, kural 1'i geçti; `ardupilot-375` 0,62, geçmedi). O1 kart denetimi (`scripts/board_chain_check.sh`, §5b) kural 2'yi geçmedi: 3 FIFO sıfırlaması + 1 okuma hatası, süreç CPU'su `dlpf`'den 36,6 puan fazla. Varsayılan `dlpf` kalır; zincir isteğe bağlı |
 | S8 | Sensör zinciri v2 (ADR-0027) | **Yalnızca kart dışı (2026-12-15):** simülatörde v1 ile birebir aynı çıkış (E1), boşaltma başına 2 `ioctl`, FIFO olay günlüğü. **Açık:** kart denetimi (`scripts/board_chain_v2_check.sh`, §5b "v2"); yapılana kadar varsayılan `dlpf` |
+| S9 | Sensör sağlığı katmanının kartta sınanması (ADR-0029, ADR-0030) | **Yalnızca kart dışı (2026-12-15):** §6c. **Açık:** `scripts/board_sensor_fault_check.sh` (~8 dk) ve isteğe bağlı `scripts/board_consistency_check.sh` (~8 dk) |

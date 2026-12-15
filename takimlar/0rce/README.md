@@ -42,7 +42,7 @@ kurulumdan sonra her şey çevrimdışı çalışır.
   hız kazancı iddiası değildir.
 - **Sınırlar açık:** darbe sınıfı yarı sentetik, başka bir drone'a eğitimsiz aktarım başarısız, demo videosu
   uzaktan erişim kartının ekran kaydıdır ([YouTube](https://youtu.be/DUqiuAoEDVY)); hepsi aşağıda ve [docs/LIMITATIONS.md](docs/LIMITATIONS.md) içinde yazılı.
-- **Altı ön kayıtlı ek çalışma (2026-12-15):** eğitim süzgecini yazılımda kopyalayan sensör zinciri öykünmede gerçek
+- **Sekiz ön kayıtlı ek çalışma (2026-12-15):** eğitim süzgecini yazılımda kopyalayan sensör zinciri öykünmede gerçek
   veri F1'ini (2 sınıf) 0,79'dan 0,90'a çıkardı (tutarlılık denetimi), ama O1'deki kart denetimini geçmedi
   (600 s'de 3 FIFO sıfırlaması + 1 okuma hatası; süreç CPU'su %68,2 ↔ `dlpf` %31,6); varsayılan `dlpf` kaldı
   ([ADR-0023](docs/adr/0023-ardupilot-sensor-chain.md), olumsuz kart sonucu). Kanıt biriktiren EWMA / CUSUM alarmı
@@ -62,6 +62,14 @@ kurulumdan sonra her şey çevrimdışı çalışır.
   kart denetimindeki sorunlara yönelik sensör zinciri v2 (boşaltma başına 4 yerine 2 `ioctl`, FIFO olay günlüğü)
   simülatörde v1 ile birebir aynı çıkışı veriyor; kartta henüz ölçülmedi, kart CPU'su için bir şey söylemez ve
   varsayılan `dlpf` kalır ([ADR-0027](docs/adr/0027-sensor-chain-v2.md), yalnızca kart dışı).
+  Canlı IMU akışına yazılımda simüle sensör arızası (donma, kesinti, doyma, jiroskop sapması; enjekte her örnek
+  `simule` etiketli) ekleyen yol benzetilmiş ICM-20948 ile (gerçek IMU verisi kullanılmadı) benzeticide ön kayıtlı kapıyı geçti, ama ARM64 konteynerdeki gerçek zamanlı kuru
+  çalıştırmada ana makine zamanlamasından gelen zaman damgası boşlukları yüzünden kaldı; kart koşusu yapılmadı
+  ([ADR-0029](docs/adr/0029-live-sensor-fault-injection.md), kart dışı, kuru çalıştırma olumsuz). İsteğe bağlı
+  dinlenme tutarlılık izleyicisi (`TINY_AERO_CONSISTENCY=1`, varsayılan kapalı) kartta kaydedilmiş ham dinlenmenin
+  700 penceresinde ve iki doğrulama IMU'sunda yanlış bayrak vermedi, 40 enjeksiyonun 40'ını 1–2 dinlenme penceresinde
+  yakaladı; ama üçüncü IMU'da hiç dinlenme penceresi olmadığından ön kayıtlı kapsama koşulu sağlanmadı ve sonuç
+  olumsuzdur ([ADR-0030](docs/adr/0030-rest-cross-sensor-consistency.md), kart dışı).
 
 | Ne | Sonuç | Kaynak |
 |---|---|---|
@@ -180,6 +188,10 @@ Kart dışı değerlendirme, pano ve diğer komutlar: [docs/SONUCLAR_AYRINTI.md 
   [`model/manifest.json`](model/manifest.json) (normalizasyon, sınıflar, eşikler, SHA256 bağları). Repo dışında dosya yoktur.
 - **Görev türü:** çok değişkenli zaman serisi sınıflandırma: `normal`, `abnormal_vibration`, `impact_or_shock`.
   Sensör arızaları (donma, doyma, zaman boşluğu) modelden ayrı, kural tabanlı bir doğrulayıcıyla yakalanır.
+  Bu hattı sınamak için gerçek akışa etiketli, simüle arıza ekleyen bir araç (`live --stimulus inject-freeze`,
+  `inject-dropout`, `inject-saturate`, `inject-gyro-drift`; ADR-0029, kartta denenmedi) ve dinlenmede ivme ↔ jiroskop
+  tutarlılığına bakan isteğe bağlı bir izleyici (`TINY_AERO_CONSISTENCY=1`, varsayılan kapalı; ADR-0030) vardır;
+  ikisi de jüri yolunu ve varsayılanları değiştirmez.
 - **Başarım metriği ve gerekçesi:** **macro F1**, sonuçlar görülmeden önce seçildi. Her sınıfın F1'i eşit ağırlıkla
   ortalanır; azınlıktaki anomali sınıfları normal sınıf kadar sayılır, hem kaçırılan anomali hem yanlış alarm
   cezalandırılır. Doğruluk (accuracy) büyük sınıfı ödüllendirip azınlık hatasını gizlerdi. Darbe sınıfı yarı sentetik
