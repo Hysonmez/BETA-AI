@@ -21,12 +21,17 @@ görülmemiş motora dayanır; test verisine dokunmadan yapılan bir-motor-dış
 ortancası resmî tanımla 0,56, 2 sınıf görünümüyle 0,74'tür, yani 0,925 beklenen genellemeyi iyimser gösterir
 (ADR-0020, Bölüm 4.9). Başka bir dört rotorlu araçta (DronePropA) hiç eğitim yapılmadan yapılan ön kayıtlı dış
 doğrulamada sınıflandırıcı şans düzeyinde kalmıştır (pencere AUROC 0,475 / 0,481); sensör zinciri eşlenerek
-tekrarlandığında da sonuç değişmemiştir (0,449; ADR-0018, ADR-0019, Bölüm 4.7). Üç ön kayıtlı ek çalışma Bölüm
+tekrarlandığında da sonuç değişmemiştir (0,449; ADR-0018, ADR-0019, Bölüm 4.7). Beş ön kayıtlı ek çalışma Bölüm
 4.12'dedir: eğitim süzgecini kopyalayan sensör zinciri öykünmede gerçek veri F1'ini (2 sınıf) 0,79'dan 0,90'a
 çıkarmış (tutarlılık denetimi), ama O1'deki kart denetimini FIFO sıfırlamaları ve süreç CPU'su yüzünden geçememiştir;
 varsayılan değişmemiştir. Kanıt biriktiren alarm kuralları üç tohumda yanlış alarm bütçesine uymamıştır (kart dışı).
 O1'de ölçülen eğitilmemiş TIDL ölçekleme sondalarında TIDL, batch 1'de ancak pencere başına ~1,6 MMAC'tan itibaren
-ya da batch'le CPU'yu geçmektedir; jüri modeli (~0,94 MMAC) bu noktanın altındadır.
+ya da batch'le CPU'yu geçmektedir; jüri modeli (~0,94 MMAC) bu noktanın altındadır. Aynı tarifle eğitilen ×2 / ×4
+genişlikli modeller doğrulamada daha doğrudur (val macro F1 3 tohum ort. 0,9293 / 0,9314 ↔ 0,9186), ama INT8 TIDL
+emülasyonunda FP32 kararlarıyla uyumları (0,9574 / 0,9767) ön kayıtlı 0,99 eşiğinin altında kalmıştır; geniş model
+eklenmemiş, jüri modeli değişmemiştir (ADR-0026, kart dışı, olumsuz). Kart denetimindeki sorunlara yönelik sensör
+zinciri v2 yalnızca kart dışında sınanmıştır: simülatörde v1 ile birebir aynı çıkışı verir, kartta henüz
+ölçülmemiştir (ADR-0027).
 
 ### 1.1 Problem ve motivasyon
 
@@ -86,6 +91,7 @@ yarışmadaki katkı").
    şans düzeyinde kalmıştır (ADR-0018, ADR-0019, Bölüm 4.7); test başlığı bir-motor-dışarıda aralığın üstündedir
    ve alarm kuralı katlar dışında çok yanlış alarm verir (ADR-0020, Bölüm 4.9); üç tohumlu tekrarda EWMA / CUSUM
    dahil hiçbir alarm kuralı bütçeye uymamış, varsayılan değişmemiş ve test koşulmamıştır (ADR-0024, Bölüm 4.12);
+   FP32'de daha doğru olan geniş modeller ön kayıtlı INT8 uyum kuralını geçememiş, eklenmemiştir (ADR-0026, Bölüm 4.12);
    gerçek O1'de TIDL bu modelde hız kazancı sağlamaz (Bölüm 4.8).
 
 **Değerlendirme ölçütlerine göre kanıt.** Organizatörün değerlendirme sayfası (2026-12-15'te okundu) puanlı ya da
@@ -105,8 +111,8 @@ hız kazancı iddia edilmez (Bölüm 4.8); demo videosu gerçek O1'de tek çekim
 hasar şiddeti başlığı (ADR-0008), cihaz tabanı (ADR-0009), güven kalibrasyonu (ADR-0010), arıza izolasyonu
 araştırması (ADR-0011), olay düzeyi değerlendirme (ADR-0015), alarm kalıcılığı (ADR-0016), oylamalı alarm
 (ADR-0017), dış doğrulama (ADR-0018, ADR-0019), alan içi istatistiksel sağlamlık (ADR-0020), genelleme denemeleri
-(ADR-0021, ADR-0022), yazılım sensör zinciri (ADR-0023), kanıt biriktiren alarm (ADR-0024) ve TIDL ölçekleme
-(ADR-0025) ilgili deneylerin
+(ADR-0021, ADR-0022), yazılım sensör zinciri (ADR-0023), kanıt biriktiren alarm (ADR-0024), TIDL ölçekleme
+(ADR-0025), geniş model (ADR-0026) ve sensör zinciri v2 (ADR-0027) ilgili deneylerin
 sonuçları görülmeden yazılmıştır; her belge bunu tarihiyle belirtir
 (`docs/adr/`). ADR-0009'un seçim kuralı, eğitim (ve doğrulama) sonuçları görüldükten sonra ama hiçbir gömme (embedding)
 test koşusundan önce değiştirilmiştir; değişiklik belgede açıkça kayıtlıdır
@@ -132,7 +138,7 @@ kullanılmamıştır. Test verisine yapılan tüm erişimler tarihleriyle erişi
 | 2026-12-13 | Test tahminlerinin uçuş dökümü (ADR-0022 C) | Yeni çıkarım yok; yalnızca mevcut `tahminler.csv` dosyaları okundu; tanımlayıcı |
 | 2026-12-14 | Dondurulmuş v2 model, gerçek O1'de `main`'in temiz klonundan resmî betik (TIDL) | `basarili`, 0,949904, `commit_disi_degisiklik: false`; jüri yolunun yeniden doğrulanması, hiçbir kararda kullanılmadı |
 
-ADR-0017, ADR-0020, ADR-0021, ADR-0023, ADR-0024 ve ADR-0025 test verisine dokunmamıştır (ADR-0024'ün tek seferlik
+ADR-0017, ADR-0020, ADR-0021, ADR-0023, ADR-0024, ADR-0025, ADR-0026 ve ADR-0027 test verisine dokunmamıştır (ADR-0024'ün tek seferlik
 test geçişi, kuralı geçmediği için çalıştırılmamıştır); ADR-0018 ve ADR-0019 UAV-FD test uçuşlarını kullanmaz.
 
 **Ayrımlar.** Raporda doğrulama ve test sonuçları, gerçek ve yarı sentetik (darbe) veriler, simülasyon ve
@@ -147,11 +153,13 @@ dayanıklılık ölçülmüştür (`benchmarks/o1_2026-12-11/`). 2026-12-14 otur
 klonundan yeniden `basarili` verdi (`commit_disi_degisiklik: false`), FIFO okuma kipi ve demo çekimi kartta
 çalıştı (`benchmarks/o1_2026-12-14/`). 2026-12-15 oturumunda yazılım sensör zincirinin kart denetimi (ADR-0023;
 kural 2 geçmedi) ve TIDL ölçekleme sondaları (ADR-0025) ölçüldü (`benchmarks/o1_2026-12-15/`). Hâlâ doğrulanmayanlar (`docs/LIMITATIONS.md`, madde 1, 3,
-8 ve 28):
+8, 28 ve 32):
 
 - sensör filtrelerinin titreşim altındaki gerçek davranışı (kart hareketsizdi; yalnızca öykünme, Bölüm 4.9; eğitim
-  süzgecini kopyalayan yazılım zinciri kart denetimini geçmediği için varsayılan değildir, Bölüm 4.12);
+  süzgecini kopyalayan yazılım zinciri kart denetimini geçmediği için varsayılan değildir ve v2 uygulaması
+  (ADR-0027) kartta denetlenmemiştir, Bölüm 4.12);
 - daha büyük, eğitilmiş bir modelin TIDL'deki davranışı (ADR-0025 sondaları eğitilmemiştir; batch 32 TIDL çıktıları
-  CPU ile tutmamaktadır, Bölüm 4.12) ve EWMA / CUSUM alarm kiplerinin kartta çalıştırılması (ADR-0024);
+  CPU ile tutmamaktadır; eğitilmiş ×2 / ×4 adaylar (ADR-0026) yalnızca x86 emülasyonunda denetlenmiş ve INT8 uyum
+  kuralını geçememiştir, Bölüm 4.12) ve EWMA / CUSUM alarm kiplerinin kartta çalıştırılması (ADR-0024);
 - fiziksel titreşim ya da darbe, gerçek bir İHA üzerinde çalışma;
 - donanım FIFO'lu okumanın 15 dakikalık testi (isteğe bağlı FIFO kipi 2026-12-14'te kartta 240 s'de geçersiz pencere 0 verdi; varsayılan `poll`; FIFO + öz-test uyarımı da 2026-12-14 demo çekiminde kartta çalıştı, 609 pencerede geçersiz 0, tek oturum);

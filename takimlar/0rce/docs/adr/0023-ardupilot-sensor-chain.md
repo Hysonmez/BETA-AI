@@ -173,6 +173,9 @@ Bu olumsuz sonuç saklanmaz: öykünmedeki 0,79 → 0,90 kazancı gerçek, ama �
 sağlanmadı. Olası sonraki adım (ön kayıt gerekir, yapılmadı): 1125 Hz FIFO'yu daha sık boşaltan ya da
 okuma iş parçacığını önceliklendiren bir sürücü değişikliği ve yeni bir kart denetimi.
 
+Ek (2026-12-15): bu adım [ADR-0027](0027-sensor-chain-v2.md) ile ön kayda alındı (sensör zinciri v2; kart
+dışı E1 geçti, kart denetimi `scripts/board_chain_v2_check.sh` henüz yapılmadı; varsayılan `dlpf`).
+
 ### Plandan sapmalar (gerekçeli)
 
 - CLI seçenekleri planda `{dlpf, ardupilot}` idi; iki değişken ayrı ölçüleceği için `dlpf`, `ardupilot-375`,

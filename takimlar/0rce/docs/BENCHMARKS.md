@@ -156,9 +156,9 @@ uyarım kapanınca bitti; dinlenmede cihaz alarmı yok; ortalama çıkarım 1,79
 
 ## Ön kayıtlı ek çalışmalar (2026-12-15)
 
-Üçü de ön kayıtlıdır, test uçuşlarını ve `test-seti/`'ni kullanmaz, jüri modelini ve varsayılanları değiştirmez.
-ADR-0023 ve ADR-0025 için 2026-12-15'te O1'de kart ölçümü yapıldı (`benchmarks/o1_2026-12-15/`); ADR-0024 yalnızca
-kart dışındadır.
+Beşi de ön kayıtlıdır, test uçuşlarını ve `test-seti/`'ni kullanmaz, jüri modelini ve varsayılanları değiştirmez.
+ADR-0023 ve ADR-0025 için 2026-12-15'te O1'de kart ölçümü yapıldı (`benchmarks/o1_2026-12-15/`); ADR-0024, ADR-0026
+ve ADR-0027 (şimdilik) yalnızca kart dışındadır.
 
 **Yazılım sensör zinciri (ADR-0023; `benchmarks/dogrulama_2026-12-16/dlpf_zincir.json`).** "Yerine koyma"
 öykünmesinde (doğrulama pencereleri, dondurulmuş jüri ONNX'i, CPU FP32) gerçek veri F1 (2 sınıf); zincirsiz referans
@@ -235,6 +235,42 @@ altında, ölçüm 527,5 s).** Birincil (boşta) sonuç: **kesişim var.** Pence
   sayıları bu giderilmeden kullanılabilir hız olarak sunulmaz; yalnızca hız sondasıdır.
 - Sondalar eğitilmemiştir, doğruluk iddiası yoktur. Grafik (`oran_grafigi.png`) kartta matplotlib olmadığı için aynı
   JSON'dan bilgisayarda üretildi.
+
+**Geniş model (ADR-0026; `benchmarks/dogrulama_2026-12-16/genis_model/`, kart dışı). Sonuç olumsuz.** ADR-0025'in
+devamı: jüri tarifiyle (E08yfw) eğitilen ×2 (E09w2, 32-64-128) ve ×4 (E09w4, 64-128-256) genişlikli TinyMotionNet,
+tohum 1–3, yalnızca doğrulama bölmesi; test verisi okunmadı. Kural (A) doğrulukta ve sağlamlıkta E08yfw'den geri
+kalmamayı, (C) INT8 TIDL derlemesinde 1 alt-graf / tüm düğümler C7x ve emüle INT8 ↔ FP32 argmax uyumu ≥ 0,99'u
+ister (`karar_a_c.json`, `saglamlik.json`, `derleme/*/`):
+
+| Kural | E09w2 (1.614.208 MAC) | E09w4 (6.112.000 MAC) | Eşik (E08yfw) |
+|---|---|---|---|
+| (A) val macro F1, 3 tohum ort. | 0,929347 | 0,931384 | ≥ 0,918554 |
+| (A) flip180x / rot_random ort. | 0,915087 / 0,748413 | 0,927346 / 0,752645 | ≥ 0,904132 / ≥ 0,733367 |
+| (C) alt-graf, C7x düğüm | 1, 11/11 | 1, 11/11 | 1, tümü |
+| (C) emüle INT8 ↔ FP32 argmax uyumu (n=258) | **0,9574** (247/258) | **0,9767** (252/258) | ≥ 0,99 (jüri modeli 0,9922) |
+| Sonuç | (A) geçti, (C) **geçmedi** | (A) geçti, (C) **geçmedi** | |
+
+İki aday da FP32'de jüri tarifinden daha doğru, ama INT8 derlemesi FP32 kararlarını jüri modeli kadar korumuyor
+(uyumsuzluklar normal ↔ anormal titreşim arasında). Seçilen aday yok: isteğe bağlı model klasörü eklenmedi, jüri
+modeli değişmedi; (B) LOMO ön kayıtta planlandığı gibi koşulmadı. Kart betiği (`scripts/board_wide_model_check.sh`)
+hazır, ama paket "bilgi amaçlı" işaretli: kart ölçümü sonucu değiştiremez. Eğitim koşularının `run.json`'u kod
+commit'ini kaydetmedi (ADR-0026 "Plandan sapmalar" 5).
+
+**Sensör zinciri v2 (ADR-0027; `benchmarks/dogrulama_2026-12-16/zincir_v2/`, yalnızca kart dışı; kart ölçümü
+değildir).** ADR-0023 kart denetiminde kalan `ardupilot-1125` için isteğe bağlı uygulama (`TINY_AERO_CHAIN_IMPL=v2`):
+kaynaşık ham boşaltma yolu, FIFO boşaltması başına 4 yerine 2 `ioctl`, olay başına FIFO tanılama satırı. **E1
+(kapı): geçti**, simülatörde v2 ve v1 birebir aynı çıkış (26/26 test); bu yüzden ADR-0023 öykünme sonucu (0,9031) v2
+için de geçerlidir. **E2 (bilgi amaçlı, simülatör):** okuma döngüsü iş parçacığının CPU'su, giriş örneği başına,
+5 tekrarın ortancası:
+
+| Ortam | v1 (µs) | v2 (µs) | v2 / v1, simüle veri yolu hariç | v2 / v1, veri yolu dahil | `ioctl` / giriş örneği v1 → v2 |
+|---|---|---|---|---|---|
+| Geliştirme Mac'i (arm64) | 7,69 | 3,10 | 0,403 | 0,654 | 0,500 → 0,250 |
+| ARM64 konteyner (Neoverse-N1) | 14,92 | 6,04 | 0,405 | 0,681 | 0,500 → 0,250 |
+
+Bu oranlar kartın CPU'sunu öngörmez (spidev sistem süresi ve SPI saati simülatörde yok). Kart denetimi
+(`scripts/board_chain_v2_check.sh`, ~29 dk: SPI 1/4/7 MHz × boşaltma 8/12 çerçeve ön koşusu, sonra ADR-0023 kural 2
+eşikleriyle 600 s `dlpf` ↔ v2) **henüz yapılmadı**; varsayılan `dlpf` kalır.
 
 ## Model boyutu
 

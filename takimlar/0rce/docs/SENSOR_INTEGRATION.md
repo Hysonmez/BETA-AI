@@ -246,7 +246,8 @@ pencerelerde ivme en çok 6,33 g, jiroskop en çok 173,9 °/s. İkisi de seçile
 > **Durum (2026-12-15):** kod, simülatör testleri ve öykünme hazır; O1 kart denetimi yapıldı ve ön kayıtlı kural
 > 2'yi **geçmedi** (FIFO sıfırlamaları + okuma hatası, süreç CPU'su; aşağıda "Kart denetimi sonucu"). Varsayılan
 > zincir `dlpf` (§5) kalır; `ardupilot-*` zincirleri isteğe bağlıdır
-> ([ADR-0023](adr/0023-ardupilot-sensor-chain.md) kural 3).
+> ([ADR-0023](adr/0023-ardupilot-sensor-chain.md) kural 3). Bu sorunlara yönelik v2 uygulaması
+> ([ADR-0027](adr/0027-sensor-chain-v2.md), aşağıda "v2") yalnızca kart dışında sınandı; kart denetimi yapılmadı.
 
 §5'teki risk, yonga DLPF'sinin eğitim süzgecinin yerini tutmamasıdır. Bunun yerine yonganın DLPF'si geniş tutulur
 ve eğitim süzgeci yazılımda aynı tasarımla uygulanır. Bu tasarım ArduPilot `LowPassFilter2p`'dir: 2. derece
@@ -372,6 +373,24 @@ Varsayılan değişikliği yalnızca kural 2 geçerse ayrı commit'le yapılır;
 - Öykünmedeki 0,79 → 0,9031 yalnızca öykünme içi tutarlılık denetimi olarak geçerlidir; kart üstü doğruluk ölçülmedi
   (etiketli titreşim yok).
 
+**v2 (ADR-0027; yalnızca kart dışı, kart denetimi yapılmadı).** `ardupilot-1125` / `ardupilot-375` için isteğe bağlı
+uygulama, `TINY_AERO_CHAIN_IMPL=v2` (varsayılan `v1` = yukarıdaki ADR-0023 kodu; varsayılan zincir yine `dlpf`):
+
+- kaynaşık ham boşaltma yolu: sürücü bir boşaltmanın ham baytlarını tek parça verir; tek `struct.unpack`, ölçekleme +
+  biquad + seyreltme tek döngüde; `SensorSample` yalnızca tutulan ya da işaretli çerçeveler için kurulur;
+- hızlı boşaltma G/Ç'si: `INT_STATUS_2` + FIFO sayacı (+ gerekirse sıcaklık) tek `SPI_IOC_MESSAGE(n)` çağrısında,
+  çerçeveler ikincisinde, yani boşaltma başına 4 yerine 2 `ioctl`; sıcaklık en çok saniyede bir;
+- olay başına FIFO tanılaması (her iki uygulamada, `TINY_AERO_FIFO_EVENT_LOG=1`): her FIFO sıfırlaması ve okuma hatası
+  için neden, FIFO sayacı, durum yazmacı ve önceki boşaltmadan beri geçen süre;
+- ayarlar: `--spi-hz` ve `TINY_AERO_FIFO_DRAIN_SAMPLES` (1–12 çerçeve).
+
+Kart dışı sonuç (`benchmarks/dogrulama_2026-12-16/zincir_v2/`): simülatörde v2 ve v1 birebir aynı çıkış (E1; bu yüzden
+öykünme sonucu 0,9031 v2 için de geçerli); simülatörde Python CPU'su / giriş örneği v2/v1 0,403 (Mac) / 0,405 (ARM64
+konteyner), simüle veri yolu dahil toplam iş parçacığı CPU'su oranı 0,654 / 0,681. Bunlar kart ölçümü değildir ve
+kartın CPU'sunu öngörmez. Kart denetimi `sudo bash scripts/board_chain_v2_check.sh` (~29 dk): SPI 1/4/7 MHz ×
+boşaltma 8/12 çerçeve ön koşusu, temiz ayarlar içinde CPU'su en düşük olanın seçimi, sonra 600 s `dlpf` referansı,
+600 s v2 ve öz-test; karar ADR-0023 kural 2 eşikleriyle (değişmeden). Geçmeden varsayılan değişmez.
+
 ## 6. Eksen ve yönelim
 
 - Eğitim verisi ArduPilot gövde ekseni **FRD**'dedir (x ileri, y sağ, z aşağı). Ölçülen özgül kuvvet nedeniyle
@@ -460,3 +479,4 @@ python -m pytest tests/test_sensor_chain.py -q # 2026-12-15: 35 passed
 | S5 | Root gereksinimi | **Kontrol edildi:** `/dev/spidev0.3` root:spi 660; oturumda root ile çalışıldı (`oturum_olcumleri/on_kontrol.txt`) |
 | S6 | FIFO kipinin kartta doğrulanması | **Yapıldı (2026-12-14):** 240 s `live --imu-read-mode fifo`, geçersiz pencere 0 (`poll`: %2,4); §3b. Varsayılan `poll` kalır. FIFO + öz-test uyarımı 2026-12-14 demo çekiminde kartta çalıştı, 609 pencerede geçersiz 0 (tek oturum; §3b) |
 | S7 | Eğitim süzgecini kopyalayan zincir (ADR-0023) | **Kart denetiminde olumsuz (2026-12-15):** kod, testler, öykünme (`ardupilot-1125` 0,79 → 0,90, kural 1'i geçti; `ardupilot-375` 0,62, geçmedi). O1 kart denetimi (`scripts/board_chain_check.sh`, §5b) kural 2'yi geçmedi: 3 FIFO sıfırlaması + 1 okuma hatası, süreç CPU'su `dlpf`'den 36,6 puan fazla. Varsayılan `dlpf` kalır; zincir isteğe bağlı |
+| S8 | Sensör zinciri v2 (ADR-0027) | **Yalnızca kart dışı (2026-12-15):** simülatörde v1 ile birebir aynı çıkış (E1), boşaltma başına 2 `ioctl`, FIFO olay günlüğü. **Açık:** kart denetimi (`scripts/board_chain_v2_check.sh`, §5b "v2"); yapılana kadar varsayılan `dlpf` |

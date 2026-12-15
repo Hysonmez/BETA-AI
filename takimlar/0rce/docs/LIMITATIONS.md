@@ -12,7 +12,8 @@
    kartta hazır değildi; oturumda `apt` ile kuruldu ve kart bir kez yeniden başlatıldı. 2026-12-15'te eklenen yazılım
    sensör zinciri (ADR-0023, md. 8) ve TIDL ölçekleme sondaları (ADR-0025, md. 29) aynı gün O1'de birer kez ölçüldü
    (tek oturum, hareketsiz kart): zincir kart denetimini geçmedi, ölçekleme sondaları eğitilmemiş gecikme
-   sondalarıdır (`benchmarks/o1_2026-12-15/`).
+   sondalarıdır (`benchmarks/o1_2026-12-15/`). Geniş model (ADR-0026, md. 32) ve sensör zinciri v2 (ADR-0027, md. 8)
+   yalnızca kart dışında değerlendirildi.
 2. **Darbe sınıfı yarı sentetik.** Gerçek pencerelere modellenmiş şok eklenerek üretildi; ayırt edilmesi kolay
    (F1 ≈ 1,0) ve 3 sınıflı macro F1'i yukarı çeker. Bu yüzden `gercek_veri_macro_f1` ayrıca raporlanır. Stres testi
    (ADR-0020 (d), doğrulama pencereleri) sınıfın eğitimde görülmeyen kısa darbe biçimlerine genelleştiğini gösterdi
@@ -64,6 +65,13 @@
    (`benchmarks/o1_2026-12-15/sensor_chain/karar.json`). Aynı oturumdaki `dlpf` referansında da 2 FIFO sıfırlaması
    vardı. Bu yüzden canlı varsayılan `dlpf` kalır, eğitim/kart süzgeç farkı açık kalır ve zincirin kartta titreşim
    altındaki etkisi bilinmiyor ([SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §5b).
+   Bu sorunlara yönelik isteğe bağlı v2 uygulaması (ADR-0027, `TINY_AERO_CHAIN_IMPL=v2`: kaynaşık ham boşaltma yolu,
+   boşaltma başına 4 yerine 2 `ioctl`, FIFO olay günlüğü) **kartta doğrulanmadı.** Yalnızca kart dışı sonuç var:
+   simülatörde v1 ile birebir aynı çıkış (E1) ve simülatörde Python CPU'su / giriş örneği v2/v1 0,403 (Mac) / 0,405
+   (ARM64 konteyner); simüle veri yolu dahil toplam iş parçacığı CPU'su oranı 0,654 / 0,681. Bu oranlar kartın CPU'sunu,
+   spidev sistem süresini ve SPI saatinin etkisini göstermez; FIFO sıfırlamalarının ortadan kalkıp kalkmadığı da
+   bilinmiyor. Kart denetimi (`scripts/board_chain_v2_check.sh`) yapılana kadar varsayılan `dlpf` kalır
+   (`benchmarks/dogrulama_2026-12-16/zincir_v2/`).
 9. **Test seti erişim kaydı.** Bir uyumluluk denemesi sırasında, seçilmemiş E03 modeli test setinde bir kez
    çalıştırıldı ([EXPERIMENTS.md](EXPERIMENTS.md)). Bu sonuç hiçbir kararda kullanılmadı.
 10. **Sensör arızaları modelde yok.** Donma, doyma ve zaman boşlukları kural tabanlı doğrulayıcıyla bulunur ve
@@ -87,7 +95,9 @@
     (`3f25a9a1…5031853`); bu dosya repoya `83f6449` commit'iyle (2026-12-10, v2 şiddet başlığı) girdi ve o tarihten
     beri değişmedi. Sonraki `67e98d4` yalnızca `manifest.json`'a alan ekledi, ONNX'e dokunmadı. İlk final model
     (v1, `a286798f…`) `2161a73` ile girmişti. Bu bağ git geçmişinden okunur (`git log -- model/`); modeli
-    üreten eğitim koşusunun commit'i manifestte kayıtlı değildir.
+    üreten eğitim koşusunun commit'i manifestte kayıtlı değildir. ADR-0026'nın altı aday koşusu da commit'i
+    kaydetmedi (kod konteynere `.git` olmadan kopyalandı); ön kayıttan sonra koşulduklarını yalnızca dosya zaman
+    damgaları destekler. Sonraki koşular için `TINY_AERO_GIT_COMMIT` ortam değişkeni yedeği eklendi.
 17. **Hasar şiddeti uçuş koşullarıyla karışabilir.** Her motor için yalnızca bir %5 ve bir %10 uçuşu var; başlık
     hasar düzeyi yerine uçuşa özgü koşulları (batarya, rüzgâr) da öğrenmiş olabilir. Görülmemiş M4 motorunda
     FAULT_M4_10 pencerelerinin %32'si (60/187) `hafif` sayıldı (uçuş doğruluğu 0,679); baskın hata ağırın hafif
@@ -198,7 +208,8 @@
    bunun altında; aynı oturumda batch 1'de TIDL 1,16 ↔ CPU 0,87 ms.** Batch 8/32 ile TIDL her genişlikte pencere başına
    kazanıyor, ama batch 32 TIDL çıktıları CPU ile tutmuyor (argmax uyumu 0,50–0,75, bir sıra kaydırma farkı en çok
    0,80); batch 32 sayıları yalnızca hız sondasıdır, kullanılabilir hız olarak sunulmaz. Sondalar eğitilmemiştir,
-   doğruluk iddiası yoktur; daha büyük bir jüri modeli eğitilmedi. Jüri modelinin `subgraph_0_tidl_net.bin` dosyası
+   doğruluk iddiası yoktur. Eğitilmiş ×2 / ×4 adaylar (ADR-0026) ön kayıtlı INT8 uyum kuralını geçmedi (md. 32); jüri
+   modeli büyütülmedi. Jüri modelinin `subgraph_0_tidl_net.bin` dosyası
    yeniden derlemeyle SHA256 düzeyinde yeniden üretilemiyor (TIDL derleyicisi aynı girdiyle farklı bayt üretiyor).
 30. **Alarm kuralı modelin görmediği uçuşlarda çok yanlış alarm veriyor (OOF).** ADR-0016'nın (6, 3) kuralı LOMO
    modelleriyle katlar dışında (ADR-0020 (c), 3,44 dk sağlam akış) 29 yanlış alarm bölümü verdi (saatte 506; sayım %95
@@ -222,4 +233,12 @@
    (`benchmarks/dogrulama_2026-12-14/lomo_cnn_tohum_1_3.json`). OOF alarm seçimi ADR-0024 ile üç tohumla
    tekrarlandı (md. 30); LOMO şiddet analizi hâlâ yalnızca tohum 1'e dayanır ve aralığı yalnızca katlar arası
    değişkenliği gösterir.
-
+32. **Geniş modeller INT8'e daha duyarlı; hızlandırıcıyı haklı çıkaran model yok (ADR-0026).** Jüri tarifiyle eğitilen
+   ×2 (E09w2, 32-64-128) ve ×4 (E09w4, 64-128-256) genişlikli adaylar doğrulamada daha doğru (val macro F1 3 tohum
+   ort. 0,9293 / 0,9314 ↔ E08yfw 0,9186; flip180x ve rot_random eşiklerin üstünde), ama x86 INT8 TIDL emülasyonunda
+   FP32 argmax'ıyla uyumları 0,9574 / 0,9767, ön kayıtlı eşik 0,99'un altında (jüri modeli aynı denetimde 0,9922);
+   derleme tam (1 alt-graf, 11/11 düğüm C7x). Uyumsuzluklar normal ↔ anormal titreşim arasında. Nedeni ayrıştırılmadı
+   (kalibrasyon, katman başına nicemleme, 16 bit denenmedi; ön kayıt derleme ayarlarını sabitledi). Sonuç olumsuz:
+   isteğe bağlı model eklenmedi, jüri modeli değişmedi. Test verisi kullanılmadı, LOMO (B) koşulmadı, kartta ölçülmedi;
+   kart betiği (`scripts/board_wide_model_check.sh`) yalnızca bilgi amaçlıdır ve sonucu değiştiremez
+   (`benchmarks/dogrulama_2026-12-16/genis_model/`).

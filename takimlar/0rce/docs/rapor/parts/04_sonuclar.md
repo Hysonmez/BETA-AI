@@ -230,6 +230,7 @@ tüm hat 85,3 ms'lik pencere bütçesinin ~%16'sını kullanır. TIDL, yarışma
 kullanılır; hız, CPU ya da ölçeklenebilirlik kazancı iddia edilmez. Ön kayıtlı, eğitilmemiş ölçekleme sondaları
 2026-12-15'te O1'de bunun nedenini gösterdi: TIDL çağrı başına ~1 ms'de neredeyse sabittir ve batch 1'de ancak
 pencere başına ~1,6 MMAC'tan itibaren CPU'yu geçer; jüri modeli (~0,94 MMAC) bu noktanın altındadır (Bölüm 4.12).
+Bu genişlikte eğitilen modeller ise ön kayıtlı INT8 uyum kuralını geçemedi (ADR-0026, Bölüm 4.12 (D)).
 
 | Ölçüm (gerçek O1, TIDL) | Sonuç | Kaynak |
 |---|---|---|
@@ -304,7 +305,7 @@ katta da yalnızca ~%45 doğru sınıflanmıştır.
   (şans 0,333); şiddet başlığı uçuş kimliğinden ayrıştırılamadı. LOMO şiddet ortancası 0,5724; test 0,802 üst uçta.
 - **DLPF öykünmesi** (`dlpf_taramasi.json`, kart ölçümü değil): eğitim süzgeci yerine mevcut DLPF ayarı konunca gerçek
   veri F1 0,8938 → 0,7900; daha dar ayarlar (DLPFCFG 4–6) 0,46–0,62. Kartta titreşim altında karşılaştırılmalıdır.
-  Eğitim süzgecini yazılımda kopyalayan zincir için Bölüm 4.12'ye bakınız (ADR-0023).
+  Eğitim süzgecini yazılımda kopyalayan zincir için Bölüm 4.12'ye bakınız (ADR-0023, v2: ADR-0027).
 - **Boşta kapısı marjı** (`bosta_kapisi_marj.json`, sentetik): sınıflandırıcı tek başına tüm hücrelerde %100 titreşim
   der; boşta kapısı 25–35 Hz'de 0,15–0,2 m/s² genlikte bozulur. Gerçek O1'nin masasında bozulmadı (Bölüm 4.8).
 
@@ -375,11 +376,11 @@ dosyalardan hesaplanan macro F1 resmî 0,949951 ve O1 0,949904 değerlerini bire
 taban penceresinden gelir; 66'sının tabanı sette gerçek örnek olarak da vardır ve iki grupta da darbe doğruluğu 1,0'dır
 (darbe sınıfı yarı sentetik olduğundan bu yine üst sınırdır).
 
-### 4.12 Ön kayıtlı ek çalışmalar ve kart denetimleri (ADR-0023, ADR-0024, ADR-0025)
+### 4.12 Ön kayıtlı ek çalışmalar ve kart denetimleri (ADR-0023 – ADR-0027)
 
-Üç çalışmanın protokolü sonuçlardan önce commit edildi. Hiçbiri test uçuşlarını ya da `test-seti/`'ni kullanmadı;
+Beş çalışmanın protokolü sonuçlardan önce commit edildi. Hiçbiri test uçuşlarını ya da `test-seti/`'ni kullanmadı;
 jüri modeli, `degerlendir.sh` ve çalışma zamanı varsayılanları değişmedi. (A) ve (C) için 2026-12-15'te O1'de (uzaktan
-erişim kartı, kart hareketsiz, tek oturum) kart ölçümü yapıldı (`benchmarks/o1_2026-12-15/`); (B) yalnızca kart
+erişim kartı, kart hareketsiz, tek oturum) kart ölçümü yapıldı (`benchmarks/o1_2026-12-15/`); (B), (D) ve (E) yalnızca kart
 dışındadır.
 
 **(A) Eğitim süzgecini kopyalayan sensör zinciri (ADR-0023).** Eğitim verisi ArduPilot'un 2. derece Butterworth
@@ -477,3 +478,53 @@ uyumu 0,50–0,75, bir sıra kaydırma farkı en çok 0,80); batch 1 ve 8'de arg
 0,875). Bu yüzden batch 32 sayıları yalnızca hız sondasıdır ve bu tutarsızlık giderilmeden kullanılabilir bir hız
 olarak sunulmaz. Sondalar eğitilmemiştir; doğruluk iddiası yoktur. Sonuç yalnızca raporu etkiler: jüri modeli, arka
 uç politikası ve varsayılanlar değişmedi.
+
+**(D) Hızlandırıcıyı haklı çıkaran geniş model (ADR-0026; kart dışı, olumsuz sonuç).** (C)'nin devamı: jüri tarifiyle
+(E08yfw) yalnızca genişliği değiştirilerek eğitilen ×2 (E09w2, 32-64-128) ve ×4 (E09w4, 64-128-256) adaylar, tohum
+1–3, yalnızca doğrulama bölmesi. Kural (A): 3 tohum ortalaması val macro F1 ≥ E08yfw ortalaması ve flip180x /
+rot_random ortalamaları ≥ E08yfw − 0,01. Kural (C): paketlenen tohumun (en yüksek val F1) INT8 TIDL derlemesi jüri
+modelinin ayarlarıyla 1 alt-graf, tüm düğümler C7x ve x86 emülasyonunda INT8 ↔ FP32 argmax uyumu ≥ 0,99 (258
+doğrulama penceresi). (B) LOMO ön kayıtta planlandığı gibi koşulmadı.
+
+| Kural | E09w2 (1.614.208 MAC) | E09w4 (6.112.000 MAC) | Eşik (E08yfw) |
+|---|---|---|---|
+| (A) val macro F1, 3 tohum ort. | 0,929347 | 0,931384 | ≥ 0,918554 |
+| (A) flip180x ort. | 0,915087 | 0,927346 | ≥ 0,904132 |
+| (A) rot_random ort. | 0,748413 | 0,752645 | ≥ 0,733367 |
+| (C) alt-graf, C7x düğüm | 1, 11/11 | 1, 11/11 | 1, tümü |
+| (C) emüle INT8 ↔ FP32 argmax uyumu (n=258) | 0,9574 (247/258) | 0,9767 (252/258) | ≥ 0,99 |
+| Sonuç | (A) geçti, (C) **geçmedi** | (A) geçti, (C) **geçmedi** | |
+
+*Kaynak: `benchmarks/dogrulama_2026-12-16/genis_model/karar_a_c.json`, `saglamlik.json`,
+`derleme/E09w2/`, `derleme/E09w4/`.*
+
+**Seçilen aday yok; sonuç olumsuz.** Genişletme FP32'de doğruluğu ve sağlamlığı düşürmedi, ama INT8 derlemesi FP32
+kararlarını jüri modeli kadar korumadı (jüri modeli aynı denetimde 0,9922); uyumsuzluklar normal ↔ anormal titreşim
+arasındadır. Nedeni ayrıştırılmadı (kalibrasyon, katman başına nicemleme ya da 16 bit denenmedi; ön kayıt derleme
+ayarlarını sabitledi). Ön kayıt gereği isteğe bağlı model klasörü eklenmedi; jüri modeli değişmedi. Kart betiği
+(`scripts/board_wide_model_check.sh`) hazırdır, ama paket "bilgi amaçlı" işaretlidir: kartta yapılacak ölçüm sonucu
+değiştiremez; betiğin ARM64 konteynerdeki kuru çalıştırması kart sonucu değildir. Plandan sapma: altı eğitim
+koşusunun `run.json`'u kod commit'ini kaydetmedi (kod konteynere `.git` olmadan kopyalandı); ön kayıttan sonra
+koşuldukları yalnızca dosya zaman damgalarıyla desteklenir.
+
+**(E) Sensör zinciri v2 (ADR-0027; yalnızca kart dışı, kart ölçümü değildir).** (A)'daki kart denetiminde kalan
+`ardupilot-1125` için isteğe bağlı uygulama (`TINY_AERO_CHAIN_IMPL=v2`): kaynaşık ham boşaltma yolu (tek
+`struct.unpack`, ölçekleme + süzgeç + seyreltme tek döngüde), FIFO boşaltması başına 4 yerine 2 `ioctl`, sıcaklık en
+çok saniyede bir ve her FIFO sıfırlaması / okuma hatası için tanılama satırı. **E1 (kapı): geçti.** Register haritası
+simülatöründe v2 ve v1 aynı tohumla birebir aynı çıkışı verdi (eksen değerleri, zaman damgası, geçerlilik, sıra,
+meta ve sayaçlar; dinlenme, taşma / sıfırlama, okuma hatası, doyan / ölü çerçeve, yavaş yonga, öz-test durumları);
+bu yüzden (A)'daki öykünme sonucu (0,9031) v2 için de geçerlidir. **E2 (bilgi amaçlı, simülatör):** okuma döngüsü iş
+parçacığının CPU'su, giriş örneği başına, 60 s çip zamanı, 5 tekrarın ortancası:
+
+| Ortam | v1 (µs) | v2 (µs) | v2 / v1, simüle veri yolu hariç | v2 / v1, veri yolu dahil | `ioctl` / giriş örneği v1 → v2 |
+|---|---|---|---|---|---|
+| Geliştirme Mac'i (arm64) | 7,69 | 3,10 | 0,403 | 0,654 | 0,500 → 0,250 |
+| ARM64 konteyner (Neoverse-N1) | 14,92 | 6,04 | 0,405 | 0,681 | 0,500 → 0,250 |
+
+*Kaynak: `benchmarks/dogrulama_2026-12-16/zincir_v2/profil_mac.json`, `profil_arm64.json`, `e1_testleri.txt`.*
+
+Bu oranlar **kartın CPU'sunu öngörmez**: simülatörde spidev'in `ioctl` başına sistem süresi ve SPI saati yoktur; (A)'daki
+kart koşusunda CPU'nun 19,8 puanı sistem süresiydi. Kart denetimi (`scripts/board_chain_v2_check.sh`, ~29 dk) önce SPI
+1/4/7 MHz × boşaltma 8/12 çerçeve ızgarasında temiz ayarlar içinden CPU'su en düşük olanı seçer, sonra 600 s `dlpf`
+referansı, 600 s v2 dinlenme ve öz-test koşar; karar ADR-0023 kural 2 eşikleriyle (değişmeden) verilir. Bu denetim
+**henüz yapılmadı**; varsayılan `dlpf` kalır ve v2 isteğe bağlıdır.

@@ -1,6 +1,6 @@
 # Proje durumu
 
-Son güncelleme: 2026-12-15. Genel durum: **YAZILIM HAZIR / `main` GERÇEK O1'DE TEMİZ KLONDAN YENİDEN DOĞRULANDI (2026-12-14) / DEMO VİDEOSU YAYIMLANDI (LİSTE DIŞI) / RESMÎ REPOYA PR BEKLİYOR**.
+Son güncelleme: 2026-12-15 (ADR-0026 / ADR-0027 eklendi). Genel durum: **YAZILIM HAZIR / `main` GERÇEK O1'DE TEMİZ KLONDAN YENİDEN DOĞRULANDI (2026-12-14) / DEMO VİDEOSU YAYIMLANDI (LİSTE DIŞI) / RESMÎ REPOYA PR BEKLİYOR**.
 
 Kısaca: ilk uzaktan erişim oturumunda resmî `calistir.py` kartta TIDL ile `basarili` döndü
 ([`benchmarks/o1_2026-12-11/README.md`](../benchmarks/o1_2026-12-11/README.md)). İkinci oturumda (2026-12-14)
@@ -8,13 +8,15 @@ Kısaca: ilk uzaktan erişim oturumunda resmî `calistir.py` kartta TIDL ile `ba
 hızlandırıcı ölçümü tekrarlandı ve demo videosu çekildi ([`benchmarks/o1_2026-12-14/`](../benchmarks/o1_2026-12-14/OZET.md)).
 Üçüncü oturumda (2026-12-15) iki ön kayıtlı kart denetimi yapıldı: yazılım sensör zinciri kural 2'yi geçmedi (ADR-0023,
 varsayılan `dlpf` kalır) ve TIDL ↔ CPU ölçekleme ölçüldü (ADR-0025; [`benchmarks/o1_2026-12-15/`](../benchmarks/o1_2026-12-15/)).
+Ardından iki ön kayıtlı kart dışı çalışma eklendi: geniş model (ADR-0026, olumsuz: INT8 uyum kuralı geçmedi) ve
+sensör zinciri v2 (ADR-0027, kart dışı E1 geçti, kart denetimi bekliyor).
 Jüri modeli, ayarlar ve demo videosu değişmedi.
 Video YouTube'a liste dışı yüklendi: https://youtu.be/DUqiuAoEDVY. Teslim son tarihi 20 Aralık 2026 23.59 TSİ.
 
 ## Tamamlananlar
 - Resmî şartname, doküman sayfaları, `olcum/` betikleri ve forum Edge AI kategorisi incelendi; uyumluluk matrisi: [COMPETITION_COMPLIANCE.md](COMPETITION_COMPLIANCE.md).
 - Fork ve takım klasörü `takimlar/0rce/`; `olcum/kontrol.py --takim 0rce` hatasız.
-- Runtime: sensör soyutlaması (ICM-20948 SPI, CSV oynatma, sentetik), doğrulayıcı, ONNX/TIDL backend politikası, olay durum makinesi, CLI, çevrimdışı pano; 628 otomatik test (2026-12-15, `python -m pytest -q tests`: 628 passed; [TESTING.md](TESTING.md)).
+- Runtime: sensör soyutlaması (ICM-20948 SPI, CSV oynatma, sentetik), doğrulayıcı, ONNX/TIDL backend politikası, olay durum makinesi, CLI, çevrimdışı pano; 695 otomatik test (2026-12-15, `python -m pytest -q tests`: 695 passed; [TESTING.md](TESTING.md)).
 - Sağlık katmanı: sağlık skoru ve sağlık uyarısı (kademeli düşüş; öncü süre iddia edilmez), açıklanabilir alarm, bilinmeyen örüntü dedektörü, jiroskop sapma izleme; doğrulama ham çıktıları `benchmarks/dogrulama_2026-12-09/`.
 - Tek komutlu demo başlatıcı `scripts/demo.sh` ([DEMO_GUIDE.md](DEMO_GUIDE.md)).
 - E04 (dar ağ, 2.723 parametre): doğrulama 0,967 ± 0,007 (3 tohum; yeniden çalıştırıldı).
@@ -68,12 +70,15 @@ Video YouTube'a liste dışı yüklendi: https://youtu.be/DUqiuAoEDVY. Teslim so
   - Kanıt biriktiren alarm (ADR-0024): 3 tohumlu OOF seçiminde 58 adaydan hiçbiri bütçeye uymadı; kural geçmedi, varsayılan (6, 3) kaldı, test çalıştırılmadı. EWMA / CUSUM isteğe bağlı kip (`TINY_AERO_ALARM_MODE`, `TINY_AERO_DEVICE_ALARM`) (`benchmarks/dogrulama_2026-12-16/`).
   - TIDL ↔ CPU ölçekleme sondaları (ADR-0025): 12/12 sonda x86'da derlendi (11/11 düğüm C7x'te; `benchmarks/tidl_olcekleme/`) ve 2026-12-15'te O1'de ölçüldü (`benchmarks/o1_2026-12-15/tidl_olcekleme/`): kesişim var, batch 1'de ×2'de (1,61 MMAC/pencere, TIDL 0,94 ↔ CPU 1,32 ms p50). Jüri modeli (0,94 MMAC) altında kalıyor: batch 1'de CPU daha hızlı (TIDL 1,16 ↔ CPU 0,87 ms). Batch 8/32'de TIDL her genişlikte kazanıyor; batch 32 çıktıları CPU ile tutmuyor (argmax uyumu 0,50–0,75), yalnızca hız sondası. Sondalar eğitilmemiş, doğruluk iddiası yok.
   - README "Değerlendirme ölçütlerine göre kanıt" tablosu, LIMITATIONS, BENCHMARKS, ADR dizini ve teknik rapor bu üç çalışmayla güncellendi.
+- Ön kayıtlı ek çalışmalar, devam (2026-12-15; ikisi de kart dışı, test verisine dokunulmadı, jüri modeli ve varsayılanlar değişmedi):
+  - Geniş model (ADR-0026; `benchmarks/dogrulama_2026-12-16/genis_model/`): E09w2 (32-64-128) ve E09w4 (64-128-256), 3 tohum, yalnızca doğrulama. (A) ikisi de geçti (val macro F1 3 tohum ort. 0,9293 / 0,9314 ↔ E08yfw 0,9186; sağlamlık eşiklerin üstünde); (C) ikisi de **geçmedi**: emüle INT8 ↔ FP32 argmax uyumu 0,9574 / 0,9767 < 0,99 (jüri modeli 0,9922), derleme tam (1 alt-graf, 11/11 düğüm C7x). Sonuç olumsuz: isteğe bağlı model klasörü eklenmedi. Eğitim koşularının `run.json`'u commit'i kaydetmedi (ADR "Plandan sapmalar" 5; `TINY_AERO_GIT_COMMIT` yedeği eklendi).
+  - Sensör zinciri v2 (ADR-0027; `benchmarks/dogrulama_2026-12-16/zincir_v2/`): `ardupilot-1125` için isteğe bağlı `TINY_AERO_CHAIN_IMPL=v2` (kaynaşık ham boşaltma yolu, boşaltma başına 4 yerine 2 `ioctl`, FIFO olay günlüğü, kartta SPI 1/4/7 MHz × boşaltma 8/12 ön koşusu). E1: simülatörde v1 ile birebir aynı çıkış (ADR-0023 öykünme 0,9031 v2'ye taşınır). E2 (simülatör, kart değil): Python CPU / giriş örneği v2/v1 0,403 (Mac) / 0,405 (ARM64 konteyner), toplam iş parçacığı CPU'su oranı 0,654 / 0,681; kart CPU'sunu öngörmez. Kart denetimi yapılmadı; varsayılan `dlpf`.
 
 ## Bekleyenler
 - Demo videosu: 2026-12-14'te çekildi, 2026-12-15'te YouTube'a liste dışı yüklendi (https://youtu.be/DUqiuAoEDVY); bağlantı README'de; PR açıklamasına da yazılacak ([BLOCKERS.md](BLOCKERS.md) B5).
 - FIFO kipi: kartta doğrulandı ama isteğe bağlı (varsayılan `poll`); dayanıklılık testi 240 s sürdü (15 dk değil); FIFO + öz-test yalnızca bir oturumda (demo çekimi, geçersiz pencere 0) sınandı ([LIMITATIONS.md](LIMITATIONS.md) md. 28, [BLOCKERS.md](BLOCKERS.md) B11).
 - Tohum değişkenliği: LOMO sınıflandırma (ADR-0022 (B)) ve OOF alarm seçimi (ADR-0024) üç tohumla koşuldu; LOMO şiddet analizi hâlâ yalnızca tohum 1 (LIMITATIONS md. 30, 31).
-- Kart denetimleri: ADR-0023 (`scripts/board_chain_check.sh`) ve ADR-0025 (`scripts/tidl_scaling_session.sh`) 2026-12-15'te yapıldı (yukarıda). Açık kalan tek isteğe bağlı kart denetimi: `scripts/board_alarm_check.sh` (EWMA / CUSUM kiplerinin duman testi; alarm davranışının kanıtı değildir). ADR-0023 için olası sonraki adım (FIFO'yu daha sık boşaltan sürücü değişikliği + yeni kart denetimi) yeni bir ön kayıt gerektirir; yapılmadı.
+- Kart denetimleri: ADR-0023 (`scripts/board_chain_check.sh`) ve ADR-0025 (`scripts/tidl_scaling_session.sh`) 2026-12-15'te yapıldı (yukarıda). **Bekleyen: ADR-0027 kart denetimi** (`sudo bash scripts/board_chain_v2_check.sh`, ~29 dk, kart masada hareketsiz; ADR-0023 kural 2 eşikleri değişmeden; geçerse `ardupilot-1125` v2 ayrı bir commit'le varsayılan olabilir, geçmezse `dlpf` kalır). İsteğe bağlı, yalnızca bilgi amaçlı: ADR-0026 kart betiği (`scripts/board_wide_model_check.sh`; sonucu değiştiremez) ve `scripts/board_alarm_check.sh` (EWMA / CUSUM kiplerinin duman testi; alarm davranışının kanıtı değildir).
 - Uzaktan demo: demo uzaktan erişim kartında çekildi ve videoda uyarımın simüle olduğu yazılı; organizatör 2026-12-14'te uzaktan erişim kartlarında simüle olduğu belirtilen verinin kullanılabileceğini bildirdi (BLOCKERS B9).
 - Teslim: fork public; fork'ta "Takım klasörü kontrolü" iş akışı 2026-12-15'te `main` ve `tiny-aero/dev` push'larında yeşil (`gh run list`; uyumluluk No 23); sonraki değişikliklerin `main`'e alınması ve resmî repoya PR (form gönderildi; [SUBMISSION_CHECKLIST.md](SUBMISSION_CHECKLIST.md)).
 

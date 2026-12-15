@@ -42,7 +42,7 @@ kurulumdan sonra her şey çevrimdışı çalışır.
   hız kazancı iddiası değildir.
 - **Sınırlar açık:** darbe sınıfı yarı sentetik, başka bir drone'a eğitimsiz aktarım başarısız, demo videosu
   uzaktan erişim kartının ekran kaydıdır ([YouTube](https://youtu.be/DUqiuAoEDVY)); hepsi aşağıda ve [docs/LIMITATIONS.md](docs/LIMITATIONS.md) içinde yazılı.
-- **Üç ön kayıtlı ek çalışma (2026-12-15):** eğitim süzgecini yazılımda kopyalayan sensör zinciri öykünmede gerçek
+- **Beş ön kayıtlı ek çalışma (2026-12-15):** eğitim süzgecini yazılımda kopyalayan sensör zinciri öykünmede gerçek
   veri F1'ini (2 sınıf) 0,79'dan 0,90'a çıkardı (tutarlılık denetimi), ama O1'deki kart denetimini geçmedi
   (600 s'de 3 FIFO sıfırlaması + 1 okuma hatası; süreç CPU'su %68,2 ↔ `dlpf` %31,6); varsayılan `dlpf` kaldı
   ([ADR-0023](docs/adr/0023-ardupilot-sensor-chain.md), olumsuz kart sonucu). Kanıt biriktiren EWMA / CUSUM alarmı
@@ -52,6 +52,13 @@ kurulumdan sonra her şey çevrimdışı çalışır.
   jüri modeli (~0,94 MMAC) bu noktanın altında, batch 1'de CPU çağrı başına daha hızlı (TIDL 1,16 ↔ CPU 0,87 ms). Batch 32
   çıktıları CPU ile tutmadığı için batch 32 yalnızca hız sondasıdır; sondalar eğitilmemiştir
   ([ADR-0025](docs/adr/0025-tidl-scaling.md)).
+  Bunun devamında aynı tarifle eğitilen ×2 / ×4 genişlikli modeller doğrulamada jüri tarifinden daha doğru çıktı
+  (val macro F1 3 tohum ort. 0,9293 / 0,9314 ↔ 0,9186), ama INT8 TIDL emülasyonunda FP32 kararlarını ön kayıtlı
+  0,99 eşiği kadar korumadı (argmax uyumu 0,9574 / 0,9767; jüri modeli 0,9922); isteğe bağlı model eklenmedi, jüri
+  modeli değişmedi ([ADR-0026](docs/adr/0026-wide-model-accelerator.md), olumsuz sonuç, kart dışı). ADR-0023'ün
+  kart denetimindeki sorunlara yönelik sensör zinciri v2 (boşaltma başına 4 yerine 2 `ioctl`, FIFO olay günlüğü)
+  simülatörde v1 ile birebir aynı çıkışı veriyor; kartta henüz ölçülmedi, kart CPU'su için bir şey söylemez ve
+  varsayılan `dlpf` kalır ([ADR-0027](docs/adr/0027-sensor-chain-v2.md), yalnızca kart dışı).
 
 | Ne | Sonuç | Kaynak |
 |---|---|---|
@@ -128,6 +135,8 @@ sınırı anlatan [docs/LIMITATIONS.md](docs/LIMITATIONS.md) maddesini gösterir
   eğitim verisinin ArduPilot süzgecini (20 / 46 Hz) yazılımda kopyalar; öykünmede 0,79 → 0,90, ama 2026-12-15 kart
   denetimini geçmedi (FIFO sıfırlamaları ve okuma hatası; süreç CPU'su `dlpf`'den 36,6 puan fazla), bu yüzden
   isteğe bağlı kalır ([ADR-0023](docs/adr/0023-ardupilot-sensor-chain.md), [§5b](docs/SENSOR_INTEGRATION.md)).
+  Daha ucuz G/Ç'li v2 uygulaması (`TINY_AERO_CHAIN_IMPL=v2`) simülatörde v1 ile bit düzeyinde aynı; kart denetimi
+  (`scripts/board_chain_v2_check.sh`) henüz yapılmadı ([ADR-0027](docs/adr/0027-sensor-chain-v2.md)).
 - **Demo düzeneği:** takımın kendi kartı yok; organizatörün uzaktan erişim kartı kullanılır. Karta dokunulamadığı
   için uyarım sensörün kendi öz-testiyle verilir ([ADR-0013](docs/adr/0013-remote-board-demo.md)).
 
@@ -227,7 +236,9 @@ O1'de ölçüldü: TIDL çağrı başına ~1 ms'de neredeyse sabit, CPU MAC ile 
 (1,61 MMAC/pencere: TIDL 0,94 ↔ CPU 1,32 ms; ×8'de 0,98 ↔ 15,17 ms); jüri modeli (0,94 MMAC) altında kalıyor
 (TIDL 1,16 ↔ CPU 0,87 ms). Batch 8/32'de TIDL her genişlikte pencere başına kazanıyor, ama batch 32 çıktıları CPU ile tutmuyor
 (argmax uyumu 0,50–0,75), bu yüzden batch 32 yalnızca hız sondasıdır. Doğruluk iddiası yoktur
-([ADR-0025](docs/adr/0025-tidl-scaling.md), [benchmarks/o1_2026-12-15/tidl_olcekleme/](benchmarks/o1_2026-12-15/tidl_olcekleme/OZET.md)).
+([ADR-0025](docs/adr/0025-tidl-scaling.md), [benchmarks/o1_2026-12-15/tidl_olcekleme/](benchmarks/o1_2026-12-15/tidl_olcekleme/OZET.md)). Eğitilmiş
+×2 / ×4 genişlikli adaylar ön kayıtlı INT8 emülasyon uyumu kuralını (≥ 0,99) geçmedi (0,9574 / 0,9767), bu yüzden
+hızlandırıcıyı haklı çıkaran bir model eklenmedi ([ADR-0026](docs/adr/0026-wide-model-accelerator.md)).
 
 **O1'de 15 dakikalık dayanıklılık testi** (TIDL, kart hareketsiz): yanlış anomali alarmı 0, bellek sabit, ama
 yoklamalı okumada pencerelerin %2,4'ü zaman boşluğu yüzünden geçersiz sayıldı. 2026-12-14'te isteğe bağlı FIFO

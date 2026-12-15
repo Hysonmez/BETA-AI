@@ -70,7 +70,8 @@ bileşeni değiştirir. 100 Hz'de Nyquist 50 Hz; bileşen kayboluyor. Kart üst�
 | E08yf | DC çıkarımı + yaw/ters artırımı | 0,892 ± 0,012 |
 | E08yfw | E08yf, geniş ağ (24-48-96) | 0,919 ± 0,009 |
 
-Kaynak: `deneyler_dogrulama_ozeti.json` (3 tohum ortalaması ± standart sapma).
+Kaynak: `deneyler_dogrulama_ozeti.json` (3 tohum ortalaması ± standart sapma). Daha geniş E09w2 / E09w4 aşağıda
+"Geniş model (ADR-0026)" bölümünde (ayrı ön kayıt; model seçimine girmedi).
 
 ## Klasik yöntemler (E01) ve hipotezler
 - **H1:** En iyi klasik model (RandomForest, 6 eksen × 14 = 84 öznitelik) 3 sınıf val macro F1 0,847
@@ -421,6 +422,24 @@ zarar verdi; keşif amaçlı kontrol, bunun nedeninin BatchNorm istatistiklerini
 Hata türleri farklı: CNN arızalı uçuşları "normal" sayıyor (FAULT_M2_5 0,0543), RF sağlam uçuşları "titreşim"
 sayıyor (NO_FAULT1 0,2340 / 0,3177). Jüri modeli değişmedi; CNN montaj dayanıklılığı (ADR-0007) ve TIDL için seçildi,
 RF'nin yön değişimine dayanıklılığı bu çalışmada sınanmadı.
+
+## Geniş model (ADR-0026; ön kayıtlı, yalnızca doğrulama, test verisine dokunulmadı; sonuç olumsuz)
+
+E08yfw tarifi, yalnızca genişlik değişti; tohum 1–3; derleme/eğitim sunucusunda Docker. Kaynak:
+[`benchmarks/dogrulama_2026-12-16/genis_model/`](../benchmarks/dogrulama_2026-12-16/genis_model/README.md)
+(`karar_a_c.json`, `saglamlik.json`, `derleme/*/`).
+
+| Deney | Genişlik | MAC / pencere | Parametre | Val macro F1 (tohum 1 / 2 / 3; ort.) | flip180x ort. | rot_random ort. | INT8 emülasyon ↔ FP32 argmax uyumu (paketlenen tohum 1, n=258) |
+|---|---|---|---|---|---|---|---|
+| E08yfw (referans, eşik) | 24-48-96 | 940.320 | 21.219 | 0,9168 / 0,9279 / 0,9110; 0,918554 | 0,914132 | 0,743367 | 0,9922 (jüri modeli, `model/manifest.json`) |
+| E09w2 | 32-64-128 | 1.614.208 | 36.995 | 0,9443 / 0,9292 / 0,9146; 0,929347 | 0,915087 | 0,748413 | 0,9574 |
+| E09w4 | 64-128-256 | 6.112.000 | 143.619 | 0,9376 / 0,9321 / 0,9244; 0,931384 | 0,927346 | 0,752645 | 0,9767 |
+
+Kural (A) (ortalamalar ≥ E08yfw; sağlamlıkta en çok 0,01 geri) iki adayda da geçti. Kural (C) (1 alt-graf, tüm
+düğümler C7x ve argmax uyumu ≥ 0,99) iki adayda da **geçmedi**: derleme tam (1 alt-graf, 11/11 düğüm C7x), ama uyum
+eşiğin altında; uyumsuzluklar normal ↔ anormal titreşim arasında. Seçilen aday yok: isteğe bağlı model klasörü
+eklenmedi, jüri modeli değişmedi. LOMO (B) koşulmadı, kartta ölçülmedi. Altı koşunun `run.json`'u kod commit'ini
+kaydetmedi (ADR-0026 "Plandan sapmalar" 5).
 
 ## Gerçek O1 oturumu (2026-12-11; uzaktan erişim kartı, kart hareketsiz)
 
