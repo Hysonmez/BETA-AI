@@ -359,8 +359,9 @@ değildir ve kaynak adı "+inject" olarak görünür.]
 - Kesme, hızlandırma, sonradan eklenen grafik/yazı yok. Sesli anlatım ya da çekim öncesi hazırlanmış
   basılı etiket kullanılabilir.
 - Kişisel veri yok: yüz, ad, ekranda kişisel kullanıcı adı/kişisel makine adı görünmemeli (kabuk istemini
-  `PS1='$ '` yapın). İstisna: uzaktan erişim kartının laboratuvar adı (ör. `o1-0x`) kişisel veri değildir ve
-  kartın kimliğini kanıtlamak için §0'da bilerek gösterilir.
+  `PS1='$ '` yapın). İstisna: uzaktan erişim kartının laboratuvar adı kişisel veri değildir ve kartın kimliğini
+  kanıtlamak için §0'da ekranda bilerek gösterilir. Repoya arşivlenen dosyalarda bu ad yazılmaz
+  (`ortam.makine` → `<kaldirildi>`; `tests/test_no_board_hostname.py` denetler).
 - Titreşim kaynağı güvenli ve düşük enerjili olmalı; karta doğrudan vurulmaz.
 
 ## 2. Çekim öncesi kontrol listesi (kendi kartıyla fan/masa akışı; uzaktan kart için §0)

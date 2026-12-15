@@ -2,7 +2,7 @@
   "ortam": {
     "baslangic": "2026-12-11T20:54:12+03:00",
     "bitis": "2026-12-11T20:54:25+03:00",
-    "makine": "o1-02",
+    "makine": "<kaldirildi>",
     "mimari": "aarch64",
     "cekirdek": "6.12.24-ti",
     "isletim_sistemi": "Ubuntu 22.04.5 LTS",

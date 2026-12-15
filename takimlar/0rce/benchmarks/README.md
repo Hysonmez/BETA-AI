@@ -4,6 +4,9 @@ README ve teknik rapordaki her sayının kaynağı bu klasördedir. **Gerçek T3
 `o1_<tarih>/` klasörlerindedir** (ilk oturum: [`o1_2026-12-11/`](o1_2026-12-11/README.md), ikinci: [`o1_2026-12-14/`](o1_2026-12-14/OZET.md)); diğer tüm dosyalar O1
 dışında (ARM64 / x86 sunucu, geliştirme makinesi, simülasyon) üretilmiştir.
 Test verisine her erişim [`../docs/EXPERIMENTS.md`](../docs/EXPERIMENTS.md) erişim kaydındadır.
+Gizlilik: O1 arşivlerinde kartın ana makine adı (`ortam.makine`) `<kaldirildi>` yapılır; 2026-12-14 arşivinde
+bunu `scripts/board_session.sh` yaptı, 2026-12-11 arşivinde 2026-12-15'te elle yapıldı (iki `ozet.json`; ayrıntı
+[`o1_2026-12-11/README.md`](o1_2026-12-11/README.md) "Gizlilik"). Ölçüm değerleri değişmedi.
 
 | Yol | İddia | README / rapor bölümü | Bölme / veri |
 |---|---|---|---|

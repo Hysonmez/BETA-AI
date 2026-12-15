@@ -1,7 +1,7 @@
 # Gerçek T3 Gemstone O1 ölçümleri — 2026-12-11 (ilk uzaktan erişim oturumu)
 
 Bu klasördeki her sayı **gerçek bir T3 Gemstone O1 kartında** (organizatörün uzaktan erişim
-laboratuvarı, kart adı `o1-02`) ölçüldü. Daha önceki tüm sonuçlar kart dışındaydı (ARM64 sunucu,
+laboratuvarı; kartın ana makine adı arşivden kaldırıldı) ölçüldü. Daha önceki tüm sonuçlar kart dışındaydı (ARM64 sunucu,
 TIDL emülatörü); bu oturum onların yerini almaz, yanına gerçek donanım kanıtı ekler.
 
 ## Ortam
@@ -16,7 +16,10 @@ TIDL emülatörü); bu oturum onların yerini almaz, yanına gerçek donanım ka
 | Model | `tmn-w-375hz-dcyf-sev-v2` (jüri modeli, değiştirilmedi) |
 | Kartın durumu | Masada hareketsiz; uzakta olduğu için fiziksel uyarım yok |
 
-Gizlilik: dosyalardaki kart kullanıcı ev dizini `~` ile değiştirildi; başka değişiklik yapılmadı.
+Gizlilik: dosyalardaki kart kullanıcı ev dizini `~` ile değiştirildi. 2026-12-15'te, 2026-12-14 arşiviyle
+aynı kurala uyması için kartın ana makine adı da kaldırıldı: `resmi_calistir/ozet.json` ve
+`oturum_olcumleri_r2/calistir/ozet.json` içindeki `ortam.makine` alanı `<kaldirildi>` yapıldı. Başka değişiklik
+yapılmadı; ölçüm değerleri, skorlar ve öteki alanlar olduğu gibidir.
 
 ## Sonuçlar
 
