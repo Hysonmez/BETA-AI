@@ -380,3 +380,239 @@ class HealthTracker:
             "n_valid": int(self.n_valid),
             "n_idle": int(self.n_idle),
         }
+
+
+# =========================================================================== rest-state cross-sensor consistency
+# ADR-0030. Opt-in (Monitor(consistency=True) or $TINY_AERO_CONSISTENCY=1 on the live/serve entry paths). It only
+# reads windows the rule-based idle gate already marked as "at rest"; it never touches the classifier, the event FSM,
+# the health index or any alarm. Its output is additive: a "consistency" block in the health snapshot and
+# "health_event" records with category "consistency" when one of its flags changes.
+
+CONSISTENCY_FLAGS = ("yercekimi_normu", "ivme_tutarsiz", "jiroskop_tutarsiz", "eksen_takili")
+CHANNEL_NAMES = ("ax", "ay", "az", "gx", "gy", "gz")
+
+
+@dataclass
+class ConsistencyConfig:
+    """Thresholds pre-registered in docs/adr/0030-rest-cross-sensor-consistency.md (do not tune on results)."""
+    g0: float = 9.80665               # standard gravity, m/s^2
+    norm_abs_tol: float = 0.03        # | |a| / g0 - 1 | above this -> yercekimi_normu
+    norm_rel_tol: float = 0.02        # | |a| / n0 - 1 | (n0 = own rest baseline) above this -> yercekimi_normu
+    baseline_s: float = 3.0           # idle time needed to learn n0 (gravity norm) and b0 (gyro zero-rate offset)
+    gyro_tol_dps: float = 0.5         # |mean gyro - b0| above this while the accel tilt is below tilt_tol -> jiroskop
+    tilt_tol_deg: float = 2.0         # gravity-direction change not explained by gyro rotation -> ivme
+    enter_count: int = 2              # consecutive idle windows with the condition -> flag on
+    exit_count: int = 3               # consecutive idle windows without it -> flag off
+    span_max_dt_s: float = 1.0        # a larger gap between idle windows ends the idle span (tilt reference reset)
+    bias_tau_s: float = 2.0           # EWMA of the gyro residual used by the bias/temperature tag
+    bias_change_min_dps: float = 0.2  # below this the bias is "kararli" (stable)
+    temp_min_span_c: float = 1.0      # temperature range needed before a correlation is attempted
+    temp_r_min: float = 0.7           # |Pearson r| (bias axis vs temperature) for "sicaklik_iliskili"
+    temp_min_dt_s: float = 1.0        # bias/temperature history: at most one point per second
+    temp_points: int = 600            # ... and at most this many points (10 min)
+
+
+def _consistency_from_env() -> bool:
+    import os
+
+    return os.environ.get("TINY_AERO_CONSISTENCY", "").strip() == "1"
+
+
+class ConsistencyMonitor:
+    """Rest-state cross-sensor consistency of the IMU (ADR-0030).
+
+    Fed only with valid windows that the idle gate marked as rest. Per idle window x [N, 6] (SI units):
+
+    (a) gravity norm: |mean accel| must be within ``norm_abs_tol`` of g0 and, once the own rest baseline n0 is
+        learned (first ``baseline_s`` of idle time), within ``norm_rel_tol`` of n0          -> ``yercekimi_normu``
+    (b) accel vs gyro over the current idle span (span = idle windows without a gap > ``span_max_dt_s``):
+        tilt = angle between the gravity direction now and at span start; rot = |integral of (gyro - b0)|
+        perpendicular to the span-start gravity direction (only that part can tilt gravity).
+        tilt > tilt_tol + rot                                                                 -> ``ivme_tutarsiz``
+        |mean gyro - b0| > gyro_tol while tilt < tilt_tol (gyro says "turning", accel says "not tilting";
+        assumes the machine is really stationary, so a slow yaw would also be flagged)       -> ``jiroskop_tutarsiz``
+    (d) stuck axis: one channel exactly constant over the whole window while another channel of the same sensor
+        is not (a whole frozen sensor is already a hard validator issue)                      -> ``eksen_takili``
+    (c) gyro bias vs die temperature (information only, never a flag): EWMA of (gyro - b0); if it moved by more
+        than ``bias_change_min_dps`` the change is tagged "sicaklik_iliskili" when the axis that moved most
+        correlates with temperature (|r| >= temp_r_min over >= temp_min_span_c), else "aciklanamayan".
+
+    Flags need ``enter_count`` consecutive idle windows to turn on and ``exit_count`` to turn off. Bounded memory,
+    deterministic, numpy only."""
+
+    def __init__(self, cfg: Optional[ConsistencyConfig] = None):
+        self.cfg = cfg or ConsistencyConfig()
+        c = self.cfg
+        self.n_idle = 0
+        self.active: Dict[str, bool] = {k: False for k in CONSISTENCY_FLAGS}
+        self.reasons: Dict[str, str] = {k: "" for k in CONSISTENCY_FLAGS}
+        self._bad_run: Dict[str, int] = {k: 0 for k in CONSISTENCY_FLAGS}
+        self._ok_run: Dict[str, int] = {k: 0 for k in CONSISTENCY_FLAGS}
+        # baseline
+        self._base_t = 0.0
+        self._base_n_sum = 0.0
+        self._base_g_sum = np.zeros(3)
+        self._base_k = 0
+        self.n0: Optional[float] = None
+        self.b0: Optional[np.ndarray] = None
+        # idle span
+        self._t_last: Optional[float] = None
+        self._u0: Optional[np.ndarray] = None
+        self._rot = np.zeros(3)
+        self.span_start: Optional[float] = None
+        # last values (snapshot)
+        self.last: Dict[str, Any] = {}
+        # bias / temperature
+        self.temp_c: Optional[float] = None
+        self._bias_ewma: Optional[np.ndarray] = None
+        self._t_bias: Optional[float] = None
+        self._temp_hist: Deque[Tuple[float, float, np.ndarray]] = deque(maxlen=c.temp_points)
+
+    # ---------------------------------------------------------------- update
+    def update(self, t: float, x: np.ndarray, valid: bool = True, idle: bool = True,
+               temp_c: Optional[float] = None) -> List[Dict[str, Any]]:
+        """One window. Returns a list of flag-change records (empty almost always)."""
+        if temp_c is not None and math.isfinite(float(temp_c)):
+            self.temp_c = float(temp_c)
+        if not (valid and idle):
+            return []
+        x = np.asarray(x, dtype=np.float64)
+        if x.ndim != 2 or x.shape[1] < 6 or x.shape[0] < 2 or not np.isfinite(x[:, :6]).all():
+            return []
+        c = self.cfg
+        t = float(t)
+        self.n_idle += 1
+        a = x[:, :3].mean(axis=0)
+        g = x[:, 3:6].mean(axis=0)
+        n = float(np.linalg.norm(a))
+        # ---- idle span bookkeeping
+        new_span = self._t_last is None or not (0.0 < t - self._t_last <= c.span_max_dt_s)
+        if new_span:
+            self._u0 = a / n if n > 0 else None
+            self._rot = np.zeros(3)
+            self.span_start = t
+        elif self.b0 is not None:
+            self._rot = self._rot + (g - self.b0) * (t - self._t_last)
+        if self._t_last is not None and 0.0 < t - self._t_last <= c.span_max_dt_s and self.n0 is None:
+            self._base_t += t - self._t_last
+        self._t_last = t
+        # ---- baseline (first baseline_s of idle time)
+        if self.n0 is None:
+            self._base_n_sum += n
+            self._base_g_sum += g
+            self._base_k += 1
+            if self._base_t >= c.baseline_s:
+                self.n0 = self._base_n_sum / self._base_k
+                self.b0 = self._base_g_sum / self._base_k
+                self._rot = np.zeros(3)  # integrate from here on with the learned offset
+        # ---- (a) gravity norm
+        rel_g = n / c.g0 - 1.0
+        rel_0 = (n / self.n0 - 1.0) if self.n0 else 0.0
+        bad = {}
+        bad["yercekimi_normu"] = abs(rel_g) > c.norm_abs_tol or abs(rel_0) > c.norm_rel_tol
+        # ---- (b) accel tilt vs gyro rotation
+        tilt = 0.0
+        if self._u0 is not None and n > 0:
+            tilt = math.degrees(math.acos(max(-1.0, min(1.0, float(np.dot(a / n, self._u0))))))
+        rot_perp = self._rot - float(np.dot(self._rot, self._u0)) * self._u0 if self._u0 is not None else self._rot
+        rot_deg = float(np.linalg.norm(rot_perp)) * RAD2DEG
+        resid = float(np.linalg.norm(g - self.b0)) * RAD2DEG if self.b0 is not None else 0.0
+        bad["ivme_tutarsiz"] = self.b0 is not None and tilt > c.tilt_tol_deg + rot_deg
+        bad["jiroskop_tutarsiz"] = self.b0 is not None and resid > c.gyro_tol_dps and tilt < c.tilt_tol_deg
+        # ---- (d) stuck single axis
+        ptp = np.ptp(x[:, :6], axis=0)
+        stuck = [CHANNEL_NAMES[i] for i in range(6)
+                 if ptp[i] == 0.0 and any(ptp[j] > 0.0 for j in range(3 * (i // 3), 3 * (i // 3) + 3) if j != i)]
+        bad["eksen_takili"] = bool(stuck)
+        # ---- (c) bias vs temperature (information only)
+        if self.b0 is not None:
+            r = g - self.b0
+            if self._bias_ewma is None:
+                self._bias_ewma = r.copy()
+            else:
+                dt = min(max(t - self._t_bias, 0.0), c.span_max_dt_s)
+                self._bias_ewma = self._bias_ewma + _alpha(dt, c.bias_tau_s) * (r - self._bias_ewma)
+            self._t_bias = t
+            if self.temp_c is not None and (not self._temp_hist or t - self._temp_hist[-1][0] >= c.temp_min_dt_s):
+                self._temp_hist.append((t, self.temp_c, g.copy()))
+        self.last = {"t_mono": t, "gravity_norm_g": n / c.g0, "norm_rel_baseline": rel_0, "tilt_deg": tilt,
+                     "rot_perp_deg": rot_deg, "gyro_residual_dps": resid, "stuck_channels": stuck}
+        reasons = {
+            "yercekimi_normu": f"|a| {n / c.g0:.4f} g (taban {self.n0 / c.g0 if self.n0 else float('nan'):.4f} g)",
+            "ivme_tutarsiz": f"eğim {tilt:.2f}° > {c.tilt_tol_deg:.1f}° + jiroskop dönüşü {rot_deg:.2f}°",
+            "jiroskop_tutarsiz": f"jiroskop artığı {resid:.2f} °/s > {c.gyro_tol_dps:.2f}, eğim yalnızca {tilt:.2f}°",
+            "eksen_takili": "sabit kanal: " + ", ".join(stuck),
+        }
+        out: List[Dict[str, Any]] = []
+        for k in CONSISTENCY_FLAGS:
+            if bad[k]:
+                self._bad_run[k] += 1
+                self._ok_run[k] = 0
+                if not self.active[k] and self._bad_run[k] >= c.enter_count:
+                    self.active[k] = True
+                    self.reasons[k] = reasons[k]
+                    out.append({"t_mono": t, "category": "consistency", "flag": k, "active": True,
+                                "reason": reasons[k]})
+                elif self.active[k]:
+                    self.reasons[k] = reasons[k]
+            else:
+                self._ok_run[k] += 1
+                self._bad_run[k] = 0
+                if self.active[k] and self._ok_run[k] >= c.exit_count:
+                    self.active[k] = False
+                    self.reasons[k] = ""
+                    out.append({"t_mono": t, "category": "consistency", "flag": k, "active": False,
+                                "reason": "tutarlılık geri geldi"})
+        return out
+
+    # --------------------------------------------------------------- bias tag
+    def bias_temperature(self) -> Dict[str, Any]:
+        c = self.cfg
+        out: Dict[str, Any] = {"tag": "yetersiz_veri", "bias_change_dps": None, "slope_dps_per_c": None,
+                               "r": None, "temp_span_c": None}
+        if self._bias_ewma is None:
+            return out
+        dev = self._bias_ewma * RAD2DEG
+        change = float(np.linalg.norm(dev))
+        out["bias_change_dps"] = _f(change)
+        if self.temp_c is None or not self._temp_hist:
+            out["tag"] = "sicaklik_yok" if change > c.bias_change_min_dps else "kararli"
+            return out
+        temps = np.fromiter((p[1] for p in self._temp_hist), dtype=np.float64, count=len(self._temp_hist))
+        span = float(temps.max() - temps.min())
+        out["temp_span_c"] = _f(span)
+        if change <= c.bias_change_min_dps:
+            out["tag"] = "kararli"
+            return out
+        if span < c.temp_min_span_c or len(temps) < 3:
+            out["tag"] = "aciklanamayan"  # the bias moved while the temperature did not
+            return out
+        k = int(np.argmax(np.abs(dev)))
+        ys = np.fromiter((p[2][k] for p in self._temp_hist), dtype=np.float64, count=len(self._temp_hist)) * RAD2DEG
+        tc, yc = temps - temps.mean(), ys - ys.mean()
+        den = math.sqrt(float((tc * tc).sum()) * float((yc * yc).sum()))
+        r = float((tc * yc).sum()) / den if den > 0 else 0.0
+        out["r"] = _f(r)
+        out["slope_dps_per_c"] = _f(float((tc * yc).sum()) / float((tc * tc).sum()))
+        out["tag"] = "sicaklik_iliskili" if abs(r) >= c.temp_r_min else "aciklanamayan"
+        return out
+
+    # --------------------------------------------------------------- snapshot
+    def snapshot(self) -> Dict[str, Any]:
+        last = self.last
+        return {
+            "enabled": True,
+            "baseline_ready": self.n0 is not None,
+            "n_idle_windows": int(self.n_idle),
+            "last_idle_t": _f(last["t_mono"]) if last else None,
+            "gravity_norm_g": _f(last["gravity_norm_g"]) if last else None,
+            "norm_rel_baseline": _f(last["norm_rel_baseline"]) if last else None,
+            "tilt_deg": _f(last["tilt_deg"]) if last else None,
+            "rot_perp_deg": _f(last["rot_perp_deg"]) if last else None,
+            "gyro_residual_dps": _f(last["gyro_residual_dps"]) if last else None,
+            "stuck_channels": list(last.get("stuck_channels", [])) if last else [],
+            "flags": [k for k in CONSISTENCY_FLAGS if self.active[k]],
+            "reasons": {k: self.reasons[k] for k in CONSISTENCY_FLAGS if self.active[k]},
+            "temp_c": None if self.temp_c is None else _f(self.temp_c),
+            "bias_temp": self.bias_temperature(),
+        }

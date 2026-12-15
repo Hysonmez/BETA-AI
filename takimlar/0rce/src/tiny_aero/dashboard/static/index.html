@@ -100,6 +100,7 @@ footer{padding:12px 20px;color:var(--mut);font-size:12px;border-top:1px solid va
 <dl id="hinfo" style="margin-top:10px"></dl></section>
 <section class="card"><h2>Sağlık eğilimi (son ~10 dk)</h2><canvas id="c3" width="600" height="90"></canvas><div id="hnote" class="mut mono" style="margin-top:6px"></div></section>
 <section class="card"><h2>Sensör sağlığı ve jiroskop bias</h2><div><span id="sgauge" class="big">-</span><span class="mut"> / 100</span></div><dl id="sinfo" style="margin-top:10px"></dl></section>
+<section class="card"><h2>Dinlenmede sensör tutarlılığı</h2><div id="cons" class="mut">kapalı (isteğe bağlı: TINY_AERO_CONSISTENCY=1)</div></section>
 <section class="card"><h2>Bilinmeyen örüntü</h2><div id="nov" class="mut">veri yok</div></section>
 <section id="cspec" class="card span2"><h2>Titreşim spektrumu — ivme</h2><canvas id="sp1" class="sp" width="720" height="110"></canvas>
 <h2 class="s2" style="margin-top:12px">Titreşim spektrumu — jiroskop</h2><canvas id="sp2" class="sp" width="720" height="110"></canvas>
@@ -167,6 +168,21 @@ function ratioPlot(cv,vals){
 function hcol(v){return typeof v!=="number"?"#8a94a3":v>=80?"#3fb27f":v>=50?"#e0a030":"#e05555"}
 function dl(rows){return rows.map(r=>"<dt>"+esc(r[0])+"</dt><dd class='mono'>"+esc(r[1]==null?"-":r[1])+"</dd>").join("")}
 function barRow(n,v,cls){return '<div class="bar"><span class="n mono">'+esc(n)+'</span><span class="t"><span class="f '+(cls||"")+'" style="display:block;width:'+(Math.max(0,Math.min(1,v||0))*100)+'%"></span></span><span class="v mono">%'+f((v||0)*100,0)+'</span></div>'}
+const CONS_TR={yercekimi_normu:"yerçekimi normu",ivme_tutarsiz:"ivme tutarsız",jiroskop_tutarsiz:"jiroskop tutarsız",eksen_takili:"eksen takılı"};
+const BT_TR={kararli:"kararlı",sicaklik_iliskili:"sıcaklıkla ilişkili",aciklanamayan:"açıklanamayan",sicaklik_yok:"sıcaklık verisi yok",yetersiz_veri:"yetersiz veri"};
+function renderConsistency(c){
+  const el=$("cons");
+  if(!c){el.className="mut";el.textContent="kapalı (isteğe bağlı: TINY_AERO_CONSISTENCY=1)";return}
+  el.className="";const fl=c.flags||[];let t="";
+  if(fl.length)t+='<div class="banner ew">TUTARSIZLIK: '+fl.map(k=>esc(CONS_TR[k]||k)).join(", ")+'</div>';
+  else t+='<div class="banner okb">'+(c.baseline_ready?"Dinlenmede ivme ve jiroskop tutarlı":"Dinlenme tabanı öğreniliyor")+'</div>';
+  const bt=c.bias_temp||{};
+  t+='<dl style="margin-top:8px">'+dl([["Yerçekimi normu",c.gravity_norm_g==null?"-":f(c.gravity_norm_g,4)+" g"],["Eğim / jiroskop dönüşü",f(c.tilt_deg,2)+"° / "+f(c.rot_perp_deg,2)+"°"],["Jiroskop artığı",f(c.gyro_residual_dps,3)+" °/s"],["Sabit kanal",(c.stuck_channels||[]).length?c.stuck_channels.join(", "):"yok"],["Kalıp sıcaklığı",c.temp_c==null?"-":f(c.temp_c,1)+" °C"],["Bias ↔ sıcaklık",(BT_TR[bt.tag]||bt.tag||"-")+(typeof bt.bias_change_dps==="number"?" ("+f(bt.bias_change_dps,3)+" °/s)":"")],["Dinlenme penceresi",c.n_idle_windows]])+'</dl>';
+  const rs=c.reasons||{};const rk=Object.keys(rs);
+  if(rk.length)t+='<div class="mut mono" style="margin-top:6px">'+rk.map(k=>esc((CONS_TR[k]||k)+": "+rs[k])).join("<br>")+'</div>';
+  t+='<div class="mut" style="margin-top:6px">Yalnızca bilgi; alarmı ve sınıflandırıcıyı etkilemez (ADR-0030).</div>';
+  el.innerHTML=t;
+}
 function renderHealth(s){
   const h=s.health;
   if(!h){$("hbanner").innerHTML="";$("hgauge").textContent="-";$("htrend").textContent="";$("hinfo").innerHTML=dl([["Durum","sağlık verisi yok"]]);
@@ -188,6 +204,7 @@ function renderHealth(s){
     sparkH($("c3"),(s.health_history||[]).map(p=>p.health_index),hcol(hi));
     $("hnote").textContent=(s.health_history||[]).length+" nokta, y: 0-100";
   }
+  renderConsistency(h&&h.consistency);
   // novelty
   const nv=$("nov"),hn=s.novelty||[],ln=hn.length?hn[hn.length-1]:null,active=h?h.novel_pattern_active:(ln&&ln.state==="NOVEL_PATTERN");
   let t="";
