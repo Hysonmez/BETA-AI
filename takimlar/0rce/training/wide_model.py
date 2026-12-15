@@ -199,10 +199,12 @@ def _npy_bytes(a: np.ndarray) -> bytes:
 
 
 def build_bundle(model_dirs: Dict[str, Path], x: np.ndarray, y: np.ndarray, out_dir: Path,
-                 note: str) -> Dict[str, Any]:
+                 note: str, candidate: str) -> Dict[str, Any]:
     """Deterministic tar.gz: <name>/models/<key>/..., <name>/val_windows.npy, <name>/val_labels.npy."""
     import gzip
 
+    if candidate not in model_dirs:
+        raise ValueError(f"candidate {candidate!r} is not one of the bundled models {sorted(model_dirs)}")
     files: Dict[str, bytes] = {}
     for key, d in model_dirs.items():
         for f in sorted(p for p in d.rglob("*") if p.is_file()):
@@ -223,7 +225,7 @@ def build_bundle(model_dirs: Dict[str, Path], x: np.ndarray, y: np.ndarray, out_
             gz.write(raw.getvalue())
     return {"paket": tar_path.name, "paket_sha256": sha256_file(tar_path), "paket_bayt": tar_path.stat().st_size,
             "dosyalar": {rel: hashlib.sha256(b).hexdigest() for rel, b in sorted(files.items())},
-            "modeller": sorted(model_dirs), "pencere_sayisi": int(len(y)),
+            "modeller": sorted(model_dirs), "aday": candidate, "pencere_sayisi": int(len(y)),
             "sinif_dagilimi": np.bincount(y, minlength=3).tolist(), "not": note}
 
 
@@ -232,10 +234,11 @@ def cmd_bundle(a) -> int:
     x, y, _ = val_windows(a.val.expanduser())
     man = build_bundle({k: Path(v) for k, v in dirs.items()}, x, y, a.out.expanduser(),
                        "ADR-0026 kart paketi: doğrulama bölmesinden 258 ham pencere (86/sınıf, default_rng(11); "
-                       "darbe sınıfı gerçek pencereye eklenmiş sentetik darbedir) + model klasörleri. Test verisi yok.")
+                       "darbe sınıfı gerçek pencereye eklenmiş sentetik darbedir) + model klasörleri. Test verisi yok.",
+                       a.candidate or sorted(dirs)[0])
     a.manifest_out.parent.mkdir(parents=True, exist_ok=True)
     a.manifest_out.write_text(json.dumps(man, ensure_ascii=False, indent=1) + "\n")
-    print(json.dumps({k: man[k] for k in ("paket", "paket_sha256", "paket_bayt", "modeller")}, indent=1))
+    print(json.dumps({k: man[k] for k in ("paket", "paket_sha256", "paket_bayt", "modeller", "aday")}, indent=1))
     return 0
 
 
@@ -253,6 +256,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     e.add_argument("--out", type=Path, default=BENCH / "karar_a_c.json")
     b = sp.add_parser("bundle")
     b.add_argument("--model", action="append", required=True, metavar="KEY=DIR")
+    b.add_argument("--candidate", default=None, help="KEY of the rule-D candidate (default: first KEY)")
     b.add_argument("--val", type=Path, default=Path("~/code/tiny-aero-data/processed/uavfd_375hz_w128/val.npz"))
     b.add_argument("--out", type=Path, default=Path("~/code/tiny-aero-data/tidl_out/wide_model"))
     b.add_argument("--manifest-out", type=Path, default=BENCH / "bundle_manifest.json")
