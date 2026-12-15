@@ -105,8 +105,9 @@ Eşikler JSON'daki yuvarlanmamış değerlerle uygulanır (`training/wide_model.
 
 Kaynak: [`benchmarks/dogrulama_2026-12-16/genis_model/`](../../benchmarks/dogrulama_2026-12-16/genis_model/README.md)
 (`karar_a_c.json`, `saglamlik.json`, `derleme/`). Test verisi okunmadı; `model/`, varsayılan model klasörü, sensör
-zinciri ve arka uç politikası değişmedi. Eğitimler ön kayıt commit'inden (b9f7241) alınan kodla sunucuda Docker
-içinde koşuldu; eğitim/doğrulama SHA256'ları E08yfw ile aynı.
+zinciri ve arka uç politikası değişmedi. Eğitimler ön kayıt commit'inden (b9f7241) sonra sunucuda Docker içinde
+koşuldu (commit'in koşu dosyalarına yazılamadığı için bkz. "Plandan sapmalar" 5); eğitim/doğrulama SHA256'ları
+E08yfw ile aynı.
 
 | Kural | E09w2 (32-64-128, 1,61 MMAC) | E09w4 (64-128-256, 6,11 MMAC) |
 |---|---|---|
@@ -125,7 +126,7 @@ içinde koşuldu; eğitim/doğrulama SHA256'ları E08yfw ile aynı.
   (kalibrasyon, katman başına nicemleme, 16 bit gibi seçenekler denenmedi; ön kayıt derleme ayarlarını sabitledi).
 - (D) kartta ölçülmedi. Kart betiği `scripts/board_wide_model_check.sh` hazır; paket listesi `"bilgi_amacli": true`
   taşıdığı için kartta yapılacak ölçüm yalnızca bilgidir ve bu sonucu değiştirmez. Betik ARM64 konteynerde gerçek
-  paketle kuru çalıştırıldı (`kuru_calistirma_arm64.json`; kart sonucu değil).
+  paketle kuru çalıştırıldı (ham çıktılar `kuru_calistirma_arm64/`; kart sonucu değil).
 
 ### Plandan sapmalar
 
@@ -133,8 +134,25 @@ içinde koşuldu; eğitim/doğrulama SHA256'ları E08yfw ile aynı.
    betiği yine hazırlanır, ölçüm bilgi amaçlıdır" diyordu; bunu dosyalarda açıkça göstermek için paket listesine
    `bilgi_amacli` alanı ve kararda etiket eklendi. Kural D'nin kendisi (eşikler, ölçüm) değişmedi.
 2. **Kart paketi iki adayı birden taşır** (aday anahtarı E09w2, MAC'i en az olan): seçilen aday olmadığı için D'nin
-   bilgi amaçlı ölçümü iki aday için de yapılır; jüri modeli çapa olarak ölçülür.
+   bilgi amaçlı ölçümü iki aday için de yapılır (gecikme, uyum ve kural D kararı: `karar_E09w2.json`,
+   `karar_E09w4.json`; `karar.json` paket listesindeki aday E09w2'nin kopyası); jüri modeli çapa olarak ölçülür.
 3. **E08yfw sağlamlığı aynı ortamda yeniden hesaplandı** (bilgi amaçlı, karara girmez): kayıtlı değerlerle fark 0,0
    (`saglamlik.json` → `e08yfw_yeniden_hesap`). Kural referansı ön kayıttaki gibi kayıtlı değerlerdir.
 4. **Eğitim konteynerine yalnızca `train`/`val` dosyaları bağlandı** (test dosyası sunucudaki veri klasöründen
    kopyalanmadı); ön kayıttaki "test kullanımı yok" kuralının uygulanış biçimidir, protokolü değiştirmez.
+5. **Eğitim koşularında kod commit'i kaydedilmedi.** Kod konteynere `.git` olmadan kopyalandığı için altı aday
+   koşusunun `run.json` dosyasında `git_sha`/`git_commit` = `unknown`. Sıra yalnızca dosya zaman damgalarıyla
+   destekleniyor: ön kayıt commit'i 20:04:37 (+03:00); E09w4 koşularının `run.json`'u 20:19:43–44, `train_seconds`
+   882–883 → başlangıç ≈ 20:05:00–01; E09w2 koşuları ≈ 20:19:49'da başladı. Arada ~20 s var ve hiçbir artefakt kodu
+   b9f7241'e bağlamıyor; sunucudaki kod kopyası da artık yok. `training/train.py`, `training/run_experiments.py`,
+   `training/tinymotionnet.py` ve kural A/C kodu (`training/wide_model.py` içindeki eşikler ve `rule_a`/`rule_c`)
+   b9f7241 ile sonuç commit'i b23d9e3 arasında değişmedi (`git diff b9f7241 b23d9e3 -- training/`: yalnızca
+   `wide_model.py`'de paket/bilgi kipi eklemeleri; `train.py`'deki tek sonraki değişiklik aşağıdaki commit
+   yedeğidir), dolayısıyla kuralın sonradan ayarlandığına dair bir iz yok; ama bu bir kanıt değil, zayıf bir
+   kayıttır. Sonraki koşular için `training/provenance.py` ve `train.py`, git yoksa commit'i
+   `TINY_AERO_GIT_COMMIT` ortam değişkeninden alır (`docker run -e TINY_AERO_GIT_COMMIT="$(git describe --always
+   --dirty --abbrev=40)" ...`).
+6. **Kuru çalıştırma kaydı yenilendi.** İlk kuru çalıştırmanın kaydı ham çıktılardan elle derlenmiş bir özetti
+   (ham dosyalar saklanmamıştı) ve o sürümde betik kuru çalıştırmada da paketi siliyordu. Betik düzeltildikten sonra
+   (kuru çalıştırmada paket hiç silinmez; her aday için kural D kararı) kuru çalıştırma aynı paketle yeniden yapıldı
+   ve betiğin ham çıktıları değiştirilmeden `kuru_calistirma_arm64/` altına alındı; elle yazılmış özet kaldırıldı.

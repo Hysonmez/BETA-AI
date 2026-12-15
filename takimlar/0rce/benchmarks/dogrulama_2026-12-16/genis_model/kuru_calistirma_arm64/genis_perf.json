@@ -1,0 +1,307 @@
+{
+ "arac": "scripts/tidl_perf.py",
+ "tarih_utc": "2026-12-15T17:45:05Z",
+ "ortam": {
+  "kart_modeli": null,
+  "mimari": "aarch64",
+  "cekirdek_sayisi": 2,
+  "python": "3.10.12",
+  "onnxruntime": "1.15.1",
+  "saglayicilar": [
+   "CPUExecutionProvider"
+  ],
+  "tiny_aero": "0.1.0",
+  "kuru_calistirma": true
+ },
+ "kip": "varyant_dongusu",
+ "ayarlar": {
+  "iterations": 2000,
+  "warmup": 100,
+  "load_procs": 1,
+  "profile_runs": 0,
+  "intra_op_threads": 1,
+  "time_budget_s": 15.0,
+  "min_iterations": 20,
+  "variant_timeout_s": 300.0,
+  "backends": [
+   "tidl",
+   "cpu"
+  ]
+ },
+ "varyantlar": [
+  {
+   "id": "tmn-w-375hz-dcyf-sev-v2",
+   "dizin": "model",
+   "tur": "model",
+   "batch": 1,
+   "macs_per_window": 943488,
+   "macs_kaynagi": "manifest extra.macs",
+   "derleme": {
+    "success": true,
+    "subgraphs": 1,
+    "nodes_delegated": 14,
+    "nodes_total": 14
+   },
+   "arka_uclar": {
+    "tidl": {
+     "durum": "atlandı",
+     "neden": "kuru çalıştırma (TINY_AERO_DRY_RUN=1): TIDL denenmez"
+    },
+    "cpu": {
+     "durum": "olculdu",
+     "aktif": "cpu",
+     "oturum_saglayicilari": [
+      "CPUExecutionProvider"
+     ],
+     "bosta": {
+      "n": 2000,
+      "mean_ms": 0.08616252,
+      "p50_ms": 0.08032,
+      "p90_ms": 0.0940001,
+      "p99_ms": 0.1459278,
+      "min_ms": 0.07928,
+      "max_ms": 1.45361,
+      "std_ms": 0.04081363153825692,
+      "jitter_p99_p50_ms": 0.0656078,
+      "process_cpu_ms_per_run": 0.08468888,
+      "process_cpu_share_of_wall": 0.9790103485964518,
+      "butce_s": 15.0,
+      "isinma_cagrisi": 100,
+      "olculen_sure_s": 0.173009162
+     },
+     "yuk_altinda": {
+      "n": 2000,
+      "mean_ms": 0.1113292875,
+      "p50_ms": 0.080441,
+      "p90_ms": 0.10033290000000002,
+      "p99_ms": 0.2883832,
+      "min_ms": 0.07932,
+      "max_ms": 25.604492,
+      "std_ms": 0.5948652591406972,
+      "jitter_p99_p50_ms": 0.20794220000000002,
+      "process_cpu_ms_per_run": 0.08620672,
+      "process_cpu_share_of_wall": 0.7718311090669427,
+      "butce_s": 15.0,
+      "isinma_cagrisi": 100,
+      "olculen_sure_s": 0.223382341
+     },
+     "yuk": {
+      "surec": 1,
+      "biten_surec": 1,
+      "dongu_sayilari": [
+       1811
+      ],
+      "tur": "saf Python meşgul döngü (multiprocessing, spawn)"
+     },
+     "yuk_etkisi": {
+      "p50_ms": 1.0015064741035855,
+      "p99_ms": 1.9762046710770669,
+      "std_ms": 14.575161207673872
+     },
+     "ort_profili": {
+      "durum": "atlandı",
+      "neden": "--no-profile"
+     }
+    }
+   },
+   "pencere_basina": {
+    "cpu": {
+     "bosta": {
+      "p50_ms": 0.08032,
+      "p99_ms": 0.1459278,
+      "process_cpu_ms": 0.08468888
+     },
+     "yuk_altinda": {
+      "p50_ms": 0.080441,
+      "p99_ms": 0.2883832,
+      "process_cpu_ms": 0.08620672
+     }
+    }
+   }
+  },
+  {
+   "id": "tmn-w2-375hz-dcyf-v1",
+   "dizin": "E09w2",
+   "tur": "model",
+   "batch": 1,
+   "macs_per_window": 1614208,
+   "macs_kaynagi": "manifest extra.macs",
+   "derleme": {
+    "success": true,
+    "subgraphs": 1,
+    "nodes_delegated": 11,
+    "nodes_total": 11
+   },
+   "arka_uclar": {
+    "tidl": {
+     "durum": "atlandı",
+     "neden": "kuru çalıştırma (TINY_AERO_DRY_RUN=1): TIDL denenmez"
+    },
+    "cpu": {
+     "durum": "olculdu",
+     "aktif": "cpu",
+     "oturum_saglayicilari": [
+      "CPUExecutionProvider"
+     ],
+     "bosta": {
+      "n": 2000,
+      "mean_ms": 0.121278896,
+      "p50_ms": 0.11304,
+      "p90_ms": 0.128925,
+      "p99_ms": 0.2164046,
+      "min_ms": 0.111201,
+      "max_ms": 2.315376,
+      "std_ms": 0.057899588196637326,
+      "jitter_p99_p50_ms": 0.1033646,
+      "process_cpu_ms_per_run": 0.11837262,
+      "process_cpu_share_of_wall": 0.9714158892211894,
+      "butce_s": 15.0,
+      "isinma_cagrisi": 100,
+      "olculen_sure_s": 0.243711517
+     },
+     "yuk_altinda": {
+      "n": 2000,
+      "mean_ms": 0.17666932600000002,
+      "p50_ms": 0.114441,
+      "p90_ms": 0.16241,
+      "p99_ms": 1.1746598099999999,
+      "min_ms": 0.11132,
+      "max_ms": 20.016175,
+      "std_ms": 0.6332298577691846,
+      "jitter_p99_p50_ms": 1.0602188099999998,
+      "process_cpu_ms_per_run": 0.12443226,
+      "process_cpu_share_of_wall": 0.7007720418490669,
+      "butce_s": 15.0,
+      "isinma_cagrisi": 100,
+      "olculen_sure_s": 0.355129065
+     },
+     "yuk": {
+      "surec": 1,
+      "biten_surec": 1,
+      "dongu_sayilari": [
+       1999
+      ],
+      "tur": "saf Python meşgul döngü (multiprocessing, spawn)"
+     },
+     "yuk_etkisi": {
+      "p50_ms": 1.0123938428874735,
+      "p99_ms": 5.428072277576354,
+      "std_ms": 10.936690181951262
+     },
+     "ort_profili": {
+      "durum": "atlandı",
+      "neden": "--no-profile"
+     }
+    }
+   },
+   "pencere_basina": {
+    "cpu": {
+     "bosta": {
+      "p50_ms": 0.11304,
+      "p99_ms": 0.2164046,
+      "process_cpu_ms": 0.11837262
+     },
+     "yuk_altinda": {
+      "p50_ms": 0.114441,
+      "p99_ms": 1.1746598099999999,
+      "process_cpu_ms": 0.12443226
+     }
+    }
+   }
+  },
+  {
+   "id": "tmn-w4-375hz-dcyf-v1",
+   "dizin": "E09w4",
+   "tur": "model",
+   "batch": 1,
+   "macs_per_window": 6112000,
+   "macs_kaynagi": "manifest extra.macs",
+   "derleme": {
+    "success": true,
+    "subgraphs": 1,
+    "nodes_delegated": 11,
+    "nodes_total": 11
+   },
+   "arka_uclar": {
+    "tidl": {
+     "durum": "atlandı",
+     "neden": "kuru çalıştırma (TINY_AERO_DRY_RUN=1): TIDL denenmez"
+    },
+    "cpu": {
+     "durum": "olculdu",
+     "aktif": "cpu",
+     "oturum_saglayicilari": [
+      "CPUExecutionProvider"
+     ],
+     "bosta": {
+      "n": 2000,
+      "mean_ms": 0.411710648,
+      "p50_ms": 0.372882,
+      "p90_ms": 0.43056210000000006,
+      "p99_ms": 1.6161025999999998,
+      "min_ms": 0.354842,
+      "max_ms": 3.397303,
+      "std_ms": 0.20806621095972092,
+      "jitter_p99_p50_ms": 1.2432206,
+      "process_cpu_ms_per_run": 0.38154360000000004,
+      "process_cpu_share_of_wall": 0.9244203889908013,
+      "butce_s": 15.0,
+      "isinma_cagrisi": 100,
+      "olculen_sure_s": 0.825476384
+     },
+     "yuk_altinda": {
+      "n": 2000,
+      "mean_ms": 0.46276117,
+      "p50_ms": 0.3685825,
+      "p90_ms": 0.3924589,
+      "p99_ms": 0.8521981999999999,
+      "min_ms": 0.354883,
+      "max_ms": 25.25749,
+      "std_ms": 1.3114579265839945,
+      "jitter_p99_p50_ms": 0.4836156999999999,
+      "process_cpu_ms_per_run": 0.37321582000000003,
+      "process_cpu_share_of_wall": 0.8049268068020278,
+      "butce_s": 15.0,
+      "isinma_cagrisi": 100,
+      "olculen_sure_s": 0.927328589
+     },
+     "yuk": {
+      "surec": 1,
+      "biten_surec": 1,
+      "dongu_sayilari": [
+       3079
+      ],
+      "tur": "saf Python meşgul döngü (multiprocessing, spawn)"
+     },
+     "yuk_etkisi": {
+      "p50_ms": 0.9884695426435173,
+      "p99_ms": 0.5273168918854533,
+      "std_ms": 6.303079777032498
+     },
+     "ort_profili": {
+      "durum": "atlandı",
+      "neden": "--no-profile"
+     }
+    }
+   },
+   "pencere_basina": {
+    "cpu": {
+     "bosta": {
+      "p50_ms": 0.372882,
+      "p99_ms": 1.6161025999999998,
+      "process_cpu_ms": 0.38154360000000004
+     },
+     "yuk_altinda": {
+      "p50_ms": 0.3685825,
+      "p99_ms": 0.8521981999999999,
+      "process_cpu_ms": 0.37321582000000003
+     }
+    }
+   }
+  }
+ ],
+ "tamamlandi": true,
+ "sure_s": 6.186359909828752,
+ "o1_tidl_olcumu": false,
+ "uyari": "TIDL ölçülmedi, kuru çalıştırma ya da kart dışı (x86 emülasyonu): bu dosya O1 hızlandırıcı ölçümü DEĞİLDİR (yalnızca yazılımın sınaması)"
+}

@@ -1,0 +1,24 @@
+{
+ "model": "tmn-w2-375hz-dcyf-v1",
+ "dizin": "E09w2",
+ "pencere": 258,
+ "girdi": "doğrulama bölmesinden ham pencereler, modelin manifestiyle normalize; batch 1",
+ "ortam": {
+  "kart_modeli": null,
+  "mimari": "aarch64",
+  "kuru_calistirma": true
+ },
+ "cpu": {
+  "durum": "olculdu",
+  "saglayicilar": [
+   "CPUExecutionProvider"
+  ],
+  "dogruluk": 0.9302325581395349
+ },
+ "tidl": {
+  "durum": "atlandı",
+  "neden": "kuru çalıştırma (TINY_AERO_DRY_RUN=1): TIDL denenmez"
+ },
+ "uyari": "KURU ÇALIŞTIRMA: TIDL denenmedi; bu dosya O1 sonucu ve ADR-0026 (D) sonucu DEĞİLDİR",
+ "o1_tidl_olcumu": false
+}

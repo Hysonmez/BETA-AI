@@ -377,3 +377,22 @@ def test_committed_result_is_negative_and_no_optional_model_folder_was_added():
     man = json.loads((wm.BENCH / "bundle_manifest.json").read_text())
     assert man["bilgi_amacli"] is True and man["aday"] == "E09w2" and man["pencere_sayisi"] == 258
     assert not any("test" in rel for rel in man["dosyalar"])
+
+
+def test_committed_dry_run_is_raw_script_output_and_not_a_board_result():
+    d = wm.BENCH / "kuru_calistirma_arm64"
+    assert not (wm.BENCH / "kuru_calistirma_arm64.json").exists()  # the hand-made digest was replaced
+    man = json.loads((wm.BENCH / "bundle_manifest.json").read_text())
+    pk = json.loads((d / "paket_denetimi.json").read_text())
+    assert pk["paket_tutuyor"] is True and pk["paket_sha256"] == man["paket_sha256"]
+    assert json.loads((d / "oturum.json").read_text())["kuru_calistirma"] is True
+    perf = json.loads((d / "genis_perf.json").read_text())
+    assert perf["o1_tidl_olcumu"] is False and perf["ortam"]["kuru_calistirma"] is True
+    assert all(v["arka_uclar"]["tidl"]["durum"] == "atlandı" for v in perf["varyantlar"])
+    for key in man["modeller"]:
+        k = json.loads((d / f"karar_{key}.json").read_text())
+        assert k["gecerli"] is False and k["gecti"] is None and k["bilgi_amacli"] is True
+    assert json.loads((d / "karar.json").read_text()) == json.loads((d / f"karar_{man['aday']}.json").read_text())
+    for f in d.iterdir():
+        t = f.read_text()
+        assert "/home/" not in t and "/Users/" not in t and "/team" not in t and "/tmp" not in t, f

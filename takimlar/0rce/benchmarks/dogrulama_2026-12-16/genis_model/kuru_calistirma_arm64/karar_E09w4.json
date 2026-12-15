@@ -1,0 +1,26 @@
+{
+ "adr": "docs/adr/0026-wide-model-accelerator.md",
+ "kural": "D",
+ "aday": "tmn-w4-375hz-dcyf-v1",
+ "kontroller": {
+  "gecikme": {
+   "tidl_p50_ms": null,
+   "cpu_p50_ms": 0.372882,
+   "kosul": "TIDL p50 < CPU p50 (batch 1, boşta)",
+   "gecerli": false,
+   "gecti": null
+  },
+  "uyum": {
+   "argmax_uyumu": null,
+   "esik": 0.98,
+   "n": null,
+   "gecerli": false,
+   "gecti": null
+  }
+ },
+ "gecerli": false,
+ "gecti": null,
+ "bilgi_amacli": true,
+ "not": "aday kart dışı A–C kuralını geçmedi (ADR-0026 sonucu olumsuz); bu ölçüm yalnızca bilgi amaçlıdır, karar ve jüri modeli değişmez",
+ "uyari": "geçerli bir O1 TIDL ölçümü yok (kuru çalıştırma, kart dışı ya da TIDL açılmadı): bu dosya ADR-0026 (D) sonucu DEĞİLDİR"
+}

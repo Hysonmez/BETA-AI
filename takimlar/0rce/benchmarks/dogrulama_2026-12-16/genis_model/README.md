@@ -13,12 +13,14 @@ konteynerine yalnızca `train`/`val` dosyaları bağlandı).
 | `saglamlik.json` | `training/robustness.py` çıktısı (6 aday koşusu + E08yfw yeniden hesap; E08yfw kayıtlı değerlerle farkı 0,0) |
 | `derleme/E09w2/`, `derleme/E09w4/` | TIDL derleme raporu (`compile_report.json`) ve x86 emülasyon karşılaştırması (`emulate_report.json`) |
 | `bundle_manifest.json` | Kart paketi (`wide_model_bundle.tar.gz`, 1.568.897 bayt) SHA256 listesi; paket repoda değil |
-| `kuru_calistirma_arm64.json` | Kart betiğinin ARM64 konteynerde kuru çalıştırması (kart DEĞİL; gecikme sayısı yazılmadı) |
+| `kuru_calistirma_arm64/` | Kart betiğinin ARM64 konteynerde `--dry-run` ham çıktıları, değiştirilmeden (kart DEĞİL; CPU sayıları genel amaçlı sunucudan, kullanılmaz) |
 
 ## (A) Doğruluk ve sağlamlık (doğrulama bölmesi)
 
 Eğitim: derleme/eğitim sunucusunda Docker (`tiny-aero-train:py310-torch251`), 3 paralel konteyner × 2 CPU, 2 iş
-parçacığı; kod b9f7241. Eğitim/doğrulama SHA256'ları E08yfw ile aynı (`karar_a_c.json`).
+parçacığı; ön kayıt commit'i b9f7241'den sonra. Koşu dosyaları (`run.json`) commit'i kaydetmedi (`git_sha` =
+`unknown`, kod konteynere `.git` olmadan kopyalandı); sıra yalnızca dosya zaman damgalarıyla destekleniyor (ADR
+"Plandan sapmalar" 5). Eğitim/doğrulama SHA256'ları E08yfw ile aynı (`karar_a_c.json`).
 
 | Aday | MAC/pencere | Parametre | Tohum | val macro F1 | flip180x | rot_random | Eğitim (s) |
 |---|---|---|---|---|---|---|---|
@@ -72,15 +74,22 @@ sudo bash scripts/board_wide_model_check.sh        # ölçüm -> benchmarks/o1_<
 bash scripts/board_wide_model_check.sh --plan      # yalnızca süre planı
 ```
 
+Kural D kararı paketteki her aday için yazılır: `karar_E09w2.json`/`OZET_E09w2.md` ve `karar_E09w4.json`/
+`OZET_E09w4.md`; `karar.json`/`OZET.md` paket listesindeki aday (E09w2) için aynı dosyanın kopyasıdır. Paket yalnızca
+başarılı bir kart oturumundan sonra silinir; `--dry-run`'da hiç silinmez.
+
 Plan (betiğin kendi tahmini, ölçüm değil): 3 model (2 aday + jüri çapası) × 2 arka uç, gecikme ~270 s, uyum ~270 s;
 kesin üst sınır 3600 s (yalnızca takılmada). Paket SHA256'sı denetlenir, paket `/tmp` altında geçici klasöre açılır
 ve çıkışta silinir; paket kurulmaz, reboot yapılmaz, `/boot`'a dokunulmaz.
 
-**ARM64 kuru çalıştırma (kart DEĞİL):** `kuru_calistirma_arm64.json`. ARM64 doğrulama sunucusunda
-`tiny-aero-arm64:ubuntu2204` konteyneri (numpy 1.21.5, onnxruntime 1.15.1, `--network none`), gerçek paketle
-`--dry-run`: paket SHA256 tuttu (14 dosya), 3 modelin CPU yarısı ölçüldü, TIDL bilerek denenmedi, uyum dosyaları
-yalnızca CPU yarısıyla yazıldı, karar "sonuç yok (geçerli O1 TIDL ölçümü değil)", paket ve açılmış kopya silindi;
-toplam 8 s. Gecikme sayıları kart olmadığı için yazılmadı.
+**ARM64 kuru çalıştırma (kart DEĞİL):** `kuru_calistirma_arm64/`, betiğin ham çıktıları (yol temizliği betiğin
+kendisinde; dosyalar elle değiştirilmedi). ARM64 doğrulama sunucusunda `tiny-aero-arm64:ubuntu2204` konteyneri
+(`--network none`, `--cpus 1.5`), gerçek paketle (SHA256 `8862998c…`) `--dry-run`: `paket_denetimi.json` paket
+tuttu (14 dosya); `genis_perf.json` 3 modelin yalnızca CPU yarısı, TIDL "atlandı"; `uyum_*.json` yalnızca CPU yarısı;
+`karar_E09w2.json`, `karar_E09w4.json` (ve `karar.json`) "geçerli değil, sonuç yok", bilgi amaçlı; `oturum.json`
+toplam 7 s, `repo_commit` `unknown` (konteynerde `.git` yok; kod commit 2abee21'den `git archive` ile). Konsolda
+"paket duruyor" yazdı ve paket koşudan sonra yerindeydi; açılmış kopya silindi. `genis_perf.json` ve `konsol.txt`
+içindeki CPU gecikmeleri genel amaçlı bir ARM64 sunucudan gelir; O1 sayısı değildir ve hiçbir yerde kullanılmaz.
 
 ## Üretim
 
