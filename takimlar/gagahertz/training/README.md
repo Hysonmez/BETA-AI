@@ -97,6 +97,10 @@ diğer klipler değişmez). `temiz` işaretlenen klip aday olur: sınıfı 10'da
 sırası gelirse o sınıfın son klibinin yerini alır. Öğretmen etiketleri ve öğrenci eğitimi test setinden
 bağımsızdır (test kayıtları ve gözlemcileri eğitimden zaten çıkarılmıştır); yeniden eğitim gerekmez.
 
+Ek olarak `konusma_tara.py` test kliplerini Silero VAD ve YAMNet ile tarar; ikisinin birden konuşma bulduğu
+klipler `konusma_otomatik.csv`'ye yazılır ve alınmaz. Bu otomatik bir elemedir, dinleme yerine geçmez. Aynı ses
+farklı türlerle yüklenmişse kayıtların hepsi, aynı türle yüklenmişse biri dışındakiler elenir.
+
 ### Bölme (`bol.py`, deterministik)
 
 - **Test: kaydeden bazında ayrık.** Aynı kişinin farklı yazımları ("Philippe Grange" /

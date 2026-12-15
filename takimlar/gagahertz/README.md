@@ -22,7 +22,7 @@ düşülür ve bu yazılır. **Kart üstünde henüz çalıştırılmadı:** aş
 Referans ortam: T3 Gemstone OS Minimal v2026.1 (Ubuntu 22.04) + t3-gem-o1-edgeai 11.0.
 Kartta ek Python paketi gerekmez (`requirements.txt` bilerek boş; numpy ve TIDL'li onnxruntime
 referans imajda hazır). `kurulum.sh` `model/ogrenci-tidl.tar`'ı açar; `degerlendir.sh`
-`src/degerlendir.py`'yi çalıştırır (internetsiz; PC'de 427 örnek ~8 sn).
+`src/degerlendir.py`'yi çalıştırır (internetsiz; PC'de 403 örnek ~8 sn).
 
 ```bash
 # Repo kök dizininden
@@ -70,7 +70,7 @@ $py training/ogretmen/degerlendir_perch.py --test-seti test-seti --cikti /tmp/pe
   olmayan sınıf atlanır). Eşikten bağımsızdır ve az örnekli sınıflara eşit ağırlık verir; izleme
   senaryosunda olasılık sıralaması önemlidir. Ek: top-1 doğruluk ve makro F1. Hepsi numpy
   ([src/metrikler.py](src/metrikler.py)).
-- **Test verisi:** 427 adet 5 sn klip, 51 sınıf, iNaturalist Türkiye (347 kayıt, 142 gözlemci; hiçbiri
+- **Test verisi:** 403 adet 5 sn klip, 51 sınıf, iNaturalist Türkiye (330 kayıt, 141 gözlemci; hiçbiri
   eğitimde değil, gözlemcileri de eğitimden çıkarıldı). Biçim: `test-seti/girdi/*.wav` (32 kHz, mono,
   16-bit, 5 sn) + `etiketler.csv` (`dosya,sinif`) + `siniflar.txt`. Lisanslar ND hariç Creative Commons
   (çoğu CC-BY-NC). Ayrıntı ve seçim kuralları [test-seti/README.md](test-seti/README.md), atıflar
@@ -82,22 +82,27 @@ $py training/ogretmen/degerlendir_perch.py --test-seti test-seti --cikti /tmp/pe
 
 ## Sonuçlar
 
-Aynı test setinde (427 klip, iNaturalist Türkiye), 15 Aralık 2026 (Perch: 13 Aralık). PC: Intel i7-11800H.
+Aynı test setinde (403 klip, iNaturalist Türkiye), 15 Aralık 2026. PC: Intel i7-11800H.
 **Kart üstü ölçüm henüz yok**; kart sütunları doldurulacak.
 
 | Model | Çalıştığı yer | Makro ROC AUC | Top-1 | Makro F1 | Gecikme/pencere (PC) | Gecikme (kart) |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
-| (a) Perch v2, TensorFlow (öğretmen) | PC CPU, 4 iş parçacığı | 0,973 | 0,726 | 0,716 | 489 ms | ölçülmedi |
-| (b) Öğrenci, ONNX float | PC CPU (onnxruntime) | 0,953 | 0,611 | 0,601 | 24,2 ms (log-mel 12,1 + CNN 12,0) | ölçülmedi |
-| (c) Öğrenci, TIDL 8-bit | PC'de TIDL emülasyonu | 0,952 | 0,593 | 0,581 | — (emülasyon hızı anlamsız) | ölçülmedi |
+| (a) Perch v2, TensorFlow (öğretmen) | PC CPU, 4 iş parçacığı | 0,985 | 0,759 | 0,755 | 423 ms | ölçülmedi |
+| (b) Öğrenci, ONNX float | PC CPU (onnxruntime) | 0,968 | 0,638 | 0,636 | 15,6 ms (log-mel 10,7 + CNN 4,9) | ölçülmedi |
+| (c) Öğrenci, TIDL 8-bit | PC'de TIDL emülasyonu | 0,968 | 0,615 | 0,611 | — (emülasyon hızı anlamsız) | ölçülmedi |
 
-- 8-bit nicemleme AUC'yi değiştirmiyor (fark < 0,001); top-1 0,611'den 0,593'e iniyor (tahminlerin %95'i float ile
+- 8-bit nicemleme AUC'yi değiştirmiyor (fark < 0,001); top-1 0,638'den 0,615'e iniyor (tahminlerin %95'i float ile
   aynı). QAT uygulanmadı.
 - Öğretmenin skoru iyimser olabilir: Perch v2 iNaturalist verisiyle de eğitildi; 2024 ve öncesi
   test kayıtlarını görmüş olabilir. Öğrenci bu kayıtların hiçbirini görmedi.
 - Öğrenci doğrulama bölmesinde (Xeno-canto, kaydeden bazında ayrık) AUC 0,987, top-1 0,814;
-  testte (telefon kayıtları, Türkiye) top-1 0,611: alan kayması belirgin.
-- Az kayıtlı türlerde (3–4 kayıt) test metrikleri gürültülüdür; tür bazında tahminler `tahminler.csv`'de.
+  testte (telefon kayıtları, Türkiye) top-1 0,638: alan kayması belirgin.
+- Az klipli türlerde metrikler gürültülüdür (ör. *Motacilla alba* 1, *Anas platyrhynchos* 2 klip). *Spilopelia senegalensis*
+  ve *Pycnonotus xanthopygos* 10'ar klibin hiçbirinde ilk sırada bulunamadı; eğitimde en az kaydı olan türler
+  arasındalar (19 ve 25). Tür bazında döküm: [docs/hata-analizi.md](docs/hata-analizi.md).
+- Test seti 15 Aralık'ta temizlendi: iki algılayıcının konuşma bulduğu klipler ve aynı sesi farklı tür adıyla taşıyan
+  kayıtlar çıkarıldı (427 → 403 klip). Kurallar model sonuçlarından bağımsızdır, ama skorları yükseltti: aynı
+  8-bit model eski sette AUC 0,952, top-1 0,593 alıyordu.
 
 ### Damıtmanın katkısı (alfa karşılaştırması)
 
@@ -106,11 +111,11 @@ değerler ortalama ± standart sapma, float model, PC. Ayar yalnız doğrulamaya
 
 | Alfa | Doğrulama AUC | Doğrulama top-1 | Doğrulama F1 | Test AUC | Test top-1 | Test F1 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1,0 (yalnız gerçek etiket) | 0,978 ± 0,002 | 0,768 ± 0,008 | 0,744 ± 0,009 | 0,917 ± 0,004 | 0,521 ± 0,014 | 0,493 ± 0,005 |
-| **0,5 (ikisi; seçilen)** | 0,984 ± 0,000 | 0,800 ± 0,006 | 0,782 ± 0,007 | 0,947 ± 0,002 | 0,605 ± 0,017 | 0,595 ± 0,011 |
-| 0,0 (yalnız öğretmen) | 0,981 ± 0,001 | 0,699 ± 0,009 | 0,728 ± 0,011 | 0,951 ± 0,004 | 0,605 ± 0,007 | 0,604 ± 0,015 |
+| 1,0 (yalnız gerçek etiket) | 0,978 ± 0,002 | 0,768 ± 0,008 | 0,744 ± 0,009 | 0,935 ± 0,003 | 0,542 ± 0,013 | 0,520 ± 0,005 |
+| **0,5 (ikisi; seçilen)** | 0,984 ± 0,000 | 0,800 ± 0,006 | 0,782 ± 0,007 | 0,961 ± 0,001 | 0,636 ± 0,016 | 0,634 ± 0,014 |
+| 0,0 (yalnız öğretmen) | 0,981 ± 0,001 | 0,699 ± 0,009 | 0,728 ± 0,011 | 0,965 ± 0,005 | 0,634 ± 0,004 | 0,642 ± 0,015 |
 
-Öğretmen, yalnız etiketle eğitime göre test AUC'sini 0,917'den 0,947'ye çıkarıyor. Testte alfa 0,0 ile 0,5
+Öğretmen, yalnız etiketle eğitime göre test AUC'sini 0,935'ten 0,961'e çıkarıyor. Testte alfa 0,0 ile 0,5
 arasındaki fark küçük (3 tohumun sapması düzeyinde); seçim doğrulamaya göre yapıldığından 0,5 korundu.
 Tablo `training/ogrenci/karsilastir.py` ile üretilir.
 
@@ -121,10 +126,21 @@ geniş model seçildi; karta giden, doğrulama AUC'si en yüksek tohumdur (2). T
 
 | Kanallar | Parametre | MAC | Doğrulama AUC | Doğrulama top-1 | Doğrulama F1 | Test AUC | Test top-1 | Test F1 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 48-96-192-384 | 387 bin | 118 M | 0,984 ± 0,000 | 0,800 ± 0,006 | 0,782 ± 0,007 | 0,947 ± 0,002 | 0,605 ± 0,017 | 0,595 ± 0,011 |
-| **96-192-384-768 (seçilen)** | 1,47 M | 459 M | 0,986 ± 0,001 | 0,817 ± 0,005 | 0,800 ± 0,004 | 0,951 ± 0,002 | 0,609 ± 0,011 | 0,600 ± 0,003 |
+| 48-96-192-384 | 387 bin | 118 M | 0,984 ± 0,000 | 0,800 ± 0,006 | 0,782 ± 0,007 | 0,961 ± 0,001 | 0,636 ± 0,016 | 0,634 ± 0,014 |
+| **96-192-384-768 (seçilen)** | 1,47 M | 459 M | 0,986 ± 0,001 | 0,817 ± 0,005 | 0,800 ± 0,004 | 0,966 ± 0,002 | 0,639 ± 0,006 | 0,636 ± 0,001 |
 
 Alfa karşılaştırması dar modelle (48-96-192-384) yapıldı.
+
+## Canlı demo
+
+```bash
+arecord -l                                                  # mikrofonu bul
+python3 src/canli.py --cihaz plughw:1,0 --tarayici 8000     # http://localhost:8000
+```
+
+Son 5 sn her saniye yeniden sınıflanır; olasılık 0,5'in altındaysa "belirsiz" yazılır. `arecord` (alsa-utils) gerekir.
+PC'de dahili mikrofonla, hoparlörden çalınan ve hiçbir sette olmayan 3 kayıtla denendi: bülbül (en çok %85) ve karatavuk
+(%97) bulundu, saksağan bulunamadı ("belirsiz"). Kartta denenmedi.
 
 ## Demo videosu
 
