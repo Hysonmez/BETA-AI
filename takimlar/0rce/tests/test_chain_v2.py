@@ -450,6 +450,27 @@ def test_preregistered_selection_rule():
     assert h.choose([])["spi_hz"] is None
 
 
+def test_selection_records_incomplete_prerun_grid(tmp_path):
+    import json
+
+    h = _v2h()
+    full = [_pre(s, d, 20.0 + i) for i, (s, d) in enumerate((s, d) for s in h.SPI_GRID for d in h.DRAIN_GRID)]
+    c = h.choose(full)
+    assert c["prerun_grid_complete"] and c["grid_missing"] == [] and c["grid_points"] == 6
+    # 7 MHz / drain 12 crashed (no file) and 7 MHz / drain 8 has no CPU figure: both listed, never chosen
+    rows = [r for r in full if r["spi_hz"] != 7_000_000] + [{**_pre(7_000_000, 8, 1.0), "cpu_percent_of_one_core": None}]
+    c = h.choose(rows)
+    assert not c["prerun_grid_complete"] and c["spi_hz"] != 7_000_000
+    assert c["grid_missing"] == [{"spi_hz": 7_000_000, "drain": 8}, {"spi_hz": 7_000_000, "drain": 12}]
+    assert h.choose([])["grid_missing"] and not h.choose([])["prerun_grid_complete"]
+    for r in rows:
+        if r["cpu_percent_of_one_core"] is not None:
+            (tmp_path / f"prerun_{r['spi_hz']}_{r['drain']}.json").write_text(json.dumps(r))
+    assert h.main(["choose", str(tmp_path)]) == 0
+    sel = json.loads((tmp_path / "secim.json").read_text())
+    assert not sel["prerun_grid_complete"] and len(sel["grid_missing"]) == 2
+
+
 def test_v2_verdict_reuses_adr0023_rule_and_checks_v2_settings(tmp_path):
     import json
 
@@ -477,6 +498,13 @@ def test_v2_verdict_reuses_adr0023_rule_and_checks_v2_settings(tmp_path):
     k = json.loads((tmp_path / "karar.json").read_text())
     assert k["fifo_events"]["rest_dlpf_konsol"]["counts"] == {"fifo_reset:overflow": 1}
     assert k["fifo_events"]["rest_dlpf_konsol"]["since_prev_drain_ms"] == [51.2]
+    assert k["prerun_grid_complete"] is None  # old-style secim.json: unknown, and not part of the pass rule
+    (tmp_path / "secim.json").write_text(json.dumps({"spi_hz": 7_000_000, "drain": 12, "prerun_grid_complete": False,
+                                                     "grid_missing": [{"spi_hz": 1_000_000, "drain": 8}]}))
+    assert h.main(["verdict", str(tmp_path)]) == 0  # informational only: an incomplete grid does not fail the check
+    k = json.loads((tmp_path / "karar.json").read_text())
+    assert k["prerun_grid_complete"] is False and k["prerun_grid_missing"] == [{"spi_hz": 1_000_000, "drain": 8}]
+    (tmp_path / "secim.json").write_text(json.dumps({"spi_hz": 7_000_000, "drain": 12}))
     # CPU threshold unchanged: dlpf + 10 points
     (tmp_path / "cpu_ardupilot-1125.json").write_text(json.dumps({"cpu_percent_of_one_core": 41.6, "wall_s": 608}))
     v, *_ = h.judge_v2(tmp_path)
@@ -529,3 +557,30 @@ def test_board_chain_v2_script_usage_and_rules():
     assert budget_s <= 45 * 60
     low = text.lower()
     assert "claude" not in low and "anthropic" not in low
+
+
+def test_profile_records_commit_and_src_hash(tmp_path, monkeypatch):
+    import importlib.util
+    import json
+    from pathlib import Path
+
+    p = Path(__file__).resolve().parents[1] / "scripts" / "chain_v2_profile.py"
+    spec = importlib.util.spec_from_file_location("chain_v2_profile", p)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    monkeypatch.setattr(mod, "_git", lambda: "unknown")  # as in a container without .git
+    monkeypatch.delenv("TINY_AERO_GIT_COMMIT", raising=False)
+    assert mod.git_commit() == "unknown" and mod.git_commit("abc1234") == "abc1234"
+    monkeypatch.setenv("TINY_AERO_GIT_COMMIT", "def5678")
+    assert mod.git_commit() == "def5678" and mod.git_commit("abc1234") == "abc1234"
+    src = tmp_path / "src"
+    (src / "pkg").mkdir(parents=True)
+    (src / "pkg" / "a.py").write_text("x = 1\n")
+    h1 = mod.src_tree_sha256(src)
+    assert h1 == mod.src_tree_sha256(src) and len(h1) == 64
+    (src / "pkg" / "a.py").write_text("x = 2\n")
+    assert mod.src_tree_sha256(src) != h1
+    out = tmp_path / "p.json"
+    assert mod.main(["--out", str(out), "--seconds", "0.2", "--repeats", "1", "--git-commit", "abc1234"]) == 0
+    r = json.loads(out.read_text())
+    assert r["git_commit"] == "abc1234" and r["src_tree_sha256"] == mod.src_tree_sha256()

@@ -521,6 +521,8 @@ class Icm20948Provider(SensorProvider):
         self._last_count: Optional[int] = None  # FIFO count / status of the last drain (event context)
         self._last_status: Optional[int] = None
         self._prev_drain_t: Optional[float] = None  # host time of the last count read
+        self._evt_since: Optional[float] = None  # event log: ms since the previous drain, set by the current drain
+        self._tx_frames: Dict[int, bytes] = {}  # fast drain: cached FIFO read requests by burst size (frames)
         self.speed_hz = int(speed_hz)
 
     # ------------------------------------------------------------------ register access
@@ -1041,14 +1043,14 @@ class Icm20948Provider(SensorProvider):
                 self.startup_flushes += 1
                 self._startup_flag = True
                 if self.event_log:
-                    self._log_event("startup_flush", since_prev_drain_ms=getattr(self, "_evt_since", None))
+                    self._log_event("startup_flush", since_prev_drain_ms=self._evt_since)
                 self._t_anchor = None
                 self._partial_cycles = 0
                 self._last_frame_clock = self._clock()
                 self.reset_fifo()
                 return
             if self.event_log:
-                self._fifo_resync("overflow", since_prev_drain_ms=getattr(self, "_evt_since", None))
+                self._fifo_resync("overflow", since_prev_drain_ms=self._evt_since)
             else:
                 self._fifo_resync("overflow")
             return
@@ -1059,7 +1061,7 @@ class Icm20948Provider(SensorProvider):
             self._partial_cycles += 1
             if self._partial_cycles >= FIFO_PARTIAL_LIMIT:
                 if self.event_log:
-                    self._fifo_resync("misaligned", since_prev_drain_ms=getattr(self, "_evt_since", None))
+                    self._fifo_resync("misaligned", since_prev_drain_ms=self._evt_since)
                 else:
                     self._fifo_resync("misaligned")
             return
@@ -1174,7 +1176,7 @@ class Icm20948Provider(SensorProvider):
 
     def _fast_read_frames(self, n_frames: int) -> bytes:
         """Pop ``n_frames`` frames as one bytes object (transfers of at most ``fifo_max_burst_frames`` frames)."""
-        cache = self.__dict__.setdefault("_tx_frames", {})
+        cache = self._tx_frames
         out = []
         left = n_frames
         while left > 0:

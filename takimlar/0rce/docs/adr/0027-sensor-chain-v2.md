@@ -140,13 +140,24 @@ Kod commit'i `e5215cf` (ön kayıt `b4fd77d`'den sonra). Test seti kullanılmad�
   dinlenme, ana makine gecikmesi + duraklama (taşma / sıfırlama), okuma hatası, yarım yazılmış çerçeve, hiza kayması,
   doyan ve ölü çerçeveler, %4 yavaş yonga, öz-test 8 Hz, boşaltma 4 / 12, olay günlüğü; ayrıca `push_burst` =
   `push` döngüsü (`e1_testleri.txt`, 26/26). ARM64 konteynerde profil betiğinin hızlı denetimi de 5/5 aynı. Bu
-  yüzden ADR-0023 öykünme kural 1 sonucu (0,9031) v2 için de geçerlidir.
+  yüzden ADR-0023 öykünme kural 1 sonucu (0,9031) v2 için de geçerlidir. Kapsam sınırı: meta eşitliği
+  simülatörde geçerlidir, çünkü orada `TEMP_OUT` hep 0 okunur (sıcaklık sabit) ve `SimClock` aktarım sırasında
+  ilerlemez. Kartta v2'nin `temp_c` değeri en çok saniyede bir yenilenir ve çerçevelerden önce okunur (v1 her
+  boşaltmada çerçevelerden sonra okur), bu yüzden meta farklı olabilir; sayım okumasının zaman penceresi (t_a..t_b)
+  de v2'de durum + sayım (+ sıcaklık) aktarımını kapsadığı için biraz daha geniştir. `temp_c`'yi aşağı akışta okuyan
+  yoktur ve saniyede bir sıcaklık okuması ön kayıtta yazılıydı.
 - **E2 (bilgi amaçlı):** giriş örneği başına Python CPU'su (simüle veri yolu hariç), 5 tekrarın ortancası:
 
-  | Ortam | v1 | v2 | v2 / v1 |
-  |---|---|---|---|
-  | Geliştirme Mac'i (arm64) | 7,69 µs | 3,10 µs | 0,403 |
-  | ARM64 konteyner (Neoverse-N1) | 14,92 µs | 6,04 µs | 0,405 |
+  | Ortam | v1 | v2 | v2 / v1 | v2 / v1, veri yolu dahil |
+  |---|---|---|---|---|
+  | Geliştirme Mac'i (arm64) | 7,69 µs | 3,10 µs | 0,403 | 0,654 |
+  | ARM64 konteyner (Neoverse-N1) | 14,92 µs | 6,04 µs | 0,405 | 0,681 |
+
+  Son sütun, okuma döngüsü iş parçacığının toplam CPU'sudur (simüle veri yolunun, yani `SimIcm20948`'in içinde
+  geçen süre dahil; `cpu_total_us_per_input`). Çıkarılan kısım simülatörün kendi maliyetidir; kartta onun yerine
+  `SpidevTransport` (ctypes tamponları, `ioctl` çağrıları) ve çekirdek süresi vardır. v2'nin kartta azalttığı işin
+  bir kısmı (yeniden kullanılan ctypes tamponları, Python'dan daha az `ioctl`) tam bu kısımdadır; bu yüzden iki
+  oran da kartı öngörmez.
 
   `ioctl` / giriş örneği 0,500 → 0,250 (boşaltma başına 4 → 2), SPI aktarımı / giriş örneği 0,500 → 0,376.
   Kartın spidev sistem süresi ve SPI saatinin etkisi bu ölçümde yoktur.
@@ -171,3 +182,10 @@ Kod commit'i `e5215cf` (ön kayıt `b4fd77d`'den sonra). Test seti kullanılmad�
   çalıştırma yolu artık istenen değeri etiket olarak taşır (simülatörde SPI saati yoktur); kart yolu değişmedi. Aynı
   ilk deneme, tam test takımı aynı anda koşarken yapıldı ve öz-test adımında FIFO taşmaları gördü; bu deneme sonuç
   sayılmadı, kuru çalıştırma kanıtı ARM64 konteyner koşusudur.
+- **İnceleme sonrası eklemeler (kural değişmedi):** (1) `board_chain_v2_check.py choose`, ön kayıttaki 6 noktalı
+  ızgarada sonucu olmayan (çöken ya da CPU değeri olmayan) ayarları `secim.json` içinde `grid_missing` olarak listeler
+  ve `prerun_grid_complete` yazar; böyle bir ayar zaten seçilemez, yani temiz sayılmaz. Aynı alan `karar.json`'a
+  yalnızca bilgi olarak geçer; ön kayıt bunu koşul yapmadığı için geçme kuralının dışındadır. (2)
+  `chain_v2_profile.py` artık `--git-commit` (ya da `TINY_AERO_GIT_COMMIT`) ile commit'i ve her durumda
+  `src/` ağacının SHA-256 özetini (`src_tree_sha256`) dosyaya yazar. Mevcut `profil_arm64.json` bu değişiklikten
+  önce üretildi ve `git_commit` "unknown" taşır; yeniden üretilmedi.

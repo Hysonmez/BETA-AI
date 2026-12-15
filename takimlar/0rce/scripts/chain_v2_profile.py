@@ -15,7 +15,9 @@ SIMULATOR, NOT A BOARD MEASUREMENT: the board's spidev ioctl cost, SPI clock and
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import os
 import platform
 import statistics
 import subprocess
@@ -97,6 +99,22 @@ def _git() -> str:
         return "unknown"
 
 
+def src_tree_sha256(root: Path = HERE / "src") -> str:
+    """SHA-256 over the relative paths and bytes of every .py file under src/ (sorted): identifies the code that ran
+    even where there is no .git (e.g. a synced tree in a container)."""
+    h = hashlib.sha256()
+    for p in sorted(root.rglob("*.py")):
+        h.update(p.relative_to(root).as_posix().encode() + b"\0")
+        h.update(p.read_bytes())
+        h.update(b"\0")
+    return h.hexdigest()
+
+
+def git_commit(explicit: str = "") -> str:
+    """--git-commit, else TINY_AERO_GIT_COMMIT, else `git rev-parse` (\"unknown\" without .git)."""
+    return explicit or os.environ.get("TINY_AERO_GIT_COMMIT", "") or _git()
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", required=True)
@@ -104,6 +122,8 @@ def main(argv=None) -> int:
     ap.add_argument("--repeats", type=int, default=5)
     ap.add_argument("--chain", default="ardupilot-1125", choices=sorted(CHAIN_SPECS))
     ap.add_argument("--label", default="", help="environment label written into the file")
+    ap.add_argument("--git-commit", default="", help="commit of the synced tree when there is no .git "
+                    "(default: $TINY_AERO_GIT_COMMIT, then git rev-parse)")
     a = ap.parse_args(argv)
     runs = {"v1": [], "v2": []}
     for r in range(a.repeats):
@@ -120,7 +140,7 @@ def main(argv=None) -> int:
            "label": "SIMULATOR, NOT A BOARD MEASUREMENT", "environment": a.label,
            "platform": {"machine": platform.machine(), "python": platform.python_version(),
                         "system": platform.system()},
-           "git_commit": _git(), "chain": a.chain, "seconds_chip_time": a.seconds, "repeats": a.repeats,
+           "git_commit": git_commit(a.git_commit), "src_tree_sha256": src_tree_sha256(), "chain": a.chain, "seconds_chip_time": a.seconds, "repeats": a.repeats,
            "median": med,
            "ratio_v2_over_v1": {k: med["v2"][k] / med["v1"][k] for k in keys},
            "same_output_v1_v2": same,

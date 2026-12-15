@@ -117,8 +117,9 @@ def choose(results: List[Dict]) -> Dict:
     and the tie goes to the lower SPI clock, then to drain 8. No clean setting: fewest (resets + read errors +
     bus_suspect), then lowest CPU."""
     rows = [r for r in results if r.get("cpu_percent_of_one_core") is not None]
+    grid = grid_status(results)
     if not rows:
-        return {"spi_hz": None, "drain": None, "clean": False, "reason": "no pre-run result"}
+        return {"spi_hz": None, "drain": None, "clean": False, "reason": "no pre-run result", **grid}
     clean = [r for r in rows if prerun_clean(r)]
     if clean:
         best = min(r["cpu_percent_of_one_core"] for r in clean)
@@ -142,7 +143,17 @@ def choose(results: List[Dict]) -> Dict:
                        "output_rate_hz": r.get("output_rate_hz"), "mean_abs_accel_ms2": r.get("mean_abs_accel_ms2"),
                        "bus_suspect_outputs": r.get("bus_suspect_outputs"),
                        "saturated_outputs": r.get("saturated_outputs")} for r in rows],
-            "rule": "docs/adr/0027-sensor-chain-v2.md, Kart protokolü A"}
+            "rule": "docs/adr/0027-sensor-chain-v2.md, Kart protokolü A", **grid}
+
+
+def grid_status(results: List[Dict]) -> Dict:
+    """Which points of the pre-registered SPI x drain grid have a usable pre-run result. A point whose pre-run
+    crashed (no prerun_*.json) or has no CPU figure is listed as missing; it can never be chosen, i.e. it counts as
+    not clean. Information only: the selection rule itself is unchanged."""
+    have = {(r.get("spi_hz"), r.get("drain")) for r in results if r.get("cpu_percent_of_one_core") is not None}
+    missing = [{"spi_hz": s, "drain": d} for s in SPI_GRID for d in DRAIN_GRID if (s, d) not in have]
+    return {"grid_points": len(SPI_GRID) * len(DRAIN_GRID), "grid_missing": missing,
+            "prerun_grid_complete": not missing}
 
 
 def cmd_choose(a) -> int:
@@ -155,7 +166,9 @@ def cmd_choose(a) -> int:
             continue
     c = choose(res)
     (d / "secim.json").write_text(json.dumps(c, indent=1) + "\n")
-    print(json.dumps({k: c[k] for k in ("spi_hz", "drain", "clean", "reason")}))
+    print(json.dumps({k: c[k] for k in ("spi_hz", "drain", "clean", "reason", "prerun_grid_complete")}))
+    if c["grid_missing"]:
+        print(f"   UYARI: ön koşu ızgarası eksik (çöken / sonuçsuz ayarlar temiz sayılmadı): {json.dumps(c['grid_missing'])}")
     if c["spi_hz"] is None:
         return 3
     print(f"{c['spi_hz']} {c['drain']}")
@@ -209,6 +222,8 @@ def cmd_verdict(a) -> int:
     v, cand, ref, sel = judge_v2(out_dir, quick=a.quick)
     events = {p.stem: fifo_events_of(p) for p in sorted(out_dir.glob("*_konsol.txt"))}
     res = {"verdict": v, "candidate_rest": cand, "reference_rest_dlpf": ref, "prerun_choice": sel,
+           # information only, outside the pass rule (the pre-registration does not make it a condition)
+           "prerun_grid_complete": sel.get("prerun_grid_complete"), "prerun_grid_missing": sel.get("grid_missing"),
            "fifo_events": events,
            "note": "ADR-0027 board check; the classifier accuracy on the board is NOT measured (no labelled "
                    "vibration)"}
