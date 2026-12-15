@@ -1035,9 +1035,10 @@ def run_benchmark(
     if latencies:
         avg_latency = float(np.mean(latencies))
         p95_latency = float(np.percentile(latencies, 95))
-        fps = (len(latencies) / max(wall_sec, 1e-6)) if active_cores >= 2 and wall_sec > 0.0 else (1000.0 / avg_latency)
+        fps = (len(latencies) / wall_sec) if wall_sec > 0.0 else (1000.0 / avg_latency)
+        infer_fps = 1000.0 / max(avg_latency, 1e-6)
     else:
-        avg_latency = p95_latency = fps = 0.0
+        avg_latency = p95_latency = fps = infer_fps = 0.0
 
     ek_metrikler = {
         "mAP@0.5:0.95": round(map5095, 4),
@@ -1045,6 +1046,7 @@ def run_benchmark(
         "map_50_95": round(map5095, 4),
         "ar_100": round(ar100, 4),
         "aktif_c7x_cekirdek": active_cores,
+        "cikarim_fps": round(infer_fps, 1),
     }
     if c7x_latencies:
         ek_metrikler["c7x_ort_ms"] = round(float(np.mean(c7x_latencies)), 2)

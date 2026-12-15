@@ -8,16 +8,16 @@ Havalimanı pist ve taksi yollarındaki vida, somun, rondela, tel, el aleti ve p
 
 Bu proje, Texas Instruments AM67A işlemcili T3 Gemstone O1 kartının 4 TOPS gücündeki C7x DSP / MMA derin öğrenme hızlandırıcısını kullanarak FOD tespitini tamamen kart üzerinde, bulut bağlantısı olmadan ve düşük gecikmeyle gerçekleştirir. İki aşamalı hibrit çıkarım mimarisi:
 
-1. Donanım hızlandırıcılı tam-graf evrişimsel algılama (`YOLOX-tiny-lite` + `uint8` giriş dönüşümü + TIDL INT8 / karma hassasiyet; canlı kamerada çift C7x mevcutsa `c7x_1` tam kare + `c7x_2` merkez pist yakınlaştırma `--dual-zoom`).
-2. FOD problemine özgü CPU üzerinde çalışan sınıf oylamalı iki aşamalı ByteTrack tarzı zamansal kalıcılık takibi (`FODTracker`), durağan/hareketli ayrımı, kart üstü `ICM-20948` SPI IMU sarsıntı koruması, 3×3 pist sektör haritası, kalıcı olay günlüğü ve kanıt fotoğrafı kayıtlı canlı Web FOD Radar arayüzü.
+1. Donanım hızlandırıcılı tam-graf evrişimsel algılama (`YOLOX-s-lite` + `uint8` giriş dönüşümü + TIDL INT8 / 16-bit karma hassasiyet; canlı kamerada çift C7x mevcutsa `c7x_1` tam kare + `c7x_2` dinamik hedef yakınlaştırma `--dual-zoom`).
+2. FOD problemine özgü CPU üzerinde çalışan sınıf oylamalı iki aşamalı ByteTrack tarzı zamansal kalıcılık takibi (`FODTracker`), piksel+kutu tabanlı boş pist arka plan kalibrasyonu (`StaticBackgroundCalibrator`), opsiyonel hibrit değişim tespiti (`UnknownFOD`), kart üstü `ICM-20948` SPI IMU sarsıntı koruması, 3×3 pist sektör haritası, MP4/fotoğraf/CSV/JSON kanıt kayıtlı canlı Web FOD Radar arayüzü.
 
 ## Donanım düzeneği
 
 - **Geliştirme kartı:** T3 Gemstone O1 (TI AM67A, 4 TOPS C7x/MMA hızlandırıcı)
-- **Kamera:** Logitech HD 720p USB UVC Kamera (USB 2.0, V4L2 MJPG 1280×720 @ 30 FPS, `/dev/video-usb-cam0` / `/dev/v4l/by-id` öncelikli otomatik tarama ve USB yeniden bağlanma koruması)
+- **Kamera:** Logitech C310 HD 720p USB UVC Kamera (`1280×720 MJPG @ 30 FPS`) veya Raspberry Pi Camera v1.3 (`OV5647`, 22→15 pin CSI0, `1296×972 RAW10` + yazılım AE/AWB/Gamma ISP)
 - **Yardımcı Sensör:** T3 Gemstone O1 dahili 9 eksen `ICM-20948` SPI IMU (`/dev/spidev0.3` üzerinden sarsıntı algılama, sensör yoksa otomatik devre dışı)
 - **Güç:** USB-C PD (5-9V / 3A)
-- **Demo ortamı:** Pist şeridi maketi, gerçek FOD nesneleri (vida, somun, rondela, tel, el aletleri, plastik parçalar) ve Minimal OS üzerinden tarayıcıyla izlenen yerel Web FOD Radar paneli (`http://<o1-ip>:8080`)
+- **Demo ortamı:** Pist şeridi maketi, gerçek FOD nesneleri (vida, somun, rondela, tel, el aletleri, plastik parçalar) ve Minimal OS üzerinden tarayıcıyla izlenen yerel ATC Mission Control Web FOD Radar paneli (`http://<o1-ip>:8080`)
 
 ![Düzenek](docs/duzenek.jpg)
 
@@ -37,31 +37,43 @@ sudo python3 olcum/calistir.py --takim ergene-core
 
 ## Model
 
-- **Mimari:** YOLOX-tiny-lite (`CSPDarknet` + `YOLOXPAFPN` + `YOLOXHead`, `ReLU` aktivasyonu, `widen_factor=0.375`), giriş boyutu `416×416` BGR (`uint8`, `[0, 255]`, sol-üst köşe hizalı letterbox, dolgu değeri `114`).
-- **Model biçimi:** ONNX (`model.onnx`, graf girişi `uint8` → dahili `Cast` ile tam-graf C7x aktarımı) + `model.prototxt` + TI TIDL AM67A derlenmiş artifact klasörü (`model/artifacts/`).
-- **Model dosyaları:** `takimlar/ergene-core/model/` altında (`model.onnx`, `model.prototxt`, `artifacts/`, `siniflar.txt` veya büyük dosyalar için `indir.txt`).
+- **Mimari:** YOLOX-s-lite (`CSPDarknet` + `YOLOXPAFPN` + `YOLOXHead`, `ReLU` aktivasyonu, `widen_factor=0.5`), giriş boyutu `416×416` BGR (`uint8`, `[0, 255]`, sol-üst köşe hizalı letterbox, dolgu değeri `114`).
+- **Model biçimi:** ONNX (`model.onnx`, graf girişi `uint8` → dahili `Cast` ile tam-graf C7x aktarımı) + `model.prototxt` (`confidence_threshold: 0.01`) + TI TIDL AM67A derlenmiş artifact klasörü (`model/artifacts/`, `0x20250429` O1 firmware uyumlu).
+- **Model dosyaları:** `takimlar/ergene-core/model/` altında (`model.onnx`, `model.prototxt`, `artifacts/`, `siniflar.txt`, `SHA256SUMS`).
 - **Görev türü:** Nesne tespiti (31 sınıf).
-- **Başarım metriği ve gerekçesi:** Ana metrik `mAP@0.5`; pist üzerindeki vida, somun, çivi ve tel gibi milimetrik nesnelerde kaçırılan her cisim motor hasarı riski taşıdığı için 0.5 IoU eşiğinde yüksek geri çağırma (recall) ve sınıf dengeli doğruluk en uygun ölçüttür. İkincil metrikler olarak `mAP@0.5:0.95`, `AR@100`, `FPS`, ortalama gecikme (ms) ve p95 gecikme (ms) raporlanır.
-- **Eğitim verisi:** FOD-A v2.1 veri seti (arXiv:2110.03072, Academic/Research lisansı, 400×400, 31 sınıf: `AdjustableClamp`, `AdjustableWrench`, `Battery`, `Bolt`, `BoltNutSet`, `BoltWasher`, `ClampPart`, `Cutter`, `FuelCap`, `Hammer`, `Hose`, `Label`, `LuggagePart`, `LuggageTag`, `MetalPart`, `MetalSheet`, `Nail`, `Nut`, `PaintChip`, `Pen`, `PlasticPart`, `Pliers`, `Rock`, `Screw`, `Screwdriver`, `SodaCan`, `Tape`, `Washer`, `Wire`, `Wood`, `Wrench`).
-- **Test verisi ve veri sızıntısı önleme:** `test-seti/` klasöründe YOLO normalize biçiminde 300 görüntü ve etiket bulunur (`siniflar.txt`, `goruntuler/`, `etiketler/`). FOD-A 151 video sekansının 15 FPS ardışık karelerinden oluştuğu için rastgele kare bölmesi zamansal veri sızıntısına (data leakage) yol açmaktadır. Bu projede 28 çoklu-sekans sınıfı tamamen ayrık video sekanslarıyla (~%80 eğitim / ~%20 doğrulama) bölünmüş, tek sekanslı 3 sınıfta (`AdjustableWrench`, `Tape`, `Wood`) ise ilk %72 eğitim ve son %18 doğrulama arasına %10'luk zamansal karantina tamponu bırakılmıştır. `test-seti/` yalnızca sızıntısız doğrulama kümesinden, 31 sınıfı ve 6 çevre koşulunu (`Dry/Wet × Bright/Dim/Dark`) kapsayacak şekilde üretilmiştir.
-- **Eğitim süreci:** `edgeai-tensorlab` (`edgeai-mmdetection`) altyapısıyla `YOLOX-tiny-lite` üzerinde 45 epoch fine-tuning. Küçük FOD nesnelerinin yok olmasını önlemek için `RandomAffine` ölçek aralığı `(0.5, 1.5)` ile sınırlandırılmış, iç mekân ve masaüstü zemin genellemesi için genişletilmiş `YOLOXHSVRandomAug(hue_delta=10, saturation_delta=45, value_delta=45)` uygulanmış, 31 sınıf arasındaki dengesizliği gidermek için LVIS tekrar katsayılı (repeat-factor) örnekleme kullanılmış ve seyrek sınıflar dışındaki uzun video sekansları 2 adımlı zamansal seyreltmeyle dengelenmiştir. Eğitim betiği `training/train.py` altındadır.
-- **Hızlandırıcıya derleme:** TI `tidl-tools` (`11_00_06_00`, hedef `AM67A`, `platform=J7`, `version=11.1`, `c7x_firmware_version=11_00_00_00`) ile `TIDLCompilationProvider` kullanılarak 8-bit per-channel PTQ (`quantization_scale_type=4`) + ilk konvolüsyon ve 9 tespit başı katmanında 16-bit karma hassasiyet (`output_feature_16bit_names_list`) uygulanmıştır. Kalibrasyon kümesi tüm 31 sınıfı ve 6 hava/ışık koşulunu kapsayan 64 katmanlı örnekten oluşur.
-- **Hızlandırıcıda / CPU'da çalışan kısım:** `uint8 → float` giriş dönüşümü (`Cast`), `CSPDarknet` omurgası, `YOLOXPAFPN` boyun katmanları, `YOLOXHead` konvolüsyonları ve kutu çözme/NMS (`TIDL_DetectionOutputLayer`) düğümlerinin tamamı ONNX Runtime `TIDLExecutionProvider` ile AM67A C7x/MMA hızlandırıcısında çalışır (benchmark modunda 2× C7x paralel oturum, canlı kamerada isteğe bağlı `c7x_1` tam kare + `c7x_2` merkez yakınlaştırma `--dual-zoom`). Sol-üst köşe hizalı yeniden boyutlandırma (`preprocess_corner`), isteğe bağlı düşük ışık LUT gamma iyileştirmesi (`apply_lowlight_lut`), çıktı koordinat ölçekleme (`decode_outputs`), sınıf oylamalı iki aşamalı FOD kalıcılık takibi (`FODTracker`), `ICM-20948` SPI IMU sarsıntı koruması, 3×3 pist sektör haritası, kalıcı olay günlüğü ve gömülü MJPEG Web FOD Radar sunucusu ARM CPU üzerinde çalışır.
-- **Hazır model kullanıldıysa:** TI `edgeai-modelzoo` `yolox_tiny_lite_416x416_20220217_checkpoint.pth` (Megvii YOLOX tabanlı, Apache-2.0 lisansı) FOD-A veri seti üzerinde yeniden eğitilmiştir.
+- **Başarım metriği ve gerekçesi:** Ana metrik `mAP@0.5`; pist üzerindeki vida, somun, çivi ve tel gibi milimetrik nesnelerde kaçırılan her cisim motor hasarı riski taşıdığı için 0.5 IoU eşiğinde yüksek geri çağırma (recall) ve sınıf dengeli doğruluk en uygun ölçüttür. İkincil metrikler olarak `mAP@0.5:0.95`, `AR@100`, uçtan uca toplu iş hacmi (`FPS = N / wall_sec`), ortalama / p95 çıkarım gecikmesi (ms) ve saf C7x silikon süresi (`c7x_ort_ms`) raporlanır.
+- **Eğitim verisi:** FOD-A v2.1 veri seti (arXiv:2110.03072, Academic/Research lisansı, 400×400, 31 sınıf: `AdjustableClamp`, `AdjustableWrench`, `Battery`, `Bolt`, `BoltNutSet`, `BoltWasher`, `ClampPart`, `Cutter`, `FuelCap`, `Hammer`, `Hose`, `Label`, `LuggagePart`, `LuggageTag`, `MetalPart`, `MetalSheet`, `Nail`, `Nut`, `PaintChip`, `Pen`, `PlasticPart`, `Pliers`, `Rock`, `Screw`, `Screwdriver`, `SodaCan`, `Tape`, `Washer`, `Wire`, `Wood`, `Wrench`) + sızıntısız 2.000 boş zemin negatif kırpması.
+- **Test verisi ve veri sızıntısı önleme:** `test-seti/` klasöründe YOLO normalize biçiminde 300 görüntü ve etiket bulunur (`siniflar.txt`, `goruntuler/`, `etiketler/`). FOD-A 151 video sekansının 15 FPS ardışık karelerinden oluştuğu için rastgele kare bölmesi zamansal veri sızıntısına (data leakage) yol açmaktadır. Bu projede 28 çoklu-sekans sınıfı tamamen ayrık video sekanslarıyla (~%80 eğitim / ~%20 doğrulama) bölünmüş, tek sekanslı 3 sınıfta (`AdjustableWrench`, `Tape`, `Wood`) ise ilk %72 eğitim ve son %18 doğrulama arasına %10'luk zamansal karantina tamponu bırakılmıştır. `test-seti/` yalnızca sızıntısız doğrulama kümesinden, 31 sınıfı ve 6 çevre koşulunu (`Dry/Wet × Bright/Dim/Dark`) kapsayacak şekilde üretilmiştir; eğitim ve TIDL kalibrasyonunda kesinlikle kullanılmamıştır.
+- **Eğitim süreci:** `edgeai-tensorlab` (`edgeai-mmdetection`) altyapısıyla `YOLOX-s-lite` üzerinde 30 epoch (`ep25_ema` ağırlığı seçildi) fine-tuning. Küçük FOD nesnelerinin yok olmasını önlemek için `RandomAffine` ölçek aralığı `(0.5, 1.5)` ile sınırlandırılmış, boş zemin sahte tespitlerini azaltmak için 2.000 sızıntısız negatif kırpma eklenmiş, renk/ışık genellemesi için `YOLOXHSVRandomAug` uygulanmıştır.
+- **Hızlandırıcıya derleme:** TI `tidl-tools` (`11_00_06_00`, hedef `AM67A`, `platform=J7`, `version=11.1`, `c7x_firmware_version=11_00_00_00`) ile `TIDLCompilationProvider` kullanılarak 8-bit per-channel PTQ (`quantization_scale_type=4`) + ilk konvolüsyon ve 9 tespit başı katmanında 16-bit karma hassasiyet (`output_feature_16bit_names_list`) uygulanmıştır. Kalibrasyon kümesi tüm 31 sınıfı ve 6 hava/ışık koşulunu kapsayan sızıntısız örneklerden oluşur.
+- **Hızlandırıcıda / CPU'da çalışan kısım:** `uint8 → float` giriş dönüşümü (`Cast`), `CSPDarknet` omurgası, `YOLOXPAFPN` boyun katmanları, `YOLOXHead` konvolüsyonları ve kutu çözme/NMS (`TIDL_DetectionOutputLayer`) düğümlerinin tamamı ONNX Runtime `TIDLExecutionProvider` ile AM67A C7x/MMA hızlandırıcısında çalışır (`270/270` düğüm, `0` CPU fallback). Yeniden boyutlandırma (`preprocess_corner`), çıktı koordinat ölçekleme (`decode_outputs`), arka plan kalibrasyonu (`StaticBackgroundCalibrator`), `FODTracker`, `ICM-20948` SPI IMU ve gömülü Web FOD Radar sunucusu ARM CPU üzerinde çalışır.
+- **Hazır model kullanıldıysa:** TI `edgeai-modelzoo` `yolox_s_lite` (Megvii YOLOX tabanlı, Apache-2.0 / BSD-3-Clause lisansı) FOD-A veri seti üzerinde yeniden eğitilmiştir.
 
 ## Sonuçlar
 
-300 görüntülük sızıntısız FOD-A test seti (`test-seti/`) üzerinde gerçek **T3 Gemstone O1 (`TI AM67A / J722S`, `t3-gem-o1-edgeai 11.0`, `SDK 11_00_00`)** donanım ölçümleri ve TI `edgeai-tidl-tools 11_00_06_00` (`1` alt grafik, `270/270` düğüm C7x+MMA üzerinde, `0` CPU fallback, `3.21 GMAC`, ~26.9 MB model + artifact) sonuçları aşağıdadır:
+Ölçüm şeffaflığı adına **çevrimdışı toplu değerlendirme iş hacmi (`olcum/calistir.py`)** ile **gerçek zamanlı canlı kamera uçtan uca akış hızı (`infer.py --camera`)** ayrı ayrı raporlanmıştır. `engine.py` içindeki `fps` metriği tüm çalışma modlarında (Çift C7x, Tek C7x ve ARM CPU) aynı **duvar saati uçtan uca toplu iş hacmi (`N / wall_sec`: disk okuma + ön işleme + çıkarım + kutu çözme dahil)** formülüyle hesaplanır; saf `sess.run()` hızı ise ayrıca `ek_metrikler.cikarim_fps` alanında verilir.
 
-| Çalışma Modu (T3 Gemstone O1 Donanımı) | `mAP@0.5` | `mAP@0.5:0.95` | `AR@100` | `FPS` | Gecikme ort / p95 (ms) | Saf C7x (`c7x_ort_ms`) | Hızlanma |
+### 1. Çevrimdışı Toplu Değerlendirme (`olcum/calistir.py` — 300 görsel, `test-seti/`, internetsiz)
+
+Gerçek **T3 Gemstone O1 (`TI AM67A / J722S`, `t3-gem-o1-edgeai 11.0`, `SDK 11_00_00`)** donanım ölçümleri (`1` alt grafik, `270/270` düğüm C7x+MMA üzerinde, `0` CPU fallback, `DDR_SHARED_MEM: 16 alloc / 16 free / 0 open`):
+
+| Model / Donanım Modu (T3 Gemstone O1) | `mAP@0.5` | `mAP@0.5:0.95` | `AR@100` | Toplu İş Hacmi (`N / wall_sec`) | Tek Kare Çıkarım ort / p95 (ms) | Saf C7x (`c7x_ort_ms`) | Toplam `calistir.py` Süresi |
 |---|---|---|---|---|---|---|---|
-| **Çift C7x+MMA (`c7x_1 + c7x_2`, 4 TOPS — Resmi `calistir.py`)** | **`0.6229`** | **`0.5176`** | **`0.5798`** | **`111.7 FPS`** | **`14.7 / 16.5 ms`** | **`12.42 ms`** | **`93.1×`** |
-| **Tek C7x+MMA (`c7x_1`, 2 TOPS — `--cores 1`)** | `0.6229` | `0.5176` | `0.5798` | `72.7 FPS` | `13.8 / 14.9 ms` | `11.89 ms` | `60.6×` |
-| **ARM Cortex-A53 CPU (FP32 — `--cpu-only`)** | `0.6308` | `0.5266` | `0.6046` | `1.2 FPS` | `842.1 / 1792.0 ms` | — | `1.0×` |
+| **Mevcut `YOLOX-s-lite` — Çift C7x+MMA (4 TOPS, Resmi `calistir.py`)** | **`0.6661`** | **`0.5375`** | **`0.6081`** | **`103.3 FPS`** | **`17.8 / 18.5 ms`** | **`15.92 ms`** | **`8.67 sn`** |
+| Önceki `YOLOX-tiny-lite` — Çift C7x+MMA (Referans Baseline) | `0.6229` | `0.5176` | `0.5798` | `111.7 FPS` | `14.7 / 16.5 ms` | `12.42 ms` | `7.41 sn` |
 
-- **Niceleme ve hızlanma dengesi (O1 ARM FP32 → AM67A INT8+16-bit):** `mAP@0.5` yalnızca `-0.0079` (`%98.7` doğruluk korunumu) farkla **93.1× daha yüksek iş hacmi** (`1.2 FPS → 111.7 FPS`) ve **57.3× daha düşük ortalama gecikme** (`842.1 ms → 14.7 ms`) elde edilmiştir.
-- **Tam-graf C7x aktarımı ve bellek güvenliği:** `uint8` giriş katmanı ve tespit başı 16-bit karma hassasiyeti sayesinde tüm graf (`270/270` düğüm) tek alt-grafta (`subgraph_0`) donanıma derlenmiştir (`0` CPU fallback; resmi jüri koşumunda `DDR_SHARED_MEM: 16 alloc / 16 free`, `0` bellek sızıntısı, toplam `7.41 sn`).
-- **Çift C7x çekirdek ölçeklenmesi:** Tek C7x (`72.7 FPS`) yerine çift C7x paralel oturum (`111.7 FPS`) kullanılarak donanım üzerinde **+%53.6** gerçek ek performans kazanımı doğrulanmıştır.
+- **Doğruluk kazanımı (`YOLOX-tiny-lite` → `YOLOX-s-lite` + 2K boş zemin negatifi):** Gerçek O1 silikonunda `mAP@0.5` **`0.6229 → 0.6661` (`+0.0432`)**, `mAP@0.5:0.95` **`+0.0199`**, `AR@100` **`+0.0283`** yükselmiş; canlı eşikte (`conf >= 0.40`) boş zemin sahte tespit oranı `%15.3` azaltılmıştır.
+- **Emülatör–silikon bit eşitliği ve bellek güvenliği:** `edgeai-tidl-tools 11_00_06_00` (`0x20250429`) emülatör skoru (`0.6661`) ile gerçek O1 donanım skoru (`0.6661`) virgülden sonra 4 basamak birebir eşleşmiş, `270/270` düğüm donanıma aktarılmış ve `0` DMA bellek sızıntısı doğrulanmıştır.
+
+### 2. Gerçek Zamanlı Canlı Kamera Uçtan Uca Akış (`infer.py --camera`, T3 Gemstone O1)
+
+Canlı kamera modunda fiziksel kamera hız sınırı (`25–30 FPS`), kamera çözünürlüğü/ISP, `c7x_2` dinamik hedef yakınlaştırma (`--dual-zoom`), `StaticBackgroundCalibrator`, `FODTracker`, `ICM-20948` IMU, HUD çizimi ve Web Radar MJPEG akışı birlikte çalışır:
+
+| Canlı Kamera Kurulumu (O1, Çift C7x + Zoom + Web Radar) | Çözünürlük / Biçim | Uçtan Uca Canlı Akış (`FPS`) | NPU Kapasitesi | Toplam Kare Gecikmesi |
+|---|---|---|---|---|
+| **Logitech C310 USB** | `640×480 YUYV` | `~21.0 FPS` | `~36.5 FPS` | `~27.5 ms` |
+| **Logitech C310 USB (HD)** | `1280×720 MJPG` | `~13.0 FPS` | `~13.4 FPS` | `~72.1 ms` |
+| **RPi Camera v1.3 (`OV5647`, CSI0)** | `1296×972 RAW10` + yazılım ISP | `~12.1 FPS` | `~21.5 FPS` | `~52.5 ms` |
 
 ## Demo videosu
 
