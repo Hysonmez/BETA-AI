@@ -1,7 +1,7 @@
 # Teslim kontrol listesi
 
-Son güncelleme: 2026-12-14. **Son teslim: 20 Aralık 2026, 23.59 TSİ** (başvuru formu, tek adımda; sonra
-kabul edilmez). Her madde [`COMPETITION_COMPLIANCE.md`](COMPETITION_COMPLIANCE.md) satır numarasına (No)
+Son güncelleme: 2026-12-14. **Son teslim: 20 Aralık 2026, 23.59 TSİ** (başvuru formu + resmî repoya PR; sonra
+kabul edilmez; organizatör açıklaması, katılımcı WhatsApp grubu, 2026-12-15: başvuru T3 KYS formuyla yapılır, proje fork'tan resmî repoya (t3gemstone/challenge-01) PR açılarak teslim edilir). Her madde [`COMPETITION_COMPLIANCE.md`](COMPETITION_COMPLIANCE.md) satır numarasına (No)
 bağlıdır; kabul testi oradadır. Sahip: **Kaptan** = Takım Kaptanı (hesap, form, GitHub ayarları);
 **Yazılım** = yazılım ekibi. Engeller: [`BLOCKERS.md`](BLOCKERS.md).
 
@@ -66,5 +66,5 @@ bağlıdır; kabul testi oradadır. Sahip: **Kaptan** = Takım Kaptanı (hesap, 
 - [ ] (Kaptan) Değişiklikler yalnızca `takimlar/0rce/` altında — No 11
 - [ ] (Kaptan) Tüm üyeler T3 Gemstone Forum üyesi; profil bağlantıları hazır — No 45
 - [ ] (Kaptan) Takım yapısı, kaptan, gerekiyorsa veli onayı / danışman — No 46, 47
-- [ ] (Kaptan) **Başvuru formu** (fork bağlantısı + video bağlantısı) **20 Aralık 2026 23.59 TSİ'den önce**
-      gönderildi — No 44, B6
+- [x] (Kaptan) **Başvuru formu** (T3 KYS: takım, proje başlığı, kaptan GitHub adresi, onaylar) gönderildi — No 44, B6
+- [ ] (Kaptan) **Fork'tan `t3gemstone/challenge-01` `main`'ine PR** açıldı (yalnızca `takimlar/0rce/`; PR açıklamasında video bağlantısı); PR'daki "Takım klasörü kontrolü" yeşil; **20 Aralık 2026 23.59 TSİ'den önce** — No 44

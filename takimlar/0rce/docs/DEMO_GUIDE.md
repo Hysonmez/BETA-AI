@@ -470,7 +470,7 @@ NORMAL durumu kural tabanlı boşta kapısından gelir (`idle`). Bu yüzden:
 
 - YouTube: liste dışı ya da herkese açık; başlıkta takım adı ve "T3 Gemstone O1 canlı demo".
 - Açıklamaya: repo bağlantısı, kullanılan commit, model sürümü (`manifest.model_version`).
-- Bağlantı README "Demo videosu" başlığına ve başvuru formuna eklenir.
+- Bağlantı README "Demo videosu" başlığına ve resmî repoya açılan PR açıklamasına eklenir (teslim PR iledir).
 
 ## Tek komutla başlatma
 
