@@ -1,0 +1,34 @@
+{
+ "paket": "wide_model_bundle.tar.gz",
+ "paket_sha256": "8862998c240f3e535ef89c1ee937195512fdb1a46bb47a0ed302f7353e2bdb4a",
+ "paket_bayt": 1568897,
+ "dosyalar": {
+  "models/E09w2/manifest.json": "bb0af9420b3949fd8341650bb7dae80d44107aa9375473f69bd250eaaec4fed7",
+  "models/E09w2/tidl/allowedNode.txt": "6a7add658e7d4e858bc23283e98fed26794f2a87a23dcb4daed8c7f185b43685",
+  "models/E09w2/tidl/onnxrtMetaData.txt": "7a4ef3ae9d8888b79dfe9891a0c62660829092dc69d11dd6f01f2e701e704c4c",
+  "models/E09w2/tidl/subgraph_0_tidl_io_1.bin": "bb9cc0dedc8815eb714c19efd6fbdba2b6d5ecf34f97d39446d6b35031eb7517",
+  "models/E09w2/tidl/subgraph_0_tidl_net.bin": "5bb6744a4fd04c0738b0c979e44d6dc67886aff4aeed89f6ca3ee1a201194184",
+  "models/E09w2/tinymotionnet.onnx": "a6ec8b431ee034689da63dc49f1e554807c3796ad02050f1bfae979faa346e49",
+  "models/E09w4/manifest.json": "92ac1af03f257916efdcdc08c0274bb029862ab87eb059fc70bde10ff79c1c27",
+  "models/E09w4/tidl/allowedNode.txt": "6a7add658e7d4e858bc23283e98fed26794f2a87a23dcb4daed8c7f185b43685",
+  "models/E09w4/tidl/onnxrtMetaData.txt": "7a4ef3ae9d8888b79dfe9891a0c62660829092dc69d11dd6f01f2e701e704c4c",
+  "models/E09w4/tidl/subgraph_0_tidl_io_1.bin": "bb9cc0dedc8815eb714c19efd6fbdba2b6d5ecf34f97d39446d6b35031eb7517",
+  "models/E09w4/tidl/subgraph_0_tidl_net.bin": "673c022d2cd7add06cd670dfe5f89dec719805220129bd1d22c968e92966fc32",
+  "models/E09w4/tinymotionnet.onnx": "4239af147374871de0be1d0e4748e5fbe16795474519a093848362a60ac88ca0",
+  "val_labels.npy": "6fef7ccbe66116489a14ea04443a835be46373ee9a4433f45f11b0b1440cefe8",
+  "val_windows.npy": "c789e5a7f18126c24feaeedad225a5b2f47710992954de722b2ca0832020ac0c"
+ },
+ "modeller": [
+  "E09w2",
+  "E09w4"
+ ],
+ "aday": "E09w2",
+ "bilgi_amacli": true,
+ "pencere_sayisi": 258,
+ "sinif_dagilimi": [
+  86,
+  86,
+  86
+ ],
+ "not": "ADR-0026 kart paketi: doğrulama bölmesinden 258 ham pencere (86/sınıf, default_rng(11); darbe sınıfı gerçek pencereye eklenmiş sentetik darbedir) + model klasörleri. Test verisi yok."
+}

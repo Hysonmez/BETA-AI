@@ -1,6 +1,7 @@
 # ADR-0026: Hızlandırıcıyı haklı çıkaran geniş model (ön kayıt)
 
-- Durum: Kabul, **hiçbir aday eğitilmeden, derlenmeden ve kartta ölçülmeden önce yazıldı** (2026-12-15). "Karar"
+- Durum: Kabul; sonuç **olumsuz** (iki aday da (C) INT8 emülasyon uyumunu geçmedi, model klasörü eklenmedi).
+  **Hiçbir aday eğitilmeden, derlenmeden ve kartta ölçülmeden önce yazıldı** (2026-12-15). "Karar"
   bölümü sonuçlar görüldükten sonra değiştirilmez; sapma olursa "Sonuç" bölümündeki "Plandan sapmalar"da
   gerekçesiyle yazılır.
 - İlgili: [ADR-0025](0025-tidl-scaling.md) (TIDL ↔ CPU kesişimi; `benchmarks/o1_2026-12-15/tidl_olcekleme/`),
@@ -100,6 +101,40 @@ Eşikler JSON'daki yuvarlanmamış değerlerle uygulanır (`training/wide_model.
 - **A–C geçmezse:** olumsuz sonuç raporlanır, model klasörü eklenmez; kart betiği yine hazırlanır (adayın gecikmesi
   ve tutarlılığı bilgi amaçlı ölçülebilir, karar değişmez).
 
-## Sonuç
+## Sonuç (2026-12-15): olumsuz; iki aday da (C)'yi geçmedi, model klasörü eklenmedi
 
-(Sonuçlar görüldükten sonra bu bölüme yazılır.)
+Kaynak: [`benchmarks/dogrulama_2026-12-16/genis_model/`](../../benchmarks/dogrulama_2026-12-16/genis_model/README.md)
+(`karar_a_c.json`, `saglamlik.json`, `derleme/`). Test verisi okunmadı; `model/`, varsayılan model klasörü, sensör
+zinciri ve arka uç politikası değişmedi. Eğitimler ön kayıt commit'inden (b9f7241) alınan kodla sunucuda Docker
+içinde koşuldu; eğitim/doğrulama SHA256'ları E08yfw ile aynı.
+
+| Kural | E09w2 (32-64-128, 1,61 MMAC) | E09w4 (64-128-256, 6,11 MMAC) |
+|---|---|---|
+| (A) val macro F1, 3 tohum ort. (≥ 0,918554) | 0,929347 ✓ | 0,931384 ✓ |
+| (A) flip180x ort. (≥ 0,904132) | 0,915087 ✓ | 0,927346 ✓ |
+| (A) rot_random ort. (≥ 0,733367) | 0,748413 ✓ | 0,752645 ✓ |
+| (B) LOMO | koşulmadı (ön kayıtta planlandığı gibi) | koşulmadı |
+| (C) 1 alt-graf, tüm düğümler C7x | 1, 11/11 ✓ | 1, 11/11 ✓ |
+| (C) emüle INT8 ↔ FP32 argmax uyumu, n=258 (≥ 0,99) | **0,9574** ✗ | **0,9767** ✗ |
+| Paketlenen tohum (en yüksek val F1) | 1 (0,9443) | 1 (0,9376) |
+
+- **Seçilen aday yok → sonuç olumsuz.** Kurala göre isteğe bağlı model klasörü (`model_genis/`) eklenmedi.
+- Okuma: genişletme doğrulukta ve sağlamlıkta geri kalmadı (iki aday da üç ölçüde referansın üstünde), ama INT8
+  derlemesi FP32 kararlarını jüri modeli kadar korumadı (jüri modeli aynı denetimde 0,9922). Uyumsuzluklar sınıf
+  sayılarında normal ↔ anormal titreşim arasında; darbe sınıfı sayısı değişmiyor. Bu çalışma nedenini ayırmaz
+  (kalibrasyon, katman başına nicemleme, 16 bit gibi seçenekler denenmedi; ön kayıt derleme ayarlarını sabitledi).
+- (D) kartta ölçülmedi. Kart betiği `scripts/board_wide_model_check.sh` hazır; paket listesi `"bilgi_amacli": true`
+  taşıdığı için kartta yapılacak ölçüm yalnızca bilgidir ve bu sonucu değiştirmez. Betik ARM64 konteynerde gerçek
+  paketle kuru çalıştırıldı (`kuru_calistirma_arm64.json`; kart sonucu değil).
+
+### Plandan sapmalar
+
+1. **Kart betiğinin "bilgi amaçlı" kipi sonuçtan sonra eklendi** (commit 9b9b683): ön kayıt "A–C geçmezse kart
+   betiği yine hazırlanır, ölçüm bilgi amaçlıdır" diyordu; bunu dosyalarda açıkça göstermek için paket listesine
+   `bilgi_amacli` alanı ve kararda etiket eklendi. Kural D'nin kendisi (eşikler, ölçüm) değişmedi.
+2. **Kart paketi iki adayı birden taşır** (aday anahtarı E09w2, MAC'i en az olan): seçilen aday olmadığı için D'nin
+   bilgi amaçlı ölçümü iki aday için de yapılır; jüri modeli çapa olarak ölçülür.
+3. **E08yfw sağlamlığı aynı ortamda yeniden hesaplandı** (bilgi amaçlı, karara girmez): kayıtlı değerlerle fark 0,0
+   (`saglamlik.json` → `e08yfw_yeniden_hesap`). Kural referansı ön kayıttaki gibi kayıtlı değerlerdir.
+4. **Eğitim konteynerine yalnızca `train`/`val` dosyaları bağlandı** (test dosyası sunucudaki veri klasöründen
+   kopyalanmadı); ön kayıttaki "test kullanımı yok" kuralının uygulanış biçimidir, protokolü değiştirmez.

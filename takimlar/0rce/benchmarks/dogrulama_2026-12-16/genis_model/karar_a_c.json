@@ -1,0 +1,249 @@
+{
+ "adr": "docs/adr/0026-wide-model-accelerator.md",
+ "esikler": {
+  "val_macro_f1_mean_min": 0.918553510686167,
+  "flip180x_macro_f1_mean_min": 0.9041324670484879,
+  "rot_random_macro_f1_mean_min": 0.7333668506844325
+ },
+ "adaylar": {
+  "E09w2": {
+   "tohumlar": {
+    "experiment": "E09w2",
+    "seeds": [
+     {
+      "seed": 1,
+      "run": "E09w2_s1",
+      "val_macro_f1": 0.9443295473675221,
+      "flip180x_macro_f1": 0.9277877361841366,
+      "rot_random_macro_f1": 0.7374285193137267,
+      "macs": 1614208,
+      "params": 36995,
+      "best_epoch": 50,
+      "train_seconds": 391.43496084213257,
+      "checkpoint_sha256": "73de5b6935b864e4186a8d06cec271d4b634c8956dbe3f2eb11ae4fcd4aa65a8",
+      "dataset_sha256": {
+       "train": "b4da604961015db96834f109e26ec1670054ba1f595a6e88850298cd1a660d7f",
+       "val": "1852b97012096466edf99da3413bcc772b5efe1b0dd5f31ac2e08e1a512af218"
+      }
+     },
+     {
+      "seed": 2,
+      "run": "E09w2_s2",
+      "val_macro_f1": 0.929154060353163,
+      "flip180x_macro_f1": 0.9115918483787846,
+      "rot_random_macro_f1": 0.7469736460378563,
+      "macs": 1614208,
+      "params": 36995,
+      "best_epoch": 46,
+      "train_seconds": 378.27528524398804,
+      "checkpoint_sha256": "33e13758c4ca22f3218d34c68dbb263eb3dfeb82e74c37ba2986b9ea277d9195",
+      "dataset_sha256": {
+       "train": "b4da604961015db96834f109e26ec1670054ba1f595a6e88850298cd1a660d7f",
+       "val": "1852b97012096466edf99da3413bcc772b5efe1b0dd5f31ac2e08e1a512af218"
+      }
+     },
+     {
+      "seed": 3,
+      "run": "E09w2_s3",
+      "val_macro_f1": 0.9145588114792959,
+      "flip180x_macro_f1": 0.9058818181645499,
+      "rot_random_macro_f1": 0.760836442770763,
+      "macs": 1614208,
+      "params": 36995,
+      "best_epoch": 49,
+      "train_seconds": 391.1664471626282,
+      "checkpoint_sha256": "3cb2eac598a0fa80f1b7e94933b66cc6673bc7943a37d188227c8f2a80ca4eb5",
+      "dataset_sha256": {
+       "train": "b4da604961015db96834f109e26ec1670054ba1f595a6e88850298cd1a660d7f",
+       "val": "1852b97012096466edf99da3413bcc772b5efe1b0dd5f31ac2e08e1a512af218"
+      }
+     }
+    ],
+    "val_macro_f1_mean": 0.9293474730666603,
+    "flip180x_macro_f1_mean": 0.9150871342424903,
+    "rot_random_macro_f1_mean": 0.7484128693741153,
+    "best_val_seed": 1
+   },
+   "A": {
+    "kontroller": {
+     "val_macro_f1": {
+      "deger": 0.9293474730666603,
+      "esik": 0.918553510686167,
+      "gecti": true
+     },
+     "flip180x_macro_f1": {
+      "deger": 0.9150871342424903,
+      "esik": 0.9041324670484879,
+      "gecti": true
+     },
+     "rot_random_macro_f1": {
+      "deger": 0.7484128693741153,
+      "esik": 0.7333668506844325,
+      "gecti": true
+     }
+    },
+    "gecti": true
+   },
+   "B": {
+    "durum": "koşulmadı",
+    "gecti": null,
+    "not": "ADR-0026: LOMO bu çalışmada koşulmaz"
+   },
+   "C": {
+    "kontroller": {
+     "tek_altgraf": {
+      "deger": 1,
+      "gecti": true
+     },
+     "tum_dugumler_c7x": {
+      "deger": "11/11",
+      "gecti": true
+     },
+     "emulasyon_altgraf": {
+      "deger": {
+       "subgraphs": 1,
+       "offloaded": 11,
+       "total": 11
+      },
+      "gecti": true
+     },
+     "argmax_uyumu": {
+      "deger": 0.9573643410852714,
+      "esik": 0.99,
+      "n": 258,
+      "gecti": false
+     }
+    },
+    "gecti": false
+   },
+   "paketlenen_tohum": 1,
+   "derleme_ozeti": {
+    "subgraphs": 1,
+    "nodes_delegated": 11,
+    "nodes_total": 11,
+    "not_delegated_nodes": []
+   }
+  },
+  "E09w4": {
+   "tohumlar": {
+    "experiment": "E09w4",
+    "seeds": [
+     {
+      "seed": 1,
+      "run": "E09w4_s1",
+      "val_macro_f1": 0.9376176813321618,
+      "flip180x_macro_f1": 0.933541302448603,
+      "rot_random_macro_f1": 0.7750873123380394,
+      "macs": 6112000,
+      "params": 143619,
+      "best_epoch": 50,
+      "train_seconds": 882.3541753292084,
+      "checkpoint_sha256": "1eea8b3e8d5be40ef3b85505a8cd23a54c8e20cfe81d586a1d2adde669af3a07",
+      "dataset_sha256": {
+       "train": "b4da604961015db96834f109e26ec1670054ba1f595a6e88850298cd1a660d7f",
+       "val": "1852b97012096466edf99da3413bcc772b5efe1b0dd5f31ac2e08e1a512af218"
+      }
+     },
+     {
+      "seed": 2,
+      "run": "E09w4_s2",
+      "val_macro_f1": 0.9321467249161702,
+      "flip180x_macro_f1": 0.9325339006904437,
+      "rot_random_macro_f1": 0.7417031069676909,
+      "macs": 6112000,
+      "params": 143619,
+      "best_epoch": 51,
+      "train_seconds": 882.8973274230957,
+      "checkpoint_sha256": "7c8cd40257de8aa5564be4a042e73ce9ba654ff98733b89bb9271b6e2a95ce5a",
+      "dataset_sha256": {
+       "train": "b4da604961015db96834f109e26ec1670054ba1f595a6e88850298cd1a660d7f",
+       "val": "1852b97012096466edf99da3413bcc772b5efe1b0dd5f31ac2e08e1a512af218"
+      }
+     },
+     {
+      "seed": 3,
+      "run": "E09w4_s3",
+      "val_macro_f1": 0.9243884970828198,
+      "flip180x_macro_f1": 0.9159636001443544,
+      "rot_random_macro_f1": 0.7411449009229915,
+      "macs": 6112000,
+      "params": 143619,
+      "best_epoch": 49,
+      "train_seconds": 882.7211728096008,
+      "checkpoint_sha256": "081b7f6d6ddca598ece932698233d361a2a33ca9b5b6bbd1f79be709312171a5",
+      "dataset_sha256": {
+       "train": "b4da604961015db96834f109e26ec1670054ba1f595a6e88850298cd1a660d7f",
+       "val": "1852b97012096466edf99da3413bcc772b5efe1b0dd5f31ac2e08e1a512af218"
+      }
+     }
+    ],
+    "val_macro_f1_mean": 0.9313843011103838,
+    "flip180x_macro_f1_mean": 0.9273462677611337,
+    "rot_random_macro_f1_mean": 0.7526451067429072,
+    "best_val_seed": 1
+   },
+   "A": {
+    "kontroller": {
+     "val_macro_f1": {
+      "deger": 0.9313843011103838,
+      "esik": 0.918553510686167,
+      "gecti": true
+     },
+     "flip180x_macro_f1": {
+      "deger": 0.9273462677611337,
+      "esik": 0.9041324670484879,
+      "gecti": true
+     },
+     "rot_random_macro_f1": {
+      "deger": 0.7526451067429072,
+      "esik": 0.7333668506844325,
+      "gecti": true
+     }
+    },
+    "gecti": true
+   },
+   "B": {
+    "durum": "koşulmadı",
+    "gecti": null,
+    "not": "ADR-0026: LOMO bu çalışmada koşulmaz"
+   },
+   "C": {
+    "kontroller": {
+     "tek_altgraf": {
+      "deger": 1,
+      "gecti": true
+     },
+     "tum_dugumler_c7x": {
+      "deger": "11/11",
+      "gecti": true
+     },
+     "emulasyon_altgraf": {
+      "deger": {
+       "subgraphs": 1,
+       "offloaded": 11,
+       "total": 11
+      },
+      "gecti": true
+     },
+     "argmax_uyumu": {
+      "deger": 0.9767441860465116,
+      "esik": 0.99,
+      "n": 258,
+      "gecti": false
+     }
+    },
+    "gecti": false
+   },
+   "paketlenen_tohum": 1,
+   "derleme_ozeti": {
+    "subgraphs": 1,
+    "nodes_delegated": 11,
+    "nodes_total": 11,
+    "not_delegated_nodes": []
+   }
+  }
+ },
+ "secilen": null,
+ "sonuc": "olumsuz: hiçbir aday A ve C'yi birlikte geçmedi; model klasörü eklenmez",
+ "not": "doğrulama bölmesi; test kullanılmadı"
+}

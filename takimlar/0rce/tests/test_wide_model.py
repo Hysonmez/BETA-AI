@@ -359,3 +359,13 @@ def test_session_script_needs_root_and_edge_env_without_dry_run(tmp_path):
     _, mp = _bundle(tmp_path)
     r = _run(tmp_path, TINY_AERO_WIDE_MANIFEST=str(mp))
     assert r.returncode == 1 and "root" in r.stdout
+
+
+# ------------------------------------------------------------------------------------------ committed result
+def test_committed_result_is_negative_and_no_optional_model_folder_was_added():
+    k = json.loads((wm.BENCH / "karar_a_c.json").read_text())
+    assert k["secilen"] is None and not (ROOT / "model_genis").exists()
+    assert all(r["C"]["gecti"] is False for r in k["adaylar"].values())
+    man = json.loads((wm.BENCH / "bundle_manifest.json").read_text())
+    assert man["bilgi_amacli"] is True and man["aday"] == "E09w2" and man["pencere_sayisi"] == 258
+    assert not any("test" in rel for rel in man["dosyalar"])
