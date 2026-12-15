@@ -10,6 +10,7 @@ dosyalar kullanılır; ön işleme kartla eğitim arasında birebir aynıdır.
   onnxruntime `TIDLExecutionProvider` (C7x/MMA, 8-bit) ve `model/ogrenci-tidl` varsa onu, yoksa
   `CPUExecutionProvider`'ı kullanır ve bunu yazar (`--saglayici cpu|tidl` ile zorlanır).
   Gecikme = log-mel (CPU) + çıkarım + softmax; ayrı ayrı `ek_metrikler`'de.
+- `canli.py`: mikrofondan canlı demo (terminal + isteğe bağlı web sayfası); değerlendirmede kullanılmaz.
 - `metrikler.py`: makro ROC AUC (pozitifi olmayan sınıf atlanır), top-1 doğruluk, makro F1; numpy.
 
 Öğretmen (Perch v2) kodu karta gitmez: [training/ogretmen/](../training/ogretmen/).
