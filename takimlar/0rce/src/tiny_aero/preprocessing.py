@@ -216,6 +216,11 @@ class StreamWindower:
         return None
 
 
+    def count_meta(self, key: str) -> int:
+        """Number of samples in the current buffer whose ``meta[key]`` is truthy (ADR-0029: injected samples)."""
+        return sum(1 for b in self._buf if b.meta and b.meta.get(key))
+
+
 def ac_rms(x: np.ndarray):
     """(accel AC RMS m/s^2, gyro AC RMS rad/s) of a window x[N,6] (vector norm, mean removed)."""
     x = np.asarray(x, dtype=np.float64)
