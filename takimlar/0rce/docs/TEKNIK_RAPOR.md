@@ -2,7 +2,7 @@
 
 # Tiny-Aero Edge AI: Teknik Rapor
 
-<div class="alt">T3 Gemstone Challenge 2026, Edge AI — Takım 0rce. Belge sürümü: kaynak bölümleri değiştiren son commit afb2d91; derleme tarihi 2026-12-15.</div>
+<div class="alt">T3 Gemstone Challenge 2026, Edge AI — Takım 0rce. Belge sürümü: kaynak bölümleri değiştiren son commit f2fa813; derleme tarihi 2026-12-15.</div>
 
 </div>
 
@@ -31,7 +31,7 @@ görülmemiş motora dayanır; test verisine dokunmadan yapılan bir-motor-dış
 ortancası resmî tanımla 0,56, 2 sınıf görünümüyle 0,74'tür, yani 0,925 beklenen genellemeyi iyimser gösterir
 (ADR-0020, Bölüm 4.9). Başka bir dört rotorlu araçta (DronePropA) hiç eğitim yapılmadan yapılan ön kayıtlı dış
 doğrulamada sınıflandırıcı şans düzeyinde kalmıştır (pencere AUROC 0,475 / 0,481); sensör zinciri eşlenerek
-tekrarlandığında da sonuç değişmemiştir (0,449; ADR-0018, ADR-0019, Bölüm 4.7). Beş ön kayıtlı ek çalışma Bölüm
+tekrarlandığında da sonuç değişmemiştir (0,449; ADR-0018, ADR-0019, Bölüm 4.7). Altı ön kayıtlı ek çalışma Bölüm
 4.12'dedir: eğitim süzgecini kopyalayan sensör zinciri öykünmede gerçek veri F1'ini (2 sınıf) 0,79'dan 0,90'a
 çıkarmış (tutarlılık denetimi), ama O1'deki kart denetimini FIFO sıfırlamaları ve süreç CPU'su yüzünden geçememiştir;
 varsayılan değişmemiştir. Kanıt biriktiren alarm kuralları üç tohumda yanlış alarm bütçesine uymamıştır (kart dışı).
@@ -39,7 +39,10 @@ O1'de ölçülen eğitilmemiş TIDL ölçekleme sondalarında TIDL, batch 1'de a
 ya da batch'le CPU'yu geçmektedir; jüri modeli (~0,94 MMAC) bu noktanın altındadır. Aynı tarifle eğitilen ×2 / ×4
 genişlikli modeller doğrulamada daha doğrudur (val macro F1 3 tohum ort. 0,9293 / 0,9314 ↔ 0,9186), ama INT8 TIDL
 emülasyonunda FP32 kararlarıyla uyumları (0,9574 / 0,9767) ön kayıtlı 0,99 eşiğinin altında kalmıştır; geniş model
-eklenmemiş, jüri modeli değişmemiştir (ADR-0026, kart dışı, olumsuz). Kart denetimindeki sorunlara yönelik sensör
+eklenmemiş, jüri modeli değişmemiştir (ADR-0026, kart dışı, olumsuz). Bu sonuç görüldükten sonra tasarlanan sabit
+6 hücreli TIDL kalibrasyon ızgarasında (daha çok kalibrasyon karesi ve yinelemesi, kanal başına ağırlık, karma ve tam
+16 bit) da hiçbir hücre 0,99'a ulaşmamış, en iyisi yine ADR-0026 ayarı olmuştur (ADR-0028, kart dışı, olumsuz).
+Kart denetimindeki sorunlara yönelik sensör
 zinciri v2 yalnızca kart dışında sınanmıştır: simülatörde v1 ile birebir aynı çıkışı verir, kartta henüz
 ölçülmemiştir (ADR-0027).
 
@@ -101,7 +104,8 @@ yarışmadaki katkı").
    şans düzeyinde kalmıştır (ADR-0018, ADR-0019, Bölüm 4.7); test başlığı bir-motor-dışarıda aralığın üstündedir
    ve alarm kuralı katlar dışında çok yanlış alarm verir (ADR-0020, Bölüm 4.9); üç tohumlu tekrarda EWMA / CUSUM
    dahil hiçbir alarm kuralı bütçeye uymamış, varsayılan değişmemiş ve test koşulmamıştır (ADR-0024, Bölüm 4.12);
-   FP32'de daha doğru olan geniş modeller ön kayıtlı INT8 uyum kuralını geçememiş, eklenmemiştir (ADR-0026, Bölüm 4.12);
+   FP32'de daha doğru olan geniş modeller ön kayıtlı INT8 uyum kuralını, sonradan denenen kalibrasyon ızgarasında
+   da geçememiş, eklenmemiştir (ADR-0026, ADR-0028, Bölüm 4.12);
    gerçek O1'de TIDL bu modelde hız kazancı sağlamaz (Bölüm 4.8).
 
 **Değerlendirme ölçütlerine göre kanıt.** Organizatörün değerlendirme sayfası (2026-12-15'te okundu) puanlı ya da
@@ -123,7 +127,10 @@ araştırması (ADR-0011), olay düzeyi değerlendirme (ADR-0015), alarm kalıc�
 (ADR-0017), dış doğrulama (ADR-0018, ADR-0019), alan içi istatistiksel sağlamlık (ADR-0020), genelleme denemeleri
 (ADR-0021, ADR-0022), yazılım sensör zinciri (ADR-0023), kanıt biriktiren alarm (ADR-0024), TIDL ölçekleme
 (ADR-0025), geniş model (ADR-0026) ve sensör zinciri v2 (ADR-0027) ilgili deneylerin
-sonuçları görülmeden yazılmıştır; her belge bunu tarihiyle belirtir
+sonuçları görülmeden yazılmıştır; INT8 kalibrasyon ızgarası (ADR-0028) ADR-0026'nın olumsuz sonucundan sonra
+tasarlanmış bir takiptir ve yalnızca G1–G5 hücreleri sonuçlarından önce yazılmıştır (derlemelerin commit'ten sonra koşulduğu yalnızca dosya
+zamanlarıyla desteklenir; ADR-0028 "Plandan sapmalar" 4) (G0, sonucu bilinen ADR-0026
+ayarının yeniden üretimidir); her belge bunu tarihiyle belirtir
 (`docs/adr/`). ADR-0009'un seçim kuralı, eğitim (ve doğrulama) sonuçları görüldükten sonra ama hiçbir gömme (embedding)
 test koşusundan önce değiştirilmiştir; değişiklik belgede açıkça kayıtlıdır
 (`docs/adr/0009-device-baseline-learning.md`). Kart günü uyarlaması (ADR-0012) jüri modelini dondurur ve uyarlanmış bir demo modelinin test
@@ -148,7 +155,7 @@ kullanılmamıştır. Test verisine yapılan tüm erişimler tarihleriyle erişi
 | 2026-12-13 | Test tahminlerinin uçuş dökümü (ADR-0022 C) | Yeni çıkarım yok; yalnızca mevcut `tahminler.csv` dosyaları okundu; tanımlayıcı |
 | 2026-12-14 | Dondurulmuş v2 model, gerçek O1'de `main`'in temiz klonundan resmî betik (TIDL) | `basarili`, 0,949904, `commit_disi_degisiklik: false`; jüri yolunun yeniden doğrulanması, hiçbir kararda kullanılmadı |
 
-ADR-0017, ADR-0020, ADR-0021, ADR-0023, ADR-0024, ADR-0025, ADR-0026 ve ADR-0027 test verisine dokunmamıştır (ADR-0024'ün tek seferlik
+ADR-0017, ADR-0020, ADR-0021, ADR-0023, ADR-0024, ADR-0025, ADR-0026, ADR-0027 ve ADR-0028 test verisine dokunmamıştır (ADR-0024'ün tek seferlik
 test geçişi, kuralı geçmediği için çalıştırılmamıştır); ADR-0018 ve ADR-0019 UAV-FD test uçuşlarını kullanmaz.
 
 **Ayrımlar.** Raporda doğrulama ve test sonuçları, gerçek ve yarı sentetik (darbe) veriler, simülasyon ve
@@ -169,7 +176,7 @@ kural 2 geçmedi) ve TIDL ölçekleme sondaları (ADR-0025) ölçüldü (`benchm
   süzgecini kopyalayan yazılım zinciri kart denetimini geçmediği için varsayılan değildir ve v2 uygulaması
   (ADR-0027) kartta denetlenmemiştir, Bölüm 4.12);
 - daha büyük, eğitilmiş bir modelin TIDL'deki davranışı (ADR-0025 sondaları eğitilmemiştir; batch 32 TIDL çıktıları
-  CPU ile tutmamaktadır; eğitilmiş ×2 / ×4 adaylar (ADR-0026) yalnızca x86 emülasyonunda denetlenmiş ve INT8 uyum
+  CPU ile tutmamaktadır; eğitilmiş ×2 / ×4 adaylar (ADR-0026, ADR-0028) yalnızca x86 emülasyonunda denetlenmiş ve INT8 uyum
   kuralını geçememiştir, Bölüm 4.12) ve EWMA / CUSUM alarm kiplerinin kartta çalıştırılması (ADR-0024);
 - fiziksel titreşim ya da darbe, gerçek bir İHA üzerinde çalışma;
 - donanım FIFO'lu okumanın 15 dakikalık testi (isteğe bağlı FIFO kipi 2026-12-14'te kartta 240 s'de geçersiz pencere 0 verdi; varsayılan `poll`; FIFO + öz-test uyarımı da 2026-12-14 demo çekiminde kartta çalıştı, 609 pencerede geçersiz 0, tek oturum);
@@ -709,12 +716,13 @@ dosyalardan hesaplanan macro F1 resmî 0,949951 ve O1 0,949904 değerlerini bire
 taban penceresinden gelir; 66'sının tabanı sette gerçek örnek olarak da vardır ve iki grupta da darbe doğruluğu 1,0'dır
 (darbe sınıfı yarı sentetik olduğundan bu yine üst sınırdır).
 
-### 4.12 Ön kayıtlı ek çalışmalar ve kart denetimleri (ADR-0023 – ADR-0027)
+### 4.12 Ön kayıtlı ek çalışmalar ve kart denetimleri (ADR-0023 – ADR-0028)
 
-Beş çalışmanın protokolü sonuçlardan önce commit edildi. Hiçbiri test uçuşlarını ya da `test-seti/`'ni kullanmadı;
+Altı çalışmanın protokolü sonuçlardan önce commit edildi ((F), (D)'nin olumsuz sonucundan sonra tasarlanmış bir
+takiptir; onda yalnızca G1–G5 hücreleri sonuçlarından önce yazıldı). Hiçbiri test uçuşlarını ya da `test-seti/`'ni kullanmadı;
 jüri modeli, `degerlendir.sh` ve çalışma zamanı varsayılanları değişmedi. (A) ve (C) için 2026-12-15'te O1'de (uzaktan
-erişim kartı, kart hareketsiz, tek oturum) kart ölçümü yapıldı (`benchmarks/o1_2026-12-15/`); (B), (D) ve (E) yalnızca kart
-dışındadır.
+erişim kartı, kart hareketsiz, tek oturum) kart ölçümü yapıldı (`benchmarks/o1_2026-12-15/`); (B), (D), (E) ve (F) yalnızca
+kart dışındadır.
 
 **(A) Eğitim süzgecini kopyalayan sensör zinciri (ADR-0023).** Eğitim verisi ArduPilot'un 2. derece Butterworth
 süzgecinden (ivme 20 Hz, jiroskop 46 Hz) geçmiştir; canlı zincir ise yonganın DLPF'sini kullanır (Bölüm 4.9). İsteğe
@@ -834,7 +842,7 @@ doğrulama penceresi). (B) LOMO ön kayıtta planlandığı gibi koşulmadı.
 **Seçilen aday yok; sonuç olumsuz.** Genişletme FP32'de doğruluğu ve sağlamlığı düşürmedi, ama INT8 derlemesi FP32
 kararlarını jüri modeli kadar korumadı (jüri modeli aynı denetimde 0,9922); uyumsuzluklar normal ↔ anormal titreşim
 arasındadır. Nedeni ayrıştırılmadı (kalibrasyon, katman başına nicemleme ya da 16 bit denenmedi; ön kayıt derleme
-ayarlarını sabitledi). Ön kayıt gereği isteğe bağlı model klasörü eklenmedi; jüri modeli değişmedi. Kart betiği
+ayarlarını sabitledi; sonradan yapılan kalibrasyon ızgarası için (F)'ye bakınız). Ön kayıt gereği isteğe bağlı model klasörü eklenmedi; jüri modeli değişmedi. Kart betiği
 (`scripts/board_wide_model_check.sh`) hazırdır, ama paket "bilgi amaçlı" işaretlidir: kartta yapılacak ölçüm sonucu
 değiştiremez; betiğin ARM64 konteynerdeki kuru çalıştırması kart sonucu değildir. Plandan sapma: altı eğitim
 koşusunun `run.json`'u kod commit'ini kaydetmedi (kod konteynere `.git` olmadan kopyalandı); ön kayıttan sonra
@@ -861,6 +869,37 @@ kart koşusunda CPU'nun 19,8 puanı sistem süresiydi. Kart denetimi (`scripts/b
 1/4/7 MHz × boşaltma 8/12 çerçeve ızgarasında temiz ayarlar içinden CPU'su en düşük olanı seçer, sonra 600 s `dlpf`
 referansı, 600 s v2 dinlenme ve öz-test koşar; karar ADR-0023 kural 2 eşikleriyle (değişmeden) verilir. Bu denetim
 **henüz yapılmadı**; varsayılan `dlpf` kalır ve v2 isteğe bağlıdır.
+
+**(F) Geniş model için INT8 kalibrasyon ızgarası (ADR-0028; kart dışı, olumsuz sonuç).** (D)'nin (C) başarısızlığı
+görüldükten sonra tasarlanan takip; (D)'nin kararı değişmez. Aynı iki aday (paketlenen tohum 1, yeniden eğitim yok),
+yalnızca TIDL derleme/nicemleme ayarları değişir: aday başına sabit 6 hücre. G0 (D)'deki ayarın yeniden üretim
+kontrolüdür (`calib_120`, 64 kare, 5 yanlılık kalibrasyonu yinelemesi, 8 bit); G1–G5 eğitim bölmesinden 510 karelik
+kalibrasyon ve 25 yineleme kullanır. Seçim S1 = `val_emul_258` üzerinde (1 alt-graf, tüm düğümler C7x ve emüle INT8 ↔
+FP32 argmax uyumu ≥ 0,99, yani en az 256/258); S2'ye (doğrulama bölmesinde S1 ile indeksçe ayrık 510 pencere) yalnızca
+seçilen hücre için bir kez bakılacaktı.
+
+| Hücre | Ayar | E09w2 S1 uyum (n=258) | E09w4 S1 uyum (n=258) |
+|---|---|---|---|
+| G0 | (D)'deki ayar | 0,9574 (247) | 0,9767 (252) |
+| G1 | 510 kare, 25 yineleme | 0,9186 (237) | 0,9225 (238) |
+| G2 | G1 + kanal başına ağırlık | 0,9186 (237) | 0,9225 (238) |
+| G3 | G1 + ilk evrişim ve doğrusal katman 16 bit | 0,8992 (232) | 0,9264 (239) |
+| G4 | G1 + üç evrişim ve doğrusal katman 16 bit | 0,8992 (232) | 0,9264 (239) |
+| G5 | G1 + `tensor_bits=16` (tüm katmanlar) | 0,9070 (234) | 0,9264 (239) |
+
+*Kaynak: `benchmarks/dogrulama_2026-12-16/genis_model_kalibrasyon/karar.json`, `secim_s1.json`, `kumeler.json`,
+`derleme/`.*
+
+**Seçilen hücre yok; sonuç olumsuz.** Her hücre 1 alt-graf, 11/11 düğüm C7x'tir, ama hiçbiri 0,99'a ulaşmadı; G1–G5
+G0'dan da düşüktür, tam 16 bit (G5) dahil. S2'ye adaylar için hiç bakılmadı, model klasörü eklenmedi, jüri modeli
+değişmedi. G0, (D)'nin emülasyon çıktılarını birebir yeniden üretti. Izgaranın etkin ayrımı altı ayardan azdır: G2'nin
+emüle çıktıları G1 ile bayt bayt aynıdır (kanal başına seçenek etkisizdi) ve ölçülen 16 bit katman sayısı plandan
+farklıdır (G3'te 5, G4 ve G5'te 8). G1–G5 G0'a göre kalibrasyon kümesini, kare ve yineleme sayısını birlikte
+değiştirdiği için düşüşün nedeni (yanlılık kalibrasyonu yinelemeleri ya da kalibrasyon kümesi) bu çalışmada ayrılamaz.
+Bilgi amaçlı: jüri modelinin gönderilen TIDL artefaktları aynı emülasyonda S1'de 0,9922 (256/258), S2'de 0,9882
+(504/510) verdi; 0,99 eşiği jüri modelinin kendi düzeyindedir. Sınırlar: S2, S1'den yalnızca pencere indeksinde
+ayrıktır (aynı kayıtların örtüşen pencereleri); derlemelerin ön kayıt commit'inden sonra koşulduğu yalnızca dosya
+zamanlarıyla desteklenir (G0'ın sonucu zaten biliniyordu).
 
 
 ## 5. İzleme sistemi, ürün modu ve uzaktan demo
@@ -1015,7 +1054,7 @@ Aşağıdaki liste bir özettir; tam liste, ayrıntı ve kanıt dosyaları `docs
 
 - **Gerçek O1 doğrulaması kısmi.** 2026-12-11'de uzaktan erişim kartında resmî betik (TIDL, `basarili`), gecikme, canlı ICM-20948, öz-test, demo provası, servis + MAVLink ve 15 dakikalık dayanıklılık ölçüldü (Bölüm 4.8). Kart hareketsiz ve uzaktaydı: fiziksel titreşim/darbe, gerçek bir İHA ve 15 dakikadan uzun ısınma doğrulanmadı; demo videosu 2026-12-14'te çekildi ve YouTube'a yüklendi (https://youtu.be/DUqiuAoEDVY). Eğitim, doğrulama ve izleme katmanlarının doğruluk sayıları O1 dışındadır (`docs/LIMITATIONS.md` md. 1).
 - **TIDL bu modelde kazanç sağlamıyor.** Gerçek O1'de model TIDL ile 1,37 ms, CPU ile 1,06 ms; süreç CPU kullanımı %44,1 ↔ %40,9 (md. 29). Ön kayıtlı, eğitilmemiş ölçekleme sondaları (ADR-0025) 2026-12-15'te O1'de ölçüldü: TIDL batch 1'de ancak pencere başına ~1,6 MMAC'tan itibaren ya da batch'le CPU'yu geçiyor; jüri modeli (~0,94 MMAC) bunun altında, aynı oturumda batch 1'de TIDL 1,16 ↔ CPU 0,87 ms. Batch 32 TIDL çıktıları CPU ile tutmadığı için batch 32 yalnızca hız sondasıdır; daha büyük, eğitilmiş bir model için ölçeklenebilirlik iddiası yoktur (Bölüm 4.12).
-- **Geniş modeller INT8'e duyarlı (ADR-0026, kart dışı).** Aynı tarifle eğitilen ×2 / ×4 genişlikli adaylar doğrulamada daha doğru (val macro F1 3 tohum ort. 0,9293 / 0,9314 ↔ 0,9186), ama x86 INT8 TIDL emülasyonunda FP32 argmax uyumu 0,9574 / 0,9767 ile ön kayıtlı 0,99 eşiğinin altında (jüri modeli 0,9922). Hızlandırıcıyı haklı çıkaran bir model eklenmedi; nedeni ayrıştırılmadı (Bölüm 4.12 (D); `docs/LIMITATIONS.md` md. 32).
+- **Geniş modeller INT8'e duyarlı (ADR-0026, ADR-0028, kart dışı).** Aynı tarifle eğitilen ×2 / ×4 genişlikli adaylar doğrulamada daha doğru (val macro F1 3 tohum ort. 0,9293 / 0,9314 ↔ 0,9186), ama x86 INT8 TIDL emülasyonunda FP32 argmax uyumu 0,9574 / 0,9767 ile ön kayıtlı 0,99 eşiğinin altında (jüri modeli 0,9922). Hızlandırıcıyı haklı çıkaran bir model eklenmedi (Bölüm 4.12 (D)). Sonradan tasarlanan sabit 6 hücreli TIDL kalibrasyon ızgarası (daha çok kalibrasyon karesi ve yinelemesi, kanal başına ağırlık, karma ve tam 16 bit) da hiçbir hücrede 0,99'a ulaşmadı; en iyisi yine ADR-0026 ayarıydı, tam 16 bit bile 0,9070 / 0,9264 verdi (ADR-0028, Bölüm 4.12 (F)). Kalibrasyon kümesi ve yineleme sayısı birlikte değiştiği için neden ayrılamadı; jüri modelinin kendi uyumu S1'den yalnızca indeks düzeyinde ayrık S2'de 0,9882 olduğundan 0,99 eşiği jüri modelinin düzeyindedir; ama aynı S1 kümesinde jüri modeli 0,9922, adayların en iyisi 0,9574 / 0,9767 verdiğinden adaylar jüri modelinin açıkça altında kalır (`docs/LIMITATIONS.md` md. 32).
 - **Yoklamalı sensör okuması zaman boşlukları üretiyor.** 15 dakikalık O1 testinde pencerelerin %2,4'ü `timestamp_gap` ile geçersiz; sistem doğru biçimde SENSOR_INVALID'e geçti, ama bu sürelerde izleme kördür. İsteğe bağlı donanım FIFO kipi 2026-12-14'te kartta 240 s'de geçersiz pencere 0 verdi; varsayılan `poll`; FIFO + öz-test uyarımı aynı gün demo çekiminde kartta çalıştı (609 pencerede geçersiz 0, tek oturum); 15 dk FIFO testi yapılmadı (md. 28).
 - **INT8 kaybı.** TIDL emülasyonunda uç darbe pencerelerinde bir logit yaklaşık −3,25'te doyuyor; sınıf kararını nadiren etkiliyor (test argmax uyumu 0,983) (`docs/LIMITATIONS.md`, md. 6). Şiddet başlığında kayıp daha büyük: test şiddet macro F1 0,802 (CPU FP32) → 0,789 (INT8 emülasyonu) (`benchmarks/final_test_2026-12-10_v2/arm64_cpu_calistir_sonuc.json`, `x86_tidl_emulasyon_sonuc.json`); gerçek O1'de TIDL ile de 0,789.
 - **Sensör okuma ve sensör zinciri.** Varsayılan kipte sürücü FIFO yerine 375 Hz'de yoklama yapar. Eğitim verisi ArduPilot'un filtrelediği IMU'dan, kart verisi ICM-20948 DLPF'sinden geçer; modelin en çok dayandığı ~100 Hz bileşeni iki zincirde de durdurma bandındadır. Bu, kart üstündeki en büyük alan farkı riskidir ve kartta titreşim altında doğrulanmadı; öykünmede mevcut DLPF ayarı gerçek veri F1'ini 0,8938'den 0,7900'a düşürüyor (Bölüm 4.9). Eğitim süzgecini yazılımda kopyalayan isteğe bağlı `ardupilot-1125` zinciri öykünmede 0,9031 veriyor, ama O1 kart denetimini geçmedi (600 s'de 3 FIFO sıfırlaması + 1 okuma hatası; süreç CPU'su %68,19 ↔ `dlpf` %31,55); varsayılan `dlpf` kalır ve süzgeç farkı açık kalır (ADR-0023, Bölüm 4.12; `docs/LIMITATIONS.md`, md. 7–8). Daha ucuz G/Ç'li v2 uygulaması (ADR-0027) yalnızca simülatörde sınandı (v1 ile birebir aynı çıkış); kart CPU'su ve FIFO sıfırlamaları üzerindeki etkisi bilinmiyor, kart denetimi yapılmadı (Bölüm 4.12 (E)).
@@ -1070,7 +1109,7 @@ Tiny-Aero, ICM-20948 IMU penceresinden normal, anormal titreşim ve darbe/şok s
 
 Öncelik sırasıyla gelecek çalışmalar:
 
-1. **Kart üstü sensör okumasının düzeltilmesi ve fiziksel doğrulama.** ICM-20948 donanım FIFO'su ile okuma ve 15 dakikalık testin kartta yinelenmesi; yazılım sensör zinciri (ADR-0023) kart denetimini FIFO sıfırlamaları ve CPU payı yüzünden geçemediği için 1125 Hz FIFO'yu daha sık boşaltan ya da okuma iş parçacığını önceliklendiren bir sürücü değişikliği ve yeni bir ön kayıtlı kart denetimi (v2 uygulaması ve ön kaydı hazır, ADR-0027; kart denetimi `scripts/board_chain_v2_check.sh` bekliyor); titreşim altında `dlpf` ile `ardupilot-1125` zincirinin karşılaştırılması; TIDL'in kazandığı model büyüklüğünde (ADR-0025) eğitilmiş bir model denemek için önce batch 32 TIDL çıktı tutarsızlığının giderilmesi ve geniş modellerde INT8 uyum kaybının nedeninin ayrıştırılması (kalibrasyon, katman başına nicemleme, 16 bit; ADR-0026 bunları denemedi); gerekirse kart kayıtlarıyla başlık uyarlaması (ADR-0012; uyarlanmış model yalnızca demoda kullanılır).
+1. **Kart üstü sensör okumasının düzeltilmesi ve fiziksel doğrulama.** ICM-20948 donanım FIFO'su ile okuma ve 15 dakikalık testin kartta yinelenmesi; yazılım sensör zinciri (ADR-0023) kart denetimini FIFO sıfırlamaları ve CPU payı yüzünden geçemediği için 1125 Hz FIFO'yu daha sık boşaltan ya da okuma iş parçacığını önceliklendiren bir sürücü değişikliği ve yeni bir ön kayıtlı kart denetimi (v2 uygulaması ve ön kaydı hazır, ADR-0027; kart denetimi `scripts/board_chain_v2_check.sh` bekliyor); titreşim altında `dlpf` ile `ardupilot-1125` zincirinin karşılaştırılması; TIDL'in kazandığı model büyüklüğünde (ADR-0025) eğitilmiş bir model denemek için önce batch 32 TIDL çıktı tutarsızlığının giderilmesi ve geniş modellerde INT8 uyum kaybının nedeninin ayrıştırılması (ADR-0028 daha çok kalibrasyon karesi ve yinelemesi, kanal başına ağırlık, karma ve tam 16 bit denedi, hiçbiri 0,99'a ulaşmadı; açık kalan, kalibrasyon kümesi ile yanlılık kalibrasyonu yinelemelerinin ayrılması (G0 kalibrasyonuyla 16 bit ya da G0 kalibrasyonuyla 25 yineleme), aktivasyon aralıklarının incelenmesi ve S1 ile örtüşen pencereleri dışlayan bir S2'dir); gerekirse kart kayıtlarıyla başlık uyarlaması (ADR-0012; uyarlanmış model yalnızca demoda kullanılır).
 2. **Genelleme.** Uçuş düzeyi değişkenliğe dayanıklı öğrenme (ADR-0021 (B) en kötü katları iyileştirdi) ve klasik öznitelikleri CNN ile birleştiren denemeler (ADR-0022); yeni platformda az etiketli veriyle uyarlama; kanıt biriktiren alarm kuralları (EWMA/CUSUM) üç tohumda da bütçeye uymadığı için (ADR-0024) önce sınıflandırıcının motorlar arası genellemesi, ardından daha uzun sağlam akış verisi.
 3. **Gerçek arıza kayıtları.** Yarı sentetik darbe yerine gerçek darbe ve kademeli bozulma kayıtları; şiddet başlığı için her hasar düzeyinde birden çok uçuş.
 4. **Yerel (native) çalışma zamanı.** Python yoklama döngüsü yerine FIFO/kesme tabanlı okuma ve C/C++ çalışma zamanı ile zamanlama belirsizliğinin azaltılması.
