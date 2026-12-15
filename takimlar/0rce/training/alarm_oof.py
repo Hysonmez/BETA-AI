@@ -142,8 +142,9 @@ def evaluate(rule, streams: Dict, seeds) -> Dict:
     """ADR-0015 measures. An onset where the alarm is already active on the last pre-onset window counts as detected
     with 0 s delay (ADR-0015 definition, kept for the pre-registered selection). Such onsets are also counted
     separately (``onset_already_active``) and ``onset_detected_new_alarm`` excludes them: those are onsets where a
-    new alarm started after the onset, within 10 s (reporting only, added after review; selection unchanged)."""
-    hours, fa, fracs, delays, missed, n_on, pre_active = 0.0, 0, [], [], 0, 0, 0
+    new alarm started after the onset, within 10 s; ``onset_delay_median_new_alarm_s`` is the median delay over those
+    (reporting only, added after review; the pre-registered selection is unchanged)."""
+    hours, fa, fracs, delays, missed, n_on, pre_active, new_delays = 0.0, 0, [], [], 0, 0, 0, []
     for (fold, seed, key), s in streams.items():
         if seed not in seeds:
             continue
@@ -168,6 +169,7 @@ def evaluate(rule, streams: Dict, seeds) -> Dict:
                 missed += 1
             else:
                 delays.append(d)
+                new_delays.append(d)
     return {"healthy_minutes": round(hours * 60, 2), "false_alarms": fa,
             "false_alarms_per_hour": round(fa / hours, 1) if hours else None,
             "faulty_anomaly_fraction_mean": round(float(np.mean(fracs)), 4),
@@ -175,7 +177,8 @@ def evaluate(rule, streams: Dict, seeds) -> Dict:
             "onset_detected": n_on - missed, "onset_total": n_on,
             "onset_already_active": pre_active, "onset_detected_new_alarm": n_on - missed - pre_active,
             "onset_delay_median_s": round(float(np.median(delays)), 3) if delays else None,
-            "onset_delay_max_s": round(float(np.max(delays)), 3) if delays else None}
+            "onset_delay_max_s": round(float(np.max(delays)), 3) if delays else None,
+            "onset_delay_median_new_alarm_s": round(float(np.median(new_delays)), 3) if new_delays else None}
 
 
 def all_rules() -> List:
@@ -270,7 +273,7 @@ def main_adr0024(a) -> int:
                       max(per_seed[str(sd)][k] for sd in seeds if per_seed[str(sd)][k] is not None)]
                   if any(per_seed[str(sd)][k] is not None for sd in seeds) else None
                   for k in ("false_alarms", "onset_detected", "onset_already_active", "onset_detected_new_alarm",
-                            "onset_delay_median_s", "faulty_anomaly_fraction_mean")}
+                            "onset_delay_median_s", "onset_delay_median_new_alarm_s", "faulty_anomaly_fraction_mean")}
         rows.append({"family": r[0], "p1": r[1], "p2": r[2], **pooled, "per_seed": per_seed, "seed_spread_min_max": spread})
     minutes = rows[0]["healthy_minutes"]
     budget = int(np.floor(minutes / 10.0))
@@ -313,7 +316,8 @@ def main_adr0024(a) -> int:
            "onset_note": ("onset_detected follows ADR-0015: an onset where the alarm is already active on the last "
                           "pre-onset window (a false alarm in the healthy part of the splice, not counted as a false "
                           "alarm) counts as detected with 0 s delay. onset_already_active counts those; "
-                          "onset_detected_new_alarm = onsets where a new alarm started within 10 s after the onset. "
+                          "onset_detected_new_alarm = onsets where a new alarm started within 10 s after the onset; "
+                          "onset_delay_median_new_alarm_s = median delay over those onsets only (no 0 s entries). "
                           "Reporting only; the pre-registered selection uses onset_detected."),
            "budget": {"healthy_minutes_pooled": minutes, "allowed_false_alarms": budget, "rule": "<= 1 per 10 min"},
            "grid": rows, "chosen": chosen, "rule_passed": rule_passed,

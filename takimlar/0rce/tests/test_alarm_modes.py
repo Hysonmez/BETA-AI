@@ -142,6 +142,7 @@ def test_evaluate_counts_onsets_already_active_separately():
                ("M1", 1, "splice:c"): {**base, "p": p_miss, "splice_s": ts}}
     m = evaluate(("cusum", 0.0, 8.0), streams, [1])
     assert (m["onset_total"], m["onset_detected"], m["onset_already_active"], m["onset_detected_new_alarm"]) == (3, 2, 1, 1)
+    assert m["onset_delay_median_s"] < m["onset_delay_median_new_alarm_s"]  # the 0 s entry is left out
 
 
 def test_p_normal_argument_overrides_rounded_probs():
