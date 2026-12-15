@@ -156,7 +156,8 @@ def cmd_live(a) -> int:
 
         if not control_file_writable(a.stimulus_control):
             raise SystemExit(f"stimulus control file not writable: {a.stimulus_control}")
-        control = StimulusControl(a.stimulus_control)
+        # ADR-0029: an injection run also accepts "on <fault>" (freeze|dropout|saturate|gyro-drift) commands
+        control = StimulusControl(a.stimulus_control, allow_faults=a.stimulus.startswith("inject"))
         control.reset_file()  # every run starts with the stimulus OFF
     selftest = a.stimulus.startswith("selftest") if a.stimulus else False
     axes = {"selftest": "both", "selftest-accel": "accel", "selftest-gyro": "gyro"}.get(a.stimulus or "", "both")
@@ -170,7 +171,7 @@ def cmd_live(a) -> int:
         what = ("SENSOR SELF-TEST actuation (real sensing element, board does not move)" if selftest
                 else "SOFTWARE INJECTION added to real samples (not a physical event)")
         print(f"[tiny-aero] STIMULUS available: {a.stimulus} = {what}; control file {a.stimulus_control} "
-              f"(scripts/stimulus.sh on|off|square <hz>|pulse <ms>)", file=sys.stderr)
+              f"(scripts/stimulus.sh on|off|square <hz>|pulse <ms>{'' if selftest else '|on <fault>'})", file=sys.stderr)
     try:
         # identity first (it may run slow system queries), THEN open the sensor: in FIFO mode the reader thread
         # must start within the FIFO depth after open (37 ms at 1125 Hz for the ardupilot-1125 chain)
@@ -755,9 +756,11 @@ def build_parser() -> argparse.ArgumentParser:
             _add_read_mode_arg(p)
             _add_sensor_chain_arg(p)
             p.add_argument("--stimulus", default=None,
-                           choices=("selftest", "selftest-accel", "selftest-gyro", "inject-vibration", "inject-impact"),
+                           choices=("selftest", "selftest-accel", "selftest-gyro", "inject-vibration", "inject-impact",
+                                    "inject-freeze", "inject-dropout", "inject-saturate", "inject-gyro-drift"),
                            help="remote-board stimulus (ADR-0013), switched with scripts/stimulus.sh; labelled in "
-                                "the source id and log")
+                                "the source id and log; inject-freeze/dropout/saturate/gyro-drift = simulated sensor "
+                                "faults (ADR-0029)")
             p.add_argument("--stimulus-control", default="/tmp/tiny-aero-uyarim")
         if name == "synth":
             p.add_argument("--mode", default="rest",

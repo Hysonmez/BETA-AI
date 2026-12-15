@@ -1,0 +1,5 @@
+[tiny-aero] model=tmn-w-375hz-dcyf-sev-v2 backend=cpu providers=['CPUExecutionProvider']
+[tiny-aero] DRY RUN: simulated ICM-20948 (assumed self-test 100 mg), NOT a real sensor
+[tiny-aero] STIMULUS available: inject-freeze = SOFTWARE INJECTION added to real samples (not a physical event); control file /tmp/tiny-aero-ariza.fUM0Kw (scripts/stimulus.sh on|off|square <hz>|pulse <ms>|on <fault>)
+[tiny-aero] LIVE sensor: dryrun-sim:icm20948-spi+inject @ 375.0 Hz
+{"samples": 163311.0, "windows": 5097.0, "invalid_windows": 120.0, "peak_rss_mb": 49.12890625, "elapsed_s": 435.87445471202955, "infer_mean_ms": 0.24743326231116342, "infer_p95_ms": 0.2924819999999999, "infer_p99_ms": 0.8540603599999993, "e2e_mean_ms": 2.177855914960381, "e2e_p95_ms": 3.937169909477234, "e2e_p99_ms": 5.76641971245408}

@@ -9,7 +9,7 @@ import sys
 import threading
 import time
 from collections import deque
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from typing import Callable, Deque, Dict, Iterable, Optional
 
 import numpy as np
@@ -264,12 +264,21 @@ def run_stream(samples: Iterable[SensorSample], model: OnnxModel, logger: JsonlL
                 break
             stats.samples += 1
             mode = s.meta.get("stimulus_mode") if s.meta else None
+            injecting = "+inject" in s.source  # ADR-0029: extra (additive) labels only in injection runs
             if mode is not None and mode != stim_state:  # log commands, not every square-wave toggle
                 stim_state = mode
-                kind = "inject" if "+inject" in s.source else "selftest"
-                logger.write("stimulus", {"t_mono": s.t_mono, "mode": mode, "active": mode != "off",
-                                          "stimulus_kind": kind, "source": s.source})
+                kind = "inject" if injecting else "selftest"
+                rec = {"t_mono": s.t_mono, "mode": mode, "active": mode != "off", "stimulus_kind": kind,
+                       "source": s.source}
+                if injecting:
+                    rec.update(simule=True, fault=(s.meta or {}).get("fault"))
+                    if (s.meta or {}).get("fault_t_on") is not None:
+                        rec["fault_t_on"] = s.meta["fault_t_on"]
+                logger.write("stimulus", rec)
+            resets = win.resets
             out = win.push(s)
+            if injecting and win.resets != resets:
+                logger.write("window_reset", {"t_mono": s.t_mono, "resets": win.resets, "source": s.source})
             if out is None:
                 continue
             t, x = out
@@ -281,7 +290,11 @@ def run_stream(samples: Iterable[SensorSample], model: OnnxModel, logger: JsonlL
             stats.infer_ms.append(r.latency_ms)
             if measure_e2e:  # only meaningful when t_mono is the live monotonic clock
                 stats.e2e_ms.append(e2e_ms)
-            logger.write("window", r)
+            if injecting:  # which windows contain simulated (injected) samples
+                n_inj = win.count_meta("injected")
+                logger.write("window", {**asdict(r), "simule": n_inj > 0, "inject_samples": n_inj})
+            else:
+                logger.write("window", r)
             for kind, payload in records:
                 logger.write(kind, payload)
             if spectrum_every_s > 0 and (t_spec is None or r.t_mono - t_spec >= spectrum_every_s):
