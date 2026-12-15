@@ -539,8 +539,8 @@ class StaticBackgroundCalibrator:
             return
         self._finalized = True
         if cv2 is not None and self._ref_gray is not None:
-            # 5x5 spatial envelope at 320x180 tolerates +/-12px camera/tripod nudges at 1080p
-            k_env = np.ones((5, 5), np.uint8)
+            # 3x3 spatial envelope at 320x180 tolerates +/-6px vibration at 1080p without hiding small nuts
+            k_env = np.ones((3, 3), np.uint8)
             self._ref_min = cv2.erode(self._ref_gray, k_env)
             self._ref_max = cv2.dilate(self._ref_gray, k_env)
         self.masks = [
@@ -618,10 +618,10 @@ class StaticBackgroundCalibrator:
         med = float(np.median(raw_diff))
         if med > 2.0 and med < 25.0:
             raw_diff = np.maximum(0.0, raw_diff - med)
-        noise = self._ref_noise if self._ref_noise is not None else 6.0
-        return np.maximum(0.0, raw_diff - 1.5 * noise)
+        noise = self._ref_noise if self._ref_noise is not None else 5.0
+        return np.maximum(0.0, raw_diff - 1.0 * noise)
 
-    def _extract_change_boxes(self, diff_map, orig_wh, diff_thresh=18.0, min_area_ratio=0.00008, max_area_ratio=0.20):
+    def _extract_change_boxes(self, diff_map, orig_wh, diff_thresh=14.0, min_area_ratio=0.00004, max_area_ratio=0.20):
         if cv2 is None or diff_map is None:
             return []
         fg = (diff_map >= float(diff_thresh)).astype(np.uint8) * 255
@@ -726,7 +726,7 @@ class StaticBackgroundCalibrator:
                     for m in self.masks
                 )
                 is_pixel_static = False
-                if (not is_mask_ghost) and s < 0.55 and diff_map is not None:
+                if (not is_mask_ghost) and diff_map is not None:
                     rx1 = max(0, min(self._REF_W - 1, int(b[0] * sx)))
                     ry1 = max(0, min(self._REF_H - 1, int(b[1] * sy)))
                     rx2 = max(rx1 + 1, min(self._REF_W, int(math.ceil(b[2] * sx))))
@@ -736,7 +736,7 @@ class StaticBackgroundCalibrator:
                         p88 = float(np.percentile(roi, 88))
                         changed_frac = float(np.mean(roi >= diff_thresh))
                         # If almost nothing changed inside the box compared to the clean runway, it is static background
-                        if p88 < diff_thresh or changed_frac < 0.02:
+                        if p88 < diff_thresh or changed_frac < 0.04:
                             is_pixel_static = True
                 if is_mask_ghost or is_pixel_static:
                     suppressed += 1
