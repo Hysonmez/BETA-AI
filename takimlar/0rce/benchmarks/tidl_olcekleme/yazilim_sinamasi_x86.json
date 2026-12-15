@@ -1,0 +1,257 @@
+{
+ "amac": "tidl_perf.py varyant döngüsünün TIDL dalı (probe.json SHA256 denetimi, TIDLExecutionProvider oturumu, batch'li girdi, alt süreç) yazılım sınaması",
+ "ortam": "x86-64 derleme sunucusu, TIDL Docker imajı (Python 3.10.12, onnxruntime 1.15.0); TIDL burada PC EMÜLASYONUDUR",
+ "uyari": "Bu dosyada gecikme sayısı bilerek yoktur: x86 emülasyonu C7x hızını göstermez; O1 ölçümü DEĞİLDİR",
+ "komut": "tidl_perf.py --model-dir model --model-dir <paket>/variants --time-budget-s 2 --min-iterations 3 --no-load --no-profile",
+ "o1_tidl_olcumu": false,
+ "tarih_utc": "2026-12-15T10:48:16Z",
+ "varyantlar": [
+  {
+   "id": "tmn-w-375hz-dcyf-sev-v2",
+   "batch": 1,
+   "tidl": {
+    "durum": "olculdu",
+    "oturum_saglayicilari": [
+     "TIDLExecutionProvider",
+     "CPUExecutionProvider"
+    ],
+    "cagri": 699
+   },
+   "cpu": {
+    "durum": "olculdu",
+    "oturum_saglayicilari": [
+     "CPUExecutionProvider"
+    ],
+    "cagri": 2000
+   }
+  },
+  {
+   "id": "w1_b1",
+   "batch": 1,
+   "tidl": {
+    "durum": "olculdu",
+    "oturum_saglayicilari": [
+     "TIDLExecutionProvider",
+     "CPUExecutionProvider"
+    ],
+    "cagri": 1265
+   },
+   "cpu": {
+    "durum": "olculdu",
+    "oturum_saglayicilari": [
+     "CPUExecutionProvider"
+    ],
+    "cagri": 2000
+   }
+  },
+  {
+   "id": "w1_b8",
+   "batch": 8,
+   "tidl": {
+    "durum": "olculdu",
+    "oturum_saglayicilari": [
+     "TIDLExecutionProvider",
+     "CPUExecutionProvider"
+    ],
+    "cagri": 167
+   },
+   "cpu": {
+    "durum": "olculdu",
+    "oturum_saglayicilari": [
+     "CPUExecutionProvider"
+    ],
+    "cagri": 2000
+   }
+  },
+  {
+   "id": "w1_b32",
+   "batch": 32,
+   "tidl": {
+    "durum": "olculdu",
+    "oturum_saglayicilari": [
+     "TIDLExecutionProvider",
+     "CPUExecutionProvider"
+    ],
+    "cagri": 44
+   },
+   "cpu": {
+    "durum": "olculdu",
+    "oturum_saglayicilari": [
+     "CPUExecutionProvider"
+    ],
+    "cagri": 1752
+   }
+  },
+  {
+   "id": "w2_b1",
+   "batch": 1,
+   "tidl": {
+    "durum": "olculdu",
+    "oturum_saglayicilari": [
+     "TIDLExecutionProvider",
+     "CPUExecutionProvider"
+    ],
+    "cagri": 370
+   },
+   "cpu": {
+    "durum": "olculdu",
+    "oturum_saglayicilari": [
+     "CPUExecutionProvider"
+    ],
+    "cagri": 2000
+   }
+  },
+  {
+   "id": "w2_b8",
+   "batch": 8,
+   "tidl": {
+    "durum": "olculdu",
+    "oturum_saglayicilari": [
+     "TIDLExecutionProvider",
+     "CPUExecutionProvider"
+    ],
+    "cagri": 50
+   },
+   "cpu": {
+    "durum": "olculdu",
+    "oturum_saglayicilari": [
+     "CPUExecutionProvider"
+    ],
+    "cagri": 2000
+   }
+  },
+  {
+   "id": "w2_b32",
+   "batch": 32,
+   "tidl": {
+    "durum": "olculdu",
+    "oturum_saglayicilari": [
+     "TIDLExecutionProvider",
+     "CPUExecutionProvider"
+    ],
+    "cagri": 13
+   },
+   "cpu": {
+    "durum": "olculdu",
+    "oturum_saglayicilari": [
+     "CPUExecutionProvider"
+    ],
+    "cagri": 1139
+   }
+  },
+  {
+   "id": "w4_b1",
+   "batch": 1,
+   "tidl": {
+    "durum": "olculdu",
+    "oturum_saglayicilari": [
+     "TIDLExecutionProvider",
+     "CPUExecutionProvider"
+    ],
+    "cagri": 107
+   },
+   "cpu": {
+    "durum": "olculdu",
+    "oturum_saglayicilari": [
+     "CPUExecutionProvider"
+    ],
+    "cagri": 2000
+   }
+  },
+  {
+   "id": "w4_b8",
+   "batch": 8,
+   "tidl": {
+    "durum": "olculdu",
+    "oturum_saglayicilari": [
+     "TIDLExecutionProvider",
+     "CPUExecutionProvider"
+    ],
+    "cagri": 14
+   },
+   "cpu": {
+    "durum": "olculdu",
+    "oturum_saglayicilari": [
+     "CPUExecutionProvider"
+    ],
+    "cagri": 1247
+   }
+  },
+  {
+   "id": "w4_b32",
+   "batch": 32,
+   "tidl": {
+    "durum": "olculdu",
+    "oturum_saglayicilari": [
+     "TIDLExecutionProvider",
+     "CPUExecutionProvider"
+    ],
+    "cagri": 3
+   },
+   "cpu": {
+    "durum": "olculdu",
+    "oturum_saglayicilari": [
+     "CPUExecutionProvider"
+    ],
+    "cagri": 301
+   }
+  },
+  {
+   "id": "w8_b1",
+   "batch": 1,
+   "tidl": {
+    "durum": "olculdu",
+    "oturum_saglayicilari": [
+     "TIDLExecutionProvider",
+     "CPUExecutionProvider"
+    ],
+    "cagri": 30
+   },
+   "cpu": {
+    "durum": "olculdu",
+    "oturum_saglayicilari": [
+     "CPUExecutionProvider"
+    ],
+    "cagri": 2000
+   }
+  },
+  {
+   "id": "w8_b8",
+   "batch": 8,
+   "tidl": {
+    "durum": "olculdu",
+    "oturum_saglayicilari": [
+     "TIDLExecutionProvider",
+     "CPUExecutionProvider"
+    ],
+    "cagri": 3
+   },
+   "cpu": {
+    "durum": "olculdu",
+    "oturum_saglayicilari": [
+     "CPUExecutionProvider"
+    ],
+    "cagri": 323
+   }
+  },
+  {
+   "id": "w8_b32",
+   "batch": 32,
+   "tidl": {
+    "durum": "olculdu",
+    "oturum_saglayicilari": [
+     "TIDLExecutionProvider",
+     "CPUExecutionProvider"
+    ],
+    "cagri": 3
+   },
+   "cpu": {
+    "durum": "olculdu",
+    "oturum_saglayicilari": [
+     "CPUExecutionProvider"
+    ],
+    "cagri": 85
+   }
+  }
+ ]
+}

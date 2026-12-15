@@ -1,0 +1,321 @@
+{
+  "onnx": "w8_b8.onnx",
+  "onnx_sha256": "241255119d48f4c84e2589d5f45c598982f2349682905e07334964627256db4d",
+  "success": true,
+  "subgraphs": 1,
+  "nodes_delegated": 11,
+  "nodes_total": 11,
+  "allowed_node_subgraphs": [
+    [
+      {
+        "idx": 0,
+        "name": "/features/features.0/conv/Conv",
+        "op_type": "Conv"
+      },
+      {
+        "idx": 1,
+        "name": "/features/features.0/act/Relu",
+        "op_type": "Relu"
+      },
+      {
+        "idx": 2,
+        "name": "/features/features.0/pool/MaxPool",
+        "op_type": "MaxPool"
+      },
+      {
+        "idx": 3,
+        "name": "/features/features.1/conv/Conv",
+        "op_type": "Conv"
+      },
+      {
+        "idx": 4,
+        "name": "/features/features.1/act/Relu",
+        "op_type": "Relu"
+      },
+      {
+        "idx": 5,
+        "name": "/features/features.1/pool/MaxPool",
+        "op_type": "MaxPool"
+      },
+      {
+        "idx": 6,
+        "name": "/features/features.2/conv/Conv",
+        "op_type": "Conv"
+      },
+      {
+        "idx": 7,
+        "name": "/features/features.2/act/Relu",
+        "op_type": "Relu"
+      },
+      {
+        "idx": 8,
+        "name": "/gap/GlobalAveragePool",
+        "op_type": "GlobalAveragePool"
+      },
+      {
+        "idx": 9,
+        "name": "/Flatten",
+        "op_type": "Flatten"
+      },
+      {
+        "idx": 10,
+        "name": "/head/Gemm",
+        "op_type": "Gemm"
+      }
+    ]
+  ],
+  "log_core_summary": {
+    "C7x": {
+      "nodes": 11,
+      "subgraphs": "1"
+    },
+    "CPU": {
+      "nodes": 0,
+      "subgraphs": "x"
+    }
+  },
+  "log_final_line": null,
+  "log_tidl_layer_optimization": {
+    "TIDL_InnerProductLayer": {
+      "before": 1,
+      "after": 1
+    },
+    "TIDL_ReLULayer": {
+      "before": 3,
+      "after": 0
+    },
+    "TIDL_FlattenLayer": {
+      "before": 1,
+      "after": 0
+    },
+    "TIDL_ConvolutionLayer": {
+      "before": 3,
+      "after": 3
+    },
+    "TIDL_PoolingLayer": {
+      "before": 3,
+      "after": 3
+    }
+  },
+  "log_parser_verdicts": [
+    {
+      "verdict": "SUPPORTED",
+      "op_type": "Conv",
+      "name": "/features/features.0/conv/Conv"
+    },
+    {
+      "verdict": "SUPPORTED",
+      "op_type": "Relu",
+      "name": "/features/features.0/act/Relu"
+    },
+    {
+      "verdict": "SUPPORTED",
+      "op_type": "MaxPool",
+      "name": "/features/features.0/pool/MaxPool"
+    },
+    {
+      "verdict": "SUPPORTED",
+      "op_type": "Conv",
+      "name": "/features/features.1/conv/Conv"
+    },
+    {
+      "verdict": "SUPPORTED",
+      "op_type": "Relu",
+      "name": "/features/features.1/act/Relu"
+    },
+    {
+      "verdict": "SUPPORTED",
+      "op_type": "MaxPool",
+      "name": "/features/features.1/pool/MaxPool"
+    },
+    {
+      "verdict": "SUPPORTED",
+      "op_type": "Conv",
+      "name": "/features/features.2/conv/Conv"
+    },
+    {
+      "verdict": "SUPPORTED",
+      "op_type": "Relu",
+      "name": "/features/features.2/act/Relu"
+    },
+    {
+      "verdict": "SUPPORTED",
+      "op_type": "GlobalAveragePool",
+      "name": "/gap/GlobalAveragePool"
+    },
+    {
+      "verdict": "SUPPORTED",
+      "op_type": "Flatten",
+      "name": "/Flatten"
+    },
+    {
+      "verdict": "SUPPORTED",
+      "op_type": "Gemm",
+      "name": "/head/Gemm"
+    }
+  ],
+  "log_errors": [],
+  "log_cpu_fallback_reasons": [],
+  "not_delegated_nodes": [],
+  "op_types": [
+    "Conv",
+    "Flatten",
+    "Gemm",
+    "GlobalAveragePool",
+    "MaxPool",
+    "Relu"
+  ],
+  "options": {
+    "tensor_bits": 8,
+    "accuracy_level": 1,
+    "debug_level": 1,
+    "advanced_options:calibration_frames": 15,
+    "advanced_options:calibration_iterations": 5,
+    "advanced_options:add_data_convert_ops": 3,
+    "advanced_options:c7x_firmware_version": "11_00_00_00"
+  },
+  "calibration": {
+    "source": "train_calib.npy",
+    "frames_used": 15,
+    "available": 120,
+    "windows_used": 120,
+    "tensor_shape": [
+      8,
+      6,
+      1,
+      128
+    ]
+  },
+  "versions": {
+    "tidl_tools_tag": "11_00_06_00",
+    "tidl_tools_version_txt": "SOC=am67a\na20dedb0e7fb135488cefe346f51c1da7d793147",
+    "onnxruntime": "1.15.0",
+    "onnxruntime_tidl_dist": "1.15.0",
+    "onnx": "1.14.0",
+    "numpy": "1.23.0",
+    "python": "3.10.12",
+    "providers_available": [
+      "TIDLExecutionProvider",
+      "TIDLCompilationProvider",
+      "CPUExecutionProvider"
+    ]
+  },
+  "timings_s": {
+    "session_create": 0.115,
+    "total_compile": 41.562
+  },
+  "artifacts": [
+    {
+      "path": "allowedNode.txt",
+      "bytes": 28,
+      "sha256": "6a7add658e7d4e858bc23283e98fed26794f2a87a23dcb4daed8c7f185b43685"
+    },
+    {
+      "path": "onnxrtMetaData.txt",
+      "bytes": 125,
+      "sha256": "7a4ef3ae9d8888b79dfe9891a0c62660829092dc69d11dd6f01f2e701e704c4c"
+    },
+    {
+      "path": "subgraph_0_tidl_io_1.bin",
+      "bytes": 189208,
+      "sha256": "b7a78380d5cefc5ca6dde14620f56fc6586bfd3d46caa6054a2085bcd8dcba76"
+    },
+    {
+      "path": "subgraph_0_tidl_net.bin",
+      "bytes": 1947504,
+      "sha256": "62bfbd109d01c9b8238dee56afa69fb2a576fa5a4d433b96edce8ab2b2f10943"
+    },
+    {
+      "path": "tempDir/graphvizInfo.txt",
+      "bytes": 2789,
+      "sha256": "9a60bb826e559decec7c62d509f8f8dc0fbe10bbdc117162eafd786bc6d15fcd"
+    },
+    {
+      "path": "tempDir/runtimes_visualization.svg",
+      "bytes": 26797,
+      "sha256": "59b5b4d1a0f15340858e96bdb9e3bb08505b03d39a078d204e2e0b1ae6e7682e"
+    },
+    {
+      "path": "tempDir/subgraph_0_calib_raw_data.bin",
+      "bytes": 368640,
+      "sha256": "0310cdb5493915de5b053501f3ece0fc91ef7e35d1965222dab226acdb8bf044"
+    },
+    {
+      "path": "tempDir/subgraph_0_tidl_io_.perf_sim_config.txt",
+      "bytes": 704,
+      "sha256": "6dab6642d5582a6f84ad1eef18ec3d0dc87c970a2a3fe6cba5645acac2d39f40"
+    },
+    {
+      "path": "tempDir/subgraph_0_tidl_io_.qunat_stats_config.txt",
+      "bytes": 596,
+      "sha256": "39deb98f59e7d263e7516d9822e5b71ab64d3e8ba2e0928813133df6e1201751"
+    },
+    {
+      "path": "tempDir/subgraph_0_tidl_io_1.bin",
+      "bytes": 189208,
+      "sha256": "b7a78380d5cefc5ca6dde14620f56fc6586bfd3d46caa6054a2085bcd8dcba76"
+    },
+    {
+      "path": "tempDir/subgraph_0_tidl_io__LayerPerChannelMean.bin",
+      "bytes": 7204,
+      "sha256": "6021d24b6f24951a7b93b41f4de081b092ddf51cff5e99254c888939e48461d3"
+    },
+    {
+      "path": "tempDir/subgraph_0_tidl_io__stats_tool_out.bin",
+      "bytes": 1440,
+      "sha256": "cdd971f0b192e1667aa2bd1a140f4b1783c984af86aea2ac90168ef643178e09"
+    },
+    {
+      "path": "tempDir/subgraph_0_tidl_net.bin",
+      "bytes": 1947504,
+      "sha256": "62bfbd109d01c9b8238dee56afa69fb2a576fa5a4d433b96edce8ab2b2f10943"
+    },
+    {
+      "path": "tempDir/subgraph_0_tidl_net.bin.layer_info.txt",
+      "bytes": 362,
+      "sha256": "f3348e8423eadd7e99545ccaa627b83b9c7119393d41a06813cef7b264f7670f"
+    },
+    {
+      "path": "tempDir/subgraph_0_tidl_net.bin.svg",
+      "bytes": 110314,
+      "sha256": "17a73a3197cdd5ef0578968541e181efb475afc7941feb52d357fb31ff49caec"
+    },
+    {
+      "path": "tempDir/subgraph_0_tidl_net.bin_netLog.txt",
+      "bytes": 4362,
+      "sha256": "297bfb5fc91dcc0077ec99797a4e366e00cd14b72ff8fce01292f4fcb7358ae1"
+    },
+    {
+      "path": "tempDir/subgraph_0_tidl_net.bin_paramDebug.csv",
+      "bytes": 21057,
+      "sha256": "530e028791fc47484094dccf1f88a912b49bda5a962083c1396469bc10356e09"
+    },
+    {
+      "path": "tempDir/subgraph_0_tidl_net/bufinfolog_0.csv",
+      "bytes": 3996,
+      "sha256": "8fbe04a3fba18ca600e2a40ba3678b716affc2c842fcd2c9657116b776945ac9"
+    },
+    {
+      "path": "tempDir/subgraph_0_tidl_net/bufinfolog_0.txt",
+      "bytes": 10297,
+      "sha256": "b4ca0ad77554f2defc8501ebc1a579ef02e9f4101094624ac2d5cb613a8a4b72"
+    },
+    {
+      "path": "tempDir/subgraph_0_tidl_net/perfSimInfo.bin",
+      "bytes": 12500696,
+      "sha256": "65a54840f8b79000e5217e547c1963bb07f4afa0c95b1c323beaab56f5603d12"
+    },
+    {
+      "path": "tempDir/subgraph_0_tidl_net/wlinfolog_0.txt",
+      "bytes": 139995,
+      "sha256": "e96d1cdcbd211192b1f358f4ba3b4ca134a9fa167843b105ee248e128ca23419"
+    }
+  ],
+  "batch": 8,
+  "input_shape": [
+    8,
+    6,
+    1,
+    128
+  ]
+}

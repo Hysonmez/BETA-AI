@@ -77,3 +77,22 @@ Nodes - 14" yazar (`benchmarks/o1_2026-12-11/resmi_calistir/0rce/calistirma.log`
 - argmax uyumu 1.0 ama eğitilmemiş model tüm girdilerde aynı sınıfı veriyor → zayıf kanıt.
 - Emülasyon süreleri C7x gecikmesini **göstermez**; kartta ölçülmeli.
 - Docker'da TIDL yazılabilir bir çalışma dizini (mkstemp) ve yeterli `/dev/shm` ister (`-w /work/out`, `--shm-size=1g`).
+
+## Statik batch ve ölçekleme sondaları (ADR-0025)
+
+- `compile_tidl.py --batch B`: girişi `[B,6,1,128]` olan bir ONNX'i derler. Kalibrasyon dizisi yine `[N,6,1,128]`
+  verilir; ardışık B pencereden oluşan `min(frames, N // B)` tensör beslenir (her pencere en fazla bir kez).
+  ONNX'in batch boyutu `--batch` ile tutmazsa betik durur. `--batch 1` (varsayılan) bugünkü davranışın aynısıdır
+  ve `compile_report.json` aynı anahtarları taşır (batch alanları yalnızca B > 1 iken eklenir). Denetim:
+  [`benchmarks/tidl_olcekleme/batch1_kontrol.json`](../../benchmarks/tidl_olcekleme/batch1_kontrol.json) (jüri
+  modeli eski betikle iki kez, yeni betikle bir kez derlendi; rapor zamanlamalar dışında aynı, `allowedNode.txt`,
+  `onnxrtMetaData.txt`, `subgraph_0_tidl_io_1.bin` üç derlemede ve `model/` ile bayt bayt aynı).
+  **Bulgu:** TIDL 11_00_06_00 aynı girdiyle iki kez çalıştırıldığında `subgraph_0_tidl_net.bin` bayt bayt aynı
+  çıkmıyor (1.349.708 baytın 933'ü farklı; `tempDir/` altındaki kalibrasyon istatistikleri ve `paramDebug.csv`
+  aynı, `perfSimInfo.bin` farklı). Bu yüzden `model/tidl/subgraph_0_tidl_net.bin` yeniden derlemeyle SHA256
+  düzeyinde yeniden üretilemez; diğer üç artefakt üretilir.
+- `scaling_grid.py`: ADR-0025 gecikme sondaları (eğitilmemiş; model değildir). `export` (ONNX + `grid.json`),
+  `compile` (x86 Docker host'ta 12 derleme + batch'e duyarlı emülasyon denetimi; başarısız derleme kaydedilir),
+  `batch1-check`, `bundle` (kart paketi, tekrarlanabilir `.tar.gz`; repoya yalnızca küçük raporlar),
+  `report` (kart sonucundan pencere başına tablo, ön kayıtlı kesişim kuralı, grafik). Büyük dosyalar
+  `~/code/tiny-aero-data/tidl_out/scaling/` altında kalır. Sonuçlar: [`benchmarks/tidl_olcekleme/`](../../benchmarks/tidl_olcekleme/README.md).

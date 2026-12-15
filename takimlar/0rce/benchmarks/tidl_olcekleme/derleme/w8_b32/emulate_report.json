@@ -1,0 +1,15 @@
+{
+ "inputs": "train_calib.npy",
+ "windows": 96,
+ "batch": 32,
+ "calls": 3,
+ "max_abs_diff": 0.34807658195495605,
+ "mean_abs_diff": 0.1113085076212883,
+ "max_abs_diff_rel_to_logit_range": 0.30975546648417207,
+ "argmax_agreement": 0.6770833333333334,
+ "providers_tidl_session": [
+  "TIDLExecutionProvider",
+  "CPUExecutionProvider"
+ ],
+ "note": "untrained latency probe: only checks that the compiled batch reproduces the CPU outputs numerically; no accuracy meaning; x86 emulation timing says nothing about the C7x"
+}

@@ -89,4 +89,26 @@ noktanın altında kaldığı sayıyla açıklanır; bulunmazsa "bu ızgarada ke
 
 ## Sonuç
 
-(Derleme ve kart ölçümünden sonra doldurulur; "Karar" bölümü değiştirilmez.)
+### Kısmi: kart dışı adımlar (2026-12-15)
+
+Kaynak dosyalar: [`benchmarks/tidl_olcekleme/`](../../benchmarks/tidl_olcekleme/README.md). **Kart ölçümü henüz
+yapılmadı; aşağıda hiçbir gecikme sayısı yoktur.**
+
+- **Derleme:** 12 sondanın 12'si derlendi; hepsi 1 alt-graf, 11/11 düğüm C7x'te (x86 derleyici raporu, kartta
+  doğrulanmadı). Başarısız derleme olmadı. Toplam 206,6 s (`derleme_ozeti.json`).
+- **`--batch 1` denetimi:** ön kayıttaki "bayt bayt aynı artefakt" ölçütü TIDL'in kendisi yüzünden
+  uygulanamadı: eski betik aynı girdiyle iki kez çalıştırıldığında `subgraph_0_tidl_net.bin` 1.349.708 baytın
+  933'ünde farklı çıktı (`batch1_kontrol.json`). Bu yüzden ölçüt şöyle uygulandı: eski betiğin iki çalıştırması
+  arasında değişen dosyalar "tekrarlanmayan" sayıldı; yeni betiğin `--batch 1` raporu bunlar ve zamanlamalar
+  dışında eskiyle aynı, tekrarlanan tüm artefaktlar (`allowedNode.txt`, `onnxrtMetaData.txt`,
+  `subgraph_0_tidl_io_1.bin`, kalibrasyon istatistikleri) bayt bayt aynı ve ilk üçü `model/manifest.json` ile
+  aynı. Beslenen kalibrasyon tensörleri ve rapor anahtarları ayrıca birim testleriyle eski davranışa eşit
+  tutuldu. `model/` değişmedi. Yan bulgu: jüri modelinin `subgraph_0_tidl_net.bin` dosyası yeniden derlemeyle
+  SHA256 düzeyinde yeniden üretilemez.
+- **Ön kayıtta olmayan ek (bilgi amaçlı, karara girmez):** her sonda derlendikten sonra x86 TIDL emülasyonu ile
+  CPU karşılaştırıldı (`derleme/<sonda>/emulate_report.json`). Eğitilmemiş sondalarda INT8 farkı büyük (logit
+  aralığının 0,07–0,88'i); bu yalnızca derlenen batch'in çalıştığını gösterir, doğruluk anlamı yoktur.
+- **Yazılım sınaması:** ölçüm döngüsünün TIDL dalı x86 TIDL imajında (PC emülasyonu) 13 varyantın 13'ünde
+  TIDL oturumu açtı (`yazilim_sinamasi_x86.json`; gecikme yazılmadı, O1 ölçümü değildir).
+- **Kart oturumu:** `scripts/tidl_scaling_session.sh` hazır; plan üst sınırı ölçüm için 1170 s. Paket repoda
+  değil, oturumda scp ile kopyalanır (SHA256 `bundle_manifest.json`'da).

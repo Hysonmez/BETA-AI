@@ -1,0 +1,86 @@
+{
+ "amac": "compile_tidl.py --batch 1 (varsayılan) eski betikle aynı derleme girdisini ve raporu üretir mi",
+ "eski_calistirma": 2,
+ "rapor_anahtarlari_ayni": true,
+ "zamanlama_ve_tekrarlanmayan_dosyalar_disinda_rapor_ayni": true,
+ "iki_eski_calistirma_arasinda_degisen_dosyalar": [
+  "subgraph_0_tidl_net.bin",
+  "tempDir/runtimes_visualization.svg",
+  "tempDir/subgraph_0_tidl_io_.perf_sim_config.txt",
+  "tempDir/subgraph_0_tidl_io_.qunat_stats_config.txt",
+  "tempDir/subgraph_0_tidl_net.bin",
+  "tempDir/subgraph_0_tidl_net.bin.svg",
+  "tempDir/subgraph_0_tidl_net/perfSimInfo.bin"
+ ],
+ "deterministik_dosyalar_ayni": {
+  "allowedNode.txt": true,
+  "onnxrtMetaData.txt": true,
+  "subgraph_0_tidl_io_1.bin": true,
+  "tempDir/graphvizInfo.txt": true,
+  "tempDir/subgraph_0_calib_raw_data.bin": true,
+  "tempDir/subgraph_0_tidl_io_1.bin": true,
+  "tempDir/subgraph_0_tidl_io__LayerPerChannelMean.bin": true,
+  "tempDir/subgraph_0_tidl_io__stats_tool_out.bin": true,
+  "tempDir/subgraph_0_tidl_net.bin.layer_info.txt": true,
+  "tempDir/subgraph_0_tidl_net.bin_netLog.txt": true,
+  "tempDir/subgraph_0_tidl_net.bin_paramDebug.csv": true,
+  "tempDir/subgraph_0_tidl_net/bufinfolog_0.csv": true,
+  "tempDir/subgraph_0_tidl_net/bufinfolog_0.txt": true,
+  "tempDir/subgraph_0_tidl_net/wlinfolog_0.txt": true
+ },
+ "farkli_bayt": {
+  "subgraph_0_tidl_net.bin: eski1-eski2": 933,
+  "subgraph_0_tidl_net.bin: eski1-yeni": 911,
+  "tempDir/subgraph_0_tidl_net.bin: eski1-eski2": 933,
+  "tempDir/subgraph_0_tidl_net.bin: eski1-yeni": 911,
+  "tempDir/subgraph_0_tidl_net/perfSimInfo.bin: eski1-eski2": 927,
+  "tempDir/subgraph_0_tidl_net/perfSimInfo.bin: eski1-yeni": 905
+ },
+ "manifest_ile_ayni": {
+  "allowedNode.txt": {
+   "calistirma_1": true,
+   "calistirma_2": true,
+   "calistirma_3": true
+  },
+  "onnxrtMetaData.txt": {
+   "calistirma_1": true,
+   "calistirma_2": true,
+   "calistirma_3": true
+  },
+  "subgraph_0_tidl_io_1.bin": {
+   "calistirma_1": true,
+   "calistirma_2": true,
+   "calistirma_3": true
+  },
+  "subgraph_0_tidl_net.bin": {
+   "calistirma_1": false,
+   "calistirma_2": false,
+   "calistirma_3": false
+  }
+ },
+ "boyut_bayt": {
+  "allowedNode.txt": 37,
+  "onnxrtMetaData.txt": 151,
+  "subgraph_0_tidl_io_1.bin": 189208,
+  "subgraph_0_tidl_net.bin": 1349708,
+  "tempDir/graphvizInfo.txt": 3624,
+  "tempDir/runtimes_visualization.svg": 36744,
+  "tempDir/subgraph_0_calib_raw_data.bin": 196608,
+  "tempDir/subgraph_0_tidl_io_.perf_sim_config.txt": 718,
+  "tempDir/subgraph_0_tidl_io_.qunat_stats_config.txt": 631,
+  "tempDir/subgraph_0_tidl_io_1.bin": 189208,
+  "tempDir/subgraph_0_tidl_io__LayerPerChannelMean.bin": 1396,
+  "tempDir/subgraph_0_tidl_io__stats_tool_out.bin": 26112,
+  "tempDir/subgraph_0_tidl_net.bin": 1349708,
+  "tempDir/subgraph_0_tidl_net.bin.layer_info.txt": 509,
+  "tempDir/subgraph_0_tidl_net.bin.svg": 164132,
+  "tempDir/subgraph_0_tidl_net.bin_netLog.txt": 6018,
+  "tempDir/subgraph_0_tidl_net.bin_paramDebug.csv": 26001,
+  "tempDir/subgraph_0_tidl_net/bufinfolog_0.csv": 5237,
+  "tempDir/subgraph_0_tidl_net/bufinfolog_0.txt": 14300,
+  "tempDir/subgraph_0_tidl_net/perfSimInfo.bin": 12500696,
+  "tempDir/subgraph_0_tidl_net/wlinfolog_0.txt": 31131
+ },
+ "yorum": "TIDL 11_00_06_00 aynı girdiyle iki kez çalıştırıldığında bazı artefakt dosyaları bayt bayt aynı çıkmaz; bu dosyalar eski betiğin iki çalıştırmasının karşılaştırmasından bulunur. Yeni betiğin batch 1 derleme girdisi (ONNX kopyası, seçenekler, kalibrasyon tensörleri) ayrıca birim testleriyle eski davranışa eşit tutulur (tests/test_tidl_scaling.py).",
+ "sonuc": true
+}

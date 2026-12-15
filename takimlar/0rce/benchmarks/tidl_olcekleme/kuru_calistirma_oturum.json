@@ -1,0 +1,31 @@
+{
+ "betik": "scripts/tidl_scaling_session.sh",
+ "adr": "docs/adr/0025-tidl-scaling.md",
+ "kuru_calistirma": true,
+ "butce_s": 15,
+ "varyant_sayisi": 13,
+ "repo_commit": "b20c8ffcad86d20d4b6aca1813a01b17266f0cd5",
+ "planlanan_olcum_ust_siniri_s": 1170,
+ "sure_s": {
+  "paket_denetimi": 1,
+  "olcum": 103,
+  "rapor": 1,
+  "toplam": 105
+ },
+ "yuk_ortalamasi_sonda": null,
+ "ortam": {
+  "mimari": "arm64",
+  "cekirdek_sayisi": 8,
+  "python": "3.10.16",
+  "onnxruntime": "1.19.2",
+  "kuru_calistirma": true,
+  "makine": "geliştirme iş istasyonu (Apple M2), kart DEĞİL"
+ },
+ "kopyalama_denemesi": {
+  "paket_bayt": 10768242,
+  "hedef": "uzak x86-64 sunucu (scp; kart değil)",
+  "sure_s": 7
+ },
+ "uyari": "KURU ÇALIŞTIRMA: TIDL denenmedi, yalnızca CPU yarısı ölçüldü; gecikme sayıları bilerek bu dosyaya alınmadı (kart değil)",
+ "repo_commit_notu": "çalıştırma anında commit edilmemiş değişiklikler vardı; betiğin son hâliyle aynı içerik"
+}
