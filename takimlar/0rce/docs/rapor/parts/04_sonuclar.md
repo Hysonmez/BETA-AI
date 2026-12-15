@@ -261,8 +261,9 @@ bulundu ve düzeltildi; düzeltilmiş betik aynı oturumda `basarili` verdi.
 ### 4.9 Alan içi istatistiksel sağlamlık (ADR-0020; test verisine dokunulmadı)
 
 Protokol sonuçlardan önce yazıldı (`docs/adr/0020-in-domain-statistical-rigour.md`); test uçuşları ve `test-seti/`
-hiçbir analizde yüklenmedi, çalışma zamanı varsayılanları değişmedi. Bütçe kuralı gereği yalnızca tohum 1 koştu;
-tohum değişkenliği ölçülmedi. Kaynak: `benchmarks/dogrulama_2026-12-12/`.
+hiçbir analizde yüklenmedi, çalışma zamanı varsayılanları değişmedi. Bütçe kuralı gereği bu bölümdeki analizler
+yalnızca tohum 1 ile koştu. LOMO sınıflandırma için tohum 2 ve 3 sonradan koşuldu (Bölüm 4.11, ADR-0022 (B));
+OOF alarm ve LOMO şiddet analizleri tek tohumdur. Kaynak: `benchmarks/dogrulama_2026-12-12/`.
 
 **(a) Bir-motor-dışarıda çapraz doğrulama (LOMO).** Her katta bir motorun iki arızalı uçuşu ve bir sağlam uçuş
 dışarıda bırakıldı (`lomo_cv.json`).
@@ -350,6 +351,8 @@ küçük fark "fark yok" sayılır.
   "titreşim" sayar (NO_FAULT1 0,2340 ve 0,3177). NO_FAULT1 iki modelde de en zor uçuştur.
 - **Tohum değişkenliği (ADR-0020 ön kaydı tamamlandı):** CNN tohum 2 ve 3 aynı tarifle eğitildi. Tohum başına ortanca
   0,7399 / 0,6846 / 0,7447, tohum ortalamalarının ortancası 0,7327; bir katta tohumlar arası fark 0,1249'a çıkıyor (M2).
+  Resmî tanımla tohum ortalamalarının ortancası 0,5765 ve tohumlar arası fark bir katta 0,312'ye çıkıyor (M2: 0,3742 /
+  0,6509 / 0,6862).
   Test değeri 0,9249 hiçbir tohumda ve katta aşılmıyor (en yüksek 0,8979); test başlığının iyimser olduğu yorumu
   üç tohumla da geçerli.
 

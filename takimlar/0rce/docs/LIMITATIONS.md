@@ -138,9 +138,12 @@
    eşikte arıza yakalama düşüktür (≤ %29) ([ADR-0019](adr/0019-external-validation-matched-chain.md),
    `benchmarks/dis_dogrulama_dronepropa_v2.json`).
 27. **Test başlığı tek motora dayanıyor ve iyimser (LOMO).** Test bölmesinde tek bir görülmemiş motor (M4) var.
-   Test verisine dokunmadan yapılan bir-motor-dışarıda çapraz doğrulamada (ADR-0020 (a), 5 kat, tek tohum) gerçek veri
+   Test verisine dokunmadan yapılan bir-motor-dışarıda çapraz doğrulamada (ADR-0020 (a), 5 kat, tohum 1) gerçek veri
    F1'i resmî tanımla ortanca 0,5624 (0,3742–0,7440), 2 sınıf görünümüyle ortanca 0,7399 (0,4807–0,8437); havuzlanmış
-   OOF resmî tanımla 0,4585 [0,4466–0,6959]. Test değeri 0,9249 aralığın üstünde: test motoru elverişli, 0,925
+   OOF resmî tanımla 0,4585 [0,4466–0,6959]. Tohum 2 ve 3 sonradan koşuldu (ADR-0022 (B)): tohum ortalamalarının
+   ortancası 2 sınıf görünümüyle 0,7327 (0,5059–0,8647), resmî tanımla 0,5765. Tek katta tohumlar arası fark 2 sınıf
+   görünümünde en çok 0,1249 (M2), resmî tanımla en çok 0,312 (M2: 0,3742 / 0,6509 / 0,6862)
+   (`benchmarks/dogrulama_2026-12-14/lomo_cnn_tohum_1_3.json`). Test değeri 0,9249 her tohumda aralığın üstünde: test motoru elverişli, 0,925
    beklenen genellemeyi iyimser gösterir. Uçuştan uçuşa değişkenlik motordan motora değişkenlik kadar büyük
    (NO_FAULT1 iki katta da ~%45 doğru). Ön kayıtlı üç iyileştirme denemesi (ADR-0021: AdaBN, uçuş düzeyi artırım, mixup) bu aralığı
    yükseltmedi (2 sınıf ortanca 0,3189 / 0,7342 / 0,7329; hepsi olumsuz). Testteki pencere düzeyi bootstrap aralıkları (gerçek veri F1 [0,8937–0,9529])
@@ -160,11 +163,15 @@
    kipli ilk çekimde 236; `benchmarks/o1_2026-12-14/demo_cekim/take_193452.txt`, `take_183342.txt`). Yayımlanan demo
    videosu bu FIFO çekimidir; `src/tiny_aero/cli.py` açıkça `fifo` istenmedikçe yine `poll` kullanır
    ([SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §3b).
-29. **Bu küçük modelde TIDL CPU'dan hızlı değil ve CPU'yu boşaltmıyor.** Gerçek O1'de model tek başına TIDL ile
+29. **Bu küçük modelde TIDL CPU'dan hızlı değil ve canlı hatta CPU'yu boşaltmıyor.** Gerçek O1'de model tek başına TIDL ile
    1,37 ms, Cortex-A53 CPU ile 1,06 ms (2000 tekrar); 30 s canlı izlemede süreç TIDL ile tek çekirdeğin %44,1'ini, CPU
    arka ucuyla %40,9'unu kullandı. TIDL'e veri aktarma ve çağrı maliyeti ≈24 bin parametrelik (ONNX) modelin hesabından
    büyük; yükün çoğu sensör okuma ve izleme katmanlarından geliyor (tüm hat pencere başına 13,3 ms, çıkarım 1,7 ms).
-   TIDL, yarışmanın hızlandırıcı kullanımı koşulu için kullanılır; hız ya da CPU kazancı iddia edilmez. Daha
+   2026-12-14'teki tek oturumluk `tidl_perf.py` ölçümünde (model tek başına) boşta p50 TIDL 1,201 ↔ CPU 0,887 ms;
+   çekirdekler meşgulken p99 TIDL 1,564 ↔ CPU 6,242 ms ve çağrı başına süreç CPU'su 0,728 ↔ 1,111 ms (boşta 0,856 ↔
+   0,911 ms) TIDL'de düşük (`benchmarks/o1_2026-12-14/OZET.md`). Bu, model çağrısı düzeyinde ve tek oturumdur; yukarıdaki
+   canlı hat ölçümünde süreç CPU'su TIDL ile düşmedi.
+   TIDL, yarışmanın hızlandırıcı kullanımı koşulu için kullanılır; genel hız ya da CPU kazancı iddia edilmez. Daha
    büyük modellerde TIDL'in kazanç sağlayacağı da bu projede ölçülmedi, bu yüzden ölçeklenebilirlik iddiası yoktur
    (`benchmarks/o1_2026-12-11/oturum_olcumleri/benchmark_*.txt`, `cpu_kullanimi.json`).
 30. **Alarm kuralı modelin görmediği uçuşlarda çok yanlış alarm veriyor (OOF).** ADR-0016'nın (6, 3) kuralı LOMO
@@ -173,7 +180,12 @@
    bölüm bütçesini sağlamadı; ön kayıt gereği varsayılan değişmedi. Kanıt biriktiren EWMA/CUSUM ailesi daha iyi bir
    takas gösterdi (ör. EWMA λ 0,1: 3 bölüm, ortanca 0,54 s), ama bu yalnızca 3,44 dakikaya ve tek tohuma dayanır
    (`benchmarks/dogrulama_2026-12-12/alarm_oof_secim.json`).
-31. **Tohum değişkenliği ölçülmedi (ADR-0020).** Ön kayıt LOMO, OOF alarm ve LOMO şiddet için 3 tohum istiyordu;
-   makine paylaşıldığı için bütçe kuralı gereği yalnızca tohum 1 koştu. Bu analizlerin aralıkları yalnızca katlar
-   arası değişkenliği gösterir.
+31. **Tohum değişkenliği yalnızca LOMO sınıflandırmada ölçüldü (ADR-0020, ADR-0022).** Ön kayıt LOMO, OOF alarm ve
+   LOMO şiddet için 3 tohum istiyordu; makine paylaşıldığı için bütçe kuralı gereği ADR-0020 kapsamında yalnızca
+   tohum 1 koştu. LOMO sınıflandırma için tohum 2 ve 3 sonradan koşuldu (ADR-0022 (B)): 2 sınıf görünümünde tohum
+   başına ortanca 0,7399 / 0,6846 / 0,7447, tohum ortalamalarının ortancası 0,7327; tek katta tohumlar arası fark en
+   çok 0,1249 (M2). Resmî tanımla tohum ortalamalarının ortancası 0,5765 ve tek katta fark en çok 0,312 (M2: tohum 1
+   0,3742, tohum 2 0,6509, tohum 3 0,6862); resmî tanımda tohum değişkenliği daha büyüktür
+   (`benchmarks/dogrulama_2026-12-14/lomo_cnn_tohum_1_3.json`). OOF alarm (md. 30) ve LOMO şiddet
+   analizleri hâlâ yalnızca tohum 1'e dayanır; onların aralıkları yalnızca katlar arası değişkenliği gösterir.
 

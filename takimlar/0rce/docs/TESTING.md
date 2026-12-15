@@ -15,7 +15,7 @@ python -m pytest tests/test_core.py -q -k evaluate_end_to_end
 `tests/conftest.py`, `src/` ve takım kökünü `sys.path`'e ekler; kurulum gerekmez. `torch`/`onnxruntime`
 yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`pytest.importorskip`).
 
-2026-12-15 çıktısı (geliştirme iş istasyonunda, `python -m pytest -q tests`: 517 passed; dosya başına sayılar `--collect-only` ile; tek komutluk tüm denetimler: `bash scripts/quality_gate.sh`):
+2026-12-15 çıktısı (geliştirme iş istasyonunda, `python -m pytest -q tests`: 535 passed; dosya başına sayılar `--collect-only` ile; tek komutluk tüm denetimler: `bash scripts/quality_gate.sh`):
 
 | Dosya | Sonuç |
 |---|---|
@@ -32,6 +32,7 @@ yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`
 | `tests/test_demo_remote.py` | 38 passed |
 | `tests/test_device_update.py` | 7 passed |
 | `tests/test_event_eval.py` | 5 passed |
+| `tests/test_evidence_map.py` | 13 passed |
 | `tests/test_explain.py` | 10 passed |
 | `tests/test_external_v2.py` | 17 passed |
 | `tests/test_fault_isolation.py` | 9 passed |
@@ -42,6 +43,7 @@ yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`
 | `tests/test_lomo_classical.py` | 8 passed |
 | `tests/test_mavlink.py` | 26 passed |
 | `tests/test_monitor.py` | 6 passed |
+| `tests/test_no_board_hostname.py` | 5 passed |
 | `tests/test_ood.py` | 7 passed |
 | `tests/test_profiler.py` | 5 passed |
 | `tests/test_quality_gate.py` | 3 passed |
@@ -52,7 +54,7 @@ yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`
 | `tests/test_severity.py` | 6 passed |
 | `tests/test_spectrum.py` | 4 passed |
 | `tests/test_stimulus.py` | 16 passed |
-| **Toplam** (`pytest tests -q`) | **517 passed** |
+| **Toplam** (`pytest tests -q`) | **535 passed** |
 
 ## 2. Envanter
 
@@ -179,6 +181,8 @@ olması, numpy AUROC hesabı.
 | `tests/test_fetch_dronepropa_inflate.py` | DronePropA indiricisinde sınırlı ZIP açma (ağ yok) |
 | `tests/test_quality_gate.py` | `scripts/quality_gate.sh` gizlilik taramasının hedef yolu ve desenleri |
 | `tests/test_collect_results.py` | `training.collect_results` koşu başına kod sürümünü özete taşır |
+| `tests/test_evidence_map.py` | (2026-12-15) README "Değerlendirme ölçütlerine göre kanıt" tablosu: her sayı aynı satırın "Kaynak" sütunundaki dosyada geçer (`Sınır` sütunundaki bağlantılar kaynak sayılmaz, `O1`/`p99` gibi tanımlayıcı rakamları sayı değildir, `.gz` açılarak okunur); alıntılar organizatör sayfasının arşiv kopyasında geçer |
+| `tests/test_no_board_hostname.py` | (2026-12-15) İzlenen dosyalarda (`.gz` açılarak) uzaktan erişim kartının ana makine adı yok; arşivlenen resmî koşu özetlerinde `ortam.makine` = `<kaldirildi>` |
 
 ## 3. Ek doğrulamalar (pytest dışı)
 
