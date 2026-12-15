@@ -1,0 +1,70 @@
+{
+ "adr": "docs/adr/0026-wide-model-accelerator.md",
+ "referans": {
+  "experiment": "E08yfw",
+  "seeds": [
+   {
+    "seed": 1,
+    "run": "E08yfw_s1",
+    "val_macro_f1": 0.9167906601463057,
+    "flip180x_macro_f1": 0.9152930451379343,
+    "rot_random_macro_f1": 0.7649486090139382,
+    "macs": 940320,
+    "params": 21219,
+    "best_epoch": 50,
+    "train_seconds": 297.4560112953186,
+    "checkpoint_sha256": "66bf8e10995f4e9fcd1e85891c5d859aab5dc7353aea297b6481860a50b04b29",
+    "dataset_sha256": {
+     "train": "b4da604961015db96834f109e26ec1670054ba1f595a6e88850298cd1a660d7f",
+     "val": "1852b97012096466edf99da3413bcc772b5efe1b0dd5f31ac2e08e1a512af218"
+    }
+   },
+   {
+    "seed": 2,
+    "run": "E08yfw_s2",
+    "val_macro_f1": 0.9279086802783386,
+    "flip180x_macro_f1": 0.925780275172491,
+    "rot_random_macro_f1": 0.7109657871005425,
+    "macs": 940320,
+    "params": 21219,
+    "best_epoch": 51,
+    "train_seconds": 296.0468249320984,
+    "checkpoint_sha256": "cc5dc67f38b7bdc8c2ae8bd743d28f32ffa228b7caf691f45d0371255313e7bb",
+    "dataset_sha256": {
+     "train": "b4da604961015db96834f109e26ec1670054ba1f595a6e88850298cd1a660d7f",
+     "val": "1852b97012096466edf99da3413bcc772b5efe1b0dd5f31ac2e08e1a512af218"
+    }
+   },
+   {
+    "seed": 3,
+    "run": "E08yfw_s3",
+    "val_macro_f1": 0.9109611916338568,
+    "flip180x_macro_f1": 0.9013240808350385,
+    "rot_random_macro_f1": 0.7541861559388169,
+    "macs": 940320,
+    "params": 21219,
+    "best_epoch": 44,
+    "train_seconds": 291.9378273487091,
+    "checkpoint_sha256": "da3af9346596bd46881636cd34eb40b2a8ba28fb79566af14dff823b99fce3cb",
+    "dataset_sha256": {
+     "train": "b4da604961015db96834f109e26ec1670054ba1f595a6e88850298cd1a660d7f",
+     "val": "1852b97012096466edf99da3413bcc772b5efe1b0dd5f31ac2e08e1a512af218"
+    }
+   }
+  ],
+  "val_macro_f1_mean": 0.918553510686167,
+  "flip180x_macro_f1_mean": 0.9141324670484879,
+  "rot_random_macro_f1_mean": 0.7433668506844325,
+  "best_val_seed": 2
+ },
+ "esikler": {
+  "val_macro_f1_mean_min": 0.918553510686167,
+  "flip180x_macro_f1_mean_min": 0.9041324670484879,
+  "rot_random_macro_f1_mean_min": 0.7333668506844325
+ },
+ "kaynak": {
+  "run_json": "runs/E08yfw_s<1,2,3>/run.json",
+  "robustness": "runs/robustness.json"
+ },
+ "not": "doğrulama bölmesi; test kullanılmadı"
+}
