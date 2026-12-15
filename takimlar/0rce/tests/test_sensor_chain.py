@@ -445,3 +445,107 @@ def test_fifo_full_before_the_first_read_is_flushed_once_not_counted_as_a_reset(
         clock.t += 0.2  # a stall after the stream started is a real loss
         [inner.read() for _ in range(500)]
         assert inner.stats.fifo_resets == 1 and inner.startup_flushes == 1 and inner.stats.dropped > 0
+
+
+# ------------------------------------------------------------------------------------------- board check helpers
+def _bcc():
+    import importlib.util
+    from pathlib import Path
+
+    p = Path(__file__).resolve().parents[1] / "scripts" / "board_chain_check.py"
+    spec = importlib.util.spec_from_file_location("board_chain_check", p)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_analytic_rise_times_match_second_order_butterworth():
+    bcc = _bcc()
+    # 2nd-order Butterworth: 10-90 % rise ~ 2.15 / (2 pi fc) -> 20 Hz: 17.1 ms, 46 Hz: 7.4 ms, 23.9 Hz: 14.3 ms
+    a = bcc.analytic_rise("ardupilot-1125")
+    assert a["accel"]["rise_10_90_ms"] == pytest.approx(2.15 / (2 * math.pi * 20) * 1000, rel=0.08)
+    assert a["gyro"]["rise_10_90_ms"] == pytest.approx(2.15 / (2 * math.pi * 46) * 1000, rel=0.15)
+    d = bcc.analytic_rise("dlpf")
+    assert d["accel"]["rise_10_90_ms"] == pytest.approx(2.15 / (2 * math.pi * 23.9) * 1000, rel=0.15)
+
+
+def test_edge_analysis_recovers_a_known_filter_rise_time():
+    bcc = _bcc()
+    fs = 375.0
+    ba = butter2_lowpass(20.0, fs)
+    n = int(4 * fs)
+    lab = [int((i // int(0.25 * fs)) % 2) for i in range(n)]  # 2 Hz square, edges every 0.25 s
+    x = [0.5 * v for v in lab]
+    y = bcc._filt(ba, x)
+    samples = [(i / fs, [y[i]] * 6, lab[i]) for i in range(n)]
+    rows = bcc.analyse_edges(samples)
+    assert len(rows) >= 12
+    got = bcc.summarise_edges(rows)["ax"]["rise_10_90_ms_median"]
+    want, _ = bcc._rise([0.0] + bcc._filt(ba, [1.0] * 200), 1 / fs, -1 / fs)
+    assert got == pytest.approx(1000 * want, abs=0.5)
+
+
+def _write_session(d, chain, *, invalid=0, resets=0, rate_samples=375 * 600, idle=1.0, anomaly=0, cpu=40.0,
+                   source="icm20948-spi+chain-x"):
+    import json
+
+    (d / f"rest_{chain}_ozet.json").write_text(json.dumps({
+        "kaynak": source, "pencere": 7000, "bosta_orani": idle, "olculen_hiz_hz": rate_samples / 600.0,
+        "olay_durumlari": {"NORMAL": 1, **({"ANOMALY": anomaly} if anomaly else {})}}))
+    (d / f"rest_{chain}.jsonl").write_text(json.dumps({"kind": "summary", "invalid_windows": invalid,
+                                                       "elapsed_s": 600.0, "error": None,
+                                                       "sensor_stats": {"fifo_resets": resets, "read_errors": 0,
+                                                                        "dropped": 0}}) + "\n")
+    (d / f"cpu_{chain}.json").write_text(json.dumps({"cpu_percent_of_one_core": cpu}))
+
+
+def test_verdict_applies_the_preregistered_board_rule(tmp_path):
+    import json
+
+    bcc = _bcc()
+    _write_session(tmp_path, "dlpf", cpu=40.0)
+    _write_session(tmp_path, "ardupilot-1125", cpu=49.0)
+    (tmp_path / "selftest_ardupilot-1125_ozet.json").write_text(json.dumps({
+        "segments": [{"required": True, "device_anomaly_latency_s": 0.3}], "device_false_episodes_at_rest": 0}))
+    v, cand, ref = bcc.judge(tmp_path, "ardupilot-1125")
+    assert v["pass"] and v["is_board_measurement"] and all(v["checks"].values())
+    for kw, key in (({"invalid": 1}, "invalid_windows_0"), ({"resets": 1}, "fifo_resets_0_read_errors_0"),
+                    ({"rate_samples": 370 * 600}, "rate_375_pm_1pct"), ({"idle": 0.98}, "idle_share_ge_0_99"),
+                    ({"anomaly": 1}, "anomaly_events_0"), ({"cpu": 50.5}, "cpu_le_dlpf_plus_10")):
+        _write_session(tmp_path, "ardupilot-1125", **{"cpu": 49.0, **kw})
+        v, _, _ = bcc.judge(tmp_path, "ardupilot-1125")
+        assert not v["pass"] and not v["checks"][key], key
+    # a dry run is never a board measurement
+    _write_session(tmp_path, "ardupilot-1125", cpu=49.0, source="dryrun-sim:icm20948-spi+chain-x")
+    v, _, _ = bcc.judge(tmp_path, "ardupilot-1125")
+    assert all(v["checks"].values()) and not v["pass"] and not v["is_board_measurement"]
+    # missing self-test summary -> fail
+    _write_session(tmp_path, "ardupilot-1125", cpu=49.0)
+    (tmp_path / "selftest_ardupilot-1125_ozet.json").unlink()
+    v, _, _ = bcc.judge(tmp_path, "ardupilot-1125")
+    assert not v["pass"] and not v["checks"]["selftest_square_detected_no_false_episode"]
+    assert bcc.main(["verdict", str(tmp_path)]) == 3 and (tmp_path / "karar.json").exists()
+
+
+def test_cpu_wrapper_reports_child_cpu(tmp_path):
+    import json
+    import sys
+
+    bcc = _bcc()
+    out = tmp_path / "cpu.json"
+    rc = bcc.main(["cpu", "--out", str(out), "--", sys.executable, "-c", "sum(range(200000))"])
+    d = json.loads(out.read_text())
+    assert rc == 0 and d["exit_code"] == 0 and d["wall_s"] > 0 and d["cpu_percent_of_one_core"] >= 0
+
+
+def test_board_chain_check_script_usage_and_arguments():
+    import subprocess
+    from pathlib import Path
+
+    sh = Path(__file__).resolve().parents[1] / "scripts" / "board_chain_check.sh"
+    r = subprocess.run(["bash", str(sh), "--help"], capture_output=True, text=True)
+    assert r.returncode == 0 and "ADR-0023" in r.stdout and "--dry-run" in r.stdout
+    r = subprocess.run(["bash", str(sh), "--candidate", "dlpf"], capture_output=True, text=True)
+    assert r.returncode == 2
+    text = sh.read_text()
+    assert "REST_CAND=600" in text and "/boot" in text  # pre-registered duration; board rule stated
