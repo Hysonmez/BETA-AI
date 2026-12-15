@@ -276,11 +276,13 @@ def test_agree_without_tidl_provider_is_an_explicit_status(tmp_path, monkeypatch
 
 
 # ------------------------------------------------------------------------------------------ session script
-def _bundle(tmp_path, informational=False):
+def _bundle(tmp_path, informational=False, second=False):
     _fake_val(tmp_path / "val.npz")
     xw, yw, _ = wm.val_windows(tmp_path / "val.npz")
-    m = tiny_model_dir(tmp_path / "src" / "cand", "cand-v1")
-    man = wm.build_bundle({"cand": m}, xw, yw, tmp_path / "bundle", "test", "cand", informational)
+    models = {"cand": tiny_model_dir(tmp_path / "src" / "cand", "cand-v1")}
+    if second:  # a second bundled candidate (as in the real bundle: E09w2 + E09w4)
+        models["cand2"] = tiny_model_dir(tmp_path / "src" / "cand2", "cand2-v1", seed=1)
+    man = wm.build_bundle(models, xw, yw, tmp_path / "bundle", "test", "cand", informational)
     mp = tmp_path / "bundle_manifest.json"
     mp.write_text(json.dumps(man))
     home = tmp_path / "home"
@@ -316,25 +318,31 @@ def test_session_script_help_and_plan(tmp_path):
 @pytest.mark.parametrize("informational", [False, True])
 def test_session_script_dry_run_end_to_end_cleans_up(tmp_path, informational):
     pytest.importorskip("onnxruntime")
-    tgz, mp = _bundle(tmp_path, informational)
+    tgz, mp = _bundle(tmp_path, informational, second=True)
+    before = tgz.read_bytes()
     r = _run(tmp_path, "--dry-run", "--budget-s", "2", TINY_AERO_WIDE_MANIFEST=str(mp))
     assert r.returncode == 0, r.stdout + r.stderr
     assert "KURU ÇALIŞTIRMA" in r.stdout
     out = tmp_path / "out" / "genis_model"
     perf = json.loads((out / "genis_perf.json").read_text())
-    assert [v["id"] for v in perf["varyantlar"]][1:] == ["cand-v1"] and perf["o1_tidl_olcumu"] is False
+    assert [v["id"] for v in perf["varyantlar"]][1:] == ["cand-v1", "cand2-v1"] and perf["o1_tidl_olcumu"] is False
     assert all(v["arka_uclar"]["cpu"]["durum"] == "olculdu" for v in perf["varyantlar"])
     k = json.loads((out / "karar.json").read_text())
     assert k["gecerli"] is False and k["gecti"] is None and k["aday"] == "cand-v1"
     assert k.get("bilgi_amacli", False) is informational and ("bilgi amaçlı" in r.stdout) is informational
-    for name in ("uyum_cand.json", "uyum_model_juri.json"):
+    assert json.loads((out / "karar_cand.json").read_text()) == k  # karar.json = manifest "aday"
+    k2 = json.loads((out / "karar_cand2.json").read_text())  # rule-D verdict for every bundled candidate
+    assert k2["aday"] == "cand2-v1" and k2["gecerli"] is False and k2["gecti"] is None
+    assert k2.get("bilgi_amacli", False) is informational and (out / "OZET_cand2.md").is_file()
+    for name in ("uyum_cand.json", "uyum_cand2.json", "uyum_model_juri.json"):
         u = json.loads((out / name).read_text())
         assert u["tidl"]["durum"] == "atlandı" and u["cpu"]["durum"] == "olculdu"
     oturum = json.loads((out / "oturum.json").read_text())
     assert oturum["kuru_calistirma"] is True and "DEĞİLDİR" in oturum["uyari"]
     assert oturum["sure_s"]["toplam"] < 45 * 60
     assert "sonuç yok" in (out / "OZET.md").read_text()
-    assert not tgz.exists() and not list(tmp_path.glob("tiny-aero-genis.*"))
+    # a dry run never deletes the bundle (it may be the only copy); the unpacked copy is always removed
+    assert tgz.read_bytes() == before and "paket duruyor" in r.stdout and not list(tmp_path.glob("tiny-aero-genis.*"))
     for f in out.rglob("*"):
         if f.is_file() and f.suffix in (".json", ".txt", ".md"):
             t = f.read_text()

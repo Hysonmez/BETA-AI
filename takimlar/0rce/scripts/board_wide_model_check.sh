@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # ADR-0026 kart denetimi (kural D): geniş aday modelde TIDL, CPU'dan hızlı ve tutarlı mı? Tek randevuya sığar
-# (ölçüm tahmini ~6 dk; oturum hazırlığı hariç toplam < 45 dk).
+# (3 modelle ölçüm tahmini ~9 dk: gecikme ~270 s + uyum ~270 s; kesin değer --plan ile; oturum hazırlığı hariç
+# toplam < 45 dk).
 #
 # Paket repoda DEĞİLDİR; oturumdan önce bilgisayardan kartın ev dizinine kopyalanır, SHA256'sı repodaki
 # benchmarks/dogrulama_2026-12-16/genis_model/bundle_manifest.json ile denetlenir:
@@ -10,11 +11,13 @@
 #   sudo bash scripts/board_wide_model_check.sh            # ölçüm (paket: ~/wide_model_bundle.tar.gz)
 #   bash scripts/board_wide_model_check.sh --plan          # yalnızca süre planı; hiçbir şey ölçülmez
 #   bash scripts/board_wide_model_check.sh --dry-run       # kart olmadan: TIDL denenmez, yalnızca CPU yarısı;
-#                                                          # çıktı benchmarks/dryrun_<tarih>/; KART SONUCU DEĞİLDİR
+#                                                          # çıktı benchmarks/dryrun_<tarih>/; KART SONUCU DEĞİLDİR;
+#                                                          # paket kuru çalıştırmada HİÇ silinmez
 # Seçenekler:
 #   --bundle <yol>   paket yolu (varsayılan: oturum kullanıcısının ev dizininde wide_model_bundle.tar.gz)
 #   --budget-s <s>   zamanlı koşul başına süre bütçesi (varsayılan 15, ADR-0025 ile aynı)
-#   --keep-bundle    ölçümden sonra paketi silme (varsayılan: yalnızca başarılı oturumda silinir)
+#   --keep-bundle    ölçümden sonra paketi silme (varsayılan: yalnızca başarılı kart oturumunda silinir;
+#                    --dry-run'da paket her zaman kalır, --keep-bundle gerekmez)
 #   --plan           süre planını yaz ve çık
 #   -h | --help      bu metin
 # Adımlar (ön kayıt: docs/adr/0026-wide-model-accelerator.md, kural D):
@@ -23,13 +26,14 @@
 #      meşgul çekirdekler altında -> genis_perf.json
 #   3. uyum: scripts/wide_model_check.py agree, paketteki 258 doğrulama penceresi (test değil), aday ve çapa
 #      -> uyum_<model>.json
-#   4. karar: scripts/wide_model_check.py verdict -> karar.json, OZET.md. Paket listesinde "bilgi_amacli": true
-#      ise (aday kart dışı A–C'yi geçmedi) D yalnızca bilgi amaçlı yazılır; karar ve jüri modeli değişmez.
+#   4. karar: scripts/wide_model_check.py verdict, paketteki her aday için -> karar_<model>.json, OZET_<model>.md;
+#      paket listesindeki "aday" için ayrıca karar.json, OZET.md. Paket listesinde "bilgi_amacli": true ise (aday
+#      kart dışı A–C'yi geçmedi) D yalnızca bilgi amaçlı yazılır; karar ve jüri modeli değişmez.
 # Ortam değişkenleri: TINY_AERO_BOARD_OUT (çıktı üst klasörü; varsayılan benchmarks/o1_<tarih>),
 #   TINY_AERO_PYTHON (python3), TINY_AERO_WIDE_MANIFEST (başka bir paket listesi; testler için),
 #   TINY_AERO_DRY_RUN=1 (--dry-run ile aynı).
 # Kart kuralları: paket kurmaz, yeniden başlatmaz, /boot'a ve imaja dokunmaz, sistem ayarı değiştirmez; paketi
-# geçici bir klasöre açar ve çıkarken siler; çalışan live/serve süreci varsa durur. Arşivlenen metin dosyalarında
+# geçici bir klasöre açar ve çıkarken siler (paketin kendisi yalnızca başarılı kart oturumunda); çalışan live/serve süreci varsa durur. Arşivlenen metin dosyalarında
 # mutlak yol kalmaz. Aynı gün önceki bir çıktı klasörü silinmez, genis_model_onceki_<saat> adıyla kenara alınır.
 # Çıkış kodu: 0 ölçüm yazıldı, 1 hata, 2 hatalı argüman, 3 paket SHA256 tutmadı.
 set -uo pipefail
@@ -119,7 +123,7 @@ WORK="$(mktemp -d "${TMPDIR:-/tmp}/tiny-aero-genis.XXXXXX")" || { echo "HATA: ge
 cleanup() {
     local code=$?
     rm -rf "$WORK"
-    if [ "$code" -eq 0 ] && [ "$KEEP" -eq 0 ] && [ -f "$BUNDLE" ]; then
+    if [ "$code" -eq 0 ] && [ "$KEEP" -eq 0 ] && [ "$DRY" -eq 0 ] && [ -f "$BUNDLE" ]; then
         rm -f "$BUNDLE"
         echo "paket silindi (--keep-bundle ile saklanır); açılmış kopya silindi"
     elif [ -f "$BUNDLE" ]; then
@@ -214,9 +218,19 @@ T3=$(date +%s)
 
 echo
 echo "== karar ($(date +%H:%M:%S))"
-"$PY" "$HERE/scripts/wide_model_check.py" verdict --perf "$OUT/genis_perf.json" --agree "$OUT/uyum_$CAND_KEY.json" \
-    --candidate "$CAND_ID" --out "$OUT/karar.json" --ozet "$OUT/OZET.md" ${INFO[@]+"${INFO[@]}"} \
-    || { [ "$rc" -eq 0 ] && rc=1; }
+for d in "$B"/models/*/; do  # rule D verdict for every bundled candidate; karar.json/OZET.md = manifest "aday"
+    d="${d%/}"; key="$(basename "$d")"
+    mid="$("$PY" -c 'import json,sys; print(json.load(open(sys.argv[1]))["model_version"])' "$d/manifest.json")" \
+        || { [ "$rc" -eq 0 ] && rc=1; continue; }
+    if "$PY" "$HERE/scripts/wide_model_check.py" verdict --perf "$OUT/genis_perf.json" --agree "$OUT/uyum_$key.json" \
+        --candidate "$mid" --out "$OUT/karar_$key.json" --ozet "$OUT/OZET_$key.md" ${INFO[@]+"${INFO[@]}"}; then
+        if [ "$key" = "$CAND_KEY" ]; then
+            cp "$OUT/karar_$key.json" "$OUT/karar.json" && cp "$OUT/OZET_$key.md" "$OUT/OZET.md"
+        fi
+    else
+        [ "$rc" -eq 0 ] && rc=1
+    fi
+done
 T4=$(date +%s)
 
 COMMIT="$(git -c safe.directory='*' -C "$HERE" rev-parse HEAD 2>/dev/null || echo unknown)"
@@ -256,7 +270,7 @@ if [ "$(id -u)" -eq 0 ] && [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ]; 
     chown -R "$SUDO_USER" "$OUT_PARENT" 2>/dev/null || true
 fi
 echo
-[ -f "$OUT/OZET.md" ] && grep -E '^\*\*' "$OUT/OZET.md"
+for f in "$OUT"/OZET_*.md; do [ -f "$f" ] && { echo "$(basename "$f"):"; grep -E '^\*\*' "$f"; }; done
 echo "süre: paket $((T1 - T0)) s, gecikme $((T2 - T1)) s (tahmin ~$PERF_S s), uyum $((T3 - T2)) s, toplam $((T4 - T0)) s"
 echo "çıktılar: ${OUT#"$HERE"/}"
 echo "kopyalama: tar czf ~/genis_model_$DAY.tar.gz -C \"$(dirname "$OUT_PARENT")\" \"$(basename "$OUT_PARENT")/genis_model\""
