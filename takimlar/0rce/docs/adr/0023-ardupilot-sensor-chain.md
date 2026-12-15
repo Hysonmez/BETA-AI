@@ -100,4 +100,58 @@ zincir" diye etiketlenir: eyleyicinin kendi dinamiği bilinmiyor.
 
 ## Sonuç
 
-(Öykünme ve kart ölçümünden sonra eklenecek.)
+### Öykünme (2026-12-15; `benchmarks/dogrulama_2026-12-16/dlpf_zincir.json`, kart ölçümü değildir)
+
+Yukarıdaki protokol değiştirilmeden çalıştırıldı (kod commit'i JSON'da `git_commit`, bu ADR'nin commit'i
+`adr_commit`). Test uçuşları ve `test-seti/` kullanılmadı (`test_flights_used: false`). Zincirsiz referans
+gerçek veri F1 (2 sınıf) **0,8938**, kural 1 eşiği **0,8738**.
+
+| Zincir | Gerçek veri F1 (2 sınıf) | Fark (referans) | 3 sınıf F1 | Resmî gerçek veri F1 | Kural 1 |
+|---|---|---|---|---|---|
+| `dlpf`, yerine koyma (taban) | 0,7900 | −0,1038 | 0,8596 | 0,5267 | (taban) |
+| `ardupilot-1125` | **0,9031** | +0,0093 | 0,9348 | 0,6020 | **geçti** |
+| `ardupilot-375` | 0,6204 | −0,2734 | 0,7466 | 0,4136 | geçmedi |
+
+- Taban yeniden üretildi: `dlpf_taramasi.json` ile aynı, 0,7900 (`reproduces_dlpf_taramasi: true`).
+- Sınıf duyarlılıkları (Wilson %95):
+  - `ardupilot-1125`: normal 0,869 [0,846–0,889], titreşim 0,946, darbe 0,999.
+  - `ardupilot-375`: titreşim duyarlılığı 0,607'ye düşüyor.
+- Sentetik durgun kart (bilgi amaçlı): üç zincirde de boşta oranı 1,0.
+- **Rapor cümlesi:** yerine koyma öykünmesinde `ardupilot-1125` ile 0,79 → 0,90. Bu bir tutarlılık denetimidir,
+  kart üstü doğruluk değildir.
+
+**Ek tanı (ön kayıtta yok; ilk çalıştırmadan sonra eklendi, karar sayılarını değiştirmez).** Her zincirin eğitim
+süzgecine göre analitik kazancı `|H_zincir(f)| / |H_train(f)|` ile hesaplandı (JSON
+`additional_not_preregistered_gain_vs_training_filter`):
+
+| Zincir | İvme 100 Hz | İvme 150 Hz | Jiroskop 100 Hz |
+|---|---|---|---|
+| `ardupilot-1125` | 1,000 | 1,000 | 0,999 |
+| `ardupilot-375` | 0,478 | 0,089 | 0,549 |
+| `dlpf` | 1,428 | 1,429 | 1,229 |
+
+375 Hz'de çift doğrusal dönüşüm Nyquist'e (187,5 Hz) yakın frekansları 1125 Hz tasarımından çok daha fazla
+bastırıyor. Modelin dayandığı ~100 Hz sızıntısı yarıya iniyor. Yani "aynı süzgeç" yalnızca aynı örnekleme hızında
+aynıdır. Bu yüzden ön kayıttaki "iki zincir de geçerse 375 Hz" tercihi devreye girmedi.
+
+### Kural 3'e göre şimdiki durum
+
+- Kural 1'i yalnızca `ardupilot-1125` geçti; kart denetiminin adayı odur (`board_chain_check.sh --candidate`
+  varsayılanı).
+- Kart denetimi **henüz yapılmadı**. Varsayılan zincir `dlpf` kalır; `ardupilot-*` zincirleri isteğe bağlıdır.
+
+### Kart ölçümü
+
+(Randevudan sonra eklenecek: `benchmarks/o1_<tarih>/sensor_chain/karar.json`.)
+
+### Plandan sapmalar (gerekçeli)
+
+- CLI seçenekleri planda `{dlpf, ardupilot}` idi; iki değişken ayrı ölçüleceği için `dlpf`, `ardupilot-375`,
+  `ardupilot-1125` oldu.
+- 1125 Hz FIFO'nun 37 ms'lik payı için iki önlem eklendi (§3b ile uyumlu, `dlpf` + `fifo` yolunun ölçülmüş
+  davranışını değiştirmez):
+  - `cmd_live` kimlik kaydını sensörü açmadan önce hazırlar.
+  - Sürücü, ilk örnek teslim edilmeden dolan FIFO'yu bir kez boşaltır. Bu sıfırlama sayılmaz, ama
+    `fifo_startup_flush` meta'sıyla ve `startup_flushes` sayacıyla görünür kalır.
+- Kart betiğinin yardımcıları ayrı bir dosyadadır (`scripts/board_chain_check.py`: CPU ölçümü, basamak tepkisi,
+  karar). Böylece kart üstünde scipy gerekmez.
