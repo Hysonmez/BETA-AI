@@ -4,9 +4,12 @@
 #   bash scripts/board_alarm_check.sh                       # kart: canlı ICM-20948, TIDL, kip başına 120 s
 #   bash scripts/board_alarm_check.sh --seconds 60 --backend cpu
 #   bash scripts/board_alarm_check.sh --dry-run --seconds 10   # kart dışı: sentetik akış (yalnızca betik denemesi)
-# Ölçülen: kip başına pencere sayısı, ANOMALY / SUSPECTED_ANOMALY girişleri (hedef: hareketsiz kartta 0 ANOMALY),
-# geçersiz pencere, çıkarım gecikmesi p50/p99. Kip, TINY_AERO_ALARM_MODE ortam değişkeniyle seçilir; cli.py'ye ve
-# /boot'a dokunulmaz. Çıktılar yalnızca --out klasörüne yazılır (varsayılan /tmp altında); kopyaladıktan sonra silin.
+# Ölçülen: kip başına pencere sayısı, boşta (idle) pencere sayısı, ANOMALY / SUSPECTED_ANOMALY girişleri, geçersiz
+# pencere, çıkarım gecikmesi p50/p99. Kip, TINY_AERO_ALARM_MODE ortam değişkeniyle seçilir; cli.py'ye ve /boot'a
+# dokunulmaz. Çıktılar yalnızca --out klasörüne yazılır (varsayılan /tmp altında); kopyaladıktan sonra silin.
+# SINIR: kart hareketsizken kural tabanlı boşta kapısı pencereleri "idle" yapar ve EWMA / CUSUM istatistiği her
+# boşta penceresinde z = -6 alır. "0 ANOMALY" bu yüzden neredeyse kesindir: bu bir tesisat / gecikme duman
+# testidir, EWMA / CUSUM davranışı hakkında kanıt değildir (idle_windows / windows oranı ozet.json'da yazılır).
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 export PYTHONPATH="$HERE/src${PYTHONPATH:+:$PYTHONPATH}"
@@ -22,7 +25,7 @@ while [ $# -gt 0 ]; do
     --backend) BACKEND="$2"; shift 2 ;;
     --out) OUT="$2"; shift 2 ;;
     --dry-run) DRY=1; shift ;;
-    -h|--help) sed -n 2,9p "$0"; exit 0 ;;
+    -h|--help) sed -n 2,12p "$0"; exit 0 ;;
     *) echo "HATA: bilinmeyen seçenek $1" >&2; exit 2 ;;
   esac
 done
@@ -51,14 +54,18 @@ from pathlib import Path
 out, dry, secs, backend = Path(sys.argv[1]), sys.argv[2] == "1", int(sys.argv[3]), sys.argv[4]
 res = {"protocol": "docs/adr/0024-evidence-accumulating-alarm.md (optional board check)", "dry_run": dry,
        "source": "synthetic rest stream" if dry else "live ICM-20948, board at rest", "seconds_per_mode": secs,
-       "backend_requested": backend, "modes": {}}
+       "backend_requested": backend,
+       "limitation": ("board at rest: idle-gated windows feed z = -6 to the EWMA/CUSUM statistic, so 0 ANOMALY is "
+                      "almost guaranteed; a plumbing/latency smoke test, not evidence about EWMA/CUSUM behaviour"),
+       "modes": {}}
 for mode in ("consecutive", "ewma", "cusum"):
-    win, inval, lat, anom, susp, backends = 0, 0, [], 0, 0, set()
+    win, inval, idle, lat, anom, susp, backends = 0, 0, 0, [], 0, 0, set()
     for line in (out / f"live_{mode}.jsonl").read_text().splitlines():
         r = json.loads(line)
         if r["kind"] == "window":
             win += 1
             inval += 0 if r["valid"] else 1
+            idle += r.get("predicted") == "idle"
             lat.append(r["latency_ms"])
             backends.add(r["backend"])
         elif r["kind"] == "event":
@@ -66,7 +73,7 @@ for mode in ("consecutive", "ewma", "cusum"):
             susp += r["state"] == "SUSPECTED_ANOMALY"
     lat.sort()
     q = lambda p: round(lat[min(len(lat) - 1, int(p * len(lat)))], 3) if lat else None  # noqa: E731
-    res["modes"][mode] = {"windows": win, "invalid_windows": inval, "anomaly_entries": anom,
+    res["modes"][mode] = {"windows": win, "invalid_windows": inval, "idle_windows": idle, "anomaly_entries": anom,
                           "suspected_entries": susp, "infer_ms_p50": q(0.5), "infer_ms_p99": q(0.99),
                           "backend_active": sorted(backends)}
 (out / "ozet.json").write_text(json.dumps(res, indent=1) + "\n")

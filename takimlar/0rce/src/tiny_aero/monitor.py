@@ -17,9 +17,11 @@ Layers (all on the board; only the CNN runs on the accelerator):
                                                 own learned normal (ADR-0009)
 
 Alarm rules (ADR-0024): the classifier alarm rule comes from ``event_cfg`` or, when that is None, from the
-``alarm_mode`` argument or $TINY_AERO_ALARM_MODE ("consecutive" default, "ewma", "cusum", "ewma:LAMBDA,C",
-"cusum:KAPPA,H"). The learn-and-monitor rule comes from ``device_alarm`` or $TINY_AERO_DEVICE_ALARM ("threshold"
-default, "cusum", "cusum:KAPPA,H"). Both stay opt-in unless ADR-0024's pre-registered rule changes a default.
+``alarm_mode`` argument ("consecutive" default, "ewma", "cusum", "ewma:LAMBDA,C", "cusum:KAPPA,H"). The
+learn-and-monitor rule comes from ``device_alarm`` ("threshold" default, "cusum", "cusum:KAPPA,H"). Only the live
+entry paths (runtime.run_stream, service) pass ``alarm_from_env=True`` so that a null argument falls back to
+$TINY_AERO_ALARM_MODE / $TINY_AERO_DEVICE_ALARM; analysis scripts that build a Monitor directly always get the
+defaults, whatever the shell exports. Both rules stay opt-in unless ADR-0024's pre-registered rule changes a default.
 """
 
 from __future__ import annotations
@@ -58,12 +60,13 @@ class Monitor:
                  health_cfg: Optional[HealthConfig] = None, novelty_k: int = 4, use_novelty: bool = True,
                  explain_alarms: bool = True, device_baseline: Optional[Path] = None,
                  severity_tau_s: float = 3.0, alarm_mode: Optional[str] = None,
-                 device_alarm: Optional[str] = None):
+                 device_alarm: Optional[str] = None, alarm_from_env: bool = False):
         m = model.manifest
         self.model = model
         self.window_s = m.window / m.sample_rate_hz
         if event_cfg is None:
-            mode_kw = parse_alarm_mode(alarm_mode) if alarm_mode else alarm_mode_from_env()
+            mode_kw = (parse_alarm_mode(alarm_mode) if alarm_mode
+                       else alarm_mode_from_env() if alarm_from_env else {})
             event_cfg = EventConfig(latency_budget_ms=1000.0 * stride / m.sample_rate_hz, normal_class=m.normal_class,
                                     **mode_kw)
         self.fsm = EventStateMachine(event_cfg)
@@ -107,7 +110,8 @@ class Monitor:
                 bound = (bl.meta or {}).get("onnx_sha256")
                 if bound and bound != m.onnx_sha256:
                     raise ValueError("device baseline was learned with a different model (embedding features)")
-            dev_kw = parse_device_alarm(device_alarm) if device_alarm else device_alarm_from_env()
+            dev_kw = (parse_device_alarm(device_alarm) if device_alarm
+                      else device_alarm_from_env() if alarm_from_env else {})
             self.device = DeviceAnomalyMonitor(bl, feature_fn=None if bl.kind == "bands" else (lambda x: None),
                                                **dev_kw)
             self.device_kind = bl.kind

@@ -534,6 +534,8 @@ def parse_device_alarm(spec: Optional[str]) -> Dict[str, Any]:
             kappa, h = (float(v) for v in params.split(","))
         except ValueError:
             raise ValueError(f"device cusum parameters must be two numbers, got {params!r}") from None
+        if not (math.isfinite(kappa) and math.isfinite(h) and h > 0):  # same check as DeviceAnomalyMonitor
+            raise ValueError(f"device cusum kappa must be finite and h finite and > 0, got {params!r}")
         out.update(cusum_k=kappa, cusum_h=h)
     return out
 

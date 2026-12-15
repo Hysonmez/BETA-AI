@@ -234,6 +234,7 @@ class EventStateMachine:
             if self._invalid_run >= c.invalid_count:
                 if self._evidence is not None:  # model output untrusted across the gap: start afresh
                     self._evidence.reset()
+                    self._last_label = None
                 return State.SENSOR_INVALID, "validator:" + ",".join(r.issues)
             return self.state, ""
         self._invalid_run = 0
@@ -294,8 +295,11 @@ class EventStateMachine:
         if self._evidence is None:
             self._evidence = EvidenceAlarm(c)
         ev = self._evidence
+        was_active = ev.active
         active = ev.update(self._z(r))
         anomaly_window = r.predicted not in (c.normal_class, "idle", "unknown")
+        if was_active and not active:  # episode over: a later episode must not inherit this label
+            self._last_label = None
         if anomaly_window:
             self._last_label = r.predicted
         stat = f"{c.alarm_mode} {ev.stat:.2f}"
@@ -310,6 +314,7 @@ class EventStateMachine:
             if self.state == State.SUSPECTED_ANOMALY:  # hold
                 return self.state, ""
             return State.UNKNOWN, f"low confidence {r.confidence:.2f}"
+        self._last_label = None
         return State.NORMAL, f"normal windows {stat}"
 
 

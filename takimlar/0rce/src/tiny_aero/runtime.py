@@ -249,7 +249,9 @@ def run_stream(samples: Iterable[SensorSample], model: OnnxModel, logger: JsonlL
     nominal = 1.0 / m.sample_rate_hz
     win = StreamWindower(window=m.window, stride=stride, max_dt=5 * nominal)
     vcfg = ValidatorConfig(sample_rate_hz=m.sample_rate_hz)
-    mon = monitor or Monitor(model, stride=stride, event_cfg=event_cfg, device_baseline=device_baseline)
+    # live / replay entry path: a null alarm rule falls back to $TINY_AERO_ALARM_MODE / $TINY_AERO_DEVICE_ALARM
+    mon = monitor or Monitor(model, stride=stride, event_cfg=event_cfg, device_baseline=device_baseline,
+                             alarm_from_env=True)
     stats = RuntimeStats()
     t_snap = None
     t_spec = None

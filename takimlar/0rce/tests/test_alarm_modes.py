@@ -86,16 +86,62 @@ def test_runtime_flags_equal_offline_flags_on_whole_grid(family):
             assert np.array_equal(ref, rt), (family, a, b)
 
 
-def test_consecutive_default_unchanged_by_runtime_cfg():
-    pytest.importorskip("scipy")
-    from training.alarm_oof import flags_fsm, runtime_cfg
+# State sequence of the default EventConfig() on _streams() with unknown / idle / invalid / slow windows mixed in,
+# produced with events.py of commit c687313 (before ADR-0024). The default rule must reproduce it exactly.
+FROZEN_DEFAULT_STATES_SHA256 = "e6edef88368372096d35e429a04ba442728ff1f5cd0ecbd944004e7309e96046"
+FROZEN_DEFAULT_STATE_COUNTS = {"A": 367, "D": 43, "N": 2059, "S": 896, "U": 199, "X": 36}
+_STATE_CODE = {"INITIALIZING": "I", "NORMAL": "N", "SUSPECTED_ANOMALY": "S", "ANOMALY": "A", "SENSOR_INVALID": "X",
+               "UNKNOWN": "U", "DEGRADED": "D"}
+
+
+def _default_state_sequence() -> str:
+    out = []
+    for t, p in _streams():
+        sm = EventStateMachine(EventConfig())
+        pred = p.argmax(1)
+        for i in range(len(p)):
+            lab, conf = CLASSES[pred[i]], float(p[i].max())
+            valid = i % 97 not in (50, 51)  # two invalid windows in a row -> SENSOR_INVALID
+            if conf < 0.5:
+                lab = "unknown"
+            if i % 41 == 7:
+                lab = "idle"
+            lat = 200.0 if i % 53 == 13 else 0.1  # latency over the 85.3 ms budget -> DEGRADED
+            sm.update(WindowResult(float(t[i]), "x", lab, conf, {c: float(v) for c, v in zip(CLASSES, p[i])}, valid,
+                                   [] if valid else ["gap"], lat, "cpu", "m"))
+            out.append(_STATE_CODE[sm.state.value])
+    return "".join(out)
+
+
+def test_default_rule_matches_frozen_pre_adr0024_reference():
+    import hashlib
 
     assert EventConfig().alarm_mode == "consecutive"
     assert EventConfig().enter_count == 6 and EventConfig().exit_count == 3
-    t, p = _streams(1)[0]
-    a = flags_fsm(p, t, runtime_cfg(("consecutive", 6, 3)))
-    b = flags_fsm(p, t, EventConfig(latency_budget_ms=1e9))
-    assert np.array_equal(a, b)
+    seq = _default_state_sequence()
+    assert {c: seq.count(c) for c in sorted(set(seq))} == FROZEN_DEFAULT_STATE_COUNTS
+    assert hashlib.sha256(seq.encode()).hexdigest() == FROZEN_DEFAULT_STATES_SHA256
+
+
+def test_evaluate_counts_onsets_already_active_separately():
+    """ADR-0015 counts an onset with an alarm already active as detected (0 s); the report also splits those out."""
+    pytest.importorskip("scipy")
+    from training.alarm_oof import evaluate
+
+    n, ts = 200, 100 * 32 / 375.0
+    t = np.arange(n) * 32 / 375.0
+    good, bad = [0.99, 0.005, 0.005], [0.01, 0.98, 0.01]
+    p_pre = np.array([good] * 90 + [bad] * 110)  # false alarm already active before the onset at window 100
+    p_new = np.array([good] * 100 + [bad] * 100)  # new alarm after the onset
+    p_miss = np.array([good] * n)  # never detected
+    base = {"t": t, "t0": 0.0, "t_end": float(t[-1])}
+    streams = {("M1", 1, "healthy"): {**base, "p": p_miss, "splice_s": None},
+               ("M1", 1, "faulty:F"): {**base, "p": np.array([bad] * n), "splice_s": None},
+               ("M1", 1, "splice:a"): {**base, "p": p_pre, "splice_s": ts},
+               ("M1", 1, "splice:b"): {**base, "p": p_new, "splice_s": ts},
+               ("M1", 1, "splice:c"): {**base, "p": p_miss, "splice_s": ts}}
+    m = evaluate(("cusum", 0.0, 8.0), streams, [1])
+    assert (m["onset_total"], m["onset_detected"], m["onset_already_active"], m["onset_detected_new_alarm"]) == (3, 2, 1, 1)
 
 
 def test_p_normal_argument_overrides_rounded_probs():
@@ -169,6 +215,34 @@ def test_alarm_entered_on_unknown_windows_gets_a_label():
     assert sm.state == State.ANOMALY and sm.events[-1].label == "abnormal_vibration"
 
 
+def test_second_episode_does_not_inherit_the_first_label():
+    """A later episode entered on low-confidence windows is labelled from its own probabilities (review fix)."""
+    for mode in ("cusum", "ewma"):
+        cfg = (EventConfig(alarm_mode="cusum", cusum_k=0.0, cusum_h=4.0, latency_budget_ms=1e9) if mode == "cusum"
+               else EventConfig(alarm_mode="ewma", ewma_lambda=0.5, ewma_c=0.0, latency_budget_ms=1e9))
+        sm = EventStateMachine(cfg)
+        for _ in range(5):
+            sm.update(_wr("abnormal_vibration", [0.02, 0.96, 0.02]))
+        assert sm.state == State.ANOMALY and sm.events[-1].label == "abnormal_vibration"
+        for _ in range(20):
+            sm.update(_wr("normal", [0.99, 0.005, 0.005]))
+        assert sm.state == State.NORMAL
+        for _ in range(10):
+            sm.update(_wr("unknown", [0.1, 0.05, 0.85], conf=0.45))
+        assert sm.state == State.ANOMALY
+        assert sm.events[-1].label == "impact_or_shock", mode
+
+
+def test_label_cleared_when_episode_ends_on_unknown_windows():
+    sm = _cusum_sm(h=4.0)
+    for _ in range(3):
+        sm.update(_wr("abnormal_vibration", [0.02, 0.96, 0.02]))
+    assert sm.state == State.ANOMALY
+    for _ in range(10):  # z = logit(0.05) ~ -2.9: S falls to 0 on unknown windows -> UNKNOWN, episode over
+        sm.update(_wr("unknown", [0.95, 0.03, 0.02], conf=0.45))
+    assert sm.state == State.UNKNOWN and sm._last_label is None
+
+
 def test_missing_probabilities_fall_back_to_label():
     sm = _cusum_sm(h=6.0)
     sm.update(_wr("abnormal_vibration"))
@@ -236,14 +310,34 @@ def test_monitor_mode_from_env_and_argument(model, monkeypatch):
     monkeypatch.delenv(ALARM_MODE_ENV, raising=False)
     assert Monitor(model).fsm.cfg.alarm_mode == "consecutive"
     monkeypatch.setenv(ALARM_MODE_ENV, "cusum:1,8")
-    m = Monitor(model)
+    # analysis scripts build a Monitor directly: a stray exported variable must not change their rule (review fix)
+    assert Monitor(model).fsm.cfg.alarm_mode == "consecutive"
+    m = Monitor(model, alarm_from_env=True)  # live entry paths (runtime.run_stream, service) opt in
     assert (m.fsm.cfg.alarm_mode, m.fsm.cfg.cusum_k, m.fsm.cfg.cusum_h) == ("cusum", 1.0, 8.0)
     assert m.fsm.cfg.latency_budget_ms == pytest.approx(1000.0 * 32 / model.manifest.sample_rate_hz)
-    assert Monitor(model, alarm_mode="ewma").fsm.cfg.alarm_mode == "ewma"  # argument beats environment
-    assert Monitor(model, event_cfg=EventConfig()).fsm.cfg.alarm_mode == "consecutive"  # explicit config wins
+    assert Monitor(model, alarm_mode="ewma", alarm_from_env=True).fsm.cfg.alarm_mode == "ewma"  # argument wins
+    assert Monitor(model, event_cfg=EventConfig(), alarm_from_env=True).fsm.cfg.alarm_mode == "consecutive"
     monkeypatch.setenv(ALARM_MODE_ENV, "typo")
+    assert Monitor(model).fsm.cfg.alarm_mode == "consecutive"
     with pytest.raises(ValueError):
-        Monitor(model)
+        Monitor(model, alarm_from_env=True)
+
+
+def test_run_stream_reads_the_environment(model, monkeypatch):
+    from tiny_aero.events import JsonlLogger
+    from tiny_aero.runtime import run_stream
+
+    seen = {}
+
+    class _Mon:
+        def __init__(self, *a, **kw):
+            seen.update(kw)
+            raise RuntimeError("stop")
+
+    monkeypatch.setattr("tiny_aero.monitor.Monitor", _Mon)
+    with pytest.raises(RuntimeError):
+        run_stream(iter(()), model, JsonlLogger(None))
+    assert seen.get("alarm_from_env") is True
 
 
 def test_monitor_feeds_unrounded_p_normal(model, monkeypatch):
@@ -270,20 +364,44 @@ def test_monitor_feeds_unrounded_p_normal(model, monkeypatch):
     assert "alarm_rule" not in Monitor(model).snapshot()  # default snapshot unchanged
 
 
-def test_service_config_keys(tmp_path):
+def test_service_config_keys(tmp_path, monkeypatch):
+    from tiny_aero.baseline import DEVICE_ALARM_ENV
     from tiny_aero.service import ConfigError, load_config
 
+    monkeypatch.delenv(ALARM_MODE_ENV, raising=False)
+    monkeypatch.delenv(DEVICE_ALARM_ENV, raising=False)
     c = load_config(None)
     assert c["alarm_mode"] is None and c["device_alarm"] is None
     good = tmp_path / "c.json"
     good.write_text(json.dumps({"alarm_mode": "ewma:0.1,-1", "device_alarm": "cusum"}))
     c = load_config(str(good))
     assert c["alarm_mode"] == "ewma:0.1,-1" and c["device_alarm"] == "cusum"
-    for bad in ({"alarm_mode": "fast"}, {"alarm_mode": 3}, {"device_alarm": "cusum:1"}, {"device_alarm": "x"}):
+    for bad in ({"alarm_mode": "fast"}, {"alarm_mode": 3}, {"device_alarm": "cusum:1"}, {"device_alarm": "x"},
+                {"device_alarm": "cusum:1,-1"}, {"device_alarm": "cusum:nan,2"}):
         p = tmp_path / "b.json"
         p.write_text(json.dumps(bad))
         with pytest.raises(ConfigError):
             load_config(str(p))
+
+
+def test_service_resolves_and_validates_env_at_startup(tmp_path, monkeypatch):
+    """A null key takes the environment variable at load time; a bad value is refused before the service starts
+    (review fix: it used to fail inside the supervised run loop and restart forever)."""
+    from tiny_aero.baseline import DEVICE_ALARM_ENV
+    from tiny_aero.service import ConfigError, load_config
+
+    monkeypatch.setenv(ALARM_MODE_ENV, " ewma ")
+    monkeypatch.setenv(DEVICE_ALARM_ENV, "cusum:0.5,2")
+    c = load_config(None)
+    assert (c["alarm_mode"], c["device_alarm"]) == ("ewma", "cusum:0.5,2")
+    p = tmp_path / "c.json"
+    p.write_text(json.dumps({"alarm_mode": "cusum"}))
+    assert load_config(str(p))["alarm_mode"] == "cusum"  # an explicit key beats the environment
+    for env, bad in ((ALARM_MODE_ENV, "typo"), (DEVICE_ALARM_ENV, "cusum:1,-1"), (DEVICE_ALARM_ENV, "cusum:nan,2")):
+        monkeypatch.setenv(env, bad)
+        with pytest.raises(ConfigError, match=env):
+            load_config(None)
+        monkeypatch.delenv(env)
 
 
 # --------------------------------------------------------------------------- learn-and-monitor CUSUM (opt-in)
@@ -342,7 +460,7 @@ def test_device_rule_default_and_parsing(monkeypatch):
     mon = DeviceAnomalyMonitor(bl, feature_fn=lambda f: f)
     assert mon.rule == "threshold" and mon.k == 4 and "rule" not in mon.snapshot()
     assert parse_device_alarm("cusum:0.5,2") == {"rule": "cusum", "cusum_k": 0.5, "cusum_h": 2.0}
-    for bad in ("cusum:1", "threshold:1,2", "median"):
+    for bad in ("cusum:1", "threshold:1,2", "median", "cusum:1,-1", "cusum:1,0", "cusum:nan,2", "cusum:1,inf"):
         with pytest.raises(ValueError):
             parse_device_alarm(bad)
     with pytest.raises(ValueError):
@@ -387,7 +505,10 @@ def test_evidence_test_refuses_without_passing_rule(tmp_path, monkeypatch):
     ap.ADR24_OOF.write_text(json.dumps({**base, "rule_passed": True, "chosen": {"family": "ewma", "p1": 0.1, "p2": -1.0}}))
     ap.ADR24_TEST.write_text("{}")
     assert ap.main(["evidence-test"]) == 2  # already run once
+    assert ap.main(["evidence-test", "--force"]) == 2  # no override of the test-once rule (review fix)
     ap.ADR24_TEST.unlink()
+    assert ap.main(["evidence-test", "--force"]) == 2  # --force is refused outright
+    assert not loaded
     assert ap.main(["evidence-test"]) == 0 and len(loaded) == 1
 
 

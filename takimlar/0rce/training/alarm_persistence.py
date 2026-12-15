@@ -69,8 +69,9 @@ def adr24_event_cfg(chosen) -> EventConfig:
     return EventConfig(alarm_mode="cusum", cusum_k=float(a), cusum_h=float(b), **base)
 
 
-def adr24_gate(force: bool = False):
-    """(ok, message, oof): every refusal happens BEFORE any test flight is loaded."""
+def adr24_gate():
+    """(ok, message, oof): every refusal happens BEFORE any test flight is loaded. There is no override: --force does
+    not apply to evidence-test (ADR-0024 md. 4: the test pass runs at most once)."""
     if not ADR24_OOF.is_file():
         return False, f"refusing: {ADR24_OOF.name} missing (run python -m training.alarm_oof --protocol adr0024)", None
     oof = json.loads(ADR24_OOF.read_text())
@@ -78,7 +79,7 @@ def adr24_gate(force: bool = False):
         return False, "refusing: OOF file is not an ADR-0024 test-free result", None
     if not oof.get("rule_passed") or not oof.get("chosen"):
         return False, "refusing: the pre-registered ADR-0024 rule did not pass; the test is NOT run (ADR-0024 md. 4)", oof
-    if ADR24_TEST.exists() and not force:
+    if ADR24_TEST.exists():
         return False, f"refusing: {ADR24_TEST.name} exists (test-once rule, ADR-0024)", oof
     return True, "", oof
 
@@ -89,7 +90,11 @@ def main(argv=None) -> int:
     ap.add_argument("--force", action="store_true")
     a = ap.parse_args(argv)
     if a.command == "evidence-test":
-        ok, msg, oof = adr24_gate(a.force)
+        if a.force:
+            print("refusing: --force is not accepted for evidence-test (test-once rule, ADR-0024 md. 4)",
+                  file=sys.stderr)
+            return 2
+        ok, msg, oof = adr24_gate()
         if not ok:
             print(msg, file=sys.stderr)
             return 2
