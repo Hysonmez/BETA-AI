@@ -2,6 +2,8 @@
 
 python -m training.alarm_persistence select   # TRAIN + VAL flights only -> chooses (enter_count, exit_count)
 python -m training.alarm_persistence test     # ONCE, chosen candidate on the test flights (ADR-0015 protocol)
+python -m training.alarm_persistence evidence-test   # ADR-0024 md. 4: ONCE and only if the pre-registered 3-seed OOF
+                                                     # rule passed (alarm_kanit_oof.json -> rule_passed)
 """
 
 from __future__ import annotations
@@ -28,6 +30,10 @@ EXIT = (3, 6)
 MAX_MEDIAN_DELAY_S = 1.5
 MIN_FAULTY_FRACTION = 0.85
 OUT = ROOT / "benchmarks" / "dogrulama_2026-12-09"
+ADR24_DIR = ROOT / "benchmarks" / "dogrulama_2026-12-16"
+ADR24_OOF = ADR24_DIR / "alarm_kanit_oof.json"
+ADR24_TEST = ADR24_DIR / "alarm_kanit_test.json"
+ADR24_MAX_TEST_FA = 3  # ADR-0016's (6, 3) test value (alarm_kaliciligi_test.json), fixed in ADR-0024 md. 4
 
 
 def ecfg(enter, exit_):
@@ -51,11 +57,43 @@ def evaluate(model, hcfg, streams, healthy, faulty, pairs, ec):
             "per_flight": {"M1": m1, "M2": m2, "M3": m3}}
 
 
+def adr24_event_cfg(chosen) -> EventConfig:
+    fam, a, b = chosen["family"], chosen["p1"], chosen["p2"]
+    base = dict(latency_budget_ms=1000.0 * STRIDE / FS, normal_class="normal")
+    if fam == "consecutive":
+        return EventConfig(enter_count=int(a), exit_count=int(b), **base)
+    if fam == "vote":
+        return EventConfig(enter_count=6, exit_count=3, vote_k=int(a), vote_window=int(b), **base)
+    if fam == "ewma":
+        return EventConfig(alarm_mode="ewma", ewma_lambda=float(a), ewma_c=float(b), **base)
+    return EventConfig(alarm_mode="cusum", cusum_k=float(a), cusum_h=float(b), **base)
+
+
+def adr24_gate(force: bool = False):
+    """(ok, message, oof): every refusal happens BEFORE any test flight is loaded."""
+    if not ADR24_OOF.is_file():
+        return False, f"refusing: {ADR24_OOF.name} missing (run python -m training.alarm_oof --protocol adr0024)", None
+    oof = json.loads(ADR24_OOF.read_text())
+    if oof.get("test_flights_used") is not False or not oof.get("protocol", "").endswith("0024-evidence-accumulating-alarm.md"):
+        return False, "refusing: OOF file is not an ADR-0024 test-free result", None
+    if not oof.get("rule_passed") or not oof.get("chosen"):
+        return False, "refusing: the pre-registered ADR-0024 rule did not pass; the test is NOT run (ADR-0024 md. 4)", oof
+    if ADR24_TEST.exists() and not force:
+        return False, f"refusing: {ADR24_TEST.name} exists (test-once rule, ADR-0024)", oof
+    return True, "", oof
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("command", choices=("select", "test"))
+    ap.add_argument("command", choices=("select", "test", "evidence-test"))
     ap.add_argument("--force", action="store_true")
     a = ap.parse_args(argv)
+    if a.command == "evidence-test":
+        ok, msg, oof = adr24_gate(a.force)
+        if not ok:
+            print(msg, file=sys.stderr)
+            return 2
+        return evidence_test(oof)
     cfg = json.loads((ROOT / "training/configs/dataset_375hz.json").read_text())
     raw = Path(cfg["raw_dir"]).expanduser()
     model = OnnxModel(ROOT / "model", backend="cpu")
@@ -109,6 +147,36 @@ def main(argv=None) -> int:
            "model_version": model.manifest.model_version, **r,
            "note": "replays of real UAV-FD test flights; M3 splices synthetic; not an O1 measurement"}
     out.write_text(json.dumps(res, indent=2) + "\n")
+    print(json.dumps({k: v for k, v in res.items() if k != "per_flight"}, indent=2))
+    return 0
+
+
+def evidence_test(oof) -> int:
+    """ADR-0024 md. 4: the chosen rule, frozen jury model, full runtime Monitor (CPU), ADR-0015 protocol, test flights."""
+    from training.rigour_common import adr_commit, git_commit
+
+    cfg = json.loads((ROOT / "training/configs/dataset_375hz.json").read_text())
+    raw = Path(cfg["raw_dir"]).expanduser()
+    model = OnnxModel(ROOT / "model", backend="cpu")
+    hcfg = load_health_config(ROOT / "model")
+    ch = oof["chosen"]
+    ec = adr24_event_cfg(ch)
+    flights = cfg["split"]["test"]
+    streams = {f: flight_stream(raw, f, cfg) for f in flights}
+    healthy = [f for f in flights if f.startswith("NO_FAULT")]
+    faulty = [f for f in flights if f.startswith("FAULT")]
+    r = evaluate(model, hcfg, streams, healthy, faulty, [(h, f) for h in healthy for f in faulty], ec)
+    confirmed = (r["false_alarms"] <= ADR24_MAX_TEST_FA and r["onset_detected"] == r["onset_total"] == 4)
+    adr = "docs/adr/0024-evidence-accumulating-alarm.md"
+    res = {"protocol": adr, "adr_preregistration_commit": adr_commit(adr), "git_commit": git_commit(),
+           "split": "test", "test_flights_used": True, "test_look": "event-level, after ADR-0015 and ADR-0016",
+           "chosen": {k: ch[k] for k in ("family", "p1", "p2")}, "event_config": ec.__dict__,
+           "model_version": model.manifest.model_version, **r,
+           "confirmation_rule": f"false_alarms <= {ADR24_MAX_TEST_FA} and onset 4/4 within 10 s",
+           "confirmed": confirmed,
+           "note": "replays of real UAV-FD test flights; M3 splices synthetic; not an O1 measurement"}
+    ADR24_DIR.mkdir(parents=True, exist_ok=True)
+    ADR24_TEST.write_text(json.dumps(res, indent=2) + "\n")
     print(json.dumps({k: v for k, v in res.items() if k != "per_flight"}, indent=2))
     return 0
 

@@ -18,7 +18,8 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "benchmarks" / "dogrulama_2026-12-12"
 DATA_375 = Path("~/code/tiny-aero-data/processed/uavfd_375hz_w128").expanduser()
 LOMO_DATA = Path("~/code/tiny-aero-data/lomo_375hz").expanduser()
-LOMO_RUNS = Path("~/code/tiny-aero-data/lomo_runs").expanduser()
+LOMO_RUNS = Path("~/code/tiny-aero-data/lomo_runs").expanduser()  # seed 1 (ADR-0020)
+LOMO_RUNS_ADR0022 = Path("~/code/tiny-aero-data/lomo_runs_adr0022").expanduser()  # seeds 2 and 3 (ADR-0022 B)
 TEST_FLIGHTS = ("NO_FAULT5", "NO_FAULT6", "FAULT_M4_5", "FAULT_M4_10")
 SEEDS = (1, 2, 3)
 BOOT_N = 2000
@@ -28,6 +29,22 @@ BLOCK_S = 5.0
 # ADR-0020 (a): held-out motor -> paired healthy flight (fixed before any run)
 FOLDS: Dict[str, str] = {"M1": "NO_FAULT1", "M2": "NO_FAULT2", "M3": "NO_FAULT4", "M5": "NO_FAULT3",
                          "M6": "NO_FAULT1"}
+
+
+def lomo_run_dir(fold: str, seed: int) -> Path:
+    """Directory of the LOMO run (fold, seed): seed 1 was trained for ADR-0020, seeds 2-3 for ADR-0022 (B)."""
+    base = LOMO_RUNS if int(seed) == 1 else LOMO_RUNS_ADR0022
+    return base / f"{fold}_s{int(seed)}"
+
+
+def adr_commit(adr_rel: str) -> str:
+    """Hash of the commit that first added the ADR file (its pre-registration commit); 'unknown' if not found."""
+    try:
+        out = subprocess.run(["git", "log", "--diff-filter=A", "--format=%H", "--", adr_rel], cwd=ROOT,
+                             capture_output=True, text=True).stdout.split()
+        return out[-1] if out else "unknown"
+    except OSError:
+        return "unknown"
 
 
 def fold_heldout(fold: str) -> List[str]:
@@ -54,9 +71,9 @@ def sha256_file(p: Path) -> str:
     return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
 
-def write_json(name: str, obj) -> Path:
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    p = OUT_DIR / name
+def write_json(name: str, obj, out_dir: Path = OUT_DIR) -> Path:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    p = out_dir / name
     p.write_text(json.dumps(_clean(obj), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     return p
 
