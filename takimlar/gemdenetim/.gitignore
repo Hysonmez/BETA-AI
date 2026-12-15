@@ -1,0 +1,5 @@
+# Eğitim sırasında indirilen öğretmen ağırlıkları ve yerel çıktılar repoya girmez
+training/onbellek/
+cikti/
+__pycache__/
+*.pyc

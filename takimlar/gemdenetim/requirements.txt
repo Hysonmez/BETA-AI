@@ -1,0 +1,3 @@
+# Ek Python paketleri, sürümleriyle. numpy ve onnxruntime (TI sürümü, TIDLExecutionProvider) referans ortamda hazırdır;
+# sanal ortam --system-site-packages ile kurulduğu için yeniden kurulmaz. Görüntü çözme için yalnızca Pillow gerekir.
+pillow==10.4.0
