@@ -6,7 +6,7 @@
   (arka uç politikası), `benchmarks/o1_2026-12-11/` ve `benchmarks/o1_2026-12-14/OZET.md` (jüri modelinde TIDL
   ortanca gecikmede CPU'dan hızlı değil: boşta p50 1,201 ↔ 0,887 ms).
 - Derleme sonuçları (kart dışı): `benchmarks/tidl_olcekleme/`. Kart sonuçları:
-  `benchmarks/o1_<tarih>/tidl_olcekleme/` (`scripts/tidl_scaling_session.sh` yazar).
+  `benchmarks/o1_2026-12-15/tidl_olcekleme/` (`scripts/tidl_scaling_session.sh` yazar).
 
 ## Bağlam
 
@@ -91,8 +91,8 @@ noktanın altında kaldığı sayıyla açıklanır; bulunmazsa "bu ızgarada ke
 
 ### Kısmi: kart dışı adımlar (2026-12-15)
 
-Kaynak dosyalar: [`benchmarks/tidl_olcekleme/`](../../benchmarks/tidl_olcekleme/README.md). **Kart ölçümü henüz
-yapılmadı; aşağıda hiçbir gecikme sayısı yoktur.**
+Kaynak dosyalar: [`benchmarks/tidl_olcekleme/`](../../benchmarks/tidl_olcekleme/README.md). Bu alt bölüm kart
+ölçümünden önce yazıldı ve gecikme sayısı içermez; kart sonucu bir sonraki alt bölümdedir.
 
 - **Derleme:** 12 sondanın 12'si derlendi; hepsi 1 alt-graf, 11/11 düğüm C7x'te (x86 derleyici raporu, kartta
   doğrulanmadı). Başarısız derleme olmadı. Toplam 206,6 s (`derleme_ozeti.json`).
@@ -129,6 +129,54 @@ yapılmadı; aşağıda hiçbir gecikme sayısı yoktur.**
   tutabilir; kesin sınır alt süreç zaman aşımıdır (her (varyant, arka uç) için 4 × bütçe + 240 s). Paket repoda
   değil, oturumda scp ile kopyalanır (SHA256 `bundle_manifest.json`'da); başarısız bir oturumdan sonra paket
   silinmez (yeniden deneme için).
+
+### Kart ölçümü (2026-12-15)
+
+T3 Gemstone O1 (uzaktan erişim kartı), `scripts/tidl_scaling_session.sh`; 12 sonda + çapa, TIDL ve CPU, boşta ve
+3 meşgul süreç altında. Paket SHA256'sı repodaki listeyle tuttu (`paket_denetimi.json`), ölçüm süresi 527,5 s
+(tahmin 1170 s). Kaynak: [`benchmarks/o1_2026-12-15/tidl_olcekleme/`](../../benchmarks/o1_2026-12-15/tidl_olcekleme/OZET.md)
+(`olcekleme_perf.json`, `olcekleme_ozeti.json`). Sondalar eğitilmemiştir; doğruluk iddiası yoktur. Test verisi
+okunmadı; `model/`, varsayılanlar ve arka uç politikası değişmedi.
+
+Boşta, pencere başına p50 (ms; batch 1'de çağrı = pencere):
+
+| Varyant | MAC/pencere | Batch 1: TIDL ↔ CPU | Batch 8: TIDL ↔ CPU | Batch 32: TIDL ↔ CPU |
+|---|---|---|---|---|
+| jüri modeli (çapa) | 943.488 | 1,16 ↔ 0,87 (TIDL/CPU 1,33) | – | – |
+| ×1 | 446.656 | 0,97 ↔ 0,47 | 0,27 ↔ 0,35 | 0,20 ↔ 0,33 |
+| ×2 | 1.614.208 | 0,94 ↔ 1,32 | 0,28 ↔ 1,01 | 0,21 ↔ 0,95 |
+| ×4 | 6.112.000 | 0,95 ↔ 4,44 | 0,31 ↔ 3,63 | 0,23 ↔ 3,47 |
+| ×8 | 23.758.336 | 0,98 ↔ 15,17 | 0,36 ↔ 14,39 | 0,29 ↔ 14,31 |
+
+Ön kayıtlı kurallara göre:
+
+| Kural | Sonuç |
+|---|---|
+| Geçerlilik: oturumda `TIDLExecutionProvider` etkin; tam devretme | Sağlayıcı etkin; 12/12 sonda tam devredildi, "kısmi" işaretli ölçüm yok, dışarıda kalan yok |
+| Birincil (boşta): "kesişim var / yok" | **Kesişim var** (uygun sonda 12/12) |
+| MAC kesişimi (batch 1) | **×2 (`w2_b1`, 1.614.208 MAC/pencere)**: TIDL 0,94 ↔ CPU 1,32 ms. Batch 1'de kaybeden yalnızca ×1 (`w1_b1`, 0,97 ↔ 0,47 ms) |
+| Batch kesişimi (genişlik başına en küçük kazanan batch) | ×1: 8; ×2, ×4, ×8: 1. Batch 8 ve 32'de TIDL her genişlikte kazanıyor |
+| Monotonluk | Kazananlar MAC'e ve batch'e göre monoton; ek yorum gerekmiyor |
+| İkincil (3 meşgul süreç altında) | Aynı kesişim (×2, batch 1); kaybeden yine yalnızca `w1_b1`. CPU p99 kuyrukları çok daha fazla büyüyor (ör. `w2_b1` CPU p99 8,59 ↔ TIDL 1,31 ms) |
+
+Okuma:
+- **Jüri modeli kesişimin altında.** Çapa ~0,94 MMAC/pencere ile ×1 (0,45 MMAC) ile ×2 (1,61 MMAC) arasında; batch
+  1'de CPU çağrı başına daha hızlı (1,16 ↔ 0,87 ms, TIDL/CPU 1,33). Bu, önceki iki oturumdaki olumsuz bulguyu
+  (`benchmarks/o1_2026-12-11/`, `benchmarks/o1_2026-12-14/`) modelin küçüklüğüyle açıklar.
+- **TIDL çağrı başına ~1 ms'de neredeyse sabit** (batch 1'de 0,94–0,98 ms, ×1'den ×8'e), yani sabit ek yük
+  baskın; CPU MAC ile büyür (×4: 4,44 ms, ×8: 15,17 ms, ~15 kat). TIDL, pencere başına ~1,6 MMAC'tan itibaren ya da
+  batch'le kazanır.
+- **ARM çekirdeklerinin yükü:** batch 1'de TIDL altında pencere başına süreç CPU'su 0,59–0,70 ms; CPU arka ucunda
+  süreç CPU'su gecikmeyle aynı mertebede (ör. ×8: 15,18 ms). Büyük modellerde TIDL hesabı ARM çekirdeklerinden alır.
+- **Batch 32 çıktıları CPU ile tutmuyor (bilgi amaçlı denetim, ön kayıttan sonra eklendi, karara girmez).** Kartta
+  tek çağrılık TIDL ↔ CPU denetiminde batch 32'de argmax uyumu 0,50–0,75 (×1/×2/×4/×8), bir sıra kaydırma farkı en
+  çok 0,80; batch 1 ve 8'de argmax uyumu 1,0 (yalnızca `w2_b8` 0,875). Kural yine aynı uygulandı, ama **batch 32
+  hız sayıları yalnızca hız sondasıdır**: bu tutarsızlık giderilmeden kullanılabilir bir hız olarak sunulmaz.
+  Emülasyondaki batch 32 bulgusu (yukarıda) kartta da görüldü. Eğitilmemiş sondalar olduğu için doğruluk anlamı yoktur.
+- Grafik `oran_grafigi.png` kartta değil, aynı `olcekleme_perf.json`'dan bilgisayarda üretildi (kartta matplotlib
+  yok); özet JSON kartınkiyle aynı.
+- Sonucun kullanımı ön kayıttaki gibidir: yalnızca raporu etkiler. Jüri modeli, arka uç politikası ve varsayılanlar
+  değişmez; bu bir öneri ya da yeni model iddiası değildir.
 
 ### Plandan sapmalar
 

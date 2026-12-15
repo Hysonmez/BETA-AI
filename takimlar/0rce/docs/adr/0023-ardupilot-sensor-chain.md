@@ -1,11 +1,12 @@
 # ADR-0023: Eğitim süzgecini kopyalayan canlı sensör zinciri (ön kayıt)
 
-- Durum: Önerildi. **Öykünme çalıştırılmadan ve kart ölçümü yapılmadan önce yazıldı** (2026-12-15). "Karar"
+- Durum: Kabul, uygulandı (isteğe bağlı zincir); öykünme kural 1'i geçti, 2026-12-15 kart denetimi kural 2'yi
+  geçmedi, varsayılan `dlpf`. **Öykünme çalıştırılmadan ve kart ölçümü yapılmadan önce yazıldı** (2026-12-15). "Karar"
   bölümü sonuçlar görüldükten sonra değiştirilmez; sapma olursa "Sonuç" bölümünde gerekçesiyle yazılır.
 - İlgili: [ADR-0020](0020-in-domain-statistical-rigour.md) (f) (DLPF öykünmesi, `dlpf_taramasi.json`),
   [ADR-0013](0013-remote-board-demo.md) (öz-test uyarımı), [SENSOR_INTEGRATION.md](../SENSOR_INTEGRATION.md) §3b, §5.
 - Sonuç dosyaları: öykünme `benchmarks/dogrulama_2026-12-16/dlpf_zincir.json`; kart
-  `benchmarks/o1_<tarih>/sensor_chain/` (`scripts/board_chain_check.sh`). Mevcut sonuç dosyaları değiştirilmez.
+  `benchmarks/o1_2026-12-15/sensor_chain/` (`scripts/board_chain_check.sh`). Mevcut sonuç dosyaları değiştirilmez.
 
 ## Bağlam
 

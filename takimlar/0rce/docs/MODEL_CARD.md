@@ -56,10 +56,12 @@ UAV-FD (CC BY 4.0): gerçek altı rotorlu İHA, kırık pervane kanadı arızala
   tekrarda (ADR-0024, 10,31 dk) (6, 3) 75 bölüm verdi ve EWMA / CUSUM dahil 58 adaydan hiçbiri bütçeye uymadı;
   varsayılan değişmedi, test koşulmadı. EWMA / CUSUM yalnızca isteğe bağlı kiptir
   (`benchmarks/dogrulama_2026-12-16/alarm_kanit_oof.json`).
-- **Canlı sensör zinciri (ADR-0023, öykünme, kart ölçümü değil):** eğitim süzgecinin yerine kartın mevcut DLPF
-  ayarı konunca doğrulama gerçek veri F1 (2 sınıf) 0,8938 → 0,7900; eğitim süzgecini yazılımda kopyalayan isteğe bağlı
-  `ardupilot-1125` zinciriyle 0,9031 (`benchmarks/dogrulama_2026-12-16/dlpf_zincir.json`). Kart denetimi yapılmadı;
-  canlı varsayılan `dlpf`.
+- **Canlı sensör zinciri (ADR-0023; F1 sayıları öykünmedir, kart ölçümü değil):** eğitim süzgecinin yerine kartın
+  mevcut DLPF ayarı konunca doğrulama gerçek veri F1 (2 sınıf) 0,8938 → 0,7900; eğitim süzgecini yazılımda kopyalayan
+  isteğe bağlı `ardupilot-1125` zinciriyle 0,9031 (`benchmarks/dogrulama_2026-12-16/dlpf_zincir.json`). O1'deki kart
+  denetimi (2026-12-15) ön kayıtlı kural 2'yi geçmedi: 600 s dinlenmede 3 FIFO sıfırlaması + 1 okuma hatası (koşul
+  0 / 0) ve süreç CPU'su %68,2 ↔ `dlpf` %31,6 (sınır +10 puan) (`benchmarks/o1_2026-12-15/sensor_chain/karar.json`).
+  Canlı varsayılan `dlpf` kalır.
 - **Dış doğrulama (DronePropA, sıfır atış; ADR-0018, ADR-0019):** filtresiz 1 kHz zincirle pencere AUROC 0,475 / 0,481;
   sensör zinciri eşlenmiş tekrarda da 0,449 (SP2 IMU 1), tüm varyantlarda ≤ 0,60, yani şans düzeyi. **Başka bir
   platformda doğrudan geçersizdir** (`benchmarks/dis_dogrulama_dronepropa.json`, `dis_dogrulama_dronepropa_v2.json`).

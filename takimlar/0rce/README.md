@@ -42,12 +42,16 @@ kurulumdan sonra her şey çevrimdışı çalışır.
   hız kazancı iddiası değildir.
 - **Sınırlar açık:** darbe sınıfı yarı sentetik, başka bir drone'a eğitimsiz aktarım başarısız, demo videosu
   uzaktan erişim kartının ekran kaydıdır ([YouTube](https://youtu.be/DUqiuAoEDVY)); hepsi aşağıda ve [docs/LIMITATIONS.md](docs/LIMITATIONS.md) içinde yazılı.
-- **Kart dışı, kartta henüz doğrulanmamış üç ön kayıtlı çalışma (2026-12-15):** eğitim süzgecini yazılımda kopyalayan
-  sensör zinciri öykünmede gerçek veri F1'ini (2 sınıf) 0,79'dan 0,90'a çıkardı (tutarlılık denetimi; kart denetimi
-  yapılana kadar varsayılan değişmez, [ADR-0023](docs/adr/0023-ardupilot-sensor-chain.md)); kanıt biriktiren
-  EWMA / CUSUM alarmı üç tohumda yanlış alarm bütçesine uymadı, varsayılan alarm kuralı kaldı
-  ([ADR-0024](docs/adr/0024-evidence-accumulating-alarm.md), olumsuz sonuç); TIDL ↔ CPU ölçekleme sondaları
-  12/12 derlendi, kart ölçümü bekliyor ([ADR-0025](docs/adr/0025-tidl-scaling.md)).
+- **Üç ön kayıtlı ek çalışma (2026-12-15):** eğitim süzgecini yazılımda kopyalayan sensör zinciri öykünmede gerçek
+  veri F1'ini (2 sınıf) 0,79'dan 0,90'a çıkardı (tutarlılık denetimi), ama O1'deki kart denetimini geçmedi
+  (600 s'de 3 FIFO sıfırlaması + 1 okuma hatası; süreç CPU'su %68,2 ↔ `dlpf` %31,6); varsayılan `dlpf` kaldı
+  ([ADR-0023](docs/adr/0023-ardupilot-sensor-chain.md), olumsuz kart sonucu). Kanıt biriktiren EWMA / CUSUM alarmı
+  üç tohumda yanlış alarm bütçesine uymadı, varsayılan alarm kuralı kaldı (kart dışı;
+  [ADR-0024](docs/adr/0024-evidence-accumulating-alarm.md), olumsuz sonuç). TIDL ↔ CPU ölçekleme sondaları O1'de
+  ölçüldü: batch 1'de TIDL pencere başına ~1,6 MMAC'tan itibaren (×2 genişlik) ya da batch 8/32 ile CPU'yu geçiyor;
+  jüri modeli (~0,94 MMAC) bu noktanın altında, batch 1'de CPU çağrı başına daha hızlı (TIDL 1,16 ↔ CPU 0,87 ms). Batch 32
+  çıktıları CPU ile tutmadığı için batch 32 yalnızca hız sondasıdır; sondalar eğitilmemiştir
+  ([ADR-0025](docs/adr/0025-tidl-scaling.md)).
 
 | Ne | Sonuç | Kaynak |
 |---|---|---|
@@ -104,10 +108,10 @@ sınırı anlatan [docs/LIMITATIONS.md](docs/LIMITATIONS.md) maddesini gösterir
 | "tekrar çalıştırılabilir ve aynı sonuçları verebilir" | Resmî `calistir.py` gerçek O1'de, TIDL ile, `main`'in temiz klonundan: ilk koşuyla aynı skor, commit dışı değişiklik yok | `basarili`; macro F1 `0.949904` (iki koşuda da); `480` örnek | [temiz klon, 2026-12-14](benchmarks/o1_2026-12-14/resmi_calistir_temiz/ozet.json), [ilk koşu, 2026-12-11](benchmarks/o1_2026-12-11/resmi_calistir/ozet.json) | İki koşu da organizatörün uzaktan erişim kartında; Edge AI paketi oturumda kuruldu ([md. 1](docs/LIMITATIONS.md)) |
 | "test verisi, reponun içinde ilgili dizine takım tarafından yüklenmiş olmalıdır" | `test-seti/`: yalnızca test uçuşlarından pencereler, dosya başına SHA256; eğitimden önce seçildi, model donduruldu | `480` örnek, sınıf başına `160` | [test-seti/README.md](test-seti/README.md) | Darbe sınıfı yarı sentetik; `160` darbe örneğinin `66`'sının taban penceresi sette gerçek örnek olarak da var ([md. 2](docs/LIMITATIONS.md)) |
 | "hangi metrikle ölçtüğünü ve bu metriğin neden uygun olduğunu bildirir" | Macro F1, sonuçlardan önce seçildi (gerekçe "Model" başlığında); gerçek veri macro F1 hep yanında; test verisine dokunmayan LOMO çapraz doğrulaması (üç tohum) daha temkinli beklentiyi verir | O1 gerçek veri macro F1 `0.924856`; LOMO tohum ortalamalarının ortancası, 2 sınıf `0.7327`, resmî tanım `0.5765` | [O1 özeti](benchmarks/o1_2026-12-14/resmi_calistir_temiz/ozet.json), [lomo_cnn_tohum_1_3.json](benchmarks/dogrulama_2026-12-14/lomo_cnn_tohum_1_3.json) | Test başlığı tek görülmemiş motora (M4) dayanıyor ve iyimser ([md. 27](docs/LIMITATIONS.md)) |
-| "hız gibi yan metrikler, Jüri Heyeti'nin değerlendirmesinde ikincil referans olarak alınır" | Resmî koşuda TIDL INT8 çıkarımı. Ayrı, tek oturumluk `tidl_perf.py` ölçümünde boşta TIDL CPU'dan hızlı değil; yalnızca çekirdekler meşgulken p99 ve çağrı başına süreç CPU'su TIDL'de düşük. Bu, canlı hatta CPU kazancı demek değil | FPS `533.798`, ort. / p95 `1.4827` / `1.5694` ms; boşta p50 TIDL `1.201` ↔ CPU `0.887` ms; meşgulken p99 `1.564` ↔ `6.242` ms, süreç CPU / çağrı `0.728` ↔ `1.111` ms | [O1 özeti](benchmarks/o1_2026-12-14/resmi_calistir_temiz/ozet.json), [OZET.md](benchmarks/o1_2026-12-14/OZET.md) | Tek oturum; genel hız ya da CPU kazancı iddia edilmez: ilk oturumdaki canlı izlemede süreç CPU'su TIDL ile düşmedi ([md. 29](docs/LIMITATIONS.md)); daha büyük model / batch ile ölçekleme çalışması derlendi ama kartta ölçülmedi ([ADR-0025](docs/adr/0025-tidl-scaling.md)) |
+| "hız gibi yan metrikler, Jüri Heyeti'nin değerlendirmesinde ikincil referans olarak alınır" | Resmî koşuda TIDL INT8 çıkarımı. Ayrı, tek oturumluk `tidl_perf.py` ölçümünde boşta TIDL CPU'dan hızlı değil; yalnızca çekirdekler meşgulken p99 ve çağrı başına süreç CPU'su TIDL'de düşük. Bu, canlı hatta CPU kazancı demek değil | FPS `533.798`, ort. / p95 `1.4827` / `1.5694` ms; boşta p50 TIDL `1.201` ↔ CPU `0.887` ms; meşgulken p99 `1.564` ↔ `6.242` ms, süreç CPU / çağrı `0.728` ↔ `1.111` ms | [O1 özeti](benchmarks/o1_2026-12-14/resmi_calistir_temiz/ozet.json), [OZET.md](benchmarks/o1_2026-12-14/OZET.md) | Tek oturum; genel hız ya da CPU kazancı iddia edilmez: ilk oturumdaki canlı izlemede süreç CPU'su TIDL ile düşmedi ([md. 29](docs/LIMITATIONS.md)); kartta ölçülen eğitilmemiş ölçekleme sondalarına göre jüri modeli, TIDL'in batch 1'de CPU'yu geçtiği model büyüklüğünün altında ([ADR-0025](docs/adr/0025-tidl-scaling.md)) |
 | "Açık kaynaklı GitHub reposu" | Kaynak kod, model (ONNX + TIDL artefaktları `model/` içinde, dış indirme yok), kurulum ve çalıştırma adımları bu README'de; fork herkese açık, "Takım klasörü kontrolü" `main` ve `tiny-aero/dev` üzerinde yeşil | TIDL alt-graf `1`, düğüm `14` / `14` hızlandırıcıda | [calistirma.log](benchmarks/o1_2026-12-14/resmi_calistir_temiz/0rce/calistirma.log), [uyumluluk No 12, 23](docs/COMPETITION_COMPLIANCE.md) | Jüri kartında Edge AI paketi hazır olmalı; bizim oturumda kurulması gerekti ([md. 1](docs/LIMITATIONS.md)) |
 | "Demo videosu" … "Kart, düzenek ve canlı çalışma anlaşılır bir biçimde gösterilmelidir" … "en az 30, en çok 90 saniye" | Gerçek O1'de tek çekim, kurgusuz; TIDL, canlı ICM-20948, FIFO kipi; uyarım ekranda "simüle" diye yazılı; [YouTube](https://youtu.be/DUqiuAoEDVY) | `64 s`; geçersiz pencere `0 / 609`; cihaz anomalisi 8 Hz'de `0.29 s`, 3 Hz'de `0.28 s` sonra | [OZET.md](benchmarks/o1_2026-12-14/OZET.md) | Uzaktan erişim oturumunun ekran kaydı, kart görüntüde görünmez; uyarım mekanik değil, sensör öz-testi ([md. 24](docs/LIMITATIONS.md)) |
-| "Demo videosu" … "Yapay zekâ modelinin gerçek zamanlı olarak gerçek bir ortamda test edilişini gösterir" | Videoda: gerçek O1'de kartın canlı ICM-20948 akışıyla TIDL çıkarımı, FIFO kipi, tek çekim (`take_193452`). Videonun dışında destekleyici kanıt (videoda yok): FIFO kipli dayanıklılık testi, 15 dakikalık `poll` testi, servis + MAVLink çıkışı | Video: geçersiz pencere `0 / 609`. Videonun dışında: FIFO `2812` pencere, geçersiz `0`; `poll`: yanlış alarm `0`, tepe bellek `59.8` MB; MAVLink: `1195` çerçeve, gönderim hatası `0` | [OZET.md](benchmarks/o1_2026-12-14/OZET.md), [take_193452.jsonl.gz](benchmarks/o1_2026-12-14/demo_cekim/take_193452.jsonl.gz), [O1 README §7, §9](benchmarks/o1_2026-12-11/README.md) | Kart masada hareketsiz, fiziksel titreşim yok; `poll` kipinde pencerelerin %2,4'ü geçersiz ([md. 1](docs/LIMITATIONS.md), [md. 28](docs/LIMITATIONS.md)); canlı süzgeç zinciri eğitimdekinden farklı, eğitim süzgecini kopyalayan zincir yalnızca öykünmede sınandı ([md. 8](docs/LIMITATIONS.md), [ADR-0023](docs/adr/0023-ardupilot-sensor-chain.md)) |
+| "Demo videosu" … "Yapay zekâ modelinin gerçek zamanlı olarak gerçek bir ortamda test edilişini gösterir" | Videoda: gerçek O1'de kartın canlı ICM-20948 akışıyla TIDL çıkarımı, FIFO kipi, tek çekim (`take_193452`). Videonun dışında destekleyici kanıt (videoda yok): FIFO kipli dayanıklılık testi, 15 dakikalık `poll` testi, servis + MAVLink çıkışı | Video: geçersiz pencere `0 / 609`. Videonun dışında: FIFO `2812` pencere, geçersiz `0`; `poll`: yanlış alarm `0`, tepe bellek `59.8` MB; MAVLink: `1195` çerçeve, gönderim hatası `0` | [OZET.md](benchmarks/o1_2026-12-14/OZET.md), [take_193452.jsonl.gz](benchmarks/o1_2026-12-14/demo_cekim/take_193452.jsonl.gz), [O1 README §7, §9](benchmarks/o1_2026-12-11/README.md) | Kart masada hareketsiz, fiziksel titreşim yok; `poll` kipinde pencerelerin %2,4'ü geçersiz ([md. 1](docs/LIMITATIONS.md), [md. 28](docs/LIMITATIONS.md)); canlı süzgeç zinciri eğitimdekinden farklı, eğitim süzgecini kopyalayan zincir öykünmede tutarlı, ama kart denetimini geçmedi (FIFO sıfırlamaları, CPU payı) ([md. 8](docs/LIMITATIONS.md), [ADR-0023](docs/adr/0023-ardupilot-sensor-chain.md)) |
 | "Demo videosu" … "test verisi olarak sunulan içeriğin modelin başarımında bir avantaj yaratmadığını" | Bölme uçuş bazlı ve eğitimden önce sabit; videodaki akış kartın kendi sensöründen, `test-seti/`'nden değil: çekim günlüğündeki her pencere kaydında kaynak `icm20948-spi+selftest` | `609` / `609` pencere kaydı | [take_193452.jsonl.gz](benchmarks/o1_2026-12-14/demo_cekim/take_193452.jsonl.gz), [OZET.md](benchmarks/o1_2026-12-14/OZET.md), [veri kartı](docs/DATASET_CARD.md) | Öz-test sinyali eğitim alanının dışında; o sırada sınıflandırıcı etiketi teşhis değildir ([md. 3](docs/LIMITATIONS.md), [md. 24](docs/LIMITATIONS.md)) |
 
 ## Donanım düzeneği
@@ -121,8 +125,9 @@ sınırı anlatan [docs/LIMITATIONS.md](docs/LIMITATIONS.md) maddesini gösterir
   geçersiz 0). FIFO isteğe bağlı kalır, varsayılan `poll`'dur; demo `TINY_AERO_IMU_READ_MODE=fifo` ile çekildi
   ([docs/SENSOR_INTEGRATION.md](docs/SENSOR_INTEGRATION.md) §3b).
 - **Sensör zinciri:** varsayılan `dlpf` (yonga DLPF'si 23,9 / 51,2 Hz). İsteğe bağlı `--sensor-chain ardupilot-1125`
-  eğitim verisinin ArduPilot süzgecini (20 / 46 Hz) yazılımda kopyalar; öykünmede 0,79 → 0,90, kartta denenmedi
-  ([ADR-0023](docs/adr/0023-ardupilot-sensor-chain.md), [§5b](docs/SENSOR_INTEGRATION.md)).
+  eğitim verisinin ArduPilot süzgecini (20 / 46 Hz) yazılımda kopyalar; öykünmede 0,79 → 0,90, ama 2026-12-15 kart
+  denetimini geçmedi (FIFO sıfırlamaları ve okuma hatası; süreç CPU'su `dlpf`'den 36,6 puan fazla), bu yüzden
+  isteğe bağlı kalır ([ADR-0023](docs/adr/0023-ardupilot-sensor-chain.md), [§5b](docs/SENSOR_INTEGRATION.md)).
 - **Demo düzeneği:** takımın kendi kartı yok; organizatörün uzaktan erişim kartı kullanılır. Karta dokunulamadığı
   için uyarım sensörün kendi öz-testiyle verilir ([ADR-0013](docs/adr/0013-remote-board-demo.md)).
 
@@ -217,9 +222,12 @@ süreciyle çekirdekler meşgulken TIDL p99 1,56 ↔ CPU 6,24 ms, süreç CPU'su
 CPU lehine (1,27 ↔ 1,05 ms) (tek oturum; boşta p99 tersine 3,23 ↔ 1,15 ms; 30 s canlı izlemede toplam süreç CPU
 payında kazanç yok, bu yüzden kazanç iddiası değildir;
 [tidl_perf.json](benchmarks/o1_2026-12-14/tidl_perf/tidl_perf.json)). Daha büyük modellerde ya da batch'te TIDL'in
-CPU'yu geçip geçmediğini ölçecek ön kayıtlı sondaların (genişlik ×1–×8 × batch 1/8/32) 12'si de derlendi; kart
-ölçümü yapılmadı, bu yüzden ölçeklenebilirlik iddiası yoktur ([ADR-0025](docs/adr/0025-tidl-scaling.md),
-[benchmarks/tidl_olcekleme/](benchmarks/tidl_olcekleme/README.md)).
+CPU'yu geçip geçmediğini ölçen ön kayıtlı, eğitilmemiş sondalar (genişlik ×1–×8 × batch 1/8/32) 2026-12-15'te
+O1'de ölçüldü: TIDL çağrı başına ~1 ms'de neredeyse sabit, CPU MAC ile büyüyor. Batch 1'de kesişim ×2'de
+(1,61 MMAC/pencere: TIDL 0,94 ↔ CPU 1,32 ms; ×8'de 0,98 ↔ 15,17 ms); jüri modeli (0,94 MMAC) altında kalıyor
+(TIDL 1,16 ↔ CPU 0,87 ms). Batch 8/32'de TIDL her genişlikte pencere başına kazanıyor, ama batch 32 çıktıları CPU ile tutmuyor
+(argmax uyumu 0,50–0,75), bu yüzden batch 32 yalnızca hız sondasıdır. Doğruluk iddiası yoktur
+([ADR-0025](docs/adr/0025-tidl-scaling.md), [benchmarks/o1_2026-12-15/tidl_olcekleme/](benchmarks/o1_2026-12-15/tidl_olcekleme/OZET.md)).
 
 **O1'de 15 dakikalık dayanıklılık testi** (TIDL, kart hareketsiz): yanlış anomali alarmı 0, bellek sabit, ama
 yoklamalı okumada pencerelerin %2,4'ü zaman boşluğu yüzünden geçersiz sayıldı. 2026-12-14'te isteğe bağlı FIFO

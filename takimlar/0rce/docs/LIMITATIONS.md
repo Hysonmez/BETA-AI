@@ -10,8 +10,9 @@
    (https://youtu.be/DUqiuAoEDVY; [BLOCKERS.md](BLOCKERS.md) B5).
    Doğruluk ve izleme katmanlarının sayıları (test seti dışındakiler) O1 dışı ortamlardandır. Edge AI paketi
    kartta hazır değildi; oturumda `apt` ile kuruldu ve kart bir kez yeniden başlatıldı. 2026-12-15'te eklenen yazılım
-   sensör zinciri (ADR-0023, md. 8) ve TIDL ölçekleme sondaları (ADR-0025, md. 29) yalnızca kart dışında sınandı;
-   ikisinin de kart denetimi henüz yapılmadı.
+   sensör zinciri (ADR-0023, md. 8) ve TIDL ölçekleme sondaları (ADR-0025, md. 29) aynı gün O1'de birer kez ölçüldü
+   (tek oturum, hareketsiz kart): zincir kart denetimini geçmedi, ölçekleme sondaları eğitilmemiş gecikme
+   sondalarıdır (`benchmarks/o1_2026-12-15/`).
 2. **Darbe sınıfı yarı sentetik.** Gerçek pencerelere modellenmiş şok eklenerek üretildi; ayırt edilmesi kolay
    (F1 ≈ 1,0) ve 3 sınıflı macro F1'i yukarı çeker. Bu yüzden `gercek_veri_macro_f1` ayrıca raporlanır. Stres testi
    (ADR-0020 (d), doğrulama pencereleri) sınıfın eğitimde görülmeyen kısa darbe biçimlerine genelleştiğini gösterdi
@@ -57,9 +58,12 @@
    Butterworth 20 / 46 Hz, sonra 3'te 1 seyreltme). Aynı öykünmede bu zincir 0,7900 → 0,9031 verdi ve ön kayıtlı
    öykünme koşulunu (≥ 0,8738) geçti; aynı süzgeci 375 Hz'de uygulayan `ardupilot-375` 0,6204 ile geçmedi
    (`benchmarks/dogrulama_2026-12-16/dlpf_zincir.json`). Bu bir tutarlılık denetimidir, kart üstü doğruluk değildir.
-   **Kart denetimi (`scripts/board_chain_check.sh`: 600 s dinlenme, CPU payı, öz-test) henüz yapılmadı;** bu yüzden
-   canlı varsayılan `dlpf` kalır ve zincirin kartta titreşim altındaki etkisi bilinmiyor
-   ([SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §5b).
+   **O1 kart denetimi (2026-12-15, `scripts/board_chain_check.sh`) ön kayıtlı kural 2'yi geçmedi:** 600 s dinlenmede
+   3 FIFO sıfırlaması + 1 okuma hatası (88 örnek düştü; koşul 0 / 0) ve süreç CPU'su %68,19 ↔ `dlpf` %31,55
+   (+36,6 puan, sınır +10); geçersiz pencere 0 / 7031, hız, boşta oranı, `ANOMALY` 0 ve öz-test geçti
+   (`benchmarks/o1_2026-12-15/sensor_chain/karar.json`). Aynı oturumdaki `dlpf` referansında da 2 FIFO sıfırlaması
+   vardı. Bu yüzden canlı varsayılan `dlpf` kalır, eğitim/kart süzgeç farkı açık kalır ve zincirin kartta titreşim
+   altındaki etkisi bilinmiyor ([SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §5b).
 9. **Test seti erişim kaydı.** Bir uyumluluk denemesi sırasında, seçilmemiş E03 modeli test setinde bir kez
    çalıştırıldı ([EXPERIMENTS.md](EXPERIMENTS.md)). Bu sonuç hiçbir kararda kullanılmadı.
 10. **Sensör arızaları modelde yok.** Donma, doyma ve zaman boşlukları kural tabanlı doğrulayıcıyla bulunur ve
@@ -183,13 +187,18 @@
    çekirdekler meşgulken p99 TIDL 1,564 ↔ CPU 6,242 ms ve çağrı başına süreç CPU'su 0,728 ↔ 1,111 ms (boşta 0,856 ↔
    0,911 ms) TIDL'de düşük (`benchmarks/o1_2026-12-14/OZET.md`). Bu, model çağrısı düzeyinde ve tek oturumdur; yukarıdaki
    canlı hat ölçümünde süreç CPU'su TIDL ile düşmedi.
-   TIDL, yarışmanın hızlandırıcı kullanımı koşulu için kullanılır; genel hız ya da CPU kazancı iddia edilmez. Daha
-   büyük modellerde TIDL'in kazanç sağlayacağı da bu projede ölçülmedi, bu yüzden ölçeklenebilirlik iddiası yoktur
-   (`benchmarks/o1_2026-12-11/oturum_olcumleri/benchmark_*.txt`, `cpu_kullanimi.json`). Bunu ölçmek için ön kayıtlı
-   bir ölçekleme çalışması hazırlandı (ADR-0025: eğitilmemiş gecikme sondaları, genişlik ×1/×2/×4/×8 × statik batch
-   1/8/32). 12 sondanın 12'si x86'da derlendi (1 alt-graf, 11/11 düğüm C7x'te, derleyici raporu), ama **kart ölçümü
-   yapılmadı; hiçbir gecikme sayısı yoktur** (`benchmarks/tidl_olcekleme/`). x86 emülasyonunda batch 32
-   derlemelerinin pencere başına doğru hesap yaptığı gösterilemedi; jüri modelinin `subgraph_0_tidl_net.bin` dosyası
+   TIDL, yarışmanın hızlandırıcı kullanımı koşulu için kullanılır; genel hız ya da CPU kazancı iddia edilmez
+   (`benchmarks/o1_2026-12-11/oturum_olcumleri/benchmark_*.txt`, `cpu_kullanimi.json`). Daha büyük modellerde TIDL'in
+   kazancı yalnızca eğitilmemiş gecikme sondalarıyla ölçüldü; daha büyük, eğitilmiş bir model için ölçeklenebilirlik
+   iddiası yoktur. Ölçüm ön kayıtlı bir ölçekleme çalışmasıdır (ADR-0025: eğitilmemiş gecikme sondaları, genişlik ×1/×2/×4/×8 × statik batch
+   1/8/32). 12 sondanın 12'si x86'da derlendi (1 alt-graf, 11/11 düğüm C7x'te, derleyici raporu;
+   `benchmarks/tidl_olcekleme/`) ve 2026-12-15'te O1'de tek oturumda ölçüldü (`benchmarks/o1_2026-12-15/tidl_olcekleme/`).
+   Sonuç bu maddeyi açıklıyor, değiştirmiyor: TIDL çağrı başına ~1 ms'de neredeyse sabit, CPU MAC ile büyüyor; batch
+   1'de TIDL ancak ×2 genişlikte (1,61 MMAC/pencere; 0,94 ↔ 1,32 ms p50) CPU'yu geçiyor. **Jüri modeli (0,94 MMAC)
+   bunun altında; aynı oturumda batch 1'de TIDL 1,16 ↔ CPU 0,87 ms.** Batch 8/32 ile TIDL her genişlikte pencere başına
+   kazanıyor, ama batch 32 TIDL çıktıları CPU ile tutmuyor (argmax uyumu 0,50–0,75, bir sıra kaydırma farkı en çok
+   0,80); batch 32 sayıları yalnızca hız sondasıdır, kullanılabilir hız olarak sunulmaz. Sondalar eğitilmemiştir,
+   doğruluk iddiası yoktur; daha büyük bir jüri modeli eğitilmedi. Jüri modelinin `subgraph_0_tidl_net.bin` dosyası
    yeniden derlemeyle SHA256 düzeyinde yeniden üretilemiyor (TIDL derleyicisi aynı girdiyle farklı bayt üretiyor).
 30. **Alarm kuralı modelin görmediği uçuşlarda çok yanlış alarm veriyor (OOF).** ADR-0016'nın (6, 3) kuralı LOMO
    modelleriyle katlar dışında (ADR-0020 (c), 3,44 dk sağlam akış) 29 yanlış alarm bölümü verdi (saatte 506; sayım %95

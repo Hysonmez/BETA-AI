@@ -2,8 +2,9 @@
 
 Protokol (ölçümden önce commit edildi): [`docs/adr/0025-tidl-scaling.md`](../../docs/adr/0025-tidl-scaling.md).
 
-**Durum (2026-12-15): derleme tamam, kart ölçümü YAPILMADI.** Bu klasörde hiçbir O1 gecikme sayısı yoktur. Kart
-sonuçları oturumda `benchmarks/o1_<tarih>/tidl_olcekleme/` altına yazılır.
+**Durum (2026-12-15): derleme tamam; kart ölçümü aynı gün yapıldı.** Bu klasörde hiçbir O1 gecikme sayısı yoktur
+(bu klasör kart dışı kısımdır). Kart sonuçları: [`benchmarks/o1_2026-12-15/tidl_olcekleme/`](../o1_2026-12-15/tidl_olcekleme/OZET.md)
+(kesişim var, batch 1'de ×2; ayrıntı ADR-0025 "Kart ölçümü (2026-12-15)").
 
 Sondalar tohumlu, **eğitilmemiş** TinyMotionNet varyantlarıdır: gecikme sondasıdır, model değildir; doğruluk
 iddiası yoktur. Jüri modeli (`model/`) değişmedi; kart oturumunda yalnızca çapa olarak (batch 1) ölçülür.

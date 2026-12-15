@@ -233,17 +233,19 @@ yakınlığı yalnızca birinci yaklaşıklıktır. Önemli risk: modelin en ço
 bandındadır; bu bileşenin modele ulaşması filtrelerin sızıntısına bağlıdır ve iki zincirde farklı olabilir.
 Kart üstündeki en büyük alan farkı riski budur; kartta doğrulanmadı (kart hareketsizdi). DLPF öykünmesinde
 (ADR-0020 (f), kart ölçümü değil) mevcut ayar gerçek veri F1'ini yaklaşık 0,10 düşürüyor
-([`LIMITATIONS.md`](LIMITATIONS.md) md. 8).
+([`LIMITATIONS.md`](LIMITATIONS.md) md. 8). Eğitim süzgecini yazılımda kopyalayan zincir (§5b) öykünmede bu kaybı
+kapattı, ama 2026-12-15 kart denetimini geçmedi; varsayılan bu bölümdeki `dlpf` ayarıdır.
 
 Tam ölçek: ±8 g / ±2000 °/s (O1 `imu` örneğiyle aynı). Hazırlanmış verideki en büyük mutlak değerler
 (`np.abs(x).max()`, train/val/test, 100 ve 375 Hz): train ivme 1,25 g, jiroskop 109,6 °/s; yarı sentetik darbeli
 pencerelerde ivme en çok 6,33 g, jiroskop en çok 173,9 °/s. İkisi de seçilen ölçeğin altındadır. Ölçek sınırı
 (hesap): ±8 g → 7,9998 g, ±2000 °/s → 1998,0 °/s.
 
-## 5b. Eğitim süzgecini kopyalayan zincir (ADR-0023; kartta henüz doğrulanmadı)
+## 5b. Eğitim süzgecini kopyalayan zincir (ADR-0023; kart denetimini geçmedi)
 
-> **Durum (2026-12-15):** kod, simülatör testleri ve öykünme hazır; **kart ölçümü yok**. Varsayılan zincir
-> `dlpf` (§5) kalır. Bir zincir yalnızca ön kayıtlı kart denetimi de geçerse varsayılan olur
+> **Durum (2026-12-15):** kod, simülatör testleri ve öykünme hazır; O1 kart denetimi yapıldı ve ön kayıtlı kural
+> 2'yi **geçmedi** (FIFO sıfırlamaları + okuma hatası, süreç CPU'su; aşağıda "Kart denetimi sonucu"). Varsayılan
+> zincir `dlpf` (§5) kalır; `ardupilot-*` zincirleri isteğe bağlıdır
 > ([ADR-0023](adr/0023-ardupilot-sensor-chain.md) kural 3).
 
 §5'teki risk, yonga DLPF'sinin eğitim süzgecinin yerini tutmamasıdır. Bunun yerine yonganın DLPF'si geniş tutulur
@@ -345,7 +347,30 @@ Kurallar: `/boot`'a ve imaja dokunulmaz. Uyarım kontrol dosyası ve arka plan s
 klasöre (`sensor_chain_prova/`) yazılır. Hedef klasör doluysa `_2`, `_3` ekli yeni klasör açılır; iki oturumun
 dosyaları karışmaz ve hiçbir dosya silinmez. `--dry-run` kart olmadan simülatörle provadır. Mac'te uçtan uca
 çalıştırıldı, ama çıktısı repoya konmadı; kanıt sayılmaz.
-Kart sonuçları `benchmarks/o1_<tarih>/sensor_chain/` altına yazılır. Varsayılan değişikliği ayrı commit'le yapılır.
+Kart sonuçları `benchmarks/o1_<tarih>/sensor_chain/` altına yazılır (2026-12-15: `benchmarks/o1_2026-12-15/sensor_chain/`).
+Varsayılan değişikliği yalnızca kural 2 geçerse ayrı commit'le yapılır; 2026-12-15 denetimi geçmedi, varsayılan `dlpf` değişmedi.
+
+**Kart denetimi sonucu (2026-12-15, O1, kart hareketsiz; `benchmarks/o1_2026-12-15/sensor_chain/karar.json`,
+`OZET.md`).** Aday `ardupilot-1125`, 600 s dinlenme, TIDL, `fifo`. **Kural 2 geçmedi; varsayılan `dlpf` kalır.**
+
+| Denetim | Ölçülen | Sonuç |
+|---|---|---|
+| geçersiz pencere 0 | 0 / 7031 | geçti |
+| `fifo_resets` 0 ve `read_errors` 0 | 3 sıfırlama, 1 okuma hatası (88 örnek düştü) | **kaldı** |
+| etkin hız 375 Hz ± %1 | 376,68 Hz | geçti |
+| boşta oranı ≥ 0,99 | 1,00 | geçti |
+| `ANOMALY` olayı 0 | 0 | geçti |
+| süreç CPU'su ≤ `dlpf` + 10 puan | %68,19 ↔ `dlpf` %31,55 (+36,6 puan) | **kaldı** |
+| öz-test 8 Hz, `rehearsal_summary.py` çıkış 0 | 0 (her dilimde ~0,3 s içinde cihaz anomalisi) | geçti |
+
+- Aynı oturumdaki `dlpf` referansında da 2 FIFO sıfırlaması ve 33 düşen örnek görüldü; uzaktan erişim kartında
+  zamanlama sarsıntısı sıfır değil, 1125 Hz zincirde ise daha sık. Yukarıda öngörülen risk (37 ms FIFO payı) kartta
+  da görüldü.
+- Bilgi amaçlı `ardupilot-375` (180 s; kural 1'i geçmediği için aday değil): 0 sıfırlama, 0 okuma hatası, CPU %35,91.
+- Basamak tepkisi (öz-test kenarı, ivme t50 medyanı, "öz-test eyleyicisi dâhil tüm zincir"): `dlpf` ~6,7 ms,
+  `ardupilot-1125` ~12,1 ms, `ardupilot-375` ~13,6 ms.
+- Öykünmedeki 0,79 → 0,9031 yalnızca öykünme içi tutarlılık denetimi olarak geçerlidir; kart üstü doğruluk ölçülmedi
+  (etiketli titreşim yok).
 
 ## 6. Eksen ve yönelim
 
@@ -434,4 +459,4 @@ python -m pytest tests/test_sensor_chain.py -q # 2026-12-15: 35 passed
 | S4 | Kartta doğrulama | **Yapıldı (2026-12-11):** 375,0 Hz, 3 s'de 0 kayıp ve 0 okuma hatası, 25 s ve 15 dk canlı akış (`benchmarks/o1_2026-12-11/`). FIFO kipi 2026-12-14'te doğrulandı (S6). Açık: DLPF/eksen (§5, §6) |
 | S5 | Root gereksinimi | **Kontrol edildi:** `/dev/spidev0.3` root:spi 660; oturumda root ile çalışıldı (`oturum_olcumleri/on_kontrol.txt`) |
 | S6 | FIFO kipinin kartta doğrulanması | **Yapıldı (2026-12-14):** 240 s `live --imu-read-mode fifo`, geçersiz pencere 0 (`poll`: %2,4); §3b. Varsayılan `poll` kalır. FIFO + öz-test uyarımı 2026-12-14 demo çekiminde kartta çalıştı, 609 pencerede geçersiz 0 (tek oturum; §3b) |
-| S7 | Eğitim süzgecini kopyalayan zincir (ADR-0023) | **Kart dışı hazır (2026-12-15):** kod, testler, öykünme (`ardupilot-1125` 0,79 → 0,90, kural 1'i geçti; `ardupilot-375` 0,62, geçmedi). Açık: kart denetimi (`scripts/board_chain_check.sh`, §5b); o geçene kadar varsayılan `dlpf` |
+| S7 | Eğitim süzgecini kopyalayan zincir (ADR-0023) | **Kart denetiminde olumsuz (2026-12-15):** kod, testler, öykünme (`ardupilot-1125` 0,79 → 0,90, kural 1'i geçti; `ardupilot-375` 0,62, geçmedi). O1 kart denetimi (`scripts/board_chain_check.sh`, §5b) kural 2'yi geçmedi: 3 FIFO sıfırlaması + 1 okuma hatası, süreç CPU'su `dlpf`'den 36,6 puan fazla. Varsayılan `dlpf` kalır; zincir isteğe bağlı |

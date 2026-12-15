@@ -210,8 +210,9 @@ olması, numpy AUROC hesabı.
   yönünün hareketle doğrulanması, donanım FIFO'lu okumanın 15 dakikalık testi (FIFO kipi 2026-12-14'te yalnız
   240 s denendi: geçersiz pencere 0; yoklamalı okuma 15 dakikada pencerelerin %2,4'ünü geçersiz kıldı,
   [`LIMITATIONS.md`](LIMITATIONS.md) md. 28). Yazılım sensör zinciri (ADR-0023) ve TIDL ölçekleme sondaları
-  (ADR-0025) yalnızca simüle çip, öykünme ve x86 TIDL imajında sınandı; kart denetimleri
-  (`scripts/board_chain_check.sh`, `scripts/tidl_scaling_session.sh`) henüz yapılmadı. EWMA / CUSUM kipleri
+  (ADR-0025) birim testlerde simüle çip, öykünme ve x86 TIDL imajında sınandı; kart denetimleri
+  (`scripts/board_chain_check.sh`, `scripts/tidl_scaling_session.sh`) 2026-12-15'te O1'de birer kez çalıştı
+  (`benchmarks/o1_2026-12-15/`; zincir kural 2'yi geçmedi, ölçekleme 12/12 sonda ölçüldü). EWMA / CUSUM kipleri
   (ADR-0024) kartta çalıştırılmadı.
 - Birim testlerinde gerçek `TIDLExecutionProvider` yoktur (yalnızca sağlayıcının yokluğu ve sahte artefaktlar
   denenir); gerçek oturum yalnızca O1 oturumunda çalıştı.

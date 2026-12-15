@@ -227,8 +227,9 @@ TIDL'e veri aktarma ve çağrı maliyeti hesaplamanın kendisinden büyüktür; 
 de azaltmaz. Tüm hattın büyük kısmı modelden değil izleme katmanlarından gelir (TIDL profilinde yenilik denetimi
 2,8 ms, spektrum 2,5 ms, doğrulama 1,9 ms, çıkarım 1,7 ms). Gecikme hedefi (≤ 10 ms) iki arka uçta da karşılanır;
 tüm hat 85,3 ms'lik pencere bütçesinin ~%16'sını kullanır. TIDL, yarışmanın hızlandırıcı kullanımı koşulu için
-kullanılır; hız, CPU ya da ölçeklenebilirlik kazancı iddia edilmez (daha büyük modeller kartta ölçülmedi; ön kayıtlı
-ölçekleme sondaları derlendi, kart ölçümü bekliyor: Bölüm 4.12).
+kullanılır; hız, CPU ya da ölçeklenebilirlik kazancı iddia edilmez. Ön kayıtlı, eğitilmemiş ölçekleme sondaları
+2026-12-15'te O1'de bunun nedenini gösterdi: TIDL çağrı başına ~1 ms'de neredeyse sabittir ve batch 1'de ancak
+pencere başına ~1,6 MMAC'tan itibaren CPU'yu geçer; jüri modeli (~0,94 MMAC) bu noktanın altındadır (Bölüm 4.12).
 
 | Ölçüm (gerçek O1, TIDL) | Sonuç | Kaynak |
 |---|---|---|
@@ -374,10 +375,12 @@ dosyalardan hesaplanan macro F1 resmî 0,949951 ve O1 0,949904 değerlerini bire
 taban penceresinden gelir; 66'sının tabanı sette gerçek örnek olarak da vardır ve iki grupta da darbe doğruluğu 1,0'dır
 (darbe sınıfı yarı sentetik olduğundan bu yine üst sınırdır).
 
-### 4.12 Kart dışı ek çalışmalar, kart doğrulaması bekleyen (ADR-0023, ADR-0024, ADR-0025; ön kayıtlı)
+### 4.12 Ön kayıtlı ek çalışmalar ve kart denetimleri (ADR-0023, ADR-0024, ADR-0025)
 
 Üç çalışmanın protokolü sonuçlardan önce commit edildi. Hiçbiri test uçuşlarını ya da `test-seti/`'ni kullanmadı;
-jüri modeli, `degerlendir.sh` ve çalışma zamanı varsayılanları değişmedi. **Bu bölümde hiçbir kart ölçümü yoktur.**
+jüri modeli, `degerlendir.sh` ve çalışma zamanı varsayılanları değişmedi. (A) ve (C) için 2026-12-15'te O1'de (uzaktan
+erişim kartı, kart hareketsiz, tek oturum) kart ölçümü yapıldı (`benchmarks/o1_2026-12-15/`); (B) yalnızca kart
+dışındadır.
 
 **(A) Eğitim süzgecini kopyalayan sensör zinciri (ADR-0023).** Eğitim verisi ArduPilot'un 2. derece Butterworth
 süzgecinden (ivme 20 Hz, jiroskop 46 Hz) geçmiştir; canlı zincir ise yonganın DLPF'sini kullanır (Bölüm 4.9). İsteğe
@@ -396,8 +399,27 @@ zincirsiz referans 0,8938, ön kayıtlı öykünme eşiği 0,8738'dir:
 Yazılım süzgeci tasarım gereği eğitim süzgecidir; bu yüzden sonuç bir **tutarlılık denetimidir**, kart üstü doğruluk
 değildir. Aynı süzgeç 375 Hz'de uygulanınca ~100 Hz'deki sızıntı yaklaşık yarıya iner (analitik kazanç ivmede
 100 Hz'de 0,478) ve F1 düşer: "aynı süzgeç" yalnızca aynı örnekleme hızında aynıdır. Ön kayda göre zincir yalnızca
-kart denetimi de geçerse (600 s dinlenme, CPU payı, öz-test; `scripts/board_chain_check.sh`) varsayılan olur; bu
-denetim yapılmadı, varsayılan `dlpf` kalır.
+kart denetimi de geçerse (600 s dinlenme, CPU payı, öz-test; `scripts/board_chain_check.sh`) varsayılan olur.
+
+**Kart denetimi (2026-12-15; olumsuz sonuç).** Aday `ardupilot-1125`, 600 s dinlenme, TIDL, FIFO okuma:
+
+| Kural 2 denetimi | Ölçülen | Sonuç |
+|---|---|---|
+| geçersiz pencere 0 | 0 / 7031 | geçti |
+| `fifo_resets` 0 ve `read_errors` 0 | 3 sıfırlama, 1 okuma hatası (88 örnek düştü) | **kaldı** |
+| etkin hız 375 Hz ± %1 | 376,68 Hz | geçti |
+| boşta oranı ≥ 0,99 | 1,00 | geçti |
+| `ANOMALY` olayı 0 | 0 | geçti |
+| süreç CPU'su ≤ `dlpf` + 10 puan | %68,19 ↔ `dlpf` %31,55 (+36,6 puan) | **kaldı** |
+| öz-test 8 Hz, `rehearsal_summary.py` çıkış 0 | 0 (her dilimde ~0,3 s içinde cihaz anomalisi) | geçti |
+
+*Kaynak: `benchmarks/o1_2026-12-15/sensor_chain/karar.json`.*
+
+**Kural 2 geçmedi; varsayılan `dlpf` kalır, `ardupilot-*` zincirleri isteğe bağlıdır.** Aynı oturumdaki `dlpf`
+referansında da 2 FIFO sıfırlaması ve 33 düşen örnek görüldü; 1125 Hz zincirde bunlar daha sık. Bilgi amaçlı
+`ardupilot-375` dinlenmesi (180 s; kural 1'i geçmediği için aday değil) 0 sıfırlama, 0 okuma hatası ve %35,91 CPU
+verdi. Öz-test basamak tepkisinde ivme t50 medyanı `dlpf` ~6,7 ms, `ardupilot-1125` ~12,1 ms, `ardupilot-375`
+~13,6 ms'dir. Öykünmedeki 0,79 → 0,9031 kazancı yalnızca öykünme içi tutarlılık denetimi olarak geçerlidir.
 
 **(B) Kanıt biriktiren alarm, üç tohum (ADR-0024; olumsuz sonuç).** ADR-0020 (c) ızgarası (58 aday: ardışık,
 oylama, EWMA, CUSUM) değiştirilmeden LOMO tohum 1–3'ün katlar dışı akışlarında değerlendirildi; havuzlanmış sağlam akış
@@ -420,13 +442,38 @@ sayar; EWMA'nın 30/30'unun 14'ü böyledir. Çalışma zamanı EWMA / CUSUM bay
 Öğren-izle CUSUM'u çok oturumlu öğrenmede üstünlük göstermedi (arızalı uçuşta alarm süresi oranı ×1,5 eşiğinde
 0,0852, CUSUM'da 0,0235; ikisi de 0 yanlış alarm; `ogren_izle_cusum.json`).
 
-**(C) TIDL ↔ CPU ölçekleme sondaları (ADR-0025; kart ölçümü bekliyor).** Bölüm 4.8'deki olumsuz bulgunun modelin
+**(C) TIDL ↔ CPU ölçekleme sondaları (ADR-0025).** Bölüm 4.8'deki olumsuz bulgunun modelin
 küçüklüğünden mi geldiğini ayırmak için eğitilmemiş TinyMotionNet varyantları hazırlandı: genişlik ×1/×2/×4/×8
 (pencere başına 446.656–23.758.336 MAC; jüri modeli 943.488) × statik batch 1/8/32. 12 sondanın 12'si derlendi; hepsi
 1 alt-graf, 11/11 düğüm C7x'te (x86 derleyici raporu; `benchmarks/tidl_olcekleme/derleme_ozeti.json`). Kart dışında
 iki yan bulgu çıktı: x86 emülasyonunda batch 32 derlemelerinin pencere başına doğru hesap yaptığı gösterilemedi
 (`emulasyon_slot_denetimi.json`) ve TIDL derleyicisi aynı girdiyle her seferinde farklı bir `subgraph_0_tidl_net.bin`
 üretiyor, yani jüri modelinin bu dosyası SHA256 düzeyinde yeniden üretilemez (diğer dağıtım dosyaları
-`model/manifest.json` ile aynı; `batch1_kontrol.json`, `batch1_ek_derlemeler.json`). **Kart ölçümü yapılmadı; kesişim
-ya da gecikme sayısı yoktur.** Ölçüm tek randevuluk bir oturumla yapılacak (`scripts/tidl_scaling_session.sh`); sonuç
-ne olursa olsun yalnızca raporu etkiler.
+`model/manifest.json` ile aynı; `batch1_kontrol.json`, `batch1_ek_derlemeler.json`).
+
+**Kart ölçümü (2026-12-15).** 12 sondanın 12'si ve jüri modeli (çapa, batch 1) O1'de TIDL ve CPU ile, boşta ve 3
+meşgul süreç altında ölçüldü (`scripts/tidl_scaling_session.sh`, ölçüm 527,5 s). Pencere başına p50, boşta (ms):
+
+| Varyant (MAC/pencere) | Batch 1: TIDL ↔ CPU | Batch 8: TIDL ↔ CPU | Batch 32: TIDL ↔ CPU |
+|---|---|---|---|
+| jüri modeli, çapa (943.488) | 1,16 ↔ 0,87 | – | – |
+| ×1 (446.656) | 0,97 ↔ 0,47 | 0,27 ↔ 0,35 | 0,20 ↔ 0,33 |
+| ×2 (1.614.208) | 0,94 ↔ 1,32 | 0,28 ↔ 1,01 | 0,21 ↔ 0,95 |
+| ×4 (6.112.000) | 0,95 ↔ 4,44 | 0,31 ↔ 3,63 | 0,23 ↔ 3,47 |
+| ×8 (23.758.336) | 0,98 ↔ 15,17 | 0,36 ↔ 14,39 | 0,29 ↔ 14,31 |
+
+*Kaynak: `benchmarks/o1_2026-12-15/tidl_olcekleme/olcekleme_ozeti.json`, `OZET.md`.*
+
+Ön kayıtlı birincil sonuç (boşta): **kesişim var.** Batch 1'de MAC kesişimi ×2'dedir (1,61 MMAC/pencere); batch
+1'de kaybeden tek sonda ×1'dir. Batch 8 ve 32'de TIDL her genişlikte pencere başına kazanır. TIDL çağrı başına
+~1 ms'de neredeyse sabittir (sabit ek yük), CPU ise MAC ile büyür (×8'de ~15 kat fark). **Jüri modeli kesişimin
+altındadır: batch 1'de CPU çağrı başına daha hızlıdır** (TIDL/CPU 1,33); bu, Bölüm 4.8'deki olumsuz bulguyu modelin
+küçüklüğüyle açıklar. Batch 1'de TIDL altında süreç CPU'su pencere başına 0,59–0,70 ms'dir, CPU arka ucunda ise
+gecikmeyle aynı mertebededir; yani büyük modellerde TIDL hesabı ARM çekirdeklerinden alır. Meşgul çekirdekler
+altında kesişim aynıdır ve CPU p99 kuyrukları çok daha fazla büyür (ör. ×2 batch 1: CPU p99 8,59 ↔ TIDL 1,31 ms).
+
+Ön kayıttan sonra eklenen, karara girmeyen çıktı denetiminde **batch 32 TIDL çıktıları CPU ile tutmadı** (argmax
+uyumu 0,50–0,75, bir sıra kaydırma farkı en çok 0,80); batch 1 ve 8'de argmax uyumu 1,0'dır (yalnızca ×2 batch 8'de
+0,875). Bu yüzden batch 32 sayıları yalnızca hız sondasıdır ve bu tutarsızlık giderilmeden kullanılabilir bir hız
+olarak sunulmaz. Sondalar eğitilmemiştir; doğruluk iddiası yoktur. Sonuç yalnızca raporu etkiler: jüri modeli, arka
+uç politikası ve varsayılanlar değişmedi.
