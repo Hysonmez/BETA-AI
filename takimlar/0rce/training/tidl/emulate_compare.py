@@ -55,6 +55,11 @@ def main():
     ap.add_argument("--inputs-npy", help="float32 [N,6,1,128]")
     ap.add_argument("--random", type=int, default=0, help="placeholder only: N random-normal inputs")
     ap.add_argument("--seed", type=int, default=123)
+    ap.add_argument("--report-name", default="emulate_report.json",
+                    help="report file name inside --out-dir (ADR-0028: a second input set must not overwrite the first)")
+    ap.add_argument("--save-outputs", metavar="PREFIX",
+                    help="also save the first output of both sessions as <out-dir>/<PREFIX>_cpu.npy and "
+                         "<PREFIX>_tidl.npy (float32 [N, K]); off by default")
     args = ap.parse_args()
 
     import onnxruntime as rt
@@ -72,7 +77,7 @@ def main():
         sys.exit("need --inputs-npy or --random N")
 
     cpu = rt.InferenceSession(model, providers=["CPUExecutionProvider"])
-    log = os.path.join(out_dir, "emulate.log")
+    log = os.path.join(out_dir, os.path.splitext(args.report_name)[0].replace("_report", "") + ".log")
     if os.path.exists(log):
         os.remove(log)
     with FdSilence(log):
@@ -116,7 +121,11 @@ def main():
                       r"\s*Total Nodes - (\d+)", f.read())
     res["ep_offload"] = ({"subgraphs": int(m.group(1)), "offloaded": int(m.group(2)), "total": int(m.group(3))}
                          if m else None)
-    with open(os.path.join(out_dir, "emulate_report.json"), "w") as f:
+    if args.save_outputs:
+        np.save(os.path.join(out_dir, args.save_outputs + "_cpu.npy"), ref.astype(np.float32))
+        np.save(os.path.join(out_dir, args.save_outputs + "_tidl.npy"), emu.astype(np.float32))
+        res["saved_outputs"] = [args.save_outputs + "_cpu.npy", args.save_outputs + "_tidl.npy"]
+    with open(os.path.join(out_dir, args.report_name), "w") as f:
         json.dump(res, f, indent=2)
     print(json.dumps(res, indent=2))
     return 0
