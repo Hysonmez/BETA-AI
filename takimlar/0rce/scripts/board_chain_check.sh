@@ -1,19 +1,21 @@
 #!/usr/bin/env bash
 # ADR-0023 kart denetimi: eğitim süzgecini kopyalayan sensör zinciri. Tek 1 saatlik O1 randevusu için
-# (tahmini 25–35 dk, TIDL açılışları dâhil).
+# (tahmini 30–40 dk, TIDL açılışları dâhil).
 #
 #   sudo bash scripts/remote_session.sh --setup          # önce, her randevuda (Edge AI paketi; gerekirse reboot)
 #   sudo bash scripts/board_chain_check.sh               # tam ölçüm; kart masada HAREKETSİZ durmalı
 #   sudo bash scripts/board_chain_check.sh --quick       # kısa prova (~9 dk); süreler kısa olduğu için KARAR VERMEZ
+#                                                        # (karar.json "quick": true, "pass": false; ayrı klasör)
 #   sudo bash scripts/board_chain_check.sh --skip-375    # ardupilot-375 bilgi koşusunu atla (~3,5 dk kazanır)
 #   bash scripts/board_chain_check.sh --dry-run          # kart olmadan: simüle IMU + CPU, kısa; kart sonucu DEĞİLDİR
 #   ... --base64                                         # sonuç paketini ekrana da yaz (yalnızca web terminali varsa)
 #
 # Adımlar (ön kayıt: docs/adr/0023-ardupilot-sensor-chain.md):
 #   1. öz-test basamak tepkisi, 3 zincir (her biri ~12 s; model yüklenmez): step_<zincir>.json
-#   2. dinlenme, TIDL, FIFO: dlpf 300 s (CPU referansı), ardupilot-1125 600 s (aday): rest_<zincir>.jsonl,
-#      rest_<zincir>_ozet.json, cpu_<zincir>.json
-#   3. aday zincirle öğren (30 s) + öz-test 8 Hz kare dalga (60 s): selftest_<zincir>.jsonl / _ozet.json
+#   2. dinlenme, TIDL, FIFO: dlpf 600 s (CPU referansı, adayla aynı süre), ardupilot-1125 600 s (aday):
+#      rest_<zincir>.jsonl, rest_<zincir>_ozet.json, cpu_<zincir>.json
+#   3. aday zincirle öğren (30 s) + öz-test 8 Hz kare dalga (60 s): selftest_<zincir>.jsonl / _ozet.json /
+#      _rc.txt (rehearsal_summary.py çıkış kodu; kural 2 bunu ister)
 #   4. ardupilot-375 dinlenme 180 s (bilgi amaçlı; öykünmede kuralı geçmedi, aday değil)
 #   5. karar: board_chain_check.py verdict -> karar.json (ADR-0023 kural 2), OZET.md, paket
 # Aday zincir öykünmeyle seçildi (benchmarks/dogrulama_2026-12-16/dlpf_zincir.json: yalnızca ardupilot-1125 kural 1'i
@@ -21,7 +23,9 @@
 #
 # Kart kuralları: /boot'a ve imaja dokunulmaz, sistem ayarı değişmez, paket kurulmaz. Yazılan dosyalar yalnızca
 # çıktı klasörü (repo içinde) ve /tmp'deki uyarım kontrol dosyasıdır; o dosya ve arka plan süreçleri çıkışta
-# silinir/durdurulur. Çıktı: benchmarks/o1_<tarih>/sensor_chain/ (kuru çalıştırma: benchmarks/dryrun_<tarih>/...).
+# silinir/durdurulur. Çıktı: benchmarks/o1_<tarih>/sensor_chain/ (kısa prova: .../sensor_chain_prova/; kuru
+# çalıştırma: benchmarks/dryrun_<tarih>/sensor_chain_prova/). Klasör doluysa _2, _3, ... eki alan yeni bir klasör
+# açılır: eski bir koşunun dosyaları yeni kararı etkilemez, hiçbir dosya silinmez.
 set -uo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -53,13 +57,18 @@ if [ "$DRY" -eq 1 ]; then
     export TINY_AERO_DRY_RUN_ST_MG="${TINY_AERO_DRY_RUN_ST_MG:-400}"
     PREFIX=dryrun; BE=cpu; EXPECT="dryrun-sim:icm20948"; QUICK=1
 fi
-OUT="${TINY_AERO_BOARD_OUT:-$HERE/benchmarks/${PREFIX}_$DAY}/sensor_chain"
+SUB=sensor_chain; [ "$QUICK" -eq 1 ] && SUB=sensor_chain_prova
+OUT="${TINY_AERO_BOARD_OUT:-$HERE/benchmarks/${PREFIX}_$DAY}/$SUB"
+if [ -d "$OUT" ] && [ -n "$(ls -A "$OUT" 2>/dev/null)" ]; then   # never mix files of two sessions
+    n=2; while [ -e "${OUT}_$n" ]; do n=$((n + 1)); done; OUT="${OUT}_$n"
+fi
 mkdir -p "$OUT"
 if [ "$QUICK" -eq 1 ]; then
     STEP_S=4; REST_REF=60; REST_CAND=60; REST_375=30; LEARN_S=15
     TIMELINE="8 off,6 square 8,6 off,6 square 8,6 off"
 else
-    STEP_S=10; REST_REF=300; REST_CAND=600; REST_375=180; LEARN_S=30
+    # dlpf reference as long as the candidate: the CPU share includes start-up, so equal lengths weigh it equally
+    STEP_S=10; REST_REF=600; REST_CAND=600; REST_375=180; LEARN_S=30
     TIMELINE="15 off,10 square 8,10 off,10 square 8,15 off"
 fi
 
@@ -164,6 +173,7 @@ selftest_run() {  # selftest_run <zincir>
     [ "$rc" -eq 0 ] || { tail -5 "$OUT/selftest_${c}_konsol.txt"; return "$rc"; }
     python3 "$HERE/scripts/rehearsal_summary.py" "$log" "$OUT/selftest_${c}_ozet.json" > /dev/null
     rc=$?
+    echo "$rc" > "$OUT/selftest_${c}_rc.txt"   # the verdict needs this exit code (ADR-0023 rule 2)
     python3 - "$OUT/selftest_${c}_ozet.json" <<'PYEOF'
 import json, sys
 o = json.load(open(sys.argv[1]))
@@ -176,7 +186,9 @@ PYEOF
 }
 
 verdict() {
-    python3 "$HERE/scripts/board_chain_check.py" verdict "$OUT" --candidate "$CAND" > "$OUT/karar.txt" 2>&1
+    local q=(); [ "$QUICK" -eq 1 ] && q=(--quick)
+    python3 "$HERE/scripts/board_chain_check.py" verdict "$OUT" --candidate "$CAND" ${q[@]+"${q[@]}"} \
+        > "$OUT/karar.txt" 2>&1
     local rc=$?; cat "$OUT/karar.txt"
     [ "$QUICK" -eq 1 ] && { echo "   (kısa/kuru koşu: karar ADR-0023 için GEÇERSİZ, yalnızca prova)"; return 0; }
     return $rc
@@ -213,7 +225,7 @@ step "karar (ADR-0023 kural 2)" verdict
     echo "dâhil tüm zincir\"dir. Sınıflandırıcı doğruluğu kartta ölçülmez (etiketli titreşim yok)."
 } > "$OUT/OZET.md"
 for f in "$OUT"/*.jsonl; do [ -f "$f" ] && gzip -f "$f"; done
-PKG="$(dirname "$OUT")/sensor_chain_${PREFIX}_$DAY.tar.gz"
+PKG="$(dirname "$OUT")/$(basename "$OUT")_${PREFIX}_$DAY.tar.gz"
 tar -czf "$PKG" -C "$(dirname "$OUT")" "$(basename "$OUT")"
 echo
 cat "$OUT/OZET.md"

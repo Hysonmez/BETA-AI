@@ -164,7 +164,36 @@ def test_fifo_reset_and_gap_restart_the_filter_and_the_decimation_phase():
     t1 = t0 + 10 * p
     rs = [f.push(t1 + k * p, [-1.0] * 6, VALID_ALL, None) for k in range(3)]
     assert rs[2][1] == pytest.approx([-1.0] * 6, abs=1e-12) and rs[2][3]["chain_reset"] == "gap"
-    assert f.resets == 2
+    assert f.resets == 2 and f.resets_by_reason == {"gap": 1, "fifo_reset": 1, "invalid_sample": 0}
+
+
+def test_timestamp_reanchor_without_lost_frames_is_not_a_gap():
+    """A forward timeline correction of the driver (meta timestamp_reanchor, no FIFO reset / lost frames): the FIFO
+    frames are contiguous, so the filter keeps running and its output equals lfilter over the samples."""
+    spec = CHAIN_SPECS["ardupilot-1125"]
+    fs = 1125.0
+    _, x = _stream(900, fs, seed=4)
+    t = np.arange(900) / fs
+    t[400:] += 10 / fs  # forward re-anchor jump of 10 periods at sample 400
+    f = ChainFilter(spec, fs)
+    out = []
+    for i in range(900):
+        r = f.push(float(t[i]), list(x[i]), VALID_ALL, {"timestamp_reanchor": True} if i == 400 else None)
+        if r:
+            out.append(r)
+    assert f.resets == 0 and f.reanchor_continued == 1 and f.partial_dropped == 0
+    assert not any("chain_reset" in m for _, _, _, m in out)
+    np.testing.assert_allclose(np.array([y for _, y, _, _ in out]), _batch(x, spec, fs), rtol=1e-9, atol=1e-9)
+    # the same jump WITH lost frames is a real gap
+    f2 = ChainFilter(spec, fs)
+    for i in range(900):
+        f2.push(float(t[i]), list(x[i]), VALID_ALL, {"timestamp_reanchor": True, "fifo_lost": 3} if i == 400 else None)
+    assert f2.resets == 1 and f2.resets_by_reason["fifo_reset"] == 1 and f2.reanchor_continued == 0
+    # and a plain jump without the driver's marker stays a gap
+    f3 = ChainFilter(spec, fs)
+    for i in range(900):
+        f3.push(float(t[i]), list(x[i]), VALID_ALL, None)
+    assert f3.resets_by_reason["gap"] == 1
 
 
 def test_invalid_sample_never_enters_the_filter_state():
@@ -231,7 +260,12 @@ def test_fifo_chain_on_simulator_no_overflow_and_375hz_output(name):
     assert inner.stats.read_errors == 0 and prov.stats.dropped == 0
     assert prov.source_id == f"icm20948-spi+chain-{name}" and prov.nominal_rate_hz == 375.0 and prov.is_live
     d = CHAIN_SPECS[name].decimation
-    assert prov.sensor_stats is inner.stats  # a burst is read ahead: at most one FIFO burst beyond the output
+    ss = prov.sensor_stats.as_dict()  # the real sensor's counters + the chain's own
+    assert {k: ss[k] for k in inner.stats.as_dict()} == inner.stats.as_dict()
+    assert prov.sensor_stats.fifo_resets == inner.stats.fifo_resets
+    assert ss["startup_flushes"] == 0 and ss["chain_reanchor_continued"] == 0 and ss["chain_partial_dropped"] == 0
+    assert ss["chain_resets_gap"] == ss["chain_resets_fifo_reset"] == ss["chain_resets_invalid_sample"] == 0
+    # a burst is read ahead: at most one FIFO burst beyond the output
     assert len(got) * d <= inner.stats.samples < len(got) * d + icm.FIFO_MAX_FRAMES
     dt = np.diff([s.t_mono for s in got])
     assert np.median(dt) == pytest.approx(1 / 375.0, rel=1e-3)
@@ -262,6 +296,24 @@ def test_1125hz_fifo_stall_longer_than_fifo_shows_as_gap_and_restarts_the_chain(
     assert inner.stats.fifo_resets >= 1
     assert any((s.meta or {}).get("chain_reset") == "fifo_reset" for s in got)
     assert any("timestamp_gap" in i for i in _window_issues(got))
+
+
+def test_forward_timestamp_reanchor_does_not_restart_the_chain_on_simulator():
+    """Chip clock 4 % slow (1080 Hz instead of 1125 Hz): the driver re-anchors its timeline forward (beyond the
+    bounded slew). No frame is lost, so the chain must not restart (before the fix: 64 'gap' restarts in 20 s)."""
+    clock = SimClock()
+    sim = SimIcm20948(clock, seed=1, odr_hz=1080.0, phase=0.37)
+    inner = Icm20948Provider(CHAIN_SPECS["ardupilot-1125"].chip_config(), transport=sim, clock=clock,
+                             sleep=clock.sleep, settle_sleep=clock.sleep)
+    prov = SensorChainProvider(inner, CHAIN_SPECS["ardupilot-1125"])
+    with prov:
+        got = [prov.read() for _ in range(375 * 20)]
+        ss = prov.sensor_stats.as_dict()
+    assert inner.stats.timestamp_reanchors > 10 and inner.stats.fifo_resets == 0 and inner.stats.dropped == 0
+    assert prov.filter.resets == 0 and prov.filter.partial_dropped == 0 and prov.stats.dropped == 0
+    assert not any("chain_reset" in (s.meta or {}) for s in got)
+    assert ss["chain_reanchor_continued"] > 10 and ss["chain_resets_gap"] == 0
+    assert ss["timestamp_reanchors"] == inner.stats.timestamp_reanchors
 
 
 def test_selftest_labels_survive_the_chain_on_simulator():
@@ -486,17 +538,33 @@ def test_edge_analysis_recovers_a_known_filter_rise_time():
 
 
 def _write_session(d, chain, *, invalid=0, resets=0, rate_samples=375 * 600, idle=1.0, anomaly=0, cpu=40.0,
-                   source="icm20948-spi+chain-x"):
+                   source="icm20948-spi+chain-x", elapsed=600.2, startup_flushes=0):
     import json
 
     (d / f"rest_{chain}_ozet.json").write_text(json.dumps({
         "kaynak": source, "pencere": 7000, "bosta_orani": idle, "olculen_hiz_hz": rate_samples / 600.0,
         "olay_durumlari": {"NORMAL": 1, **({"ANOMALY": anomaly} if anomaly else {})}}))
     (d / f"rest_{chain}.jsonl").write_text(json.dumps({"kind": "summary", "invalid_windows": invalid,
-                                                       "elapsed_s": 600.0, "error": None,
+                                                       "elapsed_s": elapsed, "error": None,
                                                        "sensor_stats": {"fifo_resets": resets, "read_errors": 0,
-                                                                        "dropped": 0}}) + "\n")
-    (d / f"cpu_{chain}.json").write_text(json.dumps({"cpu_percent_of_one_core": cpu}))
+                                                                        "dropped": 0,
+                                                                        "startup_flushes": startup_flushes,
+                                                                        "chain_resets_gap": 2,
+                                                                        "chain_reanchor_continued": 5}}) + "\n")
+    (d / f"cpu_{chain}.json").write_text(json.dumps({"cpu_percent_of_one_core": cpu, "wall_s": elapsed + 8}))
+
+
+def _write_selftest(d, chain, rc=0, **over):
+    import json
+
+    seg = {"required": True, "device_anomaly_latency_s": 0.3, "episode_end_after_off_s": 0.4}
+    seg.update(over.pop("segment", {}))
+    st = {"segments": [seg], "device_false_episodes_at_rest": 0, "backend": "tidl", "error": None,
+          "sensor_problems": []}
+    st.update(over)
+    (d / f"selftest_{chain}_ozet.json").write_text(json.dumps(st))
+    if rc is not None:
+        (d / f"selftest_{chain}_rc.txt").write_text(f"{rc}\n")
 
 
 def test_verdict_applies_the_preregistered_board_rule(tmp_path):
@@ -504,17 +572,41 @@ def test_verdict_applies_the_preregistered_board_rule(tmp_path):
 
     bcc = _bcc()
     _write_session(tmp_path, "dlpf", cpu=40.0)
-    _write_session(tmp_path, "ardupilot-1125", cpu=49.0)
-    (tmp_path / "selftest_ardupilot-1125_ozet.json").write_text(json.dumps({
-        "segments": [{"required": True, "device_anomaly_latency_s": 0.3}], "device_false_episodes_at_rest": 0}))
+    _write_session(tmp_path, "ardupilot-1125", cpu=49.0, startup_flushes=1)
+    _write_selftest(tmp_path, "ardupilot-1125")
     v, cand, ref = bcc.judge(tmp_path, "ardupilot-1125")
-    assert v["pass"] and v["is_board_measurement"] and all(v["checks"].values())
+    assert v["pass"] and v["is_board_measurement"] and all(v["checks"].values()) and not v["quick"]
+    # not part of the rule, but reported
+    assert cand["startup_flushes"] == 1 and cand["chain_resets"] == {"gap": 2} and cand["chain_reanchor_continued"] == 5
+    assert "608.2" in v["cpu_method"] and v["selftest_rehearsal_summary_exit"] == 0
     for kw, key in (({"invalid": 1}, "invalid_windows_0"), ({"resets": 1}, "fifo_resets_0_read_errors_0"),
                     ({"rate_samples": 370 * 600}, "rate_375_pm_1pct"), ({"idle": 0.98}, "idle_share_ge_0_99"),
-                    ({"anomaly": 1}, "anomaly_events_0"), ({"cpu": 50.5}, "cpu_le_dlpf_plus_10")):
+                    ({"anomaly": 1}, "anomaly_events_0"), ({"cpu": 50.5}, "cpu_le_dlpf_plus_10"),
+                    ({"elapsed": 60.1}, "rest_run_ge_600s"), ({"elapsed": 593.0}, "rest_run_ge_600s")):
         _write_session(tmp_path, "ardupilot-1125", **{"cpu": 49.0, **kw})
         v, _, _ = bcc.judge(tmp_path, "ardupilot-1125")
         assert not v["pass"] and not v["checks"][key], key
+    _write_session(tmp_path, "ardupilot-1125", cpu=49.0, elapsed=594.5)  # within 1 % of 600 s
+    assert bcc.judge(tmp_path, "ardupilot-1125")[0]["pass"]
+    # the self-test condition is rehearsal_summary.py exit 0, all of it (ADR-0023 rule 2)
+    _write_session(tmp_path, "ardupilot-1125", cpu=49.0)
+    for over in ({"segment": {"episode_end_after_off_s": None}}, {"segment": {"device_anomaly_latency_s": None}},
+                 {"segment": {"required": False}}, {"device_false_episodes_at_rest": 1}, {"backend": None},
+                 {"error": "SensorError: dead bus"}, {"sensor_problems": ["read_errors=3"]}, {"rc": 3},
+                 {"rc": None}):
+        _write_selftest(tmp_path, "ardupilot-1125", **over)
+        if over == {"rc": None}:
+            (tmp_path / "selftest_ardupilot-1125_rc.txt").unlink()
+        v, _, _ = bcc.judge(tmp_path, "ardupilot-1125")
+        assert not v["pass"] and not v["checks"]["selftest_rehearsal_summary_exit_0"], over
+    _write_selftest(tmp_path, "ardupilot-1125")
+    # a quick rehearsal never passes, even when every check holds
+    v, _, _ = bcc.judge(tmp_path, "ardupilot-1125", quick=True)
+    assert all(v["checks"].values()) and not v["pass"] and v["quick"]
+    assert bcc.main(["verdict", str(tmp_path), "--quick"]) == 3
+    k = json.loads((tmp_path / "karar.json").read_text())
+    assert k["verdict"]["quick"] is True and k["verdict"]["pass"] is False
+    assert k["candidate_rest"]["startup_flushes"] == 0
     # a dry run is never a board measurement
     _write_session(tmp_path, "ardupilot-1125", cpu=49.0, source="dryrun-sim:icm20948-spi+chain-x")
     v, _, _ = bcc.judge(tmp_path, "ardupilot-1125")
@@ -523,7 +615,7 @@ def test_verdict_applies_the_preregistered_board_rule(tmp_path):
     _write_session(tmp_path, "ardupilot-1125", cpu=49.0)
     (tmp_path / "selftest_ardupilot-1125_ozet.json").unlink()
     v, _, _ = bcc.judge(tmp_path, "ardupilot-1125")
-    assert not v["pass"] and not v["checks"]["selftest_square_detected_no_false_episode"]
+    assert not v["pass"] and not v["checks"]["selftest_rehearsal_summary_exit_0"]
     assert bcc.main(["verdict", str(tmp_path)]) == 3 and (tmp_path / "karar.json").exists()
 
 
@@ -549,3 +641,5 @@ def test_board_chain_check_script_usage_and_arguments():
     assert r.returncode == 2
     text = sh.read_text()
     assert "REST_CAND=600" in text and "/boot" in text  # pre-registered duration; board rule stated
+    assert "REST_REF=600" in text  # CPU reference as long as the candidate
+    assert "sensor_chain_prova" in text and "selftest_${c}_rc.txt" in text and "--quick" in text

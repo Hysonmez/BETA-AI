@@ -18,6 +18,9 @@ the validity bits, the self-test labels and the timestamps:
 - the filter state starts at steady state on the first sample (as ``LowPassFilter2p`` does), and restarts after a
   FIFO reset / lost frames, a timestamp gap (> ``gap_periods`` input periods) or a sample with ``valid == 0``
   (such a sample is passed through raw and never enters the filter state);
+- a forward jump of the timestamps that the driver marks ``timestamp_reanchor`` WITHOUT a FIFO reset or lost
+  frames is a correction of the timeline, not a gap in the data (the FIFO frames are contiguous): the filter
+  keeps running (counted in ``reanchor_continued``);
 - decimation keeps the NEWEST sample of each group (lowest latency); its timestamp and meta are used, the
   validity is the AND over the group and markers of the older samples (FIFO reset, saturation, ...) are carried;
 - a group cut short by a gap is dropped (counted in ``stats.dropped`` of the wrapper), so the output timeline
@@ -122,6 +125,8 @@ class ChainFilter:
         self._a1 = [c[1][1] for c in self.coeffs]
         self._a2 = [c[1][2] for c in self.coeffs]
         self.resets = 0  # filter restarts after the first one (gap, FIFO reset, invalid sample)
+        self.resets_by_reason: Dict[str, int] = {"gap": 0, "fifo_reset": 0, "invalid_sample": 0}
+        self.reanchor_continued = 0  # timestamp re-anchors (no lost frames) the filter ran through
         self.partial_dropped = 0  # samples of decimation groups cut short by a gap
         self.reset()
 
@@ -142,9 +147,13 @@ class ChainFilter:
     def push(self, t: float, x: Sequence[float], valid: int,
              meta: Optional[Dict[str, object]]) -> Optional[Tuple[float, List[float], int, Dict[str, object]]]:
         reason = None
+        lost = bool(meta and ("fifo_reset" in meta or meta.get("fifo_lost")))
         if self._last_t is not None and t - self._last_t > self.max_dt:
-            reason = "gap"
-        if meta and ("fifo_reset" in meta or meta.get("fifo_lost")):
+            if meta and meta.get("timestamp_reanchor") and not lost:
+                self.reanchor_continued += 1  # timeline correction, contiguous frames: not a gap in the data
+            else:
+                reason = "gap"
+        if lost:
             reason = "fifo_reset"
         if reason is not None:
             self.partial_dropped += self._n
@@ -152,11 +161,13 @@ class ChainFilter:
             self._g_meta, self._g_lost = {}, 0
             if self._z1 is not None:
                 self.resets += 1
+                self.resets_by_reason[reason] += 1
                 self._z1 = None
         self._last_t = t
         if not valid:
             if self._z1 is not None:
                 self.resets += 1
+                self.resets_by_reason["invalid_sample"] += 1
                 reason = reason or "invalid_sample"
             self._z1 = None  # never filter a dead-bus frame; restart at the next valid sample
             y = list(x)
@@ -200,11 +211,41 @@ class ChainFilter:
         return t, y, valid_out, out_meta
 
 
+class ChainSensorStats:
+    """Read-only view: the real sensor's counters (attributes delegate to them) and, in :meth:`as_dict`, the
+    counters that only exist in the FIFO driver and the chain, so they reach the live summary
+    (``sensor_stats``) and the board verdict:
+
+    startup_flushes          FIFO full before the first sample was delivered: flushed once, NOT a FIFO reset
+    chain_resets_gap / _fifo_reset / _invalid_sample   filter restarts by reason
+    chain_reanchor_continued timestamp re-anchors without lost frames that the filter ran through
+    chain_partial_dropped    samples of decimation groups cut short by a restart"""
+
+    def __init__(self, prov: "SensorChainProvider") -> None:
+        self._prov = prov
+
+    def __getattr__(self, name: str):
+        if name.startswith("_"):
+            raise AttributeError(name)
+        return getattr(self._prov.inner.stats, name)
+
+    def as_dict(self) -> Dict[str, int]:
+        inner, f = self._prov.inner, self._prov.filter
+        d = dict(inner.stats.as_dict())
+        d["startup_flushes"] = int(getattr(inner, "startup_flushes", 0))
+        for reason, n in f.resets_by_reason.items():
+            d[f"chain_resets_{reason}"] = int(n)
+        d["chain_reanchor_continued"] = int(f.reanchor_continued)
+        d["chain_partial_dropped"] = int(f.partial_dropped)
+        return d
+
+
 class SensorChainProvider(SensorProvider):
     """Wraps a live provider (normally an ICM-20948 in FIFO mode) with :class:`ChainFilter` (ADR-0023).
 
     Source id ``<inner>+chain-<name>``; ``nominal_rate_hz`` is the chain's output rate. ``sensor_stats`` exposes
-    the real sensor's counters (FIFO resets, drops, read errors) like the other wrappers."""
+    the real sensor's counters (FIFO resets, drops, read errors) like the other wrappers, plus the start-up flush
+    and the chain's restart counters (:class:`ChainSensorStats`)."""
 
     def __init__(self, inner: SensorProvider, spec: ChainSpec, gap_periods: float = GAP_PERIODS) -> None:
         self.inner = inner
@@ -216,9 +257,9 @@ class SensorChainProvider(SensorProvider):
         self.bursts = 0
 
     @property
-    def sensor_stats(self):
-        """The real sensor's counters; ``stats`` counts the wrapper's output."""
-        return self.inner.stats
+    def sensor_stats(self) -> "ChainSensorStats":
+        """The real sensor's counters plus the chain's own (``stats`` counts the wrapper's output)."""
+        return ChainSensorStats(self)
 
     def _open(self) -> None:
         self.inner.open()

@@ -5,8 +5,9 @@ python3 scripts/board_chain_check.py cpu --out cpu.json -- <command ...>
 python3 scripts/board_chain_check.py step --chain ardupilot-1125 --out step.json [--seconds 10] [--hz 2]
     self-test square wave on the live sensor through a chain (FIFO mode), 10-90 % rise time per edge and axis
     against the analytic response of the chain model; "whole chain, including the self-test actuator"
-python3 scripts/board_chain_check.py verdict <out dir> [--candidate ardupilot-1125]
-    apply the pre-registered board rule of ADR-0023 to the files of a session -> karar.json (exit 0 pass, 3 fail)
+python3 scripts/board_chain_check.py verdict <out dir> [--candidate ardupilot-1125] [--quick] [--min-rest-s 600]
+    apply the pre-registered board rule of ADR-0023 to the files of a session -> karar.json (exit 0 pass, 3 fail);
+    a --quick (rehearsal) session or a candidate rest run shorter than --min-rest-s never passes
 
 With TINY_AERO_DRY_RUN=1 the sensor is the simulator (source id "dryrun-sim:..."); a verdict on such files is
 always "not a board measurement".
@@ -34,6 +35,8 @@ CHIP_RATE = 1125.0
 RATE_TOL = 0.01
 MIN_IDLE_SHARE = 0.99
 MAX_CPU_EXTRA_POINTS = 10.0
+MIN_REST_S = 600.0  # pre-registered length of the candidate rest run
+REST_LEN_TOL = 0.01  # the run is commanded with --seconds 600; its measured wall time may fall short by <= 1 %
 DRY_PREFIX = "dryrun-sim:"
 
 
@@ -251,19 +254,48 @@ def rest_metrics(out_dir: Path, chain: str):
     n = oz.get("pencere") or 0
     return {"source": oz.get("kaynak"), "windows": n, "invalid_windows": summ.get("invalid_windows"),
             "fifo_resets": st.get("fifo_resets"), "read_errors": st.get("read_errors"),
-            "dropped": st.get("dropped"), "effective_rate_hz": oz.get("olculen_hiz_hz"),
+            "dropped": st.get("dropped"), "timestamp_reanchors": st.get("timestamp_reanchors"),
+            # not part of the rule (see ADR-0023 "Plandan sapmalar"); reported so they cannot pass unseen
+            "startup_flushes": st.get("startup_flushes"),
+            "chain_resets": {k[len("chain_resets_"):]: v for k, v in st.items() if k.startswith("chain_resets_")},
+            "chain_reanchor_continued": st.get("chain_reanchor_continued"),
+            "effective_rate_hz": oz.get("olculen_hiz_hz"),
             "idle_share": oz.get("bosta_orani"), "anomaly_events": (oz.get("olay_durumlari") or {}).get("ANOMALY", 0),
             "cpu_percent": None if cpu is None else cpu.get("cpu_percent_of_one_core"),
+            "cpu_wall_s": None if cpu is None else cpu.get("wall_s"),
             "elapsed_s": summ.get("elapsed_s"), "error": summ.get("error")}
 
 
-def judge(out_dir: Path, candidate: str):
+def rehearsal_ok(st) -> bool:
+    """The exit-0 criterion of scripts/rehearsal_summary.py (ADR-0023 rule 2 names that exit code), applied to its
+    summary file: every required self-test segment is detected AND its episode ends after the stimulus is switched
+    off, no false device episode at rest, a backend was reported, no run error and no sensor problems."""
+    if not isinstance(st, dict):
+        return False
+    req = [s for s in st.get("segments") or [] if s.get("required")]
+    return (bool(req) and all(s.get("device_anomaly_latency_s") is not None
+                              and s.get("episode_end_after_off_s") is not None for s in req)
+            and st.get("device_false_episodes_at_rest") == 0 and st.get("backend") is not None
+            and not st.get("error") and not st.get("sensor_problems"))
+
+
+def _exit_code(p: Path) -> Optional[int]:
+    try:
+        return int(p.read_text().strip())
+    except (OSError, ValueError):
+        return None
+
+
+def judge(out_dir: Path, candidate: str, quick: bool = False, min_rest_s: float = MIN_REST_S):
     cand = rest_metrics(out_dir, candidate)
     ref = rest_metrics(out_dir, "dlpf")
     st = _load(out_dir / f"selftest_{candidate}_ozet.json")
+    st_rc = _exit_code(out_dir / f"selftest_{candidate}_rc.txt")
     checks = {}
     if cand is None:
-        return {"candidate": candidate, "pass": False, "reason": "rest run missing"}, cand, ref
+        return {"candidate": candidate, "pass": False, "quick": quick, "reason": "rest run missing"}, cand, ref
+    el = cand["elapsed_s"]
+    checks["rest_run_ge_600s"] = el is not None and el >= (1.0 - REST_LEN_TOL) * min_rest_s
     checks["invalid_windows_0"] = cand["invalid_windows"] == 0
     checks["fifo_resets_0_read_errors_0"] = cand["fifo_resets"] == 0 and cand["read_errors"] == 0
     r = cand["effective_rate_hz"]
@@ -273,22 +305,25 @@ def judge(out_dir: Path, candidate: str):
     checks["cpu_le_dlpf_plus_10"] = (ref is not None and cand["cpu_percent"] is not None
                                      and ref.get("cpu_percent") is not None
                                      and cand["cpu_percent"] <= ref["cpu_percent"] + MAX_CPU_EXTRA_POINTS)
-    if st is None:
-        checks["selftest_square_detected_no_false_episode"] = False
-    else:
-        req = [s for s in st.get("segments", []) if s.get("required")]
-        checks["selftest_square_detected_no_false_episode"] = bool(req) and all(
-            s.get("device_anomaly_latency_s") is not None for s in req) and st.get("device_false_episodes_at_rest") == 0
+    # rehearsal_summary.py exit 0: its own exit code (written by the shell) AND its criterion re-applied here
+    checks["selftest_rehearsal_summary_exit_0"] = st_rc == 0 and rehearsal_ok(st)
     is_board = not str(cand.get("source") or "").startswith(DRY_PREFIX)
-    v = {"candidate": candidate, "checks": checks, "pass": all(checks.values()) and is_board,
-         "is_board_measurement": is_board,
+    v = {"candidate": candidate, "checks": checks, "pass": all(checks.values()) and is_board and not quick,
+         "is_board_measurement": is_board, "quick": quick,
+         "min_rest_s": min_rest_s, "selftest_rehearsal_summary_exit": st_rc,
+         "cpu_method": "process (user + system) / wall time of the whole `live` process, start-up included; "
+                       "reference and candidate rest runs have the same commanded length "
+                       f"(wall: dlpf {None if ref is None else ref.get('cpu_wall_s')} s, "
+                       f"candidate {cand.get('cpu_wall_s')} s)",
          "rule": "docs/adr/0023-ardupilot-sensor-chain.md rule 2; adoption also needs the emulation condition (rule 1)"}
+    if quick:
+        v["reason"] = "quick rehearsal: durations shorter than pre-registered, never a decision"
     return v, cand, ref
 
 
 def cmd_verdict(a) -> int:
     out_dir = Path(a.out_dir)
-    v, cand, ref = judge(out_dir, a.candidate)
+    v, cand, ref = judge(out_dir, a.candidate, quick=a.quick, min_rest_s=a.min_rest_s)
     others = {}
     for c in ("dlpf", "ardupilot-375", "ardupilot-1125"):
         if c != a.candidate:
@@ -326,6 +361,8 @@ def main(argv=None) -> int:
     p = sub.add_parser("verdict")
     p.add_argument("out_dir")
     p.add_argument("--candidate", default="ardupilot-1125")
+    p.add_argument("--quick", action="store_true", help="rehearsal session (short durations): never passes")
+    p.add_argument("--min-rest-s", type=float, default=MIN_REST_S)
     p.set_defaults(func=cmd_verdict)
     a = ap.parse_args(argv)
     if a.cmd == "cpu":
