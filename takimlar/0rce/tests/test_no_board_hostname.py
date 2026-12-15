@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-# lab board names look like "o1-02"; the package name "t3-gem-o1-edgeai" must not match
+# lab board names are "o1", a hyphen and a short number; the package name "t3-gem-o1-edgeai" must not match
 HOST = re.compile(rb"(?<![A-Za-z0-9-])o1-\d{1,3}(?![A-Za-z0-9-])", re.IGNORECASE)
 SKIP_SUFFIXES = {".onnx", ".bin", ".pdf", ".png", ".jpg", ".npz", ".npy"}
 
@@ -29,7 +29,8 @@ def _tracked() -> list[Path]:
 
 
 def test_pattern_matches_host_but_not_package_name():
-    assert HOST.search(b'"makine": "o1-02"')
+    sample = b'"makine": "' + b"o1" + b"-02" + b'"'  # assembled so this file itself stays clean
+    assert HOST.search(sample)
     assert not HOST.search(b"t3-gem-o1-edgeai 11.0-3")
     assert not HOST.search(b"O1 2026-12-11")
 

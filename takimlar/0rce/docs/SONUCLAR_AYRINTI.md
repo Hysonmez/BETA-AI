@@ -200,7 +200,10 @@ motoru (ve bir sağlam uçuşu) dışarıda bırakan çapraz doğrulama (LOMO, A
 resmî tanımla (ön kayıtlı birincil ölçü) ortanca 0,5624 (0,3742–0,7440), 2 sınıf görünümüyle ortanca 0,7399 (0,4807–0,8437) verdi. Test değeri
 0,9249 bu aralığın üstünde; yani test motoru elverişli ve 0,925 beklenen genellemeyi iyimser gösteriyor. Hatanın
 bir kısmı motordan değil uçuştan geliyor: NO_FAULT1 sağlam uçuşu, dışarıda bırakıldığı iki katta da yalnızca
-~%45 doğru sınıflandı. Tohum değişkenliği ölçülmedi ([`benchmarks/dogrulama_2026-12-12/lomo_cv.json`](../benchmarks/dogrulama_2026-12-12/lomo_cv.json)).
+~%45 doğru sınıflandı ([`benchmarks/dogrulama_2026-12-12/lomo_cv.json`](../benchmarks/dogrulama_2026-12-12/lomo_cv.json)). Tohum
+değişkenliği sonradan ölçüldü (ADR-0022 (B), tohum 2 ve 3): tohum ortalamalarının ortancası resmî tanımla 0,5765, 2 sınıf
+görünümüyle 0,7327; tek katta tohumlar arası fark resmî tanımla en çok 0,312, 2 sınıf görünümünde 0,1249 (ikisi de M2).
+Test değeri 0,9249 hiçbir tohumda aralığın içinde değil ([`benchmarks/dogrulama_2026-12-14/lomo_cnn_tohum_1_3.json`](../benchmarks/dogrulama_2026-12-14/lomo_cnn_tohum_1_3.json)).
 
 - **Belirsizlik:** 3 sınıf doğruluk 456/480 = 0,950 (Wilson %95 GA 0,927–0,966); titreşim duyarlılığı 143/160
   (0,836–0,933). Pencere düzeyi bootstrap: 3 sınıf F1 0,9500 [0,9292–0,9682], gerçek veri F1 0,9249 [0,8937–0,9529].

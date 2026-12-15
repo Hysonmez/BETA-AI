@@ -351,6 +351,8 @@ küçük fark "fark yok" sayılır.
   "titreşim" sayar (NO_FAULT1 0,2340 ve 0,3177). NO_FAULT1 iki modelde de en zor uçuştur.
 - **Tohum değişkenliği (ADR-0020 ön kaydı tamamlandı):** CNN tohum 2 ve 3 aynı tarifle eğitildi. Tohum başına ortanca
   0,7399 / 0,6846 / 0,7447, tohum ortalamalarının ortancası 0,7327; bir katta tohumlar arası fark 0,1249'a çıkıyor (M2).
+  Resmî tanımla tohum ortalamalarının ortancası 0,5765 ve tohumlar arası fark bir katta 0,312'ye çıkıyor (M2: 0,3742 /
+  0,6509 / 0,6862).
   Test değeri 0,9249 hiçbir tohumda ve katta aşılmıyor (en yüksek 0,8979); test başlığının iyimser olduğu yorumu
   üç tohumla da geçerli.
 

@@ -84,10 +84,12 @@ yarışmadaki katkı").
 
 **Değerlendirme ölçütlerine göre kanıt.** Organizatörün değerlendirme sayfası (2026-12-15'te okundu) puanlı ya da
 ağırlıklı bir ölçüt listesi vermez; sayfadaki her hüküm için en güçlü kanıt, sayı, kaynak dosya ve sınır README'deki
-"Değerlendirme ölçütlerine göre kanıt" tablosundadır ve her sayının kaynak dosyada birebir geçtiği
-`scripts/check_evidence_map.py` ile denetlenir. Özetle: yeniden çalıştırılabilirlik için `main`'in temiz klonundan
+"Değerlendirme ölçütlerine göre kanıt" tablosundadır. Her sayının aynı satırda kaynak gösterilen dosyada birebir geçtiğini ve
+alıntıların sayfanın repodaki arşiv kopyasında (`docs/kaynaklar/`) geçtiğini `scripts/check_evidence_map.py` denetler.
+Sayfadaki "Demo videosu" hükümleri için videoda görünen kanıt ile videonun dışındaki destekleyici ölçümler ayrı yazılır. Özetle: yeniden çalıştırılabilirlik için `main`'in temiz klonundan
 gerçek O1'de `basarili`, macro F1 0,949904, ilk koşuyla aynı (Bölüm 4.8); metrik macro F1, yanında gerçek veri macro
-F1 0,9249 ve test verisine dokunmayan üç tohumlu LOMO beklentisi 0,7327 (Bölüm 4.11); yan metrikler O1'de ölçüldü,
+F1 0,9249 ve test verisine dokunmayan üç tohumlu LOMO beklentisi 2 sınıf görünümüyle 0,7327, resmî
+tanımla 0,5765 (Bölüm 4.11); yan metrikler O1'de ölçüldü,
 hız kazancı iddia edilmez (Bölüm 4.8); demo videosu gerçek O1'de tek çekim, 64 s, 609 pencerede geçersiz 0
 (Bölüm 4.8, 5.5).
 

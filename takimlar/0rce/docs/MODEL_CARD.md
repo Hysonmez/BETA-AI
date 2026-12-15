@@ -32,9 +32,12 @@ UAV-FD (CC BY 4.0): gerçek altı rotorlu İHA, kırık pervane kanadı arızala
   macro F1 0,9499, gerçek veri macro F1 0,9249, aynı kartta TIDL ↔ CPU karar uyumu 0,983
   (`benchmarks/o1_2026-12-11/resmi_calistir/ozet.json`).
 - **Genelleme aralığı (test dışı, ADR-0020):** test bölmesinde tek bir görülmemiş motor var. Bir-motor-dışarıda
-  çapraz doğrulamada (tek tohum) gerçek veri F1'i resmî tanımla ortanca 0,5624 (0,3742–0,7440), 2 sınıf görünümüyle
-  ortanca 0,7399 (0,4807–0,8437). Test değeri 0,9249 aralığın üstünde; **0,925 beklenen genellemeyi iyimser
-  gösterir** (`benchmarks/dogrulama_2026-12-12/lomo_cv.json`).
+  çapraz doğrulamada (tohum 1) gerçek veri F1'i resmî tanımla ortanca 0,5624 (0,3742–0,7440), 2 sınıf görünümüyle
+  ortanca 0,7399 (0,4807–0,8437) (`benchmarks/dogrulama_2026-12-12/lomo_cv.json`). Üç tohumla (ADR-0022 (B)) tohum
+  ortalamalarının ortancası resmî tanımla 0,5765, 2 sınıf görünümüyle 0,7327; tek katta tohumlar arası fark resmî
+  tanımla en çok 0,312, 2 sınıf görünümünde 0,1249 (ikisi de M2;
+  `benchmarks/dogrulama_2026-12-14/lomo_cnn_tohum_1_3.json`). Test değeri 0,9249 hiçbir tohumda aralığın içinde
+  değil; **0,925 beklenen genellemeyi iyimser gösterir**.
 - **Hasar şiddeti:** doğrulama macro F1 0,818 (seçilen tohum; 3 tohum ort. 0,813 ± 0,004; bant enerjisi + lojistik
   regresyon referansı 0,583). Görülmemiş M4 motorunda tek seferlik test 0,801 (n=682; sınıf F1 yok 0,938, hafif
   0,695, ağır 0,770). `test-seti/` gerçek örnekleri (320): 0,802 FP32 / 0,789 TIDL INT8 emülasyonu. INT8
