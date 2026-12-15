@@ -93,6 +93,7 @@ from engine import (
     prepare_frame,
     preprocess_corner,
     run_benchmark,
+    suppress_live_overlaps,
 )
 from tracker import (
     CRITICAL_CLASSES,
@@ -163,7 +164,7 @@ class UdpTelemetrySender:
 
 
 def _compute_smart_zoom_crop(orig_w, orig_h, target_hw, change_boxes):
-    if change_boxes:
+    if change_boxes and len(change_boxes) < 4:
         bx1, by1, bx2, by2 = [float(v) for v in change_boxes[0][0]]
         cx = 0.5 * (bx1 + bx2)
         cy = 0.5 * (by1 + by2)
@@ -176,6 +177,47 @@ def _compute_smart_zoom_crop(orig_w, orig_h, target_hw, change_boxes):
         return (x1, y1, min(orig_w, x1 + crop_w), min(orig_h, y1 + crop_h)), "Dinamik Hedef"
     rect = compute_zoom_crop(orig_w, orig_h, target_hw)
     return rect, ("Merkez Zoom" if rect is not None else "Tam Kare")
+
+
+class _SmartZoomTracker:
+    """Temporally smooths the c7x_2 dynamic zoom crop so frame-to-frame diff jitter does not shake the ROI."""
+
+    def __init__(self, hold_frames=10, ema_alpha=0.28, deadband_px=12):
+        self._hold_frames = int(hold_frames)
+        self._ema_alpha = float(ema_alpha)
+        self._deadband_px = int(deadband_px)
+        self._rect = None
+        self._hold_left = 0
+
+    def next_crop(self, orig_w, orig_h, target_hw, change_boxes):
+        raw_rect, raw_lbl = _compute_smart_zoom_crop(orig_w, orig_h, target_hw, change_boxes)
+        if raw_rect is None:
+            self._rect = None
+            self._hold_left = 0
+            return None, "Tam Kare"
+
+        if raw_lbl == "Dinamik Hedef":
+            self._hold_left = self._hold_frames
+        elif self._hold_left > 0 and self._rect is not None:
+            self._hold_left -= 1
+            return self._rect, "Dinamik Hedef"
+
+        if self._rect is None or len(self._rect) != 4:
+            self._rect = raw_rect
+            return raw_rect, raw_lbl
+
+        px1, py1, px2, py2 = self._rect
+        rx1, ry1, rx2, ry2 = raw_rect
+        if max(abs(rx1 - px1), abs(ry1 - py1), abs(rx2 - px2), abs(ry2 - py2)) <= self._deadband_px:
+            return self._rect, ("Dinamik Hedef" if self._hold_left > 0 else raw_lbl)
+
+        a = self._ema_alpha
+        nw = int(round(min(orig_w, max(target_hw[1], a * (rx2 - rx1) + (1.0 - a) * (px2 - px1)))))
+        nh = int(round(min(orig_h, max(target_hw[0], a * (ry2 - ry1) + (1.0 - a) * (py2 - py1)))))
+        nx1 = int(round(max(0.0, min(orig_w - nw, a * rx1 + (1.0 - a) * px1))))
+        ny1 = int(round(max(0.0, min(orig_h - nh, a * ry1 + (1.0 - a) * py1))))
+        self._rect = (nx1, ny1, nx1 + nw, ny1 + nh)
+        return self._rect, ("Dinamik Hedef" if self._hold_left > 0 else raw_lbl)
 
 
 def run_camera_demo(
@@ -229,7 +271,7 @@ def run_camera_demo(
     print(f"Kamera acildi: {resolved_cam}")
 
     low_thresh = max(0.10, float(conf_th) * 0.45)
-    tracker = FODTracker(high_thresh=conf_th, low_thresh=low_thresh, alpha=0.65, min_hits=min_hits, max_age=5)
+    tracker = FODTracker(high_thresh=conf_th, low_thresh=low_thresh, alpha=0.45, min_hits=min_hits, max_age=12)
     incidents = IncidentManager(snapshot_dir=snapshot_dir, max_events=60, max_snapshots=40)
     video_dir = (incidents.snapshot_dir / "videos") if incidents.snapshot_dir is not None else None
     video_recorder = AsyncVideoRecorder(video_dir=video_dir) if video_dir is not None else None
@@ -351,7 +393,7 @@ def run_camera_demo(
     jpeg_encoder = None
     if web_port and int(web_port) > 0:
         web_server, _ = start_web_server(int(web_port), web_state)
-        jpeg_encoder = AsyncJpegEncoder(web_state, quality=80)
+        jpeg_encoder = AsyncJpegEncoder(web_state, quality=76)
 
     is_video_file = Path(str(resolved_cam)).is_file()
     cam_reader = (
@@ -389,7 +431,7 @@ def run_camera_demo(
         signal.signal(signal.SIGINT, handle_stop)
         signal.signal(signal.SIGTERM, handle_stop)
 
-    def _infer_frame_package(frm, orig_wh, crop_rect, cur_low_th):
+    def _infer_frame_package(frm, orig_wh, crop_rect, cur_low_th, use_lowlight=enhance_lowlight):
         nonlocal zoom_disabled, zoom_errors, zoom_executor
         zoom_future = None
         if crop_rect is not None and not zoom_disabled and zoom_executor is not None and sess1 is not None:
@@ -405,7 +447,7 @@ def run_camera_demo(
                 dtype,
                 num_classes,
                 cur_low_th,
-                enhance_lowlight,
+                use_lowlight,
                 buf_zoom,
             )
 
@@ -419,7 +461,7 @@ def run_camera_demo(
             dtype,
             num_classes,
             cur_low_th,
-            enhance_lowlight,
+            use_lowlight,
             buf_full,
         )
 
@@ -452,7 +494,7 @@ def run_camera_demo(
                 dtype,
                 num_classes,
                 cur_low_th,
-                enhance_lowlight,
+                use_lowlight,
                 buf_zoom,
             )
 
@@ -477,6 +519,8 @@ def run_camera_demo(
     last_log_ts = 0.0
     last_log_sig = None
     last_change_boxes = []
+    zoom_smoother = _SmartZoomTracker(hold_frames=10, ema_alpha=0.28, deadband_px=12)
+    lowlight_active = False
 
     try:
         while not stop_event.is_set():
@@ -509,14 +553,22 @@ def run_camera_demo(
                 cur_low_th = runtime_cfg["low_thresh"]
                 cur_conf_th = runtime_cfg["conf_th"]
                 cur_hybrid = runtime_cfg["hybrid_enabled"]
+            if enhance_lowlight:
+                luma_sample = frame[::16, ::16] if (orig_h >= 32 and orig_w >= 32) else frame
+                mean_luma = float(luma_sample.mean())
+                if not lowlight_active and mean_luma < 70.0:
+                    lowlight_active = True
+                elif lowlight_active and mean_luma > 82.0:
+                    lowlight_active = False
+            use_lowlight_frame = bool(enhance_lowlight and lowlight_active)
             if use_zoom and not zoom_disabled:
-                crop_rect, zoom_mode_lbl = _compute_smart_zoom_crop(orig_w, orig_h, target_hw, last_change_boxes)
+                crop_rect, zoom_mode_lbl = zoom_smoother.next_crop(orig_w, orig_h, target_hw, last_change_boxes)
             else:
                 crop_rect, zoom_mode_lbl = None, "Tam Kare"
 
             t0 = time.perf_counter()
             if display and display_infer_exec is not None:
-                infer_future = display_infer_exec.submit(_infer_frame_package, frame, orig_wh, crop_rect, cur_low_th)
+                infer_future = display_infer_exec.submit(_infer_frame_package, frame, orig_wh, crop_rect, cur_low_th, use_lowlight_frame)
                 if pending_display_frame is not None:
                     try:
                         cv2.imshow("ErgeneCore FOD Edge AI", pending_display_frame)
@@ -528,20 +580,24 @@ def run_camera_demo(
                 if user_quit:
                     break
             else:
-                boxes, scores, class_ids, c7x_ms, zoom_active = _infer_frame_package(frame, orig_wh, crop_rect, cur_low_th)
+                boxes, scores, class_ids, c7x_ms, zoom_active = _infer_frame_package(frame, orig_wh, crop_rect, cur_low_th, use_lowlight_frame)
+
+            boxes, scores, class_ids = suppress_live_overlaps(boxes, scores, class_ids)
 
             boxes, scores, class_ids, _, change_boxes = bg_calibrator.filter_with_frame(
                 frame, boxes, scores, class_ids, now=now_mono
             )
-            last_change_boxes = change_boxes
+            # Suppress widespread change blobs caused by uncalibrated camera/lighting shift when IMU is offline
+            stable_changes = change_boxes if len(change_boxes) < 4 else []
+            last_change_boxes = stable_changes
             if bg_calibrator.enabled and not bg_cal_announced and not bg_calibrator.is_calibrating(now_mono):
                 bg_cal_announced = True
                 print(f"Bos pist kalibrasyonu tamamlandi: {bg_calibrator.mask_count} statik hayalet bolgesi + piksel referansi aktif.")
 
             # Hybrid FOD: if calibrated runway has a newly dropped object missed by 31-class AI, inject UnknownFOD
-            if cur_hybrid and bg_calibrator.has_pixel_reference and change_boxes and not imu_shaking:
+            if cur_hybrid and bg_calibrator.has_pixel_reference and stable_changes and not imu_shaking:
                 extra_b, extra_s, extra_c = [], [], []
-                for cb, csc in change_boxes:
+                for cb, csc in stable_changes:
                     overlapped = any(compute_iou_xyxy(cb, b) >= 0.15 for b in boxes)
                     if not overlapped and csc >= cur_conf_th:
                         extra_b.append(cb)

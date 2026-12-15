@@ -495,22 +495,73 @@ def merge_foveated_detections(full_dets, zoom_dets, crop_rect, orig_wh, conf_thr
         if suppressed[i]:
             continue
         for j in range(i + 1, len(boxes)):
-            if suppressed[j] or cids[i] != cids[j]:
+            if suppressed[j]:
                 continue
             ix1 = max(boxes[i, 0], boxes[j, 0])
             iy1 = max(boxes[i, 1], boxes[j, 1])
             ix2 = min(boxes[i, 2], boxes[j, 2])
             iy2 = min(boxes[i, 3], boxes[j, 3])
             inter = max(0.0, ix2 - ix1) * max(0.0, iy2 - iy1)
-            if inter > 0.0 and (inter / min(areas[i], areas[j])) >= 0.82:
-                suppressed[j] = True
+            if inter <= 0.0:
+                continue
+            min_ratio = inter / min(areas[i], areas[j])
+            if cids[i] == cids[j]:
+                if min_ratio >= 0.82:
+                    suppressed[j] = True
+            else:
+                union = areas[i] + areas[j] - inter
+                iou_ij = (inter / union) if union > 0.0 else 0.0
+                if iou_ij >= 0.55 or min_ratio >= 0.85:
+                    suppressed[j] = True
     keep = ~suppressed
     return boxes[keep], scores[keep], cids[keep]
 
 
+def suppress_live_overlaps(boxes_xyxy, scores, class_ids, same_iou=0.50, cross_iou=0.48, nest_ratio=0.78):
+    """Collapse duplicate or split sub-part boxes on single/long FOD objects during live inference."""
+    if len(boxes_xyxy) <= 1:
+        return boxes_xyxy, scores, class_ids
+
+    boxes = np.asarray(boxes_xyxy, dtype=np.float32)
+    sc = np.asarray(scores, dtype=np.float32)
+    cids = np.asarray(class_ids, dtype=np.int64)
+    order = np.argsort(-sc)
+    boxes = boxes[order]
+    sc = sc[order]
+    cids = cids[order]
+    areas = np.maximum(1.0, (boxes[:, 2] - boxes[:, 0]) * (boxes[:, 3] - boxes[:, 1]))
+    suppressed = np.zeros(len(boxes), dtype=bool)
+
+    for i in range(len(boxes)):
+        if suppressed[i]:
+            continue
+        for j in range(i + 1, len(boxes)):
+            if suppressed[j]:
+                continue
+            ix1 = max(boxes[i, 0], boxes[j, 0])
+            iy1 = max(boxes[i, 1], boxes[j, 1])
+            ix2 = min(boxes[i, 2], boxes[j, 2])
+            iy2 = min(boxes[i, 3], boxes[j, 3])
+            inter = max(0.0, ix2 - ix1) * max(0.0, iy2 - iy1)
+            if inter <= 0.0:
+                continue
+            min_ratio = inter / min(areas[i], areas[j])
+            union = areas[i] + areas[j] - inter
+            iou = (inter / union) if union > 0.0 else 0.0
+            if cids[i] == cids[j]:
+                if iou >= same_iou or (min_ratio >= nest_ratio and iou >= 0.22):
+                    suppressed[j] = True
+            elif iou >= cross_iou or (min_ratio >= 0.82 and iou >= 0.25):
+                suppressed[j] = True
+
+    keep = ~suppressed
+    return boxes[keep], sc[keep], cids[keep]
+
+
 def configure_runtime_threads(tidl_active):
     if tidl_active:
-        cv2.setNumThreads(1)
+        # Leave OpenCV up to 2 threads for NEON Bayer/LUT/MJPEG while keeping ORT intra-op single-threaded
+        cv2.setNumThreads(min(2, os.cpu_count() or 2))
         return 1
     return os.cpu_count() or 4
 
