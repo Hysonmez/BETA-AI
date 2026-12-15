@@ -469,6 +469,8 @@ class StaticBackgroundCalibrator:
         self._clusters = []
         self.masks = []
         self._ref_gray = None
+        self._ref_min = None
+        self._ref_max = None
         self._ref_noise = None
         self._ref_frames = 0
         self._suppressed_total = 0
@@ -494,6 +496,8 @@ class StaticBackgroundCalibrator:
             self._clusters = []
             self.masks = []
             self._ref_gray = None
+            self._ref_min = None
+            self._ref_max = None
             self._ref_noise = None
             self._ref_frames = 0
             self._suppressed_total = 0
@@ -506,6 +510,8 @@ class StaticBackgroundCalibrator:
             self._clusters = []
             self.masks = []
             self._ref_gray = None
+            self._ref_min = None
+            self._ref_max = None
             self._ref_noise = None
             self._ref_frames = 0
             self._suppressed_total = 0
@@ -532,6 +538,11 @@ class StaticBackgroundCalibrator:
         if self._finalized:
             return
         self._finalized = True
+        if cv2 is not None and self._ref_gray is not None:
+            # 5x5 spatial envelope at 320x180 tolerates +/-12px camera/tripod nudges at 1080p
+            k_env = np.ones((5, 5), np.uint8)
+            self._ref_min = cv2.erode(self._ref_gray, k_env)
+            self._ref_max = cv2.dilate(self._ref_gray, k_env)
         self.masks = [
             {
                 "box": cl["box"].copy(),
@@ -599,7 +610,10 @@ class StaticBackgroundCalibrator:
         g = self._prep_gray(frame_bgr)
         if g is None:
             return None
-        raw_diff = np.abs(g - self._ref_gray)
+        if self._ref_min is not None and self._ref_max is not None:
+            raw_diff = np.maximum(0.0, np.maximum(g - self._ref_max, self._ref_min - g))
+        else:
+            raw_diff = np.abs(g - self._ref_gray)
         # Compensate slight global exposure drift via median residual
         med = float(np.median(raw_diff))
         if med > 2.0 and med < 25.0:
@@ -607,7 +621,7 @@ class StaticBackgroundCalibrator:
         noise = self._ref_noise if self._ref_noise is not None else 6.0
         return np.maximum(0.0, raw_diff - 1.5 * noise)
 
-    def _extract_change_boxes(self, diff_map, orig_wh, diff_thresh=22.0, min_area_ratio=0.00022, max_area_ratio=0.28):
+    def _extract_change_boxes(self, diff_map, orig_wh, diff_thresh=20.0, min_area_ratio=0.00010, max_area_ratio=0.20):
         if cv2 is None or diff_map is None:
             return []
         fg = (diff_map >= float(diff_thresh)).astype(np.uint8) * 255
