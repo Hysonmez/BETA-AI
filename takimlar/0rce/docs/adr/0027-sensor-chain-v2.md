@@ -1,0 +1,137 @@
+# ADR-0027: Sensör zinciri v2, `ardupilot-1125` daha ucuz ve daha sağlam (ön kayıt)
+
+- Durum: Kabul (ön kayıt). **Hiçbir profil ölçümü, kart dışı karşılaştırma ya da kart ölçümü yapılmadan önce
+  yazıldı** (2026-12-15). "Karar" bölümü sonuçlar görüldükten sonra değiştirilmez; sapma olursa "Plandan sapmalar"
+  bölümünde gerekçesiyle yazılır.
+- İlgili: [ADR-0023](0023-ardupilot-sensor-chain.md) (eğitim süzgecini kopyalayan zincir; öykünme kural 1'i
+  geçti, 2026-12-15 kart denetimi kural 2'yi **geçmedi**), [SENSOR_INTEGRATION.md](../SENSOR_INTEGRATION.md) §3b.
+- Sonuç dosyaları: kart dışı `benchmarks/dogrulama_2026-12-16/zincir_v2/`; kart `benchmarks/o1_<tarih>/zincir_v2/`
+  (`scripts/board_chain_v2_check.sh`). Mevcut sonuç dosyaları değiştirilmez.
+
+## Bağlam
+
+ADR-0023 kart denetiminde (`benchmarks/o1_2026-12-15/sensor_chain/karar.json`) aday `ardupilot-1125` iki koşulda
+kaldı:
+
+- süreç CPU'su %68,19 (kullanıcı 48,4 s/100 s, sistem 19,8 s/100 s), `dlpf` referansı %31,55 (+36,6 puan; sınır
+  +10 puan);
+- 600 s'de 3 FIFO sıfırlaması, 1 okuma hatası, 88 düşen örnek. Aynı oturumda `dlpf` referansında da 2 sıfırlama
+  ve 33 düşen örnek vardı.
+
+Kodun incelemesinde bulunan maliyetler (ölçülmedi, yalnızca okundu):
+
+- SPI saati varsayılanı 1 MHz (`--spi-hz`, `cli.py`); kartın DTS sınırı ve veri sayfası (DS-000189 rev 1.3,
+  "SPI Operating Frequency, All Registers Read/Write": 7 MHz ±%10) 7 MHz'e izin veriyor. 1 MHz'de 8 çerçevelik
+  bir boşaltma (97 bayt) ~0,8 ms veri yolu süresi alıyor.
+- Her FIFO boşaltması 4 ayrı `ioctl` yapıyor: `INT_STATUS_2`, FIFO sayacı, çerçeveler ve her boşaltmada sıcaklık.
+  1125 Hz'de 8 çerçevede bir boşaltma = saniyede ~140 boşaltma = ~560 `ioctl`/s.
+- Her çerçeve için `SensorSample`, meta sözlüğü, `_validity` içinde `any()` ve zincirde `dataclasses.replace`
+  yapılıyor; oysa 3 örnekten 2'si seyreltmede atılıyor. Her `ioctl` için yeni `ctypes` tamponları kuruluyor.
+- Günlüklerde yalnızca sayaçlar var; bir FIFO sıfırlamasının ya da okuma hatasının nedeni, o anki FIFO sayacı ve
+  zamanı kaydedilmiyor.
+
+**FIFO boyutu.** DS-000189 rev 1.3 §4.16: FIFO 512 bayttır ("FIFO size will vary depending on DMP feature-set").
+`FIFO_COUNTH` 5 bit (13 bitlik sayaç) taşısa da rev 1.3 yazmaç haritasında FIFO boyutunu seçen bir yazmaç
+(`FIFO_SIZE_0`) **belgelenmemiştir**. Daha büyük FIFO doğrulanamadığı için bu çalışma ona dayanmaz; FIFO 512 bayt
+(1125 Hz'de 42 çerçeve = 37 ms) kabul edilir.
+
+## Karar (protokol, değiştirilmez)
+
+### Ne değişir (v2), ne değişmez
+
+v2 yalnızca `ardupilot-1125` / `ardupilot-375` zincirleri için **isteğe bağlı** bir uygulamadır
+(`$TINY_AERO_CHAIN_IMPL=v2`; varsayılan `v1` = ADR-0023 kodu). İçeriği:
+
+1. **Kaynaşık hızlı yol** (`sensors/chain.py`): sürücü bir boşaltmanın ham baytlarını tek parça verir; tek bir
+   `struct.unpack` ile çözülür, ölçekleme + biquad + seyreltme tek döngüde yapılır. `SensorSample` ve meta
+   yalnızca **tutulan** (her 3'üncü) çıkış için ya da işaretli çerçeve için (FIFO sıfırlaması/kayıp, zaman damgası
+   düzeltmesi, doyma, ölü veri yolu, zaman boşluğu) kurulur. İşaretli çerçeveler v1'in `ChainFilter.push`
+   yolundan geçer; durum ortaktır.
+2. **Hızlı boşaltma G/Ç'si** (`Icm20948Config.fifo_fast`, yalnızca v2 açar): `INT_STATUS_2` + FIFO sayacı (+
+   gerekirse sıcaklık) tek `SPI_IOC_MESSAGE(n)` çağrısında (ayrı CS çevrimli aktarımlar), çerçeveler ikinci
+   çağrıda → boşaltma başına 2 `ioctl`. Sıcaklık en çok saniyede bir okunur (arada son değer kullanılır).
+   `ctypes` tamponları yeniden kullanılır.
+3. **Olay günlüğü** (her iki uygulamada, yalnızca `$TINY_AERO_FIFO_EVENT_LOG=1` ile): her FIFO sıfırlaması ve
+   okuma hatası için stderr'e bir satır: neden, FIFO sayacı, durum yazmacı, önceki boşaltmadan beri geçen süre.
+   Örnekleri değiştirmez.
+4. **Ayarlar** (yalnızca zincirde): SPI saati (`--spi-hz`, var olan seçenek) ve boşaltma aralığı
+   (`$TINY_AERO_FIFO_DRAIN_SAMPLES`, 1–12 çerçeve). İsteğe bağlı `$TINY_AERO_SWITCH_INTERVAL_MS`
+   (`sys.setswitchinterval`) eklenir ama **karar koşusunda kullanılmaz** (Python varsayılanı kalır).
+
+Değişmeyenler: varsayılan zincir `dlpf`; `dlpf` + `poll` ve `dlpf` + `fifo` yollarının davranışı (mevcut testler
+değişmeden geçmeli, ek regresyon testleri yazılır); `model/`, `test-seti/`, `degerlendir.sh`; ADR-0023 kural 2
+eşikleri. Test seti hiçbir adımda kullanılmaz.
+
+### Kart dışı koşul (kart oturumundan önce, kapı)
+
+**E1, bit eşitliği.** Simülatörde (`SimIcm20948`, `SimClock`) aynı tohumla v2 zinciri (hızlı boşaltma + kaynaşık
+yol) ile v1 zinciri (ADR-0023 sürücüsü + `ChainFilter`) aynı çıkışı vermelidir: her çıkış örneğinde 6 eksen değeri
+**en çok 1e-12** farklı (hedef: birebir aynı), zaman damgası, `valid`, `seq`, `source` ve meta birebir aynı; sarıcı
+ve sürücü sayaçları (`sensor_stats`) aynı. Durumlar: 3 tohum × 20 s dinlenme (1125 Hz), öz-test kare dalgası, ve
+hata enjeksiyonları (yarım yazılmış çerçeve, okuma hatası, taşma / FIFO sıfırlaması, doyan ve ölü çerçeveler,
+zaman boşluğu). Ayrıca `ChainFilter` düzeyinde rastgele işaretli akışlarda kaynaşık döngü = `push` döngüsü.
+E1 geçmezse kart oturumu yapılmaz. E1 geçerse ADR-0023 öykünme kural 1 sonucu (0,9031) v2 için de geçerlidir
+(aynı sayısal çıkış).
+
+**E2, profil (bilgi amaçlı, karara girmez, kart ölçümü değildir).** `scripts/chain_v2_profile.py`: simülatörde
+`SimClock` ile 60 s'lik çip zamanı (67.500 giriş örneği), v1 ve v2 sırayla, 5 tekrar, ortanca. Ölçüler: giriş
+örneği başına Python CPU süresi (µs; `time.process_time`, simüle veri yolunun kendi süresi çıkarılarak), giriş
+örneği başına SPI aktarımı ve `ioctl` sayısı (sayaç). İki ortamda: geliştirme Mac'i ve ARM64 konteyner
+(Neoverse-N1, `tiny-aero-arm64:ubuntu2204`, `--network none`). Ayrıca konteynerde kart betiğinin kuru çalıştırması.
+
+### Kart protokolü (`scripts/board_chain_v2_check.sh`, tek oturum, ≤ 45 dk)
+
+Kart masada hareketsiz; TIDL; FIFO okuma; tüm koşularda `TINY_AERO_FIFO_EVENT_LOG=1`.
+
+**A. Ön koşu (ayar seçimi, ~5 dk).** Zincir `ardupilot-1125` v2, model yüklenmez (yalnızca sensör + zincir), her
+ayar ayrı süreçte 40 s. Izgara, bu sırayla:
+
+| SPI saati | Boşaltma aralığı (çerçeve) |
+|---|---|
+| 1 MHz, 4 MHz, 7 MHz | 8 (7,1 ms; ADR-0023 ile aynı), 12 (10,7 ms) |
+
+Her ayar için: süreç CPU'su (kullanıcı + sistem / duvar saati, okuma döngüsü boyunca, açılış hariç),
+`fifo_resets`, `read_errors`, `dropped`, çıkış hızı, `bus_suspect` ve `saturated` örnek sayısı, ortalama |a|.
+
+- **Temiz ayar:** `fifo_resets` 0, `read_errors` 0, `dropped` 0, çıkış hızı 375 Hz ± %1, `bus_suspect` 0,
+  `saturated` 0, ortalama |a| ∈ [9,0; 10,6] m/s² (yerçekimi akla yatkınlığı: yüksek SPI saatinde bozuk veriyi
+  yakalar).
+- **Seçim kuralı:** temiz ayarlar içinde CPU'su en düşük olan; CPU'su bu en düşük değerden en çok **1,0 puan**
+  yüksek olanlar eşit sayılır ve eşitler arasında önce **düşük SPI saati**, sonra **8 çerçeve** seçilir. Temiz ayar
+  yoksa: (sıfırlama + okuma hatası + `bus_suspect`) toplamı en küçük olan, eşitlikte en düşük CPU; bu durum
+  `karar.json`'a "temiz ayar yok" diye yazılır.
+
+**B. Referans:** `dlpf`, 600 s dinlenme, ADR-0023 ile aynı komut (FIFO, SPI 1 MHz, boşaltma 8).
+
+**C. Aday:** `ardupilot-1125` **v2**, seçilen SPI saati ve boşaltma aralığı, 600 s dinlenme.
+
+**D. Öz-test:** aday ayarlarla öğren (30 s) + 8 Hz kare dalga, ADR-0023 ile aynı zaman çizelgesi.
+
+**Karar kuralı (ADR-0023 kural 2, eşikler değişmeden):** aday koşusunda geçersiz pencere 0; `fifo_resets` 0 ve
+`read_errors` 0; etkin hız 375 Hz ± %1; boşta oranı ≥ 0,99; `ANOMALY` olayı 0; süreç CPU'su aynı oturumdaki `dlpf`
+koşusundan en çok **10 puan** fazla; koşu ≥ 600 s (−%1); öz-test `rehearsal_summary.py` çıkış 0. Değerlendirme
+`scripts/board_chain_check.py`'nin `judge` işleviyle yapılır. Ek koşullar: koşu gerçekten kartta (`dryrun-sim:`
+değil), kısa prova değil ve aday koşusunun `sensor_stats`'ında v2 ve seçilen ayarlar görülüyor.
+
+**Benimseme.** Kural 1 (öykünme) ADR-0023'te geçti; E1 bunu v2'ye taşır. Kural 2 bu oturumda geçerse
+`ardupilot-1125` v2 (seçilen ayarlarla) canlı varsayılan zincir **olabilir**; bu değişiklik sonuçlar yazıldıktan
+sonra ayrı bir commit'le yapılır (ADR-0023 kural 3). Geçmezse varsayılan `dlpf` kalır ve v2 isteğe bağlı durur.
+Kart ölçümü yapılmadan hiçbir şey değişmez.
+
+**Tek deneme.** Bir oturum karar üretirse sonucu geçerlidir; aynı protokolle ikinci bir oturum "iyi sonucu seçmek"
+için yapılmaz. Bağlantı kopması gibi nedenlerle karar üretmeyen bir oturum yeniden başlatılabilir; bu,
+"Plandan sapmalar"a yazılır. Başka ayarlarla yeni bir deneme yeni ön kayıt ister.
+
+### Bilgi amaçlı (karara girmez)
+
+- FIFO olaylarının nedenleri ve önceki boşaltmadan beri geçen süre (konsol çıktısından sayılır); `dlpf` referansı
+  için de.
+- Ön koşudaki CPU, SPI saati ve boşaltma aralığına göre.
+
+## Sonuç
+
+(Henüz yok. Kart dışı sonuçlar ve kart oturumu sonrası buraya yazılır.)
+
+## Plandan sapmalar
+
+(Henüz yok.)
