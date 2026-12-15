@@ -408,3 +408,19 @@ def test_lomo_run_dir_depends_on_seed():
     assert lomo_run_dir("M1", 1) == LOMO_RUNS / "M1_s1"
     assert lomo_run_dir("M3", 2) == LOMO_RUNS_ADR0022 / "M3_s2"
     assert lomo_run_dir("M6", 3) == LOMO_RUNS_ADR0022 / "M6_s3"
+
+
+def test_optin_defaults_match_the_committed_adr0024_result():
+    """ADR-0024 md. 5: parameterless 'ewma' / 'cusum' use the values recorded in the committed OOF result."""
+    from tiny_aero.events import DEFAULT_CUSUM, DEFAULT_EWMA
+
+    p = ROOT / "benchmarks" / "dogrulama_2026-12-16" / "alarm_kanit_oof.json"
+    if not p.is_file():
+        pytest.skip("ADR-0024 result not present")
+    res = json.loads(p.read_text())
+    assert res["test_flights_used"] is False and res["runtime_parity"]["identical"]
+    opt = res["optin_parameters"]
+    assert DEFAULT_EWMA == (opt["ewma"]["p1"], opt["ewma"]["p2"])
+    assert DEFAULT_CUSUM == (opt["cusum"]["p1"], opt["cusum"]["p2"])
+    if not res["rule_passed"]:  # the default may change only after a passed rule and a confirmed test (md. 4)
+        assert EventConfig().alarm_mode == "consecutive" and EventConfig().enter_count == 6

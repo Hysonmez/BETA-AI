@@ -127,6 +127,79 @@ değildir; bu, sonuçta sınırlama olarak yazılır.
 - Varsayılan kipin davranışı, md. 4'teki kural aksini söylemedikçe değişmez (mevcut testler geçer).
 - Tam test takımı, pano ve MAVLink testleri geçer; `scripts/quality_gate.sh` ve `olcum/kontrol.py` hatasızdır.
 
-## Sonuç
+## Sonuç (2026-12-15): kural geçmedi, varsayılan değişmedi, test çalıştırılmadı
 
-(Çalıştırmadan sonra doldurulacak.)
+Kaynaklar: `benchmarks/dogrulama_2026-12-16/alarm_kanit_oof.json` (md. 3–5) ve `ogren_izle_cusum.json` (md. 6).
+İkisinde de `test_flights_used: false` ve `adr_preregistration_commit: ed22045…` var. Test uçuşlarına ve
+`test-seti/`'ne erişilmedi.
+
+### Denetimler (md. 7)
+
+- **Çalışma zamanı paritesi:** 38 EWMA / CUSUM adayı × 75 akış (5 kat × 3 tohum × 5 akış) = 2850 akış koşusu,
+  2.091.558 pencere. Çalışma zamanı `EventStateMachine` bayrakları `flags_ewma` / `flags_cusum` ile **birebir
+  aynı** (uyuşmayan akış 0). Öğren-izle CUSUM'u: 72 akış koşusunda çalışma zamanı `DeviceAnomalyMonitor` ile
+  `baseline_threshold.cusum` birebir aynı.
+- **Tohum 1 yeniden üretimi:** 58 adayın tohum 1 değerleri ADR-0020'nin commit edilmiş `alarm_oof_secim.json`
+  dosyasıyla birebir aynı.
+
+### OOF seçimi, 3 tohum (md. 3–4)
+
+- Havuzlanmış sağlam akış 10,31 dk (tohum başına 3,44 dk; aynı uçuşlar üç tohumda tekrar kullanıldı). Bütçe
+  ⌊10,31 / 10⌋ = **1 bölüm**.
+- **58 adaydan hiçbiri üç kısıtı birlikte sağlamadı.** Bütçeye yalnızca CUSUM κ = 2, h ∈ {16, 24} uydu (1 bölüm),
+  ama bunlar 30 başlangıçtan yalnızca 21'ini tespit etti. 30/30 tespit eden 6 adayın en azı 18 bölüm verdi. Arızalı
+  ANOMALY oranı ≥ 0,85 şartını yalnızca c = −1'li beş EWMA adayı sağladı.
+- Ön kayıt gereği: **kural geçmedi, varsayılan (6, 3) kaldı, olay düzeyi test çalıştırılmadı.**
+
+| Kural (havuzlanmış, 3 tohum) | Yanlış alarm (bölüm, %95) | Saatte (%95) | Tohum başına | Tespit | Ortanca / en kötü gecikme | Arızalı oran |
+|---|---|---|---|---|---|---|
+| Ardışık (6, 3), mevcut | 75 [58,99–94,01] | 436,5 [343,3–547,1] | 29 / 28 / 18 | 29/30 | 0,709 / 5,829 s | 0,7048 |
+| Ardışık (2, 6), ailede en iyi eşleşme | 71 [55,45–89,56] | 413,2 [322,7–521,2] | 27 / 24 / 20 | 30/30 | 0,368 / 5,573 s | 0,808 |
+| EWMA λ = 0,2, c = −1, ailede en iyi eşleşme | 18 [10,67–28,45] | 104,7 [62,1–165,6] | 5 / 7 / 6 | 30/30 | 0,368 / 5,659 s | 0,8773 |
+| EWMA λ = 0,1, c = −1 | 11 [5,49–19,68] | 64,0 [32,0–114,5] | 3 / 5 / 3 | 29/30 | 0,539 / 5,915 s | 0,8763 |
+| CUSUM κ = 0, h = 16, ailede en iyi eşleşme | 9 [4,12–17,08] | 52,4 [23,9–99,4] | 4 / 2 / 3 | 29/30 | 0,693 / 6,085 s | 0,7899 |
+| CUSUM κ = 2, h = 16 | 1 [0,03–5,57] | 5,8 [0,1–32,4] | 0 / 0 / 1 | 21/30 | 2,512 / 8,219 s | 0,5519 |
+
+- **Eşleştirilmiş karşılaştırma (yalnızca rapor):** tüm başlangıçları tespit eden en iyi EWMA (λ = 0,2, c = −1),
+  aynı tespitte ardışık ailenin en iyisinden (2, 6) yaklaşık 4 kat daha az yanlış alarm verdi (18 ↔ 71; aralıklar
+  örtüşmüyor). Bu fark üç tohumda da görüldü (5–7 ↔ 20–27). Mevcut (6, 3) ile karşılaştırıldığında da aynı yön:
+  18 ↔ 75, tespit 30/30 ↔ 29/30.
+- **Yine de bütçenin çok üstünde:** en iyi EWMA saatte ~105 yanlış alarm bölümü veriyor. Sınıflandırıcı alarmı,
+  görmediği bir motorda/uçuşta tek başına güvenilir bir alarm değildir. Bu, kuraldan değil sınıflandırıcının motorlar
+  arası genellemesinden gelir (ADR-0020 (a), ADR-0022).
+- **Tohum yayılımı:** (6, 3) için tohum başına yanlış alarm 18–29, tespit 9–10/10. EWMA λ = 0,2, c = −1 için 5–7 ve
+  10/10. Tohumlar arası fark, kural aileleri arasındaki farktan küçük.
+- **Gecikme uyarısı:** bazı tohumlarda ortanca gecikme 0 s çıkıyor. ADR-0015 tanımı gereği, eklenme anında zaten
+  etkin olan (yanlış) bir alarm 0 s sayılır. Yüksek yanlış alarmlı kuralların gecikmesi bu yüzden iyimserdir.
+
+### İsteğe bağlı parametre varsayılanları (md. 5)
+
+Kural geçmediği için eşleştirilmiş karşılaştırmanın verdiği değerler koda yazıldı: `ewma` → λ = 0,2, c = −1;
+`cusum` → κ = 0, h = 16 (`src/tiny_aero/events.py` → `DEFAULT_EWMA`, `DEFAULT_CUSUM`). Varsayılan kip
+`consecutive` (6, 3) olarak kaldı.
+
+### Öğren-izle CUSUM'u, çok oturumlu öğrenme (md. 6)
+
+Havuzlanmış sağlam akış 8,28 dk, bütçe 0 bölüm (6 çift).
+
+| Kural | Yanlış alarm (bölüm) | Arızalı uçuşta alarm süresi oranı (ortalama) |
+|---|---|---|
+| Eşik ×1,5 (mevcut) | 0 | 0,0852 |
+| Eşik ×2,0 | 0 | 0,0027 |
+| CUSUM κ = 0,5, h = 2 (ADR-0020 (c2) seçimi) | 0 | 0,0235 |
+
+- Eşik ×1,5 ve ×2,0 değerleri ADR-0020 (c2) çok oturum sonuçlarıyla birebir aynı.
+- Çok oturumlu öğrenmede ×1,5 eşiği zaten bütçe içinde ve **CUSUM'dan daha duyarlı** (0,0852 ↔ 0,0235). ADR-0020
+  (c2)'de tek oturumlu (bir-uçuş-dışarıda) kurguda görülen CUSUM üstünlüğü (0,2739 ↔ ×2,0'ın 0,0529'u) çok oturumlu
+  kurguya **taşınmadı**. CUSUM ızgarasının geri kalanı da (κ ≥ 1'de oran 0) bunu değiştirmiyor.
+- Öğren-izle CUSUM'u isteğe bağlı kaldı (`TINY_AERO_DEVICE_ALARM=cusum`); varsayılan ×1,5 ve k = 4.
+
+### Sapmalar ve sınırlamalar
+
+- Ön kayıttan sapma yok. Analizler Mac'te çalıştı (OOF 39,8 s, öğren-izle 5,2 s); eğitim gerekmedi.
+- Üç tohum aynı uçuşları kullanır: havuzlanmış 10,31 dk bağımsız 10 dakika değildir; Poisson aralıkları bu yüzden
+  iyimserdir (dar).
+- OOF olasılıkları LOMO modellerinden gelir, jüri modelinden değil; `unknown` eşiği ve boşta kapısı OOF'ta
+  uygulanmaz (ADR-0020 ile aynı basitleştirme).
+- Kartta ölçülmedi. İsteğe bağlı kart denetimi: `scripts/board_alarm_check.sh` (hareketsiz kartta üç kip; ayrıntı
+  `benchmarks/dogrulama_2026-12-16/README.md`).

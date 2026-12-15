@@ -36,9 +36,11 @@ ALARM_MODES = ("consecutive", "ewma", "cusum")
 ALARM_MODE_ENV = "TINY_AERO_ALARM_MODE"
 Z_CLIP = 6.0  # |z| bound of the evidence statistic (ADR-0020 (c), ADR-0024)
 P_EPS = 1e-9
-# ADR-0024 md. 5: parameters used when "ewma" / "cusum" is chosen without explicit values.
-DEFAULT_EWMA = (0.1, -1.0)  # (lambda, c)
-DEFAULT_CUSUM = (2.0, 16.0)  # (kappa, h)
+# ADR-0024 md. 5: parameters used when "ewma" / "cusum" is chosen without explicit values. No candidate met the
+# pre-registered OOF rule, so these are the matched-comparison picks (most onsets detected, then fewest false alarms)
+# of benchmarks/dogrulama_2026-12-16/alarm_kanit_oof.json -> optin_parameters. The default mode stays "consecutive".
+DEFAULT_EWMA = (0.2, -1.0)  # (lambda, c)
+DEFAULT_CUSUM = (0.0, 16.0)  # (kappa, h)
 
 
 def alarm_z(p_normal: float) -> float:
