@@ -72,6 +72,8 @@ def komut_derle(a):
         "advanced_options:pre_batchnorm_fold": 1,
         "deny_list": "",
     }
+    if a.c7x_surumu:                                     # yalnız C7x yazılımı yamalı kart (11_00_08_00)
+        secenek["advanced_options:c7x_firmware_version"] = a.c7x_surumu
     oturum = ort.InferenceSession(str(gecici), providers=["TIDLCompilationProvider", "CPUExecutionProvider"],
                                   provider_options=[secenek, {}], sess_options=ort.SessionOptions())
     ad = oturum.get_inputs()[0].name
@@ -100,6 +102,7 @@ def main():
     d.add_argument("--yineleme", type=int, default=5)
     d.add_argument("--bit", type=int, default=8)
     d.add_argument("--dogruluk-duzeyi", type=int, default=1)
+    d.add_argument("--c7x-surumu", default="", help="yamalı C7x yazılımı sürümü, ör. 11_00_08_00; boş: SDK'nınki")
     d.add_argument("--model-dizini", default=str(TAKIM / "model"),
                    help="ogrenci.onnx'in dizini; artifact <dizin>/ogrenci-tidl ve <dizin>/ogrenci-tidl.tar")
     a = p.parse_args()

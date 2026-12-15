@@ -5,7 +5,7 @@ Model kartta derlenmez. TI `edgeai-tidl-tools` **11_00_06_00** = Processor SDK L
 Kartta sürüm `dpkg -l arm-tidl-j722s` ile doğrulanmalıdır (henüz doğrulanmadı).
 
 ```bash
-docker build -t gagahertz-tidl:11_00_06_00 training/tidl          # Ubuntu 22.04 + onnxruntime_tidl + AM67A araçları
+docker build --build-arg REL=11_00_06_00 -t gagahertz-tidl:11_00_06_00 training/tidl          # Ubuntu 22.04 + onnxruntime_tidl + AM67A araçları
 ~/.cache/gagahertz/venv-egitim/bin/python training/tidl/derle.py kalibrasyon   # 102 eğitim penceresi, sınıf dengeli
 docker run --rm -u $(id -u):$(id -g) -v $PWD:/is -v ~/.cache/gagahertz/veri/ogrenci:/veri \
     gagahertz-tidl:11_00_06_00 python3 training/tidl/derle.py derle --kalibrasyon /veri/kalibrasyon.npy
@@ -16,3 +16,20 @@ docker run --rm -u $(id -u):$(id -g) -v $PWD:/is gagahertz-tidl:11_00_06_00 \
 
 Çıktı: `model/ogrenci-tidl/` (repoya girmez) ve `model/ogrenci-tidl.tar` (repoda; `kurulum.sh` açar).
 Ayarlar: 8 bit, `accuracy_level` 1, 5 kalibrasyon yinelemesi, giriş float (dönüşüm C7x'te).
+
+## Kartta sürüm farklı çıkarsa
+
+`model/` içindeki derleme 11_00_06_00 içindir. Yedekler `~/.cache/gagahertz/tidl/artifact/<sürüm>/` altında durur:
+
+```bash
+training/tidl/yedek_derle.sh                  # üç sürümü derler; model/ değişmez (ogrenci.onnx değişince yinele)
+training/tidl/surum_sec.sh 11_00_08_00        # kartın sürümünü model/ogrenci-tidl.tar yapar
+```
+
+| Sürüm | TI uyumluluk tablosunda AM67A | Not |
+| --- | --- | --- |
+| 11_00_06_00 | Processor SDK Linux 11.00.00.08 | teslimdeki derleme |
+| 11_00_07_00 | Processor SDK Linux 10.01.00.04 | SDK 11.0 için listelenmiyor |
+| 11_00_08_00 | Processor SDK Linux 11.00.00.08 | karta C7x yazılım yaması ister; `c7x_firmware_version` ile derlenir |
+
+Yedekler yalnız PC emülasyonunda denendi; kartta doğrulanmadı.

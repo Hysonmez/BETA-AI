@@ -1,6 +1,7 @@
-# TIDL derleme ortamı (yalnız PC, x86). TI edgeai-tidl-tools 11_00_06_00 = Processor SDK Linux 11.00.00.08
-# (kart SDK 11.0). TI'nin setup.sh'ının yalnız ONNX derleme için gereken kısmı; torch/timm/gluoncv kurulmaz.
-# Oluştur:  docker build -t gagahertz-tidl:11_00_06_00 training/tidl
+# TIDL derleme ortamı (yalnız PC, x86). TI'nin setup.sh'ının yalnız ONNX derleme için gereken kısmı;
+# torch/timm/gluoncv kurulmaz. Sürüm REL ile seçilir (edgeai-tidl-tools tag'i); kart eşlemesi README.md'de.
+#   docker build --build-arg REL=11_00_06_00 -t gagahertz-tidl:11_00_06_00 training/tidl
+# Üç sürümü birden derlemek için: training/tidl/yedek_derle.sh
 FROM ubuntu:22.04
 ARG REL=11_00_06_00
 ARG SOC=AM67A
