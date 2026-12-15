@@ -170,3 +170,6 @@ Kart dışı, 2026-12-15; dosyalar `benchmarks/dogrulama_2026-12-16/sensor_ariza
   yine ana makine boşlukları). Ayrıca plan dışı bir Mac gerçek zamanlı koşusu ARM64 koşusuyla aynı anda yapıldı
   (`kuru_calistirma_mac/`: 1247 düşen yuva, KALDI; jiroskop bayrağı 5,648 s, çünkü geçersiz pencereler sapma
   izleyicisini beslemez). Karar adım 2'nin ilk koşusudur.
+- **Koşulardan sonra yalnızca tip düzeltmesi:** koşular `1c677ba` kodu ile yapıldı; sonra mypy tabanı için iki satır
+  tip daraltması eklendi (`3811150`: donma tutulan örneği ve `stimulus` kaydındaki `fault` alanı için `None`
+  denetimi). Etkin bir donmada tutulan örnek her zaman doludur; davranış değişmez, koşular yinelenmedi.
