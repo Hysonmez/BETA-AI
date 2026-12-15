@@ -1,0 +1,1082 @@
+{
+ "adr": "docs/adr/0028-int8-calibration-grid.md",
+ "agreement_min": 0.99,
+ "grid": {
+  "G0": {
+   "iterations": 5,
+   "accuracy_level": 1,
+   "tensor_bits": 8,
+   "calib": "calib_120",
+   "frames": 64,
+   "opts": {},
+   "n16": 0,
+   "note": "ADR-0026 baseline reproduced"
+  },
+  "G1": {
+   "iterations": 25,
+   "accuracy_level": 1,
+   "tensor_bits": 8,
+   "calib": "calib_510",
+   "frames": 510,
+   "opts": {},
+   "n16": 0,
+   "note": "510 calibration frames, 25 bias-calibration iterations"
+  },
+  "G2": {
+   "iterations": 25,
+   "accuracy_level": 9,
+   "tensor_bits": 8,
+   "calib": "calib_510",
+   "frames": 510,
+   "opts": {
+    "advanced_options:activation_clipping": 1,
+    "advanced_options:weight_clipping": 1,
+    "advanced_options:bias_calibration": 1,
+    "advanced_options:channel_wise_quantization": 1
+   },
+   "n16": 0,
+   "note": "G1 + per-channel weights"
+  },
+  "G3": {
+   "iterations": 25,
+   "accuracy_level": 1,
+   "tensor_bits": 8,
+   "calib": "calib_510",
+   "frames": 510,
+   "opts": {
+    "advanced_options:output_feature_16bit_names_list": "/features/features.0/act/Relu_output_0,logits",
+    "advanced_options:params_16bit_names_list": "/features/features.0/act/Relu_output_0,logits"
+   },
+   "n16": 2,
+   "note": "G1 + first conv and final linear 16-bit (features + params)"
+  },
+  "G4": {
+   "iterations": 25,
+   "accuracy_level": 1,
+   "tensor_bits": 8,
+   "calib": "calib_510",
+   "frames": 510,
+   "opts": {
+    "advanced_options:output_feature_16bit_names_list": "/features/features.0/act/Relu_output_0,/features/features.1/act/Relu_output_0,/features/features.2/act/Relu_output_0,logits",
+    "advanced_options:params_16bit_names_list": "/features/features.0/act/Relu_output_0,/features/features.1/act/Relu_output_0,/features/features.2/act/Relu_output_0,logits"
+   },
+   "n16": 4,
+   "note": "G1 + all three convs and the linear 16-bit (features + params)"
+  },
+  "G5": {
+   "iterations": 25,
+   "accuracy_level": 1,
+   "tensor_bits": 16,
+   "calib": "calib_510",
+   "frames": 510,
+   "opts": {},
+   "n16": 99,
+   "note": "G1 + tensor_bits=16 (every layer 16-bit)"
+  }
+ },
+ "cells": {
+  "E09w2": {
+   "G0": {
+    "offload_ok": true,
+    "subgraphs": 1,
+    "nodes": "11/11",
+    "ep_offload": {
+     "subgraphs": 1,
+     "offloaded": 11,
+     "total": 11
+    },
+    "n16_planned": 0,
+    "feature_bits": {
+     "available": true,
+     "layers": [
+      {
+       "id": 2,
+       "type": "TIDL_ConvolutionLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 3,
+       "type": "TIDL_PoolingLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 4,
+       "type": "TIDL_ConvolutionLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 5,
+       "type": "TIDL_PoolingLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 6,
+       "type": "TIDL_ConvolutionLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 7,
+       "type": "TIDL_PoolingLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 8,
+       "type": "TIDL_ReshapeLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 9,
+       "type": "TIDL_InnerProductLayer",
+       "bytes_per_elem": 1
+      }
+     ],
+     "n_16bit": 0
+    },
+    "calibration_accuracy_level_log": "7",
+    "options": {
+     "tensor_bits": 8,
+     "accuracy_level": 1,
+     "debug_level": 1,
+     "advanced_options:calibration_frames": 64,
+     "advanced_options:calibration_iterations": 5,
+     "advanced_options:add_data_convert_ops": 3,
+     "advanced_options:c7x_firmware_version": "11_00_00_00"
+    },
+    "calibration": {
+     "source": "adr28_E09w2_G0_calib.npy",
+     "frames_used": 64,
+     "available": 120
+    },
+    "net_bin_bytes": 1343212,
+    "s1": {
+     "n": 258,
+     "agree": 247,
+     "agreement": 0.9573643410852714,
+     "macro_f1_fp32": 0.9300813008130081,
+     "macro_f1_int8_emul": 0.9418427726120034,
+     "delta_macro_f1": 0.011761471798995338
+    }
+   },
+   "G1": {
+    "offload_ok": true,
+    "subgraphs": 1,
+    "nodes": "11/11",
+    "ep_offload": {
+     "subgraphs": 1,
+     "offloaded": 11,
+     "total": 11
+    },
+    "n16_planned": 0,
+    "feature_bits": {
+     "available": true,
+     "layers": [
+      {
+       "id": 2,
+       "type": "TIDL_ConvolutionLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 3,
+       "type": "TIDL_PoolingLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 4,
+       "type": "TIDL_ConvolutionLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 5,
+       "type": "TIDL_PoolingLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 6,
+       "type": "TIDL_ConvolutionLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 7,
+       "type": "TIDL_PoolingLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 8,
+       "type": "TIDL_ReshapeLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 9,
+       "type": "TIDL_InnerProductLayer",
+       "bytes_per_elem": 1
+      }
+     ],
+     "n_16bit": 0
+    },
+    "calibration_accuracy_level_log": "7",
+    "options": {
+     "tensor_bits": 8,
+     "accuracy_level": 1,
+     "debug_level": 1,
+     "advanced_options:calibration_frames": 510,
+     "advanced_options:calibration_iterations": 25,
+     "advanced_options:add_data_convert_ops": 3,
+     "advanced_options:c7x_firmware_version": "11_00_00_00"
+    },
+    "calibration": {
+     "source": "adr28_E09w2_G1_calib.npy",
+     "frames_used": 510,
+     "available": 510
+    },
+    "net_bin_bytes": 1343212,
+    "s1": {
+     "n": 258,
+     "agree": 237,
+     "agreement": 0.9186046511627907,
+     "macro_f1_fp32": 0.9300813008130081,
+     "macro_f1_int8_emul": 0.925632236958919,
+     "delta_macro_f1": -0.004449063854089053
+    }
+   },
+   "G2": {
+    "offload_ok": true,
+    "subgraphs": 1,
+    "nodes": "11/11",
+    "ep_offload": {
+     "subgraphs": 1,
+     "offloaded": 11,
+     "total": 11
+    },
+    "n16_planned": 0,
+    "feature_bits": {
+     "available": true,
+     "layers": [
+      {
+       "id": 2,
+       "type": "TIDL_ConvolutionLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 3,
+       "type": "TIDL_PoolingLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 4,
+       "type": "TIDL_ConvolutionLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 5,
+       "type": "TIDL_PoolingLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 6,
+       "type": "TIDL_ConvolutionLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 7,
+       "type": "TIDL_PoolingLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 8,
+       "type": "TIDL_ReshapeLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 9,
+       "type": "TIDL_InnerProductLayer",
+       "bytes_per_elem": 1
+      }
+     ],
+     "n_16bit": 0
+    },
+    "calibration_accuracy_level_log": "15",
+    "options": {
+     "tensor_bits": 8,
+     "accuracy_level": 9,
+     "debug_level": 1,
+     "advanced_options:calibration_frames": 510,
+     "advanced_options:calibration_iterations": 25,
+     "advanced_options:add_data_convert_ops": 3,
+     "advanced_options:c7x_firmware_version": "11_00_00_00",
+     "advanced_options:activation_clipping": 1,
+     "advanced_options:weight_clipping": 1,
+     "advanced_options:bias_calibration": 1,
+     "advanced_options:channel_wise_quantization": 1
+    },
+    "calibration": {
+     "source": "adr28_E09w2_G2_calib.npy",
+     "frames_used": 510,
+     "available": 510
+    },
+    "net_bin_bytes": 1343212,
+    "s1": {
+     "n": 258,
+     "agree": 237,
+     "agreement": 0.9186046511627907,
+     "macro_f1_fp32": 0.9300813008130081,
+     "macro_f1_int8_emul": 0.925632236958919,
+     "delta_macro_f1": -0.004449063854089053
+    }
+   },
+   "G3": {
+    "offload_ok": true,
+    "subgraphs": 1,
+    "nodes": "11/11",
+    "ep_offload": {
+     "subgraphs": 1,
+     "offloaded": 11,
+     "total": 11
+    },
+    "n16_planned": 2,
+    "feature_bits": {
+     "available": true,
+     "layers": [
+      {
+       "id": 2,
+       "type": "TIDL_ConvolutionLayer",
+       "bytes_per_elem": 2
+      },
+      {
+       "id": 3,
+       "type": "TIDL_PoolingLayer",
+       "bytes_per_elem": 2
+      },
+      {
+       "id": 4,
+       "type": "TIDL_ConvolutionLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 5,
+       "type": "TIDL_PoolingLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 6,
+       "type": "TIDL_ConvolutionLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 7,
+       "type": "TIDL_PoolingLayer",
+       "bytes_per_elem": 2
+      },
+      {
+       "id": 8,
+       "type": "TIDL_ReshapeLayer",
+       "bytes_per_elem": 2
+      },
+      {
+       "id": 9,
+       "type": "TIDL_InnerProductLayer",
+       "bytes_per_elem": 2
+      }
+     ],
+     "n_16bit": 5
+    },
+    "calibration_accuracy_level_log": "7",
+    "options": {
+     "tensor_bits": 8,
+     "accuracy_level": 1,
+     "debug_level": 1,
+     "advanced_options:calibration_frames": 510,
+     "advanced_options:calibration_iterations": 25,
+     "advanced_options:add_data_convert_ops": 3,
+     "advanced_options:c7x_firmware_version": "11_00_00_00",
+     "advanced_options:output_feature_16bit_names_list": "/features/features.0/act/Relu_output_0,logits",
+     "advanced_options:params_16bit_names_list": "/features/features.0/act/Relu_output_0,logits"
+    },
+    "calibration": {
+     "source": "adr28_E09w2_G3_calib.npy",
+     "frames_used": 510,
+     "available": 510
+    },
+    "net_bin_bytes": 1355608,
+    "s1": {
+     "n": 258,
+     "agree": 232,
+     "agreement": 0.8992248062015504,
+     "macro_f1_fp32": 0.9300813008130081,
+     "macro_f1_int8_emul": 0.9134171330703124,
+     "delta_macro_f1": -0.016664167742695746
+    }
+   },
+   "G4": {
+    "offload_ok": true,
+    "subgraphs": 1,
+    "nodes": "11/11",
+    "ep_offload": {
+     "subgraphs": 1,
+     "offloaded": 11,
+     "total": 11
+    },
+    "n16_planned": 4,
+    "feature_bits": {
+     "available": true,
+     "layers": [
+      {
+       "id": 2,
+       "type": "TIDL_ConvolutionLayer",
+       "bytes_per_elem": 2
+      },
+      {
+       "id": 3,
+       "type": "TIDL_PoolingLayer",
+       "bytes_per_elem": 2
+      },
+      {
+       "id": 4,
+       "type": "TIDL_ConvolutionLayer",
+       "bytes_per_elem": 2
+      },
+      {
+       "id": 5,
+       "type": "TIDL_PoolingLayer",
+       "bytes_per_elem": 2
+      },
+      {
+       "id": 6,
+       "type": "TIDL_ConvolutionLayer",
+       "bytes_per_elem": 2
+      },
+      {
+       "id": 7,
+       "type": "TIDL_PoolingLayer",
+       "bytes_per_elem": 2
+      },
+      {
+       "id": 8,
+       "type": "TIDL_ReshapeLayer",
+       "bytes_per_elem": 2
+      },
+      {
+       "id": 9,
+       "type": "TIDL_InnerProductLayer",
+       "bytes_per_elem": 2
+      }
+     ],
+     "n_16bit": 8
+    },
+    "calibration_accuracy_level_log": "7",
+    "options": {
+     "tensor_bits": 8,
+     "accuracy_level": 1,
+     "debug_level": 1,
+     "advanced_options:calibration_frames": 510,
+     "advanced_options:calibration_iterations": 25,
+     "advanced_options:add_data_convert_ops": 3,
+     "advanced_options:c7x_firmware_version": "11_00_00_00",
+     "advanced_options:output_feature_16bit_names_list": "/features/features.0/act/Relu_output_0,/features/features.1/act/Relu_output_0,/features/features.2/act/Relu_output_0,logits",
+     "advanced_options:params_16bit_names_list": "/features/features.0/act/Relu_output_0,/features/features.1/act/Relu_output_0,/features/features.2/act/Relu_output_0,logits"
+    },
+    "calibration": {
+     "source": "adr28_E09w2_G4_calib.npy",
+     "frames_used": 510,
+     "available": 510
+    },
+    "net_bin_bytes": 1379756,
+    "s1": {
+     "n": 258,
+     "agree": 232,
+     "agreement": 0.8992248062015504,
+     "macro_f1_fp32": 0.9300813008130081,
+     "macro_f1_int8_emul": 0.9134171330703124,
+     "delta_macro_f1": -0.016664167742695746
+    }
+   },
+   "G5": {
+    "offload_ok": true,
+    "subgraphs": 1,
+    "nodes": "11/11",
+    "ep_offload": {
+     "subgraphs": 1,
+     "offloaded": 11,
+     "total": 11
+    },
+    "n16_planned": 99,
+    "feature_bits": {
+     "available": true,
+     "layers": [
+      {
+       "id": 2,
+       "type": "TIDL_ConvolutionLayer",
+       "bytes_per_elem": 2
+      },
+      {
+       "id": 3,
+       "type": "TIDL_PoolingLayer",
+       "bytes_per_elem": 2
+      },
+      {
+       "id": 4,
+       "type": "TIDL_ConvolutionLayer",
+       "bytes_per_elem": 2
+      },
+      {
+       "id": 5,
+       "type": "TIDL_PoolingLayer",
+       "bytes_per_elem": 2
+      },
+      {
+       "id": 6,
+       "type": "TIDL_ConvolutionLayer",
+       "bytes_per_elem": 2
+      },
+      {
+       "id": 7,
+       "type": "TIDL_PoolingLayer",
+       "bytes_per_elem": 2
+      },
+      {
+       "id": 8,
+       "type": "TIDL_ReshapeLayer",
+       "bytes_per_elem": 2
+      },
+      {
+       "id": 9,
+       "type": "TIDL_InnerProductLayer",
+       "bytes_per_elem": 2
+      }
+     ],
+     "n_16bit": 8
+    },
+    "calibration_accuracy_level_log": "7",
+    "options": {
+     "tensor_bits": 16,
+     "accuracy_level": 1,
+     "debug_level": 1,
+     "advanced_options:calibration_frames": 510,
+     "advanced_options:calibration_iterations": 25,
+     "advanced_options:add_data_convert_ops": 3,
+     "advanced_options:c7x_firmware_version": "11_00_00_00"
+    },
+    "calibration": {
+     "source": "adr28_E09w2_G5_calib.npy",
+     "frames_used": 510,
+     "available": 510
+    },
+    "net_bin_bytes": 1379756,
+    "s1": {
+     "n": 258,
+     "agree": 234,
+     "agreement": 0.9069767441860465,
+     "macro_f1_fp32": 0.9300813008130081,
+     "macro_f1_int8_emul": 0.9136315156376359,
+     "delta_macro_f1": -0.01644978517537221
+    }
+   }
+  },
+  "E09w4": {
+   "G0": {
+    "offload_ok": true,
+    "subgraphs": 1,
+    "nodes": "11/11",
+    "ep_offload": {
+     "subgraphs": 1,
+     "offloaded": 11,
+     "total": 11
+    },
+    "n16_planned": 0,
+    "feature_bits": {
+     "available": true,
+     "layers": [
+      {
+       "id": 2,
+       "type": "TIDL_ConvolutionLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 3,
+       "type": "TIDL_PoolingLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 4,
+       "type": "TIDL_ConvolutionLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 5,
+       "type": "TIDL_PoolingLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 6,
+       "type": "TIDL_ConvolutionLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 7,
+       "type": "TIDL_PoolingLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 8,
+       "type": "TIDL_ReshapeLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 9,
+       "type": "TIDL_InnerProductLayer",
+       "bytes_per_elem": 1
+      }
+     ],
+     "n_16bit": 0
+    },
+    "calibration_accuracy_level_log": "7",
+    "options": {
+     "tensor_bits": 8,
+     "accuracy_level": 1,
+     "debug_level": 1,
+     "advanced_options:calibration_frames": 64,
+     "advanced_options:calibration_iterations": 5,
+     "advanced_options:add_data_convert_ops": 3,
+     "advanced_options:c7x_firmware_version": "11_00_00_00"
+    },
+    "calibration": {
+     "source": "adr28_E09w4_G0_calib.npy",
+     "frames_used": 64,
+     "available": 120
+    },
+    "net_bin_bytes": 1449836,
+    "s1": {
+     "n": 258,
+     "agree": 252,
+     "agreement": 0.9767441860465116,
+     "macro_f1_fp32": 0.9185358097364592,
+     "macro_f1_int8_emul": 0.9341062997892934,
+     "delta_macro_f1": 0.015570490052834174
+    }
+   },
+   "G1": {
+    "offload_ok": true,
+    "subgraphs": 1,
+    "nodes": "11/11",
+    "ep_offload": {
+     "subgraphs": 1,
+     "offloaded": 11,
+     "total": 11
+    },
+    "n16_planned": 0,
+    "feature_bits": {
+     "available": true,
+     "layers": [
+      {
+       "id": 2,
+       "type": "TIDL_ConvolutionLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 3,
+       "type": "TIDL_PoolingLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 4,
+       "type": "TIDL_ConvolutionLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 5,
+       "type": "TIDL_PoolingLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 6,
+       "type": "TIDL_ConvolutionLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 7,
+       "type": "TIDL_PoolingLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 8,
+       "type": "TIDL_ReshapeLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 9,
+       "type": "TIDL_InnerProductLayer",
+       "bytes_per_elem": 1
+      }
+     ],
+     "n_16bit": 0
+    },
+    "calibration_accuracy_level_log": "7",
+    "options": {
+     "tensor_bits": 8,
+     "accuracy_level": 1,
+     "debug_level": 1,
+     "advanced_options:calibration_frames": 510,
+     "advanced_options:calibration_iterations": 25,
+     "advanced_options:add_data_convert_ops": 3,
+     "advanced_options:c7x_firmware_version": "11_00_00_00"
+    },
+    "calibration": {
+     "source": "adr28_E09w4_G1_calib.npy",
+     "frames_used": 510,
+     "available": 510
+    },
+    "net_bin_bytes": 1449836,
+    "s1": {
+     "n": 258,
+     "agree": 238,
+     "agreement": 0.9224806201550387,
+     "macro_f1_fp32": 0.9185358097364592,
+     "macro_f1_int8_emul": 0.925792204548293,
+     "delta_macro_f1": 0.007256394811833822
+    }
+   },
+   "G2": {
+    "offload_ok": true,
+    "subgraphs": 1,
+    "nodes": "11/11",
+    "ep_offload": {
+     "subgraphs": 1,
+     "offloaded": 11,
+     "total": 11
+    },
+    "n16_planned": 0,
+    "feature_bits": {
+     "available": true,
+     "layers": [
+      {
+       "id": 2,
+       "type": "TIDL_ConvolutionLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 3,
+       "type": "TIDL_PoolingLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 4,
+       "type": "TIDL_ConvolutionLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 5,
+       "type": "TIDL_PoolingLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 6,
+       "type": "TIDL_ConvolutionLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 7,
+       "type": "TIDL_PoolingLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 8,
+       "type": "TIDL_ReshapeLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 9,
+       "type": "TIDL_InnerProductLayer",
+       "bytes_per_elem": 1
+      }
+     ],
+     "n_16bit": 0
+    },
+    "calibration_accuracy_level_log": "15",
+    "options": {
+     "tensor_bits": 8,
+     "accuracy_level": 9,
+     "debug_level": 1,
+     "advanced_options:calibration_frames": 510,
+     "advanced_options:calibration_iterations": 25,
+     "advanced_options:add_data_convert_ops": 3,
+     "advanced_options:c7x_firmware_version": "11_00_00_00",
+     "advanced_options:activation_clipping": 1,
+     "advanced_options:weight_clipping": 1,
+     "advanced_options:bias_calibration": 1,
+     "advanced_options:channel_wise_quantization": 1
+    },
+    "calibration": {
+     "source": "adr28_E09w4_G2_calib.npy",
+     "frames_used": 510,
+     "available": 510
+    },
+    "net_bin_bytes": 1449836,
+    "s1": {
+     "n": 258,
+     "agree": 238,
+     "agreement": 0.9224806201550387,
+     "macro_f1_fp32": 0.9185358097364592,
+     "macro_f1_int8_emul": 0.925792204548293,
+     "delta_macro_f1": 0.007256394811833822
+    }
+   },
+   "G3": {
+    "offload_ok": true,
+    "subgraphs": 1,
+    "nodes": "11/11",
+    "ep_offload": {
+     "subgraphs": 1,
+     "offloaded": 11,
+     "total": 11
+    },
+    "n16_planned": 2,
+    "feature_bits": {
+     "available": true,
+     "layers": [
+      {
+       "id": 2,
+       "type": "TIDL_ConvolutionLayer",
+       "bytes_per_elem": 2
+      },
+      {
+       "id": 3,
+       "type": "TIDL_PoolingLayer",
+       "bytes_per_elem": 2
+      },
+      {
+       "id": 4,
+       "type": "TIDL_ConvolutionLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 5,
+       "type": "TIDL_PoolingLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 6,
+       "type": "TIDL_ConvolutionLayer",
+       "bytes_per_elem": 1
+      },
+      {
+       "id": 7,
+       "type": "TIDL_PoolingLayer",
+       "bytes_per_elem": 2
+      },
+      {
+       "id": 8,
+       "type": "TIDL_ReshapeLayer",
+       "bytes_per_elem": 2
+      },
+      {
+       "id": 9,
+       "type": "TIDL_InnerProductLayer",
+       "bytes_per_elem": 2
+      }
+     ],
+     "n_16bit": 5
+    },
+    "calibration_accuracy_level_log": "7",
+    "options": {
+     "tensor_bits": 8,
+     "accuracy_level": 1,
+     "debug_level": 1,
+     "advanced_options:calibration_frames": 510,
+     "advanced_options:calibration_iterations": 25,
+     "advanced_options:add_data_convert_ops": 3,
+     "advanced_options:c7x_firmware_version": "11_00_00_00",
+     "advanced_options:output_feature_16bit_names_list": "/features/features.0/act/Relu_output_0,logits",
+     "advanced_options:params_16bit_names_list": "/features/features.0/act/Relu_output_0,logits"
+    },
+    "calibration": {
+     "source": "adr28_E09w4_G3_calib.npy",
+     "frames_used": 510,
+     "available": 510
+    },
+    "net_bin_bytes": 1494680,
+    "s1": {
+     "n": 258,
+     "agree": 239,
+     "agreement": 0.9263565891472868,
+     "macro_f1_fp32": 0.9185358097364592,
+     "macro_f1_int8_emul": 0.9219636132661857,
+     "delta_macro_f1": 0.003427803529726492
+    }
+   },
+   "G4": {
+    "offload_ok": true,
+    "subgraphs": 1,
+    "nodes": "11/11",
+    "ep_offload": {
+     "subgraphs": 1,
+     "offloaded": 11,
+     "total": 11
+    },
+    "n16_planned": 4,
+    "feature_bits": {
+     "available": true,
+     "layers": [
+      {
+       "id": 2,
+       "type": "TIDL_ConvolutionLayer",
+       "bytes_per_elem": 2
+      },
+      {
+       "id": 3,
+       "type": "TIDL_PoolingLayer",
+       "bytes_per_elem": 2
+      },
+      {
+       "id": 4,
+       "type": "TIDL_ConvolutionLayer",
+       "bytes_per_elem": 2
+      },
+      {
+       "id": 5,
+       "type": "TIDL_PoolingLayer",
+       "bytes_per_elem": 2
+      },
+      {
+       "id": 6,
+       "type": "TIDL_ConvolutionLayer",
+       "bytes_per_elem": 2
+      },
+      {
+       "id": 7,
+       "type": "TIDL_PoolingLayer",
+       "bytes_per_elem": 2
+      },
+      {
+       "id": 8,
+       "type": "TIDL_ReshapeLayer",
+       "bytes_per_elem": 2
+      },
+      {
+       "id": 9,
+       "type": "TIDL_InnerProductLayer",
+       "bytes_per_elem": 2
+      }
+     ],
+     "n_16bit": 8
+    },
+    "calibration_accuracy_level_log": "7",
+    "options": {
+     "tensor_bits": 8,
+     "accuracy_level": 1,
+     "debug_level": 1,
+     "advanced_options:calibration_frames": 510,
+     "advanced_options:calibration_iterations": 25,
+     "advanced_options:add_data_convert_ops": 3,
+     "advanced_options:c7x_firmware_version": "11_00_00_00",
+     "advanced_options:output_feature_16bit_names_list": "/features/features.0/act/Relu_output_0,/features/features.1/act/Relu_output_0,/features/features.2/act/Relu_output_0,logits",
+     "advanced_options:params_16bit_names_list": "/features/features.0/act/Relu_output_0,/features/features.1/act/Relu_output_0,/features/features.2/act/Relu_output_0,logits"
+    },
+    "calibration": {
+     "source": "adr28_E09w4_G4_calib.npy",
+     "frames_used": 510,
+     "available": 510
+    },
+    "net_bin_bytes": 1592556,
+    "s1": {
+     "n": 258,
+     "agree": 239,
+     "agreement": 0.9263565891472868,
+     "macro_f1_fp32": 0.9185358097364592,
+     "macro_f1_int8_emul": 0.9219636132661857,
+     "delta_macro_f1": 0.003427803529726492
+    }
+   },
+   "G5": {
+    "offload_ok": true,
+    "subgraphs": 1,
+    "nodes": "11/11",
+    "ep_offload": {
+     "subgraphs": 1,
+     "offloaded": 11,
+     "total": 11
+    },
+    "n16_planned": 99,
+    "feature_bits": {
+     "available": true,
+     "layers": [
+      {
+       "id": 2,
+       "type": "TIDL_ConvolutionLayer",
+       "bytes_per_elem": 2
+      },
+      {
+       "id": 3,
+       "type": "TIDL_PoolingLayer",
+       "bytes_per_elem": 2
+      },
+      {
+       "id": 4,
+       "type": "TIDL_ConvolutionLayer",
+       "bytes_per_elem": 2
+      },
+      {
+       "id": 5,
+       "type": "TIDL_PoolingLayer",
+       "bytes_per_elem": 2
+      },
+      {
+       "id": 6,
+       "type": "TIDL_ConvolutionLayer",
+       "bytes_per_elem": 2
+      },
+      {
+       "id": 7,
+       "type": "TIDL_PoolingLayer",
+       "bytes_per_elem": 2
+      },
+      {
+       "id": 8,
+       "type": "TIDL_ReshapeLayer",
+       "bytes_per_elem": 2
+      },
+      {
+       "id": 9,
+       "type": "TIDL_InnerProductLayer",
+       "bytes_per_elem": 2
+      }
+     ],
+     "n_16bit": 8
+    },
+    "calibration_accuracy_level_log": "7",
+    "options": {
+     "tensor_bits": 16,
+     "accuracy_level": 1,
+     "debug_level": 1,
+     "advanced_options:calibration_frames": 510,
+     "advanced_options:calibration_iterations": 25,
+     "advanced_options:add_data_convert_ops": 3,
+     "advanced_options:c7x_firmware_version": "11_00_00_00"
+    },
+    "calibration": {
+     "source": "adr28_E09w4_G5_calib.npy",
+     "frames_used": 510,
+     "available": 510
+    },
+    "net_bin_bytes": 1592556,
+    "s1": {
+     "n": 258,
+     "agree": 239,
+     "agreement": 0.9263565891472868,
+     "macro_f1_fp32": 0.9185358097364592,
+     "macro_f1_int8_emul": 0.9219636132661857,
+     "delta_macro_f1": 0.003427803529726492
+    }
+   }
+  }
+ },
+ "per_candidate": {
+  "E09w2": {
+   "passing": [],
+   "best": null
+  },
+  "E09w4": {
+   "passing": [],
+   "best": null
+  }
+ },
+ "chosen": null
+}

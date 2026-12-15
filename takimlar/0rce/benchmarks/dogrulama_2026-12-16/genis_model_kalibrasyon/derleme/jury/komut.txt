@@ -1,0 +1,6 @@
+# ADR-0028 jüri modeli emülasyonu (bilgi), kaynak izi için yeniden koşuldu; çıktılar ilk koşuyla bayt bayt aynı.
+# <sunucu> = derleme sunucusunun ssh takma adı; <veri> = repo dışı veri klasörü (sets/jury/s1.npy, s2.npy)
+TIDL_HOST=<sunucu> ./run_jury_emul.sh takimlar/0rce <veri>/adr28/sets/jury <veri>/adr28/jury_rerun/out
+# konteyner içinde (run_jury_emul.sh):
+python3 /work/tidl/emulate_compare.py --out-dir /work/out/jury --inputs-npy /work/models/s1.npy --save-outputs s1
+python3 /work/tidl/emulate_compare.py --out-dir /work/out/jury --inputs-npy /work/models/s2.npy --save-outputs s2 --report-name emulate_s2_report.json
