@@ -52,7 +52,10 @@ def indir(url: str, hedef: Path) -> Path:
         return hedef
     print(f"İndiriliyor: {url}")
     gecici = hedef.with_suffix(hedef.suffix + ".kismi")
-    with urllib.request.urlopen(url) as yanit, open(gecici, "wb") as dosya:
+    # mvtec-datasets.com, Python'un varsayılan "Python-urllib" kimliğini reddeder (403); anomalib de kendi
+    # kimliğini gönderir. Burada da programın kendi adı gönderilir.
+    istek = urllib.request.Request(url, headers={"User-Agent": "gemdenetim-veri-hazirlama/1.0"})
+    with urllib.request.urlopen(istek, timeout=120) as yanit, open(gecici, "wb") as dosya:
         toplam = int(yanit.headers.get("Content-Length", 0))
         okunan, son_yuzde = 0, -10
         while blok := yanit.read(1 << 20):
