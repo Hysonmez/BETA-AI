@@ -62,3 +62,41 @@ def test_official_quotes_checked(tmp_path):
     assert cem.main(["--readme", str(p), "--official", str(page)]) == 1
     p2 = _readme(tmp_path, '| "aynı sonuçları verebilir" | ok | `480` | [s](src.json) |')
     assert cem.main(["--readme", str(p2), "--official", str(page)]) == 0
+
+
+def test_real_readme_quotes_match_archived_official_page():
+    page = ROOT / "docs" / "kaynaklar" / "degerlendirme_sayfasi_2026-12-15.md"
+    assert cem.main(["--readme", str(ROOT / "README.md"), "--official", str(page)]) == 0
+
+
+def _readme5(tmp_path: Path, row: str) -> Path:
+    (tmp_path / "src.json").write_text('{"n": 480}', encoding="utf-8")
+    (tmp_path / "LIM.md").write_text("narrative: 0.777 and 12\n", encoding="utf-8")
+    text = (f"{cem.SECTION}\n\n| Ölçüt | Kanıt | Sayı | Kaynak | Sınır |\n|---|---|---|---|---|\n{row}\n")
+    p = tmp_path / "README.md"
+    p.write_text(text, encoding="utf-8")
+    return p
+
+
+def test_number_only_in_limit_column_file_fails(tmp_path, capsys):
+    # LIM.md is linked in the Sınır column; it is narrative, not a source, so 0.777 is unbacked
+    p = _readme5(tmp_path, '| "q" | ok | `480`, `0.777` | [s](src.json) | yok ([md. 1](LIM.md)) |')
+    assert cem.main(["--readme", str(p)]) == 1
+    assert "0.777" in capsys.readouterr().out
+
+
+def test_row_without_source_column_link_fails(tmp_path):
+    p = _readme5(tmp_path, '| "q" | ok | `480` | (yok) | [md. 1](src.json) |')
+    assert cem.main(["--readme", str(p)]) == 1
+
+
+def test_identifier_digits_are_not_numbers():
+    toks = cem.NUMBER.findall("O1 kartı, p99 ve p50, SHA256, ICM-20948, 0rce, 2026-12-14; `480` ve %2,4 ile 8 Hz")
+    assert toks == ["2026", "480", "2,4", "8"]  # a date keeps only its year as a checked number
+
+
+def test_gz_source_is_read_decompressed(tmp_path):
+    import gzip
+    (tmp_path / "log.jsonl.gz").write_bytes(gzip.compress(b'{"invalid": 609}\n'))
+    p = _readme5(tmp_path, '| "q" | ok | `609` | [g](log.jsonl.gz) | - |')
+    assert cem.main(["--readme", str(p)]) == 0
