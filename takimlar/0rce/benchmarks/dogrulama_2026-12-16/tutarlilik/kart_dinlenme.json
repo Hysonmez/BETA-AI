@@ -1,0 +1,91 @@
+{
+  "B1_raw": {
+    "windows": 700,
+    "valid_windows": 700,
+    "idle_windows": 700,
+    "idle_s_approx": 59.7,
+    "baseline_ready_t_s": 3.4106666666666667,
+    "flag_onsets": {
+      "yercekimi_normu": 0,
+      "ivme_tutarsiz": 0,
+      "jiroskop_tutarsiz": 0,
+      "eksen_takili": 0
+    },
+    "flag_idle_windows": {
+      "yercekimi_normu": 0,
+      "ivme_tutarsiz": 0,
+      "jiroskop_tutarsiz": 0,
+      "eksen_takili": 0
+    },
+    "first_onsets": [],
+    "gravity_norm_g": {
+      "min": 0.9883341960755542,
+      "median": 0.989731689896986,
+      "max": 0.9915909549801758
+    },
+    "max_abs_norm_rel_baseline": 0.0019947969562545964,
+    "max_tilt_deg": 0.07419264028889615,
+    "max_rot_perp_deg": 0.13522724632802283,
+    "max_gyro_residual_dps": 0.05297423498067865,
+    "windows_with_stuck_channel": 0,
+    "bias_temp_end": {
+      "tag": "kararli",
+      "bias_change_dps": 0.004855786869724634,
+      "slope_dps_per_c": null,
+      "r": null,
+      "temp_span_c": null
+    },
+    "n_flag_onsets_total": 0,
+    "source": "benchmarks/o1_2026-12-11/kayit/dinlenme_01.csv"
+  },
+  "B2_jsonl_proxy": [
+    {
+      "log": "benchmarks/o1_2026-12-15/sensor_chain/rest_dlpf.jsonl.gz",
+      "health_records": 587,
+      "evaluated_records": 583,
+      "idle_fraction_end": 1.0,
+      "max_bias_change_dps": 0.12927348203430244,
+      "proxy_onsets": 0
+    },
+    {
+      "log": "benchmarks/o1_2026-12-15/sensor_chain/rest_ardupilot-1125.jsonl.gz",
+      "health_records": 587,
+      "evaluated_records": 583,
+      "idle_fraction_end": 1.0,
+      "max_bias_change_dps": 0.06789083609724043,
+      "proxy_onsets": 0
+    },
+    {
+      "log": "benchmarks/o1_2026-12-15/sensor_chain/rest_ardupilot-375.jsonl.gz",
+      "health_records": 176,
+      "evaluated_records": 172,
+      "idle_fraction_end": 1.0,
+      "max_bias_change_dps": 0.07907465472476682,
+      "proxy_onsets": 0
+    },
+    {
+      "log": "benchmarks/o1_2026-12-14/dayaniklilik_fifo/live_fifo.jsonl.gz",
+      "health_records": 235,
+      "evaluated_records": 231,
+      "idle_fraction_end": 1.0,
+      "max_bias_change_dps": 0.11096672076221298,
+      "proxy_onsets": 0
+    },
+    {
+      "log": "benchmarks/o1_2026-12-11/dayaniklilik_15dk/live_tidl_15dk.jsonl.gz",
+      "health_records": 879,
+      "evaluated_records": 875,
+      "idle_fraction_end": 0.9757995634431053,
+      "max_bias_change_dps": 0.05409174436180419,
+      "proxy_onsets": 0
+    }
+  ],
+  "cpu_cost": {
+    "what": "ConsistencyMonitor.update per idle window (128x6), this machine, Python/numpy",
+    "n": 700,
+    "mean_us": 83.64566714285715,
+    "p50_us": 30.416,
+    "p95_us": 108.21839999999999,
+    "p99_us": 390.97648999999774
+  }
+}

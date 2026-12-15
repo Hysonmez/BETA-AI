@@ -1,0 +1,359 @@
+{
+  "NO_FAULT4/IMU0": {
+    "windows": 1205,
+    "valid_windows": 1205,
+    "idle_windows": 211,
+    "idle_s_approx": 18.0,
+    "baseline_ready_t_s": 63.42591666666666,
+    "flag_onsets": {
+      "yercekimi_normu": 0,
+      "ivme_tutarsiz": 0,
+      "jiroskop_tutarsiz": 0,
+      "eksen_takili": 0
+    },
+    "flag_idle_windows": {
+      "yercekimi_normu": 0,
+      "ivme_tutarsiz": 0,
+      "jiroskop_tutarsiz": 0,
+      "eksen_takili": 0
+    },
+    "first_onsets": [],
+    "gravity_norm_g": {
+      "min": 0.9959793729985633,
+      "median": 0.9971119097914347,
+      "max": 0.9992610784830894
+    },
+    "max_abs_norm_rel_baseline": 0.0020493163833532613,
+    "max_tilt_deg": 0.09125898843162458,
+    "max_rot_perp_deg": 0.03947972868412544,
+    "max_gyro_residual_dps": 0.18608678458926256,
+    "windows_with_stuck_channel": 0,
+    "bias_temp_end": {
+      "tag": "kararli",
+      "bias_change_dps": 0.013493149051445816,
+      "slope_dps_per_c": null,
+      "r": null,
+      "temp_span_c": 0.17887496948242188
+    },
+    "n_flag_onsets_total": 0,
+    "temp_range_c": [
+      44.33658981323242,
+      44.88002014160156
+    ],
+    "role": "birincil"
+  },
+  "NO_FAULT4/IMU1": {
+    "windows": 1205,
+    "valid_windows": 1205,
+    "idle_windows": 0,
+    "idle_s_approx": 0.0,
+    "baseline_ready_t_s": null,
+    "flag_onsets": {
+      "yercekimi_normu": 0,
+      "ivme_tutarsiz": 0,
+      "jiroskop_tutarsiz": 0,
+      "eksen_takili": 0
+    },
+    "flag_idle_windows": {
+      "yercekimi_normu": 0,
+      "ivme_tutarsiz": 0,
+      "jiroskop_tutarsiz": 0,
+      "eksen_takili": 0
+    },
+    "first_onsets": [],
+    "bias_temp_end": {
+      "tag": "yetersiz_veri",
+      "bias_change_dps": null,
+      "slope_dps_per_c": null,
+      "r": null,
+      "temp_span_c": null
+    },
+    "n_flag_onsets_total": 0,
+    "temp_range_c": [
+      45.212398529052734,
+      45.478668212890625
+    ],
+    "role": "birincil"
+  },
+  "NO_FAULT4/IMU2": {
+    "windows": 1205,
+    "valid_windows": 1205,
+    "idle_windows": 211,
+    "idle_s_approx": 18.0,
+    "baseline_ready_t_s": 63.42591666666666,
+    "flag_onsets": {
+      "yercekimi_normu": 0,
+      "ivme_tutarsiz": 0,
+      "jiroskop_tutarsiz": 0,
+      "eksen_takili": 0
+    },
+    "flag_idle_windows": {
+      "yercekimi_normu": 0,
+      "ivme_tutarsiz": 0,
+      "jiroskop_tutarsiz": 0,
+      "eksen_takili": 0
+    },
+    "first_onsets": [],
+    "gravity_norm_g": {
+      "min": 1.00103275647059,
+      "median": 1.0016396604812625,
+      "max": 1.0023579493308181
+    },
+    "max_abs_norm_rel_baseline": 0.0006868316292909515,
+    "max_tilt_deg": 0.08200165458579908,
+    "max_rot_perp_deg": 0.07537799689972419,
+    "max_gyro_residual_dps": 0.15892595465466677,
+    "windows_with_stuck_channel": 0,
+    "bias_temp_end": {
+      "tag": "kararli",
+      "bias_change_dps": 0.008017784160726961,
+      "slope_dps_per_c": null,
+      "r": null,
+      "temp_span_c": 0.2125244140625
+    },
+    "n_flag_onsets_total": 0,
+    "temp_range_c": [
+      36.75019836425781,
+      37.076053619384766
+    ],
+    "role": "birincil"
+  },
+  "FAULT_M3_5/IMU0": {
+    "windows": 2042,
+    "valid_windows": 2042,
+    "idle_windows": 250,
+    "idle_s_approx": 21.3,
+    "baseline_ready_t_s": 57.55581766666666,
+    "flag_onsets": {
+      "yercekimi_normu": 0,
+      "ivme_tutarsiz": 0,
+      "jiroskop_tutarsiz": 0,
+      "eksen_takili": 0
+    },
+    "flag_idle_windows": {
+      "yercekimi_normu": 0,
+      "ivme_tutarsiz": 0,
+      "jiroskop_tutarsiz": 0,
+      "eksen_takili": 0
+    },
+    "first_onsets": [],
+    "gravity_norm_g": {
+      "min": 0.9930288906082316,
+      "median": 0.9946072185332842,
+      "max": 0.9956535915410213
+    },
+    "max_abs_norm_rel_baseline": 0.0016848435525788075,
+    "max_tilt_deg": 0.16944200616040983,
+    "max_rot_perp_deg": 0.09651805314892864,
+    "max_gyro_residual_dps": 0.07750799420700338,
+    "windows_with_stuck_channel": 0,
+    "bias_temp_end": {
+      "tag": "kararli",
+      "bias_change_dps": 0.014918137022185928,
+      "slope_dps_per_c": null,
+      "r": null,
+      "temp_span_c": 0.1124267578125
+    },
+    "n_flag_onsets_total": 0,
+    "temp_range_c": [
+      44.274906158447266,
+      45.05844497680664
+    ],
+    "role": "ikincil"
+  },
+  "FAULT_M3_5/IMU1": {
+    "windows": 2038,
+    "valid_windows": 2038,
+    "idle_windows": 0,
+    "idle_s_approx": 0.0,
+    "baseline_ready_t_s": null,
+    "flag_onsets": {
+      "yercekimi_normu": 0,
+      "ivme_tutarsiz": 0,
+      "jiroskop_tutarsiz": 0,
+      "eksen_takili": 0
+    },
+    "flag_idle_windows": {
+      "yercekimi_normu": 0,
+      "ivme_tutarsiz": 0,
+      "jiroskop_tutarsiz": 0,
+      "eksen_takili": 0
+    },
+    "first_onsets": [],
+    "bias_temp_end": {
+      "tag": "yetersiz_veri",
+      "bias_change_dps": null,
+      "slope_dps_per_c": null,
+      "r": null,
+      "temp_span_c": null
+    },
+    "n_flag_onsets_total": 0,
+    "temp_range_c": [
+      45.345760345458984,
+      45.70595169067383
+    ],
+    "role": "ikincil"
+  },
+  "FAULT_M3_5/IMU2": {
+    "windows": 2038,
+    "valid_windows": 2038,
+    "idle_windows": 252,
+    "idle_s_approx": 21.5,
+    "baseline_ready_t_s": 57.55581766666666,
+    "flag_onsets": {
+      "yercekimi_normu": 0,
+      "ivme_tutarsiz": 0,
+      "jiroskop_tutarsiz": 0,
+      "eksen_takili": 0
+    },
+    "flag_idle_windows": {
+      "yercekimi_normu": 0,
+      "ivme_tutarsiz": 0,
+      "jiroskop_tutarsiz": 0,
+      "eksen_takili": 0
+    },
+    "first_onsets": [],
+    "gravity_norm_g": {
+      "min": 1.0035357251746588,
+      "median": 1.0045106185780508,
+      "max": 1.0052593476162657
+    },
+    "max_abs_norm_rel_baseline": 0.000942068404595986,
+    "max_tilt_deg": 0.18613715149706123,
+    "max_rot_perp_deg": 0.09165255911860686,
+    "max_gyro_residual_dps": 0.09163769305479269,
+    "windows_with_stuck_channel": 0,
+    "bias_temp_end": {
+      "tag": "kararli",
+      "bias_change_dps": 0.03089395816419022,
+      "slope_dps_per_c": null,
+      "r": null,
+      "temp_span_c": 0.5165367126464844
+    },
+    "n_flag_onsets_total": 0,
+    "temp_range_c": [
+      39.6824836730957,
+      40.438201904296875
+    ],
+    "role": "ikincil"
+  },
+  "FAULT_M3_10/IMU0": {
+    "windows": 1308,
+    "valid_windows": 1308,
+    "idle_windows": 63,
+    "idle_s_approx": 5.4,
+    "baseline_ready_t_s": 201.24827966666666,
+    "flag_onsets": {
+      "yercekimi_normu": 0,
+      "ivme_tutarsiz": 0,
+      "jiroskop_tutarsiz": 0,
+      "eksen_takili": 0
+    },
+    "flag_idle_windows": {
+      "yercekimi_normu": 0,
+      "ivme_tutarsiz": 0,
+      "jiroskop_tutarsiz": 0,
+      "eksen_takili": 0
+    },
+    "first_onsets": [],
+    "gravity_norm_g": {
+      "min": 0.9955423154910438,
+      "median": 0.996260128533774,
+      "max": 0.9968785623437463
+    },
+    "max_abs_norm_rel_baseline": 0.000813594118593608,
+    "max_tilt_deg": 0.046206417256892236,
+    "max_rot_perp_deg": 0.01980085014855189,
+    "max_gyro_residual_dps": 0.03637060932313526,
+    "windows_with_stuck_channel": 0,
+    "bias_temp_end": {
+      "tag": "kararli",
+      "bias_change_dps": 0.011256782335632012,
+      "slope_dps_per_c": null,
+      "r": null,
+      "temp_span_c": 0.013523101806640625
+    },
+    "n_flag_onsets_total": 0,
+    "temp_range_c": [
+      44.61384582519531,
+      45.1634407043457
+    ],
+    "role": "ikincil"
+  },
+  "FAULT_M3_10/IMU1": {
+    "windows": 1308,
+    "valid_windows": 1308,
+    "idle_windows": 0,
+    "idle_s_approx": 0.0,
+    "baseline_ready_t_s": null,
+    "flag_onsets": {
+      "yercekimi_normu": 0,
+      "ivme_tutarsiz": 0,
+      "jiroskop_tutarsiz": 0,
+      "eksen_takili": 0
+    },
+    "flag_idle_windows": {
+      "yercekimi_normu": 0,
+      "ivme_tutarsiz": 0,
+      "jiroskop_tutarsiz": 0,
+      "eksen_takili": 0
+    },
+    "first_onsets": [],
+    "bias_temp_end": {
+      "tag": "yetersiz_veri",
+      "bias_change_dps": null,
+      "slope_dps_per_c": null,
+      "r": null,
+      "temp_span_c": null
+    },
+    "n_flag_onsets_total": 0,
+    "temp_range_c": [
+      45.41878128051758,
+      45.69676971435547
+    ],
+    "role": "ikincil"
+  },
+  "FAULT_M3_10/IMU2": {
+    "windows": 1308,
+    "valid_windows": 1308,
+    "idle_windows": 63,
+    "idle_s_approx": 5.4,
+    "baseline_ready_t_s": 201.24827966666666,
+    "flag_onsets": {
+      "yercekimi_normu": 0,
+      "ivme_tutarsiz": 0,
+      "jiroskop_tutarsiz": 0,
+      "eksen_takili": 0
+    },
+    "flag_idle_windows": {
+      "yercekimi_normu": 0,
+      "ivme_tutarsiz": 0,
+      "jiroskop_tutarsiz": 0,
+      "eksen_takili": 0
+    },
+    "first_onsets": [],
+    "gravity_norm_g": {
+      "min": 1.0008675393077964,
+      "median": 1.001421347898112,
+      "max": 1.0019449841933152
+    },
+    "max_abs_norm_rel_baseline": 0.00061094163010178,
+    "max_tilt_deg": 0.041273968316837106,
+    "max_rot_perp_deg": 0.01003221578556314,
+    "max_gyro_residual_dps": 0.029377129627229843,
+    "windows_with_stuck_channel": 0,
+    "bias_temp_end": {
+      "tag": "kararli",
+      "bias_change_dps": 0.009762678426994647,
+      "slope_dps_per_c": null,
+      "r": null,
+      "temp_span_c": 0.00420379638671875
+    },
+    "n_flag_onsets_total": 0,
+    "temp_range_c": [
+      38.482601165771484,
+      39.16054916381836
+    ],
+    "role": "ikincil"
+  }
+}

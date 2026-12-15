@@ -1,0 +1,9 @@
+{
+  "K1_board_raw_zero_flags": true,
+  "K1_val_no_fault_zero_flags": true,
+  "K2_injections_all_detected_within_3": true,
+  "K2_each_kind_on_all_3_imus": false,
+  "K3_board_jsonl_proxy_zero_onsets_info": true,
+  "secondary_FAULT_M3_zero_flags_info": true,
+  "result": "olumsuz"
+}

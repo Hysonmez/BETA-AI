@@ -15,6 +15,8 @@ Layers (all on the board; only the CNN runs on the accelerator):
                                                 classifier says abnormal_vibration (ADR-0008)
 * DeviceBaseline (optional, CPU)             -> "learn and monitor": deviation from this machine's
                                                 own learned normal (ADR-0009)
+* ConsistencyMonitor (optional, CPU)         -> rest-state accel/gyro consistency + die temperature tag
+                                                (ADR-0030; opt-in, additive output only, no alarm)
 
 Alarm rules (ADR-0024): the classifier alarm rule comes from ``event_cfg`` or, when that is None, from the
 ``alarm_mode`` argument ("consecutive" default, "ewma", "cusum", "ewma:LAMBDA,C", "cusum:KAPPA,H"). The
@@ -35,7 +37,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 
 from .events import EventConfig, EventStateMachine, State, WindowResult, alarm_mode_from_env, parse_alarm_mode
-from .health import HealthConfig, HealthTracker
+from .health import ConsistencyConfig, ConsistencyMonitor, HealthConfig, HealthTracker, _consistency_from_env
 from .inference import OnnxModel
 from .inference import softmax
 from .preprocessing import ValidationReport, is_idle, to_input_tensor
@@ -60,7 +62,8 @@ class Monitor:
                  health_cfg: Optional[HealthConfig] = None, novelty_k: int = 4, use_novelty: bool = True,
                  explain_alarms: bool = True, device_baseline: Optional[Path] = None,
                  severity_tau_s: float = 3.0, alarm_mode: Optional[str] = None,
-                 device_alarm: Optional[str] = None, alarm_from_env: bool = False):
+                 device_alarm: Optional[str] = None, alarm_from_env: bool = False,
+                 consistency: Any = None):
         m = model.manifest
         self.model = model
         self.window_s = m.window / m.sample_rate_hz
@@ -93,6 +96,15 @@ class Monitor:
         self._sev_ewma: Optional[np.ndarray] = None
         self._sev_t: Optional[float] = None
         self.severity_state: Optional[Dict[str, Any]] = None
+        # rest-state cross-sensor consistency (ADR-0030): opt-in. True / ConsistencyConfig turns it on; None turns it
+        # on only on the live entry paths (alarm_from_env) when $TINY_AERO_CONSISTENCY=1.
+        if consistency is None and alarm_from_env:
+            consistency = _consistency_from_env()
+        self.consistency: Optional[ConsistencyMonitor] = None
+        if isinstance(consistency, ConsistencyConfig):
+            self.consistency = ConsistencyMonitor(consistency)
+        elif consistency:
+            self.consistency = ConsistencyMonitor()
         # device baseline (ADR-0009)
         self.device = None
         self.device_scores_idle = False
@@ -117,8 +129,8 @@ class Monitor:
             self.device_kind = bl.kind
             self.device_scores_idle = bool((bl.meta or {}).get("learned_with_idle", False))
 
-    def process(self, t_end: float, x: np.ndarray, rep: ValidationReport, source: str
-                ) -> Tuple[WindowResult, List[Tuple[str, Dict[str, Any]]]]:
+    def process(self, t_end: float, x: np.ndarray, rep: ValidationReport, source: str,
+                temp_c: Optional[float] = None) -> Tuple[WindowResult, List[Tuple[str, Dict[str, Any]]]]:
         m = self.model.manifest
         records: List[Tuple[str, Dict[str, Any]]] = []
         xc = np.nan_to_num(x, nan=0.0, posinf=0.0, neginf=0.0)
@@ -154,6 +166,9 @@ class Monitor:
         hev = self.health.update(r, x=xc, is_idle=idle, fsm_state=self.fsm.state.value)
         if hev is not None:
             records.append(("health_event", hev))
+        if self.consistency is not None:  # ADR-0030: idle windows only, never feeds the FSM or the health index
+            for cev in self.consistency.update(float(t_end), xc, valid=rep.ok, idle=idle, temp_c=temp_c):
+                records.append(("health_event", cev))
         if self.detector is not None and self.novelty is not None:
             gate = rep.ok and not idle and label not in KNOWN_ANOMALY_CLASSES
             novel = self.detector.is_novel(xc) if gate else None
@@ -210,6 +225,8 @@ class Monitor:
             snap["novel_episodes"] = int(self.novelty.episodes)
         if self.has_severity:
             snap["severity"] = self.severity_state
+        if self.consistency is not None:
+            snap["consistency"] = self.consistency.snapshot()
         if self.device is not None:
             ds = self.device.snapshot()
             snap["device_baseline"] = {k: (v if not isinstance(v, float) or math.isfinite(v) else None)

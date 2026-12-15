@@ -1,0 +1,12 @@
+{
+  "what": "ConsistencyMonitor.update per idle window, B1 board CSV windows x3",
+  "label": "ARM64 container (--network none, --cpus=1.5), arm64_maliyet.json re-run",
+  "machine": "aarch64",
+  "python": "3.10.12",
+  "numpy": "1.21.5",
+  "n": 2100,
+  "mean_us": 73.81581333333332,
+  "p50_us": 69.6805,
+  "p95_us": 85.60294999999999,
+  "p99_us": 128.8577999999996
+}

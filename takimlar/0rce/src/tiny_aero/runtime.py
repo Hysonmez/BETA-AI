@@ -257,12 +257,19 @@ def run_stream(samples: Iterable[SensorSample], model: OnnxModel, logger: JsonlL
     t_spec = None
     from .spectrum import window_spectrum
     stim_state = None  # ADR-0013: log every stimulus on/off transition seen in the sample stream
+    # ADR-0030 (opt-in): the consistency monitor gets the latest die temperature from the sample meta
+    want_temp = getattr(mon, "consistency", None) is not None
+    temp_c = None
     error: Optional[str] = None
     try:
         for s in samples:
             if stop is not None and stop:
                 break
             stats.samples += 1
+            if want_temp and s.meta:
+                v = s.meta.get("temp_c")
+                if v is not None:  # keep the last good reading (chain.py can emit temp_c=None)
+                    temp_c = v
             mode = s.meta.get("stimulus_mode") if s.meta else None
             injecting = "+inject" in s.source  # ADR-0029: extra (additive) labels only in injection runs
             if mode is not None and mode != stim_state:  # log commands, not every square-wave toggle
@@ -283,7 +290,8 @@ def run_stream(samples: Iterable[SensorSample], model: OnnxModel, logger: JsonlL
                 continue
             t, x = out
             rep = check_window(win, t, x, vcfg)
-            r, records = mon.process(float(t[-1]), x, rep, s.source)
+            r, records = (mon.process(float(t[-1]), x, rep, s.source, temp_c=temp_c) if want_temp
+                          else mon.process(float(t[-1]), x, rep, s.source))
             e2e_ms = (time.monotonic() - s.t_mono) * 1000.0
             stats.windows += 1
             stats.invalid_windows += 0 if rep.ok else 1

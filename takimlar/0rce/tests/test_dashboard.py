@@ -588,3 +588,23 @@ def test_demo_view_shows_cnn_probabilities_with_turkish_display_labels(srv):
     s = _wait(port, lambda s: s["last_window"] is not None)
     assert set(s["last_window"]["probs"]) == {"normal", "abnormal_vibration", "impact_or_shock"}
     assert s["state"] in STATE_LABEL_TR
+
+
+def test_consistency_events_keep_category(srv):
+    """ADR-0030: consistency flag events carry category "consistency" through the slim rows, and the page's
+    events table renders them as their own type (tutarlılık + flag AÇIK/KAPALI), not as a health-index row."""
+    port, log = srv
+    _wait(port, lambda s: s["total_windows"] == 3)
+    with open(log, "a") as fh:
+        lg = JsonlLogger(fh)
+        lg.write("health_event", {"t_mono": 9.0, "category": "consistency", "flag": "jiroskop_tutarsiz",
+                                  "active": True, "reason": "jiroskop artığı 1.00 °/s > 0.50"})
+        lg.write("health_event", {"t_mono": 9.5, "category": "consistency", "flag": "jiroskop_tutarsiz",
+                                  "active": False, "reason": "tutarlılık geri geldi"})
+    s = _wait(port, lambda s: len(s["health_events"]) == 2)
+    ev = s["health_events"]
+    assert [e["category"] for e in ev] == ["consistency", "consistency"]
+    assert [e["active"] for e in ev] == [True, False] and ev[0]["flag"] == "jiroskop_tutarsiz"
+    assert "state" not in ev[0]
+    body = _get(port, "/")[1].decode()
+    assert 'e.category==="consistency"' in body and '"tutarlılık"' in body
