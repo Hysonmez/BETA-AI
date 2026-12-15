@@ -567,7 +567,7 @@ class StaticBackgroundCalibrator:
         else:
             small = cv2.resize(frame_bgr, (cls._REF_W, cls._REF_H), interpolation=cv2.INTER_LINEAR)
         gray = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY) if small.ndim == 3 else small
-        return cv2.GaussianBlur(gray, (5, 5), 0).astype(np.float32)
+        return cv2.GaussianBlur(gray, (3, 3), 0).astype(np.float32)
 
     def observe_frame(self, frame_bgr):
         g = self._prep_gray(frame_bgr)
@@ -694,7 +694,7 @@ class StaticBackgroundCalibrator:
                 return boxes, scores, class_ids, 0
             return boxes[keep], scores[keep], class_ids[keep], suppressed
 
-    def filter_with_frame(self, frame_bgr, boxes, scores, class_ids, now, diff_thresh=15.0):
+    def filter_with_frame(self, frame_bgr, boxes, scores, class_ids, now, diff_thresh=11.0):
         with self._lock:
             if not self.enabled:
                 return boxes, scores, class_ids, 0, []
