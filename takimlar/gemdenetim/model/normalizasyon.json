@@ -1,8 +1,10 @@
 {
   "q_bas": 0.15298013389110565,
   "q_son": 0.20653697848320007,
-  "esik": 0.3194010555744171,
+  "esik": 0.7096247673034668,
   "cikis": "harita",
   "onnx": "gemdenetim_s.onnx",
-  "artifacts": "artifacts/int8"
+  "artifacts": "artifacts/int8",
+  "esik_ilk": 0.3194010555744171,
+  "esik_kurali": "280 sağlam eğitim+doğrulama görüntüsünün en yüksek skoru"
 }

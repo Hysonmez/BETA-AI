@@ -83,6 +83,8 @@ sudo python3 olcum/calistir.py --takim gemdenetim
 
 ## Sonuçlar
 
+**Kart öncesi referans** (PC, ONNX Runtime FP32, aynı `src/degerlendir.py`, 117 test görüntüsü): AUROC **0,992**, AP 0,998; eşikte (0,710) F1 **0,977**, precision 1,00, recall 0,955 (89 kusurdan 85'i), yanlış alarm oranı 0 (28 sağlamdan 0). İlk eşikle (0,319) aynı model: F1 0,931, recall 0,989, yanlış alarm oranı 0,43. Kart sonuçları aşağıya, ölçüldükçe yazılacaktır.
+
 `olcum/calistir.py` ile `test-seti/` üzerinde (TIDL, INT8):
 
 | | Değer |
