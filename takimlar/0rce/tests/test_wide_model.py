@@ -241,6 +241,13 @@ def test_verdict(perf, agree, valid, ok):
     assert ("sonuç yok" in wc.ozet(k)) is (not valid)
 
 
+def test_informational_verdict_is_labelled():
+    k = wc.verdict(_perf(0.94, 1.32), {"o1_tidl_olcumu": True, "uyum": {"argmax_agreement": 0.99, "n": 258}},
+                   "cand-v1", informational=True)
+    assert k["gecti"] is True and k["bilgi_amacli"] is True and "bilgi amaçlı" in wc.ozet(k).splitlines()[2]
+    assert "bilgi_amacli" not in wc.verdict(_perf(0.94, 1.32), {}, "cand-v1")
+
+
 def test_agree_dry_run_writes_cpu_half_only(tmp_path, monkeypatch):
     pytest.importorskip("onnxruntime")
     m = tiny_model_dir(tmp_path / "cand", "cand-v1")
@@ -269,11 +276,11 @@ def test_agree_without_tidl_provider_is_an_explicit_status(tmp_path, monkeypatch
 
 
 # ------------------------------------------------------------------------------------------ session script
-def _bundle(tmp_path):
+def _bundle(tmp_path, informational=False):
     _fake_val(tmp_path / "val.npz")
     xw, yw, _ = wm.val_windows(tmp_path / "val.npz")
     m = tiny_model_dir(tmp_path / "src" / "cand", "cand-v1")
-    man = wm.build_bundle({"cand": m}, xw, yw, tmp_path / "bundle", "test", "cand")
+    man = wm.build_bundle({"cand": m}, xw, yw, tmp_path / "bundle", "test", "cand", informational)
     mp = tmp_path / "bundle_manifest.json"
     mp.write_text(json.dumps(man))
     home = tmp_path / "home"
@@ -306,9 +313,10 @@ def test_session_script_help_and_plan(tmp_path):
     assert _run(tmp_path, "--budget-s", "1").returncode == 2 and _run(tmp_path, "--nope").returncode == 2
 
 
-def test_session_script_dry_run_end_to_end_cleans_up(tmp_path):
+@pytest.mark.parametrize("informational", [False, True])
+def test_session_script_dry_run_end_to_end_cleans_up(tmp_path, informational):
     pytest.importorskip("onnxruntime")
-    tgz, mp = _bundle(tmp_path)
+    tgz, mp = _bundle(tmp_path, informational)
     r = _run(tmp_path, "--dry-run", "--budget-s", "2", TINY_AERO_WIDE_MANIFEST=str(mp))
     assert r.returncode == 0, r.stdout + r.stderr
     assert "KURU ÇALIŞTIRMA" in r.stdout
@@ -318,6 +326,7 @@ def test_session_script_dry_run_end_to_end_cleans_up(tmp_path):
     assert all(v["arka_uclar"]["cpu"]["durum"] == "olculdu" for v in perf["varyantlar"])
     k = json.loads((out / "karar.json").read_text())
     assert k["gecerli"] is False and k["gecti"] is None and k["aday"] == "cand-v1"
+    assert k.get("bilgi_amacli", False) is informational and ("bilgi amaçlı" in r.stdout) is informational
     for name in ("uyum_cand.json", "uyum_model_juri.json"):
         u = json.loads((out / name).read_text())
         assert u["tidl"]["durum"] == "atlandı" and u["cpu"]["durum"] == "olculdu"

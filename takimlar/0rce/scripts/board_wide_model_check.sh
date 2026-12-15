@@ -23,7 +23,8 @@
 #      meşgul çekirdekler altında -> genis_perf.json
 #   3. uyum: scripts/wide_model_check.py agree, paketteki 258 doğrulama penceresi (test değil), aday ve çapa
 #      -> uyum_<model>.json
-#   4. karar: scripts/wide_model_check.py verdict -> karar.json, OZET.md
+#   4. karar: scripts/wide_model_check.py verdict -> karar.json, OZET.md. Paket listesinde "bilgi_amacli": true
+#      ise (aday kart dışı A–C'yi geçmedi) D yalnızca bilgi amaçlı yazılır; karar ve jüri modeli değişmez.
 # Ortam değişkenleri: TINY_AERO_BOARD_OUT (çıktı üst klasörü; varsayılan benchmarks/o1_<tarih>),
 #   TINY_AERO_PYTHON (python3), TINY_AERO_WIDE_MANIFEST (başka bir paket listesi; testler için),
 #   TINY_AERO_DRY_RUN=1 (--dry-run ile aynı).
@@ -181,6 +182,11 @@ B="$WORK/wide_model_bundle"
 CAND_KEY="$("$PY" -c 'import json,sys; print(json.load(open(sys.argv[1]))["aday"])' "$MANIFEST")" || exit 1
 [ -f "$B/models/$CAND_KEY/manifest.json" ] || { echo "HATA: pakette aday model yok: $CAND_KEY"; exit 1; }
 CAND_ID="$("$PY" -c 'import json,sys; print(json.load(open(sys.argv[1]))["model_version"])' "$B/models/$CAND_KEY/manifest.json")"
+INFO=()
+if [ "$("$PY" -c 'import json,sys; print(int(bool(json.load(open(sys.argv[1])).get("bilgi_amacli"))))' "$MANIFEST")" = 1 ]; then
+    INFO=(--informational)
+    echo "not: aday kart dışı A–C kuralını geçmedi; D yalnızca bilgi amaçlı ölçülür (karar değişmez)"
+fi
 echo "paket tamam: aday $CAND_ID ($NMOD model), SHA256 bundle_manifest.json ile aynı"
 T1=$(date +%s)
 
@@ -209,7 +215,8 @@ T3=$(date +%s)
 echo
 echo "== karar ($(date +%H:%M:%S))"
 "$PY" "$HERE/scripts/wide_model_check.py" verdict --perf "$OUT/genis_perf.json" --agree "$OUT/uyum_$CAND_KEY.json" \
-    --candidate "$CAND_ID" --out "$OUT/karar.json" --ozet "$OUT/OZET.md" || { [ "$rc" -eq 0 ] && rc=1; }
+    --candidate "$CAND_ID" --out "$OUT/karar.json" --ozet "$OUT/OZET.md" ${INFO[@]+"${INFO[@]}"} \
+    || { [ "$rc" -eq 0 ] && rc=1; }
 T4=$(date +%s)
 
 COMMIT="$(git -c safe.directory='*' -C "$HERE" rev-parse HEAD 2>/dev/null || echo unknown)"

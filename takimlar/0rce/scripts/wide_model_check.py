@@ -116,7 +116,9 @@ def _variant(perf: Dict[str, Any], vid: str) -> Optional[Dict[str, Any]]:
     return None
 
 
-def verdict(perf: Dict[str, Any], agree: Dict[str, Any], candidate: str) -> Dict[str, Any]:
+def verdict(perf: Dict[str, Any], agree: Dict[str, Any], candidate: str, informational: bool = False) -> Dict[str, Any]:
+    """``informational``: the candidate did not pass rules A-C off-board, so D is measured for information only
+    and cannot change the decision (docs/adr/0026: no optional model folder)."""
     v = _variant(perf, candidate) or {}
     ab = v.get("arka_uclar") or {}
     t, c = (ab.get("tidl") or {}), (ab.get("cpu") or {})
@@ -135,6 +137,10 @@ def verdict(perf: Dict[str, Any], agree: Dict[str, Any], candidate: str) -> Dict
     valid = valid_perf and valid_agree
     out = {"adr": "docs/adr/0026-wide-model-accelerator.md", "kural": "D", "aday": candidate, "kontroller": checks,
            "gecerli": valid, "gecti": (checks["gecikme"]["gecti"] and checks["uyum"]["gecti"]) if valid else None}
+    if informational:
+        out["bilgi_amacli"] = True
+        out["not"] = ("aday kart dışı A–C kuralını geçmedi (ADR-0026 sonucu olumsuz); bu ölçüm yalnızca bilgi "
+                      "amaçlıdır, karar ve jüri modeli değişmez")
     if not valid:
         out["uyari"] = ("geçerli bir O1 TIDL ölçümü yok (kuru çalıştırma, kart dışı ya da TIDL açılmadı): "
                         "bu dosya ADR-0026 (D) sonucu DEĞİLDİR")
@@ -149,12 +155,16 @@ def ozet(k: Dict[str, Any]) -> str:
 
     head = ("**ADR-0026 (D): " + ("GEÇTİ" if k["gecti"] else "GEÇMEDİ") + "**" if k["gecerli"]
             else "**ADR-0026 (D): sonuç yok (geçerli O1 TIDL ölçümü değil)**")
+    if k.get("bilgi_amacli"):
+        head += " (bilgi amaçlı; aday A–C'yi geçmedi, karar değişmez)"
     lines = [f"# ADR-0026 kart denetimi: {k['aday']}", "", head, "",
              "| Kontrol | Değer | Koşul | Sonuç |", "|---|---|---|---|",
              f"| Gecikme (boşta, batch 1) | TIDL {f(g['tidl_p50_ms'])} ↔ CPU {f(g['cpu_p50_ms'])} ms | {g['kosul']} | "
              f"{f(g['gecti'], '{}')} |",
              f"| TIDL ↔ CPU argmax uyumu | {f(u['argmax_uyumu'])} (n={u['n']}) | ≥ {u['esik']} | {f(u['gecti'], '{}')} |",
              ""]
+    if k.get("not"):
+        lines += [k["not"], ""]
     if k.get("uyari"):
         lines += [k["uyari"], ""]
     return "\n".join(lines)
@@ -163,7 +173,7 @@ def ozet(k: Dict[str, Any]) -> str:
 def cmd_verdict(a) -> int:
     perf = json.loads(Path(a.perf).read_text()) if Path(a.perf).is_file() else {}
     agree = json.loads(Path(a.agree).read_text()) if Path(a.agree).is_file() else {}
-    k = verdict(perf, agree, a.candidate)
+    k = verdict(perf, agree, a.candidate, a.informational)
     Path(a.out).write_text(json.dumps(k, ensure_ascii=False, indent=1) + "\n")
     if a.ozet:
         Path(a.ozet).write_text(ozet(k), encoding="utf-8")
@@ -186,6 +196,7 @@ def main(argv=None) -> int:
     v.add_argument("--candidate", required=True)
     v.add_argument("--out", required=True)
     v.add_argument("--ozet", default=None)
+    v.add_argument("--informational", action="store_true", help="candidate failed A-C: D for information only")
     a = ap.parse_args(argv)
     return cmd_agree(a) if a.cmd == "agree" else cmd_verdict(a)
 
