@@ -1,0 +1,38 @@
+{
+  "inputs": "adr28_E09w2_G4_test.npy",
+  "n": 258,
+  "max_abs_diff": 2.9362730979919434,
+  "mean_abs_diff": 0.5204455256462097,
+  "max_abs_diff_rel_to_logit_range": 0.27184383941808976,
+  "logit_range_cpu": [
+    -6.264365196228027,
+    4.53695821762085
+  ],
+  "argmax_agreement": 0.8992248062015504,
+  "argmax_class_counts_cpu": [
+    78,
+    94,
+    86
+  ],
+  "argmax_class_counts_tidl": [
+    103,
+    68,
+    87
+  ],
+  "providers_tidl_session": [
+    "TIDLExecutionProvider",
+    "CPUExecutionProvider"
+  ],
+  "mean_ms_cpu": 0.23685592089512553,
+  "mean_ms_tidl_emulation": 14.112610225529634,
+  "note": "x86 emulation timing is NOT indicative of C7x latency",
+  "ep_offload": {
+    "subgraphs": 1,
+    "offloaded": 11,
+    "total": 11
+  },
+  "saved_outputs": [
+    "s1_cpu.npy",
+    "s1_tidl.npy"
+  ]
+}

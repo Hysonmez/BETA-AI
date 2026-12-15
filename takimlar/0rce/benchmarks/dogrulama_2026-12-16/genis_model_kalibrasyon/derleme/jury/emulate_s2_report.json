@@ -1,0 +1,38 @@
+{
+  "inputs": "s2.npy",
+  "n": 510,
+  "max_abs_diff": 2.3054473400115967,
+  "mean_abs_diff": 0.23910565674304962,
+  "max_abs_diff_rel_to_logit_range": 0.2509420304071845,
+  "logit_range_cpu": [
+    -5.5580854415893555,
+    3.6290857791900635
+  ],
+  "argmax_agreement": 0.9882352941176471,
+  "argmax_class_counts_cpu": [
+    163,
+    177,
+    170
+  ],
+  "argmax_class_counts_tidl": [
+    163,
+    177,
+    170
+  ],
+  "providers_tidl_session": [
+    "TIDLExecutionProvider",
+    "CPUExecutionProvider"
+  ],
+  "mean_ms_cpu": 0.12568586012896368,
+  "mean_ms_tidl_emulation": 4.957267817328958,
+  "note": "x86 emulation timing is NOT indicative of C7x latency",
+  "ep_offload": {
+    "subgraphs": 1,
+    "offloaded": 14,
+    "total": 14
+  },
+  "saved_outputs": [
+    "s2_cpu.npy",
+    "s2_tidl.npy"
+  ]
+}

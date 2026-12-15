@@ -1,6 +1,7 @@
 # ADR-0028: Geniş model için INT8 kalibrasyon ızgarası (ön kayıt)
 
-- Durum: Kabul (ön kayıt). **Izgaradaki hiçbir hücre adaylar için derlenmeden ve emüle edilmeden önce yazıldı**
+- Durum: Kabul; sonuç **olumsuz** (12 hücrenin hiçbiri S1'de 0,99 uyumu geçmedi; model klasörü eklenmedi).
+  **Izgaradaki hiçbir hücre adaylar için derlenmeden ve emüle edilmeden önce yazıldı**
   (2026-12-15). "Karar" bölümü sonuçlar görüldükten sonra değiştirilmez; sapma olursa "Sonuç" bölümündeki
   "Plandan sapmalar"da gerekçesiyle yazılır.
 - İlgili: [ADR-0026](0026-wide-model-accelerator.md) (geniş model; sonuç **olumsuz**, (C) INT8 uyumu geçmedi),
@@ -126,10 +127,41 @@ etkinse ve kart bir O1 ise geçerlidir; kuru çalıştırma (`--dry-run`) hiçbi
   ARM64 konteynerde `--dry-run` ile denenir. D geçmezse klasör bir sonraki commit'te kaldırılır.
 - **S2 doğrulamazsa ya da seçilen hücre yoksa:** olumsuz sonuç raporlanır, model klasörü eklenmez.
 
-## Sonuç
+## Sonuç (2026-12-15): olumsuz; hiçbir hücre S1'i geçmedi, model klasörü eklenmedi
 
-(Sonuçlardan sonra eklenecek.)
+Kaynak: [`benchmarks/dogrulama_2026-12-16/genis_model_kalibrasyon/`](../../benchmarks/dogrulama_2026-12-16/genis_model_kalibrasyon/README.md)
+(`karar.json`, `secim_s1.json`, `kumeler.json`, `derleme/`). Derlemeler ön kayıt commit'i 1932544'ten sonra
+koşuldu. Test verisi okunmadı; `model/`, varsayılan model klasörü, sensör zinciri ve arka uç politikası değişmedi.
+Her hücrede derleme ve emülasyon 1 alt-graf, 11/11 düğüm C7x'te.
+
+| Hücre | E09w2 S1 uyum (n=258) | E09w4 S1 uyum (n=258) |
+|---|---|---|
+| G0 (ADR-0026) | 0,9574 (247) | 0,9767 (252) |
+| G1 (510 kare, 25 yineleme) | 0,9186 (237) | 0,9225 (238) |
+| G2 (G1 + kanal başına ağırlık) | 0,9186 (237) | 0,9225 (238) |
+| G3 (G1 + ilk evrişim ve doğrusal 16 bit) | 0,8992 (232) | 0,9264 (239) |
+| G4 (G1 + üç evrişim ve doğrusal 16 bit) | 0,8992 (232) | 0,9264 (239) |
+| G5 (G1 + `tensor_bits=16`) | 0,9070 (234) | 0,9264 (239) |
+| Eşik | ≥ 0,99 (256/258) | ≥ 0,99 |
+
+- **Seçilen hücre yok → sonuç olumsuz.** Kural 4 gereği S2'ye adaylar için hiç bakılmadı; `model_genis/`
+  eklenmedi; kart kuralı D ölçülmeyecek ve kart betiği değiştirilmedi.
+- G0, ADR-0026'nın emülasyon çıktılarını birebir yeniden üretti (en büyük/ortalama fark, sınıf sayıları, uyum).
+- Okuma (karara girmez; neden ayrılmadı): daha çok kalibrasyon verisi ve yineleme uyumu düşürdü, kanal başına
+  ağırlık çıktıyı hiç değiştirmedi, tam 16 bit bile 0,907 / 0,926'da kaldı. Uyumsuzluk yalnızca 8 bit
+  çözünürlüğünden gelmiyor; kalibrasyondan türeyen etkinlik aralıkları (kırpma/doyma) olası bir açıklama ama bu
+  çalışmada denenmedi. Bu ızgarayla geniş adaylar TIDL'de FP32 kararlarını jüri modeli kadar korumuyor.
+- Bilgi: emüle INT8 − FP32 macro F1 (S1, doğrulama etiketleri) G0'da +0,012 / +0,016, 16 bit hücrelerde
+  E09w2 −0,017, E09w4 +0,003. Jüri modelinin gönderilen artefaktları aynı emülasyonda S1 0,9922 (256/258), S2
+  **0,9882 (504/510)**: jüri modeli de S2 eşiğinin (505/510) altında kalıyor. Eşik ön kayıtta sabitlendiği için
+  değiştirilmedi; adaylar S1'de kaldığı için sonucu etkilemez, ama ileride benzer bir kuralın S2 eşiği jüri
+  modelinin kendi uyumuna göre seçilmelidir.
 
 ### Plandan sapmalar
 
-(Sonuçlardan sonra eklenecek.)
+1. **Izgara sürücüsündeki bir kabuk hatası:** ilk koşuda yalnızca G0 hücreleri çalıştı (`while read` döngüsünde
+   `ssh` standart girdiyi tüketti); G1–G5 aynı komutlarla `< /dev/null` eklenerek yeniden başlatıldı. Hiçbir
+   hücre iki kez koşulmadı ya da değiştirilmedi; G0 sonuçları ilk koşudandır.
+2. **Seçenek sondası** ön kayıttan önce eğitilmemiş bir modelle yapıldı (yukarıda "Seçenek araştırması"); aday
+   ağırlıklarıyla değil. Bu bir sapma değil, kayıt içindir.
+3. Başka sapma yok: ızgara, kümeler ve kural ön kayıttaki gibi uygulandı; sonuçlardan sonra ek hücre denenmedi.
