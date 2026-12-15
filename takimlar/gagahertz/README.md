@@ -100,10 +100,7 @@ Aşağıdaki test sayıları float ONNX modelinindir (PC, 403 klip; [docs/hata-a
   - Uzman doğrulaması olmadan tür varlığı kanıtı ya da birey sayımı.
 - **Bilinen zayıflıklar:**
   - *Az eğitim verili türler.* Eğitimde en az kaydı olan iki tür, *Spilopelia senegalensis* (15 kayıt) ve
-    *Pycnonotus xanthopygos* (17), 10'ar test klibinin hiçbirinde ilk sırada bulunamadı.
-  - *`kus_yok` güvenilir değil.* 10 `kus_yok` klibinin 6'sına kuş dendi (yanlış alarm); 9 kuş klibine de `kus_yok`
-    dendi. Bu sınıf çekirge, kurbağa, yarasa ve kara memelisi sesleriyle eğitildi; insan konuşması, rüzgâr ve trafik
-    için ayrıca veri toplanmadı.
+    *Pycnonotus xanthopygos* (17), 10'ar test klibinin hiçbirinde ilk sırada 
   - *Alan kayması.* Eğitim verisinin çoğu Xeno-canto, test ise çoğunlukla telefon kaydıdır: top-1 doğrulamada 0,814,
     testte 0,638.
   - *Düşük olasılıklı tahminler.* Olasılığı en az 0,5 olan 240 klipte (%60) top-1 0,838'dir; canlı demo bu yüzden
