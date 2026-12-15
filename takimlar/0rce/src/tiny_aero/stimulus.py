@@ -302,6 +302,9 @@ class InjectingProvider(SensorProvider):
             meta["injected"] = True
             meta["simule"] = True
             meta["fault"] = kind
+            # real activation instant: for dropout this is the first SKIPPED sample, ~12 periods before the
+            # delivered sample that carries the label (informational; the pre-registered K1 rule is unchanged)
+            meta["fault_t_on"] = self._t_on
             dt = s.t_mono - self._t_on
             if kind == "inject-vibration":
                 w = 2 * math.pi * self.vib_hz * dt + self._phase

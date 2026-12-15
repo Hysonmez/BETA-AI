@@ -16,7 +16,10 @@ import argparse
 import gzip
 import json
 import math
+import os
+import subprocess
 import sys
+import time
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
@@ -135,9 +138,12 @@ def score(recs: List[dict], p: Dict[str, float]) -> Dict[str, object]:
     src = next((w.get("source") for w in wins), None)
 
     faults = []  # (name, start, stop)
+    t_on_real: Dict[str, float] = {}  # informational: logged activation instant (newer logs only)
     for i, r in enumerate(stim):
         mode = str(r.get("mode", ""))
         if r.get("active") and mode.startswith("on:"):
+            if r.get("fault_t_on") is not None:
+                t_on_real[mode[3:]] = float(r["fault_t_on"])
             stop = stim[i + 1]["t_mono"] if i + 1 < len(stim) else None
             faults.append((mode[3:], float(r["t_mono"]), None if stop is None else float(stop)))
     names = [f[0] for f in faults]
@@ -177,6 +183,8 @@ def score(recs: List[dict], p: Dict[str, float]) -> Dict[str, object]:
             ok_ev = len(aw) >= 2 and ev is not None and ev["t_mono"] <= aw[1]["t_mono"]
             d.update(tampon_sifirlama_t=None if rs is None else rs["t_mono"], ilk_pencere_timestamp_gap=gap,
                      sensor_invalid_t=None if ev is None else ev["t_mono"], gecti=rs is not None and gap and ok_ev)
+            if name in t_on_real:  # informational only, not part of the verdict: K1 is measured from 'start'
+                d.update(gercek_baslangic_t=t_on_real[name], baslangic_kaymasi_s=round(start - t_on_real[name], 6))
         elif name == "saturate":
             sat = bool(aw) and "saturation" in (aw[0].get("issues") or [])
             d.update(ilk_pencere_saturation=sat, gecti=sat)
@@ -251,6 +259,19 @@ class _Until:
         return self.clock() >= self.t_end
 
 
+def _git_sha() -> str:
+    """Commit of the code that ran: $TINY_AERO_GIT_SHA (e.g. passed into a container without .git), else git."""
+    sha = os.environ.get("TINY_AERO_GIT_SHA", "").strip()
+    if sha:
+        return sha
+    try:
+        r = subprocess.run(["git", "-C", str(HERE), "rev-parse", "--short", "HEAD"], capture_output=True,
+                           text=True, timeout=10)
+        return r.stdout.strip() or "bilinmiyor"
+    except (OSError, subprocess.SubprocessError):
+        return "bilinmiyor"
+
+
 def simulate(out: str, model_dir: Optional[str] = None, seed: int = 0, plan=None,
              health_cfg=None) -> Dict[str, object]:
     """Fast off-board run of the timeline: SimClock + simulated ICM-20948 + the real driver + InjectingProvider +
@@ -291,7 +312,8 @@ def simulate(out: str, model_dir: Optional[str] = None, seed: int = 0, plan=None
     mon = Monitor(model, stride=STRIDE, health_cfg=health_cfg) if health_cfg is not None else None
     with open(out, "w", encoding="utf-8") as fh, inj:
         lg = JsonlLogger(fh)
-        lg.write("simulation", {"adr": "ADR-0029", "simule": True, "not": NOTE, "seed": seed,
+        lg.write("simulation", {"adr": "ADR-0029", "simule": True, "not": NOTE, "seed": seed, "git": _git_sha(),
+                                "utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                                 "plan": [[d, c] for d, c in plan]})
         stats = run_stream(inj, model, lg, stride=STRIDE, stop=_Until(clock, t0 + acc), measure_e2e=False,
                            spectrum_every_s=0, monitor=mon)

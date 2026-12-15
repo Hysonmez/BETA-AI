@@ -70,7 +70,10 @@ BG=()
 cleanup() {
     local p
     [ -w "$CTL" ] && printf 'off\n' > "$CTL" 2>/dev/null
-    for p in ${BG[@]+"${BG[@]}"}; do kill "$p" 2>/dev/null || true; done
+    for p in ${BG[@]+"${BG[@]}"}; do
+        pkill -P "$p" 2>/dev/null || true   # children first (e.g. the timeline's running sleep)
+        kill "$p" 2>/dev/null || true
+    done
     rm -f "$CTL"
 }
 trap cleanup EXIT
@@ -92,7 +95,7 @@ ortam() {
         echo "edgeai paketi: $(dpkg-query -W -f='${Package} ${Version}' t3-gem-o1-edgeai 2>/dev/null || echo yok)"
         echo "root: $([ "$(id -u)" -eq 0 ] && echo evet || echo HAYIR)"
         echo "spidev0.3: $([ -e /dev/spidev0.3 ] && echo var || echo YOK)"
-        echo "git: $(git -C "$REPO" rev-parse --short HEAD 2>/dev/null || echo bilinmiyor)"
+        echo "git: ${TINY_AERO_GIT_SHA:-$(git -C "$REPO" rev-parse --short HEAD 2>/dev/null || echo bilinmiyor)}"
         echo "kip: $([ "$DRY" -eq 1 ] && echo 'KURU ÇALIŞTIRMA (simüle IMU, CPU)' || echo kart); arka uç: $BE"
         echo "veri: enjekte arızalar SİMÜLASYON VERİSİDİR (kaynak +inject, günlükte simule)"
         python3 -c "import onnxruntime as o; print('onnxruntime', o.__version__, o.get_available_providers())"
@@ -127,7 +130,7 @@ fault_run() {
     pid=$!; BG+=("$pid")
     play_timeline "$log" "$pid" & tl=$!; BG+=("$tl")
     wait "$pid"; rc=$?
-    kill "$tl" 2>/dev/null; wait "$tl" 2>/dev/null
+    pkill -P "$tl" 2>/dev/null; kill "$tl" 2>/dev/null; wait "$tl" 2>/dev/null
     [ "$rc" -eq 0 ] || { tail -5 "$OUT/ariza_konsol.txt"; return "$rc"; }
     return 0
 }
@@ -153,6 +156,10 @@ PYEOF
 
 T0=$(date +%s)
 step "ortam" ortam
+if [ "$DRY" -eq 0 ] && [ "${STEPS[${#STEPS[@]}-1]}" != "| ortam | tamam |" ]; then
+    echo "ortam denetimi geçmedi (root ve /dev/spidev0.3 gerekli); canlı koşu başlatılmadı." >&2
+    exit 1
+fi
 step "canlı koşu: dört enjekte arıza (SİMÜLASYON VERİSİ)" fault_run
 step "karar (ADR-0029 K1-K4)" verdict
 

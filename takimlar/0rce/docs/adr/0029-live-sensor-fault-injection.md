@@ -173,3 +173,26 @@ Kart dışı, 2026-12-15; dosyalar `benchmarks/dogrulama_2026-12-16/sensor_ariza
 - **Koşulardan sonra yalnızca tip düzeltmesi:** koşular `1c677ba` kodu ile yapıldı; sonra mypy tabanı için iki satır
   tip daraltması eklendi (`3811150`: donma tutulan örneği ve `stimulus` kaydındaki `fault` alanı için `None`
   denetimi). Etkin bir donmada tutulan örnek her zaman doludur; davranış değişmez, koşular yinelenmedi.
+- **İnceleme sonrası notlar (koşular ve karar değişmez):**
+  - *Kesinti başlangıcı:* puanlamada kesintinin "başlangıcı", `stimulus` kaydının `t_mono`'sudur; bu kayıt
+    boşluktan SONRA teslim edilen ilk örnekle yazılır. Gerçek etkinleşme anı (atlanan ilk örnek) bundan 12 periyot
+    (≈ 32 ms) öncedir ve arşivlenen günlüklerde kayıtlı değildir. Aynı örnek tampon sıfırlamasını da tetiklediği
+    için K1'deki "sıfırlama başlangıçtan en çok 1 periyot uzakta" koşulu tanım gereği sağlanır (arşivdeki tüm
+    koşularda fark 0); bu alt koşul bağımsız bir kanıt değildir. K1/K2/K4'ün kesinti ölçümleri bu kaydırılmış
+    başlangıçtan yapılmıştır. K1 kuralı değiştirilmedi. Bundan sonraki enjeksiyon günlüklerinde `stimulus` kaydı
+    ek olarak `fault_t_on` (gerçek etkinleşme anı) taşır; `score` bunu yalnızca bilgi amaçlı
+    `gercek_baslangic_t` / `baslangic_kaymasi_s` olarak yazar, karara katmaz. Arşivdeki dört günlük güncel kodla
+    yeniden puanlandığında `karar.json` dosyaları (`gunluk` dosya adı dışında) birebir aynı çıktı.
+  - *Bağlam'daki 600 s dinlenme kanıtı FIFO kipindedir:* `rest_dlpf_ozet.json` koşusu donanım FIFO okuma kipiyle
+    yapıldı (konsol: "IMU read mode: fifo"; 2 FIFO sıfırlaması, 33 düşen örnek). Kart betiği ise jürinin
+    varsayılan yoklama kipini kullanır; adım 2'yi kaldıran zamanlama boşlukları da bu kiptedir. Yoklama kipinde
+    120 s'lik dinlenme kartta hiç ölçülmedi; kart K3 sonucu gerçekten açıktır, temiz bir sonuç beklenmemelidir.
+  - *Commit kaydı eksik:* "koşular `1c677ba` ile yapıldı" ifadesi zaman sırasına dayanır (ARM64 koşusu
+    19:56:45Z'de, `1c677ba` commit'inden 40 s sonra başladı), arşiv dosyalarına değil. ARM64 konteynerinde `.git`
+    olmadığı için `ortam.txt` "git: bilinmiyor" yazar; benzetici günlüğü ve karar dosyası commit ya da zaman
+    içermez; yalnızca plan dışı Mac koşusu `git: 1c677ba` kaydeder. Adım 1'in uygulama commit'inden sonra
+    yapıldığı dosyalardan gösterilemez. Sonraki koşular için: `ortam` ve `simulate` önce `TINY_AERO_GIT_SHA`
+    ortam değişkenini okur (konteynere geçirilebilir), `simulation` kaydı artık `git` ve `utc` alanlarını yazar.
+  - *Kart betiği:* kartta (kuru çalıştırma değilken) `ortam` adımı geçmezse (root değil ya da `/dev/spidev0.3`
+    yok) betik canlı koşuyu başlatmadan kod 1 ile çıkar; çıkışta arka plan süreçlerinin çocukları (zaman
+    çizelgesinin bekleyen `sleep`'i) da durdurulur.

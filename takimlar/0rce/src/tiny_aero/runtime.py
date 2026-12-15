@@ -272,6 +272,8 @@ def run_stream(samples: Iterable[SensorSample], model: OnnxModel, logger: JsonlL
                        "source": s.source}
                 if injecting:
                     rec.update(simule=True, fault=(s.meta or {}).get("fault"))
+                    if (s.meta or {}).get("fault_t_on") is not None:
+                        rec["fault_t_on"] = s.meta["fault_t_on"]
                 logger.write("stimulus", rec)
             resets = win.resets
             out = win.push(s)

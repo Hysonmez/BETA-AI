@@ -271,3 +271,45 @@ def test_board_script_usage_and_rules():
     assert "/boot" in text and "sensor_ariza" in text and "dryrun" in text and "rm -f \"$CTL\"" in text
     low = text.lower()
     assert "claude" not in low and "anthropic" not in low
+
+
+def test_dropout_logs_real_activation_instant_before_first_delivered_sample():
+    _, before, on, _after = _collect("inject-dropout", n_on=40)
+    t_on = on[0].meta["fault_t_on"]
+    # the first skipped sample is one period after the last delivered one; the label rides on the sample after the gap
+    assert t_on == pytest.approx(before[-1].t_mono + PER, rel=1e-6)
+    assert on[0].t_mono - t_on == pytest.approx(DROPOUT_FIRST_DROP * PER, rel=1e-3)
+    assert all(s.meta["fault_t_on"] == t_on for s in on)
+    _, _b, fr, _a = _collect("inject-freeze", n_on=5)
+    assert fr[0].meta["fault_t_on"] == fr[0].t_mono
+
+
+def test_score_reports_dropout_start_shift_informationally(short_run):
+    gate, p, recs, _bad, _info = short_run
+    st = [r for r in recs if r.get("kind") == "stimulus" and r.get("mode") == "on:dropout"]
+    assert st and st[0]["fault_t_on"] < st[0]["t_mono"]
+    sim = next(r for r in recs if r.get("kind") == "simulation")
+    assert sim["git"] and sim["utc"].endswith("Z")
+    res = gate.score(recs, p)
+    d = res["K1"]["dropout"]
+    assert d["baslangic_kaymasi_s"] == pytest.approx(DROPOUT_FIRST_DROP * PER, rel=1e-3)
+    old = [{k: v for k, v in r.items() if k != "fault_t_on"} for r in recs]  # logs from before this field
+    res_old = gate.score(old, p)
+    assert "gercek_baslangic_t" not in res_old["K1"]["dropout"]
+    for r in (res, res_old):  # verdict does not depend on the informational field
+        r["K1"]["dropout"].pop("gercek_baslangic_t", None)
+        r["K1"]["dropout"].pop("baslangic_kaymasi_s", None)
+    assert res == res_old
+
+
+def test_board_script_stops_before_live_run_when_environment_check_fails(tmp_path):
+    sh = TEAM / "scripts" / "board_sensor_fault_check.sh"
+    text = sh.read_text()
+    assert '"| ortam | tamam |"' in text and "pkill -P" in text and "TINY_AERO_GIT_SHA" in text
+    import os
+    if os.geteuid() == 0 or Path("/dev/spidev0.3").exists():
+        pytest.skip("board-like host")
+    env = dict(os.environ, TINY_AERO_BOARD_OUT=str(tmp_path))
+    r = subprocess.run(["bash", str(sh)], capture_output=True, text=True, env=env, timeout=120)
+    assert r.returncode == 1 and "canlı koşu başlatılmadı" in r.stderr
+    assert not (tmp_path / "sensor_ariza" / "ariza.jsonl").exists()

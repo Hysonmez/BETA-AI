@@ -42,6 +42,17 @@ enjeksiyon kodunun hatası değildir; ama ADR-0029'un "kart dışı kapı geçme
 (`benchmarks/o1_2026-12-11/`, 234 pencere, hepsi boşta); 120 s'lik fazlarda boşluk olup olmayacağı kart koşusuyla
 görülecek.
 
+## İnceleme sonrası notlar
+
+- Kesinti için puanlamadaki başlangıç, boşluktan sonra teslim edilen ilk örnektir (`stimulus` kaydı); gerçek
+  etkinleşme 12 periyot (≈ 32 ms) öncedir ve bu günlüklerde kayıtlı değildir. "Tampon sıfırlama başlangıçtan en çok
+  1 periyot uzakta" alt koşulu bu yüzden tanım gereği sağlanır. Yeni günlüklerde `fault_t_on` alanı bunu kaydeder
+  (bilgi amaçlı; karar kuralı değişmedi). Ayrıntı: ADR-0029 "Plandan sapmalar".
+- Commit kaydı: `kuru_calistirma_arm64*/ortam.txt` "git: bilinmiyor" yazar (konteynerde `.git` yok);
+  `benzetici.jsonl.gz` ve `benzetici_karar.json` commit ya da zaman içermez. "Koşular `1c677ba` ile" ifadesi zaman
+  sırasına dayanır; yalnızca `kuru_calistirma_mac/ortam.txt` commit'i kaydeder.
+- Dört günlük güncel kodla yeniden puanlandı: kararlar ve tüm alanlar (`gunluk` dosya adı dışında) aynı.
+
 ## Dosyalar
 
 - `benzetici.jsonl.gz`, `benzetici_karar.json`: adım 1 (`python3 scripts/sensor_fault_gate.py simulate --seed 0`).
