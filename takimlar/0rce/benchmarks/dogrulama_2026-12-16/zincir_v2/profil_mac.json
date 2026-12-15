@@ -1,0 +1,182 @@
+{
+ "what": "ADR-0027 E2 profile: sensor chain v1 vs v2 on the register-map simulator",
+ "label": "SIMULATOR, NOT A BOARD MEASUREMENT",
+ "environment": "gelistirme Mac'i (arm64, macOS), simulator",
+ "platform": {
+  "machine": "arm64",
+  "python": "3.10.16",
+  "system": "Darwin"
+ },
+ "git_commit": "e5215cf",
+ "chain": "ardupilot-1125",
+ "seconds_chip_time": 60.0,
+ "repeats": 5,
+ "median": {
+  "v1": {
+   "cpu_excl_transport_us_per_input": 7.69279136051218,
+   "cpu_total_us_per_input": 14.121974875562938,
+   "transport_calls_per_input": 0.5,
+   "transfers_per_input": 0.5
+  },
+  "v2": {
+   "cpu_excl_transport_us_per_input": 3.099811092675202,
+   "cpu_total_us_per_input": 9.233055330054516,
+   "transport_calls_per_input": 0.25,
+   "transfers_per_input": 0.37588883621711305
+  }
+ },
+ "ratio_v2_over_v1": {
+  "cpu_excl_transport_us_per_input": 0.40295010580773366,
+  "cpu_total_us_per_input": 0.6538076587313333,
+  "transport_calls_per_input": 0.5,
+  "transfers_per_input": 0.7517776724342261
+ },
+ "same_output_v1_v2": true,
+ "runs": {
+  "v1": [
+   {
+    "impl": "v1",
+    "outputs": 22500,
+    "input_frames": 67504,
+    "bursts": 8438,
+    "cpu_s": 0.980205958,
+    "transport_cpu_s": 0.44478262699999016,
+    "transport_calls": 33752,
+    "transfers": 33752,
+    "cpu_excl_transport_us_per_input": 7.931727468002041,
+    "cpu_total_us_per_input": 14.520709261673382,
+    "transport_calls_per_input": 0.5,
+    "transfers_per_input": 0.5
+   },
+   {
+    "impl": "v1",
+    "outputs": 22500,
+    "input_frames": 67504,
+    "bursts": 8438,
+    "cpu_s": 0.9320954580000003,
+    "transport_cpu_s": 0.42252542599998644,
+    "transport_calls": 33752,
+    "transfers": 33752,
+    "cpu_excl_transport_us_per_input": 7.548738326617887,
+    "cpu_total_us_per_input": 13.808003347949754,
+    "transport_calls_per_input": 0.5,
+    "transfers_per_input": 0.5
+   },
+   {
+    "impl": "v1",
+    "outputs": 22500,
+    "input_frames": 67504,
+    "bursts": 8438,
+    "cpu_s": 0.9189730409999997,
+    "transport_cpu_s": 0.4185844439999995,
+    "transport_calls": 33752,
+    "transfers": 33752,
+    "cpu_excl_transport_us_per_input": 7.4127251273998604,
+    "cpu_total_us_per_input": 13.613608689855411,
+    "transport_calls_per_input": 0.5,
+    "transfers_per_input": 0.5
+   },
+   {
+    "impl": "v1",
+    "outputs": 22500,
+    "input_frames": 67504,
+    "bursts": 8438,
+    "cpu_s": 0.9856210000000001,
+    "transport_cpu_s": 0.4481550779999415,
+    "transport_calls": 33752,
+    "transfers": 33752,
+    "cpu_excl_transport_us_per_input": 7.961986282295251,
+    "cpu_total_us_per_input": 14.600927352453189,
+    "transport_calls_per_input": 0.5,
+    "transfers_per_input": 0.5
+   },
+   {
+    "impl": "v1",
+    "outputs": 22500,
+    "input_frames": 67504,
+    "bursts": 8438,
+    "cpu_s": 0.9532897920000005,
+    "transport_cpu_s": 0.4339956039999864,
+    "transport_calls": 33752,
+    "transfers": 33752,
+    "cpu_excl_transport_us_per_input": 7.69279136051218,
+    "cpu_total_us_per_input": 14.121974875562938,
+    "transport_calls_per_input": 0.5,
+    "transfers_per_input": 0.5
+   }
+  ],
+  "v2": [
+   {
+    "impl": "v2",
+    "outputs": 22500,
+    "input_frames": 67504,
+    "bursts": 8438,
+    "cpu_s": 0.62016125,
+    "transport_cpu_s": 0.4126828789999941,
+    "transport_calls": 16876,
+    "transfers": 25374,
+    "cpu_excl_transport_us_per_input": 3.073571506873754,
+    "cpu_total_us_per_input": 9.187029657501778,
+    "transport_calls_per_input": 0.25,
+    "transfers_per_input": 0.37588883621711305
+   },
+   {
+    "impl": "v2",
+    "outputs": 22500,
+    "input_frames": 67504,
+    "bursts": 8438,
+    "cpu_s": 0.6049611669999999,
+    "transport_cpu_s": 0.4046732280000058,
+    "transport_calls": 16876,
+    "transfers": 25374,
+    "cpu_excl_transport_us_per_input": 2.9670529005687674,
+    "cpu_total_us_per_input": 8.961856586276367,
+    "transport_calls_per_input": 0.25,
+    "transfers_per_input": 0.37588883621711305
+   },
+   {
+    "impl": "v2",
+    "outputs": 22500,
+    "input_frames": 67504,
+    "bursts": 8438,
+    "cpu_s": 0.6500333749999996,
+    "transport_cpu_s": 0.43190487799998856,
+    "transport_calls": 16876,
+    "transfers": 25374,
+    "cpu_excl_transport_us_per_input": 3.2313418019674542,
+    "cpu_total_us_per_input": 9.629553433870578,
+    "transport_calls_per_input": 0.25,
+    "transfers_per_input": 0.37588883621711305
+   },
+   {
+    "impl": "v2",
+    "outputs": 22500,
+    "input_frames": 67504,
+    "bursts": 8438,
+    "cpu_s": 0.623268167,
+    "transport_cpu_s": 0.41401851900005315,
+    "transport_calls": 16876,
+    "transfers": 25374,
+    "cpu_excl_transport_us_per_input": 3.099811092675202,
+    "cpu_total_us_per_input": 9.233055330054516,
+    "transport_calls_per_input": 0.25,
+    "transfers_per_input": 0.37588883621711305
+   },
+   {
+    "impl": "v2",
+    "outputs": 22500,
+    "input_frames": 67504,
+    "bursts": 8438,
+    "cpu_s": 0.6553716659999989,
+    "transport_cpu_s": 0.4341060160000012,
+    "transport_calls": 16876,
+    "transfers": 25374,
+    "cpu_excl_transport_us_per_input": 3.2778153887176704,
+    "cpu_total_us_per_input": 9.70863454017538,
+    "transport_calls_per_input": 0.25,
+    "transfers_per_input": 0.37588883621711305
+   }
+  ]
+ },
+ "note": "cpu_excl_transport = thread CPU time of the read loop minus the time inside the simulated SPI transport (the simulator's own cost); transport_calls = ioctl-equivalents (one per xfer, one per xfer_multi)"
+}
