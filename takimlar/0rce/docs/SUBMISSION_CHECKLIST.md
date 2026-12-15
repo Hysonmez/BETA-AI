@@ -1,6 +1,6 @@
 # Teslim kontrol listesi
 
-Son güncelleme: 2026-12-14. **Son teslim: 20 Aralık 2026, 23.59 TSİ** (başvuru formu + resmî repoya PR; sonra
+Son güncelleme: 2026-12-15. **Son teslim: 20 Aralık 2026, 23.59 TSİ** (başvuru formu + resmî repoya PR; sonra
 kabul edilmez; organizatör açıklaması, katılımcı WhatsApp grubu, 2026-12-15: başvuru T3 KYS formuyla yapılır, proje fork'tan resmî repoya (t3gemstone/challenge-01) PR açılarak teslim edilir). Her madde [`COMPETITION_COMPLIANCE.md`](COMPETITION_COMPLIANCE.md) satır numarasına (No)
 bağlıdır; kabul testi oradadır. Sahip: **Kaptan** = Takım Kaptanı (hesap, form, GitHub ayarları);
 **Yazılım** = yazılım ekibi. Engeller: [`BLOCKERS.md`](BLOCKERS.md).
@@ -44,6 +44,7 @@ bağlıdır; kabul testi oradadır. Sahip: **Kaptan** = Takım Kaptanı (hesap, 
 - [x] (Yazılım) `python3 olcum/kontrol.py --takim 0rce; echo $?` → `0` — No 35
 - [x] (Yazılım) `python -m pytest tests -q` geçti (güncel sayı [`TESTING.md`](TESTING.md))
 - [x] (Yazılım) Test verisine her erişim [`EXPERIMENTS.md`](EXPERIMENTS.md) erişim kaydında; ham kanıt dizini [`../benchmarks/README.md`](../benchmarks/README.md)
+- [x] (Yazılım) README "Değerlendirme ölçütlerine göre kanıt" tablosu: her sayı aynı satırdaki kaynak dosyada birebir geçer (`python3 scripts/check_evidence_map.py` → 0 sorun; `tests/test_evidence_map.py`)
 - [x] (Yazılım) Üçüncü taraf veri setleri (UAV-FD, DronePropA; CC BY 4.0) README, [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) ve rapor Kaynakça'sında
 
 ## E. Demo videosu (2026-12-14'te çekildi; 2026-12-15'te YouTube'a yüklendi)
@@ -61,7 +62,7 @@ bağlıdır; kabul testi oradadır. Sahip: **Kaptan** = Takım Kaptanı (hesap, 
 ## F. GitHub ve teslim
 
 - [ ] (Yazılım) `tiny-aero/dev` → `main` birleştirildi; `git ls-remote origin main` = teslim commit'i — No 24, B7 (2026-12-13: `main` = `tiny-aero/dev` = `dd5a7b9`; son gün yeniden kontrol)
-- [ ] (Kaptan) Fork'ta **Actions** etkinleştirildi (2026-12-13: etkin) ve son push'ta "Takım klasörü kontrolü" yeşil (henüz hiç koşu yok) — No 23, B8
+- [x] (Kaptan) Fork'ta **Actions** etkinleştirildi (2026-12-13: etkin) ve son push'ta "Takım klasörü kontrolü" yeşil: 2026-12-15'te `main` ve `tiny-aero/dev` push'larında `completed success` (commit `c687313`; `gh run list`). Sonraki her push'ta yeniden bakılır — No 23, B8
 - [x] (Kaptan) Fork **public**: `gh repo view --json visibility -q .visibility` → `PUBLIC` (2026-12-13) — No 12
 - [ ] (Kaptan) Değişiklikler yalnızca `takimlar/0rce/` altında — No 11
 - [ ] (Kaptan) Tüm üyeler T3 Gemstone Forum üyesi; profil bağlantıları hazır — No 45

@@ -1,6 +1,6 @@
 # Proje durumu
 
-Son güncelleme: 2026-12-14. Genel durum: **YAZILIM HAZIR / `main` GERÇEK O1'DE TEMİZ KLONDAN YENİDEN DOĞRULANDI (2026-12-14) / DEMO VİDEOSU ÇEKİLDİ, YÜKLEME VE BAĞLANTI BEKLİYOR**.
+Son güncelleme: 2026-12-15. Genel durum: **YAZILIM HAZIR / `main` GERÇEK O1'DE TEMİZ KLONDAN YENİDEN DOĞRULANDI (2026-12-14) / DEMO VİDEOSU YAYIMLANDI (LİSTE DIŞI) / RESMÎ REPOYA PR BEKLİYOR**.
 
 Kısaca: ilk uzaktan erişim oturumunda resmî `calistir.py` kartta TIDL ile `basarili` döndü
 ([`benchmarks/o1_2026-12-11/README.md`](../benchmarks/o1_2026-12-11/README.md)). İkinci oturumda (2026-12-14)
@@ -44,7 +44,7 @@ Video YouTube'a liste dışı yüklendi: https://youtu.be/DUqiuAoEDVY. Teslim so
 
 - Sensör zinciri eşlenmiş dış doğrulama (ADR-0019, ön kayıtlı, tek çalıştırma): girdi genliği eşlendiğinde de sınıflandırıcı AUROC 0,449 (≤ 0,60); "platform sınırı" yargısı korundu. Öğren ve izle SP2'de 0,74–0,90, SP1'de 0,58–0,66; karıştırıcı nedeniyle aktarılabilirlik kanıtı sayılmadı (`benchmarks/dis_dogrulama_dronepropa_v2.json`).
 
-- Alan içi istatistiksel sağlamlık (ADR-0020, test verisine dokunulmadı, tek tohum): LOMO gerçek veri F1 ortancası resmî 0,5624 / 2 sınıf 0,7399, test 0,9249 aralığın üstünde (başlık iyimser); OOF'ta (6, 3) 29 yanlış alarm bölümü, bütçeye uyan aday yok, varsayılan değişmedi; öğren-izle ×1,5 eşiği oturumlar arasında yanlış alarm veriyor, CUSUM önerildi; darbe sınıfı kısa biçimlere genelleşiyor; şiddet uçuş kimliğinden ayrıştırılamadı (negatif kontrol 0,7219); DLPF öykünmesi mevcut ayarda ~0,10 kayıp (`benchmarks/dogrulama_2026-12-12/`).
+- Alan içi istatistiksel sağlamlık (ADR-0020, test verisine dokunulmadı; ADR-0020 analizleri tohum 1): LOMO gerçek veri F1 ortancası resmî 0,5624 / 2 sınıf 0,7399, test 0,9249 aralığın üstünde (başlık iyimser; LOMO tohum 2 ve 3 sonradan ADR-0022 (B) ile koşuldu: tohum ortalamalarının ortancası 2 sınıf 0,7327, resmî 0,5765, `benchmarks/dogrulama_2026-12-14/lomo_cnn_tohum_1_3.json`); OOF'ta (6, 3) 29 yanlış alarm bölümü, bütçeye uyan aday yok, varsayılan değişmedi; öğren-izle ×1,5 eşiği oturumlar arasında yanlış alarm veriyor, CUSUM önerildi; darbe sınıfı kısa biçimlere genelleşiyor; şiddet uçuş kimliğinden ayrıştırılamadı (negatif kontrol 0,7219); DLPF öykünmesi mevcut ayarda ~0,10 kayıp (`benchmarks/dogrulama_2026-12-12/`).
 
 - **Gerçek O1 oturumu (2026-12-11, uzaktan erişim kartı):** Edge AI paketi oturumda kuruldu (1 yeniden başlatma). Resmî `calistir.py` TIDL ile `basarili` (macro F1 0,9499, `tidl_aktif` 1, TIDL ↔ CPU uyumu 0,9833, 1,47 / 1,54 ms); canlı ICM-20948 375,0 Hz; öz-test tepkisi güçlü (ivme ~437–533 mg); TIDL + öz-test demo provası (cihaz anomalisi 0,60–0,92 s, dinlenmede yanlış bölüm 0); servis + MAVLink 60 s (1195 çerçeve, 0 hata); 15 dk TIDL dayanıklılık testi (yanlış alarm 0, RSS sabit 59,8 MB). Olumsuz bulgular: TIDL bu modelde CPU'dan hızlı değil (1,37 ↔ 1,06 ms) ve CPU yükünü azaltmıyor (%44,1 ↔ %40,9); yoklamalı okuma 15 dakikada pencerelerin %2,4'ünü geçersiz kıldı (`benchmarks/o1_2026-12-11/`). Oturumda bulunan çıktı yolu hatası `board_day.sh`'ta düzeltildi (`055f130`).
 
@@ -58,12 +58,14 @@ Video YouTube'a liste dışı yüklendi: https://youtu.be/DUqiuAoEDVY. Teslim so
 
 - Belgeler (2026-12-11): README'ye "Bir bakışta" bloğu, test erişim kaydının tamamlanması, DronePropA atfı, ham kanıt dizini (`benchmarks/README.md`), güven aralıkları (`benchmarks/guven_araliklari.json`), teknik rapora ADR-0017/0018.
 
+- Belgeler (2026-12-15): README'ye "Değerlendirme ölçütlerine göre kanıt" tablosu (organizatörün değerlendirme sayfasındaki hükümler aynen; her sayı aynı satırdaki kaynak dosyada birebir geçer, `scripts/check_evidence_map.py` ve `tests/test_evidence_map.py` denetler); uyumluluk No 4 düzeltildi (`src/` içinde üç ağ içe aktarımı var: yerel MAVLink UDP çıkışı, `host_id` özeti, yerel pano; hiçbiri jüri yolunda çalışmaz); "tek tohum" ifadeleri ADR-0022 (B) üç tohum sonucuyla güncellendi.
+
 ## Bekleyenler
 - Demo videosu: 2026-12-14'te çekildi, 2026-12-15'te YouTube'a liste dışı yüklendi (https://youtu.be/DUqiuAoEDVY); bağlantı README'de; PR açıklamasına da yazılacak ([BLOCKERS.md](BLOCKERS.md) B5).
 - FIFO kipi: kartta doğrulandı ama isteğe bağlı (varsayılan `poll`); dayanıklılık testi 240 s sürdü (15 dk değil); FIFO + öz-test yalnızca bir oturumda (demo çekimi, geçersiz pencere 0) sınandı ([LIMITATIONS.md](LIMITATIONS.md) md. 28, [BLOCKERS.md](BLOCKERS.md) B11).
-- ADR-0020 tohum 2 ve 3 (makine boşalınca; koşulamazsa sınırlama olarak kalır, LIMITATIONS md. 31).
+- Tohum değişkenliği: LOMO sınıflandırma için tohum 2 ve 3 koşuldu (ADR-0022 (B)); OOF alarm ve LOMO şiddet analizleri hâlâ yalnızca tohum 1 (LIMITATIONS md. 30, 31).
 - Uzaktan demo: demo uzaktan erişim kartında çekildi ve videoda uyarımın simüle olduğu yazılı; organizatör 2026-12-14'te uzaktan erişim kartlarında simüle olduğu belirtilen verinin kullanılabileceğini bildirdi (BLOCKERS B9).
-- Teslim: fork public ve `main` 2026-12-13 itibarıyla güncel; Actions etkin ama henüz koşu yok (B8); sonraki değişikliklerin `main`'e alınması ve resmî repoya PR (form gönderildi; [SUBMISSION_CHECKLIST.md](SUBMISSION_CHECKLIST.md)).
+- Teslim: fork public; fork'ta "Takım klasörü kontrolü" iş akışı 2026-12-15'te `main` ve `tiny-aero/dev` push'larında yeşil (`gh run list`; uyumluluk No 23); sonraki değişikliklerin `main`'e alınması ve resmî repoya PR (form gönderildi; [SUBMISSION_CHECKLIST.md](SUBMISSION_CHECKLIST.md)).
 
 ## Yeni bir kart oturumunda ilk komutlar
 Tam sıra: [DEMO_GUIDE.md](DEMO_GUIDE.md) §0.0.

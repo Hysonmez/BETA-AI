@@ -261,8 +261,9 @@ bulundu ve düzeltildi; düzeltilmiş betik aynı oturumda `basarili` verdi.
 ### 4.9 Alan içi istatistiksel sağlamlık (ADR-0020; test verisine dokunulmadı)
 
 Protokol sonuçlardan önce yazıldı (`docs/adr/0020-in-domain-statistical-rigour.md`); test uçuşları ve `test-seti/`
-hiçbir analizde yüklenmedi, çalışma zamanı varsayılanları değişmedi. Bütçe kuralı gereği yalnızca tohum 1 koştu;
-tohum değişkenliği ölçülmedi. Kaynak: `benchmarks/dogrulama_2026-12-12/`.
+hiçbir analizde yüklenmedi, çalışma zamanı varsayılanları değişmedi. Bütçe kuralı gereği bu bölümdeki analizler
+yalnızca tohum 1 ile koştu. LOMO sınıflandırma için tohum 2 ve 3 sonradan koşuldu (Bölüm 4.11, ADR-0022 (B));
+OOF alarm ve LOMO şiddet analizleri tek tohumdur. Kaynak: `benchmarks/dogrulama_2026-12-12/`.
 
 **(a) Bir-motor-dışarıda çapraz doğrulama (LOMO).** Her katta bir motorun iki arızalı uçuşu ve bir sağlam uçuş
 dışarıda bırakıldı (`lomo_cv.json`).

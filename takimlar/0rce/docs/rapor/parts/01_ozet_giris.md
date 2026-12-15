@@ -82,6 +82,15 @@ yarışmadaki katkı").
    ve alarm kuralı katlar dışında çok yanlış alarm verir (ADR-0020, Bölüm 4.9); gerçek O1'de TIDL bu modelde hız
    kazancı sağlamaz (Bölüm 4.8).
 
+**Değerlendirme ölçütlerine göre kanıt.** Organizatörün değerlendirme sayfası (2026-12-15'te okundu) puanlı ya da
+ağırlıklı bir ölçüt listesi vermez; sayfadaki her hüküm için en güçlü kanıt, sayı, kaynak dosya ve sınır README'deki
+"Değerlendirme ölçütlerine göre kanıt" tablosundadır ve her sayının kaynak dosyada birebir geçtiği
+`scripts/check_evidence_map.py` ile denetlenir. Özetle: yeniden çalıştırılabilirlik için `main`'in temiz klonundan
+gerçek O1'de `basarili`, macro F1 0,949904, ilk koşuyla aynı (Bölüm 4.8); metrik macro F1, yanında gerçek veri macro
+F1 0,9249 ve test verisine dokunmayan üç tohumlu LOMO beklentisi 0,7327 (Bölüm 4.11); yan metrikler O1'de ölçüldü,
+hız kazancı iddia edilmez (Bölüm 4.8); demo videosu gerçek O1'de tek çekim, 64 s, 609 pencerede geçersiz 0
+(Bölüm 4.8, 5.5).
+
 ### 1.3 Kapsam ve dürüstlük ilkeleri
 
 **Ön kayıtlı protokoller.** Model seçim kuralı (ADR-0006), montaja göre kısıtlı dayanıklılık şartı (ADR-0007),

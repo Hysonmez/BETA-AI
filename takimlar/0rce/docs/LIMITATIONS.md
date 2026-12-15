@@ -138,9 +138,11 @@
    eşikte arıza yakalama düşüktür (≤ %29) ([ADR-0019](adr/0019-external-validation-matched-chain.md),
    `benchmarks/dis_dogrulama_dronepropa_v2.json`).
 27. **Test başlığı tek motora dayanıyor ve iyimser (LOMO).** Test bölmesinde tek bir görülmemiş motor (M4) var.
-   Test verisine dokunmadan yapılan bir-motor-dışarıda çapraz doğrulamada (ADR-0020 (a), 5 kat, tek tohum) gerçek veri
+   Test verisine dokunmadan yapılan bir-motor-dışarıda çapraz doğrulamada (ADR-0020 (a), 5 kat, tohum 1) gerçek veri
    F1'i resmî tanımla ortanca 0,5624 (0,3742–0,7440), 2 sınıf görünümüyle ortanca 0,7399 (0,4807–0,8437); havuzlanmış
-   OOF resmî tanımla 0,4585 [0,4466–0,6959]. Test değeri 0,9249 aralığın üstünde: test motoru elverişli, 0,925
+   OOF resmî tanımla 0,4585 [0,4466–0,6959]. Tohum 2 ve 3 sonradan koşuldu (ADR-0022 (B)): tohum ortalamalarının
+   ortancası 2 sınıf görünümüyle 0,7327 (0,5059–0,8647), resmî tanımla 0,5765; tek katta tohumlar arası fark en çok
+   0,1249 (`benchmarks/dogrulama_2026-12-14/lomo_cnn_tohum_1_3.json`). Test değeri 0,9249 her tohumda aralığın üstünde: test motoru elverişli, 0,925
    beklenen genellemeyi iyimser gösterir. Uçuştan uçuşa değişkenlik motordan motora değişkenlik kadar büyük
    (NO_FAULT1 iki katta da ~%45 doğru). Ön kayıtlı üç iyileştirme denemesi (ADR-0021: AdaBN, uçuş düzeyi artırım, mixup) bu aralığı
    yükseltmedi (2 sınıf ortanca 0,3189 / 0,7342 / 0,7329; hepsi olumsuz). Testteki pencere düzeyi bootstrap aralıkları (gerçek veri F1 [0,8937–0,9529])
@@ -173,7 +175,10 @@
    bölüm bütçesini sağlamadı; ön kayıt gereği varsayılan değişmedi. Kanıt biriktiren EWMA/CUSUM ailesi daha iyi bir
    takas gösterdi (ör. EWMA λ 0,1: 3 bölüm, ortanca 0,54 s), ama bu yalnızca 3,44 dakikaya ve tek tohuma dayanır
    (`benchmarks/dogrulama_2026-12-12/alarm_oof_secim.json`).
-31. **Tohum değişkenliği ölçülmedi (ADR-0020).** Ön kayıt LOMO, OOF alarm ve LOMO şiddet için 3 tohum istiyordu;
-   makine paylaşıldığı için bütçe kuralı gereği yalnızca tohum 1 koştu. Bu analizlerin aralıkları yalnızca katlar
-   arası değişkenliği gösterir.
+31. **Tohum değişkenliği yalnızca LOMO sınıflandırmada ölçüldü (ADR-0020, ADR-0022).** Ön kayıt LOMO, OOF alarm ve
+   LOMO şiddet için 3 tohum istiyordu; makine paylaşıldığı için bütçe kuralı gereği ADR-0020 kapsamında yalnızca
+   tohum 1 koştu. LOMO sınıflandırma için tohum 2 ve 3 sonradan koşuldu (ADR-0022 (B)): 2 sınıf görünümünde tohum
+   başına ortanca 0,7399 / 0,6846 / 0,7447, tohum ortalamalarının ortancası 0,7327; tek katta tohumlar arası fark en
+   çok 0,1249 (M2) (`benchmarks/dogrulama_2026-12-14/lomo_cnn_tohum_1_3.json`). OOF alarm (md. 30) ve LOMO şiddet
+   analizleri hâlâ yalnızca tohum 1'e dayanır; onların aralıkları yalnızca katlar arası değişkenliği gösterir.
 
