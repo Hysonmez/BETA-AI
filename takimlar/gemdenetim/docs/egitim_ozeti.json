@@ -1,0 +1,20 @@
+{
+  "adim": 70000,
+  "batch": 1,
+  "lr": 0.0001,
+  "agirlik_azalmasi": 1e-05,
+  "zor_kantil": 0.999,
+  "ceza": false,
+  "cevir": false,
+  "tohum": 42,
+  "egitim_goruntu": 250,
+  "dogrulama_goruntu": 30,
+  "esik_yuzdelik": 99.0,
+  "sentetik_auroc_son": 1.0,
+  "sure_sn": 710.1,
+  "cihaz": "cuda",
+  "torch": "2.14.1+cu130",
+  "q_bas": 0.15298013389110565,
+  "q_son": 0.20653697848320007,
+  "esik": 0.3194010555744171
+}

@@ -1,0 +1,8 @@
+{
+  "q_bas": 0.15298013389110565,
+  "q_son": 0.20653697848320007,
+  "esik": 0.3194010555744171,
+  "cikis": "harita",
+  "onnx": "gemdenetim_s.onnx",
+  "artifacts": "artifacts/int8"
+}

@@ -64,7 +64,7 @@ sudo python3 olcum/calistir.py --takim gemdenetim
 - **Veri seti:** [MVTec AD](https://www.mvtec.com/company/research/datasets/mvtec-ad) (Bergmann vd., CVPR 2019), **carpet** kategorisi: endüstriyel kamerayla, kontrollü aydınlatmada çekilmiş 1024×1024 RGB halı/tekstil yüzeyi görüntüleri. Lisans CC BY-NC-SA 4.0. `training/mvtec_hazirla.py` arşivi MVTec'in sunucusundan indirir (SHA-256 yazdırır), görüntüleri 512×512 JPG'ye küçültür ve aşağıdaki gibi böler; her dosyanın özgün adı `veri/bolme.csv` içindedir.
 - **Eğitim verisi:** MVTec'in resmî eğitim kısmı (280 sağlam görüntü), sabit tohumla (42) **250 eğitim + 30 doğrulama** olarak ayrıldı. Etiketleme gerekmez (yalnızca "sağlam"). Eğitim görüntüleri repoya konmamıştır; betik aynı ayrımı yeniden üretir.
 - **Test verisi:** `test-seti/` (sınıflandırma biçimi: `siniflar.txt` + `goruntuler/saglam`, `goruntuler/kusurlu`): MVTec'in **resmî test kısmının tamamı**, 28 sağlam + 89 kusurlu = 117 görüntü (renk 19, kesik 17, delik 17, metal kirlenme 17, iplik 19). Kusur etiketleri MVTec'e aittir (görüntü düzeyi sınıf; piksel maskeleri kullanılmadı). Test görüntüleri eğitimde ve doğrulamada **hiç kullanılmamıştır**; betik eğitim ve test kaynaklarının kesişiminin boş olduğunu denetler. Bu görüntüler MIT değil, CC BY-NC-SA 4.0 lisanslıdır (`test-seti/README.md`).
-- **Eğitim süreci:** Google Colab (NVIDIA ⏳ GPU), `training/egitim_colab.ipynb` → `training/egitim.py`. Öğretmen dondurulmuş, yalnızca öğrenci eğitilir: Adam, lr 1e-4, weight decay 1e-5, 70 000 adım, batch 1, hard feature loss (q = 0,999), sabit tohum (42). Model seçimi test setine bakmadan, doğrulama görüntülerine eklenen **sentetik kusurlarla** izlenir. Süre: ⏳ dk.
+- **Eğitim süreci:** Google Colab (NVIDIA L4), `training/egitim_colab.ipynb` → `training/egitim.py`. Öğretmen dondurulmuş, yalnızca öğrenci eğitilir: Adam, lr 1e-4, weight decay 1e-5, 70 000 adım, batch 1, hard feature loss (q = 0,999), sabit tohum (42). Model seçimi test setine bakmadan, doğrulama görüntülerine eklenen **sentetik kusurlarla** izlenir. Süre: ~12 dk (70 000 adım, L4); eğitim günlüğü `docs/egitim_gunlugu.csv`, özet `docs/egitim_ozeti.json`.
 - **Hızlandırıcıya derleme:** TI `edgeai-tidl-tools` 11_00_08_00 (x86, WSL2 Ubuntu 22.04), `training/derle_tidl.py`. INT8 kalibrasyonu yalnızca eğitim görüntüleriyle (20 kare, 50 iterasyon; %25'ine sentetik kusur eklenerek, kusurlarda aktivasyon doymasın diye). Grafik hızlandırıcı için yeniden yazılmıştır (`training/onnx_disa_aktar.py`):
   1. `/255` ve ImageNet normalizasyonu ilk konvolüsyonların ağırlıklarına gömüldü (dolgusuz ağda birebir eşdeğer) → CPU'da normalizasyon yok.
   2. Öğretmen çıktı normalizasyonu son konvolüsyona gömüldü.
@@ -103,7 +103,7 @@ sudo python3 olcum/calistir.py --takim gemdenetim
 | RAM tepe (MB) | ⏳ | ⏳ | ⏳ |
 | Soğuk başlangıç (ms) | ⏳ | ⏳ | ⏳ |
 
-Model boyutu: ⏳ M parametre, ⏳ GFLOPs (`model/model_bilgisi.json`). Ölçümler T3 Vakfı uzaktan erişim kartında yapılmıştır; kart başka takımlarla ortak kullanıldığı için ölçümden önce boşta olduğu kontrol edilmiştir. Güç tüketimi ölçülememiştir (kartta güç ölçer yok).
+Model boyutu: 5,39 M parametre, 61,2 GFLOPs (30,6 GMAC), ONNX 20,6 MB (`model/model_bilgisi.json`). Ölçümler T3 Vakfı uzaktan erişim kartında yapılmıştır; kart başka takımlarla ortak kullanıldığı için ölçümden önce boşta olduğu kontrol edilmiştir. Güç tüketimi ölçülememiştir (kartta güç ölçer yok).
 
 ## Demo videosu
 
