@@ -172,7 +172,7 @@ python3 src/canli.py --cihaz plughw:1,0 --tarayici 8000 \
 
 Son 5 sn her saniye yeniden sınıflanır. `arecord` (alsa-utils) gerekir.
 
-- **Yumuşatma** (`--yumusatma N`, varsayılan 3; 1 = kapalı): karar, son N pencerenin olasılık ortalamasıyla verilir.
+- **Yumuşatma** (`--yumusatma N`, varsayılan 1 = kapalı): karar, son N pencerenin olasılık ortalamasıyla verilir.
   Ortalama 0,5'in (`--esik`) altındaysa "belirsiz" yazılır. Sessiz pencere ortalamaya girmez ve geçmişi siler.
 - **Günlük** (`--gunluk DOSYA`): eşiği geçen her pencere CSV'ye `zaman,sinif,olasilik` satırı olarak eklenir; sessiz,
   belirsiz ve `kus_yok` sonuçları yazılmaz.
@@ -190,8 +190,13 @@ ayara da verildi. Olasılık 3 çalışın aralığı, pencere sayısı çalış
 | Karatavuk | 3 | 3/3 | %88–92 | 6, 6, 6 |
 | Saksağan | 1 ve 3 | 0/3 ("belirsiz") | eşiğin altında | 0, 0, 0 |
 
-Yanlış tür tespiti iki ayarda da olmadı; yumuşatma ilk tespiti 0–1 sn geciktirdi. Yani bu küçük denemede yumuşatmanın
-kazancı görülmedi. Amacı gürültülü sahada tek pencerelik yanlış alarmları bastırmaktır; bu etki ölçülmedi.
+Yanlış tür tespiti iki ayarda da olmadı; yumuşatma ilk tespiti 0–1 sn geciktirdi.
+
+**Kuşsuz ses denemesi (aynı düzenek):** 3 dk oda sesi ile hoparlörden çalınan 3'er dk rüzgâr ve trafik (motor, tren) sesi
+mikrofondan alındı ([ESC-50](https://github.com/karolpiczak/ESC-50) klipleri; CC BY-NC, repoda yok). Toplam 532 pencerede
+eşiği geçen yanlış tür tespiti yumuşatma 1 ile de 3 ile de 0'dır. Yumuşatmanın ölçülebilir bir kazancı olmadığından
+varsayılan 1'dir (kapalı). Deneme kısadır ve gerçek saha kaydı içermez; test setindeki böcek ve memeli seslerinde model
+10 klibin 6'sında ilk sıraya bir kuş koyuyor ([Model kartı](#model-kartı)).
 Kartta denenmedi.
 
 ## Demo videosu
@@ -200,11 +205,13 @@ Yarışma videosu için canlı USB mikrofon düzeneği ve fiziksel O1 testi plan
 
 ## Bu yarışmadaki katkı
 
+Proje bu yarışma için geliştirilmiştir.
+
 - Türkiye için açık lisanslı ses veri seti derlemesi (Xeno-canto + iNaturalist + GBIF; atıflı, test
   kaydedenleri eğitimden ayrık) ve iNaturalist Türkiye'den sızıntısız test seti.
 - Perch v2'den küçük, TIDL uyumlu bir CNN'e bilgi damıtma; tamamen hızlandırıcıya inen 8-bit model.
 - Kartta ek paket gerektirmeyen saf numpy ön işleme ve metrikler; eğitimle birebir aynı kod.
-- Canlı çalışma: mikrofondan 5 sn'lik kayan pencereyle tahmin, zamansal yumuşatma, terminal ve yerel web sayfası,
+- Canlı çalışma: mikrofondan 5 sn'lik kayan pencereyle tahmin, isteğe bağlı zamansal yumuşatma, terminal ve yerel web sayfası,
   ham ses yazmayan tespit günlüğü ([src/canli.py](src/canli.py)). PC'de denendi, kartta denenmedi.
 - Hata analizi: tür bazında duyarlılık ve kesinlik, en sık karışan çiftler, olasılık eşiğinin etkisi
   ([docs/hata-analizi.md](docs/hata-analizi.md)).

@@ -82,11 +82,11 @@ Kart sonucu buna yakın olmalı; belirgin sapma varsa derleme sürümünü (adı
 
 ```bash
 arecord -l                                                          # kart/cihaz numarasını bul
-python3 src/canli.py --cihaz plughw:<kart>,<cihaz> --yumusatma 3 --gunluk /tmp/tespit.csv
+python3 src/canli.py --cihaz plughw:<kart>,<cihaz> --gunluk /tmp/tespit.csv
 ```
 
 Hoparlörden bilinen bir kayıt çalın; çıktıda tür ve olasılık, ayrıca `/tmp/tespit.csv` dosyasında satırlar görünmeli.
-`--yumusatma 1` kapalı demektir. Not: sürekli çalışma sırasında işlemcinin 5 sn'lik pencereye yetişip yetişmediğine bakın
+Yumuşatma varsayılan olarak kapalıdır; sahada tek pencerelik yanlış tespit görülürse `--yumusatma 3` deneyin. Not: sürekli çalışma sırasında işlemcinin 5 sn'lik pencereye yetişip yetişmediğine bakın
 (adım 3'teki `gecikme_ort_ms`, adım aralığı olan 1 sn'den çok küçük olmalı).
 
 ## 6. Enerji ölçümü (harici güç ölçer gerekir)

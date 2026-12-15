@@ -142,8 +142,8 @@ def main():
     p.add_argument("--adim", type=float, default=1.0, help="tahmin aralığı, sn")
     p.add_argument("--esik", type=float, default=0.5, help="bu olasılığın altında 'belirsiz'")
     p.add_argument("--sessiz", type=float, default=-60.0, help="bu seviyenin (dBFS) altında model sonucu gösterilmez")
-    p.add_argument("--yumusatma", type=int, default=3, metavar="N",
-                   help="son N pencerenin olasılık ortalaması (1 = kapalı)")
+    p.add_argument("--yumusatma", type=int, default=1, metavar="N",
+                   help="son N pencerenin olasılık ortalaması (varsayılan 1 = kapalı)")
     p.add_argument("--gunluk", metavar="DOSYA", help="eşiği geçen tespitleri CSV'ye ekle (ham ses yazılmaz)")
     p.add_argument("--saglayici", choices=["otomatik", "tidl", "cpu"], default="otomatik")
     p.add_argument("--tarayici", type=int, metavar="PORT", help="sonuçları web sayfasında da göster")
