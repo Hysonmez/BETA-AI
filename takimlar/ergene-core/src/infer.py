@@ -190,9 +190,8 @@ def _compute_smart_zoom_crop(orig_w, orig_h, target_hw, change_boxes):
         cy = 0.5 * (by1 + by2)
         bw = max(1.0, bx2 - bx1)
         bh = max(1.0, by2 - by1)
-        min_side = min(orig_w, orig_h, max(240, int(min(target_hw[0], target_hw[1]) * 0.65)))
-        crop_w = int(max(min_side, min(orig_w, max(bw * 2.8, orig_w * 0.28))))
-        crop_h = int(max(min_side, min(orig_h, max(bh * 2.8, orig_h * 0.34))))
+        crop_w = int(max(target_hw[1], min(orig_w, max(bw * 2.8, orig_w * 0.34))))
+        crop_h = int(max(target_hw[0], min(orig_h, max(bh * 2.8, orig_h * 0.42))))
         x1 = int(round(max(0.0, min(orig_w - crop_w, cx - crop_w * 0.5))))
         y1 = int(round(max(0.0, min(orig_h - crop_h, cy - crop_h * 0.5))))
         return (x1, y1, min(orig_w, x1 + crop_w), min(orig_h, y1 + crop_h)), "Dinamik Hedef"
