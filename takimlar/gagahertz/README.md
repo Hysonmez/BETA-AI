@@ -42,8 +42,9 @@ VIRTUAL_ENV=~/.cache/gagahertz/venv-egitim uv pip install -r training/requiremen
 py=~/.cache/gagahertz/venv-egitim/bin/python
 $py training/ogretmen/modeli_hazirla.py                 # Perch v2 (öğretmen)
 $py training/ogrenci/pencere_cikar.py                   # pencereler + log-mel + öğretmen logitleri (~1,5 sa, CPU)
-$py training/ogrenci/egit.py --cikti ~/.cache/gagahertz/veri/ogrenci/deney1   # ~7 dk, RTX 3070
-$py training/ogrenci/disa_aktar.py ~/.cache/gagahertz/veri/ogrenci/deney1/en_iyi.pt   # model/ogrenci.onnx
+$py training/ogrenci/egit.py --kanallar 96,192,384,768 --tohum 2 \
+    --cikti ~/.cache/gagahertz/veri/ogrenci/genis-t2     # ~14 dk, RTX 3070
+$py training/ogrenci/disa_aktar.py ~/.cache/gagahertz/veri/ogrenci/genis-t2/en_iyi.pt   # model/ogrenci.onnx
 $py training/ogretmen/degerlendir_perch.py --test-seti test-seti --cikti /tmp/perch  # öğretmen referansı
 ```
 
@@ -51,8 +52,8 @@ $py training/ogretmen/degerlendir_perch.py --test-seti test-seti --cikti /tmp/pe
 
 - **Öğrenci (karta giden):** 64 mel × 250 kare log-mel (32 kHz, 20 ms adım, 150 Hz–15 kHz; saf numpy,
   [src/onisleme.py](src/onisleme.py)) → küçük CNN: Conv+BN+ReLU gövde, derinlik bazlı ayrık
-  evrişim blokları (artık bağlantılı), global ortalama havuzlama, Linear (51). 387 bin parametre,
-  118 M MAC/pencere, ONNX 1,55 MB ([model/](model/README.md)). Yalnız TIDL'in desteklediği katmanlar
+  evrişim blokları (artık bağlantılı), global ortalama havuzlama, Linear (51). 1,47 milyon parametre,
+  459 M MAC/pencere, ONNX 5,87 MB ([model/](model/README.md)). Yalnız TIDL'in desteklediği katmanlar
   (Conv, Relu, Add, GlobalAveragePool, Flatten, Gemm); sabit giriş 1×1×64×250. Softmax CPU'da.
 - **Öğretmen (yalnız PC):** Google Perch v2 CPU (EfficientNet-B3 tabanlı, 14 795 sınıf, Apache 2.0).
   [Model kartı](https://www.kaggle.com/models/google/bird-vocalization-classifier/tensorFlow2/perch_v2_cpu/1) · [Makale](https://arxiv.org/html/2508.04665)
@@ -81,20 +82,21 @@ $py training/ogretmen/degerlendir_perch.py --test-seti test-seti --cikti /tmp/pe
 
 ## Sonuçlar
 
-Aynı test setinde (427 klip, iNaturalist Türkiye), 13 Aralık 2026. PC: Intel i7-11800H.
+Aynı test setinde (427 klip, iNaturalist Türkiye), 15 Aralık 2026 (Perch: 13 Aralık). PC: Intel i7-11800H.
 **Kart üstü ölçüm henüz yok**; kart sütunları doldurulacak.
 
 | Model | Çalıştığı yer | Makro ROC AUC | Top-1 | Makro F1 | Gecikme/pencere (PC) | Gecikme (kart) |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
 | (a) Perch v2, TensorFlow (öğretmen) | PC CPU, 4 iş parçacığı | 0,973 | 0,726 | 0,716 | 489 ms | ölçülmedi |
-| (b) Öğrenci, ONNX float | PC CPU (onnxruntime) | 0,949 | 0,614 | 0,600 | 18,4 ms (log-mel 16,2 + CNN 2,1) | ölçülmedi |
-| (c) Öğrenci, TIDL 8-bit | PC'de TIDL emülasyonu | 0,946 | 0,607 | 0,587 | — (emülasyon hızı anlamsız) | ölçülmedi |
+| (b) Öğrenci, ONNX float | PC CPU (onnxruntime) | 0,953 | 0,611 | 0,601 | 24,2 ms (log-mel 12,1 + CNN 12,0) | ölçülmedi |
+| (c) Öğrenci, TIDL 8-bit | PC'de TIDL emülasyonu | 0,952 | 0,593 | 0,581 | — (emülasyon hızı anlamsız) | ölçülmedi |
 
-- 8-bit nicemleme kaybı küçük (AUC −0,003; tahminlerin %96'sı float ile aynı); QAT gerekmedi.
+- 8-bit nicemleme AUC'yi değiştirmiyor (fark < 0,001); top-1 0,611'den 0,593'e iniyor (tahminlerin %95'i float ile
+  aynı). QAT uygulanmadı.
 - Öğretmenin skoru iyimser olabilir: Perch v2 iNaturalist verisiyle de eğitildi; 2024 ve öncesi
   test kayıtlarını görmüş olabilir. Öğrenci bu kayıtların hiçbirini görmedi.
-- Öğrenci doğrulama bölmesinde (Xeno-canto, kaydeden bazında ayrık) AUC 0,985, top-1 0,805;
-  testte (telefon kayıtları, Türkiye) top-1 0,614: alan kayması belirgin.
+- Öğrenci doğrulama bölmesinde (Xeno-canto, kaydeden bazında ayrık) AUC 0,987, top-1 0,814;
+  testte (telefon kayıtları, Türkiye) top-1 0,611: alan kayması belirgin.
 - Az kayıtlı türlerde (3–4 kayıt) test metrikleri gürültülüdür; tür bazında tahminler `tahminler.csv`'de.
 
 ### Damıtmanın katkısı (alfa karşılaştırması)
@@ -111,6 +113,18 @@ değerler ortalama ± standart sapma, float model, PC. Ayar yalnız doğrulamaya
 Öğretmen, yalnız etiketle eğitime göre test AUC'sini 0,917'den 0,947'ye çıkarıyor. Testte alfa 0,0 ile 0,5
 arasındaki fark küçük (3 tohumun sapması düzeyinde); seçim doğrulamaya göre yapıldığından 0,5 korundu.
 Tablo `training/ogrenci/karsilastir.py` ile üretilir.
+
+### Model genişliği
+
+Aynı ayarlarla (alfa 0,5, 3 tohum) kanal sayısı iki katına çıkarıldı. Doğrulamadaki üç ölçüde de daha iyi olduğu için
+geniş model seçildi; karta giden, doğrulama AUC'si en yüksek tohumdur (2). Testteki fark küçüktür.
+
+| Kanallar | Parametre | MAC | Doğrulama AUC | Doğrulama top-1 | Doğrulama F1 | Test AUC | Test top-1 | Test F1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 48-96-192-384 | 387 bin | 118 M | 0,984 ± 0,000 | 0,800 ± 0,006 | 0,782 ± 0,007 | 0,947 ± 0,002 | 0,605 ± 0,017 | 0,595 ± 0,011 |
+| **96-192-384-768 (seçilen)** | 1,47 M | 459 M | 0,986 ± 0,001 | 0,817 ± 0,005 | 0,800 ± 0,004 | 0,951 ± 0,002 | 0,609 ± 0,011 | 0,600 ± 0,003 |
+
+Alfa karşılaştırması dar modelle (48-96-192-384) yapıldı.
 
 ## Demo videosu
 

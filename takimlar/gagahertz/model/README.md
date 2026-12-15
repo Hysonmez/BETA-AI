@@ -8,5 +8,5 @@ Karta giden öğrenci modeli (`training/ogrenci/disa_aktar.py` ve `training/tidl
   `kurulum.sh` bunu `model/ogrenci-tidl/` altına açar.
 - `siniflar.txt`: çıktı sırası (50 tür + `kus_yok`).
 
-Kaynak checkpoint: `deney1/en_iyi.pt` (40. dönem, doğrulama makro AUC 0,985). Öğretmen Perch v2 karta
+Kaynak checkpoint: 96-192-384-768 kanallı, alfa 0,5, tohum 2 (37. dönem, doğrulama makro AUC 0,987). Öğretmen Perch v2 karta
 gitmez; kodu ve lisansı `training/ogretmen/` altındadır.
