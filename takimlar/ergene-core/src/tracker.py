@@ -547,7 +547,14 @@ class StaticBackgroundCalibrator:
     def _prep_gray(cls, frame_bgr):
         if cv2 is None or frame_bgr is None or frame_bgr.size == 0:
             return None
-        small = cv2.resize(frame_bgr, (cls._REF_W, cls._REF_H), interpolation=cv2.INTER_LINEAR)
+        fh, fw = frame_bgr.shape[:2]
+        if fw >= cls._REF_W * 2 and fh >= cls._REF_H * 2:
+            step_x = max(1, fw // cls._REF_W)
+            step_y = max(1, fh // cls._REF_H)
+            sub = frame_bgr[::step_y, ::step_x]
+            small = sub[: cls._REF_H, : cls._REF_W] if (sub.shape[0] >= cls._REF_H and sub.shape[1] >= cls._REF_W) else cv2.resize(sub, (cls._REF_W, cls._REF_H), interpolation=cv2.INTER_LINEAR)
+        else:
+            small = cv2.resize(frame_bgr, (cls._REF_W, cls._REF_H), interpolation=cv2.INTER_LINEAR)
         gray = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY) if small.ndim == 3 else small
         return cv2.GaussianBlur(gray, (5, 5), 0).astype(np.float32)
 

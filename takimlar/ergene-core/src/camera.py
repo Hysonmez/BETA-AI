@@ -121,35 +121,24 @@ def _detect_ov5647_csi():
 
 
 class Ov5647CsiCapture:
-    """Native T3 Gemstone O1 CSI0 OV5647 (RPi Cam v1.3) RAW10 capture + NEON-fast fused LUT ISP (AE/AWB/Gamma)."""
+    """Native T3 Gemstone O1 CSI0 OV5647 (RPi Cam v1.3) RAW10 capture + 1-channel Bayer LUT ISP (1080p fast)."""
 
-    _RAW10_LUT = np.array(
-        [min(255, max(0, (i - 16) * 255 // 1007)) for i in range(1024)],
+    _GAMMA_1CH = np.array(
+        [min(255, int(round(((i / 255.0) ** (1.0 / 1.95)) * 255.0))) for i in range(256)],
         dtype=np.uint8,
     )
-    _GAMMA_F = np.array([((i / 255.0) ** (1.0 / 1.95)) * 255.0 for i in range(256)], dtype=np.float32)
 
-    def __init__(self, info, width=1296, height=972):
+    def __init__(self, info, width=1920, height=1080):
         self._info = info
         self._w = int(width)
         self._h = int(height)
         self._cap = None
         self._subdev_fd = -1
         self._opened = False
-        self._exp = 650
-        self._gain = 96
-        self._wb_gain = np.array([1.0, 1.0, 1.0], dtype=np.float32)
-        self._combined_lut = self._build_combined_lut(self._wb_gain)
+        self._exp = 720
+        self._gain = 112
         self._frame_cnt = 0
         self._configure_pipeline()
-
-    @classmethod
-    def _build_combined_lut(cls, wb_gain):
-        # Single 3-channel (256, 1, 3) uint8 LUT combining linear AWB + gamma 1.95 for 1-pass NEON cv2.LUT
-        idx = np.arange(256, dtype=np.float32)[:, None]
-        scaled = np.clip(idx * wb_gain[None, :], 0.0, 255.0)
-        lut = np.clip(((scaled / 255.0) ** (1.0 / 1.95)) * 255.0, 0.0, 255.0).astype(np.uint8)
-        return lut.reshape(256, 1, 3)
 
     def _configure_pipeline(self):
         media = self._info["media"]
@@ -233,35 +222,30 @@ class Ov5647CsiCapture:
         if raw_buf.nbytes < expected:
             return False, None
         f16 = raw_buf.view(np.uint16).reshape(-1)[: self._w * self._h].reshape(self._h, self._w)
-        # Fast C++ NEON uint16 -> uint8 BLC (16) + 10-bit scale (~7ms vs 27ms numpy LUT)
+        # Fast C++ NEON uint16 -> uint8 BLC (16) + 10-bit scale, then 1-channel Gamma LUT BEFORE demosaic (3x faster on 1080p)
         f8 = cv2.convertScaleAbs(f16, alpha=0.253, beta=-4.0)
+        cv2.LUT(f8, self._GAMMA_1CH, dst=f8)
         # OpenCV naming is inverted vs V4L2 SBGGR -> COLOR_BayerRG2BGR gives true BGR (no R/B swap)
         bgr = cv2.cvtColor(f8, cv2.COLOR_BayerRG2BGR)
         self._frame_cnt += 1
 
-        # Smooth AE & AWB every 8 frames on a tiny thumbnail (<0.1ms) + zero-fork ioctl
+        # Smooth AE every 8 frames on a tiny thumbnail (<0.1ms) + zero-fork ioctl
         if self._frame_cnt % 8 == 1:
-            thumb = bgr[::16, ::16]
-            mean_bgr = thumb.reshape(-1, 3).mean(axis=0).astype(np.float32) + 1e-4
-            target_g = float(mean_bgr.mean())
-            inst_wb = np.clip(target_g / mean_bgr, 0.72, 1.85)
-            self._wb_gain = 0.75 * self._wb_gain + 0.25 * inst_wb
-            self._combined_lut = self._build_combined_lut(self._wb_gain)
-            luma = float(mean_bgr.mean())
-            if luma < 44.0 or luma > 88.0:
-                ratio = max(0.65, min(1.55, 62.0 / max(luma, 6.0)))
-                new_exp = int(max(40, min(960, round(self._exp * ratio))))
+            thumb = bgr[::24, ::24]
+            luma = float(thumb.mean())
+            if luma < 92.0 or luma > 152.0:
+                ratio = max(0.70, min(1.45, 122.0 / max(luma, 12.0)))
+                new_exp = int(max(40, min(1090, round(self._exp * ratio))))
                 new_gain = self._gain
-                if new_exp >= 940 and luma < 44.0:
-                    new_gain = int(min(512, max(16, round(self._gain * min(1.4, ratio)))))
-                elif new_exp <= 180 and self._gain > 32:
+                if new_exp >= 1060 and luma < 92.0:
+                    new_gain = int(min(512, max(16, round(self._gain * min(1.35, ratio)))))
+                elif new_exp <= 200 and self._gain > 32:
                     new_gain = int(max(32, round(self._gain * 0.8)))
                 if abs(new_exp - self._exp) >= 12 or abs(new_gain - self._gain) >= 8:
                     self._exp, self._gain = new_exp, new_gain
                     self._apply_exposure(self._exp, self._gain)
 
-        # Single-pass NEON C++ LUT for AWB + Gamma (~1.2ms instead of 95ms float32)
-        return True, cv2.LUT(bgr, self._combined_lut)
+        return True, bgr
 
     def release(self):
         self._opened = False
@@ -299,9 +283,10 @@ def open_video_source(source, cam_width=1280, cam_height=720, cam_fourcc="auto")
     if src_str.lower() in ("ov5647", "csi", "csi0"):
         info = _detect_ov5647_csi()
         if info is not None:
-            csi_cap = Ov5647CsiCapture(info, width=1296, height=972)
+            csi_w, csi_h = (1920, 1080) if int(cam_width) >= 1600 else (1296, 972)
+            csi_cap = Ov5647CsiCapture(info, width=csi_w, height=csi_h)
             if csi_cap.isOpened():
-                print(f"CSI OV5647 kamera hazir: {info['video']} (1296x972 BG10 + AE/AWB/Gamma)")
+                print(f"CSI OV5647 kamera hazir: {info['video']} ({csi_w}x{csi_h} BG10 + 1ch-LUT AE)")
                 return csi_cap, f"ov5647:{info['video']}"
         return None, src_str
     if src_str.lower() != "auto":
@@ -326,9 +311,10 @@ def open_video_source(source, cam_width=1280, cam_height=720, cam_fourcc="auto")
     if src_str.lower() in ("ov5647", "csi", "csi0"):
         info = _detect_ov5647_csi()
         if info is not None:
-            csi_cap = Ov5647CsiCapture(info, width=1296, height=972)
+            csi_w, csi_h = (1920, 1080) if int(cam_width) >= 1600 else (1296, 972)
+            csi_cap = Ov5647CsiCapture(info, width=csi_w, height=csi_h)
             if csi_cap.isOpened():
-                print(f"CSI OV5647 kamera hazir: {info['video']} (1296x972 BG10 + AE/AWB/Gamma)")
+                print(f"CSI OV5647 kamera hazir: {info['video']} ({csi_w}x{csi_h} BG10 + 1ch-LUT AE)")
                 return csi_cap, f"ov5647:{info['video']}"
         return None, src_str
     if src_str.lower() != "auto":

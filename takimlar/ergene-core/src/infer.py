@@ -263,6 +263,7 @@ def run_camera_demo(
     udp_json=None,
     hybrid_fod=True,
 ):
+    cv2.setNumThreads(2)
     classes = load_classes(classes_file)
     num_classes = len(classes)
 
@@ -642,10 +643,12 @@ def run_camera_demo(
                     lowlight_active = False
             use_lowlight_frame = bool(enhance_lowlight and lowlight_active)
             zoom_targets = last_change_boxes if last_change_boxes else last_confirmed_boxes
-            if use_zoom and not zoom_disabled:
+            # Conditional c7x_2 Zoom: sleep on clean empty calibrated runway to maximize FPS, wake instantly on any FOD/change
+            want_zoom_now = (not bg_calibrator.has_pixel_reference) or bool(zoom_targets)
+            if use_zoom and not zoom_disabled and want_zoom_now:
                 crop_rect, zoom_mode_lbl = zoom_smoother.next_crop(orig_w, orig_h, target_hw, zoom_targets)
             else:
-                crop_rect, zoom_mode_lbl = None, "Tam Kare"
+                crop_rect, zoom_mode_lbl = None, ("Hazir (Bekleme)" if (use_zoom and not zoom_disabled) else "Tam Kare")
 
             t0 = time.perf_counter()
             if display and display_infer_exec is not None:
