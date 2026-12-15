@@ -1,6 +1,6 @@
 # ADR-0027: Sensör zinciri v2, `ardupilot-1125` daha ucuz ve daha sağlam (ön kayıt)
 
-- Durum: Kabul (ön kayıt). **Hiçbir profil ölçümü, kart dışı karşılaştırma ya da kart ölçümü yapılmadan önce
+- Durum: Kabul (ön kayıt); kart dışı E1 geçti, kart denetimi henüz yapılmadı, varsayılan `dlpf`. **Hiçbir profil ölçümü, kart dışı karşılaştırma ya da kart ölçümü yapılmadan önce
   yazıldı** (2026-12-15). "Karar" bölümü sonuçlar görüldükten sonra değiştirilmez; sapma olursa "Plandan sapmalar"
   bölümünde gerekçesiyle yazılır.
 - İlgili: [ADR-0023](0023-ardupilot-sensor-chain.md) (eğitim süzgecini kopyalayan zincir; öykünme kural 1'i
@@ -130,8 +130,44 @@ için yapılmaz. Bağlantı kopması gibi nedenlerle karar üretmeyen bir oturum
 
 ## Sonuç
 
-(Henüz yok. Kart dışı sonuçlar ve kart oturumu sonrası buraya yazılır.)
+### Kart dışı (2026-12-15; `benchmarks/dogrulama_2026-12-16/zincir_v2/`, kart ölçümü değildir)
+
+Kod commit'i `e5215cf` (ön kayıt `b4fd77d`'den sonra). Test seti kullanılmadı; `model/`, `test-seti/`,
+`degerlendir.sh` ve varsayılan zincir değişmedi.
+
+- **E1 (kapı): geçti.** v2 ve v1 simülatörde **birebir aynı** çıkışı verdi (eksen değerlerinde fark 0, zaman
+  damgası, `valid`, `seq`, `source`, meta ve tüm sayaçlar aynı). Ön kayıttaki tüm durumlar kapsandı: 3 tohum × 20 s
+  dinlenme, ana makine gecikmesi + duraklama (taşma / sıfırlama), okuma hatası, yarım yazılmış çerçeve, hiza kayması,
+  doyan ve ölü çerçeveler, %4 yavaş yonga, öz-test 8 Hz, boşaltma 4 / 12, olay günlüğü; ayrıca `push_burst` =
+  `push` döngüsü (`e1_testleri.txt`, 26/26). ARM64 konteynerde profil betiğinin hızlı denetimi de 5/5 aynı. Bu
+  yüzden ADR-0023 öykünme kural 1 sonucu (0,9031) v2 için de geçerlidir.
+- **E2 (bilgi amaçlı):** giriş örneği başına Python CPU'su (simüle veri yolu hariç), 5 tekrarın ortancası:
+
+  | Ortam | v1 | v2 | v2 / v1 |
+  |---|---|---|---|
+  | Geliştirme Mac'i (arm64) | 7,69 µs | 3,10 µs | 0,403 |
+  | ARM64 konteyner (Neoverse-N1) | 14,92 µs | 6,04 µs | 0,405 |
+
+  `ioctl` / giriş örneği 0,500 → 0,250 (boşaltma başına 4 → 2), SPI aktarımı / giriş örneği 0,500 → 0,376.
+  Kartın spidev sistem süresi ve SPI saatinin etkisi bu ölçümde yoktur.
+- **Kuru çalıştırma:** `scripts/board_chain_v2_check.sh --dry-run` ARM64 konteynerde (`--network none`) uçtan uca
+  çalıştı; bütün adımlar "tamam", karar beklendiği gibi "kart ölçümü değil, geçersiz" (`kuru_calistirma_arm64/`).
+
+### Kart
+
+**Yapılmadı** (kart şu an erişilebilir değil). Varsayılan zincir `dlpf` kalır; v2 isteğe bağlıdır
+(`TINY_AERO_CHAIN_IMPL=v2`). Oturum komutu: `sudo bash scripts/board_chain_v2_check.sh` (tahmini ~29 dk).
 
 ## Plandan sapmalar
 
-(Henüz yok.)
+- **E2 CPU ölçüsü:** ön kayıtta `time.process_time` yazıyordu. İlk denemede (sonuç dosyası yazılmadan) Mac'te
+  `process_time` duvar saatinin ~6 katını gösterdi: süreçteki başka iş parçacıklarının CPU'sunu da sayıyor. Ölçü, okuma
+  döngüsünü çalıştıran iş parçacığının CPU süresi (`time.thread_time`) olarak değiştirildi; yöntem ve sayı türü
+  (giriş örneği başına µs, simüle veri yolu hariç) aynı kaldı. Rapor edilen tüm sayılar `thread_time` ile ölçüldü.
+- **E1 ARM64'te:** konteyner imajında pytest yok; E1 testleri Mac'te çalıştı, ARM64'te yalnızca profil betiğinin
+  v1/v2 çıkış karşılaştırması yapıldı (5/5 aynı).
+- **Kuru çalıştırmada SPI etiketi:** Mac'teki ilk kuru çalıştırmada simüle sürücü `--spi-hz` değerini taşımadığı
+  için `sensor_stats.spi_hz` hep 1 MHz görünüyordu ve "seçilen ayar kullanıldı" denetimi yanlışlıkla kalıyordu. Kuru
+  çalıştırma yolu artık istenen değeri etiket olarak taşır (simülatörde SPI saati yoktur); kart yolu değişmedi. Aynı
+  ilk deneme, tam test takımı aynı anda koşarken yapıldı ve öz-test adımında FIFO taşmaları gördü; bu deneme sonuç
+  sayılmadı, kuru çalıştırma kanıtı ARM64 konteyner koşusudur.

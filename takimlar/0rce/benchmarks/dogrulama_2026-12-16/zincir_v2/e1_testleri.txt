@@ -1,0 +1,29 @@
+# ADR-0027 E1 (bit eşitliği) + v2 birim testleri, geliştirme Mac'i, simülatör (kart ölçümü değildir)
+# git e5215cf; komut: python -m pytest -v tests/test_chain_v2.py
+tests/test_chain_v2.py::test_v2_equals_v1_at_rest_20s[0] PASSED
+tests/test_chain_v2.py::test_v2_equals_v1_at_rest_20s[1] PASSED
+tests/test_chain_v2.py::test_v2_equals_v1_at_rest_20s[2] PASSED
+tests/test_chain_v2.py::test_v2_equals_v1_with_host_jitter_and_stalls[ardupilot-1125] PASSED
+tests/test_chain_v2.py::test_v2_equals_v1_with_host_jitter_and_stalls[ardupilot-375] PASSED
+tests/test_chain_v2.py::test_v2_equals_v1_with_read_errors_split_frames_and_misalignment PASSED
+tests/test_chain_v2.py::test_v2_equals_v1_with_saturated_and_dead_frames PASSED
+tests/test_chain_v2.py::test_v2_equals_v1_with_slow_chip_reanchors PASSED
+tests/test_chain_v2.py::test_v2_equals_v1_with_selftest_square_wave PASSED
+tests/test_chain_v2.py::test_v2_equals_v1_with_other_drain_cadences_and_event_log PASSED
+tests/test_chain_v2.py::test_event_log_does_not_change_the_v1_output PASSED
+tests/test_chain_v2.py::test_push_burst_equals_push_loop_with_random_flags[ardupilot-1125] PASSED
+tests/test_chain_v2.py::test_push_burst_equals_push_loop_with_random_flags[ardupilot-375] PASSED
+tests/test_chain_v2.py::test_fast_drain_uses_two_ioctls_per_drain_and_reads_temperature_once_per_second PASSED
+tests/test_chain_v2.py::test_temperature_meta_in_fast_mode_is_refreshed_at_most_every_interval PASSED
+tests/test_chain_v2.py::test_spidev_xfer_multi_builds_one_message_with_cs_change_between_transfers PASSED
+tests/test_chain_v2.py::test_base_transport_xfer_multi_falls_back_to_xfer PASSED
+tests/test_chain_v2.py::test_defaults_unchanged_dlpf_and_v1 PASSED
+tests/test_chain_v2.py::test_v2_needs_a_fifo_icm_provider PASSED
+tests/test_chain_v2.py::test_dlpf_paths_ignore_the_chain_v2_settings[poll] PASSED
+tests/test_chain_v2.py::test_dlpf_paths_ignore_the_chain_v2_settings[fifo] PASSED
+tests/test_chain_v2.py::test_cli_chain_settings_select_v2 PASSED
+tests/test_chain_v2.py::test_preregistered_selection_rule PASSED
+tests/test_chain_v2.py::test_v2_verdict_reuses_adr0023_rule_and_checks_v2_settings PASSED
+tests/test_chain_v2.py::test_prerun_on_the_dry_run_simulator PASSED
+tests/test_chain_v2.py::test_board_chain_v2_script_usage_and_rules PASSED
+============================== 26 passed in 5.83s ==============================
