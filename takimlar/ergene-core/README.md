@@ -14,7 +14,7 @@ Bu proje, Texas Instruments AM67A işlemcili T3 Gemstone O1 kartının 4 TOPS g�
 ## Donanım düzeneği
 
 - **Geliştirme kartı:** T3 Gemstone O1 (TI AM67A, 4 TOPS C7x/MMA hızlandırıcı)
-- **Kamera:** Logitech C310 HD 720p USB UVC Kamera (`1280×720 MJPG @ 30 FPS`) veya Raspberry Pi Camera v1.3 (`OV5647`, 22→15 pin CSI0, `1296×972 RAW10` + yazılım AE/AWB/Gamma ISP)
+- **Kamera:** Logitech C310 HD 720p USB UVC Kamera (`1280×720 MJPG @ 30 FPS`) veya Raspberry Pi Camera v1.3 (`OV5647`, 22→15 pin CSI0, `1920×1080 RAW10` + yazılımsal Bayer Gamma / AE / AWB ISP)
 - **Yardımcı Sensör:** T3 Gemstone O1 dahili 9 eksen `ICM-20948` SPI IMU (`/dev/spidev0.3` üzerinden sarsıntı algılama, sensör yoksa otomatik devre dışı)
 - **Güç:** USB-C PD (5-9V / 3A)
 - **Demo ortamı:** Pist şeridi maketi, gerçek FOD nesneleri (vida, somun, rondela, tel, el aletleri, plastik parçalar) ve Minimal OS üzerinden tarayıcıyla izlenen yerel ATC Mission Control Web FOD Radar paneli (`http://<o1-ip>:8080`)
@@ -57,13 +57,15 @@ sudo python3 olcum/calistir.py --takim ergene-core
 
 Gerçek **T3 Gemstone O1 (`TI AM67A / J722S`, `t3-gem-o1-edgeai 11.0`, `SDK 11_00_00`)** donanım ölçümleri (`1` alt grafik, `270/270` düğüm C7x+MMA üzerinde, `0` CPU fallback, `DDR_SHARED_MEM: 16 alloc / 16 free / 0 open`):
 
-| Model / Donanım Modu (T3 Gemstone O1) | `mAP@0.5` | `mAP@0.5:0.95` | `AR@100` | Toplu İş Hacmi (`N / wall_sec`) | Tek Kare Çıkarım ort / p95 (ms) | Saf C7x (`c7x_ort_ms`) | Toplam `calistir.py` Süresi |
-|---|---|---|---|---|---|---|---|
-| **Mevcut `YOLOX-s-lite` — Çift C7x+MMA (4 TOPS, Resmi `calistir.py`)** | **`0.6661`** | **`0.5375`** | **`0.6081`** | **`103.3 FPS`** | **`17.8 / 18.5 ms`** | **`15.92 ms`** | **`8.67 sn`** |
-| Önceki `YOLOX-tiny-lite` — Çift C7x+MMA (Referans Baseline) | `0.6229` | `0.5176` | `0.5798` | `111.7 FPS` | `14.7 / 16.5 ms` | `12.42 ms` | `7.41 sn` |
+| Model / Donanım Modu (T3 Gemstone O1) | 31-Sınıf `mAP@0.5` | 1-Sınıf FOD `AP@0.5` | `mAP@0.5:0.95` | `AR@100` | Toplu İş Hacmi (`N / wall_sec`) | Tek Kare Çıkarım ort / p95 (ms) | Saf C7x (`c7x_ort_ms`) | Toplam `calistir.py` Süresi |
+|---|---|---|---|---|---|---|---|---|
+| **Mevcut `YOLOX-s-lite` — Çift C7x+MMA (4 TOPS, Resmi `calistir.py`)** | **`0.6661`** | **`0.9665` (`%96.65`)** | **`0.5375`** | **`0.6081`** | **`101.6–103.3 FPS`** | **`17.8–18.1 / 18.5–19.6 ms`** | **`15.92–15.96 ms`** | **`8.67 sn`** |
+| Önceki `YOLOX-tiny-lite` — Çift C7x+MMA (Referans Baseline) | `0.6229` | — | `0.5176` | `0.5798` | `111.7 FPS` | `14.7 / 16.5 ms` | `12.42 ms` | `7.41 sn` |
 
+- **Çift Seviyeli FOD Değerlendirmesi (Gerçek O1 Silikonu, `sonuclar/20261215-133104`):** 31 sınıf tek bir yabancı madde (FOD) kategorisinde birleştirilerek ölçüldüğünde gerçek O1 kartı üzerinde **`fod_ap_50 = 0.9665` (`%96.65`)**, `fod_ap_50_95 = 0.7518` ve `fod_ar_100 = 0.8117` elde edilmiştir. Bu sonuç modelin pistteki yabancı cismin yerini çok yüksek doğrulukla bulduğunu, ana iyileştirme alanının benzer alt sınıflar arasındaki tür ayrımı olduğunu kanıtlamaktadır.
 - **Doğruluk kazanımı (`YOLOX-tiny-lite` → `YOLOX-s-lite` + 2K boş zemin negatifi):** Gerçek O1 silikonunda `mAP@0.5` **`0.6229 → 0.6661` (`+0.0432`)**, `mAP@0.5:0.95` **`+0.0199`**, `AR@100` **`+0.0283`** yükselmiş; canlı eşikte (`conf >= 0.40`) boş zemin sahte tespit oranı `%15.3` azaltılmıştır.
 - **Emülatör–silikon bit eşitliği ve bellek güvenliği:** `edgeai-tidl-tools 11_00_06_00` (`0x20250429`) emülatör skoru (`0.6661`) ile gerçek O1 donanım skoru (`0.6661`) virgülden sonra 4 basamak birebir eşleşmiş, `270/270` düğüm donanıma aktarılmış ve `0` DMA bellek sızıntısı doğrulanmıştır.
+- **Ayrıntılı Bilimsel Deney, Karışıklık Matrisi ve Ablasyon Raporu:** [docs/DENEY_RAPORU.md](docs/DENEY_RAPORU.md) (kontrollü 60 dakikalık yanlış alarm test aracı: [training/run_false_alarm_test.py](training/run_false_alarm_test.py)).
 
 ### 2. Gerçek Zamanlı Canlı Kamera Uçtan Uca Akış (`infer.py --camera`, T3 Gemstone O1)
 
@@ -73,7 +75,7 @@ Canlı kamera modunda fiziksel kamera hız sınırı (`25–30 FPS`), kamera ç�
 |---|---|---|---|---|
 | **Logitech C310 USB** | `640×480 YUYV` | `~21.0 FPS` | `~36.5 FPS` | `~27.5 ms` |
 | **Logitech C310 USB (HD)** | `1280×720 MJPG` | `~13.0 FPS` | `~13.4 FPS` | `~72.1 ms` |
-| **RPi Camera v1.3 (`OV5647`, CSI0)** | `1296×972 RAW10` + yazılım ISP | `~12.1 FPS` | `~21.5 FPS` | `~52.5 ms` |
+| **RPi Camera v1.3 (`OV5647`, CSI0)** | `1920×1080 RAW10` + yazılımsal ISP | `~12.4–13.5 FPS` | `~13.2–15.0 FPS` | `~75.8 ms` (`C7x: 16.0 ms`) |
 
 ## Demo videosu
 

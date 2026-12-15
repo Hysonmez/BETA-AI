@@ -1,0 +1,107 @@
+# Ergene-Core — Bilimsel Deney, Ablasyon ve Donanım Doğrulama Raporu
+
+Bu belge, **T3 Gemstone Challenge — Edge AI (`challenge-01`)** kapsamında **T3 Gemstone O1 (`TI AM67A / J722S`, 4 TOPS C7x/MMA)** kartı üzerinde yürütülen çift seviyeli FOD değerlendirmesini, sınıf-etiket eşleşme ve karışıklık matrisi denetimini, mimari ablasyon çalışmasını, kontrollü yanlış alarm test protokolünü ve 1080p fiziksel pist veri seti toplama sürecini belgeler.
+
+---
+
+## 1. Çift Seviyeli FOD Değerlendirmesi (Gerçek T3 Gemstone O1 Donanımı)
+
+Havacılık pist güvenliğinde iki ayrı başarı düzeyi kritik önem taşır:
+1. **31 Sınıflı İnce Taneli Tespit (`mAP@0.5`):** Yabancı maddenin hem konumunu hem de kesin türünü (vida, somun, rondela, tel, çekiç vb.) belirleme.
+2. **Tek FOD Sınıflı Konumlandırma (`fod_ap_50`):** Yabancı maddenin türünden bağımsız olarak *"pistte yabancı madde var mı ve tam olarak nerede?"* sorusunu yanıtlama.
+
+Aşağıdaki sonuçlar **gerçek T3 Gemstone O1 donanımında** (`t3-gem-o1-edgeai 11.0`, `SDK 11_00_00`, internetsiz, `olcum/calistir.py --takim ergene-core`, `sonuclar/20261215-133104`) `test-seti/` (300 sızıntısız görsel) üzerinde ölçülmüştür:
+
+| Değerlendirme Seviyesi | `AP@0.50` | `AP@0.50:0.95` | `AR@100` | Donanım / Mod |
+|---|---|---|---|---|
+| **31 Sınıflı Standart FOD Tespiti (Ana Metrik)** | **`0.6661` (`%66.61`)** | **`0.5375`** | **`0.6081`** | Gerçek T3 Gemstone O1 (`Çift C7x+MMA`) |
+| **Tek FOD Sınıflı Konumlandırma (`ek_metrikler.fod_*`)** | **`0.9665` (`%96.65`)** | **`0.7518`** | **`0.8117`** | Gerçek T3 Gemstone O1 (`Çift C7x+MMA`) |
+
+### Donanım & Bellek Doğrulaması (O1 Silikonu)
+- **Hızlandırıcı Aktarımı:** `270 / 270` graf düğümü C7x+MMA üzerinde (`1` alt grafik, `0` CPU fallback).
+- **Toplu İş Hacmi (`FPS = N / wall_sec`):** `101.6 – 103.3 FPS` (disk okuma + ön işleme + C7x çıkarım + kutu çözme dahil).
+- **Çıkarım Gecikmesi:** Ortalama `17.8 – 18.1 ms`, `p95: 18.5 – 19.6 ms`, saf C7x silikon süresi **`15.92 – 15.96 ms`** (`cikarim_fps: 55.3 FPS`).
+- **DMA Bellek Güvenliği:** `DDR_SHARED_MEM: 16 alloc / 16 free / 0 open` (`0` bellek sızıntısı).
+- **Emülatör–Silikon Bit Eşitliği:** `edgeai-tidl-tools 11_00_06_00` (`0x20250429`) emülatör skoru (`0.6661`) ile gerçek O1 donanım skoru (`0.6661`) 4 ondalık basamak birebir eşleşmiştir.
+
+> **Temel Bulgu:** Model gerçek O1 silikonunda yabancı cismin yerini **`%96.65` (`AP@0.50`)** doğrulukla tespit etmektedir. 31 sınıflı metrik (`%66.61`) ile tek sınıflı FOD metriği (`%96.65`) arasındaki fark, modelin konum bulma probleminden değil görsel olarak benzer alt sınıflar arasındaki sınıflandırma karışıklığından kaynaklanmaktadır.
+
+---
+
+## 2. Sınıf-Etiket Eşleşmesi ve Karışıklık Matrisi Denetimi
+
+Sistematik sınıf kayması (label-index mismatch) olasılığını elemek için `model/siniflar.txt` ile `test-seti/siniflar.txt` dosyaları satır satır doğrulanmış ve `300` test görüntüsü üzerinde (`conf >= 0.30`, `IoU >= 0.50`) sınıf bazlı karışıklık matrisi çıkarılmıştır:
+
+- **Sınıf Dizini Doğrulaması:** `model/siniflar.txt == test-seti/siniflar.txt` (**31/31 birebir eşleşme — indeks kayması yok**; `AdjustableClamp 8/8`, `AdjustableWrench 8/8`, `Label 12/13`).
+- **Genel Konumlandırma vs. Tür Eşleşmesi (`conf >= 0.30, IoU >= 0.50`):**
+  - Konumu doğru bulunan nesne oranı: **`281 / 300` (`%93.7`)**
+  - Konum + tür doğru bulunan oran: **`181 / 300` (`%60.3`)**
+
+### En Yüksek Görsel Karışıklık Gösteren Alt Sınıflar
+
+| Gerçek Sınıf (`GT`) | Doğru Konum | Doğru Tür | Başlıca Karıştığı Sınıflar |
+|---|---|---|---|
+| `ClampPart` | `9 / 9` | `0 / 9` | `Wire` (`9/9`) |
+| `LuggagePart` | `14 / 14` | `0 / 14` | `Pen` (`12/14`), `Hammer` (`2/14`) |
+| `PlasticPart` | `14 / 14` | `1 / 14` | `PaintChip` (`13/14`) |
+| `Nut` | `9 / 13` | `0 / 13` | `Washer` (`8/9`), `Nail` (`1/9`) |
+| `Pen` | `14 / 14` | `0 / 14` | `Wire` (`10/14`), `Screwdriver` (`2/14`) |
+| `Wrench` | `9 / 10` | `0 / 10` | `Battery` (`4/9`), `Pen` (`4/9`), `ClampPart` (`1/9`) |
+| `Rock` | `9 / 10` | `2 / 10` | `MetalPart` (`7/9`) |
+| `Screw` | `9 / 9` | `5 / 9` | `ClampPart` (`4/9`) |
+| `Nail` | `5 / 10` | `0 / 10` | `ClampPart` (`3/5`), `Screw` (`2/5`) |
+| `Hammer` | `3 / 10` | `0 / 10` | `Pliers` (`3/3`) |
+| `MetalPart` | `7 / 8` | `1 / 8` | `Rock` (`3/7`), `BoltWasher` (`2/7`) |
+| `Cutter` | `10 / 10` | `4 / 10` | `Pliers` (`3/10`), `ClampPart` (`2/10`) |
+
+**Mühendislik Çıkarımı:** Sınıflandırma hataları sistematik görsel benzerlik çiftlerinde (`Nut↔Washer`, `PlasticPart↔PaintChip`, `Screw/Nail↔ClampPart`, `Rock↔MetalPart`) yoğunlaşmaktadır. Canlı sistemde bu etki, **iki aşamalı yakınlaştırmalı analiz (`--dual-zoom` + koyu yüzey CLAHE kırpma + `1.18×` yakınlaştırma oyu)** ve zamansal sınıf oylaması (`FODTracker`) ile hafifletilmiş; uzun vadeli çözüm için fiziksel pist görüntülerinden elde edilen `saha_dataset_v3` ek eğitim seti hazırlanmıştır.
+
+---
+
+## 3. Mimari ve Algoritmik Ablasyon Çalışması
+
+Her bileşenin sisteme kattığı ölçülebilir etki aşağıdaki ablasyon tablosunda özetlenmiştir (aynı `test-seti/` 300 görsel ve T3 Gemstone O1 donanımı referans alınmıştır):
+
+| Aşama / Bileşen | 31-Sınıf `mAP@0.5` | 1-Sınıf `fod_ap_50` | Toplu İş Hacmi (`FPS`) | Saf C7x (`ms`) | Ölçülen Katkı / Not |
+|---|---|---|---|---|---|
+| 1. `YOLOX-tiny-lite` (Baseline, Çift C7x) | `0.6229` | — | `111.7 FPS` | `12.42 ms` | Referans 8-bit+16-bit TIDL baseline |
+| 2. `YOLOX-s-lite` + 2K Boş Zemin Negatifi (CPU ONNX FP32) | `0.6541` | `0.9545` | `~1.2 FPS` | — | `widen_factor=0.5`, boş zemin sahte tespiti `-%15.3` |
+| 3. **+ TIDL `11_00_06_00` (`uint8` giriş + 16-bit baş + `prototxt 0.01`, Çift C7x)** | **`0.6661`** | **`0.9665`** | **`101.6–103.3 FPS`** | **`15.92–15.96 ms`** | **`270/270` C7x düğümü, `0` CPU fallback, `0` DMA sızıntısı** |
+| 4. + Dinamik Hedef Yakınlaştırma (`Dual Zoom` + Koyu Kırpma CLAHE) | Canlı saha | Canlı saha | `12–21 FPS` (canlı) | `15.5–16.2 ms` | Küçük/koyu zemin metal nesnelerde tür oylama iyileştirmesi |
+| 5. + `StaticBackgroundCalibrator` (`BG-REF` + 3×3/2×2 morfoloji) | Canlı saha | Canlı saha | `12.4–13.5 FPS` (`1080p`) | `16.0 ms` | Beyaz pist şeridi sahte alarmlarında `%100` bastırma (`41.500+` bastırılan kutu) |
+| 6. + `FODTracker` (ByteTrack tarzı zamansal kalıcılık + sınıf oylaması) | Canlı saha | Canlı saha | `12.4–13.5 FPS` (`1080p`) | `16.0 ms` | Tek karelik gürültü ve uzun nesne bölünme engelleme |
+| 7. + `ICM-20948` SPI IMU Sarsıntı Koruması (`/dev/spidev0.3`) | Canlı saha | Canlı saha | Sıfır ek gecikme | — | Kamera titreşimi anında yanlış alarm dondurma |
+
+---
+
+## 4. 1080p Fiziksel Pist Veri Seti ve Otomatik Etiketleme Stüdyosu
+
+Gerçek kamera optiği (`OV5647` CSI0 `1920×1080 RAW10` + yazılımsal Bayer Gamma / AE / AWB ISP) ve gerçek siyah pist maketi üzerindeki alan farkını (domain gap) ölçmek ve kapatmak amacıyla Web FOD Radar'a `/calibrate` **Otomatik Etiketleme ve Hizalama Stüdyosu** eklenmiştir.
+
+- **İlk Fiziksel Pist Paketi (`saha_dataset_v3`):**
+  - Çözünürlük: `1920×1080` gerçek O1 CSI0 kamera kareleri (sıfır sentetik kırpma).
+  - İçerik: `15` tam etiketli YOLO karesi (`EMPTY: 4`, `Screw: 3`, `Nut: 4`, `Bolt: 4`).
+  - Kullanım Kuralı: Fiziksel saha görüntüleri `test-seti/` (300 resmi değerlendirme görüntüsü) ile tamamen ayrık tutulur; yalnızca model ince ayarı (`v3`) veya ayrı fiziksel doğrulama deneyleri için kullanılır.
+
+---
+
+## 5. Kontrollü 60 Dakikalık Yanlış Alarm ve Dayanıklılık Protokolü
+
+Sistemin boş pist, değişken aydınlatma, gölge ve titreşim altındaki gerçek dünya kararlılığını ölçmek amacıyla bağımsız test aracı [run_false_alarm_test.py](../training/run_false_alarm_test.py) geliştirilmiştir.
+
+### 5 Aşamalı Standart Protokol (`--protocol full60`)
+
+| Aşama | Süre | Beklenen FOD | Ölçülen Ana Metrikler |
+|---|---|---|---|
+| `bos_zemin` | `15 dk` | `0` | Saat başına yanlış alarm (`FP/saat`), bastırılan arka plan tespiti |
+| `degisken_aydinlatma` | `10 dk` | `0` | Işık değişimi altında `FP/saat`, AE/Gamma kararlılığı |
+| `golgeler` | `10 dk` | `0` | Hareketli/sabit gölge altında `FP/saat` |
+| `kamera_titresimi` | `10 dk` | `0` | `ICM-20948` IMU sarsıntı algılama oranı (`%`), titreşim anında `FP/saat` |
+| `farkli_zeminler` | `15 dk` | `0` | Farklı zemin dokularında genelleme, ortalama FPS / C7x / `p95` gecikme |
+
+### Çalıştırma Komutu
+```bash
+python3 takimlar/ergene-core/training/run_false_alarm_test.py \
+    --url http://127.0.0.1:8080 --protocol full60 --out-dir false_alarm_reports
+```
+Araç, test sonunda hem makine okunur `false_alarm_<tarih>.json` hem de doğrudan rapora eklenebilir `false_alarm_<tarih>.md` özetini üretir.
