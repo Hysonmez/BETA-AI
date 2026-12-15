@@ -4,6 +4,8 @@
   **Hiçbir aday eğitilmeden, derlenmeden ve kartta ölçülmeden önce yazıldı** (2026-12-15). "Karar"
   bölümü sonuçlar görüldükten sonra değiştirilmez; sapma olursa "Sonuç" bölümündeki "Plandan sapmalar"da
   gerekçesiyle yazılır.
+- Sonraki not (2026-12-15): bu sonuçtan sonra tasarlanan ayrı bir kalibrasyon ızgarası takibi için bkz.
+  [ADR-0028](0028-int8-calibration-grid.md) (o da olumsuz); bu ADR'nin kararı değişmez.
 - İlgili: [ADR-0025](0025-tidl-scaling.md) (TIDL ↔ CPU kesişimi; `benchmarks/o1_2026-12-15/tidl_olcekleme/`),
   [ADR-0006](0006-model-selection-rule.md)/[ADR-0007](0007-mounting-constrained-robustness.md) (E08yfw tarifi ve
   sağlamlık ölçütleri), [ADR-0012](0012-board-day-adaptation.md) (jüri modeli `model/` değişmez),

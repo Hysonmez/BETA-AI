@@ -1,6 +1,6 @@
 # Proje durumu
 
-Son güncelleme: 2026-12-15 (ADR-0026 / ADR-0027 eklendi). Genel durum: **YAZILIM HAZIR / `main` GERÇEK O1'DE TEMİZ KLONDAN YENİDEN DOĞRULANDI (2026-12-14) / DEMO VİDEOSU YAYIMLANDI (LİSTE DIŞI) / RESMÎ REPOYA PR BEKLİYOR**.
+Son güncelleme: 2026-12-15 (ADR-0026 / ADR-0027 / ADR-0028 eklendi). Genel durum: **YAZILIM HAZIR / `main` GERÇEK O1'DE TEMİZ KLONDAN YENİDEN DOĞRULANDI (2026-12-14) / DEMO VİDEOSU YAYIMLANDI (LİSTE DIŞI) / RESMÎ REPOYA PR BEKLİYOR**.
 
 Kısaca: ilk uzaktan erişim oturumunda resmî `calistir.py` kartta TIDL ile `basarili` döndü
 ([`benchmarks/o1_2026-12-11/README.md`](../benchmarks/o1_2026-12-11/README.md)). İkinci oturumda (2026-12-14)
@@ -9,14 +9,15 @@ hızlandırıcı ölçümü tekrarlandı ve demo videosu çekildi ([`benchmarks/
 Üçüncü oturumda (2026-12-15) iki ön kayıtlı kart denetimi yapıldı: yazılım sensör zinciri kural 2'yi geçmedi (ADR-0023,
 varsayılan `dlpf` kalır) ve TIDL ↔ CPU ölçekleme ölçüldü (ADR-0025; [`benchmarks/o1_2026-12-15/`](../benchmarks/o1_2026-12-15/)).
 Ardından iki ön kayıtlı kart dışı çalışma eklendi: geniş model (ADR-0026, olumsuz: INT8 uyum kuralı geçmedi) ve
-sensör zinciri v2 (ADR-0027, kart dışı E1 geçti, kart denetimi bekliyor).
+sensör zinciri v2 (ADR-0027, kart dışı E1 geçti, kart denetimi bekliyor). Geniş model için sonradan tasarlanan INT8
+kalibrasyon ızgarası da olumsuz çıktı (ADR-0028, kart dışı: 12 hücrenin hiçbiri 0,99 uyuma ulaşmadı).
 Jüri modeli, ayarlar ve demo videosu değişmedi.
 Video YouTube'a liste dışı yüklendi: https://youtu.be/DUqiuAoEDVY. Teslim son tarihi 20 Aralık 2026 23.59 TSİ.
 
 ## Tamamlananlar
 - Resmî şartname, doküman sayfaları, `olcum/` betikleri ve forum Edge AI kategorisi incelendi; uyumluluk matrisi: [COMPETITION_COMPLIANCE.md](COMPETITION_COMPLIANCE.md).
 - Fork ve takım klasörü `takimlar/0rce/`; `olcum/kontrol.py --takim 0rce` hatasız.
-- Runtime: sensör soyutlaması (ICM-20948 SPI, CSV oynatma, sentetik), doğrulayıcı, ONNX/TIDL backend politikası, olay durum makinesi, CLI, çevrimdışı pano; 695 otomatik test (2026-12-15, `python -m pytest -q tests`: 695 passed; [TESTING.md](TESTING.md)).
+- Runtime: sensör soyutlaması (ICM-20948 SPI, CSV oynatma, sentetik), doğrulayıcı, ONNX/TIDL backend politikası, olay durum makinesi, CLI, çevrimdışı pano; 712 otomatik test (2026-12-15, `python -m pytest -q tests`: 712 passed, ADR-0028 birleştirmesinden sonra; [TESTING.md](TESTING.md)).
 - Sağlık katmanı: sağlık skoru ve sağlık uyarısı (kademeli düşüş; öncü süre iddia edilmez), açıklanabilir alarm, bilinmeyen örüntü dedektörü, jiroskop sapma izleme; doğrulama ham çıktıları `benchmarks/dogrulama_2026-12-09/`.
 - Tek komutlu demo başlatıcı `scripts/demo.sh` ([DEMO_GUIDE.md](DEMO_GUIDE.md)).
 - E04 (dar ağ, 2.723 parametre): doğrulama 0,967 ± 0,007 (3 tohum; yeniden çalıştırıldı).
@@ -70,8 +71,9 @@ Video YouTube'a liste dışı yüklendi: https://youtu.be/DUqiuAoEDVY. Teslim so
   - Kanıt biriktiren alarm (ADR-0024): 3 tohumlu OOF seçiminde 58 adaydan hiçbiri bütçeye uymadı; kural geçmedi, varsayılan (6, 3) kaldı, test çalıştırılmadı. EWMA / CUSUM isteğe bağlı kip (`TINY_AERO_ALARM_MODE`, `TINY_AERO_DEVICE_ALARM`) (`benchmarks/dogrulama_2026-12-16/`).
   - TIDL ↔ CPU ölçekleme sondaları (ADR-0025): 12/12 sonda x86'da derlendi (11/11 düğüm C7x'te; `benchmarks/tidl_olcekleme/`) ve 2026-12-15'te O1'de ölçüldü (`benchmarks/o1_2026-12-15/tidl_olcekleme/`): kesişim var, batch 1'de ×2'de (1,61 MMAC/pencere, TIDL 0,94 ↔ CPU 1,32 ms p50). Jüri modeli (0,94 MMAC) altında kalıyor: batch 1'de CPU daha hızlı (TIDL 1,16 ↔ CPU 0,87 ms). Batch 8/32'de TIDL her genişlikte kazanıyor; batch 32 çıktıları CPU ile tutmuyor (argmax uyumu 0,50–0,75), yalnızca hız sondası. Sondalar eğitilmemiş, doğruluk iddiası yok.
   - README "Değerlendirme ölçütlerine göre kanıt" tablosu, LIMITATIONS, BENCHMARKS, ADR dizini ve teknik rapor bu üç çalışmayla güncellendi.
-- Ön kayıtlı ek çalışmalar, devam (2026-12-15; ikisi de kart dışı, test verisine dokunulmadı, jüri modeli ve varsayılanlar değişmedi):
+- Ön kayıtlı ek çalışmalar, devam (2026-12-15; üçü de kart dışı, test verisine dokunulmadı, jüri modeli ve varsayılanlar değişmedi):
   - Geniş model (ADR-0026; `benchmarks/dogrulama_2026-12-16/genis_model/`): E09w2 (32-64-128) ve E09w4 (64-128-256), 3 tohum, yalnızca doğrulama. (A) ikisi de geçti (val macro F1 3 tohum ort. 0,9293 / 0,9314 ↔ E08yfw 0,9186; sağlamlık eşiklerin üstünde); (C) ikisi de **geçmedi**: emüle INT8 ↔ FP32 argmax uyumu 0,9574 / 0,9767 < 0,99 (jüri modeli 0,9922), derleme tam (1 alt-graf, 11/11 düğüm C7x). Sonuç olumsuz: isteğe bağlı model klasörü eklenmedi. Eğitim koşularının `run.json`'u commit'i kaydetmedi (ADR "Plandan sapmalar" 5; `TINY_AERO_GIT_COMMIT` yedeği eklendi).
+  - Geniş model INT8 kalibrasyon ızgarası (ADR-0028; `benchmarks/dogrulama_2026-12-16/genis_model_kalibrasyon/`): ADR-0026'nın olumsuz sonucundan sonra tasarlanan takip; aynı iki aday (tohum 1, yeniden eğitim yok), aday başına sabit 6 hücre (G0 = ADR-0026 ayarı, yeniden üretim kontrolü; G1 510 kare / 25 yineleme; G2 + kanal başına ağırlık; G3/G4 karma 16 bit; G5 tam 16 bit), seçim S1 = `val_emul_258`, S2 yalnızca geçen hücre için tek bakış. **Olumsuz:** hiçbir hücre S1'de 0,99'a ulaşmadı (en iyisi G0: 0,9574 / 0,9767; G1–G5 daha düşük, tam 16 bit dahil); S2'ye adaylar için bakılmadı, model klasörü eklenmedi. G1–G5 kalibrasyon kümesini ve yineleme sayısını birlikte değiştirdiği için neden ayrılamadı. Bilgi: jüri modeli aynı emülasyonda S1 0,9922, S2 0,9882 (eşik jüri modelinin kendi düzeyinde; S2 yalnızca indeks düzeyinde ayrık).
   - Sensör zinciri v2 (ADR-0027; `benchmarks/dogrulama_2026-12-16/zincir_v2/`): `ardupilot-1125` için isteğe bağlı `TINY_AERO_CHAIN_IMPL=v2` (kaynaşık ham boşaltma yolu, boşaltma başına 4 yerine 2 `ioctl`, FIFO olay günlüğü, kartta SPI 1/4/7 MHz × boşaltma 8/12 ön koşusu). E1: simülatörde v1 ile birebir aynı çıkış (ADR-0023 öykünme 0,9031 v2'ye taşınır). E2 (simülatör, kart değil): Python CPU / giriş örneği v2/v1 0,403 (Mac) / 0,405 (ARM64 konteyner), toplam iş parçacığı CPU'su oranı 0,654 / 0,681; kart CPU'sunu öngörmez. Kart denetimi yapılmadı; varsayılan `dlpf`.
 
 ## Bekleyenler

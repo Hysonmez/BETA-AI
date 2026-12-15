@@ -376,12 +376,13 @@ dosyalardan hesaplanan macro F1 resmî 0,949951 ve O1 0,949904 değerlerini bire
 taban penceresinden gelir; 66'sının tabanı sette gerçek örnek olarak da vardır ve iki grupta da darbe doğruluğu 1,0'dır
 (darbe sınıfı yarı sentetik olduğundan bu yine üst sınırdır).
 
-### 4.12 Ön kayıtlı ek çalışmalar ve kart denetimleri (ADR-0023 – ADR-0027)
+### 4.12 Ön kayıtlı ek çalışmalar ve kart denetimleri (ADR-0023 – ADR-0028)
 
-Beş çalışmanın protokolü sonuçlardan önce commit edildi. Hiçbiri test uçuşlarını ya da `test-seti/`'ni kullanmadı;
+Altı çalışmanın protokolü sonuçlardan önce commit edildi ((F), (D)'nin olumsuz sonucundan sonra tasarlanmış bir
+takiptir; onda yalnızca G1–G5 hücreleri sonuçlarından önce yazıldı). Hiçbiri test uçuşlarını ya da `test-seti/`'ni kullanmadı;
 jüri modeli, `degerlendir.sh` ve çalışma zamanı varsayılanları değişmedi. (A) ve (C) için 2026-12-15'te O1'de (uzaktan
-erişim kartı, kart hareketsiz, tek oturum) kart ölçümü yapıldı (`benchmarks/o1_2026-12-15/`); (B), (D) ve (E) yalnızca kart
-dışındadır.
+erişim kartı, kart hareketsiz, tek oturum) kart ölçümü yapıldı (`benchmarks/o1_2026-12-15/`); (B), (D), (E) ve (F) yalnızca
+kart dışındadır.
 
 **(A) Eğitim süzgecini kopyalayan sensör zinciri (ADR-0023).** Eğitim verisi ArduPilot'un 2. derece Butterworth
 süzgecinden (ivme 20 Hz, jiroskop 46 Hz) geçmiştir; canlı zincir ise yonganın DLPF'sini kullanır (Bölüm 4.9). İsteğe
@@ -501,7 +502,7 @@ doğrulama penceresi). (B) LOMO ön kayıtta planlandığı gibi koşulmadı.
 **Seçilen aday yok; sonuç olumsuz.** Genişletme FP32'de doğruluğu ve sağlamlığı düşürmedi, ama INT8 derlemesi FP32
 kararlarını jüri modeli kadar korumadı (jüri modeli aynı denetimde 0,9922); uyumsuzluklar normal ↔ anormal titreşim
 arasındadır. Nedeni ayrıştırılmadı (kalibrasyon, katman başına nicemleme ya da 16 bit denenmedi; ön kayıt derleme
-ayarlarını sabitledi). Ön kayıt gereği isteğe bağlı model klasörü eklenmedi; jüri modeli değişmedi. Kart betiği
+ayarlarını sabitledi; sonradan yapılan kalibrasyon ızgarası için (F)'ye bakınız). Ön kayıt gereği isteğe bağlı model klasörü eklenmedi; jüri modeli değişmedi. Kart betiği
 (`scripts/board_wide_model_check.sh`) hazırdır, ama paket "bilgi amaçlı" işaretlidir: kartta yapılacak ölçüm sonucu
 değiştiremez; betiğin ARM64 konteynerdeki kuru çalıştırması kart sonucu değildir. Plandan sapma: altı eğitim
 koşusunun `run.json`'u kod commit'ini kaydetmedi (kod konteynere `.git` olmadan kopyalandı); ön kayıttan sonra
@@ -528,3 +529,34 @@ kart koşusunda CPU'nun 19,8 puanı sistem süresiydi. Kart denetimi (`scripts/b
 1/4/7 MHz × boşaltma 8/12 çerçeve ızgarasında temiz ayarlar içinden CPU'su en düşük olanı seçer, sonra 600 s `dlpf`
 referansı, 600 s v2 dinlenme ve öz-test koşar; karar ADR-0023 kural 2 eşikleriyle (değişmeden) verilir. Bu denetim
 **henüz yapılmadı**; varsayılan `dlpf` kalır ve v2 isteğe bağlıdır.
+
+**(F) Geniş model için INT8 kalibrasyon ızgarası (ADR-0028; kart dışı, olumsuz sonuç).** (D)'nin (C) başarısızlığı
+görüldükten sonra tasarlanan takip; (D)'nin kararı değişmez. Aynı iki aday (paketlenen tohum 1, yeniden eğitim yok),
+yalnızca TIDL derleme/nicemleme ayarları değişir: aday başına sabit 6 hücre. G0 (D)'deki ayarın yeniden üretim
+kontrolüdür (`calib_120`, 64 kare, 5 yanlılık kalibrasyonu yinelemesi, 8 bit); G1–G5 eğitim bölmesinden 510 karelik
+kalibrasyon ve 25 yineleme kullanır. Seçim S1 = `val_emul_258` üzerinde (1 alt-graf, tüm düğümler C7x ve emüle INT8 ↔
+FP32 argmax uyumu ≥ 0,99, yani en az 256/258); S2'ye (doğrulama bölmesinde S1 ile indeksçe ayrık 510 pencere) yalnızca
+seçilen hücre için bir kez bakılacaktı.
+
+| Hücre | Ayar | E09w2 S1 uyum (n=258) | E09w4 S1 uyum (n=258) |
+|---|---|---|---|
+| G0 | (D)'deki ayar | 0,9574 (247) | 0,9767 (252) |
+| G1 | 510 kare, 25 yineleme | 0,9186 (237) | 0,9225 (238) |
+| G2 | G1 + kanal başına ağırlık | 0,9186 (237) | 0,9225 (238) |
+| G3 | G1 + ilk evrişim ve doğrusal katman 16 bit | 0,8992 (232) | 0,9264 (239) |
+| G4 | G1 + üç evrişim ve doğrusal katman 16 bit | 0,8992 (232) | 0,9264 (239) |
+| G5 | G1 + `tensor_bits=16` (tüm katmanlar) | 0,9070 (234) | 0,9264 (239) |
+
+*Kaynak: `benchmarks/dogrulama_2026-12-16/genis_model_kalibrasyon/karar.json`, `secim_s1.json`, `kumeler.json`,
+`derleme/`.*
+
+**Seçilen hücre yok; sonuç olumsuz.** Her hücre 1 alt-graf, 11/11 düğüm C7x'tir, ama hiçbiri 0,99'a ulaşmadı; G1–G5
+G0'dan da düşüktür, tam 16 bit (G5) dahil. S2'ye adaylar için hiç bakılmadı, model klasörü eklenmedi, jüri modeli
+değişmedi. G0, (D)'nin emülasyon çıktılarını birebir yeniden üretti. Izgaranın etkin ayrımı altı ayardan azdır: G2'nin
+emüle çıktıları G1 ile bayt bayt aynıdır (kanal başına seçenek etkisizdi) ve ölçülen 16 bit katman sayısı plandan
+farklıdır (G3'te 5, G4 ve G5'te 8). G1–G5 G0'a göre kalibrasyon kümesini, kare ve yineleme sayısını birlikte
+değiştirdiği için düşüşün nedeni (yanlılık kalibrasyonu yinelemeleri ya da kalibrasyon kümesi) bu çalışmada ayrılamaz.
+Bilgi amaçlı: jüri modelinin gönderilen TIDL artefaktları aynı emülasyonda S1'de 0,9922 (256/258), S2'de 0,9882
+(504/510) verdi; 0,99 eşiği jüri modelinin kendi düzeyindedir. Sınırlar: S2, S1'den yalnızca pencere indeksinde
+ayrıktır (aynı kayıtların örtüşen pencereleri); derlemelerin ön kayıt commit'inden sonra koşulduğu yalnızca dosya
+zamanlarıyla desteklenir (G0'ın sonucu zaten biliniyordu).

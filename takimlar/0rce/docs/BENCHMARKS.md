@@ -156,9 +156,10 @@ uyarım kapanınca bitti; dinlenmede cihaz alarmı yok; ortalama çıkarım 1,79
 
 ## Ön kayıtlı ek çalışmalar (2026-12-15)
 
-Beşi de ön kayıtlıdır, test uçuşlarını ve `test-seti/`'ni kullanmaz, jüri modelini ve varsayılanları değiştirmez.
-ADR-0023 ve ADR-0025 için 2026-12-15'te O1'de kart ölçümü yapıldı (`benchmarks/o1_2026-12-15/`); ADR-0024, ADR-0026
-ve ADR-0027 (şimdilik) yalnızca kart dışındadır.
+Altısı da ön kayıtlıdır (ADR-0028, ADR-0026'nın olumsuz sonucundan sonra tasarlanmış bir takiptir), test uçuşlarını
+ve `test-seti/`'ni kullanmaz, jüri modelini ve varsayılanları değiştirmez. ADR-0023 ve ADR-0025 için 2026-12-15'te
+O1'de kart ölçümü yapıldı (`benchmarks/o1_2026-12-15/`); ADR-0024, ADR-0026, ADR-0028 ve ADR-0027 (şimdilik) yalnızca
+kart dışındadır.
 
 **Yazılım sensör zinciri (ADR-0023; `benchmarks/dogrulama_2026-12-16/dlpf_zincir.json`).** "Yerine koyma"
 öykünmesinde (doğrulama pencereleri, dondurulmuş jüri ONNX'i, CPU FP32) gerçek veri F1 (2 sınıf); zincirsiz referans
@@ -255,6 +256,31 @@ ister (`karar_a_c.json`, `saglamlik.json`, `derleme/*/`):
 modeli değişmedi; (B) LOMO ön kayıtta planlandığı gibi koşulmadı. Kart betiği (`scripts/board_wide_model_check.sh`)
 hazır, ama paket "bilgi amaçlı" işaretli: kart ölçümü sonucu değiştiremez. Eğitim koşularının `run.json`'u kod
 commit'ini kaydetmedi (ADR-0026 "Plandan sapmalar" 5).
+
+**Geniş model INT8 kalibrasyon ızgarası (ADR-0028; `benchmarks/dogrulama_2026-12-16/genis_model_kalibrasyon/`, kart
+dışı). Sonuç olumsuz.** ADR-0026'nın (C) başarısızlığı görüldükten sonra tasarlanan takip: aynı iki aday (tohum 1,
+yeniden eğitim yok), aday başına sabit 6 hücreli TIDL derleme ızgarası; seçim S1 = `val_emul_258` üzerinde, S2
+(doğrulama bölmesinde S1 ile indeksçe ayrık 510 pencere) yalnızca geçen bir hücre için tek bakış. Eşik ADR-0026 ile
+aynı: 1 alt-graf / tüm düğümler C7x ve emüle INT8 ↔ FP32 argmax uyumu ≥ 0,99 (`karar.json`, `secim_s1.json`,
+`kumeler.json`, `derleme/`):
+
+| Hücre | E09w2 S1 uyum (n=258) | E09w4 S1 uyum (n=258) |
+|---|---|---|
+| G0 (ADR-0026 ayarı: 64 kare, 5 yineleme) | 0,9574 (247) | 0,9767 (252) |
+| G1 (510 kare, 25 yineleme) | 0,9186 (237) | 0,9225 (238) |
+| G2 (G1 + kanal başına ağırlık) | 0,9186 (237) | 0,9225 (238) |
+| G3 (G1 + ilk evrişim ve doğrusal 16 bit) | 0,8992 (232) | 0,9264 (239) |
+| G4 (G1 + üç evrişim ve doğrusal 16 bit) | 0,8992 (232) | 0,9264 (239) |
+| G5 (G1 + `tensor_bits=16`) | 0,9070 (234) | 0,9264 (239) |
+
+Her hücre 1 alt-graf, 11/11 düğüm C7x; hiçbiri 0,99'a ulaşmadı, G1–G5 G0'dan da düşük (tam 16 bit dahil). Seçilen
+hücre yok: S2'ye adaylar için bakılmadı, model klasörü eklenmedi, jüri modeli değişmedi. G0, ADR-0026'nın emülasyon
+çıktılarını birebir yeniden üretti. G2'nin emüle çıktıları G1 ile bayt bayt aynı (kanal başına seçenek etkisizdi);
+ölçülen 16 bit katman sayısı plandan farklı (G3 5, G4 8, G5 8). G1–G5 G0'a göre kalibrasyon kümesini, kare sayısını
+ve yineleme sayısını birlikte değiştirdiği için düşüşün nedeni bu çalışmada ayrılamaz. Bilgi: jüri modelinin
+gönderilen artefaktları aynı emülasyonda S1'de 0,9922 (256/258), S2'de 0,9882 (504/510); yani 0,99 eşiği jüri
+modelinin kendi düzeyindedir. S2 yalnızca indeks düzeyinde ayrıktır (örtüşen pencereler); derlemelerin ön kayıt
+commit'inden sonra koşulduğunun zamanlama kanıtı zayıftır (ADR-0028 "Plandan sapmalar" 4, 7).
 
 **Sensör zinciri v2 (ADR-0027; `benchmarks/dogrulama_2026-12-16/zincir_v2/`, yalnızca kart dışı; kart ölçümü
 değildir).** ADR-0023 kart denetiminde kalan `ardupilot-1125` için isteğe bağlı uygulama (`TINY_AERO_CHAIN_IMPL=v2`):

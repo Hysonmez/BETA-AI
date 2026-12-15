@@ -71,7 +71,7 @@ bileşeni değiştirir. 100 Hz'de Nyquist 50 Hz; bileşen kayboluyor. Kart üst�
 | E08yfw | E08yf, geniş ağ (24-48-96) | 0,919 ± 0,009 |
 
 Kaynak: `deneyler_dogrulama_ozeti.json` (3 tohum ortalaması ± standart sapma). Daha geniş E09w2 / E09w4 aşağıda
-"Geniş model (ADR-0026)" bölümünde (ayrı ön kayıt; model seçimine girmedi).
+"Geniş model (ADR-0026)" bölümünde (ayrı ön kayıt; model seçimine girmedi; INT8 kalibrasyon takibi ADR-0028).
 
 ## Klasik yöntemler (E01) ve hipotezler
 - **H1:** En iyi klasik model (RandomForest, 6 eksen × 14 = 84 öznitelik) 3 sınıf val macro F1 0,847
@@ -440,6 +440,32 @@ düğümler C7x ve argmax uyumu ≥ 0,99) iki adayda da **geçmedi**: derleme ta
 eşiğin altında; uyumsuzluklar normal ↔ anormal titreşim arasında. Seçilen aday yok: isteğe bağlı model klasörü
 eklenmedi, jüri modeli değişmedi. LOMO (B) koşulmadı, kartta ölçülmedi. Altı koşunun `run.json`'u kod commit'ini
 kaydetmedi (ADR-0026 "Plandan sapmalar" 5).
+
+### INT8 kalibrasyon ızgarası (ADR-0028; ADR-0026'dan sonra tasarlanan ön kayıtlı takip; sonuç olumsuz)
+
+Aynı iki aday (paketlenen tohum 1; yeniden eğitim yok), yalnızca TIDL derleme/nicemleme ayarları değişti. Aday başına
+sabit 6 hücre; seçim S1 = `val_emul_258` (n=258), S2 (doğrulama bölmesinde S1 ile indeksçe ayrık 510 pencere)
+yalnızca geçen hücre için tek bakış. Kalibrasyon yalnızca eğitim bölmesinden; test verisi okunmadı. Kaynak:
+[`benchmarks/dogrulama_2026-12-16/genis_model_kalibrasyon/`](../benchmarks/dogrulama_2026-12-16/genis_model_kalibrasyon/README.md)
+(`karar.json`, `secim_s1.json`).
+
+| Hücre | Ayar | E09w2 S1 uyum | E09w4 S1 uyum |
+|---|---|---|---|
+| G0 | ADR-0026 ayarı (`calib_120`, 64 kare, 5 yineleme, 8 bit); yeniden üretim kontrolü | 0,9574 (247/258) | 0,9767 (252/258) |
+| G1 | `calib_510`, 510 kare, 25 yineleme | 0,9186 (237) | 0,9225 (238) |
+| G2 | G1 + kanal başına ağırlık (`accuracy_level=9`) | 0,9186 (237) | 0,9225 (238) |
+| G3 | G1 + ilk evrişim ve doğrusal katman 16 bit | 0,8992 (232) | 0,9264 (239) |
+| G4 | G1 + üç evrişim ve doğrusal katman 16 bit | 0,8992 (232) | 0,9264 (239) |
+| G5 | G1 + `tensor_bits=16` | 0,9070 (234) | 0,9264 (239) |
+
+Her hücre 1 alt-graf, 11/11 düğüm C7x; eşik ≥ 0,99 (256/258) hiçbir hücrede tutmadı, seçilen hücre yok: S2'ye
+adaylar için bakılmadı, model klasörü eklenmedi. G0, ADR-0026 emülasyonunu birebir yeniden üretti; G2'nin emüle
+çıktıları G1 ile bayt bayt aynı (kanal başına seçenek etkisizdi); ölçülen 16 bit katman sayısı G3'te 5, G4 ve G5'te
+8. Okuma (karara girmez): G1–G5 G0'a göre kalibrasyon kümesini, kare ve yineleme sayısını birlikte değiştirir; emüle
+INT8 bu hücrelerde sınıf 0'ı fazla tahmin ediyor, ama neden (yanlılık kalibrasyonu yinelemeleri ya da kalibrasyon
+kümesi ↔ etkinlik aralıkları) ayrılamaz. Bilgi: jüri modelinin gönderilen artefaktları S1'de 0,9922 (256/258), S2'de
+0,9882 (504/510). S2 yalnızca indeks düzeyinde ayrıktır (örtüşen pencereler); derlemelerin ön kayıt commit'inden
+sonra koşulduğunun zamanlama kanıtı zayıftır (ADR-0028 "Plandan sapmalar").
 
 ## Gerçek O1 oturumu (2026-12-11; uzaktan erişim kartı, kart hareketsiz)
 

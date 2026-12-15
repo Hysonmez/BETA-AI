@@ -15,7 +15,7 @@ python -m pytest tests/test_core.py -q -k evaluate_end_to_end
 `tests/conftest.py`, `src/` ve takım kökünü `sys.path`'e ekler; kurulum gerekmez. `torch`/`onnxruntime`
 yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`pytest.importorskip`).
 
-2026-12-15 çıktısı (geliştirme iş istasyonunda, `python -m pytest -q tests`: 695 passed, ADR-0026 / ADR-0027 birleştirmesinden sonra; dosya başına sayılar `--collect-only` ile; tek komutluk tüm denetimler: `bash scripts/quality_gate.sh`):
+2026-12-15 çıktısı (geliştirme iş istasyonunda, `python -m pytest -q tests`: 712 passed, ADR-0028 birleştirmesinden sonra; dosya başına sayılar `--collect-only` ile; tek komutluk tüm denetimler: `bash scripts/quality_gate.sh`):
 
 | Dosya | Sonuç |
 |---|---|
@@ -42,6 +42,7 @@ yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`
 | `tests/test_fifo_selftest.py` | 17 passed |
 | `tests/test_flight_augment.py` | 5 passed |
 | `tests/test_health.py` | 12 passed |
+| `tests/test_int8_calib_grid.py` | 17 passed |
 | `tests/test_lomo_classical.py` | 8 passed |
 | `tests/test_mavlink.py` | 26 passed |
 | `tests/test_monitor.py` | 6 passed |
@@ -60,7 +61,7 @@ yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`
 | `tests/test_stimulus.py` | 16 passed |
 | `tests/test_tidl_scaling.py` | 25 passed |
 | `tests/test_wide_model.py` | 36 passed |
-| **Toplam** (`pytest tests -q`) | **695 passed** |
+| **Toplam** (`pytest tests -q`) | **712 passed** |
 
 ## 2. Envanter
 
@@ -193,6 +194,7 @@ olması, numpy AUROC hesabı.
 | `tests/test_alarm_modes.py` | (2026-12-15, ADR-0024) EWMA / CUSUM alarm kipleri: z tanımı ve kırpma; çalışma zamanı bayrakları tüm ızgarada çevrimdışı `alarm_oof` işleviyle aynı; varsayılan ardışık kuralın durum dizisi ADR-0024 öncesi donmuş başvuruyla aynı; boşta / geçersiz / `unknown` pencere kuralları; ortam değişkeni ve servis yapılandırması; öğren-izle CUSUM paritesi; kural geçmeden tek seferlik test geçişinin reddedilmesi |
 | `tests/test_tidl_scaling.py` | (2026-12-15, ADR-0025) TIDL ölçekleme sondaları: ön kayıtlı 12 sondalı ızgara ve MAC'ler, kalibrasyon tensörleri (batch 1 eski davranışla aynı), derleme kaynağı SHA256'ları, batch içi konum denetimi, paketin tekrarlanabilirliği, kesişim kuralı (kesişim yok / ölçüm yok durumları dahil; O1 TIDL ölçümü olmadan iddia yazılmaz), oturum betiğinin kuru çalıştırması ve değiştirilmiş paketi reddetmesi |
 | `tests/test_wide_model.py` | (2026-12-15, ADR-0026) Geniş model: adaylar E08yfw tarifinden yalnızca genişlikte farklı, MAC sırası, referans eşikleri ve kural A (eksik sağlamlıkta kalır, eşiğe eşit ortalama geçer), kural C, seçim (A ve C birlikte, az MAC önce), `val_emul_258` seçimi, kart paketinin belirlenimciliği, kural D uyum ölçüleri ve kararı (bilgi amaçlı etiket), TIDL sağlayıcısı yokken açık durum, kart betiğinin kuru çalıştırması / değiştirilmiş paketi reddetmesi / root ve Edge AI ortamı istemesi; repodaki sonucun olumsuz olduğu ve isteğe bağlı model klasörü eklenmediği, kuru çalıştırma kaydının ham betik çıktısı olduğu. Eğitim, TIDL, kart ya da ağ gerektirmez; test bölmesini okumaz |
+| `tests/test_int8_calib_grid.py` | (2026-12-15, ADR-0028) Geniş model INT8 kalibrasyon ızgarası: sabit 6 hücre ve iki aday, G0 = ADR-0026 ayarı, G1–G5'in ortak kalibrasyonu, karma 16 bit adlarının TIDL katman çıktıları olması; S2'nin S1 ile ayrık, sınıf dengeli ve belirlenimci olması; macro F1; seçim kuralı (en az 16 bit katman, sonra uyum, sonra ızgara sırası; tam devretme şartı; aday sırası ve olumsuz sonuç), n=258'de eşik sınırı; derleme/emülasyon devretme denetimi (boş ve kısmi durumlar dahil); `select` / `confirm` CLI'ı; `run_on_host.sh`'ın emülasyon argümanlarını geçirmesi, varsayılanlarının değişmemesi ve koşu zamanlarını yazması; yerel ADR-0026 verisi varsa kalibrasyon tarifinin ADR-0026 dosyasını bayt bayt yeniden üretmesi (yoksa atlanır). TIDL, kart ya da ağ gerektirmez; test bölmesini okumaz |
 | `tests/test_chain_v2.py` | (2026-12-15, ADR-0027) Sensör zinciri v2: simülatörde v2 (kaynaşık yol + hızlı boşaltma) = v1 (dinlenme 3 tohum, ana makine gecikmesi ve duraklamalar, okuma hatası / yarım çerçeve / hiza kayması, doyan ve ölü çerçeveler, yavaş yonga, öz-test kare dalgası, boşaltma aralığı ve olay günlüğü); `push_burst` = `push` döngüsü; boşaltma başına 2 `ioctl` ve saniyede bir sıcaklık; spidev çoklu aktarım iletisi; varsayılanlar (`dlpf`, v1) ve `dlpf` yollarının değişmemesi; CLI ayarları; ön koşu seçim kuralı, eksik ızgaranın kaydı, ADR-0023 kural 2'yi kullanan karar; kart betiğinin kullanım denetimi; profil betiğinin commit ve `src/` özetini yazması. Kart ölçümü değildir |
 | `tests/test_provenance_env.py` | (2026-12-15) `.git` olmayan eğitim konteynerinde commit kökeni: `TINY_AERO_GIT_COMMIT` yalnızca git yokken ve yalnızca hash biçimindeyse kullanılır; git varsa git kazanır |
 

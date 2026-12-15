@@ -42,7 +42,7 @@ kurulumdan sonra her şey çevrimdışı çalışır.
   hız kazancı iddiası değildir.
 - **Sınırlar açık:** darbe sınıfı yarı sentetik, başka bir drone'a eğitimsiz aktarım başarısız, demo videosu
   uzaktan erişim kartının ekran kaydıdır ([YouTube](https://youtu.be/DUqiuAoEDVY)); hepsi aşağıda ve [docs/LIMITATIONS.md](docs/LIMITATIONS.md) içinde yazılı.
-- **Beş ön kayıtlı ek çalışma (2026-12-15):** eğitim süzgecini yazılımda kopyalayan sensör zinciri öykünmede gerçek
+- **Altı ön kayıtlı ek çalışma (2026-12-15):** eğitim süzgecini yazılımda kopyalayan sensör zinciri öykünmede gerçek
   veri F1'ini (2 sınıf) 0,79'dan 0,90'a çıkardı (tutarlılık denetimi), ama O1'deki kart denetimini geçmedi
   (600 s'de 3 FIFO sıfırlaması + 1 okuma hatası; süreç CPU'su %68,2 ↔ `dlpf` %31,6); varsayılan `dlpf` kaldı
   ([ADR-0023](docs/adr/0023-ardupilot-sensor-chain.md), olumsuz kart sonucu). Kanıt biriktiren EWMA / CUSUM alarmı
@@ -55,7 +55,10 @@ kurulumdan sonra her şey çevrimdışı çalışır.
   Bunun devamında aynı tarifle eğitilen ×2 / ×4 genişlikli modeller doğrulamada jüri tarifinden daha doğru çıktı
   (val macro F1 3 tohum ort. 0,9293 / 0,9314 ↔ 0,9186), ama INT8 TIDL emülasyonunda FP32 kararlarını ön kayıtlı
   0,99 eşiği kadar korumadı (argmax uyumu 0,9574 / 0,9767; jüri modeli 0,9922); isteğe bağlı model eklenmedi, jüri
-  modeli değişmedi ([ADR-0026](docs/adr/0026-wide-model-accelerator.md), olumsuz sonuç, kart dışı). ADR-0023'ün
+  modeli değişmedi ([ADR-0026](docs/adr/0026-wide-model-accelerator.md), olumsuz sonuç, kart dışı). Bu sonuç
+  görüldükten sonra tasarlanan sabit 6 hücreli TIDL kalibrasyon ızgarası (daha çok kalibrasyon karesi ve yinelemesi,
+  kanal başına ağırlık, karma ve tam 16 bit) iki adayda da hiçbir hücrede 0,99'a ulaşmadı (en iyisi yine ADR-0026
+  ayarı); model eklenmedi ([ADR-0028](docs/adr/0028-int8-calibration-grid.md), olumsuz sonuç, kart dışı). ADR-0023'ün
   kart denetimindeki sorunlara yönelik sensör zinciri v2 (boşaltma başına 4 yerine 2 `ioctl`, FIFO olay günlüğü)
   simülatörde v1 ile birebir aynı çıkışı veriyor; kartta henüz ölçülmedi, kart CPU'su için bir şey söylemez ve
   varsayılan `dlpf` kalır ([ADR-0027](docs/adr/0027-sensor-chain-v2.md), yalnızca kart dışı).
@@ -238,7 +241,8 @@ O1'de ölçüldü: TIDL çağrı başına ~1 ms'de neredeyse sabit, CPU MAC ile 
 (argmax uyumu 0,50–0,75), bu yüzden batch 32 yalnızca hız sondasıdır. Doğruluk iddiası yoktur
 ([ADR-0025](docs/adr/0025-tidl-scaling.md), [benchmarks/o1_2026-12-15/tidl_olcekleme/](benchmarks/o1_2026-12-15/tidl_olcekleme/OZET.md)). Eğitilmiş
 ×2 / ×4 genişlikli adaylar ön kayıtlı INT8 emülasyon uyumu kuralını (≥ 0,99) geçmedi (0,9574 / 0,9767), bu yüzden
-hızlandırıcıyı haklı çıkaran bir model eklenmedi ([ADR-0026](docs/adr/0026-wide-model-accelerator.md)).
+hızlandırıcıyı haklı çıkaran bir model eklenmedi ([ADR-0026](docs/adr/0026-wide-model-accelerator.md)); sonradan
+denenen 6 hücreli kalibrasyon ızgarası da bunu değiştirmedi ([ADR-0028](docs/adr/0028-int8-calibration-grid.md)).
 
 **O1'de 15 dakikalık dayanıklılık testi** (TIDL, kart hareketsiz): yanlış anomali alarmı 0, bellek sabit, ama
 yoklamalı okumada pencerelerin %2,4'ü zaman boşluğu yüzünden geçersiz sayıldı. 2026-12-14'te isteğe bağlı FIFO

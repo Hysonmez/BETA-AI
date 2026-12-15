@@ -12,7 +12,7 @@
    kartta hazır değildi; oturumda `apt` ile kuruldu ve kart bir kez yeniden başlatıldı. 2026-12-15'te eklenen yazılım
    sensör zinciri (ADR-0023, md. 8) ve TIDL ölçekleme sondaları (ADR-0025, md. 29) aynı gün O1'de birer kez ölçüldü
    (tek oturum, hareketsiz kart): zincir kart denetimini geçmedi, ölçekleme sondaları eğitilmemiş gecikme
-   sondalarıdır (`benchmarks/o1_2026-12-15/`). Geniş model (ADR-0026, md. 32) ve sensör zinciri v2 (ADR-0027, md. 8)
+   sondalarıdır (`benchmarks/o1_2026-12-15/`). Geniş model (ADR-0026, ADR-0028, md. 32) ve sensör zinciri v2 (ADR-0027, md. 8)
    yalnızca kart dışında değerlendirildi.
 2. **Darbe sınıfı yarı sentetik.** Gerçek pencerelere modellenmiş şok eklenerek üretildi; ayırt edilmesi kolay
    (F1 ≈ 1,0) ve 3 sınıflı macro F1'i yukarı çeker. Bu yüzden `gercek_veri_macro_f1` ayrıca raporlanır. Stres testi
@@ -233,12 +233,19 @@
    (`benchmarks/dogrulama_2026-12-14/lomo_cnn_tohum_1_3.json`). OOF alarm seçimi ADR-0024 ile üç tohumla
    tekrarlandı (md. 30); LOMO şiddet analizi hâlâ yalnızca tohum 1'e dayanır ve aralığı yalnızca katlar arası
    değişkenliği gösterir.
-32. **Geniş modeller INT8'e daha duyarlı; hızlandırıcıyı haklı çıkaran model yok (ADR-0026).** Jüri tarifiyle eğitilen
+32. **Geniş modeller INT8'e daha duyarlı; hızlandırıcıyı haklı çıkaran model yok (ADR-0026, ADR-0028).** Jüri tarifiyle eğitilen
    ×2 (E09w2, 32-64-128) ve ×4 (E09w4, 64-128-256) genişlikli adaylar doğrulamada daha doğru (val macro F1 3 tohum
    ort. 0,9293 / 0,9314 ↔ E08yfw 0,9186; flip180x ve rot_random eşiklerin üstünde), ama x86 INT8 TIDL emülasyonunda
    FP32 argmax'ıyla uyumları 0,9574 / 0,9767, ön kayıtlı eşik 0,99'un altında (jüri modeli aynı denetimde 0,9922);
    derleme tam (1 alt-graf, 11/11 düğüm C7x). Uyumsuzluklar normal ↔ anormal titreşim arasında. Nedeni ayrıştırılmadı
-   (kalibrasyon, katman başına nicemleme, 16 bit denenmedi; ön kayıt derleme ayarlarını sabitledi). Sonuç olumsuz:
+   (ADR-0026'da kalibrasyon, katman başına nicemleme, 16 bit denenmedi; ön kayıt derleme ayarlarını sabitledi). Sonuç olumsuz:
    isteğe bağlı model eklenmedi, jüri modeli değişmedi. Test verisi kullanılmadı, LOMO (B) koşulmadı, kartta ölçülmedi;
    kart betiği (`scripts/board_wide_model_check.sh`) yalnızca bilgi amaçlıdır ve sonucu değiştiremez
-   (`benchmarks/dogrulama_2026-12-16/genis_model/`).
+   (`benchmarks/dogrulama_2026-12-16/genis_model/`). Bu sonuç görüldükten sonra tasarlanan ön kayıtlı takip
+   (ADR-0028, `benchmarks/dogrulama_2026-12-16/genis_model_kalibrasyon/`) aynı adaylarda sabit 6 hücreli bir TIDL
+   kalibrasyon ızgarası denedi (daha çok kalibrasyon karesi ve yanlılık kalibrasyonu yinelemesi, kanal başına ağırlık,
+   karma ve tam 16 bit): hiçbir hücre `val_emul_258`'de 0,99'a ulaşmadı, en iyisi yine ADR-0026 ayarı (0,9574 /
+   0,9767), tam 16 bit bile 0,9070 / 0,9264. Kanal başına seçenek emüle çıktıyı değiştirmedi; G1–G5 kalibrasyon
+   kümesini, kare ve yineleme sayısını birlikte değiştirdiği için düşüşün nedeni ayrılamadı. Jüri modelinin kendi
+   uyumu aynı emülasyonda S1'de 0,9922, ayrık S2'de 0,9882'dir; 0,99 eşiği jüri modelinin düzeyindedir ve S2 S1'den
+   yalnızca indeks düzeyinde ayrıktır.

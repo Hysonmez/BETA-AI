@@ -67,7 +67,11 @@ UAV-FD (CC BY 4.0): gerçek altı rotorlu İHA, kırık pervane kanadı arızala
   (32-64-128) ve ×4 (64-128-256) genişlikli modeller doğrulamada daha doğru çıktı (val macro F1 3 tohum ort.
   0,9293 / 0,9314 ↔ jüri tarifi 0,9186), ama x86 INT8 TIDL emülasyonunda FP32 argmax uyumu 0,9574 / 0,9767 ile
   0,99 eşiğinin altında kaldı (bu model 0,9922). Model değişmedi; isteğe bağlı geniş model eklenmedi
-  (`benchmarks/dogrulama_2026-12-16/genis_model/`).
+  (`benchmarks/dogrulama_2026-12-16/genis_model/`). Sonradan tasarlanan 6 hücreli TIDL kalibrasyon ızgarası (daha çok
+  kalibrasyon karesi/yinelemesi, kanal başına ağırlık, karma ve tam 16 bit) da hiçbir hücrede 0,99'a ulaşmadı; en
+  iyisi yine ADR-0026 ayarıydı (ADR-0028, `benchmarks/dogrulama_2026-12-16/genis_model_kalibrasyon/`). Bilgi: bu
+  modelin gönderilen TIDL artefaktları aynı emülasyonda S1'den yalnızca indeks düzeyinde ayrık (örtüşen pencereler) S2'de
+  (n=510) 0,9882 (504/510; 0,99 eşiğinin altında, bilgi amaçlı) verdi.
 - **Dış doğrulama (DronePropA, sıfır atış; ADR-0018, ADR-0019):** filtresiz 1 kHz zincirle pencere AUROC 0,475 / 0,481;
   sensör zinciri eşlenmiş tekrarda da 0,449 (SP2 IMU 1), tüm varyantlarda ≤ 0,60, yani şans düzeyi. **Başka bir
   platformda doğrudan geçersizdir** (`benchmarks/dis_dogrulama_dronepropa.json`, `dis_dogrulama_dronepropa_v2.json`).
