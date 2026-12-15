@@ -1,0 +1,266 @@
+"""Software sensor chain that copies the training-data filter (ADR-0023).
+
+The UAV-FD training data passed ArduPilot's ``LowPassFilter2p`` (2nd-order Butterworth, bilinear transform with
+pre-warping) at 20 Hz on the accelerometer and 46 Hz on the gyroscope. The default live chain (``dlpf``) uses
+the ICM-20948 on-chip DLPF at the nearest bandwidths instead (23.9 / 51.2 Hz; filter type not documented).
+The chains here keep the on-chip DLPF wide and apply the training filter in software:
+
+``ardupilot-1125``  chip DLPFCFG 7 (473 / 361.4 Hz) at divider 0 = 1125 Hz, software biquad at 1125 Hz, then
+                    keep every 3rd filtered sample -> 375 Hz
+``ardupilot-375``   chip DLPFCFG 2 (111.4 / 119.5 Hz) at divider 2 = 375 Hz, software biquad at 375 Hz
+
+Both need the hardware FIFO read mode. STATUS: simulator and emulation only; NOT yet run on the O1 board. The
+default chain stays ``dlpf`` until the pre-registered board check of ADR-0023 passes.
+
+:class:`SensorChainProvider` wraps the live provider and processes one FIFO burst at a time. Per sample it keeps
+the validity bits, the self-test labels and the timestamps:
+
+- the filter state starts at steady state on the first sample (as ``LowPassFilter2p`` does), and restarts after a
+  FIFO reset / lost frames, a timestamp gap (> ``gap_periods`` input periods) or a sample with ``valid == 0``
+  (such a sample is passed through raw and never enters the filter state);
+- decimation keeps the NEWEST sample of each group (lowest latency); its timestamp and meta are used, the
+  validity is the AND over the group and markers of the older samples (FIFO reset, saturation, ...) are carried;
+- a group cut short by a gap is dropped (counted in ``stats.dropped`` of the wrapper), so the output timeline
+  shows the gap instead of an irregular sample.
+
+Pure Python (no numpy) to keep the per-sample cost low on the board's ARM cores.
+"""
+
+from __future__ import annotations
+
+import math
+from collections import deque
+from dataclasses import dataclass, replace
+from typing import Deque, Dict, List, Optional, Sequence, Tuple
+
+from ..contracts import SensorSample
+from .base import SensorProvider
+from .icm20948_spi import Icm20948Config, odr_hz
+
+TRAIN_ACCEL_HZ = 20.0  # ArduPilot INS_ACCEL_FILTER in UAV-FD
+TRAIN_GYRO_HZ = 46.0  # ArduPilot INS_GYRO_FILTER in UAV-FD
+DEFAULT_CHAIN = "dlpf"
+CHAINS = ("dlpf", "ardupilot-375", "ardupilot-1125")
+GAP_PERIODS = 1.5
+MAX_BURST = 256  # samples taken from the inner provider per processing block
+# meta keys of older samples in a decimation group that must survive into the output sample
+_CARRY = ("fifo_reset", "timestamp_reanchor", "saturated", "bus_suspect", "stale")
+
+
+def _as_int(v: object) -> int:
+    return int(v) if isinstance(v, (int, float)) else 0
+
+
+def butter2_lowpass(fc: float, fs: float) -> Tuple[Tuple[float, float, float], Tuple[float, float, float]]:
+    """2nd-order Butterworth low-pass, bilinear transform with pre-warping -> ((b0, b1, b2), (1, a1, a2)).
+
+    Same design as ArduPilot ``LowPassFilter2p`` (ohm = tan(pi fc / fs), Q = 1/sqrt(2)); equal to
+    ``scipy.signal.butter(2, fc / (fs / 2))``."""
+    if not 0 < fc < fs / 2:
+        raise ValueError(f"cutoff {fc} Hz must be in (0, fs/2 = {fs / 2} Hz)")
+    k = math.tan(math.pi * fc / fs)
+    q = 1.0 / math.sqrt(2.0)
+    norm = 1.0 / (1.0 + k / q + k * k)
+    b0 = k * k * norm
+    return (b0, 2.0 * b0, b0), (1.0, 2.0 * (k * k - 1.0) * norm, (1.0 - k / q + k * k) * norm)
+
+
+@dataclass(frozen=True)
+class ChainSpec:
+    """One software chain: chip configuration + software filter + decimation."""
+
+    name: str
+    accel_dlpf: int
+    gyro_dlpf: int
+    sample_rate_div: int
+    decimation: int
+    accel_hz: float = TRAIN_ACCEL_HZ
+    gyro_hz: float = TRAIN_GYRO_HZ
+
+    @property
+    def chip_rate_hz(self) -> float:
+        return odr_hz(self.sample_rate_div)
+
+    @property
+    def output_rate_hz(self) -> float:
+        return self.chip_rate_hz / self.decimation
+
+    def chip_config(self, **kw) -> Icm20948Config:
+        """Driver configuration for this chain (always the hardware FIFO read mode)."""
+        kw.setdefault("read_mode", "fifo")
+        return Icm20948Config(accel_dlpf=self.accel_dlpf, gyro_dlpf=self.gyro_dlpf,
+                              sample_rate_div=self.sample_rate_div, **kw)
+
+
+CHAIN_SPECS: Dict[str, ChainSpec] = {
+    "ardupilot-1125": ChainSpec("ardupilot-1125", accel_dlpf=7, gyro_dlpf=7, sample_rate_div=0, decimation=3),
+    "ardupilot-375": ChainSpec("ardupilot-375", accel_dlpf=2, gyro_dlpf=2, sample_rate_div=2, decimation=1),
+}
+
+
+class ChainFilter:
+    """Streaming 6-channel biquad (transposed direct form II) + decimator, sample by sample.
+
+    ``push`` returns an output tuple ``(t, [6 values], valid, meta)`` when a decimation group completes, else None.
+    Feeding the samples of a stream in any block split gives the same output (no block state besides the filter)."""
+
+    def __init__(self, spec: ChainSpec, fs_in: float, gap_periods: float = GAP_PERIODS) -> None:
+        if not fs_in > 0:
+            raise ValueError("fs_in must be > 0")
+        if spec.decimation < 1:
+            raise ValueError("decimation must be >= 1")
+        self.spec = spec
+        self.fs_in = float(fs_in)
+        self.decimation = int(spec.decimation)
+        self.max_dt = gap_periods / self.fs_in
+        ba = butter2_lowpass(spec.accel_hz, fs_in)
+        bg = butter2_lowpass(spec.gyro_hz, fs_in)
+        self.coeffs = [ba] * 3 + [bg] * 3
+        self._b0 = [c[0][0] for c in self.coeffs]
+        self._b1 = [c[0][1] for c in self.coeffs]
+        self._b2 = [c[0][2] for c in self.coeffs]
+        self._a1 = [c[1][1] for c in self.coeffs]
+        self._a2 = [c[1][2] for c in self.coeffs]
+        self.resets = 0  # filter restarts after the first one (gap, FIFO reset, invalid sample)
+        self.partial_dropped = 0  # samples of decimation groups cut short by a gap
+        self.reset()
+
+    def reset(self) -> None:
+        self._z1: Optional[List[float]] = None  # None -> initialise from the next valid sample
+        self._z2: List[float] = [0.0] * 6
+        self._last_t: Optional[float] = None
+        self._n = 0  # samples in the current decimation group
+        self._g_valid = 0
+        self._g_meta: Dict[str, object] = {}
+        self._g_lost = 0
+
+    def _init_state(self, x: Sequence[float]) -> None:
+        """Steady state for a constant input x (DC gain 1): y = x, z1 = x (1 - b0), z2 = x (b2 - a2)."""
+        self._z1 = [x[i] * (1.0 - self._b0[i]) for i in range(6)]
+        self._z2 = [x[i] * (self._b2[i] - self._a2[i]) for i in range(6)]
+
+    def push(self, t: float, x: Sequence[float], valid: int,
+             meta: Optional[Dict[str, object]]) -> Optional[Tuple[float, List[float], int, Dict[str, object]]]:
+        reason = None
+        if self._last_t is not None and t - self._last_t > self.max_dt:
+            reason = "gap"
+        if meta and ("fifo_reset" in meta or meta.get("fifo_lost")):
+            reason = "fifo_reset"
+        if reason is not None:
+            self.partial_dropped += self._n
+            self._n = 0
+            self._g_meta, self._g_lost = {}, 0
+            if self._z1 is not None:
+                self.resets += 1
+                self._z1 = None
+        self._last_t = t
+        if not valid:
+            if self._z1 is not None:
+                self.resets += 1
+                reason = reason or "invalid_sample"
+            self._z1 = None  # never filter a dead-bus frame; restart at the next valid sample
+            y = list(x)
+        else:
+            if self._z1 is None:
+                self._init_state(x)
+            z1, z2 = self._z1, self._z2
+            assert z1 is not None
+            b0, b1, b2, a1, a2 = self._b0, self._b1, self._b2, self._a1, self._a2
+            y = [0.0] * 6
+            for i in range(6):
+                xi = x[i]
+                yi = b0[i] * xi + z1[i]
+                z1[i] = b1[i] * xi - a1[i] * yi + z2[i]
+                z2[i] = b2[i] * xi - a2[i] * yi
+                y[i] = yi
+        # decimation group bookkeeping
+        if self._n == 0:
+            self._g_valid = valid
+        else:
+            self._g_valid &= valid
+        if meta and self._n + 1 < self.decimation:  # an older sample of the group: keep its markers
+            for k in _CARRY:
+                if k in meta:
+                    self._g_meta[k] = meta[k]
+            self._g_lost += _as_int(meta.get("fifo_lost"))
+        if reason is not None:
+            self._g_meta["chain_reset"] = reason
+        self._n += 1
+        if self._n < self.decimation:
+            return None
+        out_meta = dict(meta) if meta else {}
+        if self._g_meta:
+            for k, v in self._g_meta.items():
+                out_meta.setdefault(k, v)
+        if self._g_lost:
+            out_meta["fifo_lost"] = _as_int(out_meta.get("fifo_lost")) + self._g_lost
+        valid_out = self._g_valid
+        self._n = 0
+        self._g_meta, self._g_lost = {}, 0
+        return t, y, valid_out, out_meta
+
+
+class SensorChainProvider(SensorProvider):
+    """Wraps a live provider (normally an ICM-20948 in FIFO mode) with :class:`ChainFilter` (ADR-0023).
+
+    Source id ``<inner>+chain-<name>``; ``nominal_rate_hz`` is the chain's output rate. ``sensor_stats`` exposes
+    the real sensor's counters (FIFO resets, drops, read errors) like the other wrappers."""
+
+    def __init__(self, inner: SensorProvider, spec: ChainSpec, gap_periods: float = GAP_PERIODS) -> None:
+        self.inner = inner
+        self.spec = spec
+        self.filter = ChainFilter(spec, inner.nominal_rate_hz, gap_periods=gap_periods)
+        super().__init__(f"{inner.source_id}+chain-{spec.name}", inner.nominal_rate_hz / spec.decimation,
+                         is_live=inner.is_live, clock=getattr(inner, "_clock", None))
+        self._out: Deque[SensorSample] = deque()
+        self.bursts = 0
+
+    @property
+    def sensor_stats(self):
+        """The real sensor's counters; ``stats`` counts the wrapper's output."""
+        return self.inner.stats
+
+    def _open(self) -> None:
+        self.inner.open()
+        self.filter.reset()
+        self._out.clear()
+
+    def _close(self) -> None:
+        self.inner.close()
+
+    def stop(self) -> None:
+        super().stop()
+        self.inner.stop()
+
+    def _read_burst(self) -> List[SensorSample]:
+        """One sample, plus every sample the inner provider already holds from the same FIFO drain."""
+        s = self.inner.read()
+        if s is None:
+            return []
+        burst = [s]
+        buffered = getattr(self.inner, "buffered_samples", None)
+        while callable(buffered) and buffered() > 0 and len(burst) < MAX_BURST:
+            nxt = self.inner.read()
+            if nxt is None:
+                break
+            burst.append(nxt)
+        return burst
+
+    def _next_sample(self) -> Optional[SensorSample]:
+        while not self._out:
+            if self.stop_event.is_set():
+                return None
+            burst = self._read_burst()
+            if not burst:
+                return None
+            self.bursts += 1
+            dropped_before = self.filter.partial_dropped
+            push = self.filter.push
+            for s in burst:
+                r = push(s.t_mono, (s.ax, s.ay, s.az, s.gx, s.gy, s.gz), s.valid, s.meta)
+                if r is not None:
+                    t, y, valid, meta = r
+                    self._out.append(replace(s, t_mono=t, source=self.source_id, seq=self._take_seq(), ax=y[0], ay=y[1], az=y[2],
+                                             gx=y[3], gy=y[4], gz=y[5], valid=valid, meta=meta))
+            self.stats.dropped += self.filter.partial_dropped - dropped_before
+        return self._out.popleft()

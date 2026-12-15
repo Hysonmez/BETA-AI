@@ -305,6 +305,10 @@ class Icm20948Config:
     Defaults match the training data domain (UAV-FD, ArduPilot INS_ACCEL_FILTER=20 Hz,
     INS_GYRO_FILTER=46 Hz, ~387 Hz logging resampled to 375 Hz): ACCEL_DLPFCFG=4 (23.9 Hz),
     GYRO_DLPFCFG=3 (51.2 Hz), divider 2 -> 1125/3 = 375 Hz. See docs/SENSOR_INTEGRATION.md.
+
+    The software chains of ADR-0023 (``tiny_aero.sensors.chain.CHAIN_SPECS``) use a wide on-chip DLPF instead:
+    DLPFCFG 7 at divider 0 (1125 Hz) or DLPFCFG 2 at divider 2 (375 Hz), FIFO read mode only
+    (``ChainSpec.chip_config``). Simulator only; not yet run on the board.
     """
 
     accel_fs_g: int = 8
@@ -424,6 +428,8 @@ class Icm20948Provider(SensorProvider):
         self._last_frame_clock = 0.0  # host clock when the last frame was drained (stall detection)
         self._partial_cycles = 0  # consecutive drains that saw a count that is not a whole number of frames
         self._gap_reason: Optional[str] = None  # set by a FIFO reset; labels the next sample
+        self.startup_flushes = 0  # FIFO full before the first sample was delivered (see _drain_fifo)
+        self._startup_flag = False
         # FIFO mode + self-test stimulus: (host time the bits took their state, bits possibly on, command label),
         # oldest first; a frame is labelled with the last entry at or before its timestamp
         self._st_marks: Deque[Tuple[float, bool, str]] = deque()
@@ -509,6 +515,8 @@ class Icm20948Provider(SensorProvider):
         self._last_t = None
         self._partial_cycles = 0
         self._gap_reason = None
+        self.startup_flushes = 0
+        self._startup_flag = False
         self._last_frame_clock = self._clock()
         self._st_marks.clear()
         self._st_eval_t = -math.inf
@@ -721,6 +729,11 @@ class Icm20948Provider(SensorProvider):
         return None
 
     # ------------------------------------------------------------------ FIFO mode
+    def buffered_samples(self) -> int:
+        """Samples of the last FIFO drain not handed out yet (always 0 in poll mode). Lets a wrapper such as
+        :class:`tiny_aero.sensors.chain.SensorChainProvider` process one drained burst at a time."""
+        return len(self._pending)
+
     @property
     def _drain_period(self) -> float:
         return self.config.fifo_drain_samples * self._period
@@ -875,6 +888,18 @@ class Icm20948Provider(SensorProvider):
         if count > FIFO_SIZE:
             raise OSError(f"implausible FIFO count {count} (> {FIFO_SIZE} bytes)")
         if status & FIFO_OVERFLOW_BITS or count >= FIFO_SIZE:
+            if self._last_t is None and self.startup_flushes == 0:
+                # The consumer's first read came later than the FIFO depth after open() (37 ms at 1125 Hz): no
+                # sample has been delivered yet, so nothing is lost from the stream. Flush once, without counting a
+                # FIFO reset; the first sample carries meta "fifo_startup_flush" and the count stays visible in
+                # ``startup_flushes``. A second overflow before the first sample is a normal reset.
+                self.startup_flushes += 1
+                self._startup_flag = True
+                self._t_anchor = None
+                self._partial_cycles = 0
+                self._last_frame_clock = self._clock()
+                self.reset_fifo()
+                return
             self._fifo_resync("overflow")
             return
         if count % FIFO_FRAME_LEN:
@@ -909,6 +934,9 @@ class Icm20948Provider(SensorProvider):
             if self._gap_reason is not None:
                 meta0["fifo_reset"] = self._gap_reason
             self._gap_reason = None
+            if self._startup_flag:
+                meta0["fifo_startup_flush"] = True
+                self._startup_flag = False
             self._t_anchor, self._i_anchor = t_first, self._fifo_index
         elif t_b - t_a <= p:  # skip the clock comparison when the count read itself was delayed
             err = target - (self._t_anchor + (i_last - self._i_anchor) * p)
