@@ -27,18 +27,26 @@ the validity bits, the self-test labels and the timestamps:
   shows the gap instead of an irregular sample.
 
 Pure Python (no numpy) to keep the per-sample cost low on the board's ARM cores.
+
+ADR-0027 ("v2", opt-in with ``impl="v2"`` / ``$TINY_AERO_CHAIN_IMPL=v2``): the wrapper takes whole FIFO drains as
+raw bytes from the driver (:meth:`Icm20948Provider.read_raw_burst`, fast 2-ioctl drain), decodes them with one
+``struct.unpack`` and runs scaling + biquad + decimation in one loop (:meth:`ChainFilter.push_burst`).
+``SensorSample`` and meta are built only for the kept outputs; flagged frames (FIFO reset / lost frames, timestamp
+re-anchor, saturation, dead bus, timestamp gap) go through :meth:`ChainFilter.push` with the same state. The output
+is the same as v1 (tests compare them sample by sample). STATUS: simulator only; NOT yet run on the O1 board.
 """
 
 from __future__ import annotations
 
 import math
+import struct
 from collections import deque
 from dataclasses import dataclass, replace
-from typing import Deque, Dict, List, Optional, Sequence, Tuple
+from typing import Callable, Deque, Dict, List, Optional, Sequence, Tuple
 
-from ..contracts import SensorSample
+from ..contracts import VALID_ALL, SensorSample
 from .base import SensorProvider
-from .icm20948_spi import Icm20948Config, odr_hz
+from .icm20948_spi import FIFO_FRAME_LEN, Icm20948Config, Icm20948Provider, odr_hz
 
 TRAIN_ACCEL_HZ = 20.0  # ArduPilot INS_ACCEL_FILTER in UAV-FD
 TRAIN_GYRO_HZ = 46.0  # ArduPilot INS_GYRO_FILTER in UAV-FD
@@ -48,6 +56,20 @@ GAP_PERIODS = 1.5
 MAX_BURST = 256  # samples taken from the inner provider per processing block
 # meta keys of older samples in a decimation group that must survive into the output sample
 _CARRY = ("fifo_reset", "timestamp_reanchor", "saturated", "bus_suspect", "stale")
+CHAIN_IMPLS = ("v1", "v2")  # ADR-0023 per-sample path / ADR-0027 fused raw-burst path
+DEFAULT_CHAIN_IMPL = "v1"
+CHAIN_IMPL_ENV = "TINY_AERO_CHAIN_IMPL"
+_DEAD_ZERO = b"\x00" * FIFO_FRAME_LEN
+_DEAD_ONES = b"\xff" * FIFO_FRAME_LEN
+_UNPACK: Dict[int, Callable] = {}
+
+
+def _unpacker(n: int) -> Callable:
+    """``struct.Struct(">{6n}h").unpack`` for a burst of n frames (cached)."""
+    u = _UNPACK.get(n)
+    if u is None:
+        u = _UNPACK[n] = struct.Struct(f">{6 * n}h").unpack
+    return u
 
 
 def _as_int(v: object) -> int:
@@ -210,6 +232,83 @@ class ChainFilter:
         self._g_meta, self._g_lost = {}, 0
         return t, y, valid_out, out_meta
 
+    def push_burst(self, vals: Sequence[int], n: int, sa: float, sg: float, t_anchor: float, i_first: int,
+                   i_anchor: int, period: float, flagged: Optional[Dict[int, Tuple[int, Dict[str, object]]]],
+                   clean_meta: Callable[[int], Dict[str, object]]) -> List[Tuple[float, List[float], int, Dict[str, object]]]:
+        """ADR-0027 fused path: ``n`` frames of raw counts ``vals`` (6 per frame), scaled by ``sa`` (accel) /
+        ``sg`` (gyro); frame k has the timestamp ``t_anchor + (i_first + k - i_anchor) * period``.
+
+        Equivalent to calling :meth:`push` once per frame (same arithmetic in the same order, so the result is
+        bit-identical): ``flagged[k] = (valid, meta)`` frames and frames after a timestamp gap go through
+        :meth:`push` itself; every other frame is a clean one (valid == VALID_ALL, no marker in its meta), whose
+        meta ``clean_meta(k)`` is built only when it becomes an output. Returns the outputs like :meth:`push`."""
+        out: List[Tuple[float, List[float], int, Dict[str, object]]] = []
+        b0a, b1a, b2a, a1a, a2a = self._b0[0], self._b1[0], self._b2[0], self._a1[0], self._a2[0]
+        b0g, b1g, b2g, a1g, a2g = self._b0[3], self._b1[3], self._b2[3], self._a1[3], self._a2[3]
+        dec, max_dt, push = self.decimation, self.max_dt, self.push
+        last_t = self._last_t
+        k = 0
+        while k < n:
+            t = t_anchor + (i_first + k - i_anchor) * period
+            j = 6 * k
+            x0, x1, x2 = vals[j] * sa, vals[j + 1] * sa, vals[j + 2] * sa
+            x3, x4, x5 = vals[j + 3] * sg, vals[j + 4] * sg, vals[j + 5] * sg
+            fl = flagged.get(k) if flagged else None
+            if fl is not None or (last_t is not None and t - last_t > max_dt):
+                if fl is None:
+                    fl = (VALID_ALL, clean_meta(k))
+                self._last_t = last_t
+                r = push(t, (x0, x1, x2, x3, x4, x5), fl[0], fl[1])
+                if r is not None:
+                    out.append(r)
+                last_t = self._last_t
+                k += 1
+                continue
+            last_t = t
+            z1 = self._z1
+            if z1 is None:
+                self._init_state((x0, x1, x2, x3, x4, x5))
+                z1 = self._z1
+                assert z1 is not None
+            z2 = self._z2
+            y0 = b0a * x0 + z1[0]
+            z1[0] = b1a * x0 - a1a * y0 + z2[0]
+            z2[0] = b2a * x0 - a2a * y0
+            y1 = b0a * x1 + z1[1]
+            z1[1] = b1a * x1 - a1a * y1 + z2[1]
+            z2[1] = b2a * x1 - a2a * y1
+            y2 = b0a * x2 + z1[2]
+            z1[2] = b1a * x2 - a1a * y2 + z2[2]
+            z2[2] = b2a * x2 - a2a * y2
+            y3 = b0g * x3 + z1[3]
+            z1[3] = b1g * x3 - a1g * y3 + z2[3]
+            z2[3] = b2g * x3 - a2g * y3
+            y4 = b0g * x4 + z1[4]
+            z1[4] = b1g * x4 - a1g * y4 + z2[4]
+            z2[4] = b2g * x4 - a2g * y4
+            y5 = b0g * x5 + z1[5]
+            z1[5] = b1g * x5 - a1g * y5 + z2[5]
+            z2[5] = b2g * x5 - a2g * y5
+            if self._n == 0:
+                self._g_valid = VALID_ALL
+            else:
+                self._g_valid &= VALID_ALL
+            self._n += 1
+            k += 1
+            if self._n < dec:
+                continue
+            out_meta = clean_meta(k - 1)
+            if self._g_meta:
+                for key, v in self._g_meta.items():
+                    out_meta.setdefault(key, v)
+            if self._g_lost:
+                out_meta["fifo_lost"] = _as_int(out_meta.get("fifo_lost")) + self._g_lost
+            out.append((t, [y0, y1, y2, y3, y4, y5], self._g_valid, out_meta))
+            self._n = 0
+            self._g_meta, self._g_lost = {}, 0
+        self._last_t = last_t
+        return out
+
 
 class ChainSensorStats:
     """Read-only view: the real sensor's counters (attributes delegate to them) and, in :meth:`as_dict`, the
@@ -237,6 +336,12 @@ class ChainSensorStats:
             d[f"chain_resets_{reason}"] = int(n)
         d["chain_reanchor_continued"] = int(f.reanchor_continued)
         d["chain_partial_dropped"] = int(f.partial_dropped)
+        if self._prov.impl == "v2":  # ADR-0027: make the implementation and its settings visible in the log
+            d["chain_impl_v2"] = 1
+            cfg = getattr(inner, "config", None)
+            d["spi_hz"] = int(getattr(inner, "speed_hz", 0) or 0)
+            d["fifo_drain_samples"] = int(getattr(cfg, "fifo_drain_samples", 0) or 0)
+            d["fifo_fast"] = int(bool(getattr(cfg, "fifo_fast", False)))
         return d
 
 
@@ -247,7 +352,13 @@ class SensorChainProvider(SensorProvider):
     the real sensor's counters (FIFO resets, drops, read errors) like the other wrappers, plus the start-up flush
     and the chain's restart counters (:class:`ChainSensorStats`)."""
 
-    def __init__(self, inner: SensorProvider, spec: ChainSpec, gap_periods: float = GAP_PERIODS) -> None:
+    def __init__(self, inner: SensorProvider, spec: ChainSpec, gap_periods: float = GAP_PERIODS,
+                 impl: str = DEFAULT_CHAIN_IMPL) -> None:
+        if impl not in CHAIN_IMPLS:
+            raise ValueError(f"impl must be one of {CHAIN_IMPLS}")
+        if impl == "v2" and not (isinstance(inner, Icm20948Provider) and inner.config.read_mode == "fifo"):
+            raise ValueError("chain impl v2 needs an Icm20948Provider in FIFO read mode")
+        self.impl = impl
         self.inner = inner
         self.spec = spec
         self.filter = ChainFilter(spec, inner.nominal_rate_hz, gap_periods=gap_periods)
@@ -262,6 +373,8 @@ class SensorChainProvider(SensorProvider):
         return ChainSensorStats(self)
 
     def _open(self) -> None:
+        if self.impl == "v2":
+            self.inner.raw_bursts = True  # type: ignore[attr-defined]
         self.inner.open()
         self.filter.reset()
         self._out.clear()
@@ -287,7 +400,64 @@ class SensorChainProvider(SensorProvider):
             burst.append(nxt)
         return burst
 
+    def _process_raw(self, b) -> None:
+        """ADR-0027: one raw FIFO burst through the fused filter; SensorSample only for the outputs. The meta and
+        validity of a frame are the ones the driver's per-frame path would give it (see Icm20948Provider)."""
+        inner = self.inner
+        n, data = b.n, b.data
+        vals = _unpacker(n)(data)
+        temp_c, labels, meta0 = b.temp_c, b.labels, b.meta0
+        flagged: Dict[int, Tuple[int, Dict[str, object]]] = {}
+        suspicious = 32767 in vals or -32768 in vals or _DEAD_ZERO in data or _DEAD_ONES in data
+        if meta0 or suspicious:
+            validity = Icm20948Provider._validity
+            for k in (range(n) if suspicious else (0,)):
+                frame = data[k * FIFO_FRAME_LEN:(k + 1) * FIFO_FRAME_LEN]
+                raw = vals[6 * k:6 * k + 6]
+                dead = frame == _DEAD_ONES or frame == _DEAD_ZERO
+                if not (k == 0 and meta0) and not dead and 32767 not in raw and -32768 not in raw:
+                    continue
+                meta: Dict[str, object] = {"temp_c": temp_c}
+                if k == 0:
+                    meta.update(meta0)
+                if labels is not None:
+                    on, label = labels[k]
+                    meta["stimulus"] = 1 if on else 0
+                    meta["stimulus_mode"] = label
+                flagged[k] = (validity(raw, dead, meta), meta)
+
+        if labels is None:
+            def clean_meta(k: int) -> Dict[str, object]:
+                return {"temp_c": temp_c}
+        else:
+            def clean_meta(k: int) -> Dict[str, object]:
+                on, label = labels[k]
+                return {"temp_c": temp_c, "stimulus": 1 if on else 0, "stimulus_mode": label}
+
+        cfg = inner.config  # type: ignore[attr-defined]
+        outs = self.filter.push_burst(vals, n, cfg.accel_scale, cfg.gyro_scale, b.t_anchor, b.i_first, b.i_anchor,
+                                      b.period, flagged, clean_meta)
+        src, append, take = self.source_id, self._out.append, self._take_seq
+        for t, y, valid, meta in outs:
+            append(SensorSample(t_mono=t, source=src, seq=take(), ax=y[0], ay=y[1], az=y[2], gx=y[3], gy=y[4],
+                                gz=y[5], valid=valid, meta=meta))
+
+    def _next_sample_v2(self) -> Optional[SensorSample]:
+        while not self._out:
+            if self.stop_event.is_set():
+                return None
+            b = self.inner.read_raw_burst()  # type: ignore[attr-defined]
+            if b is None:
+                return None
+            self.bursts += 1
+            dropped_before = self.filter.partial_dropped
+            self._process_raw(b)
+            self.stats.dropped += self.filter.partial_dropped - dropped_before
+        return self._out.popleft()
+
     def _next_sample(self) -> Optional[SensorSample]:
+        if self.impl == "v2":
+            return self._next_sample_v2()
         while not self._out:
             if self.stop_event.is_set():
                 return None

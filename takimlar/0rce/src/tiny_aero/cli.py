@@ -270,13 +270,58 @@ def _chain_source(chain: str, rate_hz: float, a, **kw):
     if imu_read_mode(a) != "fifo":
         print(f"[tiny-aero] WARNING: sensor chain {chain} runs on the hardware FIFO only; read mode poll overridden",
               file=sys.stderr)
-    cfg = spec.chip_config()
+    impl, drain, switch_ms = chain_settings()
+    extra = {"fifo_fast": True} if impl == "v2" else {}
+    if drain is not None:
+        extra["fifo_drain_samples"] = drain
+    cfg = spec.chip_config(**extra)
     print(f"[tiny-aero] sensor chain: {chain} (chip ACCEL/GYRO_DLPFCFG {cfg.accel_dlpf}/{cfg.gyro_dlpf}, "
           f"{spec.chip_rate_hz:.0f} Hz FIFO, software biquad {spec.accel_hz:g}/{spec.gyro_hz:g} Hz"
           f"{', 1 of 3 kept' if spec.decimation == 3 else ''} -> {spec.output_rate_hz:.0f} Hz; ADR-0023, "
           "simulator only, NOT yet verified on the O1)", file=sys.stderr)
+    if impl == "v2" or drain is not None or switch_ms is not None:
+        print(f"[tiny-aero] sensor chain impl: {impl} (ADR-0027; fast drain {'on' if cfg.fifo_fast else 'off'}, "
+              f"drain every {cfg.fifo_drain_samples} frames, SPI {getattr(a, 'spi_hz', 1_000_000)} Hz"
+              f"{'' if switch_ms is None else f', switch interval {switch_ms:g} ms'}; simulator only, NOT yet "
+              "verified on the O1)", file=sys.stderr)
+    if switch_ms is not None:
+        sys.setswitchinterval(switch_ms / 1000.0)
     inner = _icm_provider(cfg, a, **kw)
-    return SensorChainProvider(inner, spec)
+    return SensorChainProvider(inner, spec, impl=impl)
+
+
+CHAIN_DRAIN_ENV = "TINY_AERO_FIFO_DRAIN_SAMPLES"
+SWITCH_INTERVAL_ENV = "TINY_AERO_SWITCH_INTERVAL_MS"
+
+
+def chain_settings():
+    """ADR-0027 settings of the software chains, from the environment (the dlpf chain never reads them):
+    ($TINY_AERO_CHAIN_IMPL v1|v2, default v1; $TINY_AERO_FIFO_DRAIN_SAMPLES 1..12 or None = driver default;
+    $TINY_AERO_SWITCH_INTERVAL_MS > 0 or None = Python default)."""
+    import os
+
+    from .sensors.chain import CHAIN_IMPL_ENV, CHAIN_IMPLS, DEFAULT_CHAIN_IMPL
+
+    impl = os.environ.get(CHAIN_IMPL_ENV) or DEFAULT_CHAIN_IMPL
+    if impl not in CHAIN_IMPLS:
+        raise SystemExit(f"[tiny-aero] invalid ${CHAIN_IMPL_ENV} {impl!r} (expected one of {', '.join(CHAIN_IMPLS)})")
+    drain = os.environ.get(CHAIN_DRAIN_ENV) or None
+    if drain is not None:
+        try:
+            drain = int(drain)
+        except ValueError:
+            drain = 0
+        if not 1 <= drain <= 12:
+            raise SystemExit(f"[tiny-aero] invalid ${CHAIN_DRAIN_ENV} (expected 1..12)")
+    sw = os.environ.get(SWITCH_INTERVAL_ENV) or None
+    if sw is not None:
+        try:
+            sw = float(sw)
+        except ValueError:
+            sw = 0.0
+        if not 0 < sw <= 100:
+            raise SystemExit(f"[tiny-aero] invalid ${SWITCH_INTERVAL_ENV} (expected 0 < ms <= 100)")
+    return impl, drain, sw
 
 
 def imu_read_mode(a) -> str:
@@ -310,7 +355,8 @@ def _icm_provider(cfg, a, **kw):
 
     mg = float(os.environ.get("TINY_AERO_DRY_RUN_ST_MG", "100"))
     sim = SimIcm20948(_t.monotonic, st_accel_mg=mg, st_gyro_dps=mg / 5.0)
-    prov = Icm20948Provider(config=cfg, transport=sim, **kw)
+    # speed_hz only labels the run (the simulator has no bus clock); kept so sensor_stats show the requested value
+    prov = Icm20948Provider(config=cfg, transport=sim, speed_hz=getattr(a, "spi_hz", 1_000_000), **kw)
     prov.source_id = DRY_RUN_PREFIX + prov.source_id
     print(f"[tiny-aero] DRY RUN: simulated ICM-20948 (assumed self-test {mg:g} mg), NOT a real sensor",
           file=sys.stderr)
