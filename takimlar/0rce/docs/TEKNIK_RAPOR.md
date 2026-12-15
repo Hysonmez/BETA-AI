@@ -2,7 +2,7 @@
 
 # Tiny-Aero Edge AI: Teknik Rapor
 
-<div class="alt">T3 Gemstone Challenge 2026, Edge AI — Takım 0rce. Belge sürümü: kaynak bölümleri değiştiren son commit 3266f39; derleme tarihi 2026-12-15.</div>
+<div class="alt">T3 Gemstone Challenge 2026, Edge AI — Takım 0rce. Belge sürümü: kaynak bölümleri değiştiren son commit 43a3b1a; derleme tarihi 2026-12-15.</div>
 
 </div>
 
@@ -94,10 +94,12 @@ yarışmadaki katkı").
 
 **Değerlendirme ölçütlerine göre kanıt.** Organizatörün değerlendirme sayfası (2026-12-15'te okundu) puanlı ya da
 ağırlıklı bir ölçüt listesi vermez; sayfadaki her hüküm için en güçlü kanıt, sayı, kaynak dosya ve sınır README'deki
-"Değerlendirme ölçütlerine göre kanıt" tablosundadır ve her sayının kaynak dosyada birebir geçtiği
-`scripts/check_evidence_map.py` ile denetlenir. Özetle: yeniden çalıştırılabilirlik için `main`'in temiz klonundan
+"Değerlendirme ölçütlerine göre kanıt" tablosundadır. Her sayının aynı satırda kaynak gösterilen dosyada birebir geçtiğini ve
+alıntıların sayfanın repodaki arşiv kopyasında (`docs/kaynaklar/`) geçtiğini `scripts/check_evidence_map.py` denetler.
+Sayfadaki "Demo videosu" hükümleri için videoda görünen kanıt ile videonun dışındaki destekleyici ölçümler ayrı yazılır. Özetle: yeniden çalıştırılabilirlik için `main`'in temiz klonundan
 gerçek O1'de `basarili`, macro F1 0,949904, ilk koşuyla aynı (Bölüm 4.8); metrik macro F1, yanında gerçek veri macro
-F1 0,9249 ve test verisine dokunmayan üç tohumlu LOMO beklentisi 0,7327 (Bölüm 4.11); yan metrikler O1'de ölçüldü,
+F1 0,9249 ve test verisine dokunmayan üç tohumlu LOMO beklentisi 2 sınıf görünümüyle 0,7327, resmî
+tanımla 0,5765 (Bölüm 4.11); yan metrikler O1'de ölçüldü,
 hız kazancı iddia edilmez (Bölüm 4.8); demo videosu gerçek O1'de tek çekim, 64 s, 609 pencerede geçersiz 0
 (Bölüm 4.8, 5.5).
 
@@ -661,6 +663,8 @@ küçük fark "fark yok" sayılır.
   "titreşim" sayar (NO_FAULT1 0,2340 ve 0,3177). NO_FAULT1 iki modelde de en zor uçuştur.
 - **Tohum değişkenliği (ADR-0020 ön kaydı tamamlandı):** CNN tohum 2 ve 3 aynı tarifle eğitildi. Tohum başına ortanca
   0,7399 / 0,6846 / 0,7447, tohum ortalamalarının ortancası 0,7327; bir katta tohumlar arası fark 0,1249'a çıkıyor (M2).
+  Resmî tanımla tohum ortalamalarının ortancası 0,5765 ve tohumlar arası fark bir katta 0,312'ye çıkıyor (M2: 0,3742 /
+  0,6509 / 0,6862).
   Test değeri 0,9249 hiçbir tohumda ve katta aşılmıyor (en yüksek 0,8979); test başlığının iyimser olduğu yorumu
   üç tohumla da geçerli.
 
@@ -839,7 +843,7 @@ Aşağıdaki liste bir özettir; tam liste, ayrıntı ve kanıt dosyaları `docs
 **Veri ve genelleme**
 
 - **Başka bir drone'a genelleme gösterilemedi (en önemli sınırlama).** Hiç eğitim yapılmadan başka bir dört rotorlu araçta (DronePropA, QDrone 2) sınıflandırıcı şans düzeyinde kaldı (pencere AUROC 0,475 / 0,481), sağlam pencerelerin %57–72'sini anomali saydı. Sensör zinciri eşlenmiş tekrarda (ADR-0019) da sonuç değişmedi (0,449; tüm varyantlarda ≤ 0,60). "Öğren ve izle" SP2'de 0,74–0,90 verdi ama karıştırıcı nedeniyle aktarılabilirlik kanıtı sayılmaz (`benchmarks/dis_dogrulama_dronepropa.json`, `dis_dogrulama_dronepropa_v2.json`, `docs/LIMITATIONS.md` md. 26). Yeni bir platformda uyarlama gerekir.
-- **Test başlığı tek motora dayanıyor ve iyimser.** Bir-motor-dışarıda çapraz doğrulamada gerçek veri F1 ortancası resmî tanımla 0,5624 (0,3742–0,7440), 2 sınıf görünümüyle 0,7399; test değeri 0,9249 bu aralığın üstünde. Üç tohumla 2 sınıf görünümünde tohum ortalamalarının ortancası 0,7327; tohumlar arası fark bir katta 0,1249'a çıkıyor ve test değeri hiçbir tohumda aşılmıyor (Bölüm 4.9, 4.11; md. 27, 31).
+- **Test başlığı tek motora dayanıyor ve iyimser.** Bir-motor-dışarıda çapraz doğrulamada gerçek veri F1 ortancası resmî tanımla 0,5624 (0,3742–0,7440), 2 sınıf görünümüyle 0,7399; test değeri 0,9249 bu aralığın üstünde. Üç tohumla 2 sınıf görünümünde tohum ortalamalarının ortancası 0,7327; tohumlar arası fark bir katta 0,1249'a (resmî tanımla 0,312'ye) çıkıyor ve test değeri hiçbir tohumda aşılmıyor (Bölüm 4.9, 4.11; md. 27, 31).
 - **LOMO'da CNN klasik tabandan daha iyi değil.** Aynı katlarda RandomForest (84 öznitelik) 2 sınıf ortancası 0,7734, CNN 0,7399; önceden yazılan kurala göre fark yok, ikincil göstergeler RF yönünde. CNN'in seçilme gerekçesi montaj dayanıklılığı ve TIDL'dir, genelleme üstünlüğü değil (Bölüm 4.11; `benchmarks/dogrulama_2026-12-14/lomo_klasik_rf.json`).
 
 - **Alan farkı (İHA → masa).** Model uçan bir hexarotorun titreşimiyle eğitildi. Sentetik "masada duran kart" vekilinde seçilen model pencerelerin 400/400'ünü `abnormal_vibration` olarak sınıflıyor; durağan durumda NORMAL kararı modelden değil, kural tabanlı boşta kapısından (`idle`) gelir. 30 Hz / 2 m/s² sinüs vekili %100 `impact_or_shock` sınıflanıyor (`benchmarks/dogrulama_2026-12-09/dayaniklilik.json`, `bilinmeyen_oruntu.json`). Masadaki bir fanın hangi sınıfı alacağı kartta ölçülmeden bilinemez.
