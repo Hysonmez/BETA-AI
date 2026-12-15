@@ -1,0 +1,620 @@
+{
+ "adr": "docs/adr/0025-tidl-scaling.md",
+ "kaynak": "olcekleme_perf.json",
+ "o1_tidl_olcumu": true,
+ "kuru_calistirma": false,
+ "ortam": {
+  "kart_modeli": "T3 Gemstone O1 Obsidian",
+  "mimari": "aarch64",
+  "cekirdek_sayisi": 4,
+  "python": "3.10.12",
+  "onnxruntime": "1.15.0",
+  "saglayicilar": [
+   "TIDLExecutionProvider",
+   "TIDLCompilationProvider",
+   "CPUExecutionProvider"
+  ],
+  "tiny_aero": "0.1.0",
+  "kuru_calistirma": false
+ },
+ "ayarlar": {
+  "iterations": 2000,
+  "warmup": 100,
+  "load_procs": 3,
+  "profile_runs": 0,
+  "intra_op_threads": 1,
+  "time_budget_s": 15.0,
+  "min_iterations": 20,
+  "variant_timeout_s": 300.0,
+  "backends": [
+   "tidl",
+   "cpu"
+  ]
+ },
+ "olcum_suresi_s": 527.5182674350003,
+ "satirlar": [
+  {
+   "id": "tmn-w-375hz-dcyf-sev-v2",
+   "tur": "model",
+   "width_mult": null,
+   "batch": 1,
+   "macs_per_window": 943488,
+   "tam_devredildi": true,
+   "durum": {
+    "tidl": "olculdu",
+    "cpu": "olculdu"
+   },
+   "bosta": {
+    "tidl_p50_ms_pencere": 1.1604615,
+    "cpu_p50_ms_pencere": 0.871718,
+    "tidl_p99_ms_pencere": 1.37157205,
+    "cpu_p99_ms_pencere": 1.1350486499999999,
+    "tidl_cpu_ms_pencere": 0.70291664,
+    "cpu_cpu_ms_pencere": 0.8964937374999999,
+    "oran_p50": 1.3312349865438136,
+    "oran_p99": 1.2083817288360283,
+    "oran_islemci": 0.7840731179675419
+   },
+   "yuk_altinda": {
+    "tidl_p50_ms_pencere": 1.2623645,
+    "cpu_p50_ms_pencere": 0.9324005,
+    "tidl_p99_ms_pencere": 1.54299325,
+    "cpu_p99_ms_pencere": 5.597338219999999,
+    "tidl_cpu_ms_pencere": 0.7401683675,
+    "cpu_cpu_ms_pencere": 1.03168651,
+    "oran_p50": 1.3538865541148895,
+    "oran_p99": 0.27566553768123025,
+    "oran_islemci": 0.7174353452581251
+   }
+  },
+  {
+   "id": "w1_b1",
+   "tur": "sonda",
+   "width_mult": 1,
+   "batch": 1,
+   "macs_per_window": 446656,
+   "tam_devredildi": true,
+   "durum": {
+    "tidl": "olculdu",
+    "cpu": "olculdu"
+   },
+   "bosta": {
+    "tidl_p50_ms_pencere": 0.9688565,
+    "cpu_p50_ms_pencere": 0.472294,
+    "tidl_p99_ms_pencere": 2.22567244,
+    "cpu_p99_ms_pencere": 0.63717571,
+    "tidl_cpu_ms_pencere": 0.6885122850000001,
+    "cpu_cpu_ms_pencere": 0.4914870325,
+    "oran_p50": 2.0513843072323596,
+    "oran_p99": 3.4930277552482343,
+    "oran_islemci": 1.4008757901461013
+   },
+   "yuk_altinda": {
+    "tidl_p50_ms_pencere": 1.053381,
+    "cpu_p50_ms_pencere": 0.4865915,
+    "tidl_p99_ms_pencere": 1.34484245,
+    "cpu_p99_ms_pencere": 0.63636765,
+    "tidl_cpu_ms_pencere": 0.6309579675,
+    "cpu_cpu_ms_pencere": 0.5047588000000001,
+    "oran_p50": 2.1648158671082416,
+    "oran_p99": 2.1133105210486423,
+    "oran_islemci": 1.2500187564832945
+   },
+   "cikti_denetimi": {
+    "max_abs_diff": 0.05615627020597458,
+    "max_abs_diff_rel_to_logit_range": 0.23416914050303153,
+    "argmax_agreement": 1.0,
+    "slot_shift_max_abs_diff": null
+   }
+  },
+  {
+   "id": "w1_b8",
+   "tur": "sonda",
+   "width_mult": 1,
+   "batch": 8,
+   "macs_per_window": 446656,
+   "tam_devredildi": true,
+   "durum": {
+    "tidl": "olculdu",
+    "cpu": "olculdu"
+   },
+   "bosta": {
+    "tidl_p50_ms_pencere": 0.2718405,
+    "cpu_p50_ms_pencere": 0.34716650000000004,
+    "tidl_p99_ms_pencere": 0.3016709125,
+    "cpu_p99_ms_pencere": 0.43082538625,
+    "tidl_cpu_ms_pencere": 0.0799544878125,
+    "cpu_cpu_ms_pencere": 0.36446356625,
+    "oran_p50": 0.7830263000606336,
+    "oran_p99": 0.7002161946068469,
+    "oran_islemci": 0.21937580382906108
+   },
+   "yuk_altinda": {
+    "tidl_p50_ms_pencere": 0.28956068749999997,
+    "cpu_p50_ms_pencere": 0.341153125,
+    "tidl_p99_ms_pencere": 0.3261181575,
+    "cpu_p99_ms_pencere": 0.3804143375,
+    "tidl_cpu_ms_pencere": 0.08732731125,
+    "cpu_cpu_ms_pencere": 0.34283676625,
+    "oran_p50": 0.8487704384944443,
+    "oran_p99": 0.8572709421079588,
+    "oran_islemci": 0.2547197962610581
+   },
+   "cikti_denetimi": {
+    "max_abs_diff": 0.12141051515936852,
+    "max_abs_diff_rel_to_logit_range": 0.45973299930645545,
+    "argmax_agreement": 1.0,
+    "slot_shift_max_abs_diff": 0.11577819287776947
+   }
+  },
+  {
+   "id": "w1_b32",
+   "tur": "sonda",
+   "width_mult": 1,
+   "batch": 32,
+   "macs_per_window": 446656,
+   "tam_devredildi": true,
+   "durum": {
+    "tidl": "olculdu",
+    "cpu": "olculdu"
+   },
+   "bosta": {
+    "tidl_p50_ms_pencere": 0.198136609375,
+    "cpu_p50_ms_pencere": 0.32715759375,
+    "tidl_p99_ms_pencere": 0.250244771875,
+    "cpu_p99_ms_pencere": 0.35023974374999994,
+    "tidl_cpu_ms_pencere": 0.026699100855486428,
+    "cpu_cpu_ms_pencere": 0.3281238691935108,
+    "oran_p50": 0.6056304764437399,
+    "oran_p99": 0.714495645741518,
+    "oran_islemci": 0.08136896874070644
+   },
+   "yuk_altinda": {
+    "tidl_p50_ms_pencere": 0.20315725,
+    "cpu_p50_ms_pencere": 0.32499315625,
+    "tidl_p99_ms_pencere": 0.38003883437499997,
+    "cpu_p99_ms_pencere": 0.33330082031249997,
+    "tidl_cpu_ms_pencere": 0.028697573194122757,
+    "cpu_cpu_ms_pencere": 0.3254566270123106,
+    "oran_p50": 0.6251123941936854,
+    "oran_p99": 1.1402277198678323,
+    "oran_islemci": 0.08817633691335851
+   },
+   "cikti_denetimi": {
+    "max_abs_diff": 0.5488878339529037,
+    "max_abs_diff_rel_to_logit_range": 2.0120828519378278,
+    "argmax_agreement": 0.53125,
+    "slot_shift_max_abs_diff": 0.7999220490455627
+   }
+  },
+  {
+   "id": "w2_b1",
+   "tur": "sonda",
+   "width_mult": 2,
+   "batch": 1,
+   "macs_per_window": 1614208,
+   "tam_devredildi": true,
+   "durum": {
+    "tidl": "olculdu",
+    "cpu": "olculdu"
+   },
+   "bosta": {
+    "tidl_p50_ms_pencere": 0.941538,
+    "cpu_p50_ms_pencere": 1.3155860000000001,
+    "tidl_p99_ms_pencere": 1.09450694,
+    "cpu_p99_ms_pencere": 1.6483148,
+    "tidl_cpu_ms_pencere": 0.59108815,
+    "cpu_cpu_ms_pencere": 1.3364234925,
+    "oran_p50": 0.7156795526860272,
+    "oran_p99": 0.6640157207834329,
+    "oran_islemci": 0.44229105019268433
+   },
+   "yuk_altinda": {
+    "tidl_p50_ms_pencere": 1.0378425,
+    "cpu_p50_ms_pencere": 1.394394,
+    "tidl_p99_ms_pencere": 1.31193856,
+    "cpu_p99_ms_pencere": 8.594022299999997,
+    "tidl_cpu_ms_pencere": 0.6519471775,
+    "cpu_cpu_ms_pencere": 1.4816016749999998,
+    "oran_p50": 0.7442964470587223,
+    "oran_p99": 0.15265710446201664,
+    "oran_islemci": 0.4400286450135122
+   },
+   "cikti_denetimi": {
+    "max_abs_diff": 0.005788452923297882,
+    "max_abs_diff_rel_to_logit_range": 0.16004470217433847,
+    "argmax_agreement": 1.0,
+    "slot_shift_max_abs_diff": null
+   }
+  },
+  {
+   "id": "w2_b8",
+   "tur": "sonda",
+   "width_mult": 2,
+   "batch": 8,
+   "macs_per_window": 1614208,
+   "tam_devredildi": true,
+   "durum": {
+    "tidl": "olculdu",
+    "cpu": "olculdu"
+   },
+   "bosta": {
+    "tidl_p50_ms_pencere": 0.283616375,
+    "cpu_p50_ms_pencere": 1.0111955625000002,
+    "tidl_p99_ms_pencere": 0.31102012625,
+    "cpu_p99_ms_pencere": 1.0737761875,
+    "tidl_cpu_ms_pencere": 0.0817298296875,
+    "cpu_cpu_ms_pencere": 1.0116473303167421,
+    "oran_p50": 0.2804762852190621,
+    "oran_p99": 0.2896507948962129,
+    "oran_islemci": 0.08078885520501573
+   },
+   "yuk_altinda": {
+    "tidl_p50_ms_pencere": 0.2974838125,
+    "cpu_p50_ms_pencere": 1.012553,
+    "tidl_p99_ms_pencere": 0.33040511375,
+    "cpu_p99_ms_pencere": 2.5618128124999995,
+    "tidl_cpu_ms_pencere": 0.0910300715625,
+    "cpu_cpu_ms_pencere": 1.0231189081818182,
+    "oran_p50": 0.29379579389918353,
+    "oran_p99": 0.1289731678043905,
+    "oran_islemci": 0.08897311039268084
+   },
+   "cikti_denetimi": {
+    "max_abs_diff": 0.014842934906482697,
+    "max_abs_diff_rel_to_logit_range": 0.2541412437400249,
+    "argmax_agreement": 0.875,
+    "slot_shift_max_abs_diff": 0.00994779635220766
+   }
+  },
+  {
+   "id": "w2_b32",
+   "tur": "sonda",
+   "width_mult": 2,
+   "batch": 32,
+   "macs_per_window": 1614208,
+   "tam_devredildi": true,
+   "durum": {
+    "tidl": "olculdu",
+    "cpu": "olculdu"
+   },
+   "bosta": {
+    "tidl_p50_ms_pencere": 0.20773846875,
+    "cpu_p50_ms_pencere": 0.948525890625,
+    "tidl_p99_ms_pencere": 0.2680153675000001,
+    "cpu_p99_ms_pencere": 1.1307451546875,
+    "tidl_cpu_ms_pencere": 0.026865627884901728,
+    "cpu_cpu_ms_pencere": 0.95862834375,
+    "oran_p50": 0.21901191185526578,
+    "oran_p99": 0.237025439719059,
+    "oran_islemci": 0.028025071509786274
+   },
+   "yuk_altinda": {
+    "tidl_p50_ms_pencere": 0.21135478125,
+    "cpu_p50_ms_pencere": 0.945876875,
+    "tidl_p99_ms_pencere": 0.38560124062499995,
+    "cpu_p99_ms_pencere": 2.2196618781250015,
+    "tidl_cpu_ms_pencere": 0.02928626290224651,
+    "cpu_cpu_ms_pencere": 0.9508743733153638,
+    "oran_p50": 0.22344851305303348,
+    "oran_p99": 0.1737207114403956,
+    "oran_islemci": 0.030799297703371302
+   },
+   "cikti_denetimi": {
+    "max_abs_diff": 0.3118662750348449,
+    "max_abs_diff_rel_to_logit_range": 5.187858595782512,
+    "argmax_agreement": 0.5,
+    "slot_shift_max_abs_diff": 0.5322071313858032
+   }
+  },
+  {
+   "id": "w4_b1",
+   "tur": "sonda",
+   "width_mult": 4,
+   "batch": 1,
+   "macs_per_window": 6112000,
+   "tam_devredildi": true,
+   "durum": {
+    "tidl": "olculdu",
+    "cpu": "olculdu"
+   },
+   "bosta": {
+    "tidl_p50_ms_pencere": 0.9500535,
+    "cpu_p50_ms_pencere": 4.4411365,
+    "tidl_p99_ms_pencere": 1.1320189,
+    "cpu_p99_ms_pencere": 5.1358417,
+    "tidl_cpu_ms_pencere": 0.5925942925000001,
+    "cpu_cpu_ms_pencere": 4.4716933675,
+    "oran_p50": 0.21392125641713558,
+    "oran_p99": 0.22041545789855632,
+    "oran_islemci": 0.1325212271500859
+   },
+   "yuk_altinda": {
+    "tidl_p50_ms_pencere": 1.0252210000000002,
+    "cpu_p50_ms_pencere": 4.4163525,
+    "tidl_p99_ms_pencere": 1.2689115,
+    "cpu_p99_ms_pencere": 12.346255599999997,
+    "tidl_cpu_ms_pencere": 0.63389801,
+    "cpu_cpu_ms_pencere": 4.4411169075,
+    "oran_p50": 0.232142022177804,
+    "oran_p99": 0.10277703144263434,
+    "oran_islemci": 0.14273391653561196
+   },
+   "cikti_denetimi": {
+    "max_abs_diff": 0.023114338517189026,
+    "max_abs_diff_rel_to_logit_range": 0.125751922443184,
+    "argmax_agreement": 1.0,
+    "slot_shift_max_abs_diff": null
+   }
+  },
+  {
+   "id": "w4_b8",
+   "tur": "sonda",
+   "width_mult": 4,
+   "batch": 8,
+   "macs_per_window": 6112000,
+   "tam_devredildi": true,
+   "durum": {
+    "tidl": "olculdu",
+    "cpu": "olculdu"
+   },
+   "bosta": {
+    "tidl_p50_ms_pencere": 0.309438,
+    "cpu_p50_ms_pencere": 3.629023875,
+    "tidl_p99_ms_pencere": 0.340416475,
+    "cpu_p99_ms_pencere": 4.14774415625,
+    "tidl_cpu_ms_pencere": 0.08155501687500001,
+    "cpu_cpu_ms_pencere": 3.6678725437176167,
+    "oran_p50": 0.08526755696805659,
+    "oran_p99": 0.08207267906990978,
+    "oran_islemci": 0.02223496479306201
+   },
+   "yuk_altinda": {
+    "tidl_p50_ms_pencere": 0.3281921875,
+    "cpu_p50_ms_pencere": 3.71091225,
+    "tidl_p99_ms_pencere": 0.9984220112499999,
+    "cpu_p99_ms_pencere": 8.750429148750001,
+    "tidl_cpu_ms_pencere": 0.0986821884375,
+    "cpu_cpu_ms_pencere": 3.700593187830688,
+    "oran_p50": 0.08843975965748045,
+    "oran_p99": 0.11409977662554122,
+    "oran_islemci": 0.02666658652510468
+   },
+   "cikti_denetimi": {
+    "max_abs_diff": 0.05648089945316315,
+    "max_abs_diff_rel_to_logit_range": 0.26572837926446397,
+    "argmax_agreement": 1.0,
+    "slot_shift_max_abs_diff": 0.05630350112915039
+   }
+  },
+  {
+   "id": "w4_b32",
+   "tur": "sonda",
+   "width_mult": 4,
+   "batch": 32,
+   "macs_per_window": 6112000,
+   "tam_devredildi": true,
+   "durum": {
+    "tidl": "olculdu",
+    "cpu": "olculdu"
+   },
+   "bosta": {
+    "tidl_p50_ms_pencere": 0.231146546875,
+    "cpu_p50_ms_pencere": 3.4744918125,
+    "tidl_p99_ms_pencere": 0.23922850593750003,
+    "cpu_p99_ms_pencere": 4.083695204375,
+    "tidl_cpu_ms_pencere": 0.025366236841014588,
+    "cpu_cpu_ms_pencere": 3.5232786253156565,
+    "oran_p50": 0.06652672084113595,
+    "oran_p99": 0.05858138131396449,
+    "oran_islemci": 0.007199611367307627
+   },
+   "yuk_altinda": {
+    "tidl_p50_ms_pencere": 0.23630665625,
+    "cpu_p50_ms_pencere": 3.549331,
+    "tidl_p99_ms_pencere": 0.3150713700000001,
+    "cpu_p99_ms_pencere": 4.892464148124999,
+    "tidl_cpu_ms_pencere": 0.028533101791627248,
+    "cpu_cpu_ms_pencere": 3.5654364149305553,
+    "oran_p50": 0.06657780191534686,
+    "oran_p99": 0.06439932117249114,
+    "oran_islemci": 0.008002695454655302
+   },
+   "cikti_denetimi": {
+    "max_abs_diff": 0.2667081207036972,
+    "max_abs_diff_rel_to_logit_range": 1.230766961564695,
+    "argmax_agreement": 0.75,
+    "slot_shift_max_abs_diff": 0.41523826122283936
+   }
+  },
+  {
+   "id": "w8_b1",
+   "tur": "sonda",
+   "width_mult": 8,
+   "batch": 1,
+   "macs_per_window": 23758336,
+   "tam_devredildi": true,
+   "durum": {
+    "tidl": "olculdu",
+    "cpu": "olculdu"
+   },
+   "bosta": {
+    "tidl_p50_ms_pencere": 0.983325,
+    "cpu_p50_ms_pencere": 15.167309,
+    "tidl_p99_ms_pencere": 1.1830525600000001,
+    "cpu_p99_ms_pencere": 16.371542,
+    "tidl_cpu_ms_pencere": 0.5900276075,
+    "cpu_cpu_ms_pencere": 15.178948387314438,
+    "oran_p50": 0.06483186964807007,
+    "oran_p99": 0.0722627447066379,
+    "oran_islemci": 0.03887144171285977
+   },
+   "yuk_altinda": {
+    "tidl_p50_ms_pencere": 1.0991309999999999,
+    "cpu_p50_ms_pencere": 15.039778,
+    "tidl_p99_ms_pencere": 6.727486889999999,
+    "cpu_p99_ms_pencere": 15.57696654,
+    "tidl_cpu_ms_pencere": 0.704625805,
+    "cpu_cpu_ms_pencere": 15.054135491251682,
+    "oran_p50": 0.07308159734804595,
+    "oran_p99": 0.4318868421989946,
+    "oran_islemci": 0.04680612881486785
+   },
+   "cikti_denetimi": {
+    "max_abs_diff": 0.026597633957862854,
+    "max_abs_diff_rel_to_logit_range": 0.17471772883602674,
+    "argmax_agreement": 1.0,
+    "slot_shift_max_abs_diff": null
+   }
+  },
+  {
+   "id": "w8_b8",
+   "tur": "sonda",
+   "width_mult": 8,
+   "batch": 8,
+   "macs_per_window": 23758336,
+   "tam_devredildi": true,
+   "durum": {
+    "tidl": "olculdu",
+    "cpu": "olculdu"
+   },
+   "bosta": {
+    "tidl_p50_ms_pencere": 0.36377424999999997,
+    "cpu_p50_ms_pencere": 14.390299875,
+    "tidl_p99_ms_pencere": 0.40010524374999995,
+    "cpu_p99_ms_pencere": 15.299243999999996,
+    "tidl_cpu_ms_pencere": 0.082707863125,
+    "cpu_cpu_ms_pencere": 14.409676327319588,
+    "oran_p50": 0.025279129216200572,
+    "oran_p99": 0.026151961740723925,
+    "oran_islemci": 0.005739744685881149
+   },
+   "yuk_altinda": {
+    "tidl_p50_ms_pencere": 0.3827846875,
+    "cpu_p50_ms_pencere": 14.346749125,
+    "tidl_p99_ms_pencere": 0.86458339875,
+    "cpu_p99_ms_pencere": 27.474458712499995,
+    "tidl_cpu_ms_pencere": 0.0953881096875,
+    "cpu_cpu_ms_pencere": 14.397091825284091,
+    "oran_p50": 0.026680935462444003,
+    "oran_p99": 0.031468623560421315,
+    "oran_islemci": 0.006625512349652444
+   },
+   "cikti_denetimi": {
+    "max_abs_diff": 0.04017706215381622,
+    "max_abs_diff_rel_to_logit_range": 0.23680090946039895,
+    "argmax_agreement": 1.0,
+    "slot_shift_max_abs_diff": 0.039754241704940796
+   }
+  },
+  {
+   "id": "w8_b32",
+   "tur": "sonda",
+   "width_mult": 8,
+   "batch": 32,
+   "macs_per_window": 23758336,
+   "tam_devredildi": true,
+   "durum": {
+    "tidl": "olculdu",
+    "cpu": "olculdu"
+   },
+   "bosta": {
+    "tidl_p50_ms_pencere": 0.287508125,
+    "cpu_p50_ms_pencere": 14.30825809375,
+    "tidl_p99_ms_pencere": 0.29628814625,
+    "cpu_p99_ms_pencere": 14.334367907187499,
+    "tidl_cpu_ms_pencere": 0.02535958247740345,
+    "cpu_cpu_ms_pencere": 14.278019140625,
+    "oran_p50": 0.02009385930252311,
+    "oran_p99": 0.02066977408201139,
+    "oran_islemci": 0.0017761275025362775
+   },
+   "yuk_altinda": {
+    "tidl_p50_ms_pencere": 0.290571828125,
+    "cpu_p50_ms_pencere": 14.42864046875,
+    "tidl_p99_ms_pencere": 0.3097078828124998,
+    "cpu_p99_ms_pencere": 15.661720371562499,
+    "tidl_cpu_ms_pencere": 0.027646202706473215,
+    "cpu_cpu_ms_pencere": 14.296805749999999,
+    "oran_p50": 0.0201385451910268,
+    "oran_p99": 0.019774831593523185,
+    "oran_islemci": 0.001933732834446129
+   },
+   "cikti_denetimi": {
+    "max_abs_diff": 0.34794028103351593,
+    "max_abs_diff_rel_to_logit_range": 1.9819163398574091,
+    "argmax_agreement": 0.65625,
+    "slot_shift_max_abs_diff": 0.5664979219436646
+   }
+  }
+ ],
+ "kesisim": {
+  "birincil_bosta": {
+   "kosul": "bosta",
+   "uygun_sonda": 12,
+   "toplam_sonda": 12,
+   "kazanan": [
+    "w1_b32",
+    "w1_b8",
+    "w2_b1",
+    "w2_b32",
+    "w2_b8",
+    "w4_b1",
+    "w4_b32",
+    "w4_b8",
+    "w8_b1",
+    "w8_b32",
+    "w8_b8"
+   ],
+   "kaybeden": [
+    "w1_b1"
+   ],
+   "disarida_kalan": [],
+   "mac_kesisimi_batch1": {
+    "id": "w2_b1",
+    "macs_per_window": 1614208
+   },
+   "batch_kesisimi": {
+    "x1": 8,
+    "x2": 1,
+    "x4": 1,
+    "x8": 1
+   },
+   "sonuc": "kesişim var"
+  },
+  "ikincil_yuk_altinda": {
+   "kosul": "yuk_altinda",
+   "uygun_sonda": 12,
+   "toplam_sonda": 12,
+   "kazanan": [
+    "w1_b32",
+    "w1_b8",
+    "w2_b1",
+    "w2_b32",
+    "w2_b8",
+    "w4_b1",
+    "w4_b32",
+    "w4_b8",
+    "w8_b1",
+    "w8_b32",
+    "w8_b8"
+   ],
+   "kaybeden": [
+    "w1_b1"
+   ],
+   "disarida_kalan": [],
+   "mac_kesisimi_batch1": {
+    "id": "w2_b1",
+    "macs_per_window": 1614208
+   },
+   "batch_kesisimi": {
+    "x1": 8,
+    "x2": 1,
+    "x4": 1,
+    "x8": 1
+   },
+   "sonuc": "kesişim var"
+  }
+ },
+ "grafik": "matplotlib yok: grafik atlandı"
+}
