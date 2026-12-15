@@ -231,11 +231,13 @@ REST_SECONDS, REST_WINDOW, REST_STRIDE = 25.0, 128, 32
 
 
 def _adr_commit() -> str:
+    """The pre-registration commit: the commit that ADDED the ADR (later commits only append results)."""
     import subprocess
 
     try:
-        return subprocess.run(["git", "log", "-1", "--format=%H", "--", ADR0023], cwd=ROOT, capture_output=True,
-                              text=True).stdout.strip() or "unknown"
+        out = subprocess.run(["git", "log", "--diff-filter=A", "--format=%H", "--", ADR0023], cwd=ROOT,
+                             capture_output=True, text=True).stdout.split()
+        return out[-1] if out else "unknown"
     except OSError:
         return "unknown"
 
