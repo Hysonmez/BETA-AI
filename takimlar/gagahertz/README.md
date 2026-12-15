@@ -62,6 +62,9 @@ $py training/ogretmen/degerlendir_perch.py --test-seti test-seti --cikti /tmp/pe
   T = 2; öğretmen hedefi softmax([Perch'ün 50 tür logiti, 0]/T). Artırım: mixup (güç alanında),
   zaman kaydırma, frekans eğimi (mikrofon farkı), SpecAugment. 40 dönem, AdamW, en iyi doğrulama
   AUC'si seçildi (test seti seçimde kullanılmadı). Ayrıntı: [training/README.md](training/README.md).
+  Öğretmen hedefinde `kus_yok` logiti sabit 0'dır, çünkü Perch'te karşılığı yoktur ve sigmoid altında 0 = %50 olasılık
+  demektir: hiçbir tür bu eşiği geçmiyorsa olasılık `kus_yok`'a kayar; T = 2 ise öğretmenin türler arası benzerlik
+  bilgisini yumuşatarak öne çıkaran yaygın bir başlangıç değeridir. İkisi de ayrıca ayarlanmadı.
 - **Başarım metriği:** makro ROC AUC (sınıf bazında bire-karşı-hepsi, ortalama; test setinde pozitifi
   olmayan sınıf atlanır). Eşikten bağımsızdır ve az örnekli sınıflara eşit ağırlık verir; izleme
   senaryosunda olasılık sıralaması önemlidir. Ek: top-1 doğruluk ve makro F1. Hepsi numpy
@@ -93,6 +96,21 @@ Aynı test setinde (427 klip, iNaturalist Türkiye), 13 Aralık 2026. PC: Intel 
 - Öğrenci doğrulama bölmesinde (Xeno-canto, kaydeden bazında ayrık) AUC 0,985, top-1 0,805;
   testte (telefon kayıtları, Türkiye) top-1 0,614: alan kayması belirgin.
 - Az kayıtlı türlerde (3–4 kayıt) test metrikleri gürültülüdür; tür bazında tahminler `tahminler.csv`'de.
+
+### Damıtmanın katkısı (alfa karşılaştırması)
+
+Kayıp = alfa·CE(gerçek etiket) + (1−alfa)·T²·KL(öğretmen). Her ayar 3 tohumla (0, 1, 2) eğitildi, diğer ayarlar aynı;
+değerler ortalama ± standart sapma, float model, PC. Ayar yalnız doğrulamaya göre seçildi; test yalnız raporlanır.
+
+| Alfa | Doğrulama AUC | Doğrulama top-1 | Doğrulama F1 | Test AUC | Test top-1 | Test F1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1,0 (yalnız gerçek etiket) | 0,978 ± 0,002 | 0,768 ± 0,008 | 0,744 ± 0,009 | 0,917 ± 0,004 | 0,521 ± 0,014 | 0,493 ± 0,005 |
+| **0,5 (ikisi; seçilen)** | 0,984 ± 0,000 | 0,800 ± 0,006 | 0,782 ± 0,007 | 0,947 ± 0,002 | 0,605 ± 0,017 | 0,595 ± 0,011 |
+| 0,0 (yalnız öğretmen) | 0,981 ± 0,001 | 0,699 ± 0,009 | 0,728 ± 0,011 | 0,951 ± 0,004 | 0,605 ± 0,007 | 0,604 ± 0,015 |
+
+Öğretmen, yalnız etiketle eğitime göre test AUC'sini 0,917'den 0,947'ye çıkarıyor. Testte alfa 0,0 ile 0,5
+arasındaki fark küçük (3 tohumun sapması düzeyinde); seçim doğrulamaya göre yapıldığından 0,5 korundu.
+Tablo `training/ogrenci/karsilastir.py` ile üretilir.
 
 ## Demo videosu
 
