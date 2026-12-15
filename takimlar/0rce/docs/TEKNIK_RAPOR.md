@@ -2,7 +2,7 @@
 
 # Tiny-Aero Edge AI: Teknik Rapor
 
-<div class="alt">T3 Gemstone Challenge 2026, Edge AI — Takım 0rce. Belge sürümü: kaynak bölümleri değiştiren son commit b9882db; derleme tarihi 2026-12-15.</div>
+<div class="alt">T3 Gemstone Challenge 2026, Edge AI — Takım 0rce. Belge sürümü: kaynak bölümleri değiştiren son commit 3266f39; derleme tarihi 2026-12-15.</div>
 
 </div>
 
@@ -91,6 +91,15 @@ yarışmadaki katkı").
    şans düzeyinde kalmıştır (ADR-0018, ADR-0019, Bölüm 4.7); test başlığı bir-motor-dışarıda aralığın üstündedir
    ve alarm kuralı katlar dışında çok yanlış alarm verir (ADR-0020, Bölüm 4.9); gerçek O1'de TIDL bu modelde hız
    kazancı sağlamaz (Bölüm 4.8).
+
+**Değerlendirme ölçütlerine göre kanıt.** Organizatörün değerlendirme sayfası (2026-12-15'te okundu) puanlı ya da
+ağırlıklı bir ölçüt listesi vermez; sayfadaki her hüküm için en güçlü kanıt, sayı, kaynak dosya ve sınır README'deki
+"Değerlendirme ölçütlerine göre kanıt" tablosundadır ve her sayının kaynak dosyada birebir geçtiği
+`scripts/check_evidence_map.py` ile denetlenir. Özetle: yeniden çalıştırılabilirlik için `main`'in temiz klonundan
+gerçek O1'de `basarili`, macro F1 0,949904, ilk koşuyla aynı (Bölüm 4.8); metrik macro F1, yanında gerçek veri macro
+F1 0,9249 ve test verisine dokunmayan üç tohumlu LOMO beklentisi 0,7327 (Bölüm 4.11); yan metrikler O1'de ölçüldü,
+hız kazancı iddia edilmez (Bölüm 4.8); demo videosu gerçek O1'de tek çekim, 64 s, 609 pencerede geçersiz 0
+(Bölüm 4.8, 5.5).
 
 ### 1.3 Kapsam ve dürüstlük ilkeleri
 
@@ -562,8 +571,9 @@ bulundu ve düzeltildi; düzeltilmiş betik aynı oturumda `basarili` verdi.
 ### 4.9 Alan içi istatistiksel sağlamlık (ADR-0020; test verisine dokunulmadı)
 
 Protokol sonuçlardan önce yazıldı (`docs/adr/0020-in-domain-statistical-rigour.md`); test uçuşları ve `test-seti/`
-hiçbir analizde yüklenmedi, çalışma zamanı varsayılanları değişmedi. Bütçe kuralı gereği yalnızca tohum 1 koştu;
-tohum değişkenliği ölçülmedi. Kaynak: `benchmarks/dogrulama_2026-12-12/`.
+hiçbir analizde yüklenmedi, çalışma zamanı varsayılanları değişmedi. Bütçe kuralı gereği bu bölümdeki analizler
+yalnızca tohum 1 ile koştu. LOMO sınıflandırma için tohum 2 ve 3 sonradan koşuldu (Bölüm 4.11, ADR-0022 (B));
+OOF alarm ve LOMO şiddet analizleri tek tohumdur. Kaynak: `benchmarks/dogrulama_2026-12-12/`.
 
 **(a) Bir-motor-dışarıda çapraz doğrulama (LOMO).** Her katta bir motorun iki arızalı uçuşu ve bir sağlam uçuş
 dışarıda bırakıldı (`lomo_cv.json`).
