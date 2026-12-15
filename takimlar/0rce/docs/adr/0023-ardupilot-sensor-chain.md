@@ -102,8 +102,8 @@ zincir" diye etiketlenir: eyleyicinin kendi dinamiği bilinmiyor.
 
 ### Öykünme (2026-12-15; `benchmarks/dogrulama_2026-12-16/dlpf_zincir.json`, kart ölçümü değildir)
 
-Yukarıdaki protokol değiştirilmeden çalıştırıldı (kod commit'i JSON'da `git_commit`, bu ADR'nin commit'i
-`adr_commit`). Test uçuşları ve `test-seti/` kullanılmadı (`test_flights_used: false`). Zincirsiz referans
+Yukarıdaki protokol değiştirilmeden çalıştırıldı (kod commit'i JSON'da `git_commit`, bu ADR'yi ekleyen ön kayıt
+commit'i `adr_commit`). Test uçuşları ve `test-seti/` kullanılmadı (`test_flights_used: false`). Zincirsiz referans
 gerçek veri F1 (2 sınıf) **0,8938**, kural 1 eşiği **0,8738**.
 
 | Zincir | Gerçek veri F1 (2 sınıf) | Fark (referans) | 3 sınıf F1 | Resmî gerçek veri F1 | Kural 1 |
@@ -131,8 +131,10 @@ süzgecine göre analitik kazancı `|H_zincir(f)| / |H_train(f)|` ile hesapland�
 | `dlpf` | 1,428 | 1,429 | 1,229 |
 
 375 Hz'de çift doğrusal dönüşüm Nyquist'e (187,5 Hz) yakın frekansları 1125 Hz tasarımından çok daha fazla
-bastırıyor. Modelin dayandığı ~100 Hz sızıntısı yarıya iniyor. Yani "aynı süzgeç" yalnızca aynı örnekleme hızında
-aynıdır. Bu yüzden ön kayıttaki "iki zincir de geçerse 375 Hz" tercihi devreye girmedi.
+bastırıyor: ~100 Hz'deki sızıntı yaklaşık yarıya iniyor. Olası açıklama (ölçülmedi): model bu ~100 Hz rotor
+bileşenini kullanıyorsa başarım bu yüzden düşer; dolaylı destek 100 Hz örneklemeyle F1'in düşmesidir
+(`EXPERIMENTS.md` E-RATE), frekans bandı başına ablasyon yapılmadı. Kesin olan şu: "aynı süzgeç" yalnızca aynı
+örnekleme hızında aynıdır. Bu yüzden ön kayıttaki "iki zincir de geçerse 375 Hz" tercihi devreye girmedi.
 
 ### Kural 3'e göre şimdiki durum
 
@@ -155,3 +157,30 @@ aynıdır. Bu yüzden ön kayıttaki "iki zincir de geçerse 375 Hz" tercihi dev
     `fifo_startup_flush` meta'sıyla ve `startup_flushes` sayacıyla görünür kalır.
 - Kart betiğinin yardımcıları ayrı bir dosyadadır (`scripts/board_chain_check.py`: CPU ölçümü, basamak tepkisi,
   karar). Böylece kart üstünde scipy gerekmez.
+
+Bağımsız incelemeden sonra, **kart ölçümünden önce** (2026-12-15) yapılan düzeltmeler. Kural 2'nin metni
+değişmedi; aşağıdakiler kodun kurala uymasını sağlar ya da kuralın belirtmediği ayrıntıları sabitler:
+
+- **Öz-test ölçütü.** Karar yardımcısının ilk sürümü kural 2'nin istediği `rehearsal_summary.py` çıkış 0'ından
+  zayıftı: yalnızca algılama gecikmesine ve dinlenmede yanlış bölüme bakıyordu; bölümün uyarım kapanınca bitmesini,
+  arka ucu, hatayı ve sensör sorunlarını denetlemiyordu. Şimdi betik çıkış kodunu `selftest_<zincir>_rc.txt`'ye
+  yazar ve karar hem bu kodun 0 olmasını hem aynı ölçütün özet dosyasında sağlanmasını ister.
+- **600 s.** Kural 600 s'lik dinlenme koşusu diyor; ilk sürüm bunu yalnızca betik süresiyle sağlıyordu ve
+  `--quick` provası da aynı klasöre `"pass": true` yazabilirdi. Şimdi karar, aday koşusunun ölçülen süresi
+  600 s'nin %1 altından kısaysa geçmez (koşu `--seconds 600` ile başlatılır; %1 pay ön kayıtta yoktu). `--quick`
+  kararı her zaman `"quick": true, "pass": false` yazar ve ayrı klasöre gider; dolu klasöre yazılmaz.
+- **`dlpf` referansının süresi.** Ön kayıt süre belirtmedi; ilk sürüm 300 s kullanıyordu. Süreç CPU'su açılış
+  maliyetini de içerdiği için 300 s'lik referans 600 s'lik adaya göre yüksek çıkar ve karşılaştırmayı aday lehine
+  kaydırır. Referans artık adayla aynı, 600 s (oturum ~5 dk uzar, tahmini 30–40 dk). Duvar saati süreleri
+  `karar.json`'a yazılır.
+- **Başlangıç boşaltmasının "`fifo_resets` 0" koşuluna etkisi.** İlk örnek teslim edilmeden dolan FIFO'nun tek
+  boşaltması `fifo_resets`'e girmez, yani bu koşul onu yakalamaz. Akıştan örnek kaybolmadığı için bilinçli olarak
+  böyle bırakıldı. Görünür olması için sayı (`startup_flushes`) zincirli koşuların `sensor_stats`'ına ve
+  `karar.json`'a (`candidate_rest`) yazılır; ilk sürümde yalnızca süreç içinde görünüyordu.
+- **Zaman damgası yeniden çapalaması.** Protokol "> 1,5 giriş periyodu zaman boşluğu süzgeci yeniden başlatır"
+  diyor. Sürücü, yonga saati nominalden yavaşsa zaman çizelgesini ileri sıçratarak düzeltir
+  (`timestamp_reanchor`); FIFO çerçeveleri kesintisiz olduğu hâlde bu sıçrama boşluk sayılıyordu. Simülatörde %4
+  yavaş yonga (1080 Hz) ile 20 s'de 64 gereksiz yeniden başlatma görüldü. Şimdi FIFO sıfırlaması ya da kayıp
+  çerçeve eşlik etmeyen yeniden çapalama boşluk sayılmaz (`chain_reanchor_continued` sayacı). Gerçek boşluklar ve
+  FIFO sıfırlamaları değişmeden yeniden başlatır. Öykünme sayıları etkilenmez (öykünme pencere başına kararlı
+  hâlde başlar; bu akış mantığını kullanmaz). Yeniden başlatmalar nedenine göre `karar.json`'a yazılır.

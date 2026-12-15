@@ -276,6 +276,12 @@ Kurallar:
 - Süzgeç ilk örnekte kararlı hâlde başlar.
 - FIFO sıfırlaması / kayıp çerçeve, 1,5 periyottan uzun zaman boşluğu ya da `valid == 0` örnek süzgeci ve seyreltme
   fazını yeniden başlatır (meta `chain_reset`). Ölü veri yolu çerçevesi süzgeç durumuna hiç girmez.
+- İstisna: sürücünün `timestamp_reanchor` ile işaretlediği ileri zaman sıçraması, FIFO sıfırlaması ya da kayıp
+  çerçeve yoksa boşluk sayılmaz. Bu yalnızca zaman çizelgesinin düzeltilmesidir; FIFO çerçeveleri kesintisizdir ve
+  süzgeç çalışmaya devam eder. Simülatörde %4 yavaş bir yonga saatiyle (1080 Hz) bu düzeltme olmadan 20 s'de 64
+  gereksiz yeniden başlatma oluyordu (test: `test_forward_timestamp_reanchor_does_not_restart_the_chain_on_simulator`).
+- Yeniden başlatmalar nedenine göre sayılır ve `sensor_stats`'a girer: `chain_resets_gap`, `chain_resets_fifo_reset`,
+  `chain_resets_invalid_sample`, `chain_reanchor_continued`, `chain_partial_dropped`, `startup_flushes`.
 - Seyreltmede grubun **en yeni** örneği tutulur (zaman damgası ve öz-test etiketi onun). Geçerlilik grup içinde VE
   ile birleştirilir. Eski örneklerin işaretleri (FIFO sıfırlaması, doyma, ...) taşınır.
 - Zaman damgaları süzgecin grup gecikmesi kadar düzeltilmez.
@@ -284,7 +290,9 @@ Kurallar:
 için ana makine en çok ~30 ms bekletilebilir (375 Hz'de ~91 ms). Bu yüzden iki önlem eklendi:
 - `cmd_live` kimlik kaydını sensörü açmadan önce hazırlar.
 - Sürücü, ilk örnek teslim edilmeden önce dolan FIFO'yu bir kez boşaltır. Bu bir FIFO sıfırlaması sayılmaz, çünkü
-  akıştan örnek kaybolmaz. İlk örnek `fifo_startup_flush` meta'sını taşır ve sayı `startup_flushes` alanındadır.
+  akıştan örnek kaybolmaz. İlk örnek `fifo_startup_flush` meta'sını taşır. Zincirli koşularda sayı `sensor_stats`
+  içinde `startup_flushes` alanındadır ve kart kararında (`karar.json` → `candidate_rest.startup_flushes`) ayrıca
+  yazılır. `dlpf` + `fifo` yolunda sayı yalnızca süreç içinde görünür (o yolun günlük biçimi değişmedi).
   İkinci taşma normal sıfırlamadır.
 
 Mac'teki kuru çalıştırmalarda 1125 Hz zincirde akış sırasında FIFO sıfırlamaları görüldü. Bu makine başka işlerle
@@ -308,25 +316,35 @@ Okuma:
 - `ardupilot-375` beklenenden kötü çıktı ve ön kayıtlı kural gereği aday değildir. Nedeni analitik olarak
   görülüyor (sonuçtan sonra eklenen, ön kayıtta olmayan tanı): 375 Hz'deki çift doğrusal süzgeç Nyquist'e (187,5 Hz)
   yakın frekansları 1125 Hz tasarımından çok daha fazla bastırıyor. Kazanç ivmede 100 Hz'de 0,478, 150 Hz'de 0,089.
-  Model ~100 Hz sızıntısına dayandığı için bu bastırma başarımı düşürüyor.
+  Olası açıklama (ölçülmedi): model ~100 Hz rotor bileşeninin sızıntısını kullanıyorsa bu bastırma başarımı
+  düşürür. Dolaylı destek: 100 Hz örneklemeyle (Nyquist 50 Hz) F1'in düşmesi ([`EXPERIMENTS.md`](EXPERIMENTS.md)
+  E-RATE). Frekans bandı başına ablasyon yapılmadı.
 - Bilgi amaçlı sentetik durgun kart testinde (yalnızca gürültü) üç zincirde de pencerelerin tamamı boşta kapısının
   altında kaldı.
 - Sınırlama: UAV-FD 375 Hz civarında kaydedildi, bu yüzden ~187 Hz üstü içerik ve gerçek DLPF biçimi öykünmede yok.
   Eğitim süzgeci 1125 Hz'de modellendi; ArduPilot onu kendi örnekleme hızında çalıştırdı.
 
-**Kart ölçüm planı** (tek 1 saatlik randevu, `sudo bash scripts/board_chain_check.sh`; tahmini 25–35 dk, TIDL açılışları dâhil). Önce her randevuda
+**Kart ölçüm planı** (tek 1 saatlik randevu, `sudo bash scripts/board_chain_check.sh`; tahmini 30–40 dk, TIDL açılışları dâhil). Önce her randevuda
 `remote_session.sh --setup` çalıştırılır.
 1. Öz-test basamak tepkisi: 3 zincir × ~12 s, 2 Hz kare dalga. 10–90 % yükselme süresi, analitik zincir modeliyle
    karşılaştırılır ("öz-test eyleyicisi dâhil tüm zincir").
-2. Dinlenme, TIDL, `fifo`: `dlpf` 300 s (CPU referansı) ve `ardupilot-1125` 600 s. Ölçülenler: geçersiz pencere,
-   FIFO sıfırlaması / okuma hatası, etkin hız, boşta oranı, `ANOMALY` olayı, süreç CPU'su.
+2. Dinlenme, TIDL, `fifo`: `dlpf` 600 s (CPU referansı) ve `ardupilot-1125` 600 s. İki koşu aynı uzunluktadır,
+   çünkü süreç CPU'su açılış maliyetini de içerir. Ölçülenler: geçersiz pencere, FIFO sıfırlaması / okuma hatası,
+   etkin hız, boşta oranı, `ANOMALY` olayı, süreç CPU'su; bilgi için başlangıç boşaltması ve zincir yeniden
+   başlatmaları.
 3. `ardupilot-1125` ile 30 s öğrenme, ardından öz-test 8 Hz kare dalga (60 s): cihaz anomalisi gecikmesi ve
-   dinlenmede yanlış bölüm.
+   dinlenmede yanlış bölüm. Kural `rehearsal_summary.py` çıkış 0'dır (her dilimde bölümün uyarım kapanınca bitmesi,
+   arka uç, hata yok, sensör sorunu yok dâhil); çıkış kodu `selftest_<zincir>_rc.txt`'ye yazılır ve karar hem onu
+   hem aynı ölçütü özet dosyası üzerinde yeniden denetler.
 4. `ardupilot-375` dinlenme 180 s (bilgi amaçlı).
-5. `board_chain_check.py verdict` → `karar.json`, ADR-0023 kural 2. Ardından `OZET.md` ve `.tar.gz` paketi.
+5. `board_chain_check.py verdict` → `karar.json`, ADR-0023 kural 2. Aday dinlenme koşusu 600 s'den (%1 pay)
+   kısaysa karar geçmez. Ardından `OZET.md` ve `.tar.gz` paketi.
 
 Kurallar: `/boot`'a ve imaja dokunulmaz. Uyarım kontrol dosyası ve arka plan süreçleri çıkışta temizlenir.
-`--quick` kısa provadır ve karar vermez. `--dry-run` kart olmadan simülatörle provadır; Mac'te uçtan uca çalıştı.
+`--quick` kısa provadır ve karar vermez: `karar.json`'da `"quick": true` ve `"pass": false` yazar ve ayrı bir
+klasöre (`sensor_chain_prova/`) yazılır. Hedef klasör doluysa `_2`, `_3` ekli yeni klasör açılır; iki oturumun
+dosyaları karışmaz ve hiçbir dosya silinmez. `--dry-run` kart olmadan simülatörle provadır. Mac'te uçtan uca
+çalıştırıldı, ama çıktısı repoya konmadı; kanıt sayılmaz.
 Kart sonuçları `benchmarks/o1_<tarih>/sensor_chain/` altına yazılır. Varsayılan değişikliği ayrı commit'le yapılır.
 
 ## 6. Eksen ve yönelim
