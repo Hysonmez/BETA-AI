@@ -1,0 +1,55 @@
+[tiny-aero] sensor chain: ardupilot-1125 (chip ACCEL/GYRO_DLPFCFG 7/7, 1125 Hz FIFO, software biquad 20/46 Hz, 1 of 3 kept -> 375 Hz; ADR-0023, simulator only, NOT yet verified on the O1)
+{
+ "chain": "ardupilot-1125",
+ "source": "icm20948-spi+selftest+chain-ardupilot-1125",
+ "samples": 4176,
+ "edges_analysed": 40,
+ "measured": {
+  "ax": {
+   "edges": 40,
+   "rise_10_90_ms_median": 17.035,
+   "t50_ms_median": 12.145,
+   "step_abs_median": 4.2601575143019055
+  },
+  "ay": {
+   "edges": 40,
+   "rise_10_90_ms_median": 17.04,
+   "t50_ms_median": 12.11,
+   "step_abs_median": 4.198704473453379
+  },
+  "az": {
+   "edges": 40,
+   "rise_10_90_ms_median": 17.055,
+   "t50_ms_median": 12.19,
+   "step_abs_median": 4.999427345297754
+  },
+  "gx": {
+   "edges": 40,
+   "rise_10_90_ms_median": 7.765,
+   "t50_ms_median": 5.035,
+   "step_abs_median": 1.9347439007295688
+  },
+  "gy": {
+   "edges": 40,
+   "rise_10_90_ms_median": 7.77,
+   "t50_ms_median": 5.005,
+   "step_abs_median": 2.2331707783828127
+  },
+  "gz": {
+   "edges": 40,
+   "rise_10_90_ms_median": 7.785,
+   "t50_ms_median": 4.965,
+   "step_abs_median": 2.585215506127986
+  }
+ },
+ "analytic_chain_model": {
+  "accel": {
+   "rise_10_90_ms": 17.25,
+   "t50_ms": 11.14
+  },
+  "gyro": {
+   "rise_10_90_ms": 7.82,
+   "t50_ms": 4.95
+  }
+ }
+}

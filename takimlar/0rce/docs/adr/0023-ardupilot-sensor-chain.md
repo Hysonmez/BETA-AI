@@ -140,11 +140,37 @@ bileşenini kullanıyorsa başarım bu yüzden düşer; dolaylı destek 100 Hz �
 
 - Kural 1'i yalnızca `ardupilot-1125` geçti; kart denetiminin adayı odur (`board_chain_check.sh --candidate`
   varsayılanı).
-- Kart denetimi **henüz yapılmadı**. Varsayılan zincir `dlpf` kalır; `ardupilot-*` zincirleri isteğe bağlıdır.
+- Kart denetimi 2026-12-15'te yapıldı ve **kural 2'yi geçmedi** (aşağıda). Kural 3 gereği varsayılan zincir `dlpf`
+  kalır; `ardupilot-*` zincirleri isteğe bağlı seçenek olarak durur.
 
 ### Kart ölçümü
 
-(Randevudan sonra eklenecek: `benchmarks/o1_<tarih>/sensor_chain/karar.json`.)
+2026-12-15, T3 Gemstone O1 (uzaktan erişim kartı, masada hareketsiz), TIDL, FIFO okuma; ayrıntı
+`benchmarks/o1_2026-12-15/sensor_chain/karar.json` ve `OZET.md`. **Sonuç: kural 2 geçmedi → varsayılan `dlpf`.**
+
+| Denetim (kural 2, aday `ardupilot-1125`, 600 s) | Ölçülen | Sonuç |
+|---|---|---|
+| geçersiz pencere | 0 / 7031 | geçti |
+| `fifo_resets` 0 ve `read_errors` 0 | 3 sıfırlama, 1 okuma hatası (88 örnek düştü) | **kaldı** |
+| etkin hız 375 Hz ± %1 | 376,68 Hz | geçti |
+| boşta oranı ≥ 0,99 | 1,00 | geçti |
+| `ANOMALY` olayı 0 | 0 | geçti |
+| CPU ≤ `dlpf` + 10 puan | %68,2 (`dlpf` %31,6; +36,6 puan) | **kaldı** |
+| öz-test 8 Hz, `rehearsal_summary.py` çıkış 0 | 0 (her dilimde ~0,3 s içinde cihaz anomalisi) | geçti |
+
+Yorum (ölçüme dayalı, nedeni ayrıca kanıtlanmadı):
+- CPU farkı beklenen yönde: 1125 Hz'de üç kat örnek okunup süzülüyor ve SPI okuma sayısı artıyor.
+- FIFO sıfırlamaları, öykünme sırasında öngörülen riskle uyumlu (1125 Hz'de FIFO payı 37 ms). Aynı oturumdaki
+  `dlpf` referansında da 2 FIFO sıfırlaması ve 33 düşen örnek görüldü; yani paylaşımlı uzaktan erişim kartında
+  zamanlama sarsıntısı sıfır değil, aday zincirde ise daha sık.
+- Bilgi amaçlı `ardupilot-375` dinlenmesi (180 s): 0 sıfırlama, 0 okuma hatası, CPU %35,9. Bu zincir kural 1'i
+  (öykünme) geçmediği için aday değildir.
+- Basamak tepkisi (öz-test kenarı, ivme t50 medyanı): `dlpf` ~6,7 ms, `ardupilot-1125` ~12,1 ms,
+  `ardupilot-375` ~13,6 ms; yazılım süzgecinin eklediği gecikme beklenen büyüklükte.
+
+Bu olumsuz sonuç saklanmaz: öykünmedeki 0,79 → 0,90 kazancı gerçek, ama ön kayıtlı kart koşulları bu kartta
+sağlanmadı. Olası sonraki adım (ön kayıt gerekir, yapılmadı): 1125 Hz FIFO'yu daha sık boşaltan ya da
+okuma iş parçacığını önceliklendiren bir sürücü değişikliği ve yeni bir kart denetimi.
 
 ### Plandan sapmalar (gerekçeli)
 

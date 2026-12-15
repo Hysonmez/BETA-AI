@@ -1,0 +1,44 @@
+{
+  "kaynak": "icm20948-spi",
+  "pencere": 7031,
+  "etiketler": {
+    "idle": 7031
+  },
+  "olay_durumlari": {
+    "NORMAL": 1
+  },
+  "bosta_orani": 1.0,
+  "bilinmeyen_orani": 0.0,
+  "alarm_orani": 0.0,
+  "ornek": 225301.0,
+  "sure_s": 598.041861689,
+  "olculen_hiz_hz": 376.7311528388683,
+  "infer_mean_ms": 1.8339465707580713,
+  "infer_p99_ms": 2.943467799999998,
+  "e2e_p95_ms": 34.05661342912936,
+  "peak_rss_mb": 60.71484375,
+  "sensor_stats": {
+    "samples": 225301,
+    "dropped": 33,
+    "read_errors": 0,
+    "late": 1,
+    "duplicates": 0,
+    "fifo_resets": 2,
+    "timestamp_reanchors": 0,
+    "queue_overflow": 0
+  },
+  "sensor_sorunlari": [],
+  "hata": null,
+  "ozet_var": true,
+  "bozuk_satir": 0,
+  "kimlik": {
+    "board_model": "T3 Gemstone O1 Obsidian",
+    "host_id": "909fc03f03f2",
+    "kernel": "6.12.24-ti",
+    "edgeai_version": "11.0-3~ubuntu22.04",
+    "onnxruntime_version": "1.15.0",
+    "backend": "tidl",
+    "source": "icm20948-spi"
+  },
+  "beklenen": "hareketsiz kartta büyük çoğunluk idle/normal; kaynak icm20948-spi; hız ~375 Hz"
+}

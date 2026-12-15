@@ -1,0 +1,9 @@
+{
+  "exit_code": 0,
+  "wall_s": 182.871,
+  "user_s": 49.837,
+  "system_s": 15.836,
+  "cpu_percent_of_one_core": 35.91,
+  "max_rss_mb": 59.4,
+  "note": "child process user+system over wall time"
+}

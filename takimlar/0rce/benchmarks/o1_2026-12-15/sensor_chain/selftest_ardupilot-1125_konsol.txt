@@ -1,0 +1,37 @@
+[tiny-aero] model=tmn-w-375hz-dcyf-sev-v2 backend=tidl providers=['TIDLExecutionProvider', 'CPUExecutionProvider']
+[tiny-aero] sensor chain: ardupilot-1125 (chip ACCEL/GYRO_DLPFCFG 7/7, 1125 Hz FIFO, software biquad 20/46 Hz, 1 of 3 kept -> 375 Hz; ADR-0023, simulator only, NOT yet verified on the O1)
+[tiny-aero] STIMULUS available: selftest = SENSOR SELF-TEST actuation (real sensing element, board does not move); control file /tmp/tiny-aero-zincir.haNIR8 (scripts/stimulus.sh on|off|square <hz>|pulse <ms>)
+[tiny-aero] LIVE sensor: icm20948-spi+selftest+chain-ardupilot-1125 @ 375.0 Hz
+{"samples": 24448.0, "windows": 761.0, "invalid_windows": 0.0, "peak_rss_mb": 60.1328125, "elapsed_s": 64.90367501300011, "infer_mean_ms": 2.153927081471748, "infer_p95_ms": 3.614519, "infer_p99_ms": 6.146576999999998, "e2e_mean_ms": 24.75380090549912, "e2e_p95_ms": 33.01031172009061, "e2e_p99_ms": 45.485522844910484}
+libtidl_onnxrt_EP loaded 0xaaab0c902500 
+Final number of subgraphs created are : 1, - Offloaded Nodes - 14, Total Nodes - 14 
+APP: Init ... !!!
+352236.860492 s: MEM: Init ... !!!
+352236.860545 s: MEM: Initialized DMA HEAP (fd=5) !!!
+352236.860767 s: MEM: Init ... Done !!!
+352236.860784 s: IPC: Init ... !!!
+352236.868680 s: IPC: Init ... Done !!!
+REMOTE_SERVICE: Init ... !!!
+REMOTE_SERVICE: Init ... Done !!!
+352236.879247 s: GTC Frequency = 200 MHz
+APP: Init ... Done !!!
+352236.879409 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_ERROR
+352236.879416 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_WARNING
+352236.879421 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_INFO
+352236.880422 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-0 
+352236.880613 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-1 
+352236.880821 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-2 
+352236.880998 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-3 
+352236.881005 s:  VX_ZONE_INFO: [tivxInitLocal:202] Initialization Done !!!
+352236.881024 s:  VX_ZONE_INFO: Globally Disabled VX_ZONE_INFO
+APP: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... Done !!!
+352302.130843 s: IPC: Deinit ... !!!
+352302.132065 s: IPC: DeInit ... Done !!!
+352302.132092 s: MEM: Deinit ... !!!
+352302.132101 s: DDR_SHARED_MEM: Alloc's: 9 alloc's of 1781072 bytes 
+352302.132106 s: DDR_SHARED_MEM: Free's : 9 free's  of 1781072 bytes 
+352302.132110 s: DDR_SHARED_MEM: Open's : 0 allocs  of 0 bytes 
+352302.132126 s: MEM: Deinit ... Done !!!
+APP: Deinit ... Done !!!
