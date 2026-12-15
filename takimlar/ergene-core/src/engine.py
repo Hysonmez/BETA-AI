@@ -1085,6 +1085,15 @@ def run_benchmark(
 
     map50, map5095, ar100 = evaluate_coco_map(coco_gt, coco_dt)
 
+    # Dual-level class-agnostic FOD localization evaluation (all 31 classes merged into 1 FOD class)
+    coco_gt_fod = {
+        "images": coco_gt["images"],
+        "annotations": [{**ann, "category_id": 0} for ann in coco_gt["annotations"]],
+        "categories": [{"id": 0, "name": "FOD"}],
+    }
+    coco_dt_fod = [{**dt, "category_id": 0} for dt in coco_dt]
+    fod_ap50, fod_ap5095, fod_ar100 = evaluate_coco_map(coco_gt_fod, coco_dt_fod)
+
     if latencies:
         avg_latency = float(np.mean(latencies))
         p95_latency = float(np.percentile(latencies, 95))
@@ -1098,6 +1107,9 @@ def run_benchmark(
         "AR@100": round(ar100, 4),
         "map_50_95": round(map5095, 4),
         "ar_100": round(ar100, 4),
+        "fod_ap_50": round(fod_ap50, 4),
+        "fod_ap_50_95": round(fod_ap5095, 4),
+        "fod_ar_100": round(fod_ar100, 4),
         "aktif_c7x_cekirdek": active_cores,
         "cikarim_fps": round(infer_fps, 1),
     }
