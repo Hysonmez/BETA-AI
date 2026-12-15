@@ -271,7 +271,7 @@ def run_stream(samples: Iterable[SensorSample], model: OnnxModel, logger: JsonlL
                 rec = {"t_mono": s.t_mono, "mode": mode, "active": mode != "off", "stimulus_kind": kind,
                        "source": s.source}
                 if injecting:
-                    rec.update(simule=True, fault=s.meta.get("fault"))
+                    rec.update(simule=True, fault=(s.meta or {}).get("fault"))
                 logger.write("stimulus", rec)
             resets = win.resets
             out = win.push(s)

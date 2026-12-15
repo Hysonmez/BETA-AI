@@ -313,7 +313,7 @@ class InjectingProvider(SensorProvider):
                     a = self.impact_amp * math.sin(math.pi * dt / T)
                     d = [0.3 * a, 0.2 * a, a, 0.0, 0.0, 0.0]
             elif kind == "inject-freeze":
-                h = self._held
+                h = self._held if self._held is not None else s
                 vals = (h.ax, h.ay, h.az, h.gx, h.gy, h.gz)
             elif kind == "inject-saturate":
                 vals = (s.ax, s.ay, SATURATE_ACCEL_Z, s.gx, s.gy, s.gz)
