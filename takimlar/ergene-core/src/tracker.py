@@ -621,11 +621,16 @@ class StaticBackgroundCalibrator:
         noise = self._ref_noise if self._ref_noise is not None else 6.0
         return np.maximum(0.0, raw_diff - 1.5 * noise)
 
-    def _extract_change_boxes(self, diff_map, orig_wh, diff_thresh=20.0, min_area_ratio=0.00010, max_area_ratio=0.20):
+    def _extract_change_boxes(self, diff_map, orig_wh, diff_thresh=18.0, min_area_ratio=0.00008, max_area_ratio=0.20):
         if cv2 is None or diff_map is None:
             return []
         fg = (diff_map >= float(diff_thresh)).astype(np.uint8) * 255
-        k_open = np.ones((3, 3), np.uint8)
+        # Mask outer 10% left/right floor-tile edges so shadows outside the runway never hijack auto-label/zoom
+        margin_x = max(1, int(self._REF_W * 0.10))
+        fg[:, :margin_x] = 0
+        fg[:, self._REF_W - margin_x :] = 0
+        # Use 2x2 open (preserves 1.5px thin screws/nails at 320x180!) + 5x5 close
+        k_open = np.ones((2, 2), np.uint8)
         k_close = np.ones((5, 5), np.uint8)
         fg = cv2.morphologyEx(fg, cv2.MORPH_OPEN, k_open)
         fg = cv2.morphologyEx(fg, cv2.MORPH_CLOSE, k_close)
