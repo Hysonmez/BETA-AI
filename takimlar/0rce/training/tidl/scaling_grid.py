@@ -194,6 +194,7 @@ def compile_remote(work: Path, host: str, calib: Path, frames: int, only: Option
         print("+", " ".join(shlex.quote(c) for c in cmd[:3]), "...", flush=True)
         return subprocess.run(cmd, check=True, **kw)
 
+    prov = compile_provenance(calib)  # hashed before anything is copied
     run(["ssh", host, f"mkdir -p {REMOTE}/tidl {REMOTE}/models {REMOTE}/out"])
     run(["scp", "-q", str(tidl_dir / "compile_tidl.py"), str(Path(__file__).resolve()), str(tidl_dir / "Dockerfile"),
          f"{host}:{REMOTE}/tidl/"])
@@ -216,12 +217,53 @@ def compile_remote(work: Path, host: str, calib: Path, frames: int, only: Option
     write_json(work / "compile_run.json", {"host_alias": "x86 Docker host (TIDL_HOST)", "image": tag,
                                            "frames": frames, "timeout_s": timeout_s, "wall_s": round(wall, 1),
                                            "variants": [v["id"] for v in variants],
-                                           "date_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
+                                           "date_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                                           "kaynak_sha256": prov})
     return 0
 
 
+def compile_provenance(calib: Path) -> Dict[str, str]:
+    """SHA256 of exactly what the compile host receives: the calibration file and the scripts copied by scp."""
+    tidl_dir = ROOT / "training" / "tidl"
+    out = {"kalibrasyon": sha256_file(calib), "kalibrasyon_adi": calib.name}
+    for f in (tidl_dir / "compile_tidl.py", Path(__file__).resolve(), tidl_dir / "Dockerfile"):
+        out[f.name] = sha256_file(f)
+    return out
+
+
 # ------------------------------------------------------------------------------------------ emulate (container)
-def emulate(out_dir: Path, inputs: Path) -> int:
+def output_agreement(ref: np.ndarray, out: np.ndarray, batch: int) -> Dict[str, Any]:
+    """TIDL vs CPU outputs ``[N, C]`` from N // batch calls of ``batch`` windows (rows in call order).
+
+    Overall and per-slot differences, argmax agreement, and a slot-order check for batch > 1: is every TIDL row
+    closest (max-abs) to the CPU row of the same window among the windows of its own call? That check only means
+    something when the CPU outputs of different windows are clearly apart (``other_window_mean_diff`` well above
+    ``same_window_mean_diff``); untrained probes can give nearly constant logits."""
+    ref = np.asarray(ref, np.float64).reshape(len(ref), -1)
+    out = np.asarray(out, np.float64).reshape(len(out), -1)
+    n = len(ref)
+    diff = np.abs(ref - out)
+    span = float(ref.max() - ref.min()) or 1.0
+    slots = np.arange(n) % batch
+    res: Dict[str, Any] = {
+        "max_abs_diff": float(diff.max()), "mean_abs_diff": float(diff.mean()),
+        "max_abs_diff_rel_to_logit_range": float(diff.max() / span),
+        "argmax_agreement": float(np.mean(ref.argmax(1) == out.argmax(1))),
+        "slot_max_abs_diff": [float(diff[slots == s].max()) for s in range(batch) if np.any(slots == s)],
+    }
+    if batch > 1:
+        d = np.abs(out[:, None, :] - ref[None, :, :]).max(-1)  # [N, N]: TIDL row i vs CPU row j
+        call = np.arange(n) // batch
+        same_call = call[:, None] == call[None, :]
+        eye = np.eye(n, dtype=bool)
+        res["slot_order_match"] = float(np.mean(np.where(same_call, d, np.inf).argmin(1) == np.arange(n)))
+        res["same_window_mean_diff"] = float(d[eye].mean())
+        other = same_call & ~eye
+        res["other_window_mean_diff"] = float(d[other].mean()) if other.any() else None
+    return res
+
+
+def emulate(out_dir: Path, inputs: Path, name: str = "emulate_report.json") -> int:
     """x86 TIDL emulation vs ONNX Runtime CPU on [N,6,1,128] windows grouped into the model's static batch."""
     import onnxruntime as rt
 
@@ -234,22 +276,21 @@ def emulate(out_dir: Path, inputs: Path) -> int:
     n = (x.shape[0] // b) * b
     tidl = rt.InferenceSession(str(model), providers=["TIDLExecutionProvider", "CPUExecutionProvider"],
                                provider_options=[{"artifacts_folder": str(art)}, {}])
-    ref, emu = [], []
+    ref, emu, moved = [], [], []
     for i in range(0, n, b):
         xi = x[i:i + b]
         ref.append(cpu.run(None, {inp.name: xi})[0].reshape(b, -1))
         emu.append(tidl.run(None, {inp.name: xi})[0].reshape(b, -1))
-    r, e = np.concatenate(ref), np.concatenate(emu)
-    diff = np.abs(r - e)
-    span = float(r.max() - r.min()) or 1.0
-    res = {"inputs": inputs.name, "windows": int(n), "batch": b, "calls": int(n // b),
-           "max_abs_diff": float(diff.max()), "mean_abs_diff": float(diff.mean()),
-           "max_abs_diff_rel_to_logit_range": float(diff.max() / span),
-           "argmax_agreement": float(np.mean(r.argmax(1) == e.argmax(1))),
-           "providers_tidl_session": tidl.get_providers(),
-           "note": "untrained latency probe: only checks that the compiled batch reproduces the CPU outputs "
-                   "numerically; no accuracy meaning; x86 emulation timing says nothing about the C7x"}
-    write_json(out_dir / "emulate_report.json", res)
+        if b > 1:  # same windows, each moved one slot later: is a window's output independent of its slot?
+            moved.append(np.roll(tidl.run(None, {inp.name: np.roll(xi, 1, axis=0)})[0].reshape(b, -1), -1, axis=0))
+    res: Dict[str, Any] = {"inputs": inputs.name, "windows": int(n), "batch": b, "calls": int(n // b)}
+    res.update(output_agreement(np.concatenate(ref), np.concatenate(emu), b))
+    if moved:
+        res["slot_shift_max_abs_diff"] = float(np.abs(np.concatenate(moved) - np.concatenate(emu)).max())
+    res["providers_tidl_session"] = tidl.get_providers()
+    res["note"] = ("untrained latency probe: only checks that the compiled batch reproduces the CPU outputs "
+                   "numerically; no accuracy meaning; x86 emulation timing says nothing about the C7x")
+    write_json(out_dir / name, res)
     print(json.dumps(res))
     return 0
 
@@ -436,14 +477,15 @@ def compile_table(rows: Sequence[Dict[str, Any]]) -> str:
         return "-" if not isinstance(x, (int, float)) else (f"{x:.{nd}f}" if nd else f"{x}")
 
     out = ["| Sonda | Genişlik | Batch | MAC/pencere | Parametre | Derleme | Alt-graf | C7x düğüm | net.bin (bayt) | "
-           "Emülasyon maks. fark / aralık |", "|---|---|---|---|---|---|---|---|---|---|"]
+           "Emülasyon maks. fark / aralık | Emülasyon argmax uyumu |", "|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
         ok = "tamam" if r.get("success") else f"BAŞARISIZ (kod {r.get('rc')})"
         nodes = f"{r.get('nodes_delegated')}/{r.get('nodes_total')}" if r.get("nodes_total") else "-"
         emu = (r.get("emulation") or {}).get("max_abs_diff_rel_to_logit_range")
+        agree = (r.get("emulation") or {}).get("argmax_agreement")
         out.append(f"| {r['id']} | {'-'.join(str(w) for w in r['widths'])} | {r['batch']} | {r['macs_per_window']} | "
                    f"{r['params']} | {ok} | {f(r.get('subgraphs'))} | {nodes} | {f(r.get('net_bin_bytes'))} | "
-                   f"{f(emu, 4)} |")
+                   f"{f(emu, 4)} | {f(agree, 3)} |")
     return "\n".join(out) + "\n"
 
 
@@ -471,8 +513,15 @@ def report_rows(perf: Dict[str, Any]) -> List[Dict[str, Any]]:
             r[cond]["oran_p99"] = (t["p99_ms"] / c["p99_ms"]) if t.get("p99_ms") and c.get("p99_ms") else None
             r[cond]["oran_islemci"] = ((t["process_cpu_ms"] / c["process_cpu_ms"])
                                        if t.get("process_cpu_ms") and c.get("process_cpu_ms") else None)
+        chk = ((v.get("arka_uclar") or {}).get("tidl") or {}).get("cikti_denetimi")
+        if isinstance(chk, dict):  # informational only: never read by crossover()
+            r["cikti_denetimi"] = ({k: chk.get(k) for k in CHECK_KEYS} if "durum" not in chk
+                                   else {"durum": chk.get("durum"), "neden": chk.get("neden")})
         rows.append(r)
     return rows
+
+
+CHECK_KEYS = ("max_abs_diff", "max_abs_diff_rel_to_logit_range", "argmax_agreement", "slot_shift_max_abs_diff")
 
 
 def crossover(rows: Sequence[Dict[str, Any]], cond: str = "bosta") -> Dict[str, Any]:
@@ -487,8 +536,9 @@ def crossover(rows: Sequence[Dict[str, Any]], cond: str = "bosta") -> Dict[str, 
         series = sorted((r for r in elig if r["width_mult"] == m), key=lambda r: r["batch"])
         hit = next((r for r in series if win[r["id"]]), None)
         batch_x[f"x{m}"] = hit["batch"] if hit else None
-    excluded = [r["id"] for r in rows if r.get("tur") == "sonda" and r["id"] not in win]
-    out = {"kosul": cond, "uygun_sonda": len(elig),
+    # every row that is not the anchor model and not eligible, including a broken probe folder (no 'tur')
+    excluded = [r["id"] for r in rows if r.get("tur") != "model" and r["id"] not in win]
+    out = {"kosul": cond, "uygun_sonda": len(elig), "toplam_sonda": sum(1 for r in rows if r.get("tur") != "model"),
            "kazanan": sorted(i for i, w in win.items() if w), "kaybeden": sorted(i for i, w in win.items() if not w),
            "disarida_kalan": excluded,
            "mac_kesisimi_batch1": ({"id": mac_x["id"], "macs_per_window": mac_x["macs_per_window"]} if mac_x else None),
@@ -574,9 +624,24 @@ def report_markdown(res: Dict[str, Any]) -> str:
                          f"{f(c['cpu_cpu_ms_pencere'])} |")
     for key, lab in (("birincil_bosta", "Birincil (boşta)"), ("ikincil_yuk_altinda", "İkincil (yük altında)")):
         k = res["kesisim"][key]
-        lines += ["", f"**{lab}: {k['sonuc']}.** MAC kesişimi (batch 1): {k['mac_kesisimi_batch1']}; batch kesişimi: "
-                  f"{k['batch_kesisimi']}; kazanan: {k['kazanan']}; kaybeden: {k['kaybeden']}; dışarıda kalan: "
-                  f"{k['disarida_kalan']}."]
+        lines += ["", f"**{lab}: {k['sonuc']}** (uygun sonda {k['uygun_sonda']}/{k['toplam_sonda']}). MAC kesişimi "
+                  f"(batch 1): {k['mac_kesisimi_batch1']}; batch kesişimi: {k['batch_kesisimi']}; kazanan: "
+                  f"{k['kazanan']}; kaybeden: {k['kaybeden']}; dışarıda kalan: {k['disarida_kalan']}."]
+    chk = [r for r in res["satirlar"] if r.get("cikti_denetimi")]
+    if chk:
+        lines += ["", "TIDL ↔ CPU çıktı denetimi (tek çağrı, sabit girdi; bilgi amaçlı, ön kayıttan sonra eklendi, "
+                  "kesişim kararına girmez). Slot kaydırma farkı: aynı pencere batch içinde bir sıra kaydırılınca "
+                  "TIDL çıktısının en büyük değişimi (batch 1'de yok).", "",
+                  "| Varyant | Batch | maks. fark | maks. fark / CPU logit aralığı | argmax uyumu | slot kaydırma farkı |",
+                  "|---|---|---|---|---|---|"]
+        for r in chk:
+            c = r["cikti_denetimi"]
+            if "durum" in c:
+                lines.append(f"| {r['id']} | {r['batch']} | {c['durum']}: {c.get('neden')} | | | |")
+            else:
+                lines.append(f"| {r['id']} | {r['batch']} | {f(c['max_abs_diff'])} | "
+                             f"{f(c['max_abs_diff_rel_to_logit_range'], 3)} | {f(c['argmax_agreement'], 3)} | "
+                             f"{f(c.get('slot_shift_max_abs_diff'))} |")
     if res.get("grafik"):
         lines += ["", f"Grafik: {res['grafik']}"]
     return "\n".join(lines) + "\n"
@@ -601,6 +666,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     p = sub.add_parser("emulate")
     p.add_argument("--dir", type=Path, required=True)
     p.add_argument("--inputs", type=Path, required=True)
+    p.add_argument("--name", default="emulate_report.json", help="report file name inside --dir")
     p = sub.add_parser("batch1-check")
     p.add_argument("--old", type=Path, action="append", required=True, help="old-script compile dir (give two)")
     p.add_argument("--new", type=Path, required=True)
@@ -622,7 +688,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             return 2
         return compile_remote(a.work, a.host, a.calib, a.frames, [x for x in a.only.split(",") if x], a.timeout)
     elif a.cmd == "emulate":
-        return emulate(a.dir, a.inputs)
+        return emulate(a.dir, a.inputs, a.name)
     elif a.cmd == "batch1-check":
         if len(a.old) != 2:
             print("HATA: --old iki kez verilmeli", file=sys.stderr)

@@ -437,6 +437,35 @@ def open_probe(d: Path, name: str):
                   "options": [opts, {}]}
 
 
+def output_check(sess, onnx_path: Path, inp: str, shape: List[int]) -> Dict[str, Any]:
+    """Informational TIDL vs CPU check on one fixed call (normal inputs, seed 1), after the timing: overall and
+    per-slot differences, argmax agreement, slot-order match and, for batch > 1, how much a window's output
+    changes when it moves one slot (``slot_shift_max_abs_diff``). Not part of the ADR-0025 decision rule."""
+    import importlib
+
+    import onnxruntime as ort
+
+    tdir = str(HERE / "training" / "tidl")
+    if tdir not in sys.path:
+        sys.path.insert(0, tdir)
+    sg = importlib.import_module("scaling_grid")  # output_agreement: the same metric as the x86 emulation check
+    b = int(shape[0])
+    x = np.random.default_rng(1).standard_normal(shape).astype(np.float32)
+    so = ort.SessionOptions()
+    so.intra_op_num_threads = 1
+    so.log_severity_level = 3
+    cpu = ort.InferenceSession(str(onnx_path), sess_options=so, providers=["CPUExecutionProvider"])
+    ref = np.asarray(cpu.run(None, {inp: x})[0]).reshape(b, -1)
+    out = np.asarray(sess.run(None, {inp: x})[0]).reshape(b, -1)
+    res: Dict[str, Any] = {"girdi": "normal dağılım, tohum 1, tek çağrı", "batch": b}
+    res.update(sg.output_agreement(ref, out, b))
+    if b > 1:
+        moved = np.roll(np.asarray(sess.run(None, {inp: np.roll(x, 1, axis=0)})[0]).reshape(b, -1), -1, axis=0)
+        res["slot_shift_max_abs_diff"] = float(np.abs(moved - out).max())
+    res["not"] = "bilgi amaçlı (ön kayıttan sonra eklendi); ADR-0025 kesişim kararına girmez"
+    return res
+
+
 def measure_variant_backend(d: Path, name: str, a, log: Callable[[str], None]) -> Dict[str, Any]:
     """One (variant, backend): the same blocks as the single-model file (idle, under load, profile)."""
     if variant_kind(d) == "model":
@@ -453,6 +482,11 @@ def measure_variant_backend(d: Path, name: str, a, log: Callable[[str], None]) -
     inp = sess.get_inputs()[0]
     shape = [int(v) for v in inp.shape]
     res.update(_time_session(f"{d.name}/{name}", sess, inp.name, shape, a, log))
+    if name == "tidl":  # after the timing, so the pre-registered timing protocol is untouched
+        try:
+            res["cikti_denetimi"] = output_check(sess, info["onnx"], inp.name, shape)
+        except Exception as exc:  # extra evidence only; never lose the timing above
+            res["cikti_denetimi"] = {"durum": "hata", "neden": f"{type(exc).__name__}: {exc}"}
     del sess
     gc.collect()
     if a.profile_runs > 0:

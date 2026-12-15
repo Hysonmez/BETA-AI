@@ -13,7 +13,8 @@
 #   --bundle <yol>     paket yolu (varsayılan: oturum kullanıcısının ev dizininde tidl_scaling_bundle.tar.gz)
 #   --budget-s <s>     zamanlı koşul başına süre bütçesi (varsayılan 15, ADR-0025)
 #   --no-anchor        jüri modelini (model/) çapa olarak ölçme
-#   --keep-bundle      ölçümden sonra paketi silme (varsayılan: silinir; açılmış kopya her durumda silinir)
+#   --keep-bundle      ölçümden sonra paketi silme (varsayılan: yalnızca başarılı oturumda, çıkış 0, silinir;
+#                      başarısız oturumda paket yeniden denemek için kalır; açılmış kopya her durumda silinir)
 #   --plan             süre planını yaz ve çık
 #   -h | --help        bu metin
 # Ortam değişkenleri: TINY_AERO_BOARD_OUT (çıktı üst klasörü; varsayılan benchmarks/o1_<tarih>),
@@ -23,6 +24,7 @@
 # Kurallar: bu betik paket kurmaz, yeniden başlatmaz, /boot'a ve imaja dokunmaz; paketi /tmp altında geçici bir
 # klasöre açar ve çıkarken siler. Arşivlenen dosyalarda mutlak yol kalmaz (ev dizini -> ~, takım klasörü ->
 # <takim>, açılmış paket -> <paket>). Aynı anda demo/servis çalıştırılmaz (ölçümü bozar): çalışıyorsa betik durur.
+# Aynı gün önceki bir çıktı klasörü varsa silinmez, tidl_olcekleme_onceki_<saat> adıyla kenara alınır.
 # Çıkış kodu: 0 ölçüm yazıldı, 1 hata, 2 hatalı argüman, 3 paket SHA256 tutmadı.
 # Sonuçları alma: betik sonunda yazılan tar + scp komutu.
 set -uo pipefail
@@ -67,16 +69,20 @@ OPHOME="$(op_home)"
 [ -f "$MANIFEST" ] || { echo "HATA: benchmarks/tidl_olcekleme/bundle_manifest.json yok"; exit 1; }
 NVAR="$("$PY" -c 'import json,sys; print(len(json.load(open(sys.argv[1]))["varyantlar"]))' "$MANIFEST")" || exit 1
 NTOT=$((NVAR + ANCHOR))
-# planned upper bound per (variant, backend): two timed conditions of ~BUDGET s each (warm-up <= 1/4 of it,
-# timed calls ~3/4) + ~15 s for the child process, session creation and the busy-load start/stop. The hard limit
-# per (variant, backend) child is 4 x BUDGET + 240 s (tidl_perf.py --variant-timeout default).
+# planned estimate per (variant, backend): two timed conditions of ~BUDGET s each (warm-up <= 1/4 of it,
+# timed calls ~3/4) + ~15 s for the child process, session creation and the busy-load start/stop. This is an
+# ESTIMATE, not a bound: the pre-registered "at least 20 timed calls" rule makes a condition longer than BUDGET
+# when one call takes more than 0.75 x BUDGET / 20 s (the slowest probe on the CPU, w8_b32 at ~760 MMAC per call).
+# The hard limit is the child timeout, 4 x BUDGET + 240 s per (variant, backend) (tidl_perf.py --variant-timeout).
 PER=$((2 * BUDGET + 15))
 MEAS_S=$((NTOT * 2 * PER))
+HARD_S=$((NTOT * 2 * (4 * BUDGET + 240)))
 plan() {
-    echo "== ADR-0025 oturum planı (üst sınır tahmini; ölçüm değildir)"
+    echo "== ADR-0025 oturum planı (tahmin; ölçüm değildir)"
     echo "  varyant           : $NVAR sonda + $ANCHOR çapa = $NTOT; arka uç 2 (tidl, cpu); koşul 2 (boşta, yük altında)"
-    echo "  bütçe             : koşul başına ~$BUDGET s; (varyant, arka uç) başına <= ~$PER s"
-    echo "  ölçüm             : <= ~$((MEAS_S / 60)) dk ($MEAS_S s)"
+    echo "  bütçe             : koşul başına ~$BUDGET s; (varyant, arka uç) başına ~$PER s"
+    echo "  ölçüm (tahmin)    : ~$((MEAS_S / 60)) dk ($MEAS_S s); en az 20 çağrı kuralı yavaş varyantlarda bunu aşabilir"
+    echo "  kesin üst sınır   : $HARD_S s (alt süreç zaman aşımı $((4 * BUDGET + 240)) s × $((NTOT * 2)); yalnızca takılmada)"
     echo "  paket denetimi    : < 1 dk (SHA256 + açma)"
     echo "  rapor + temizlik  : < 1 dk"
     echo "  oturum öncesi     : scp paketi (~10,8 MB) + remote_session.sh --setup (Edge AI; reboot gerekirse ~10-15 dk)"
@@ -111,11 +117,21 @@ export PYTHONUNBUFFERED=1
 T0=$(date +%s)
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/tiny-aero-olcekleme.XXXXXX")" || { echo "HATA: geçici klasör açılamadı"; exit 1; }
 cleanup() {
+    local code=$?
     rm -rf "$WORK"
-    if [ "$KEEP" -eq 0 ] && [ -f "$BUNDLE" ]; then rm -f "$BUNDLE"; fi
+    if [ "$code" -eq 0 ] && [ "$KEEP" -eq 0 ] && [ -f "$BUNDLE" ]; then
+        rm -f "$BUNDLE"
+        echo "paket silindi (--keep-bundle ile saklanır); açılmış kopya silindi"
+    elif [ -f "$BUNDLE" ]; then
+        echo "paket duruyor: $(basename "$BUNDLE") (yeniden denemek için; iş bitince: rm ~/$(basename "$BUNDLE")); açılmış kopya silindi"
+    fi
 }
 trap cleanup EXIT
-rm -rf "$OUT"; mkdir -p "$OUT"
+if [ -e "$OUT" ]; then  # an earlier run of the same day is kept, never wiped
+    PREV="${OUT}_onceki_$(date +%H%M%S)"
+    mv "$OUT" "$PREV" && echo "önceki çıktı kenara alındı: ${PREV#"$HERE"/}"
+fi
+mkdir -p "$OUT"
 
 echo
 echo "== paket denetimi ($(date +%H:%M:%S))"
@@ -194,7 +210,7 @@ except OSError:
     load = None
 json.dump({"betik": "scripts/tidl_scaling_session.sh", "adr": "docs/adr/0025-tidl-scaling.md",
            "kuru_calistirma": dry == "1", "butce_s": int(budget), "varyant_sayisi": int(ntot),
-           "repo_commit": commit, "planlanan_olcum_ust_siniri_s": meas_plan,
+           "repo_commit": commit, "planlanan_olcum_tahmini_s": meas_plan,
            "sure_s": {"paket_denetimi": t1 - t0, "olcum": t2 - t1, "rapor": t3 - t2, "toplam": t3 - t0},
            "yuk_ortalamasi_sonda": load}, open(out, "w"), ensure_ascii=False, indent=1)
 EOF
@@ -218,8 +234,7 @@ if [ "$(id -u)" -eq 0 ] && [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ]; 
 fi
 echo
 [ -f "$OUT/OZET.md" ] && grep -E '^\*\*' "$OUT/OZET.md"
-echo "süre: paket $((T1 - T0)) s, ölçüm $((T2 - T1)) s (plan <= $MEAS_S s), rapor $((T3 - T2)) s, toplam $((T3 - T0)) s"
+echo "süre: paket $((T1 - T0)) s, ölçüm $((T2 - T1)) s (tahmin ~$MEAS_S s), rapor $((T3 - T2)) s, toplam $((T3 - T0)) s"
 echo "çıktılar: ${OUT#"$HERE"/}"
 echo "kopyalama: tar czf ~/olcekleme_$DAY.tar.gz -C \"$(dirname "$OUT_PARENT")\" \"$(basename "$OUT_PARENT")/tidl_olcekleme\""
-[ "$KEEP" -eq 0 ] && echo "paket silindi (--keep-bundle ile saklanır); açılmış kopya silindi"
 exit "$rc"

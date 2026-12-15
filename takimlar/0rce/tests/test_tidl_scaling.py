@@ -192,6 +192,43 @@ def test_container_script_keeps_going_after_a_failed_compile():
     assert "echo $? > /work/out/w1_b8.rc" in s and "timeout 900" in s
 
 
+def test_compile_provenance_hashes_calibration_and_copied_scripts(tmp_path):
+    calib = tmp_path / "train_calib.npy"
+    np.save(calib, np.zeros((2, 6, 1, 128), np.float32))
+    prov = sg.compile_provenance(calib)
+    assert prov["kalibrasyon"] == sha(calib) and prov["kalibrasyon_adi"] == "train_calib.npy"
+    tdir = ROOT / "training" / "tidl"
+    for name in ("compile_tidl.py", "scaling_grid.py", "Dockerfile"):
+        assert prov[name] == sha(tdir / name)
+    assert str(tmp_path) not in json.dumps(prov)
+
+
+# ------------------------------------------------------------------------------------------ output agreement
+def test_output_agreement_flags_slot_dependent_batch_outputs():
+    rng = np.random.default_rng(0)
+    ref = rng.standard_normal((16, 3))
+    same = sg.output_agreement(ref, ref + 0.001, 8)
+    assert same["argmax_agreement"] == 1.0 and same["slot_order_match"] == 1.0
+    assert len(same["slot_max_abs_diff"]) == 8 and same["max_abs_diff"] == pytest.approx(0.001)
+    assert same["same_window_mean_diff"] < same["other_window_mean_diff"]
+    # rows swapped inside each call: slot order check fails, per-slot differences show it
+    swapped = np.concatenate([np.roll(ref[i:i + 8], 1, axis=0) for i in (0, 8)])
+    bad = sg.output_agreement(ref, swapped, 8)
+    assert bad["slot_order_match"] == 0.0 and bad["same_window_mean_diff"] > bad["other_window_mean_diff"]
+    one = sg.output_agreement(ref, ref, 1)
+    assert "slot_order_match" not in one and one["max_abs_diff"] == 0.0 and len(one["slot_max_abs_diff"]) == 1
+
+
+def test_output_check_on_a_cpu_stand_in_session(tmp_path):
+    ort = pytest.importorskip("onnxruntime")
+    pytest.importorskip("onnx")
+    d = _probe_dir(tmp_path, "w1_b8", 1, 8)
+    sess = ort.InferenceSession(str(d / "model.onnx"), providers=["CPUExecutionProvider"])
+    r = tp.output_check(sess, d / "model.onnx", "imu", [8, 6, 1, 128])
+    assert r["batch"] == 8 and r["max_abs_diff"] == 0.0 and r["slot_shift_max_abs_diff"] < 1e-6
+    assert r["argmax_agreement"] == 1.0 and "kararına girmez" in r["not"]
+
+
 # ------------------------------------------------------------------------------------------ bundle
 def test_bundle_is_reproducible_and_records_failed_compiles(tmp_path):
     pytest.importorskip("onnx")
@@ -263,8 +300,20 @@ def test_crossover_rule_first_mac_and_smallest_batch_strictly_below_cpu():
     assert k["sonuc"] == "kesişim var" and k["kazanan"] == ["w2_b8", "w4_b1"]
     assert k["mac_kesisimi_batch1"] == {"id": "w4_b1", "macs_per_window": 6112000}
     assert k["batch_kesisimi"] == {"x1": None, "x2": 8, "x4": 1}
-    assert k["disarida_kalan"] == ["w8_b1", "w8_b8"]
+    assert k["disarida_kalan"] == ["w8_b1", "w8_b8"] and k["uygun_sonda"] == 5 and k["toplam_sonda"] == 7
     assert rows[1]["bosta"]["oran_p50"] == pytest.approx(1.2 / 0.9)
+
+
+def test_crossover_lists_a_broken_probe_folder_as_excluded():
+    """A variant-loop error record has no 'tur': it must still count as an excluded probe, never vanish."""
+    broken = {"id": "w4_b8", "dizin": "w4_b8", "durum": "hata", "neden": "ValueError: bad probe.json"}
+    rows = sg.report_rows({"varyantlar": [_row("anchor", 1.5, 1, 0.1, 9.0, tur="model"),
+                                          _row("w1_b1", 1, 1, 2.0, 1.0), broken]})
+    k = sg.crossover(rows)
+    assert k["sonuc"] == "bu ızgarada kesişim yok" and k["disarida_kalan"] == ["w4_b8"]
+    assert k["uygun_sonda"] == 1 and k["toplam_sonda"] == 2
+    assert "(uygun sonda 1/2)" in sg.report_markdown({"kaynak": "p.json", "satirlar": rows, "kesisim": {
+        "birincil_bosta": k, "ikincil_yuk_altinda": sg.crossover(rows, "yuk_altinda")}})
 
 
 def test_crossover_rule_reports_no_crossover_and_no_measurement():
@@ -277,10 +326,15 @@ def test_crossover_rule_reports_no_crossover_and_no_measurement():
 def test_report_writes_summary_and_never_claims_without_o1_tidl(tmp_path):
     perf = {"o1_tidl_olcumu": False, "ortam": {"kuru_calistirma": True}, "sure_s": 3.0,
             "varyantlar": [_row("w1_b1", 1, 1, 0.5, 1.0), _row("w2_b1", 2, 1, 1.0, 2.0)]}
+    perf["varyantlar"][1]["arka_uclar"] = {"tidl": {"durum": "olculdu", "cikti_denetimi": {
+        "max_abs_diff": 0.5, "max_abs_diff_rel_to_logit_range": 0.9, "argmax_agreement": 0.25,
+        "slot_shift_max_abs_diff": 0.7, "slot_max_abs_diff": [0.1]}}}
     (tmp_path / "p.json").write_text(json.dumps(perf))
     res = sg.write_report(tmp_path / "p.json", tmp_path / "o")
     md = (tmp_path / "o" / "OZET.md").read_text()
     assert "kesişim iddiası yapılmaz" in md and res["uyari"] and "w1_b1" in md
+    assert "| w2_b1 | 1 | 0.5000 | 0.900 | 0.250 | 0.7000 |" in md and "kararına girmez" in md
+    assert res["satirlar"][1]["cikti_denetimi"]["argmax_agreement"] == 0.25 and "cikti_denetimi" not in res["satirlar"][0]
     assert json.loads((tmp_path / "o" / "olcekleme_ozeti.json").read_text())["kesisim"]["birincil_bosta"]["kazanan"] == ["w1_b1", "w2_b1"]
     try:
         import matplotlib  # noqa: F401
@@ -404,6 +458,7 @@ def test_session_script_parses_help_and_plan_without_bundle(tmp_path):
         assert flag in r.stdout, flag
     p = _run(tmp_path, "--plan")
     assert p.returncode == 0 and "12 sonda + 1 çapa = 13" in p.stdout and "1170 s" in p.stdout
+    assert "tahmin" in p.stdout and "7800 s" in p.stdout  # estimate; the hard ceiling is the child timeout
     assert _run(tmp_path, "--budget-s", "1").returncode == 2 and _run(tmp_path, "--nope").returncode == 2
 
 
@@ -420,10 +475,10 @@ def test_session_script_dry_run_end_to_end_cleans_up(tmp_path):
     assert all(v["arka_uclar"]["cpu"]["durum"] == "olculdu" for v in perf["varyantlar"])
     oturum = json.loads((out / "oturum.json").read_text())
     assert oturum["kuru_calistirma"] is True and oturum["varyant_sayisi"] == 4 and oturum["butce_s"] == 2
-    assert oturum["sure_s"]["toplam"] <= oturum["planlanan_olcum_ust_siniri_s"] + 60
+    assert oturum["sure_s"]["toplam"] <= oturum["planlanan_olcum_tahmini_s"] + 60
     assert json.loads((out / "paket_denetimi.json").read_text())["paket_tutuyor"] is True
     assert "kesişim iddiası yapılmaz" in (out / "OZET.md").read_text()
-    assert not tgz.exists()  # bundle removed after the run (no --keep-bundle)
+    assert not tgz.exists() and "paket silindi" in r.stdout  # bundle removed after a successful run
     assert not list(tmp_path.glob("tiny-aero-olcekleme.*"))  # extracted copy removed
     for f in out.rglob("*"):
         if f.is_file() and f.suffix in (".json", ".txt", ".md"):
@@ -442,3 +497,19 @@ def test_session_script_refuses_a_modified_bundle(tmp_path):
     assert not (out / "olcekleme_perf.json").exists()
     assert json.loads((out / "paket_denetimi.json").read_text())["paket_tutuyor"] is False
     assert tgz.exists()  # --keep-bundle
+
+
+def test_session_script_keeps_the_bundle_after_a_failure_and_never_wipes_an_earlier_result(tmp_path):
+    pytest.importorskip("onnx")
+    tgz, man, _ = _bundle(tmp_path)
+    raw = gzip.decompress(tgz.read_bytes())
+    tgz.write_bytes(gzip.compress(raw + b"\0" * 512))
+    out = tmp_path / "out" / "tidl_olcekleme"
+    out.mkdir(parents=True)
+    (out / "olcekleme_perf.json").write_text("{}")  # an earlier run of the same day
+    r = _run(tmp_path, TINY_AERO_SCALING_MANIFEST=str(man))
+    assert r.returncode == 3 and "paket duruyor" in r.stdout
+    assert tgz.exists()  # a failed run keeps the bundle for a retry, even without --keep-bundle
+    prev = [d for d in (tmp_path / "out").iterdir() if d.name.startswith("tidl_olcekleme_onceki_")]
+    assert len(prev) == 1 and (prev[0] / "olcekleme_perf.json").read_text() == "{}"
+    assert not list(tmp_path.glob("tiny-aero-olcekleme.*"))
