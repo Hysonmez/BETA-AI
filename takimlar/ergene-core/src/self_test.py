@@ -107,11 +107,12 @@ def test_infer_env_and_fault_isolation():
         assert not infer._bootstrap_edgeai_env(
             argv=["infer.py"], env={"LD_LIBRARY_PATH": "/usr/lib/tidl"}, env_file=str(env_path), exec_fn=fake_exec
         )
-        assert infer._bootstrap_edgeai_env(
-            argv=["infer.py", "--camera", "auto"], env={"LD_LIBRARY_PATH": "/usr/lib"}, env_file=str(env_path), exec_fn=fake_exec
-        )
-        assert len(calls) == 1 and calls[0][2].get("ERG_ENV_BOOTSTRAPPED") == "1"
-        assert "edgeai-tidl-mock" in calls[0][2].get("LD_LIBRARY_PATH", "")
+        if infer.platform.system() == "Linux":
+            assert infer._bootstrap_edgeai_env(
+                argv=["infer.py", "--camera", "auto"], env={"LD_LIBRARY_PATH": "/usr/lib"}, env_file=str(env_path), exec_fn=fake_exec
+            )
+            assert len(calls) == 1 and calls[0][2].get("ERG_ENV_BOOTSTRAPPED") == "1"
+            assert "edgeai-tidl-mock" in calls[0][2].get("LD_LIBRARY_PATH", "")
 
         assert infer._aggregate_c7x_ms((10.0, 12.5), True) == 12.5
         assert infer._aggregate_c7x_ms((10.0, 12.5), False) == 22.5

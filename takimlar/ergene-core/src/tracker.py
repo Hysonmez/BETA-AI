@@ -180,10 +180,11 @@ class FODTracker:
                 for k in list(votes.keys()):
                     votes[k] *= 0.92
                 votes[cid] = votes.get(cid, 0.0) + score
-                best_cid = max(votes, key=votes.get)
+                real_cids = [k for k in votes if k >= 0]
+                best_cid = max(real_cids, key=votes.get) if real_cids else max(votes, key=votes.get)
                 cur_cid = trk["class_id"]
                 if best_cid != cur_cid:
-                    # Hysteresis: require +25% vote lead to dethrone a real class, while always letting a real class replace UnknownFOD (-1)
+                    # Hysteresis: require +25% vote lead between real classes; always promote UnknownFOD (-1) to a real class
                     if cur_cid < 0 and best_cid >= 0:
                         trk["class_id"] = best_cid
                     elif cur_cid >= 0 and best_cid >= 0 and votes[best_cid] >= votes.get(cur_cid, 0.0) * 1.25:
