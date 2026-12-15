@@ -9,6 +9,11 @@ left on CPU, tool versions, timings, artifact sizes).
 Example:
   python3 compile_tidl.py --onnx model.onnx --out-dir out/std \
       --calib-npy calib.npy --frames 32 --tensor-bits 8
+
+Static batch (ADR-0025 latency probes): --batch B compiles an ONNX model whose input is [B,6,1,128]. The
+calibration array stays [N,6,1,128]; it is fed as min(frames, N // B) tensors of B consecutive windows, so each
+window is used at most once. --batch 1 (default) feeds calib[i:i+1] for i < min(frames, N), exactly as before,
+and writes the same compile_report.json keys as before (the batch fields are added only when B > 1).
 """
 import argparse
 import hashlib
@@ -78,6 +83,28 @@ def read_text(path):
         return None
 
 
+def calibration_tensors(calib, frames, batch=1):
+    """The calibration tensors fed to the TIDL compilation session, in order.
+
+    batch 1: calib[i:i+1] for i < min(frames, N) (the historical behaviour, unchanged).
+    batch B > 1: min(frames, N // B) tensors of B consecutive windows; each window used at most once.
+    """
+    if batch < 1:
+        raise ValueError("batch must be >= 1")
+    if batch == 1:
+        return [calib[i:i + 1] for i in range(min(frames, calib.shape[0]))]
+    n = min(frames, calib.shape[0] // batch)
+    return [calib[i * batch:(i + 1) * batch] for i in range(n)]
+
+
+def onnx_batch_dim(model):
+    """Static first input dimension of an onnx ModelProto (None when symbolic or missing)."""
+    dims = model.graph.input[0].type.tensor_type.shape.dim
+    if not dims or not dims[0].HasField("dim_value"):
+        return None
+    return int(dims[0].dim_value)
+
+
 def parse_allowed_nodes(path):
     """allowedNode.txt (TIDL 11.00): line 1 = number of subgraphs, then per subgraph
     a node count followed by that many ONNX graph node indices."""
@@ -128,6 +155,9 @@ def main():
     ap.add_argument("--accuracy-level", type=int, default=1)
     ap.add_argument("--debug-level", type=int, default=1)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--batch", type=int, default=1,
+                    help="static batch of the ONNX input [B,6,1,128] (ADR-0025); calibration uses N // B tensors "
+                         "of B consecutive windows. Default 1: unchanged behaviour")
     ap.add_argument("--data-convert", type=int, default=3,
                     help="advanced_options:add_data_convert_ops (TI examples use 3; with 0 the x86 emulation returned "
                          "wrong values for ReLU/Flatten outputs in our tests)")
@@ -155,7 +185,12 @@ def main():
         sys.exit("need --calib-npy or --random-calib N")
     if calib.ndim != 4 or tuple(calib.shape[1:]) != INPUT_SHAPE[1:]:
         sys.exit("calibration array must be [N,6,1,128], got %s" % (calib.shape,))
-    n_frames = min(args.frames, calib.shape[0])
+    if args.batch < 1:
+        sys.exit("--batch must be >= 1")
+    calib_tensors = calibration_tensors(calib, args.frames, args.batch)
+    if not calib_tensors:
+        sys.exit("need at least --batch (%d) calibration windows, got %d" % (args.batch, calib.shape[0]))
+    n_frames = len(calib_tensors)
 
     out_dir = os.path.abspath(args.out_dir)
     art_dir = os.path.join(out_dir, "artifacts")
@@ -167,6 +202,8 @@ def main():
     shutil.copyfile(args.onnx, model_path)
     onnx.shape_inference.infer_shapes_path(model_path, model_path)
     model = onnx.load(model_path)
+    if onnx_batch_dim(model) != args.batch:
+        sys.exit("ONNX input batch dimension is %s, --batch is %d" % (onnx_batch_dim(model), args.batch))
     nodes = [{"name": n.name, "op_type": n.op_type, "outputs": list(n.output)} for n in model.graph.node]
 
     opts = {
@@ -196,8 +233,8 @@ def main():
                                    provider_options=[opts, {}], sess_options=so)
         t_sess = time.time()
         in_name = sess.get_inputs()[0].name
-        for i in range(n_frames):
-            sess.run(None, {in_name: calib[i:i + 1]})
+        for xc in calib_tensors:
+            sess.run(None, {in_name: xc})
         del sess
     t1 = time.time()
 
@@ -255,6 +292,11 @@ def main():
         "timings_s": {"session_create": round(t_sess - t0, 3), "total_compile": round(t1 - t0, 3)},
         "artifacts": artifacts,
     }
+    if args.batch != 1:  # batch-1 reports keep exactly the historical keys
+        report["batch"] = args.batch
+        report["input_shape"] = [args.batch] + list(INPUT_SHAPE[1:])
+        report["calibration"]["windows_used"] = n_frames * args.batch
+        report["calibration"]["tensor_shape"] = [args.batch] + list(INPUT_SHAPE[1:])
     with open(os.path.join(out_dir, "compile_report.json"), "w") as f:
         json.dump(report, f, indent=2)
     print("\n== compile_report: success=%s subgraphs=%s delegated=%d/%d not_delegated=%s time=%.1fs"
