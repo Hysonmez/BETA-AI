@@ -11,7 +11,7 @@ Video YouTube'a liste dışı yüklendi: https://youtu.be/DUqiuAoEDVY. Teslim so
 ## Tamamlananlar
 - Resmî şartname, doküman sayfaları, `olcum/` betikleri ve forum Edge AI kategorisi incelendi; uyumluluk matrisi: [COMPETITION_COMPLIANCE.md](COMPETITION_COMPLIANCE.md).
 - Fork ve takım klasörü `takimlar/0rce/`; `olcum/kontrol.py --takim 0rce` hatasız.
-- Runtime: sensör soyutlaması (ICM-20948 SPI, CSV oynatma, sentetik), doğrulayıcı, ONNX/TIDL backend politikası, olay durum makinesi, CLI, çevrimdışı pano; 535 otomatik test (2026-12-15, `python -m pytest -q tests`: 535 passed; [TESTING.md](TESTING.md)).
+- Runtime: sensör soyutlaması (ICM-20948 SPI, CSV oynatma, sentetik), doğrulayıcı, ONNX/TIDL backend politikası, olay durum makinesi, CLI, çevrimdışı pano; 628 otomatik test (2026-12-15, `python -m pytest -q tests`: 628 passed; [TESTING.md](TESTING.md)).
 - Sağlık katmanı: sağlık skoru ve sağlık uyarısı (kademeli düşüş; öncü süre iddia edilmez), açıklanabilir alarm, bilinmeyen örüntü dedektörü, jiroskop sapma izleme; doğrulama ham çıktıları `benchmarks/dogrulama_2026-12-09/`.
 - Tek komutlu demo başlatıcı `scripts/demo.sh` ([DEMO_GUIDE.md](DEMO_GUIDE.md)).
 - E04 (dar ağ, 2.723 parametre): doğrulama 0,967 ± 0,007 (3 tohum; yeniden çalıştırıldı).
@@ -60,10 +60,17 @@ Video YouTube'a liste dışı yüklendi: https://youtu.be/DUqiuAoEDVY. Teslim so
 
 - Belgeler (2026-12-15): README'ye "Değerlendirme ölçütlerine göre kanıt" tablosu (organizatörün değerlendirme sayfasındaki hükümler aynen; her sayı aynı satırın "Kaynak" sütunundaki dosyada birebir geçer, alıntılar sayfanın arşiv kopyasında ([kaynaklar/](kaynaklar/degerlendirme_sayfasi_2026-12-15.md)) geçer; `scripts/check_evidence_map.py` ve `tests/test_evidence_map.py` denetler; son üç satır sayfanın "Demo videosu" hükümleri, videoda olanla videonun dışındaki destekleyici kanıt ayrı yazıldı); uyumluluk No 4 düzeltildi (`src/` içinde üç ağ içe aktarımı var: yerel MAVLink UDP çıkışı, `host_id` özeti, yerel pano; hiçbiri jüri yolunda çalışmaz); "tek tohum" ifadeleri ADR-0022 (B) üç tohum sonucuyla güncellendi (resmî tanımla tek katta tohum farkı en çok 0,312, 2 sınıf görünümünde 0,1249; ikisi de M2); LIMITATIONS md. 29'a 2026-12-14 `tidl_perf.py` sonucu (tek oturum, çağrı düzeyi) eklendi; 2026-12-11 arşivindeki iki `ozet.json`'da kartın ana makine adı `<kaldirildi>` yapıldı (`tests/test_no_board_hostname.py`); BLOCKERS B8 çözüldü.
 
+- Kart dışı ek çalışmalar (2026-12-15; üçü de ön kayıtlı, test verisine dokunulmadı, jüri modeli ve varsayılanlar değişmedi; [BENCHMARKS.md](BENCHMARKS.md) "Kart dışı ek çalışmalar"):
+  - Yazılım sensör zinciri (ADR-0023, `--sensor-chain ardupilot-1125`): öykünmede gerçek veri F1 (2 sınıf) 0,79 → 0,9031, öykünme koşulunu geçti; `ardupilot-375` 0,6204 ile geçmedi (`benchmarks/dogrulama_2026-12-16/dlpf_zincir.json`). Tutarlılık denetimidir, kart ölçümü değildir; varsayılan `dlpf`.
+  - Kanıt biriktiren alarm (ADR-0024): 3 tohumlu OOF seçiminde 58 adaydan hiçbiri bütçeye uymadı; kural geçmedi, varsayılan (6, 3) kaldı, test çalıştırılmadı. EWMA / CUSUM isteğe bağlı kip (`TINY_AERO_ALARM_MODE`, `TINY_AERO_DEVICE_ALARM`) (`benchmarks/dogrulama_2026-12-16/`).
+  - TIDL ↔ CPU ölçekleme sondaları (ADR-0025): 12/12 sonda x86'da derlendi (11/11 düğüm C7x'te); kart ölçümü yapılmadı, gecikme sayısı yok (`benchmarks/tidl_olcekleme/`).
+  - README "Değerlendirme ölçütlerine göre kanıt" tablosu, LIMITATIONS, BENCHMARKS, ADR dizini ve teknik rapor bu üç çalışmayla güncellendi.
+
 ## Bekleyenler
 - Demo videosu: 2026-12-14'te çekildi, 2026-12-15'te YouTube'a liste dışı yüklendi (https://youtu.be/DUqiuAoEDVY); bağlantı README'de; PR açıklamasına da yazılacak ([BLOCKERS.md](BLOCKERS.md) B5).
 - FIFO kipi: kartta doğrulandı ama isteğe bağlı (varsayılan `poll`); dayanıklılık testi 240 s sürdü (15 dk değil); FIFO + öz-test yalnızca bir oturumda (demo çekimi, geçersiz pencere 0) sınandı ([LIMITATIONS.md](LIMITATIONS.md) md. 28, [BLOCKERS.md](BLOCKERS.md) B11).
-- Tohum değişkenliği: LOMO sınıflandırma için tohum 2 ve 3 koşuldu (ADR-0022 (B)); OOF alarm ve LOMO şiddet analizleri hâlâ yalnızca tohum 1 (LIMITATIONS md. 30, 31).
+- Tohum değişkenliği: LOMO sınıflandırma (ADR-0022 (B)) ve OOF alarm seçimi (ADR-0024) üç tohumla koşuldu; LOMO şiddet analizi hâlâ yalnızca tohum 1 (LIMITATIONS md. 30, 31).
+- Kart denetimleri (bir uzaktan erişim randevusunda): yazılım sensör zinciri `scripts/board_chain_check.sh` (ADR-0023 kural 2; geçmeden varsayılan `dlpf` kalır, ~30–40 dk) ve TIDL ölçekleme oturumu `scripts/tidl_scaling_session.sh` (ADR-0025; ~40 dk, paket scp ile kopyalanır). İsteğe bağlı: `scripts/board_alarm_check.sh` (EWMA / CUSUM kiplerinin duman testi; alarm davranışının kanıtı değildir).
 - Uzaktan demo: demo uzaktan erişim kartında çekildi ve videoda uyarımın simüle olduğu yazılı; organizatör 2026-12-14'te uzaktan erişim kartlarında simüle olduğu belirtilen verinin kullanılabileceğini bildirdi (BLOCKERS B9).
 - Teslim: fork public; fork'ta "Takım klasörü kontrolü" iş akışı 2026-12-15'te `main` ve `tiny-aero/dev` push'larında yeşil (`gh run list`; uyumluluk No 23); sonraki değişikliklerin `main`'e alınması ve resmî repoya PR (form gönderildi; [SUBMISSION_CHECKLIST.md](SUBMISSION_CHECKLIST.md)).
 

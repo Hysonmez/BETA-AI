@@ -9,7 +9,9 @@
    15 dakikadan uzun ısınma etkisi kartta doğrulanmadı**; demo videosu uzaktan erişim kartının ekran kaydıdır
    (https://youtu.be/DUqiuAoEDVY; [BLOCKERS.md](BLOCKERS.md) B5).
    Doğruluk ve izleme katmanlarının sayıları (test seti dışındakiler) O1 dışı ortamlardandır. Edge AI paketi
-   kartta hazır değildi; oturumda `apt` ile kuruldu ve kart bir kez yeniden başlatıldı.
+   kartta hazır değildi; oturumda `apt` ile kuruldu ve kart bir kez yeniden başlatıldı. 2026-12-15'te eklenen yazılım
+   sensör zinciri (ADR-0023, md. 8) ve TIDL ölçekleme sondaları (ADR-0025, md. 29) yalnızca kart dışında sınandı;
+   ikisinin de kart denetimi henüz yapılmadı.
 2. **Darbe sınıfı yarı sentetik.** Gerçek pencerelere modellenmiş şok eklenerek üretildi; ayırt edilmesi kolay
    (F1 ≈ 1,0) ve 3 sınıflı macro F1'i yukarı çeker. Bu yüzden `gercek_veri_macro_f1` ayrıca raporlanır. Stres testi
    (ADR-0020 (d), doğrulama pencereleri) sınıfın eğitimde görülmeyen kısa darbe biçimlerine genelleştiğini gösterdi
@@ -49,8 +51,15 @@
    filtrenin bu banttan ne kadar sızdırdığına bağlıdır. Bu, kart üstündeki en büyük alan farkı riskidir ve kartta
    doğrulanmadı (kart hareketsizdi). DLPF öykünmesi (ADR-0020 (f), doğrulama pencereleri; kart ölçümü değildir)
    riski sayısallaştırır: eğitim süzgecinin yerine mevcut DLPF ayarı (23,9 / 51,2 Hz) konunca gerçek veri F1'i
-   0,8938'den 0,7900'a iner; daha dar ayarlar (DLPFCFG 4–6) 0,46–0,62'ye düşürür. Kartta DLPF 23,9 Hz ile atlatma
-   + yazılım FIR karşılaştırılmalıdır (`benchmarks/dogrulama_2026-12-12/dlpf_taramasi.json`).
+   0,8938'den 0,7900'a iner; daha dar ayarlar (DLPFCFG 4–6) 0,46–0,62'ye düşürür
+   (`benchmarks/dogrulama_2026-12-12/dlpf_taramasi.json`). Önlem olarak eğitim süzgecini yazılımda kopyalayan isteğe
+   bağlı zincir eklendi (ADR-0023, `--sensor-chain ardupilot-1125`: yonga DLPF'si geniş, 1125 Hz'de 2. derece
+   Butterworth 20 / 46 Hz, sonra 3'te 1 seyreltme). Aynı öykünmede bu zincir 0,7900 → 0,9031 verdi ve ön kayıtlı
+   öykünme koşulunu (≥ 0,8738) geçti; aynı süzgeci 375 Hz'de uygulayan `ardupilot-375` 0,6204 ile geçmedi
+   (`benchmarks/dogrulama_2026-12-16/dlpf_zincir.json`). Bu bir tutarlılık denetimidir, kart üstü doğruluk değildir.
+   **Kart denetimi (`scripts/board_chain_check.sh`: 600 s dinlenme, CPU payı, öz-test) henüz yapılmadı;** bu yüzden
+   canlı varsayılan `dlpf` kalır ve zincirin kartta titreşim altındaki etkisi bilinmiyor
+   ([SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §5b).
 9. **Test seti erişim kaydı.** Bir uyumluluk denemesi sırasında, seçilmemiş E03 modeli test setinde bir kez
    çalıştırıldı ([EXPERIMENTS.md](EXPERIMENTS.md)). Bu sonuç hiçbir kararda kullanılmadı.
 10. **Sensör arızaları modelde yok.** Donma, doyma ve zaman boşlukları kural tabanlı doğrulayıcıyla bulunur ve
@@ -96,7 +105,10 @@
    eşik çalışması (ADR-0020 (c2), test dışı uçuşlar) iki yönü birden gösterdi: mevcut ×1,5 eşiği başka bir sağlam
    uçuşta 8,29 dakikada 22 yanlış alarm veriyor; yanlış alarm bütçesini sağlayan ×2,0'da arızalı uçuşlarda ortalama
    alarm süresi oranı 0,0529'a iniyor. Kanıt biriktiren CUSUM aynı bütçede 0,2739 veriyor; bu bir öneridir, çalışma
-   zamanı değişmedi (`benchmarks/dogrulama_2026-12-12/ogren_izle_esik.json`).
+   zamanı değişmedi (`benchmarks/dogrulama_2026-12-12/ogren_izle_esik.json`). ADR-0024'te çok oturumlu öğrenmede
+   (iki uçuşun ilk 20'şer s'si) üstünlük taşınmadı: üç kural da 0 yanlış alarm verdi ve ×1,5 eşiği CUSUM'dan duyarlı
+   çıktı (0,0852 ↔ 0,0235; `benchmarks/dogrulama_2026-12-16/ogren_izle_cusum.json`). CUSUM isteğe bağlı kip olarak
+   eklendi (`TINY_AERO_DEVICE_ALARM=cusum`); varsayılan ×1,5 eşiği değişmedi.
 21. **Boşta kapısı ve çok sessiz makineler.** `learn` ve cihaz tabanı izlemesi boşta kapısının altındaki
     pencereleri atlar (ivme AC RMS < 0,0604 m/s² ve jiro AC RMS < 0,0205 rad/s). Titreşimi bu düzeyin altında
     kalan bir makinede öğrenme bitmez; `--ignore-idle-gate` ile öğrenilebilir ama bu durum doğrulanmadı.
@@ -173,19 +185,32 @@
    canlı hat ölçümünde süreç CPU'su TIDL ile düşmedi.
    TIDL, yarışmanın hızlandırıcı kullanımı koşulu için kullanılır; genel hız ya da CPU kazancı iddia edilmez. Daha
    büyük modellerde TIDL'in kazanç sağlayacağı da bu projede ölçülmedi, bu yüzden ölçeklenebilirlik iddiası yoktur
-   (`benchmarks/o1_2026-12-11/oturum_olcumleri/benchmark_*.txt`, `cpu_kullanimi.json`).
+   (`benchmarks/o1_2026-12-11/oturum_olcumleri/benchmark_*.txt`, `cpu_kullanimi.json`). Bunu ölçmek için ön kayıtlı
+   bir ölçekleme çalışması hazırlandı (ADR-0025: eğitilmemiş gecikme sondaları, genişlik ×1/×2/×4/×8 × statik batch
+   1/8/32). 12 sondanın 12'si x86'da derlendi (1 alt-graf, 11/11 düğüm C7x'te, derleyici raporu), ama **kart ölçümü
+   yapılmadı; hiçbir gecikme sayısı yoktur** (`benchmarks/tidl_olcekleme/`). x86 emülasyonunda batch 32
+   derlemelerinin pencere başına doğru hesap yaptığı gösterilemedi; jüri modelinin `subgraph_0_tidl_net.bin` dosyası
+   yeniden derlemeyle SHA256 düzeyinde yeniden üretilemiyor (TIDL derleyicisi aynı girdiyle farklı bayt üretiyor).
 30. **Alarm kuralı modelin görmediği uçuşlarda çok yanlış alarm veriyor (OOF).** ADR-0016'nın (6, 3) kuralı LOMO
    modelleriyle katlar dışında (ADR-0020 (c), 3,44 dk sağlam akış) 29 yanlış alarm bölümü verdi (saatte 506; sayım %95
    [19,42–41,65]); seçim verisinde 0'dı. Bu, ADR-0016 seçim yanlılığının doğrudan ölçüsüdür. 58 adaydan hiçbiri sıfır
    bölüm bütçesini sağlamadı; ön kayıt gereği varsayılan değişmedi. Kanıt biriktiren EWMA/CUSUM ailesi daha iyi bir
    takas gösterdi (ör. EWMA λ 0,1: 3 bölüm, ortanca 0,54 s), ama bu yalnızca 3,44 dakikaya ve tek tohuma dayanır
-   (`benchmarks/dogrulama_2026-12-12/alarm_oof_secim.json`).
-31. **Tohum değişkenliği yalnızca LOMO sınıflandırmada ölçüldü (ADR-0020, ADR-0022).** Ön kayıt LOMO, OOF alarm ve
+   (`benchmarks/dogrulama_2026-12-12/alarm_oof_secim.json`). Üç tohumlu ön kayıtlı tekrarda (ADR-0024; aynı ızgara,
+   havuzlanmış 10,31 dk, bütçe 1 bölüm) **58 adaydan hiçbiri üç kısıtı birlikte sağlamadı;** kural geçmedi, varsayılan
+   (6, 3) kaldı ve test çalıştırılmadı. Mevcut (6, 3) havuzlanmış 75 bölüm verdi; ADR-0015 tanımıyla 30/30 tespit
+   edenler içinde en az yanlış alarm veren EWMA λ = 0,2, c = −1 18 bölüm verdi (saatte 104,7 [62,1–165,6]), yani hâlâ
+   bütçenin çok üstünde. O 30/30'un 14'ü eklenmeden önce zaten süren bir yanlış alarmdır; yeni alarmla tespit 16/30
+   (`benchmarks/dogrulama_2026-12-16/alarm_kanit_oof.json`). EWMA / CUSUM kipleri çalışma zamanına isteğe bağlı
+   olarak eklendi (`TINY_AERO_ALARM_MODE`); doğrulama iddiası taşımaz ve kartta çalıştırılmadı. Üç tohum aynı uçuşları
+   kullandığı için havuzlanmış dakikalar bağımsız değildir ve aralıklar iyimserdir.
+31. **Tohum değişkenliği LOMO sınıflandırmada ve OOF alarm seçiminde ölçüldü, LOMO şiddette ölçülmedi (ADR-0020, ADR-0022, ADR-0024).** Ön kayıt LOMO, OOF alarm ve
    LOMO şiddet için 3 tohum istiyordu; makine paylaşıldığı için bütçe kuralı gereği ADR-0020 kapsamında yalnızca
    tohum 1 koştu. LOMO sınıflandırma için tohum 2 ve 3 sonradan koşuldu (ADR-0022 (B)): 2 sınıf görünümünde tohum
    başına ortanca 0,7399 / 0,6846 / 0,7447, tohum ortalamalarının ortancası 0,7327; tek katta tohumlar arası fark en
    çok 0,1249 (M2). Resmî tanımla tohum ortalamalarının ortancası 0,5765 ve tek katta fark en çok 0,312 (M2: tohum 1
    0,3742, tohum 2 0,6509, tohum 3 0,6862); resmî tanımda tohum değişkenliği daha büyüktür
-   (`benchmarks/dogrulama_2026-12-14/lomo_cnn_tohum_1_3.json`). OOF alarm (md. 30) ve LOMO şiddet
-   analizleri hâlâ yalnızca tohum 1'e dayanır; onların aralıkları yalnızca katlar arası değişkenliği gösterir.
+   (`benchmarks/dogrulama_2026-12-14/lomo_cnn_tohum_1_3.json`). OOF alarm seçimi ADR-0024 ile üç tohumla
+   tekrarlandı (md. 30); LOMO şiddet analizi hâlâ yalnızca tohum 1'e dayanır ve aralığı yalnızca katlar arası
+   değişkenliği gösterir.
 

@@ -227,7 +227,8 @@ TIDL'e veri aktarma ve çağrı maliyeti hesaplamanın kendisinden büyüktür; 
 de azaltmaz. Tüm hattın büyük kısmı modelden değil izleme katmanlarından gelir (TIDL profilinde yenilik denetimi
 2,8 ms, spektrum 2,5 ms, doğrulama 1,9 ms, çıkarım 1,7 ms). Gecikme hedefi (≤ 10 ms) iki arka uçta da karşılanır;
 tüm hat 85,3 ms'lik pencere bütçesinin ~%16'sını kullanır. TIDL, yarışmanın hızlandırıcı kullanımı koşulu için
-kullanılır; hız, CPU ya da ölçeklenebilirlik kazancı iddia edilmez (daha büyük modeller ölçülmedi).
+kullanılır; hız, CPU ya da ölçeklenebilirlik kazancı iddia edilmez (daha büyük modeller kartta ölçülmedi; ön kayıtlı
+ölçekleme sondaları derlendi, kart ölçümü bekliyor: Bölüm 4.12).
 
 | Ölçüm (gerçek O1, TIDL) | Sonuç | Kaynak |
 |---|---|---|
@@ -290,7 +291,8 @@ katta da yalnızca ~%45 doğru sınıflanmıştır.
 - **Katlar dışı alarm kuralı** (`alarm_oof_secim.json`): 3,44 dk sağlam akışta mevcut (6, 3) kuralı 29 yanlış alarm
   bölümü verir (saatte 506,3); seçim verisinde 0'dı. Fark, ADR-0016 seçim yanlılığının doğrudan ölçüsüdür. 58 adayın
   hiçbiri sıfır bölüm bütçesini sağlamadı; varsayılan değişmedi. Kanıt biriktiren EWMA (λ 0,1) 3 bölüm ve 0,54 s
-  ortanca gecikmeyle daha iyi bir takas gösterir, ama yalnızca 3,44 dakikaya dayanır.
+  ortanca gecikmeyle daha iyi bir takas gösterir, ama yalnızca 3,44 dakikaya dayanır. Üç tohumlu tekrar (ADR-0024)
+  bu üstünlüğün bütçeye yetmediğini gösterdi (Bölüm 4.12).
 - **Öğren-izle eşiği** (`ogren_izle_esik.json`): mevcut ×1,5 eşiği oturumlar arasında 8,29 dakikada 22 yanlış alarm
   verir; bütçeye uyan ×2,0 arızalı alarm oranını 0,3866'dan 0,0529'a düşürür. CUSUM aynı bütçede 0,2739 verir
   (öneri; çalışma zamanı değişmedi).
@@ -301,6 +303,7 @@ katta da yalnızca ~%45 doğru sınıflanmıştır.
   (şans 0,333); şiddet başlığı uçuş kimliğinden ayrıştırılamadı. LOMO şiddet ortancası 0,5724; test 0,802 üst uçta.
 - **DLPF öykünmesi** (`dlpf_taramasi.json`, kart ölçümü değil): eğitim süzgeci yerine mevcut DLPF ayarı konunca gerçek
   veri F1 0,8938 → 0,7900; daha dar ayarlar (DLPFCFG 4–6) 0,46–0,62. Kartta titreşim altında karşılaştırılmalıdır.
+  Eğitim süzgecini yazılımda kopyalayan zincir için Bölüm 4.12'ye bakınız (ADR-0023).
 - **Boşta kapısı marjı** (`bosta_kapisi_marj.json`, sentetik): sınıflandırıcı tek başına tüm hücrelerde %100 titreşim
   der; boşta kapısı 25–35 Hz'de 0,15–0,2 m/s² genlikte bozulur. Gerçek O1'nin masasında bozulmadı (Bölüm 4.8).
 
@@ -370,3 +373,60 @@ dosyalardan hesaplanan macro F1 resmî 0,949951 ve O1 0,949904 değerlerini bire
 24 hatanın 16'sı hafif hasarlı uçuştadır: sistemin en zayıf olduğu durum hafif hasardır. 160 darbe örneği 160 ayrı
 taban penceresinden gelir; 66'sının tabanı sette gerçek örnek olarak da vardır ve iki grupta da darbe doğruluğu 1,0'dır
 (darbe sınıfı yarı sentetik olduğundan bu yine üst sınırdır).
+
+### 4.12 Kart dışı ek çalışmalar, kart doğrulaması bekleyen (ADR-0023, ADR-0024, ADR-0025; ön kayıtlı)
+
+Üç çalışmanın protokolü sonuçlardan önce commit edildi. Hiçbiri test uçuşlarını ya da `test-seti/`'ni kullanmadı;
+jüri modeli, `degerlendir.sh` ve çalışma zamanı varsayılanları değişmedi. **Bu bölümde hiçbir kart ölçümü yoktur.**
+
+**(A) Eğitim süzgecini kopyalayan sensör zinciri (ADR-0023).** Eğitim verisi ArduPilot'un 2. derece Butterworth
+süzgecinden (ivme 20 Hz, jiroskop 46 Hz) geçmiştir; canlı zincir ise yonganın DLPF'sini kullanır (Bölüm 4.9). İsteğe
+bağlı `--sensor-chain ardupilot-1125` yonga DLPF'sini geniş tutar, aynı süzgeci 1125 Hz'de yazılımda uygular ve
+3'te 1 seyreltir (çıkış 375 Hz). Aynı "yerine koyma" öykünmesinde (doğrulama pencereleri, dondurulmuş jüri ONNX'i)
+zincirsiz referans 0,8938, ön kayıtlı öykünme eşiği 0,8738'dir:
+
+| Zincir | Gerçek veri F1 (2 sınıf) | 3 sınıf F1 | Öykünme koşulu |
+|---|---|---|---|
+| `dlpf` (mevcut, varsayılan; taban) | 0,7900 | 0,8596 | (taban) |
+| `ardupilot-1125` | 0,9031 | 0,9348 | geçti |
+| `ardupilot-375` | 0,6204 | 0,7466 | geçmedi |
+
+*Kaynak: `benchmarks/dogrulama_2026-12-16/dlpf_zincir.json`.*
+
+Yazılım süzgeci tasarım gereği eğitim süzgecidir; bu yüzden sonuç bir **tutarlılık denetimidir**, kart üstü doğruluk
+değildir. Aynı süzgeç 375 Hz'de uygulanınca ~100 Hz'deki sızıntı yaklaşık yarıya iner (analitik kazanç ivmede
+100 Hz'de 0,478) ve F1 düşer: "aynı süzgeç" yalnızca aynı örnekleme hızında aynıdır. Ön kayda göre zincir yalnızca
+kart denetimi de geçerse (600 s dinlenme, CPU payı, öz-test; `scripts/board_chain_check.sh`) varsayılan olur; bu
+denetim yapılmadı, varsayılan `dlpf` kalır.
+
+**(B) Kanıt biriktiren alarm, üç tohum (ADR-0024; olumsuz sonuç).** ADR-0020 (c) ızgarası (58 aday: ardışık,
+oylama, EWMA, CUSUM) değiştirilmeden LOMO tohum 1–3'ün katlar dışı akışlarında değerlendirildi; havuzlanmış sağlam akış
+10,31 dk, bütçe 1 bölüm.
+
+| Kural (havuzlanmış, 3 tohum) | Yanlış alarm bölümü [%95] | Saatte | Tespit (ADR-0015) / yalnız yeni alarm |
+|---|---|---|---|
+| Ardışık (6, 3), mevcut | 75 [58,99–94,01] | 436,5 | 29/30 / 17/30 |
+| EWMA λ = 0,2, c = −1 | 18 [10,67–28,45] | 104,7 | 30/30 / 16/30 |
+| CUSUM κ = 2, h = 16 (bütçeye uyan iki adaydan biri) | 1 [0,03–5,57] | 5,8 | 21/30 / 21/30 |
+
+*Kaynak: `benchmarks/dogrulama_2026-12-16/alarm_kanit_oof.json`.*
+
+**Hiçbir aday üç kısıtı birlikte sağlamadı;** ön kayıt gereği varsayılan (6, 3) kaldı ve olay düzeyi test
+çalıştırılmadı. EWMA, aynı tespitte ardışık ailenin en iyisinden ((2, 6): 71 bölüm) yaklaşık 4 kat daha az yanlış alarm verir, ama saatte ~105 bölüm
+hâlâ bütçenin çok üstündedir; bunun büyük olasılıkla kuraldan çok sınıflandırıcının motorlar arası genellemesinden
+geldiğini düşünüyoruz (sınanmadı). ADR-0015 tespiti, eklenmeden önce süren bir yanlış alarmı 0 s gecikmeli tespit
+sayar; EWMA'nın 30/30'unun 14'ü böyledir. Çalışma zamanı EWMA / CUSUM bayrakları çevrimdışı analizle birebir aynıdır
+(2850 akış koşusu, uyuşmazlık 0); kipler isteğe bağlıdır (`TINY_AERO_ALARM_MODE`) ve kartta çalıştırılmadı.
+Öğren-izle CUSUM'u çok oturumlu öğrenmede üstünlük göstermedi (arızalı uçuşta alarm süresi oranı ×1,5 eşiğinde
+0,0852, CUSUM'da 0,0235; ikisi de 0 yanlış alarm; `ogren_izle_cusum.json`).
+
+**(C) TIDL ↔ CPU ölçekleme sondaları (ADR-0025; kart ölçümü bekliyor).** Bölüm 4.8'deki olumsuz bulgunun modelin
+küçüklüğünden mi geldiğini ayırmak için eğitilmemiş TinyMotionNet varyantları hazırlandı: genişlik ×1/×2/×4/×8
+(pencere başına 446.656–23.758.336 MAC; jüri modeli 943.488) × statik batch 1/8/32. 12 sondanın 12'si derlendi; hepsi
+1 alt-graf, 11/11 düğüm C7x'te (x86 derleyici raporu; `benchmarks/tidl_olcekleme/derleme_ozeti.json`). Kart dışında
+iki yan bulgu çıktı: x86 emülasyonunda batch 32 derlemelerinin pencere başına doğru hesap yaptığı gösterilemedi
+(`emulasyon_slot_denetimi.json`) ve TIDL derleyicisi aynı girdiyle her seferinde farklı bir `subgraph_0_tidl_net.bin`
+üretiyor, yani jüri modelinin bu dosyası SHA256 düzeyinde yeniden üretilemez (diğer dağıtım dosyaları
+`model/manifest.json` ile aynı; `batch1_kontrol.json`, `batch1_ek_derlemeler.json`). **Kart ölçümü yapılmadı; kesişim
+ya da gecikme sayısı yoktur.** Ölçüm tek randevuluk bir oturumla yapılacak (`scripts/tidl_scaling_session.sh`); sonuç
+ne olursa olsun yalnızca raporu etkiler.

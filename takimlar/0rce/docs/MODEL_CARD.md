@@ -52,7 +52,14 @@ UAV-FD (CC BY 4.0): gerçek altı rotorlu İHA, kırık pervane kanadı arızala
 - **Olay düzeyi (test uçuşları, tek çalıştırma; ADR-0015/0016):** varsayılan (6, 3) ayarla sağlam uçuşlarda 117,2 s'de
   3 yanlış alarm bölümü (tam Poisson %95 GA 0,62–8,77), başlangıç tespiti 4/4; hafif hasarda 4,7–4,9 s. Oylamalı
   alarm (ADR-0017) seçim verisinde fayda göstermedi, test koşulmadı. Katlar dışında (LOMO modelleri, ADR-0020 (c))
-  aynı kural 3,44 dk sağlam akışta 29 yanlış alarm bölümü verdi; kural seçim verisine iyimser ayarlıdır.
+  aynı kural 3,44 dk sağlam akışta 29 yanlış alarm bölümü verdi; kural seçim verisine iyimser ayarlıdır. Üç tohumlu
+  tekrarda (ADR-0024, 10,31 dk) (6, 3) 75 bölüm verdi ve EWMA / CUSUM dahil 58 adaydan hiçbiri bütçeye uymadı;
+  varsayılan değişmedi, test koşulmadı. EWMA / CUSUM yalnızca isteğe bağlı kiptir
+  (`benchmarks/dogrulama_2026-12-16/alarm_kanit_oof.json`).
+- **Canlı sensör zinciri (ADR-0023, öykünme, kart ölçümü değil):** eğitim süzgecinin yerine kartın mevcut DLPF
+  ayarı konunca doğrulama gerçek veri F1 (2 sınıf) 0,8938 → 0,7900; eğitim süzgecini yazılımda kopyalayan isteğe bağlı
+  `ardupilot-1125` zinciriyle 0,9031 (`benchmarks/dogrulama_2026-12-16/dlpf_zincir.json`). Kart denetimi yapılmadı;
+  canlı varsayılan `dlpf`.
 - **Dış doğrulama (DronePropA, sıfır atış; ADR-0018, ADR-0019):** filtresiz 1 kHz zincirle pencere AUROC 0,475 / 0,481;
   sensör zinciri eşlenmiş tekrarda da 0,449 (SP2 IMU 1), tüm varyantlarda ≤ 0,60, yani şans düzeyi. **Başka bir
   platformda doğrudan geçersizdir** (`benchmarks/dis_dogrulama_dronepropa.json`, `dis_dogrulama_dronepropa_v2.json`).

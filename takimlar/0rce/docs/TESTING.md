@@ -15,10 +15,11 @@ python -m pytest tests/test_core.py -q -k evaluate_end_to_end
 `tests/conftest.py`, `src/` ve takım kökünü `sys.path`'e ekler; kurulum gerekmez. `torch`/`onnxruntime`
 yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`pytest.importorskip`).
 
-2026-12-15 çıktısı (geliştirme iş istasyonunda, `python -m pytest -q tests`: 535 passed; dosya başına sayılar `--collect-only` ile; tek komutluk tüm denetimler: `bash scripts/quality_gate.sh`):
+2026-12-15 çıktısı (geliştirme iş istasyonunda, `python -m pytest -q tests`: 628 passed; dosya başına sayılar `--collect-only` ile; tek komutluk tüm denetimler: `bash scripts/quality_gate.sh`):
 
 | Dosya | Sonuç |
 |---|---|
+| `tests/test_alarm_modes.py` | 31 passed |
 | `tests/test_baseline.py` | 12 passed |
 | `tests/test_baselines.py` | 14 passed |
 | `tests/test_board_session.py` | 22 passed |
@@ -49,12 +50,14 @@ yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`
 | `tests/test_quality_gate.py` | 3 passed |
 | `tests/test_remote_session.py` | 22 passed |
 | `tests/test_rigour.py` | 9 passed |
+| `tests/test_sensor_chain.py` | 37 passed |
 | `tests/test_sensors.py` | 84 passed |
 | `tests/test_service.py` | 28 passed |
 | `tests/test_severity.py` | 6 passed |
 | `tests/test_spectrum.py` | 4 passed |
 | `tests/test_stimulus.py` | 16 passed |
-| **Toplam** (`pytest tests -q`) | **535 passed** |
+| `tests/test_tidl_scaling.py` | 25 passed |
+| **Toplam** (`pytest tests -q`) | **628 passed** |
 
 ## 2. Envanter
 
@@ -171,7 +174,7 @@ hesaplamanın ucuz olması (pencere başına < 2 ms sınırı).
 uzak pencerede yüksek skor, JSON gidiş-dönüş, ONNX SHA256 bağı, repodaki `model/ood.json`'un repodaki modele bağlı
 olması, numpy AUROC hesabı.
 
-### Diğer test dosyaları (2026-12-11'de eklenenler)
+### Diğer test dosyaları (2026-12-11 ve sonrasında eklenenler)
 
 | Dosya | Kapsam |
 |---|---|
@@ -183,6 +186,9 @@ olması, numpy AUROC hesabı.
 | `tests/test_collect_results.py` | `training.collect_results` koşu başına kod sürümünü özete taşır |
 | `tests/test_evidence_map.py` | (2026-12-15) README "Değerlendirme ölçütlerine göre kanıt" tablosu: her sayı aynı satırın "Kaynak" sütunundaki dosyada geçer (`Sınır` sütunundaki bağlantılar kaynak sayılmaz, `O1`/`p99` gibi tanımlayıcı rakamları sayı değildir, `.gz` açılarak okunur); alıntılar organizatör sayfasının arşiv kopyasında geçer |
 | `tests/test_no_board_hostname.py` | (2026-12-15) İzlenen dosyalarda (`.gz` açılarak) uzaktan erişim kartının ana makine adı yok; arşivlenen resmî koşu özetlerinde `ortam.makine` = `<kaldirildi>` |
+| `tests/test_sensor_chain.py` | (2026-12-15, ADR-0023) Yazılım sensör zinciri: biquad katsayıları `scipy.signal.butter` ile aynı, blok blok süzme = tüm akışta `lfilter`, kararlı hâlde başlangıç, analitik basamak tepkisi; FIFO sıfırlaması / zaman boşluğu / geçersiz örnekte süzgeç ve seyreltme fazının yeniden başlaması, kayıpsız yeniden çapalamanın boşluk sayılmaması; simüle çipte 1125 Hz FIFO'da taşma yok ve 375 Hz çıkış; öykünmenin yazılım aşaması = çalışma zamanı zinciri; CLI `--sensor-chain`; kart denetimi kararının ön kayıtlı kuralı uygulaması |
+| `tests/test_alarm_modes.py` | (2026-12-15, ADR-0024) EWMA / CUSUM alarm kipleri: z tanımı ve kırpma; çalışma zamanı bayrakları tüm ızgarada çevrimdışı `alarm_oof` işleviyle aynı; varsayılan ardışık kuralın durum dizisi ADR-0024 öncesi donmuş başvuruyla aynı; boşta / geçersiz / `unknown` pencere kuralları; ortam değişkeni ve servis yapılandırması; öğren-izle CUSUM paritesi; kural geçmeden tek seferlik test geçişinin reddedilmesi |
+| `tests/test_tidl_scaling.py` | (2026-12-15, ADR-0025) TIDL ölçekleme sondaları: ön kayıtlı 12 sondalı ızgara ve MAC'ler, kalibrasyon tensörleri (batch 1 eski davranışla aynı), derleme kaynağı SHA256'ları, batch içi konum denetimi, paketin tekrarlanabilirliği, kesişim kuralı (kesişim yok / ölçüm yok durumları dahil; O1 TIDL ölçümü olmadan iddia yazılmaz), oturum betiğinin kuru çalıştırması ve değiştirilmiş paketi reddetmesi |
 
 ## 3. Ek doğrulamalar (pytest dışı)
 
@@ -203,7 +209,10 @@ olması, numpy AUROC hesabı.
   ölçümleriyle yapıldı. Kartta doğrulanmayanlar: DLPF'nin titreşim altındaki etkisi (kart hareketsizdi), eksen
   yönünün hareketle doğrulanması, donanım FIFO'lu okumanın 15 dakikalık testi (FIFO kipi 2026-12-14'te yalnız
   240 s denendi: geçersiz pencere 0; yoklamalı okuma 15 dakikada pencerelerin %2,4'ünü geçersiz kıldı,
-  [`LIMITATIONS.md`](LIMITATIONS.md) md. 28).
+  [`LIMITATIONS.md`](LIMITATIONS.md) md. 28). Yazılım sensör zinciri (ADR-0023) ve TIDL ölçekleme sondaları
+  (ADR-0025) yalnızca simüle çip, öykünme ve x86 TIDL imajında sınandı; kart denetimleri
+  (`scripts/board_chain_check.sh`, `scripts/tidl_scaling_session.sh`) henüz yapılmadı. EWMA / CUSUM kipleri
+  (ADR-0024) kartta çalıştırılmadı.
 - Birim testlerinde gerçek `TIDLExecutionProvider` yoktur (yalnızca sağlayıcının yokluğu ve sahte artefaktlar
   denenir); gerçek oturum yalnızca O1 oturumunda çalıştı.
 - 15 dakikadan uzun canlı çalışmada bellek ve sıcaklık davranışı (15 dakikada RSS sabit 59,8 MB, çıkarım süresinde kayma yok).

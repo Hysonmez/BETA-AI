@@ -79,7 +79,8 @@ sıfırlaması görülmedi (`queue_overflow=0`, `dropped_out_of_order=0`, `windo
 30 s canlı izlemede süreç TIDL ile tek çekirdeğin %44,1'ini, CPU arka ucuyla %40,9'unu kullandı (kart 4 çekirdekli;
 `o1_2026-12-11/cpu_kullanimi.json`). Hedef (≤ 10 ms) iki arka uçta da karşılanır. TIDL, yarışmanın hızlandırıcı
 koşulu için kullanılır; hız ya da CPU kazancı iddia edilmez. Daha büyük modellerde kazanç sağlayacağı ölçülmedi,
-bu yüzden ölçeklenebilirlik iddiası da yoktur.
+bu yüzden ölçeklenebilirlik iddiası da yoktur; bunu ölçecek ön kayıtlı çalışma (ADR-0025) derlendi ama kartta
+ölçülmedi (aşağıda "Kart dışı ek çalışmalar").
 
 **15 dakikalık O1 dayanıklılık testi.** 907,5 s, 337.568 örnek, etkin örnekleme hızı 372,0 Hz (beklenen 375; ~%0,8
 örnek kaçtı). Dakika başına çıkarım ortalaması 1,73–1,75 ms (ısınma ya da kayma yok), uçtan uca p95 15,5 ms, RSS
@@ -152,6 +153,49 @@ jiroskop 1709,9): 609 pencerede geçersiz 0; cihaz anomalisi 8 Hz uyarımda 0,29
 uyarım kapanınca bitti; dinlenmede cihaz alarmı yok; ortalama çıkarım 1,79 ms; video 64 s. Aynı gün ilk çekim
 (`take_183342.*`) `poll` kipindeydi (o sırada öz-test uyarımı yalnızca bu kipte çalışıyordu): 609 pencerenin 236'sı
 "sensör geçersiz", cihaz anomalisi 0,87 / 1,02 s sonra, ortalama çıkarım 1,92 ms. FIFO + öz-test tek oturumda sınandı.
+
+## Kart dışı ek çalışmalar (2026-12-15; O1 ölçümü değildir)
+
+Üçü de ön kayıtlıdır, test uçuşlarını ve `test-seti/`'ni kullanmaz, jüri modelini ve varsayılanları değiştirmez.
+Kart denetimleri henüz yapılmadı; aşağıda hiçbir kart sayısı yoktur.
+
+**Yazılım sensör zinciri (ADR-0023; `benchmarks/dogrulama_2026-12-16/dlpf_zincir.json`).** "Yerine koyma"
+öykünmesinde (doğrulama pencereleri, dondurulmuş jüri ONNX'i, CPU FP32) gerçek veri F1 (2 sınıf); zincirsiz referans
+0,8938, ön kayıtlı öykünme eşiği 0,8738:
+
+| Zincir (`--sensor-chain`) | Gerçek veri F1 (2 sınıf) | 3 sınıf F1 | Öykünme koşulu |
+|---|---|---|---|
+| `dlpf` (mevcut, varsayılan; taban) | 0,7900 | 0,8596 | (taban) |
+| `ardupilot-1125` | 0,9031 | 0,9348 | geçti |
+| `ardupilot-375` | 0,6204 | 0,7466 | geçmedi |
+
+Bu bir tutarlılık denetimidir (yazılım süzgeci tasarım gereği eğitim süzgecidir), kart üstü doğruluk değildir.
+Benimseme için kart koşulu da gerekir (`scripts/board_chain_check.sh`); yapılana kadar varsayılan `dlpf` kalır
+([SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §5b).
+
+**Kanıt biriktiren alarm (ADR-0024; `benchmarks/dogrulama_2026-12-16/alarm_kanit_oof.json`).** ADR-0020 (c) ızgarası
+(58 aday) LOMO tohum 1–3 ile; havuzlanmış sağlam akış 10,31 dk, bütçe 1 bölüm. **Hiçbir aday üç kısıtı birlikte
+sağlamadı:** kural geçmedi, varsayılan (6, 3) kaldı, olay düzeyi test çalıştırılmadı.
+
+| Kural (havuzlanmış, 3 tohum) | Yanlış alarm bölümü [%95] | Tespit (ADR-0015) / yalnız yeni alarm | Ortanca gecikme, yalnız yeni alarm |
+|---|---|---|---|
+| Ardışık (6, 3), mevcut varsayılan | 75 [58,99–94,01] | 29/30 / 17/30 | 0,779 s |
+| EWMA λ = 0,2, c = −1 (isteğe bağlı `ewma` kipinin hazır değeri) | 18 [10,67–28,45] | 30/30 / 16/30 | 0,523 s |
+| CUSUM κ = 0, h = 16 (isteğe bağlı `cusum` kipinin hazır değeri) | 9 [4,12–17,08] | 29/30 / 17/30 | 0,797 s |
+
+"Tespit (ADR-0015)" eklenmeden önce süren yanlış alarmı 0 s gecikmeli tespit sayar; bu yüzden "yalnız yeni alarm"
+sütunu daha doğrudur. Çalışma zamanı ↔ çevrimdışı parite: 2850 akış koşusu, 2.091.558 pencere, uyuşmazlık 0.
+Öğren-izle CUSUM'u çok oturumlu öğrenmede ×1,5 eşiğinden daha az duyarlı çıktı (0,0852 ↔ 0,0235, ikisi de 0 yanlış
+alarm; `ogren_izle_cusum.json`). Kipler kartta çalıştırılmadı.
+
+**TIDL ↔ CPU ölçekleme sondaları (ADR-0025; `benchmarks/tidl_olcekleme/`).** Eğitilmemiş TinyMotionNet varyantları
+(genişlik ×1/×2/×4/×8 × statik batch 1/8/32; pencere başına 446.656–23.758.336 MAC). 12 sondanın 12'si derlendi:
+hepsi 1 alt-graf, 11/11 düğüm C7x'te (x86 derleyici raporu), toplam 206,6 s. x86 emülasyonunda batch 32 derlemelerinin
+pencere başına doğru hesap yaptığı gösterilemedi (konum kaydırınca çıktı 0,42–0,81 değişiyor;
+`emulasyon_slot_denetimi.json`). Jüri modelinin `subgraph_0_tidl_net.bin` dosyası yeniden derlemeyle SHA256
+düzeyinde yeniden üretilemiyor (`batch1_kontrol.json`, `batch1_ek_derlemeler.json`; diğer dağıtım dosyaları
+`model/manifest.json` ile aynı). **Kart ölçümü yapılmadı; gecikme ya da kesişim sayısı yoktur** (oturum:
+`scripts/tidl_scaling_session.sh`).
 
 ## Model boyutu
 
