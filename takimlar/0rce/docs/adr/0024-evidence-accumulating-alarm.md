@@ -151,32 +151,50 @@ Kaynaklar: `benchmarks/dogrulama_2026-12-16/alarm_kanit_oof.json` (md. 3–5) ve
   ANOMALY oranı ≥ 0,85 şartını yalnızca c = −1'li beş EWMA adayı sağladı.
 - Ön kayıt gereği: **kural geçmedi, varsayılan (6, 3) kaldı, olay düzeyi test çalıştırılmadı.**
 
-| Kural (havuzlanmış, 3 tohum) | Yanlış alarm (bölüm, %95) | Saatte (%95) | Tohum başına | Tespit | Ortanca / en kötü gecikme | Arızalı oran |
-|---|---|---|---|---|---|---|
-| Ardışık (6, 3), mevcut | 75 [58,99–94,01] | 436,5 [343,3–547,1] | 29 / 28 / 18 | 29/30 | 0,709 / 5,829 s | 0,7048 |
-| Ardışık (2, 6), ailede en iyi eşleşme | 71 [55,45–89,56] | 413,2 [322,7–521,2] | 27 / 24 / 20 | 30/30 | 0,368 / 5,573 s | 0,808 |
-| EWMA λ = 0,2, c = −1, ailede en iyi eşleşme | 18 [10,67–28,45] | 104,7 [62,1–165,6] | 5 / 7 / 6 | 30/30 | 0,368 / 5,659 s | 0,8773 |
-| EWMA λ = 0,1, c = −1 | 11 [5,49–19,68] | 64,0 [32,0–114,5] | 3 / 5 / 3 | 29/30 | 0,539 / 5,915 s | 0,8763 |
-| CUSUM κ = 0, h = 16, ailede en iyi eşleşme | 9 [4,12–17,08] | 52,4 [23,9–99,4] | 4 / 2 / 3 | 29/30 | 0,693 / 6,085 s | 0,7899 |
-| CUSUM κ = 2, h = 16 | 1 [0,03–5,57] | 5,8 [0,1–32,4] | 0 / 0 / 1 | 21/30 | 2,512 / 8,219 s | 0,5519 |
+**"Tespit" sütununu okurken:** ADR-0015 tanımında, eklenme anından hemen önceki pencerede alarm zaten etkinse (yani
+eklenmiş akışın sağlam bölümünde bir yanlış alarm sürüyorsa) başlangıç **0 s gecikmeyle tespit edilmiş** sayılır;
+o yanlış alarm, yanlış alarm sayısına da girmez. Ön kayıtlı seçim bu tanımla yapıldı ve değişmedi. İnceleme sonrası
+rapora iki sütun eklendi (Plandan sapmalar, md. a): "önceden etkin" (bu şekilde sayılan başlangıçlar) ve "yeni
+alarm" (eklenmeden sonra 10 s içinde **yeni** bir alarmın başladığı başlangıçlar), ayrıca yalnızca yeni alarmların
+ortanca gecikmesi. Aşağıdaki tablodaki 30/30'ların neredeyse yarısı (14) önceden etkin alarmdır.
 
-- **Eşleştirilmiş karşılaştırma (yalnızca rapor):** tüm başlangıçları tespit eden en iyi EWMA (λ = 0,2, c = −1),
-  aynı tespitte ardışık ailenin en iyisinden (2, 6) yaklaşık 4 kat daha az yanlış alarm verdi (18 ↔ 71; aralıklar
-  örtüşmüyor). Bu fark üç tohumda da görüldü (5–7 ↔ 20–27). Mevcut (6, 3) ile karşılaştırıldığında da aynı yön:
-  18 ↔ 75, tespit 30/30 ↔ 29/30.
+| Kural (havuzlanmış, 3 tohum) | Yanlış alarm (bölüm, %95) | Saatte (%95) | Tohum başına | Tespit (ADR-0015) | Önceden etkin / yeni alarm | Ortanca / en kötü gecikme | Ortanca gecikme, yalnız yeni alarm | Arızalı oran |
+|---|---|---|---|---|---|---|---|---|
+| Ardışık (6, 3), mevcut | 75 [58,99–94,01] | 436,5 [343,3–547,1] | 29 / 28 / 18 | 29/30 | 12 / 17 | 0,709 / 5,829 s | 0,779 s | 0,7048 |
+| Ardışık (2, 6), ailede en iyi eşleşme | 71 [55,45–89,56] | 413,2 [322,7–521,2] | 27 / 24 / 20 | 30/30 | 14 / 16 | 0,368 / 5,573 s | 0,455 s | 0,808 |
+| EWMA λ = 0,2, c = −1, ailede en iyi eşleşme | 18 [10,67–28,45] | 104,7 [62,1–165,6] | 5 / 7 / 6 | 30/30 | 14 / 16 | 0,368 / 5,659 s | 0,523 s | 0,8773 |
+| EWMA λ = 0,1, c = −1 | 11 [5,49–19,68] | 64,0 [32,0–114,5] | 3 / 5 / 3 | 29/30 | 14 / 15 | 0,539 / 5,915 s | 0,693 s | 0,8763 |
+| CUSUM κ = 0, h = 16, ailede en iyi eşleşme | 9 [4,12–17,08] | 52,4 [23,9–99,4] | 4 / 2 / 3 | 29/30 | 12 / 17 | 0,693 / 6,085 s | 0,797 s | 0,7899 |
+| CUSUM κ = 2, h = 16 | 1 [0,03–5,57] | 5,8 [0,1–32,4] | 0 / 0 / 1 | 21/30 | 0 / 21 | 2,512 / 8,219 s | 2,512 s | 0,5519 |
+
+- **Eşleştirilmiş karşılaştırma (yalnızca rapor):** ADR-0015 tanımıyla 30/30 tespit eden en iyi EWMA (λ = 0,2,
+  c = −1), aynı tespitte ardışık ailenin en iyisinden (2, 6) yaklaşık 4 kat daha az yanlış alarm verdi (18 ↔ 71;
+  aralıklar örtüşmüyor). Bu fark üç tohumda da görüldü (5–7 ↔ 20–27). **Ancak 30/30'un 14'ü önceden etkin
+  alarmdır;** yeni alarmla tespit iki kuralda da 16/30'dur (tohum başına 6 / 4 / 6, ikisinde aynı), yani önceden etkin
+  olmayan 16 başlangıcın hepsinde 10 s içinde yeni alarm başladı. Karşılaştırma bu ölçüyle de aynı tespitte kalır;
+  ama "her arıza başlangıcında alarm verdi" diye okunmamalıdır. Yalnız yeni alarmların ortanca gecikmesi EWMA'da
+  0,523 s, (2, 6)'da 0,455 s. Mevcut (6, 3) ile: 18 ↔ 75 yanlış alarm; ADR-0015 tespiti 30/30 ↔ 29/30, yeni alarmla
+  16/30 ↔ 17/30.
 - **Yine de bütçenin çok üstünde:** en iyi EWMA saatte ~105 yanlış alarm bölümü veriyor. Sınıflandırıcı alarmı,
-  görmediği bir motorda/uçuşta tek başına güvenilir bir alarm değildir. Bu, kuraldan değil sınıflandırıcının motorlar
-  arası genellemesinden gelir (ADR-0020 (a), ADR-0022).
+  görmediği bir motorda/uçuşta tek başına güvenilir bir alarm değildir. Bunun büyük olasılıkla kuraldan çok
+  sınıflandırıcının motorlar arası genellemesinden kaynaklandığını düşünüyoruz (ADR-0020 (a), ADR-0022); bu çalışma
+  iki etkeni ayrıca sınamadı.
 - **Tohum yayılımı:** (6, 3) için tohum başına yanlış alarm 18–29, tespit 9–10/10. EWMA λ = 0,2, c = −1 için 5–7 ve
-  10/10. Tohumlar arası fark, kural aileleri arasındaki farktan küçük.
-- **Gecikme uyarısı:** bazı tohumlarda ortanca gecikme 0 s çıkıyor. ADR-0015 tanımı gereği, eklenme anında zaten
-  etkin olan (yanlış) bir alarm 0 s sayılır. Yüksek yanlış alarmlı kuralların gecikmesi bu yüzden iyimserdir.
+  10/10 (önceden etkin 4–6). Tohumlar arası fark, kural aileleri arasındaki farktan küçük.
+- **Gecikme uyarısı:** önceden etkin başlangıçlar 0 s sayıldığı için ADR-0015 ortanca gecikmesi iyimserdir. Bu
+  yalnızca yüksek yanlış alarmlı kurallarda değil, **en iyi olarak raporlanan EWMA λ = 0,2, c = −1'de de** geçerlidir
+  (tohum 2'de 10 başlangıcın 6'sı önceden etkin, ortanca 0 s; yalnız yeni alarmlarda 0,651 s). Ardışık ve oylama
+  adaylarının hepsinde ve 58 adayın 44'ünde 30 başlangıcın 12–14'ü önceden etkindir; daha seyrek alarm veren 14
+  adayda (EWMA λ = 0,05 c ∈ {1, 2}, λ ∈ {0,1, 0,2} c = 2; CUSUM κ = 1 h ≥ 8, κ = 2 tüm h) 0–10'dur. Karşılaştırmalar
+  için tablodaki "yalnız yeni alarm" sütunları daha doğrudur.
 
 ### İsteğe bağlı parametre varsayılanları (md. 5)
 
 Kural geçmediği için eşleştirilmiş karşılaştırmanın verdiği değerler koda yazıldı: `ewma` → λ = 0,2, c = −1;
 `cusum` → κ = 0, h = 16 (`src/tiny_aero/events.py` → `DEFAULT_EWMA`, `DEFAULT_CUSUM`). Varsayılan kip
-`consecutive` (6, 3) olarak kaldı.
+`consecutive` (6, 3) olarak kaldı. Bu sıralama ("en çok başlangıç tespit eden") ön kayıtlı ADR-0015 tespitini
+kullanır; o sayım önceden etkin alarmları da içerir (yukarıda). Seçim kuralı değiştirilmedi; parametreler yalnızca
+isteğe bağlı kipin hazır değerleridir, bir doğrulama iddiası taşımaz.
 
 ### Öğren-izle CUSUM'u, çok oturumlu öğrenme (md. 6)
 
@@ -194,12 +212,49 @@ Havuzlanmış sağlam akış 8,28 dk, bütçe 0 bölüm (6 çift).
   kurguya **taşınmadı**. CUSUM ızgarasının geri kalanı da (κ ≥ 1'de oran 0) bunu değiştirmiyor.
 - Öğren-izle CUSUM'u isteğe bağlı kaldı (`TINY_AERO_DEVICE_ALARM=cusum`); varsayılan ×1,5 ve k = 4.
 
-### Sapmalar ve sınırlamalar
+### Ön kaydın zaman sırası
 
-- Ön kayıttan sapma yok. Analizler Mac'te çalıştı (OOF 39,8 s, öğren-izle 5,2 s); eğitim gerekmedi.
+Bu çalışmanın komut kaydı (saatler git commit saatleriyle aynı dilimde, +03:00): ADR commit'i `ed22045` 13:29:38;
+kod değişikliklerinin hepsi bundan sonra, 13:30–13:34 arasında yazıldı; kod commit'i `d8097f4` 13:35:02. İlk
+`alarm_oof --protocol adr0024` çalıştırması 13:35:04'te, ilk `baseline_threshold --study adr0024` çalıştırması
+13:36:00'da başladı. `ed22045`'ten önce bu iki analizin hiçbir çalıştırması (keşif amaçlı olanı da) yapılmadı; ön
+kayıttan önce okunan tek sonuç, zaten görüldüğü yukarıda yazılan ADR-0020'nin commit edilmiş tohum 1 dosyasıdır.
+Git geçmişi bunu tek başına kanıtlayamaz; burada komut kaydına dayanılarak yazılmıştır.
+
+### Plandan sapmalar
+
+Seçim protokolü (md. 3–4: ızgara, bütçe, kısıtlar, amaç, karar kuralı) değişmedi. Sonuçlar görüldükten sonra,
+bağımsız bir incelemenin ardından (2026-12-15) şunlar eklendi ya da değişti:
+
+- **(a) Raporlama ölçüleri eklendi:** `onset_already_active`, `onset_detected_new_alarm`,
+  `onset_delay_median_new_alarm_s` (havuzlanmış, tohum başına, tohum yayılımı) ve `onset_note`. Bunun için
+  `alarm_kanit_oof.json` commit `e08b3e8` ile yeniden üretildi: önceki tüm alanlar birebir aynı çıktı (yalnızca
+  `git_commit` ve `seconds` değişti; süre 34,2 s); seçim, `rule_passed: false`, parite ve tohum 1 yeniden üretimi
+  aynı. Test kullanılmadı.
+- **(b) Tek seferlik test koruması sıkılaştırıldı:** `evidence-test` artık `--force` kabul etmez (önceki kodda
+  `--force` sonuç dosyası varken ikinci çalıştırmaya izin veriyordu; md. 4 istisna tanımaz). Test hiç
+  çalıştırılmadığı için bunun bir sonuca etkisi yok.
+- **(c) Ortam değişkeninin kapsamı (md. 1–2'nin uygulanışı):** `TINY_AERO_ALARM_MODE` / `TINY_AERO_DEVICE_ALARM`
+  artık yalnızca canlı giriş yollarında okunur (`runtime.run_stream`, yani `live` / `replay` / `synth` komutları, ve
+  servis). Doğrudan `Monitor` kuran analiz betikleri (ör. `training/validate_monitor.py`) kabukta dışa aktarılmış bir
+  değişkenden etkilenmez. Servis, yapılandırmada boş bırakılan anahtarı başlangıçta ortam değişkeninden alır ve
+  doğrular; hatalı değer servis başlamadan reddedilir (önceden çalışma döngüsü içinde hata verip sürekli yeniden
+  başlıyordu). `cusum:κ,h` ayrıştırması artık sonlu κ ve h > 0 şartını da denetler.
+- **(d) Etiket düzeltmesi:** EWMA / CUSUM kipinde bir bölüm bitince olay etiketi sıfırlanır; düşük güvenli
+  pencerelerle başlayan sonraki bir bölüm önceki bölümün sınıf etiketini taşımaz. Bayraklar (ANOMALY durumu) ve
+  parite bundan etkilenmez.
+- **(e) Varsayılan kural testi:** varsayılan ardışık kuralın durum dizisi, ADR-0024 öncesi koddan (`c687313`)
+  üretilmiş donmuş bir başvuruyla karşılaştırılır (`tests/test_alarm_modes.py`).
+
+### Sınırlamalar
+
+- Analizler Mac'te çalıştı (ilk çalıştırma: OOF 39,8 s, öğren-izle 5,2 s; (a)'daki yeniden üretim 34,2 s);
+  eğitim gerekmedi.
 - Üç tohum aynı uçuşları kullanır: havuzlanmış 10,31 dk bağımsız 10 dakika değildir; Poisson aralıkları bu yüzden
   iyimserdir (dar).
 - OOF olasılıkları LOMO modellerinden gelir, jüri modelinden değil; `unknown` eşiği ve boşta kapısı OOF'ta
   uygulanmaz (ADR-0020 ile aynı basitleştirme).
 - Kartta ölçülmedi. İsteğe bağlı kart denetimi: `scripts/board_alarm_check.sh` (hareketsiz kartta üç kip; ayrıntı
-  `benchmarks/dogrulama_2026-12-16/README.md`).
+  `benchmarks/dogrulama_2026-12-16/README.md`). Kart hareketsizken boşta kapısı pencereleri `idle` yapar ve
+  istatistik her birinde z = −6 alır; bu denetim bu yüzden yalnızca bir tesisat / gecikme duman testidir, EWMA /
+  CUSUM davranışı hakkında kanıt değildir.

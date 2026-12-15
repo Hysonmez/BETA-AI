@@ -1,7 +1,7 @@
 {
  "protocol": "docs/adr/0024-evidence-accumulating-alarm.md",
  "adr_preregistration_commit": "ed22045990ccd22de0d492a1dac584434b1cb7e8",
- "git_commit": "d8097f4c210a0566d894fafbe812e7ce0e59843b",
+ "git_commit": "e08b3e8999765294668817190141e5c6616a51bc",
  "seeds": [
   1,
   2,
@@ -39,6 +39,7 @@
   "M6:splice:NO_FAULT1->FAULT_M6_5"
  ],
  "stream_note": "the same flights are reused by the three seeds' models: pooled minutes are not independent",
+ "onset_note": "onset_detected follows ADR-0015: an onset where the alarm is already active on the last pre-onset window (a false alarm in the healthy part of the splice, not counted as a false alarm) counts as detected with 0 s delay. onset_already_active counts those; onset_detected_new_alarm = onsets where a new alarm started within 10 s after the onset; onset_delay_median_new_alarm_s = median delay over those onsets only (no 0 s entries). Reporting only; the pre-registered selection uses onset_detected.",
  "budget": {
   "healthy_minutes_pooled": 10.31,
   "allowed_false_alarms": 1,
@@ -56,8 +57,11 @@
    "faulty_anomaly_fraction_min": 0.0559,
    "onset_detected": 30,
    "onset_total": 30,
+   "onset_already_active": 14,
+   "onset_detected_new_alarm": 16,
    "onset_delay_median_s": 0.368,
    "onset_delay_max_s": 5.573,
+   "onset_delay_median_new_alarm_s": 0.455,
    "false_alarms_count_ci95": [
     116.85,
     164.12
@@ -76,8 +80,11 @@
      "faulty_anomaly_fraction_min": 0.0559,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.369,
      "onset_delay_max_s": 5.488,
+     "onset_delay_median_new_alarm_s": 0.447,
      "false_alarms_count_ci95": [
       37.11,
       65.92
@@ -96,8 +103,11 @@
      "faulty_anomaly_fraction_min": 0.0559,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 6,
+     "onset_detected_new_alarm": 4,
      "onset_delay_median_s": 0.0,
      "onset_delay_max_s": 5.573,
+     "onset_delay_median_new_alarm_s": 0.48,
      "false_alarms_count_ci95": [
       37.97,
       67.06
@@ -116,8 +126,11 @@
      "faulty_anomaly_fraction_min": 0.0695,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.404,
      "onset_delay_max_s": 5.403,
+     "onset_delay_median_new_alarm_s": 0.455,
      "false_alarms_count_ci95": [
       26.89,
       52.16
@@ -138,9 +151,21 @@
      10,
      10
     ],
+    "onset_already_active": [
+     4,
+     6
+    ],
+    "onset_detected_new_alarm": [
+     4,
+     6
+    ],
     "onset_delay_median_s": [
      0.0,
      0.404
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.447,
+     0.48
     ],
     "faulty_anomaly_fraction_mean": [
      0.717,
@@ -160,8 +185,11 @@
    "faulty_anomaly_fraction_min": 0.0864,
    "onset_detected": 30,
    "onset_total": 30,
+   "onset_already_active": 14,
+   "onset_detected_new_alarm": 16,
    "onset_delay_median_s": 0.368,
    "onset_delay_max_s": 5.573,
+   "onset_delay_median_new_alarm_s": 0.455,
    "false_alarms_count_ci95": [
     55.45,
     89.56
@@ -180,8 +208,11 @@
      "faulty_anomaly_fraction_min": 0.0864,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.369,
      "onset_delay_max_s": 5.488,
+     "onset_delay_median_new_alarm_s": 0.447,
      "false_alarms_count_ci95": [
       17.79,
       39.28
@@ -200,8 +231,11 @@
      "faulty_anomaly_fraction_min": 0.1017,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 6,
+     "onset_detected_new_alarm": 4,
      "onset_delay_median_s": 0.0,
      "onset_delay_max_s": 5.573,
+     "onset_delay_median_new_alarm_s": 0.48,
      "false_alarms_count_ci95": [
       15.38,
       35.71
@@ -220,8 +254,11 @@
      "faulty_anomaly_fraction_min": 0.1051,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.404,
      "onset_delay_max_s": 5.403,
+     "onset_delay_median_new_alarm_s": 0.455,
      "false_alarms_count_ci95": [
       12.22,
       30.89
@@ -242,9 +279,21 @@
      10,
      10
     ],
+    "onset_already_active": [
+     4,
+     6
+    ],
+    "onset_detected_new_alarm": [
+     4,
+     6
+    ],
     "onset_delay_median_s": [
      0.0,
      0.404
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.447,
+     0.48
     ],
     "faulty_anomaly_fraction_mean": [
      0.765,
@@ -264,8 +313,11 @@
    "faulty_anomaly_fraction_min": 0.0339,
    "onset_detected": 29,
    "onset_total": 30,
+   "onset_already_active": 12,
+   "onset_detected_new_alarm": 17,
    "onset_delay_median_s": 0.453,
    "onset_delay_max_s": 5.573,
+   "onset_delay_median_new_alarm_s": 0.523,
    "false_alarms_count_ci95": [
     100.4,
     144.58
@@ -284,8 +336,11 @@
      "faulty_anomaly_fraction_min": 0.0458,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.455,
      "onset_delay_max_s": 5.573,
+     "onset_delay_median_new_alarm_s": 0.532,
      "false_alarms_count_ci95": [
       30.27,
       56.77
@@ -304,8 +359,11 @@
      "faulty_anomaly_fraction_min": 0.0339,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.029,
      "onset_delay_max_s": 0.608,
+     "onset_delay_median_new_alarm_s": 0.453,
      "false_alarms_count_ci95": [
       33.68,
       61.36
@@ -324,8 +382,11 @@
      "faulty_anomaly_fraction_min": 0.0475,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.489,
      "onset_delay_max_s": 5.488,
+     "onset_delay_median_new_alarm_s": 0.54,
      "false_alarms_count_ci95": [
       22.72,
       46.34
@@ -346,9 +407,21 @@
      9,
      10
     ],
+    "onset_already_active": [
+     4,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     6
+    ],
     "onset_delay_median_s": [
      0.029,
      0.489
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.453,
+     0.54
     ],
     "faulty_anomaly_fraction_mean": [
      0.6969,
@@ -368,8 +441,11 @@
    "faulty_anomaly_fraction_min": 0.0542,
    "onset_detected": 29,
    "onset_total": 30,
+   "onset_already_active": 12,
+   "onset_detected_new_alarm": 17,
    "onset_delay_median_s": 0.453,
    "onset_delay_max_s": 5.573,
+   "onset_delay_median_new_alarm_s": 0.523,
    "false_alarms_count_ci95": [
     46.66,
     78.36
@@ -388,8 +464,11 @@
      "faulty_anomaly_fraction_min": 0.0763,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.455,
      "onset_delay_max_s": 5.573,
+     "onset_delay_median_new_alarm_s": 0.532,
      "false_alarms_count_ci95": [
       15.38,
       35.71
@@ -408,8 +487,11 @@
      "faulty_anomaly_fraction_min": 0.0542,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.029,
      "onset_delay_max_s": 0.608,
+     "onset_delay_median_new_alarm_s": 0.453,
      "false_alarms_count_ci95": [
       12.22,
       30.89
@@ -428,8 +510,11 @@
      "faulty_anomaly_fraction_min": 0.0678,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.489,
      "onset_delay_max_s": 5.488,
+     "onset_delay_median_new_alarm_s": 0.54,
      "false_alarms_count_ci95": [
       9.9,
       27.22
@@ -450,9 +535,21 @@
      9,
      10
     ],
+    "onset_already_active": [
+     4,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     6
+    ],
     "onset_delay_median_s": [
      0.029,
      0.489
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.453,
+     0.54
     ],
     "faulty_anomaly_fraction_mean": [
      0.7481,
@@ -472,8 +569,11 @@
    "faulty_anomaly_fraction_min": 0.0203,
    "onset_detected": 29,
    "onset_total": 30,
+   "onset_already_active": 12,
+   "onset_detected_new_alarm": 17,
    "onset_delay_median_s": 0.539,
    "onset_delay_max_s": 5.659,
+   "onset_delay_median_new_alarm_s": 0.608,
    "false_alarms_count_ci95": [
     84.07,
     124.92
@@ -492,8 +592,11 @@
      "faulty_anomaly_fraction_min": 0.0288,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.54,
      "onset_delay_max_s": 5.659,
+     "onset_delay_median_new_alarm_s": 0.617,
      "false_alarms_count_ci95": [
       23.55,
       47.51
@@ -512,8 +615,11 @@
      "faulty_anomaly_fraction_min": 0.0203,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.115,
      "onset_delay_max_s": 1.035,
+     "onset_delay_median_new_alarm_s": 0.539,
      "false_alarms_count_ci95": [
       27.73,
       53.31
@@ -532,8 +638,11 @@
      "faulty_anomaly_fraction_min": 0.0407,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.575,
      "onset_delay_max_s": 5.573,
+     "onset_delay_median_new_alarm_s": 0.625,
      "false_alarms_count_ci95": [
       20.24,
       42.83
@@ -554,9 +663,21 @@
      9,
      10
     ],
+    "onset_already_active": [
+     4,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     6
+    ],
     "onset_delay_median_s": [
      0.115,
      0.575
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.539,
+     0.625
     ],
     "faulty_anomaly_fraction_mean": [
      0.6768,
@@ -576,8 +697,11 @@
    "faulty_anomaly_fraction_min": 0.0305,
    "onset_detected": 29,
    "onset_total": 30,
+   "onset_already_active": 12,
+   "onset_detected_new_alarm": 17,
    "onset_delay_median_s": 0.539,
    "onset_delay_max_s": 5.659,
+   "onset_delay_median_new_alarm_s": 0.608,
    "false_alarms_count_ci95": [
     44.04,
     74.98
@@ -596,8 +720,11 @@
      "faulty_anomaly_fraction_min": 0.0492,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.54,
      "onset_delay_max_s": 5.659,
+     "onset_delay_median_new_alarm_s": 0.617,
      "false_alarms_count_ci95": [
       13.0,
       32.1
@@ -616,8 +743,11 @@
      "faulty_anomaly_fraction_min": 0.0305,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.115,
      "onset_delay_max_s": 1.035,
+     "onset_delay_median_new_alarm_s": 0.539,
      "false_alarms_count_ci95": [
       12.22,
       30.89
@@ -636,8 +766,11 @@
      "faulty_anomaly_fraction_min": 0.061,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.575,
      "onset_delay_max_s": 5.573,
+     "onset_delay_median_new_alarm_s": 0.625,
      "false_alarms_count_ci95": [
       9.9,
       27.22
@@ -658,9 +791,21 @@
      9,
      10
     ],
+    "onset_already_active": [
+     4,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     6
+    ],
     "onset_delay_median_s": [
      0.115,
      0.575
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.539,
+     0.625
     ],
     "faulty_anomaly_fraction_mean": [
      0.7301,
@@ -680,8 +825,11 @@
    "faulty_anomaly_fraction_min": 0.0064,
    "onset_detected": 29,
    "onset_total": 30,
+   "onset_already_active": 12,
+   "onset_detected_new_alarm": 17,
    "onset_delay_median_s": 0.709,
    "onset_delay_max_s": 5.829,
+   "onset_delay_median_new_alarm_s": 0.779,
    "false_alarms_count_ci95": [
     58.99,
     94.01
@@ -700,8 +848,11 @@
      "faulty_anomaly_fraction_min": 0.0064,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.711,
      "onset_delay_max_s": 5.829,
+     "onset_delay_median_new_alarm_s": 0.788,
      "false_alarms_count_ci95": [
       19.42,
       41.65
@@ -720,8 +871,11 @@
      "faulty_anomaly_fraction_min": 0.01,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.285,
      "onset_delay_max_s": 1.205,
+     "onset_delay_median_new_alarm_s": 0.712,
      "false_alarms_count_ci95": [
       18.61,
       40.47
@@ -740,8 +894,11 @@
      "faulty_anomaly_fraction_min": 0.0254,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.745,
      "onset_delay_max_s": 5.744,
+     "onset_delay_median_new_alarm_s": 0.796,
      "false_alarms_count_ci95": [
       10.67,
       28.45
@@ -762,9 +919,21 @@
      9,
      10
     ],
+    "onset_already_active": [
+     4,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     6
+    ],
     "onset_delay_median_s": [
      0.285,
      0.745
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.712,
+     0.796
     ],
     "faulty_anomaly_fraction_mean": [
      0.644,
@@ -784,8 +953,11 @@
    "faulty_anomaly_fraction_min": 0.0153,
    "onset_detected": 29,
    "onset_total": 30,
+   "onset_already_active": 12,
+   "onset_detected_new_alarm": 17,
    "onset_delay_median_s": 0.709,
    "onset_delay_max_s": 5.829,
+   "onset_delay_median_new_alarm_s": 0.779,
    "false_alarms_count_ci95": [
     28.58,
     54.47
@@ -804,8 +976,11 @@
      "faulty_anomaly_fraction_min": 0.0153,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.711,
      "onset_delay_max_s": 5.829,
+     "onset_delay_median_new_alarm_s": 0.788,
      "false_alarms_count_ci95": [
       9.9,
       27.22
@@ -824,8 +999,11 @@
      "faulty_anomaly_fraction_min": 0.0209,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.285,
      "onset_delay_max_s": 1.205,
+     "onset_delay_median_new_alarm_s": 0.712,
      "false_alarms_count_ci95": [
       6.92,
       22.23
@@ -844,8 +1022,11 @@
      "faulty_anomaly_fraction_min": 0.0407,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.745,
      "onset_delay_max_s": 5.744,
+     "onset_delay_median_new_alarm_s": 0.796,
      "false_alarms_count_ci95": [
       4.8,
       18.39
@@ -866,9 +1047,21 @@
      9,
      10
     ],
+    "onset_already_active": [
+     4,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     6
+    ],
     "onset_delay_median_s": [
      0.285,
      0.745
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.712,
+     0.796
     ],
     "faulty_anomaly_fraction_mean": [
      0.7038,
@@ -888,8 +1081,11 @@
    "faulty_anomaly_fraction_min": 0.0,
    "onset_detected": 29,
    "onset_total": 30,
+   "onset_already_active": 12,
+   "onset_detected_new_alarm": 17,
    "onset_delay_median_s": 0.883,
    "onset_delay_max_s": 6.0,
+   "onset_delay_median_new_alarm_s": 0.965,
    "false_alarms_count_ci95": [
     38.84,
     68.19
@@ -908,8 +1104,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.881,
      "onset_delay_max_s": 6.0,
+     "onset_delay_median_new_alarm_s": 0.959,
      "false_alarms_count_ci95": [
       10.67,
       28.45
@@ -928,8 +1127,11 @@
      "faulty_anomaly_fraction_min": 0.0045,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.456,
      "onset_delay_max_s": 1.563,
+     "onset_delay_median_new_alarm_s": 0.949,
      "false_alarms_count_ci95": [
       12.22,
       30.89
@@ -948,8 +1150,11 @@
      "faulty_anomaly_fraction_min": 0.0085,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.916,
      "onset_delay_max_s": 5.915,
+     "onset_delay_median_new_alarm_s": 0.967,
      "false_alarms_count_ci95": [
       7.65,
       23.49
@@ -970,9 +1175,21 @@
      9,
      10
     ],
+    "onset_already_active": [
+     4,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     6
+    ],
     "onset_delay_median_s": [
      0.456,
      0.916
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.949,
+     0.967
     ],
     "faulty_anomaly_fraction_mean": [
      0.6144,
@@ -992,8 +1209,11 @@
    "faulty_anomaly_fraction_min": 0.0,
    "onset_detected": 29,
    "onset_total": 30,
+   "onset_already_active": 12,
+   "onset_detected_new_alarm": 17,
    "onset_delay_median_s": 0.883,
    "onset_delay_max_s": 6.0,
+   "onset_delay_median_new_alarm_s": 0.965,
    "false_alarms_count_ci95": [
     19.42,
     41.65
@@ -1012,8 +1232,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.881,
      "onset_delay_max_s": 6.0,
+     "onset_delay_median_new_alarm_s": 0.959,
      "false_alarms_count_ci95": [
       6.2,
       20.96
@@ -1032,8 +1255,11 @@
      "faulty_anomaly_fraction_min": 0.0073,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.456,
      "onset_delay_max_s": 1.563,
+     "onset_delay_median_new_alarm_s": 0.949,
      "false_alarms_count_ci95": [
       4.12,
       17.08
@@ -1052,8 +1278,11 @@
      "faulty_anomaly_fraction_min": 0.0136,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.916,
      "onset_delay_max_s": 5.915,
+     "onset_delay_median_new_alarm_s": 0.967,
      "false_alarms_count_ci95": [
       3.45,
       15.76
@@ -1074,9 +1303,21 @@
      9,
      10
     ],
+    "onset_already_active": [
+     4,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     6
+    ],
     "onset_delay_median_s": [
      0.456,
      0.916
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.949,
+     0.967
     ],
     "faulty_anomaly_fraction_mean": [
      0.68,
@@ -1096,8 +1337,11 @@
    "faulty_anomaly_fraction_min": 0.0,
    "onset_detected": 27,
    "onset_total": 30,
+   "onset_already_active": 12,
+   "onset_detected_new_alarm": 15,
    "onset_delay_median_s": 1.221,
    "onset_delay_max_s": 2.912,
+   "onset_delay_median_new_alarm_s": 1.291,
    "false_alarms_count_ci95": [
     19.42,
     41.65
@@ -1116,8 +1360,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 1.221,
      "onset_delay_max_s": 1.376,
+     "onset_delay_median_new_alarm_s": 1.291,
      "false_alarms_count_ci95": [
       4.12,
       17.08
@@ -1136,8 +1383,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.797,
      "onset_delay_max_s": 2.912,
+     "onset_delay_median_new_alarm_s": 1.291,
      "false_alarms_count_ci95": [
       4.12,
       17.08
@@ -1156,8 +1406,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 1.224,
      "onset_delay_max_s": 2.912,
+     "onset_delay_median_new_alarm_s": 1.307,
      "false_alarms_count_ci95": [
       5.49,
       19.68
@@ -1178,9 +1431,21 @@
      9,
      9
     ],
+    "onset_already_active": [
+     4,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     5
+    ],
     "onset_delay_median_s": [
      0.797,
      1.224
+    ],
+    "onset_delay_median_new_alarm_s": [
+     1.291,
+     1.307
     ],
     "faulty_anomaly_fraction_mean": [
      0.5714,
@@ -1200,8 +1465,11 @@
    "faulty_anomaly_fraction_min": 0.0,
    "onset_detected": 27,
    "onset_total": 30,
+   "onset_already_active": 12,
+   "onset_detected_new_alarm": 15,
    "onset_delay_median_s": 1.221,
    "onset_delay_max_s": 2.912,
+   "onset_delay_median_new_alarm_s": 1.291,
    "false_alarms_count_ci95": [
     9.9,
     27.22
@@ -1220,8 +1488,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 1.221,
      "onset_delay_max_s": 1.376,
+     "onset_delay_median_new_alarm_s": 1.291,
      "false_alarms_count_ci95": [
       3.45,
       15.76
@@ -1240,8 +1511,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.797,
      "onset_delay_max_s": 2.912,
+     "onset_delay_median_new_alarm_s": 1.291,
      "false_alarms_count_ci95": [
       0.62,
       8.77
@@ -1260,8 +1534,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 1.224,
      "onset_delay_max_s": 2.912,
+     "onset_delay_median_new_alarm_s": 1.307,
      "false_alarms_count_ci95": [
       2.2,
       13.06
@@ -1282,9 +1559,21 @@
      9,
      9
     ],
+    "onset_already_active": [
+     4,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     5
+    ],
     "onset_delay_median_s": [
      0.797,
      1.224
+    ],
+    "onset_delay_median_new_alarm_s": [
+     1.291,
+     1.307
     ],
     "faulty_anomaly_fraction_mean": [
      0.6421,
@@ -1304,8 +1593,11 @@
    "faulty_anomaly_fraction_min": 0.0203,
    "onset_detected": 29,
    "onset_total": 30,
+   "onset_already_active": 12,
+   "onset_detected_new_alarm": 17,
    "onset_delay_median_s": 0.539,
    "onset_delay_max_s": 5.659,
+   "onset_delay_median_new_alarm_s": 0.608,
    "false_alarms_count_ci95": [
     87.69,
     129.3
@@ -1324,8 +1616,11 @@
      "faulty_anomaly_fraction_min": 0.0305,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.54,
      "onset_delay_max_s": 5.659,
+     "onset_delay_median_new_alarm_s": 0.617,
      "false_alarms_count_ci95": [
       24.38,
       48.68
@@ -1344,8 +1639,11 @@
      "faulty_anomaly_fraction_min": 0.0203,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.115,
      "onset_delay_max_s": 0.779,
+     "onset_delay_median_new_alarm_s": 0.539,
      "false_alarms_count_ci95": [
       30.27,
       56.77
@@ -1364,8 +1662,11 @@
      "faulty_anomaly_fraction_min": 0.0407,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.575,
      "onset_delay_max_s": 5.573,
+     "onset_delay_median_new_alarm_s": 0.625,
      "false_alarms_count_ci95": [
       20.24,
       42.83
@@ -1386,9 +1687,21 @@
      9,
      10
     ],
+    "onset_already_active": [
+     4,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     6
+    ],
     "onset_delay_median_s": [
      0.115,
      0.575
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.539,
+     0.625
     ],
     "faulty_anomaly_fraction_mean": [
      0.6816,
@@ -1408,8 +1721,11 @@
    "faulty_anomaly_fraction_min": 0.0271,
    "onset_detected": 29,
    "onset_total": 30,
+   "onset_already_active": 12,
+   "onset_detected_new_alarm": 17,
    "onset_delay_median_s": 0.539,
    "onset_delay_max_s": 5.659,
+   "onset_delay_median_new_alarm_s": 0.608,
    "false_alarms_count_ci95": [
     104.96,
     150.02
@@ -1428,8 +1744,11 @@
      "faulty_anomaly_fraction_min": 0.0305,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.54,
      "onset_delay_max_s": 5.659,
+     "onset_delay_median_new_alarm_s": 0.617,
      "false_alarms_count_ci95": [
       31.97,
       59.07
@@ -1448,8 +1767,11 @@
      "faulty_anomaly_fraction_min": 0.0271,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.115,
      "onset_delay_max_s": 0.779,
+     "onset_delay_median_new_alarm_s": 0.539,
      "false_alarms_count_ci95": [
       35.39,
       63.64
@@ -1468,8 +1790,11 @@
      "faulty_anomaly_fraction_min": 0.0424,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.575,
      "onset_delay_max_s": 5.573,
+     "onset_delay_median_new_alarm_s": 0.625,
      "false_alarms_count_ci95": [
       23.55,
       47.51
@@ -1490,9 +1815,21 @@
      9,
      10
     ],
+    "onset_already_active": [
+     4,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     6
+    ],
     "onset_delay_median_s": [
      0.115,
      0.575
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.539,
+     0.625
     ],
     "faulty_anomaly_fraction_mean": [
      0.7003,
@@ -1512,8 +1849,11 @@
    "faulty_anomaly_fraction_min": 0.0169,
    "onset_detected": 29,
    "onset_total": 30,
+   "onset_already_active": 12,
+   "onset_detected_new_alarm": 17,
    "onset_delay_median_s": 0.624,
    "onset_delay_max_s": 5.744,
+   "onset_delay_median_new_alarm_s": 0.693,
    "false_alarms_count_ci95": [
     82.27,
     122.72
@@ -1532,8 +1872,11 @@
      "faulty_anomaly_fraction_min": 0.0169,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.625,
      "onset_delay_max_s": 5.744,
+     "onset_delay_median_new_alarm_s": 0.703,
      "false_alarms_count_ci95": [
       26.89,
       52.16
@@ -1552,8 +1895,11 @@
      "faulty_anomaly_fraction_min": 0.0169,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.2,
      "onset_delay_max_s": 0.864,
+     "onset_delay_median_new_alarm_s": 0.624,
      "false_alarms_count_ci95": [
       26.05,
       51.0
@@ -1572,8 +1918,11 @@
      "faulty_anomaly_fraction_min": 0.0305,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.66,
      "onset_delay_max_s": 5.659,
+     "onset_delay_median_new_alarm_s": 0.711,
      "false_alarms_count_ci95": [
       16.98,
       38.1
@@ -1594,9 +1943,21 @@
      9,
      10
     ],
+    "onset_already_active": [
+     4,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     6
+    ],
     "onset_delay_median_s": [
      0.2,
      0.66
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.624,
+     0.711
     ],
     "faulty_anomaly_fraction_mean": [
      0.677,
@@ -1616,8 +1977,11 @@
    "faulty_anomaly_fraction_min": 0.0102,
    "onset_detected": 29,
    "onset_total": 30,
+   "onset_already_active": 12,
+   "onset_detected_new_alarm": 17,
    "onset_delay_median_s": 0.709,
    "onset_delay_max_s": 5.829,
+   "onset_delay_median_new_alarm_s": 0.779,
    "false_alarms_count_ci95": [
     63.44,
     99.57
@@ -1636,8 +2000,11 @@
      "faulty_anomaly_fraction_min": 0.0102,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.711,
      "onset_delay_max_s": 5.829,
+     "onset_delay_median_new_alarm_s": 0.788,
      "false_alarms_count_ci95": [
       20.24,
       42.83
@@ -1656,8 +2023,11 @@
      "faulty_anomaly_fraction_min": 0.0127,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.285,
      "onset_delay_max_s": 0.949,
+     "onset_delay_median_new_alarm_s": 0.709,
      "false_alarms_count_ci95": [
       19.42,
       41.65
@@ -1676,8 +2046,11 @@
      "faulty_anomaly_fraction_min": 0.0254,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.745,
      "onset_delay_max_s": 5.744,
+     "onset_delay_median_new_alarm_s": 0.796,
      "false_alarms_count_ci95": [
       13.0,
       32.1
@@ -1698,9 +2071,21 @@
      9,
      10
     ],
+    "onset_already_active": [
+     4,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     6
+    ],
     "onset_delay_median_s": [
      0.285,
      0.745
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.709,
+     0.796
     ],
     "faulty_anomaly_fraction_mean": [
      0.6534,
@@ -1720,8 +2105,11 @@
    "faulty_anomaly_fraction_min": 0.0102,
    "onset_detected": 29,
    "onset_total": 30,
+   "onset_already_active": 12,
+   "onset_detected_new_alarm": 17,
    "onset_delay_median_s": 0.709,
    "onset_delay_max_s": 5.829,
+   "onset_delay_median_new_alarm_s": 0.779,
    "false_alarms_count_ci95": [
     80.46,
     120.53
@@ -1740,8 +2128,11 @@
      "faulty_anomaly_fraction_min": 0.0102,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.711,
      "onset_delay_max_s": 5.829,
+     "onset_delay_median_new_alarm_s": 0.788,
      "false_alarms_count_ci95": [
       26.89,
       52.16
@@ -1760,8 +2151,11 @@
      "faulty_anomaly_fraction_min": 0.0136,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.285,
      "onset_delay_max_s": 0.949,
+     "onset_delay_median_new_alarm_s": 0.709,
      "false_alarms_count_ci95": [
       25.21,
       49.84
@@ -1780,8 +2174,11 @@
      "faulty_anomaly_fraction_min": 0.0254,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.745,
      "onset_delay_max_s": 5.744,
+     "onset_delay_median_new_alarm_s": 0.796,
      "false_alarms_count_ci95": [
       16.18,
       36.9
@@ -1802,9 +2199,21 @@
      9,
      10
     ],
+    "onset_already_active": [
+     4,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     6
+    ],
     "onset_delay_median_s": [
      0.285,
      0.745
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.709,
+     0.796
     ],
     "faulty_anomaly_fraction_mean": [
      0.6786,
@@ -1824,8 +2233,11 @@
    "faulty_anomaly_fraction_min": 0.0027,
    "onset_detected": 29,
    "onset_total": 30,
+   "onset_already_active": 12,
+   "onset_detected_new_alarm": 17,
    "onset_delay_median_s": 0.88,
    "onset_delay_max_s": 6.0,
+   "onset_delay_median_new_alarm_s": 0.965,
    "false_alarms_count_ci95": [
     63.44,
     99.57
@@ -1844,8 +2256,11 @@
      "faulty_anomaly_fraction_min": 0.0027,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.881,
      "onset_delay_max_s": 6.0,
+     "onset_delay_median_new_alarm_s": 0.959,
      "false_alarms_count_ci95": [
       19.42,
       41.65
@@ -1864,8 +2279,11 @@
      "faulty_anomaly_fraction_min": 0.0051,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.456,
      "onset_delay_max_s": 1.12,
+     "onset_delay_median_new_alarm_s": 0.949,
      "false_alarms_count_ci95": [
       19.42,
       41.65
@@ -1884,8 +2302,11 @@
      "faulty_anomaly_fraction_min": 0.0085,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.916,
      "onset_delay_max_s": 5.915,
+     "onset_delay_median_new_alarm_s": 0.967,
      "false_alarms_count_ci95": [
       13.79,
       33.31
@@ -1906,9 +2327,21 @@
      9,
      10
     ],
+    "onset_already_active": [
+     4,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     6
+    ],
     "onset_delay_median_s": [
      0.456,
      0.916
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.949,
+     0.967
     ],
     "faulty_anomaly_fraction_mean": [
      0.6616,
@@ -1928,8 +2361,11 @@
    "faulty_anomaly_fraction_min": 0.0102,
    "onset_detected": 29,
    "onset_total": 30,
+   "onset_already_active": 12,
+   "onset_detected_new_alarm": 17,
    "onset_delay_median_s": 0.709,
    "onset_delay_max_s": 5.829,
+   "onset_delay_median_new_alarm_s": 0.779,
    "false_alarms_count_ci95": [
     89.5,
     131.49
@@ -1948,8 +2384,11 @@
      "faulty_anomaly_fraction_min": 0.0102,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.711,
      "onset_delay_max_s": 5.829,
+     "onset_delay_median_new_alarm_s": 0.788,
      "false_alarms_count_ci95": [
       28.58,
       54.47
@@ -1968,8 +2407,11 @@
      "faulty_anomaly_fraction_min": 0.0136,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.285,
      "onset_delay_max_s": 0.949,
+     "onset_delay_median_new_alarm_s": 0.709,
      "false_alarms_count_ci95": [
       27.73,
       53.31
@@ -1988,8 +2430,11 @@
      "faulty_anomaly_fraction_min": 0.0305,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.745,
      "onset_delay_max_s": 5.744,
+     "onset_delay_median_new_alarm_s": 0.796,
      "false_alarms_count_ci95": [
       20.24,
       42.83
@@ -2010,9 +2455,21 @@
      9,
      10
     ],
+    "onset_already_active": [
+     4,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     6
+    ],
     "onset_delay_median_s": [
      0.285,
      0.745
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.709,
+     0.796
     ],
     "faulty_anomaly_fraction_mean": [
      0.6904,
@@ -2032,8 +2489,11 @@
    "faulty_anomaly_fraction_min": 0.0,
    "onset_detected": 29,
    "onset_total": 30,
+   "onset_already_active": 12,
+   "onset_detected_new_alarm": 17,
    "onset_delay_median_s": 0.965,
    "onset_delay_max_s": 6.085,
+   "onset_delay_median_new_alarm_s": 1.051,
    "false_alarms_count_ci95": [
     45.79,
     77.23
@@ -2052,8 +2512,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.967,
      "onset_delay_max_s": 6.085,
+     "onset_delay_median_new_alarm_s": 1.044,
      "false_alarms_count_ci95": [
       13.0,
       32.1
@@ -2072,8 +2535,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.541,
      "onset_delay_max_s": 1.205,
+     "onset_delay_median_new_alarm_s": 1.035,
      "false_alarms_count_ci95": [
       13.79,
       33.31
@@ -2092,8 +2558,11 @@
      "faulty_anomaly_fraction_min": 0.0068,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 1.001,
      "onset_delay_max_s": 6.0,
+     "onset_delay_median_new_alarm_s": 1.052,
      "false_alarms_count_ci95": [
       9.9,
       27.22
@@ -2114,9 +2583,21 @@
      9,
      10
     ],
+    "onset_already_active": [
+     4,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     6
+    ],
     "onset_delay_median_s": [
      0.541,
      1.001
+    ],
+    "onset_delay_median_new_alarm_s": [
+     1.035,
+     1.052
     ],
     "faulty_anomaly_fraction_mean": [
      0.6382,
@@ -2136,8 +2617,11 @@
    "faulty_anomaly_fraction_min": 0.0,
    "onset_detected": 27,
    "onset_total": 30,
+   "onset_already_active": 12,
+   "onset_detected_new_alarm": 15,
    "onset_delay_median_s": 0.456,
    "onset_delay_max_s": 2.229,
+   "onset_delay_median_new_alarm_s": 1.205,
    "false_alarms_count_ci95": [
     3.45,
     15.76
@@ -2156,8 +2640,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.968,
      "onset_delay_max_s": 1.477,
+     "onset_delay_median_new_alarm_s": 1.205,
      "false_alarms_count_ci95": [
       0.24,
       7.22
@@ -2176,8 +2663,11 @@
      "faulty_anomaly_fraction_min": 0.0424,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.456,
      "onset_delay_max_s": 1.547,
+     "onset_delay_median_new_alarm_s": 1.12,
      "false_alarms_count_ci95": [
       0.62,
       8.77
@@ -2196,8 +2686,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.883,
      "onset_delay_max_s": 2.229,
+     "onset_delay_median_new_alarm_s": 1.205,
      "false_alarms_count_ci95": [
       0.62,
       8.77
@@ -2218,9 +2711,21 @@
      9,
      9
     ],
+    "onset_already_active": [
+     4,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     5
+    ],
     "onset_delay_median_s": [
      0.456,
      0.968
+    ],
+    "onset_delay_median_new_alarm_s": [
+     1.12,
+     1.205
     ],
     "faulty_anomaly_fraction_mean": [
      0.8488,
@@ -2240,8 +2745,11 @@
    "faulty_anomaly_fraction_min": 0.0,
    "onset_detected": 27,
    "onset_total": 30,
+   "onset_already_active": 12,
+   "onset_detected_new_alarm": 15,
    "onset_delay_median_s": 1.053,
    "onset_delay_max_s": 3.867,
+   "onset_delay_median_new_alarm_s": 1.904,
    "false_alarms_count_ci95": [
     3.45,
     15.76
@@ -2260,8 +2768,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 1.48,
      "onset_delay_max_s": 3.867,
+     "onset_delay_median_new_alarm_s": 2.315,
      "false_alarms_count_ci95": [
       0.24,
       7.22
@@ -2280,8 +2791,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.883,
      "onset_delay_max_s": 2.757,
+     "onset_delay_median_new_alarm_s": 1.632,
      "false_alarms_count_ci95": [
       0.62,
       8.77
@@ -2300,8 +2814,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 1.395,
      "onset_delay_max_s": 2.827,
+     "onset_delay_median_new_alarm_s": 1.904,
      "false_alarms_count_ci95": [
       0.62,
       8.77
@@ -2322,9 +2839,21 @@
      9,
      9
     ],
+    "onset_already_active": [
+     4,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     5
+    ],
     "onset_delay_median_s": [
      0.883,
      1.48
+    ],
+    "onset_delay_median_new_alarm_s": [
+     1.632,
+     2.315
     ],
     "faulty_anomaly_fraction_mean": [
      0.7695,
@@ -2344,8 +2873,11 @@
    "faulty_anomaly_fraction_min": 0.0,
    "onset_detected": 26,
    "onset_total": 30,
+   "onset_already_active": 10,
+   "onset_detected_new_alarm": 16,
    "onset_delay_median_s": 2.111,
    "onset_delay_max_s": 6.853,
+   "onset_delay_median_new_alarm_s": 2.673,
    "false_alarms_count_ci95": [
     3.45,
     15.76
@@ -2364,8 +2896,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 2.248,
      "onset_delay_max_s": 5.061,
+     "onset_delay_median_new_alarm_s": 3.443,
      "false_alarms_count_ci95": [
       0.24,
       7.22
@@ -2384,8 +2919,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 8,
      "onset_total": 10,
+     "onset_already_active": 2,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 1.94,
      "onset_delay_max_s": 6.853,
+     "onset_delay_median_new_alarm_s": 2.452,
      "false_alarms_count_ci95": [
       0.24,
       7.22
@@ -2404,8 +2942,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 2.077,
      "onset_delay_max_s": 4.96,
+     "onset_delay_median_new_alarm_s": 2.672,
      "false_alarms_count_ci95": [
       1.09,
       10.24
@@ -2426,9 +2967,21 @@
      8,
      9
     ],
+    "onset_already_active": [
+     2,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     6
+    ],
     "onset_delay_median_s": [
      1.94,
      2.248
+    ],
+    "onset_delay_median_new_alarm_s": [
+     2.452,
+     3.443
     ],
     "faulty_anomaly_fraction_mean": [
      0.743,
@@ -2448,8 +3001,11 @@
    "faulty_anomaly_fraction_min": 0.0,
    "onset_detected": 22,
    "onset_total": 30,
+   "onset_already_active": 2,
+   "onset_detected_new_alarm": 20,
    "onset_delay_median_s": 2.827,
    "onset_delay_max_s": 8.133,
+   "onset_delay_median_new_alarm_s": 2.912,
    "false_alarms_count_ci95": [
     1.09,
     10.24
@@ -2468,8 +3024,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 7,
      "onset_total": 10,
+     "onset_already_active": 0,
+     "onset_detected_new_alarm": 7,
      "onset_delay_median_s": 2.912,
      "onset_delay_max_s": 6.939,
+     "onset_delay_median_new_alarm_s": 2.912,
      "false_alarms_count_ci95": [
       0.03,
       5.57
@@ -2488,8 +3047,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 7,
      "onset_total": 10,
+     "onset_already_active": 0,
+     "onset_detected_new_alarm": 7,
      "onset_delay_median_s": 2.912,
      "onset_delay_max_s": 8.133,
+     "onset_delay_median_new_alarm_s": 2.912,
      "false_alarms_count_ci95": [
       0.03,
       5.57
@@ -2508,8 +3070,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 8,
      "onset_total": 10,
+     "onset_already_active": 2,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 1.432,
      "onset_delay_max_s": 5.235,
+     "onset_delay_median_new_alarm_s": 3.007,
      "false_alarms_count_ci95": [
       0.24,
       7.22
@@ -2530,9 +3095,21 @@
      7,
      8
     ],
+    "onset_already_active": [
+     0,
+     2
+    ],
+    "onset_detected_new_alarm": [
+     6,
+     7
+    ],
     "onset_delay_median_s": [
      1.432,
      2.912
+    ],
+    "onset_delay_median_new_alarm_s": [
+     2.912,
+     3.007
     ],
     "faulty_anomaly_fraction_mean": [
      0.6738,
@@ -2552,8 +3129,11 @@
    "faulty_anomaly_fraction_min": 0.1051,
    "onset_detected": 29,
    "onset_total": 30,
+   "onset_already_active": 14,
+   "onset_detected_new_alarm": 15,
    "onset_delay_median_s": 0.539,
    "onset_delay_max_s": 5.915,
+   "onset_delay_median_new_alarm_s": 0.693,
    "false_alarms_count_ci95": [
     5.49,
     19.68
@@ -2572,8 +3152,11 @@
      "faulty_anomaly_fraction_min": 0.1559,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.54,
      "onset_delay_max_s": 5.915,
+     "onset_delay_median_new_alarm_s": 0.66,
      "false_alarms_count_ci95": [
       0.62,
       8.77
@@ -2592,8 +3175,11 @@
      "faulty_anomaly_fraction_min": 0.1051,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 6,
+     "onset_detected_new_alarm": 3,
      "onset_delay_median_s": 0.0,
      "onset_delay_max_s": 1.035,
+     "onset_delay_median_new_alarm_s": 0.693,
      "false_alarms_count_ci95": [
       1.62,
       11.67
@@ -2612,8 +3198,11 @@
      "faulty_anomaly_fraction_min": 0.1881,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.584,
      "onset_delay_max_s": 5.829,
+     "onset_delay_median_new_alarm_s": 0.701,
      "false_alarms_count_ci95": [
       0.62,
       8.77
@@ -2634,9 +3223,21 @@
      9,
      10
     ],
+    "onset_already_active": [
+     4,
+     6
+    ],
+    "onset_detected_new_alarm": [
+     3,
+     6
+    ],
     "onset_delay_median_s": [
      0.0,
      0.584
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.66,
+     0.701
     ],
     "faulty_anomaly_fraction_mean": [
      0.8581,
@@ -2656,8 +3257,11 @@
    "faulty_anomaly_fraction_min": 0.0,
    "onset_detected": 27,
    "onset_total": 30,
+   "onset_already_active": 12,
+   "onset_detected_new_alarm": 15,
    "onset_delay_median_s": 0.456,
    "onset_delay_max_s": 1.461,
+   "onset_delay_median_new_alarm_s": 0.965,
    "false_alarms_count_ci95": [
     4.8,
     18.39
@@ -2676,8 +3280,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.797,
      "onset_delay_max_s": 1.221,
+     "onset_delay_median_new_alarm_s": 0.968,
      "false_alarms_count_ci95": [
       0.24,
       7.22
@@ -2696,8 +3303,11 @@
      "faulty_anomaly_fraction_min": 0.0339,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.456,
      "onset_delay_max_s": 1.392,
+     "onset_delay_median_new_alarm_s": 0.864,
      "false_alarms_count_ci95": [
       1.09,
       10.24
@@ -2716,8 +3326,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.797,
      "onset_delay_max_s": 1.461,
+     "onset_delay_median_new_alarm_s": 0.965,
      "false_alarms_count_ci95": [
       1.09,
       10.24
@@ -2738,9 +3351,21 @@
      9,
      9
     ],
+    "onset_already_active": [
+     4,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     5
+    ],
     "onset_delay_median_s": [
      0.456,
      0.797
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.864,
+     0.968
     ],
     "faulty_anomaly_fraction_mean": [
      0.772,
@@ -2760,8 +3385,11 @@
    "faulty_anomaly_fraction_min": 0.0,
    "onset_detected": 27,
    "onset_total": 30,
+   "onset_already_active": 12,
+   "onset_detected_new_alarm": 15,
    "onset_delay_median_s": 0.883,
    "onset_delay_max_s": 4.805,
+   "onset_delay_median_new_alarm_s": 1.392,
    "false_alarms_count_ci95": [
     4.8,
     18.39
@@ -2780,8 +3408,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 1.139,
      "onset_delay_max_s": 4.805,
+     "onset_delay_median_new_alarm_s": 1.461,
      "false_alarms_count_ci95": [
       0.62,
       8.77
@@ -2800,8 +3431,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.712,
      "onset_delay_max_s": 3.013,
+     "onset_delay_median_new_alarm_s": 1.205,
      "false_alarms_count_ci95": [
       0.24,
       7.22
@@ -2820,8 +3454,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 1.139,
      "onset_delay_max_s": 2.845,
+     "onset_delay_median_new_alarm_s": 1.392,
      "false_alarms_count_ci95": [
       1.62,
       11.67
@@ -2842,9 +3479,21 @@
      9,
      9
     ],
+    "onset_already_active": [
+     4,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     5
+    ],
     "onset_delay_median_s": [
      0.712,
      1.139
+    ],
+    "onset_delay_median_new_alarm_s": [
+     1.205,
+     1.461
     ],
     "faulty_anomaly_fraction_mean": [
      0.737,
@@ -2864,8 +3513,11 @@
    "faulty_anomaly_fraction_min": 0.0,
    "onset_detected": 25,
    "onset_total": 30,
+   "onset_already_active": 6,
+   "onset_detected_new_alarm": 19,
    "onset_delay_median_s": 1.736,
    "onset_delay_max_s": 9.739,
+   "onset_delay_median_new_alarm_s": 1.888,
    "false_alarms_count_ci95": [
     2.2,
     13.06
@@ -2884,8 +3536,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 8,
      "onset_total": 10,
+     "onset_already_active": 0,
+     "onset_detected_new_alarm": 8,
      "onset_delay_median_s": 1.94,
      "onset_delay_max_s": 5.147,
+     "onset_delay_median_new_alarm_s": 1.94,
      "false_alarms_count_ci95": [
       0.62,
       8.77
@@ -2904,8 +3559,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 8,
      "onset_total": 10,
+     "onset_already_active": 2,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 1.569,
      "onset_delay_max_s": 7.28,
+     "onset_delay_median_new_alarm_s": 1.859,
      "false_alarms_count_ci95": [
       0.03,
       5.57
@@ -2924,8 +3582,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 1.461,
      "onset_delay_max_s": 9.739,
+     "onset_delay_median_new_alarm_s": 2.501,
      "false_alarms_count_ci95": [
       0.24,
       7.22
@@ -2946,9 +3607,21 @@
      8,
      9
     ],
+    "onset_already_active": [
+     0,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     8
+    ],
     "onset_delay_median_s": [
      1.461,
      1.94
+    ],
+    "onset_delay_median_new_alarm_s": [
+     1.859,
+     2.501
     ],
     "faulty_anomaly_fraction_mean": [
      0.6308,
@@ -2968,8 +3641,11 @@
    "faulty_anomaly_fraction_min": 0.1559,
    "onset_detected": 30,
    "onset_total": 30,
+   "onset_already_active": 14,
+   "onset_detected_new_alarm": 16,
    "onset_delay_median_s": 0.368,
    "onset_delay_max_s": 5.659,
+   "onset_delay_median_new_alarm_s": 0.523,
    "false_alarms_count_ci95": [
     10.67,
     28.45
@@ -2988,8 +3664,11 @@
      "faulty_anomaly_fraction_min": 0.1576,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.369,
      "onset_delay_max_s": 5.573,
+     "onset_delay_median_new_alarm_s": 0.489,
      "false_alarms_count_ci95": [
       1.62,
       11.67
@@ -3008,8 +3687,11 @@
      "faulty_anomaly_fraction_min": 0.1746,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 6,
+     "onset_detected_new_alarm": 4,
      "onset_delay_median_s": 0.0,
      "onset_delay_max_s": 5.659,
+     "onset_delay_median_new_alarm_s": 0.651,
      "false_alarms_count_ci95": [
       2.81,
       14.42
@@ -3028,8 +3710,11 @@
      "faulty_anomaly_fraction_min": 0.1559,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.412,
      "onset_delay_max_s": 5.488,
+     "onset_delay_median_new_alarm_s": 0.489,
      "false_alarms_count_ci95": [
       2.2,
       13.06
@@ -3050,9 +3735,21 @@
      10,
      10
     ],
+    "onset_already_active": [
+     4,
+     6
+    ],
+    "onset_detected_new_alarm": [
+     4,
+     6
+    ],
     "onset_delay_median_s": [
      0.0,
      0.412
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.489,
+     0.651
     ],
     "faulty_anomaly_fraction_mean": [
      0.859,
@@ -3072,8 +3769,11 @@
    "faulty_anomaly_fraction_min": 0.0271,
    "onset_detected": 29,
    "onset_total": 30,
+   "onset_already_active": 14,
+   "onset_detected_new_alarm": 15,
    "onset_delay_median_s": 0.453,
    "onset_delay_max_s": 5.744,
+   "onset_delay_median_new_alarm_s": 0.608,
    "false_alarms_count_ci95": [
     9.15,
     25.98
@@ -3092,8 +3792,11 @@
      "faulty_anomaly_fraction_min": 0.0271,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.497,
      "onset_delay_max_s": 5.744,
+     "onset_delay_median_new_alarm_s": 0.617,
      "false_alarms_count_ci95": [
       1.09,
       10.24
@@ -3112,8 +3815,11 @@
      "faulty_anomaly_fraction_min": 0.0678,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 6,
+     "onset_detected_new_alarm": 3,
      "onset_delay_median_s": 0.0,
      "onset_delay_max_s": 0.949,
+     "onset_delay_median_new_alarm_s": 0.608,
      "false_alarms_count_ci95": [
       2.81,
       14.42
@@ -3132,8 +3838,11 @@
      "faulty_anomaly_fraction_min": 0.0932,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.54,
      "onset_delay_max_s": 5.659,
+     "onset_delay_median_new_alarm_s": 0.617,
      "false_alarms_count_ci95": [
       1.62,
       11.67
@@ -3154,9 +3863,21 @@
      9,
      10
     ],
+    "onset_already_active": [
+     4,
+     6
+    ],
+    "onset_detected_new_alarm": [
+     3,
+     6
+    ],
     "onset_delay_median_s": [
      0.0,
      0.54
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.608,
+     0.617
     ],
     "faulty_anomaly_fraction_mean": [
      0.7826,
@@ -3176,8 +3897,11 @@
    "faulty_anomaly_fraction_min": 0.0082,
    "onset_detected": 29,
    "onset_total": 30,
+   "onset_already_active": 12,
+   "onset_detected_new_alarm": 17,
    "onset_delay_median_s": 0.624,
    "onset_delay_max_s": 6.085,
+   "onset_delay_median_new_alarm_s": 0.712,
    "false_alarms_count_ci95": [
     11.44,
     29.67
@@ -3196,8 +3920,11 @@
      "faulty_anomaly_fraction_min": 0.0082,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.625,
      "onset_delay_max_s": 6.0,
+     "onset_delay_median_new_alarm_s": 0.745,
      "false_alarms_count_ci95": [
       3.45,
       15.76
@@ -3216,8 +3943,11 @@
      "faulty_anomaly_fraction_min": 0.0091,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.456,
      "onset_delay_max_s": 1.477,
+     "onset_delay_median_new_alarm_s": 0.693,
      "false_alarms_count_ci95": [
       0.24,
       7.22
@@ -3236,8 +3966,11 @@
      "faulty_anomaly_fraction_min": 0.0288,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.701,
      "onset_delay_max_s": 6.085,
+     "onset_delay_median_new_alarm_s": 0.755,
      "false_alarms_count_ci95": [
       4.12,
       17.08
@@ -3258,9 +3991,21 @@
      9,
      10
     ],
+    "onset_already_active": [
+     4,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     6
+    ],
     "onset_delay_median_s": [
      0.456,
      0.701
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.693,
+     0.755
     ],
     "faulty_anomaly_fraction_mean": [
      0.7293,
@@ -3280,8 +4025,11 @@
    "faulty_anomaly_fraction_min": 0.0,
    "onset_detected": 27,
    "onset_total": 30,
+   "onset_already_active": 8,
+   "onset_detected_new_alarm": 19,
    "onset_delay_median_s": 0.779,
    "onset_delay_max_s": 6.939,
+   "onset_delay_median_new_alarm_s": 0.965,
    "false_alarms_count_ci95": [
     6.2,
     20.96
@@ -3300,8 +4048,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 2,
+     "onset_detected_new_alarm": 7,
      "onset_delay_median_s": 0.864,
      "onset_delay_max_s": 4.891,
+     "onset_delay_median_new_alarm_s": 1.053,
      "false_alarms_count_ci95": [
       1.09,
       10.24
@@ -3320,8 +4071,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 2,
+     "onset_detected_new_alarm": 7,
      "onset_delay_median_s": 0.627,
      "onset_delay_max_s": 6.939,
+     "onset_delay_median_new_alarm_s": 0.779,
      "false_alarms_count_ci95": [
       0.62,
       8.77
@@ -3340,8 +4094,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.779,
      "onset_delay_max_s": 3.101,
+     "onset_delay_median_new_alarm_s": 0.968,
      "false_alarms_count_ci95": [
       1.62,
       11.67
@@ -3362,9 +4119,21 @@
      9,
      9
     ],
+    "onset_already_active": [
+     2,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     7
+    ],
     "onset_delay_median_s": [
      0.627,
      0.864
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.779,
+     1.053
     ],
     "faulty_anomaly_fraction_mean": [
      0.5992,
@@ -3384,8 +4153,11 @@
    "faulty_anomaly_fraction_min": 0.1559,
    "onset_detected": 30,
    "onset_total": 30,
+   "onset_already_active": 14,
+   "onset_detected_new_alarm": 16,
    "onset_delay_median_s": 0.284,
    "onset_delay_max_s": 5.488,
+   "onset_delay_median_new_alarm_s": 0.437,
    "false_alarms_count_ci95": [
     18.61,
     40.47
@@ -3404,8 +4176,11 @@
      "faulty_anomaly_fraction_min": 0.1559,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.327,
      "onset_delay_max_s": 5.488,
+     "onset_delay_median_new_alarm_s": 0.447,
      "false_alarms_count_ci95": [
       4.12,
       17.08
@@ -3424,8 +4199,11 @@
      "faulty_anomaly_fraction_min": 0.1644,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 6,
+     "onset_detected_new_alarm": 4,
      "onset_delay_median_s": 0.0,
      "onset_delay_max_s": 5.488,
+     "onset_delay_median_new_alarm_s": 0.523,
      "false_alarms_count_ci95": [
       4.12,
       17.08
@@ -3444,8 +4222,11 @@
      "faulty_anomaly_fraction_min": 0.1746,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.327,
      "onset_delay_max_s": 2.757,
+     "onset_delay_median_new_alarm_s": 0.404,
      "false_alarms_count_ci95": [
       4.8,
       18.39
@@ -3466,9 +4247,21 @@
      10,
      10
     ],
+    "onset_already_active": [
+     4,
+     6
+    ],
+    "onset_detected_new_alarm": [
+     4,
+     6
+    ],
     "onset_delay_median_s": [
      0.0,
      0.327
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.404,
+     0.523
     ],
     "faulty_anomaly_fraction_mean": [
      0.8469,
@@ -3488,8 +4281,11 @@
    "faulty_anomaly_fraction_min": 0.0508,
    "onset_detected": 29,
    "onset_total": 30,
+   "onset_already_active": 12,
+   "onset_detected_new_alarm": 17,
    "onset_delay_median_s": 0.368,
    "onset_delay_max_s": 5.573,
+   "onset_delay_median_new_alarm_s": 0.523,
    "false_alarms_count_ci95": [
     14.58,
     34.51
@@ -3508,8 +4304,11 @@
      "faulty_anomaly_fraction_min": 0.0508,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.412,
      "onset_delay_max_s": 5.573,
+     "onset_delay_median_new_alarm_s": 0.532,
      "false_alarms_count_ci95": [
       3.45,
       15.76
@@ -3528,8 +4327,11 @@
      "faulty_anomaly_fraction_min": 0.0661,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.115,
      "onset_delay_max_s": 0.779,
+     "onset_delay_median_new_alarm_s": 0.453,
      "false_alarms_count_ci95": [
       3.45,
       15.76
@@ -3548,8 +4350,11 @@
      "faulty_anomaly_fraction_min": 0.0966,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.455,
      "onset_delay_max_s": 5.488,
+     "onset_delay_median_new_alarm_s": 0.532,
      "false_alarms_count_ci95": [
       2.81,
       14.42
@@ -3570,9 +4375,21 @@
      9,
      10
     ],
+    "onset_already_active": [
+     4,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     6
+    ],
     "onset_delay_median_s": [
      0.115,
      0.455
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.453,
+     0.532
     ],
     "faulty_anomaly_fraction_mean": [
      0.7918,
@@ -3592,8 +4409,11 @@
    "faulty_anomaly_fraction_min": 0.0169,
    "onset_detected": 29,
    "onset_total": 30,
+   "onset_already_active": 12,
+   "onset_detected_new_alarm": 17,
    "onset_delay_median_s": 0.456,
    "onset_delay_max_s": 5.744,
+   "onset_delay_median_new_alarm_s": 0.541,
    "false_alarms_count_ci95": [
     26.89,
     52.16
@@ -3612,8 +4432,11 @@
      "faulty_anomaly_fraction_min": 0.0169,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.488,
      "onset_delay_max_s": 5.744,
+     "onset_delay_median_new_alarm_s": 0.584,
      "false_alarms_count_ci95": [
       9.9,
       27.22
@@ -3632,8 +4455,11 @@
      "faulty_anomaly_fraction_min": 0.0282,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.456,
      "onset_delay_max_s": 0.949,
+     "onset_delay_median_new_alarm_s": 0.523,
      "false_alarms_count_ci95": [
       4.12,
       17.08
@@ -3652,8 +4478,11 @@
      "faulty_anomaly_fraction_min": 0.0424,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.54,
      "onset_delay_max_s": 5.659,
+     "onset_delay_median_new_alarm_s": 0.617,
      "false_alarms_count_ci95": [
       6.2,
       20.96
@@ -3674,9 +4503,21 @@
      9,
      10
     ],
+    "onset_already_active": [
+     4,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     6
+    ],
     "onset_delay_median_s": [
      0.456,
      0.54
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.523,
+     0.617
     ],
     "faulty_anomaly_fraction_mean": [
      0.7149,
@@ -3696,8 +4537,11 @@
    "faulty_anomaly_fraction_min": 0.0,
    "onset_detected": 27,
    "onset_total": 30,
+   "onset_already_active": 12,
+   "onset_detected_new_alarm": 15,
    "onset_delay_median_s": 0.541,
    "onset_delay_max_s": 6.768,
+   "onset_delay_median_new_alarm_s": 0.712,
    "false_alarms_count_ci95": [
     14.58,
     34.51
@@ -3716,8 +4560,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.539,
      "onset_delay_max_s": 2.76,
+     "onset_delay_median_new_alarm_s": 0.712,
      "false_alarms_count_ci95": [
       2.81,
       14.42
@@ -3736,8 +4583,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.541,
      "onset_delay_max_s": 6.768,
+     "onset_delay_median_new_alarm_s": 0.627,
      "false_alarms_count_ci95": [
       2.81,
       14.42
@@ -3756,8 +4606,11 @@
      "faulty_anomaly_fraction_min": 0.0068,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.624,
      "onset_delay_max_s": 3.016,
+     "onset_delay_median_new_alarm_s": 0.712,
      "false_alarms_count_ci95": [
       4.12,
       17.08
@@ -3778,9 +4631,21 @@
      9,
      9
     ],
+    "onset_already_active": [
+     4,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     5
+    ],
     "onset_delay_median_s": [
      0.539,
      0.624
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.627,
+     0.712
     ],
     "faulty_anomaly_fraction_mean": [
      0.6137,
@@ -3800,8 +4665,11 @@
    "faulty_anomaly_fraction_min": 0.1847,
    "onset_detected": 30,
    "onset_total": 30,
+   "onset_already_active": 14,
+   "onset_detected_new_alarm": 16,
    "onset_delay_median_s": 0.283,
    "onset_delay_max_s": 5.488,
+   "onset_delay_median_new_alarm_s": 0.369,
    "false_alarms_count_ci95": [
     37.97,
     67.06
@@ -3820,8 +4688,11 @@
      "faulty_anomaly_fraction_min": 0.1847,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.284,
      "onset_delay_max_s": 5.403,
+     "onset_delay_median_new_alarm_s": 0.361,
      "false_alarms_count_ci95": [
       9.9,
       27.22
@@ -3840,8 +4711,11 @@
      "faulty_anomaly_fraction_min": 0.1847,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 6,
+     "onset_detected_new_alarm": 4,
      "onset_delay_median_s": 0.0,
      "onset_delay_max_s": 5.488,
+     "onset_delay_median_new_alarm_s": 0.395,
      "false_alarms_count_ci95": [
       9.15,
       25.98
@@ -3860,8 +4734,11 @@
      "faulty_anomaly_fraction_min": 0.2,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.319,
      "onset_delay_max_s": 2.672,
+     "onset_delay_median_new_alarm_s": 0.369,
      "false_alarms_count_ci95": [
       10.67,
       28.45
@@ -3882,9 +4759,21 @@
      10,
      10
     ],
+    "onset_already_active": [
+     4,
+     6
+    ],
+    "onset_detected_new_alarm": [
+     4,
+     6
+    ],
     "onset_delay_median_s": [
      0.0,
      0.319
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.361,
+     0.395
     ],
     "faulty_anomaly_fraction_mean": [
      0.845,
@@ -3904,8 +4793,11 @@
    "faulty_anomaly_fraction_min": 0.0831,
    "onset_detected": 30,
    "onset_total": 30,
+   "onset_already_active": 14,
+   "onset_detected_new_alarm": 16,
    "onset_delay_median_s": 0.325,
    "onset_delay_max_s": 5.573,
+   "onset_delay_median_new_alarm_s": 0.447,
    "false_alarms_count_ci95": [
     32.82,
     60.21
@@ -3924,8 +4816,11 @@
      "faulty_anomaly_fraction_min": 0.0847,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.327,
      "onset_delay_max_s": 5.488,
+     "onset_delay_median_new_alarm_s": 0.447,
      "false_alarms_count_ci95": [
       9.15,
       25.98
@@ -3944,8 +4839,11 @@
      "faulty_anomaly_fraction_min": 0.1034,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 6,
+     "onset_detected_new_alarm": 4,
      "onset_delay_median_s": 0.0,
      "onset_delay_max_s": 5.573,
+     "onset_delay_median_new_alarm_s": 0.523,
      "false_alarms_count_ci95": [
       7.65,
       23.49
@@ -3964,8 +4862,11 @@
      "faulty_anomaly_fraction_min": 0.0831,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.369,
      "onset_delay_max_s": 5.488,
+     "onset_delay_median_new_alarm_s": 0.447,
      "false_alarms_count_ci95": [
       8.4,
       24.74
@@ -3986,9 +4887,21 @@
      10,
      10
     ],
+    "onset_already_active": [
+     4,
+     6
+    ],
+    "onset_detected_new_alarm": [
+     4,
+     6
+    ],
     "onset_delay_median_s": [
      0.0,
      0.369
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.447,
+     0.523
     ],
     "faulty_anomaly_fraction_mean": [
      0.7954,
@@ -4008,8 +4921,11 @@
    "faulty_anomaly_fraction_min": 0.022,
    "onset_detected": 29,
    "onset_total": 30,
+   "onset_already_active": 12,
+   "onset_detected_new_alarm": 17,
    "onset_delay_median_s": 0.371,
    "onset_delay_max_s": 5.573,
+   "onset_delay_median_new_alarm_s": 0.456,
    "false_alarms_count_ci95": [
     50.17,
     82.85
@@ -4028,8 +4944,11 @@
      "faulty_anomaly_fraction_min": 0.022,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.403,
      "onset_delay_max_s": 5.573,
+     "onset_delay_median_new_alarm_s": 0.499,
      "false_alarms_count_ci95": [
       14.58,
       34.51
@@ -4048,8 +4967,11 @@
      "faulty_anomaly_fraction_min": 0.0339,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.371,
      "onset_delay_max_s": 0.864,
+     "onset_delay_median_new_alarm_s": 0.437,
      "false_alarms_count_ci95": [
       11.44,
       29.67
@@ -4068,8 +4990,11 @@
      "faulty_anomaly_fraction_min": 0.0492,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.445,
      "onset_delay_max_s": 5.488,
+     "onset_delay_median_new_alarm_s": 0.456,
      "false_alarms_count_ci95": [
       14.58,
       34.51
@@ -4090,9 +5015,21 @@
      9,
      10
     ],
+    "onset_already_active": [
+     4,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     6
+    ],
     "onset_delay_median_s": [
      0.371,
      0.445
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.437,
+     0.499
     ],
     "faulty_anomaly_fraction_mean": [
      0.7104,
@@ -4112,8 +5049,11 @@
    "faulty_anomaly_fraction_min": 0.0045,
    "onset_detected": 29,
    "onset_total": 30,
+   "onset_already_active": 12,
+   "onset_detected_new_alarm": 17,
    "onset_delay_median_s": 0.453,
    "onset_delay_max_s": 5.659,
+   "onset_delay_median_new_alarm_s": 0.541,
    "false_alarms_count_ci95": [
     33.68,
     61.36
@@ -4132,8 +5072,11 @@
      "faulty_anomaly_fraction_min": 0.0127,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.488,
      "onset_delay_max_s": 5.659,
+     "onset_delay_median_new_alarm_s": 0.584,
      "false_alarms_count_ci95": [
       7.65,
       23.49
@@ -4152,8 +5095,11 @@
      "faulty_anomaly_fraction_min": 0.0045,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.453,
      "onset_delay_max_s": 1.035,
+     "onset_delay_median_new_alarm_s": 0.456,
      "false_alarms_count_ci95": [
       8.4,
       24.74
@@ -4172,8 +5118,11 @@
      "faulty_anomaly_fraction_min": 0.0237,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.488,
      "onset_delay_max_s": 5.659,
+     "onset_delay_median_new_alarm_s": 0.584,
      "false_alarms_count_ci95": [
       9.9,
       27.22
@@ -4194,9 +5143,21 @@
      9,
      10
     ],
+    "onset_already_active": [
+     4,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     6
+    ],
     "onset_delay_median_s": [
      0.453,
      0.488
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.456,
+     0.584
     ],
     "faulty_anomaly_fraction_mean": [
      0.6141,
@@ -4216,8 +5177,11 @@
    "faulty_anomaly_fraction_min": 0.0441,
    "onset_detected": 29,
    "onset_total": 30,
+   "onset_already_active": 12,
+   "onset_detected_new_alarm": 17,
    "onset_delay_median_s": 0.283,
    "onset_delay_max_s": 5.488,
+   "onset_delay_median_new_alarm_s": 0.437,
    "false_alarms_count_ci95": [
     67.0,
     104.0
@@ -4236,8 +5200,11 @@
      "faulty_anomaly_fraction_min": 0.0492,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.327,
      "onset_delay_max_s": 5.488,
+     "onset_delay_median_new_alarm_s": 0.447,
      "false_alarms_count_ci95": [
       21.89,
       45.17
@@ -4256,8 +5223,11 @@
      "faulty_anomaly_fraction_min": 0.0441,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.029,
      "onset_delay_max_s": 0.779,
+     "onset_delay_median_new_alarm_s": 0.368,
      "false_alarms_count_ci95": [
       16.18,
       36.9
@@ -4276,8 +5246,11 @@
      "faulty_anomaly_fraction_min": 0.0525,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.369,
      "onset_delay_max_s": 5.488,
+     "onset_delay_median_new_alarm_s": 0.447,
      "false_alarms_count_ci95": [
       17.79,
       39.28
@@ -4298,9 +5271,21 @@
      9,
      10
     ],
+    "onset_already_active": [
+     4,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     6
+    ],
     "onset_delay_median_s": [
      0.029,
      0.369
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.368,
+     0.447
     ],
     "faulty_anomaly_fraction_mean": [
      0.7275,
@@ -4320,8 +5305,11 @@
    "faulty_anomaly_fraction_min": 0.0305,
    "onset_detected": 29,
    "onset_total": 30,
+   "onset_already_active": 12,
+   "onset_detected_new_alarm": 17,
    "onset_delay_median_s": 0.371,
    "onset_delay_max_s": 5.573,
+   "onset_delay_median_new_alarm_s": 0.456,
    "false_alarms_count_ci95": [
     34.53,
     62.5
@@ -4340,8 +5328,11 @@
      "faulty_anomaly_fraction_min": 0.0305,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.403,
      "onset_delay_max_s": 5.573,
+     "onset_delay_median_new_alarm_s": 0.499,
      "false_alarms_count_ci95": [
       9.15,
       25.98
@@ -4360,8 +5351,11 @@
      "faulty_anomaly_fraction_min": 0.0424,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.285,
      "onset_delay_max_s": 0.864,
+     "onset_delay_median_new_alarm_s": 0.437,
      "false_alarms_count_ci95": [
       7.65,
       23.49
@@ -4380,8 +5374,11 @@
      "faulty_anomaly_fraction_min": 0.0525,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.445,
      "onset_delay_max_s": 5.488,
+     "onset_delay_median_new_alarm_s": 0.499,
      "false_alarms_count_ci95": [
       9.9,
       27.22
@@ -4402,9 +5399,21 @@
      9,
      10
     ],
+    "onset_already_active": [
+     4,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     6
+    ],
     "onset_delay_median_s": [
      0.285,
      0.445
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.437,
+     0.499
     ],
     "faulty_anomaly_fraction_mean": [
      0.7333,
@@ -4424,8 +5433,11 @@
    "faulty_anomaly_fraction_min": 0.0254,
    "onset_detected": 29,
    "onset_total": 30,
+   "onset_already_active": 12,
+   "onset_detected_new_alarm": 17,
    "onset_delay_median_s": 0.456,
    "onset_delay_max_s": 5.659,
+   "onset_delay_median_new_alarm_s": 0.541,
    "false_alarms_count_ci95": [
     12.22,
     30.89
@@ -4444,8 +5456,11 @@
      "faulty_anomaly_fraction_min": 0.0254,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.488,
      "onset_delay_max_s": 5.659,
+     "onset_delay_median_new_alarm_s": 0.627,
      "false_alarms_count_ci95": [
       3.45,
       15.76
@@ -4464,8 +5479,11 @@
      "faulty_anomaly_fraction_min": 0.0337,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.456,
      "onset_delay_max_s": 1.035,
+     "onset_delay_median_new_alarm_s": 0.523,
      "false_alarms_count_ci95": [
       2.81,
       14.42
@@ -4484,8 +5502,11 @@
      "faulty_anomaly_fraction_min": 0.0729,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.54,
      "onset_delay_max_s": 5.659,
+     "onset_delay_median_new_alarm_s": 0.617,
      "false_alarms_count_ci95": [
       1.62,
       11.67
@@ -4506,9 +5527,21 @@
      9,
      10
     ],
+    "onset_already_active": [
+     4,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     6
+    ],
     "onset_delay_median_s": [
      0.456,
      0.54
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.523,
+     0.627
     ],
     "faulty_anomaly_fraction_mean": [
      0.7549,
@@ -4528,8 +5561,11 @@
    "faulty_anomaly_fraction_min": 0.0,
    "onset_detected": 29,
    "onset_total": 30,
+   "onset_already_active": 12,
+   "onset_detected_new_alarm": 17,
    "onset_delay_median_s": 0.541,
    "onset_delay_max_s": 5.915,
+   "onset_delay_median_new_alarm_s": 0.712,
    "false_alarms_count_ci95": [
     6.2,
     20.96
@@ -4548,8 +5584,11 @@
      "faulty_anomaly_fraction_min": 0.0091,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.573,
      "onset_delay_max_s": 5.915,
+     "onset_delay_median_new_alarm_s": 0.755,
      "false_alarms_count_ci95": [
       1.62,
       11.67
@@ -4568,8 +5607,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.541,
      "onset_delay_max_s": 1.205,
+     "onset_delay_median_new_alarm_s": 0.608,
      "false_alarms_count_ci95": [
       0.24,
       7.22
@@ -4588,8 +5630,11 @@
      "faulty_anomaly_fraction_min": 0.0407,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.659,
      "onset_delay_max_s": 5.829,
+     "onset_delay_median_new_alarm_s": 0.755,
      "false_alarms_count_ci95": [
       1.62,
       11.67
@@ -4610,9 +5655,21 @@
      9,
      10
     ],
+    "onset_already_active": [
+     4,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     6
+    ],
     "onset_delay_median_s": [
      0.541,
      0.659
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.608,
+     0.755
     ],
     "faulty_anomaly_fraction_mean": [
      0.7588,
@@ -4632,8 +5689,11 @@
    "faulty_anomaly_fraction_min": 0.0,
    "onset_detected": 29,
    "onset_total": 30,
+   "onset_already_active": 12,
+   "onset_detected_new_alarm": 17,
    "onset_delay_median_s": 0.693,
    "onset_delay_max_s": 6.085,
+   "onset_delay_median_new_alarm_s": 0.797,
    "false_alarms_count_ci95": [
     4.12,
     17.08
@@ -4652,8 +5712,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.744,
      "onset_delay_max_s": 6.085,
+     "onset_delay_median_new_alarm_s": 0.883,
      "false_alarms_count_ci95": [
       1.09,
       10.24
@@ -4672,8 +5735,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.627,
      "onset_delay_max_s": 1.392,
+     "onset_delay_median_new_alarm_s": 0.712,
      "false_alarms_count_ci95": [
       0.24,
       7.22
@@ -4692,8 +5758,11 @@
      "faulty_anomaly_fraction_min": 0.0339,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.701,
      "onset_delay_max_s": 6.085,
+     "onset_delay_median_new_alarm_s": 0.925,
      "false_alarms_count_ci95": [
       0.62,
       8.77
@@ -4714,9 +5783,21 @@
      9,
      10
     ],
+    "onset_already_active": [
+     4,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     6
+    ],
     "onset_delay_median_s": [
      0.627,
      0.744
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.712,
+     0.925
     ],
     "faulty_anomaly_fraction_mean": [
      0.7592,
@@ -4736,8 +5817,11 @@
    "faulty_anomaly_fraction_min": 0.0,
    "onset_detected": 27,
    "onset_total": 30,
+   "onset_already_active": 12,
+   "onset_detected_new_alarm": 15,
    "onset_delay_median_s": 0.864,
    "onset_delay_max_s": 3.013,
+   "onset_delay_median_new_alarm_s": 1.053,
    "false_alarms_count_ci95": [
     2.81,
     14.42
@@ -4756,8 +5840,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.864,
      "onset_delay_max_s": 3.013,
+     "onset_delay_median_new_alarm_s": 1.291,
      "false_alarms_count_ci95": [
       0.62,
       8.77
@@ -4776,8 +5863,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.864,
      "onset_delay_max_s": 2.331,
+     "onset_delay_median_new_alarm_s": 0.968,
      "false_alarms_count_ci95": [
       0.24,
       7.22
@@ -4796,8 +5886,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.864,
      "onset_delay_max_s": 2.4,
+     "onset_delay_median_new_alarm_s": 1.053,
      "false_alarms_count_ci95": [
       0.24,
       7.22
@@ -4818,9 +5911,21 @@
      9,
      9
     ],
+    "onset_already_active": [
+     4,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     5
+    ],
     "onset_delay_median_s": [
      0.864,
      0.864
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.968,
+     1.291
     ],
     "faulty_anomaly_fraction_mean": [
      0.7527,
@@ -4840,8 +5945,11 @@
    "faulty_anomaly_fraction_min": 0.0153,
    "onset_detected": 29,
    "onset_total": 30,
+   "onset_already_active": 12,
+   "onset_detected_new_alarm": 17,
    "onset_delay_median_s": 0.437,
    "onset_delay_max_s": 5.573,
+   "onset_delay_median_new_alarm_s": 0.456,
    "false_alarms_count_ci95": [
     54.57,
     88.44
@@ -4860,8 +5968,11 @@
      "faulty_anomaly_fraction_min": 0.0153,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.403,
      "onset_delay_max_s": 5.573,
+     "onset_delay_median_new_alarm_s": 0.499,
      "false_alarms_count_ci95": [
       14.58,
       34.51
@@ -4880,8 +5991,11 @@
      "faulty_anomaly_fraction_min": 0.0173,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.437,
      "onset_delay_max_s": 0.949,
+     "onset_delay_median_new_alarm_s": 0.456,
      "false_alarms_count_ci95": [
       15.38,
       35.71
@@ -4900,8 +6014,11 @@
      "faulty_anomaly_fraction_min": 0.0373,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.445,
      "onset_delay_max_s": 5.573,
+     "onset_delay_median_new_alarm_s": 0.499,
      "false_alarms_count_ci95": [
       14.58,
       34.51
@@ -4922,9 +6039,21 @@
      9,
      10
     ],
+    "onset_already_active": [
+     4,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     6
+    ],
     "onset_delay_median_s": [
      0.403,
      0.445
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.456,
+     0.499
     ],
     "faulty_anomaly_fraction_mean": [
      0.6376,
@@ -4944,8 +6073,11 @@
    "faulty_anomaly_fraction_min": 0.0109,
    "onset_detected": 29,
    "onset_total": 30,
+   "onset_already_active": 12,
+   "onset_detected_new_alarm": 17,
    "onset_delay_median_s": 0.523,
    "onset_delay_max_s": 5.659,
+   "onset_delay_median_new_alarm_s": 0.541,
    "false_alarms_count_ci95": [
     31.97,
     59.07
@@ -4964,8 +6096,11 @@
      "faulty_anomaly_fraction_min": 0.0136,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.488,
      "onset_delay_max_s": 5.659,
+     "onset_delay_median_new_alarm_s": 0.584,
      "false_alarms_count_ci95": [
       9.15,
       25.98
@@ -4984,8 +6119,11 @@
      "faulty_anomaly_fraction_min": 0.0109,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.523,
      "onset_delay_max_s": 1.035,
+     "onset_delay_median_new_alarm_s": 0.541,
      "false_alarms_count_ci95": [
       7.65,
       23.49
@@ -5004,8 +6142,11 @@
      "faulty_anomaly_fraction_min": 0.0356,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.488,
      "onset_delay_max_s": 5.659,
+     "onset_delay_median_new_alarm_s": 0.584,
      "false_alarms_count_ci95": [
       7.65,
       23.49
@@ -5026,9 +6167,21 @@
      9,
      10
     ],
+    "onset_already_active": [
+     4,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     6
+    ],
     "onset_delay_median_s": [
      0.488,
      0.523
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.541,
+     0.584
     ],
     "faulty_anomaly_fraction_mean": [
      0.6415,
@@ -5048,8 +6201,11 @@
    "faulty_anomaly_fraction_min": 0.0,
    "onset_detected": 28,
    "onset_total": 30,
+   "onset_already_active": 10,
+   "onset_detected_new_alarm": 18,
    "onset_delay_median_s": 0.608,
    "onset_delay_max_s": 6.853,
+   "onset_delay_median_new_alarm_s": 0.712,
    "false_alarms_count_ci95": [
     9.9,
     27.22
@@ -5068,8 +6224,11 @@
      "faulty_anomaly_fraction_min": 0.0055,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.573,
      "onset_delay_max_s": 6.085,
+     "onset_delay_median_new_alarm_s": 0.797,
      "false_alarms_count_ci95": [
       2.2,
       13.06
@@ -5088,8 +6247,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 2,
+     "onset_detected_new_alarm": 7,
      "onset_delay_median_s": 0.608,
      "onset_delay_max_s": 6.853,
+     "onset_delay_median_new_alarm_s": 0.627,
      "false_alarms_count_ci95": [
       1.09,
       10.24
@@ -5108,8 +6270,11 @@
      "faulty_anomaly_fraction_min": 0.0085,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.624,
      "onset_delay_max_s": 1.461,
+     "onset_delay_median_new_alarm_s": 0.797,
      "false_alarms_count_ci95": [
       2.81,
       14.42
@@ -5130,9 +6295,21 @@
      9,
      10
     ],
+    "onset_already_active": [
+     2,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     7
+    ],
     "onset_delay_median_s": [
      0.573,
      0.624
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.627,
+     0.797
     ],
     "faulty_anomaly_fraction_mean": [
      0.6589,
@@ -5152,8 +6329,11 @@
    "faulty_anomaly_fraction_min": 0.0,
    "onset_detected": 26,
    "onset_total": 30,
+   "onset_already_active": 10,
+   "onset_detected_new_alarm": 16,
    "onset_delay_median_s": 0.745,
    "onset_delay_max_s": 7.109,
+   "onset_delay_median_new_alarm_s": 0.968,
    "false_alarms_count_ci95": [
     2.81,
     14.42
@@ -5172,8 +6352,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.693,
      "onset_delay_max_s": 4.976,
+     "onset_delay_median_new_alarm_s": 1.205,
      "false_alarms_count_ci95": [
       0.24,
       7.22
@@ -5192,8 +6375,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 8,
      "onset_total": 10,
+     "onset_already_active": 2,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.801,
      "onset_delay_max_s": 7.109,
+     "onset_delay_median_new_alarm_s": 0.929,
      "false_alarms_count_ci95": [
       0.24,
       7.22
@@ -5212,8 +6398,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.779,
      "onset_delay_max_s": 3.101,
+     "onset_delay_median_new_alarm_s": 0.968,
      "false_alarms_count_ci95": [
       0.62,
       8.77
@@ -5234,9 +6423,21 @@
      8,
      9
     ],
+    "onset_already_active": [
+     2,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     6
+    ],
     "onset_delay_median_s": [
      0.693,
      0.801
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.929,
+     1.205
     ],
     "faulty_anomaly_fraction_mean": [
      0.6569,
@@ -5256,8 +6457,11 @@
    "faulty_anomaly_fraction_min": 0.0,
    "onset_detected": 26,
    "onset_total": 30,
+   "onset_already_active": 8,
+   "onset_detected_new_alarm": 18,
    "onset_delay_median_s": 0.873,
    "onset_delay_max_s": 7.28,
+   "onset_delay_median_new_alarm_s": 1.139,
    "false_alarms_count_ci95": [
     2.81,
     14.42
@@ -5276,8 +6480,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 2,
+     "onset_detected_new_alarm": 7,
      "onset_delay_median_s": 0.864,
      "onset_delay_max_s": 5.061,
+     "onset_delay_median_new_alarm_s": 1.139,
      "false_alarms_count_ci95": [
       0.24,
       7.22
@@ -5296,8 +6503,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 8,
      "onset_total": 10,
+     "onset_already_active": 2,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.972,
      "onset_delay_max_s": 7.28,
+     "onset_delay_median_new_alarm_s": 1.1,
      "false_alarms_count_ci95": [
       0.24,
       7.22
@@ -5316,8 +6526,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.864,
      "onset_delay_max_s": 3.272,
+     "onset_delay_median_new_alarm_s": 1.139,
      "false_alarms_count_ci95": [
       0.62,
       8.77
@@ -5338,9 +6551,21 @@
      8,
      9
     ],
+    "onset_already_active": [
+     2,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     7
+    ],
     "onset_delay_median_s": [
      0.864,
      0.972
+    ],
+    "onset_delay_median_new_alarm_s": [
+     1.1,
+     1.139
     ],
     "faulty_anomaly_fraction_mean": [
      0.6523,
@@ -5360,8 +6585,11 @@
    "faulty_anomaly_fraction_min": 0.0,
    "onset_detected": 25,
    "onset_total": 30,
+   "onset_already_active": 6,
+   "onset_detected_new_alarm": 19,
    "onset_delay_median_s": 1.205,
    "onset_delay_max_s": 9.653,
+   "onset_delay_median_new_alarm_s": 1.395,
    "false_alarms_count_ci95": [
     1.62,
     11.67
@@ -5380,8 +6608,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 8,
      "onset_total": 10,
+     "onset_already_active": 0,
+     "onset_detected_new_alarm": 8,
      "onset_delay_median_s": 1.356,
      "onset_delay_max_s": 6.597,
+     "onset_delay_median_new_alarm_s": 1.356,
      "false_alarms_count_ci95": [
       0.24,
       7.22
@@ -5400,8 +6631,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 8,
      "onset_total": 10,
+     "onset_already_active": 2,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 1.224,
      "onset_delay_max_s": 7.621,
+     "onset_delay_median_new_alarm_s": 1.569,
      "false_alarms_count_ci95": [
       0.03,
       5.57
@@ -5420,8 +6654,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 1.205,
      "onset_delay_max_s": 9.653,
+     "onset_delay_median_new_alarm_s": 1.395,
      "false_alarms_count_ci95": [
       0.24,
       7.22
@@ -5442,9 +6679,21 @@
      8,
      9
     ],
+    "onset_already_active": [
+     0,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     8
+    ],
     "onset_delay_median_s": [
      1.205,
      1.356
+    ],
+    "onset_delay_median_new_alarm_s": [
+     1.356,
+     1.569
     ],
     "faulty_anomaly_fraction_mean": [
      0.6486,
@@ -5464,8 +6713,11 @@
    "faulty_anomaly_fraction_min": 0.0,
    "onset_detected": 27,
    "onset_total": 30,
+   "onset_already_active": 8,
+   "onset_detected_new_alarm": 19,
    "onset_delay_median_s": 0.453,
    "onset_delay_max_s": 2.315,
+   "onset_delay_median_new_alarm_s": 0.539,
    "false_alarms_count_ci95": [
     27.73,
     53.31
@@ -5484,8 +6736,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 2,
+     "onset_detected_new_alarm": 7,
      "onset_delay_median_s": 0.453,
      "onset_delay_max_s": 0.949,
+     "onset_delay_median_new_alarm_s": 0.523,
      "false_alarms_count_ci95": [
       4.12,
       17.08
@@ -5504,8 +6759,11 @@
      "faulty_anomaly_fraction_min": 0.0018,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 2,
+     "onset_detected_new_alarm": 7,
      "onset_delay_median_s": 0.523,
      "onset_delay_max_s": 1.376,
+     "onset_delay_median_new_alarm_s": 0.539,
      "false_alarms_count_ci95": [
       6.2,
       20.96
@@ -5524,8 +6782,11 @@
      "faulty_anomaly_fraction_min": 0.0085,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.453,
      "onset_delay_max_s": 2.315,
+     "onset_delay_median_new_alarm_s": 0.627,
      "false_alarms_count_ci95": [
       10.67,
       28.45
@@ -5546,9 +6807,21 @@
      9,
      9
     ],
+    "onset_already_active": [
+     2,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     7
+    ],
     "onset_delay_median_s": [
      0.453,
      0.523
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.523,
+     0.627
     ],
     "faulty_anomaly_fraction_mean": [
      0.5429,
@@ -5568,8 +6841,11 @@
    "faulty_anomaly_fraction_min": 0.0,
    "onset_detected": 26,
    "onset_total": 30,
+   "onset_already_active": 4,
+   "onset_detected_new_alarm": 22,
    "onset_delay_median_s": 0.608,
    "onset_delay_max_s": 7.109,
+   "onset_delay_median_new_alarm_s": 0.711,
    "false_alarms_count_ci95": [
     11.44,
     29.67
@@ -5588,8 +6864,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 0,
+     "onset_detected_new_alarm": 9,
      "onset_delay_median_s": 0.608,
      "onset_delay_max_s": 2.845,
+     "onset_delay_median_new_alarm_s": 0.608,
      "false_alarms_count_ci95": [
       1.09,
       10.24
@@ -5608,8 +6887,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 8,
      "onset_total": 10,
+     "onset_already_active": 0,
+     "onset_detected_new_alarm": 8,
      "onset_delay_median_s": 0.745,
      "onset_delay_max_s": 7.109,
+     "onset_delay_median_new_alarm_s": 0.745,
      "false_alarms_count_ci95": [
       1.62,
       11.67
@@ -5628,8 +6910,11 @@
      "faulty_anomaly_fraction_min": 0.0085,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.608,
      "onset_delay_max_s": 3.272,
+     "onset_delay_median_new_alarm_s": 0.883,
      "false_alarms_count_ci95": [
       4.8,
       18.39
@@ -5650,9 +6935,21 @@
      8,
      9
     ],
+    "onset_already_active": [
+     0,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     9
+    ],
     "onset_delay_median_s": [
      0.608,
      0.745
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.608,
+     0.883
     ],
     "faulty_anomaly_fraction_mean": [
      0.5375,
@@ -5672,8 +6969,11 @@
    "faulty_anomaly_fraction_min": 0.0,
    "onset_detected": 25,
    "onset_total": 30,
+   "onset_already_active": 4,
+   "onset_detected_new_alarm": 21,
    "onset_delay_median_s": 1.224,
    "onset_delay_max_s": 9.824,
+   "onset_delay_median_new_alarm_s": 1.376,
    "false_alarms_count_ci95": [
     4.12,
     17.08
@@ -5692,8 +6992,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 8,
      "onset_total": 10,
+     "onset_already_active": 0,
+     "onset_detected_new_alarm": 8,
      "onset_delay_median_s": 1.475,
      "onset_delay_max_s": 5.061,
+     "onset_delay_median_new_alarm_s": 1.475,
      "false_alarms_count_ci95": [
       0.62,
       8.77
@@ -5712,8 +7015,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 8,
      "onset_total": 10,
+     "onset_already_active": 0,
+     "onset_detected_new_alarm": 8,
      "onset_delay_median_s": 1.527,
      "onset_delay_max_s": 7.365,
+     "onset_delay_median_new_alarm_s": 1.527,
      "false_alarms_count_ci95": [
       0.03,
       5.57
@@ -5732,8 +7038,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.779,
      "onset_delay_max_s": 9.824,
+     "onset_delay_median_new_alarm_s": 1.224,
      "false_alarms_count_ci95": [
       1.62,
       11.67
@@ -5754,8 +7063,20 @@
      8,
      9
     ],
+    "onset_already_active": [
+     0,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     8
+    ],
     "onset_delay_median_s": [
      0.779,
+     1.527
+    ],
+    "onset_delay_median_new_alarm_s": [
+     1.224,
      1.527
     ],
     "faulty_anomaly_fraction_mean": [
@@ -5776,8 +7097,11 @@
    "faulty_anomaly_fraction_min": 0.0,
    "onset_detected": 21,
    "onset_total": 30,
+   "onset_already_active": 0,
+   "onset_detected_new_alarm": 21,
    "onset_delay_median_s": 1.565,
    "onset_delay_max_s": 7.963,
+   "onset_delay_median_new_alarm_s": 1.565,
    "false_alarms_count_ci95": [
     2.2,
     13.06
@@ -5796,8 +7120,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 7,
      "onset_total": 10,
+     "onset_already_active": 0,
+     "onset_detected_new_alarm": 7,
      "onset_delay_median_s": 2.0,
      "onset_delay_max_s": 6.768,
+     "onset_delay_median_new_alarm_s": 2.0,
      "false_alarms_count_ci95": [
       0.24,
       7.22
@@ -5816,8 +7143,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 7,
      "onset_total": 10,
+     "onset_already_active": 0,
+     "onset_detected_new_alarm": 7,
      "onset_delay_median_s": 1.309,
      "onset_delay_max_s": 7.963,
+     "onset_delay_median_new_alarm_s": 1.309,
      "false_alarms_count_ci95": [
       0.03,
       5.57
@@ -5836,8 +7166,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 7,
      "onset_total": 10,
+     "onset_already_active": 0,
+     "onset_detected_new_alarm": 7,
      "onset_delay_median_s": 1.488,
      "onset_delay_max_s": 5.235,
+     "onset_delay_median_new_alarm_s": 1.488,
      "false_alarms_count_ci95": [
       0.62,
       8.77
@@ -5858,7 +7191,19 @@
      7,
      7
     ],
+    "onset_already_active": [
+     0,
+     0
+    ],
+    "onset_detected_new_alarm": [
+     7,
+     7
+    ],
     "onset_delay_median_s": [
+     1.309,
+     2.0
+    ],
+    "onset_delay_median_new_alarm_s": [
      1.309,
      2.0
     ],
@@ -5880,8 +7225,11 @@
    "faulty_anomaly_fraction_min": 0.0,
    "onset_detected": 21,
    "onset_total": 30,
+   "onset_already_active": 0,
+   "onset_detected_new_alarm": 21,
    "onset_delay_median_s": 2.512,
    "onset_delay_max_s": 8.219,
+   "onset_delay_median_new_alarm_s": 2.512,
    "false_alarms_count_ci95": [
     0.03,
     5.57
@@ -5900,8 +7248,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 7,
      "onset_total": 10,
+     "onset_already_active": 0,
+     "onset_detected_new_alarm": 7,
      "onset_delay_median_s": 2.589,
      "onset_delay_max_s": 6.939,
+     "onset_delay_median_new_alarm_s": 2.589,
      "false_alarms_count_ci95": [
       0.0,
       3.69
@@ -5920,8 +7271,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 7,
      "onset_total": 10,
+     "onset_already_active": 0,
+     "onset_detected_new_alarm": 7,
      "onset_delay_median_s": 2.683,
      "onset_delay_max_s": 8.219,
+     "onset_delay_median_new_alarm_s": 2.683,
      "false_alarms_count_ci95": [
       0.0,
       3.69
@@ -5940,8 +7294,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 7,
      "onset_total": 10,
+     "onset_already_active": 0,
+     "onset_detected_new_alarm": 7,
      "onset_delay_median_s": 1.659,
      "onset_delay_max_s": 5.917,
+     "onset_delay_median_new_alarm_s": 1.659,
      "false_alarms_count_ci95": [
       0.03,
       5.57
@@ -5962,7 +7319,19 @@
      7,
      7
     ],
+    "onset_already_active": [
+     0,
+     0
+    ],
+    "onset_detected_new_alarm": [
+     7,
+     7
+    ],
     "onset_delay_median_s": [
+     1.659,
+     2.683
+    ],
+    "onset_delay_median_new_alarm_s": [
      1.659,
      2.683
     ],
@@ -5984,8 +7353,11 @@
    "faulty_anomaly_fraction_min": 0.0,
    "onset_detected": 21,
    "onset_total": 30,
+   "onset_already_active": 0,
+   "onset_detected_new_alarm": 21,
    "onset_delay_median_s": 3.024,
    "onset_delay_max_s": 8.731,
+   "onset_delay_median_new_alarm_s": 3.024,
    "false_alarms_count_ci95": [
     0.03,
     5.57
@@ -6004,8 +7376,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 7,
      "onset_total": 10,
+     "onset_already_active": 0,
+     "onset_detected_new_alarm": 7,
      "onset_delay_median_s": 3.357,
      "onset_delay_max_s": 7.109,
+     "onset_delay_median_new_alarm_s": 3.357,
      "false_alarms_count_ci95": [
       0.0,
       3.69
@@ -6024,8 +7399,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 7,
      "onset_total": 10,
+     "onset_already_active": 0,
+     "onset_detected_new_alarm": 7,
      "onset_delay_median_s": 3.024,
      "onset_delay_max_s": 8.731,
+     "onset_delay_median_new_alarm_s": 3.024,
      "false_alarms_count_ci95": [
       0.0,
       3.69
@@ -6044,8 +7422,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 7,
      "onset_total": 10,
+     "onset_already_active": 0,
+     "onset_detected_new_alarm": 7,
      "onset_delay_median_s": 1.829,
      "onset_delay_max_s": 6.429,
+     "onset_delay_median_new_alarm_s": 1.829,
      "false_alarms_count_ci95": [
       0.03,
       5.57
@@ -6066,7 +7447,19 @@
      7,
      7
     ],
+    "onset_already_active": [
+     0,
+     0
+    ],
+    "onset_detected_new_alarm": [
+     7,
+     7
+    ],
     "onset_delay_median_s": [
+     1.829,
+     3.357
+    ],
+    "onset_delay_median_new_alarm_s": [
      1.829,
      3.357
     ],
@@ -6094,8 +7487,11 @@
    "faulty_anomaly_fraction_min": 0.0864,
    "onset_detected": 30,
    "onset_total": 30,
+   "onset_already_active": 14,
+   "onset_detected_new_alarm": 16,
    "onset_delay_median_s": 0.368,
    "onset_delay_max_s": 5.573,
+   "onset_delay_median_new_alarm_s": 0.455,
    "false_alarms_count_ci95": [
     55.45,
     89.56
@@ -6114,8 +7510,11 @@
      "faulty_anomaly_fraction_min": 0.0864,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.369,
      "onset_delay_max_s": 5.488,
+     "onset_delay_median_new_alarm_s": 0.447,
      "false_alarms_count_ci95": [
       17.79,
       39.28
@@ -6134,8 +7533,11 @@
      "faulty_anomaly_fraction_min": 0.1017,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 6,
+     "onset_detected_new_alarm": 4,
      "onset_delay_median_s": 0.0,
      "onset_delay_max_s": 5.573,
+     "onset_delay_median_new_alarm_s": 0.48,
      "false_alarms_count_ci95": [
       15.38,
       35.71
@@ -6154,8 +7556,11 @@
      "faulty_anomaly_fraction_min": 0.1051,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.404,
      "onset_delay_max_s": 5.403,
+     "onset_delay_median_new_alarm_s": 0.455,
      "false_alarms_count_ci95": [
       12.22,
       30.89
@@ -6176,9 +7581,21 @@
      10,
      10
     ],
+    "onset_already_active": [
+     4,
+     6
+    ],
+    "onset_detected_new_alarm": [
+     4,
+     6
+    ],
     "onset_delay_median_s": [
      0.0,
      0.404
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.447,
+     0.48
     ],
     "faulty_anomaly_fraction_mean": [
      0.765,
@@ -6198,8 +7615,11 @@
    "faulty_anomaly_fraction_min": 0.0,
    "onset_detected": 29,
    "onset_total": 30,
+   "onset_already_active": 12,
+   "onset_detected_new_alarm": 17,
    "onset_delay_median_s": 0.965,
    "onset_delay_max_s": 6.085,
+   "onset_delay_median_new_alarm_s": 1.051,
    "false_alarms_count_ci95": [
     45.79,
     77.23
@@ -6218,8 +7638,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.967,
      "onset_delay_max_s": 6.085,
+     "onset_delay_median_new_alarm_s": 1.044,
      "false_alarms_count_ci95": [
       13.0,
       32.1
@@ -6238,8 +7661,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.541,
      "onset_delay_max_s": 1.205,
+     "onset_delay_median_new_alarm_s": 1.035,
      "false_alarms_count_ci95": [
       13.79,
       33.31
@@ -6258,8 +7684,11 @@
      "faulty_anomaly_fraction_min": 0.0068,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 1.001,
      "onset_delay_max_s": 6.0,
+     "onset_delay_median_new_alarm_s": 1.052,
      "false_alarms_count_ci95": [
       9.9,
       27.22
@@ -6280,9 +7709,21 @@
      9,
      10
     ],
+    "onset_already_active": [
+     4,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     6
+    ],
     "onset_delay_median_s": [
      0.541,
      1.001
+    ],
+    "onset_delay_median_new_alarm_s": [
+     1.035,
+     1.052
     ],
     "faulty_anomaly_fraction_mean": [
      0.6382,
@@ -6302,8 +7743,11 @@
    "faulty_anomaly_fraction_min": 0.1559,
    "onset_detected": 30,
    "onset_total": 30,
+   "onset_already_active": 14,
+   "onset_detected_new_alarm": 16,
    "onset_delay_median_s": 0.368,
    "onset_delay_max_s": 5.659,
+   "onset_delay_median_new_alarm_s": 0.523,
    "false_alarms_count_ci95": [
     10.67,
     28.45
@@ -6322,8 +7766,11 @@
      "faulty_anomaly_fraction_min": 0.1576,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.369,
      "onset_delay_max_s": 5.573,
+     "onset_delay_median_new_alarm_s": 0.489,
      "false_alarms_count_ci95": [
       1.62,
       11.67
@@ -6342,8 +7789,11 @@
      "faulty_anomaly_fraction_min": 0.1746,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 6,
+     "onset_detected_new_alarm": 4,
      "onset_delay_median_s": 0.0,
      "onset_delay_max_s": 5.659,
+     "onset_delay_median_new_alarm_s": 0.651,
      "false_alarms_count_ci95": [
       2.81,
       14.42
@@ -6362,8 +7812,11 @@
      "faulty_anomaly_fraction_min": 0.1559,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.412,
      "onset_delay_max_s": 5.488,
+     "onset_delay_median_new_alarm_s": 0.489,
      "false_alarms_count_ci95": [
       2.2,
       13.06
@@ -6384,9 +7837,21 @@
      10,
      10
     ],
+    "onset_already_active": [
+     4,
+     6
+    ],
+    "onset_detected_new_alarm": [
+     4,
+     6
+    ],
     "onset_delay_median_s": [
      0.0,
      0.412
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.489,
+     0.651
     ],
     "faulty_anomaly_fraction_mean": [
      0.859,
@@ -6406,8 +7871,11 @@
    "faulty_anomaly_fraction_min": 0.0,
    "onset_detected": 29,
    "onset_total": 30,
+   "onset_already_active": 12,
+   "onset_detected_new_alarm": 17,
    "onset_delay_median_s": 0.693,
    "onset_delay_max_s": 6.085,
+   "onset_delay_median_new_alarm_s": 0.797,
    "false_alarms_count_ci95": [
     4.12,
     17.08
@@ -6426,8 +7894,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.744,
      "onset_delay_max_s": 6.085,
+     "onset_delay_median_new_alarm_s": 0.883,
      "false_alarms_count_ci95": [
       1.09,
       10.24
@@ -6446,8 +7917,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.627,
      "onset_delay_max_s": 1.392,
+     "onset_delay_median_new_alarm_s": 0.712,
      "false_alarms_count_ci95": [
       0.24,
       7.22
@@ -6466,8 +7940,11 @@
      "faulty_anomaly_fraction_min": 0.0339,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.701,
      "onset_delay_max_s": 6.085,
+     "onset_delay_median_new_alarm_s": 0.925,
      "false_alarms_count_ci95": [
       0.62,
       8.77
@@ -6488,9 +7965,21 @@
      9,
      10
     ],
+    "onset_already_active": [
+     4,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     6
+    ],
     "onset_delay_median_s": [
      0.627,
      0.744
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.712,
+     0.925
     ],
     "faulty_anomaly_fraction_mean": [
      0.7592,
@@ -6524,8 +8013,11 @@
    "faulty_anomaly_fraction_min": 0.0,
    "onset_detected": 27,
    "onset_total": 30,
+   "onset_already_active": 12,
+   "onset_detected_new_alarm": 15,
    "onset_delay_median_s": 0.456,
    "onset_delay_max_s": 2.229,
+   "onset_delay_median_new_alarm_s": 1.205,
    "false_alarms_count_ci95": [
     3.45,
     15.76
@@ -6544,8 +8036,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.968,
      "onset_delay_max_s": 1.477,
+     "onset_delay_median_new_alarm_s": 1.205,
      "false_alarms_count_ci95": [
       0.24,
       7.22
@@ -6564,8 +8059,11 @@
      "faulty_anomaly_fraction_min": 0.0424,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.456,
      "onset_delay_max_s": 1.547,
+     "onset_delay_median_new_alarm_s": 1.12,
      "false_alarms_count_ci95": [
       0.62,
       8.77
@@ -6584,8 +8082,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.883,
      "onset_delay_max_s": 2.229,
+     "onset_delay_median_new_alarm_s": 1.205,
      "false_alarms_count_ci95": [
       0.62,
       8.77
@@ -6606,9 +8107,21 @@
      9,
      9
     ],
+    "onset_already_active": [
+     4,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     5
+    ],
     "onset_delay_median_s": [
      0.456,
      0.968
+    ],
+    "onset_delay_median_new_alarm_s": [
+     1.12,
+     1.205
     ],
     "faulty_anomaly_fraction_mean": [
      0.8488,
@@ -6628,8 +8141,11 @@
    "faulty_anomaly_fraction_min": 0.1559,
    "onset_detected": 30,
    "onset_total": 30,
+   "onset_already_active": 14,
+   "onset_detected_new_alarm": 16,
    "onset_delay_median_s": 0.368,
    "onset_delay_max_s": 5.659,
+   "onset_delay_median_new_alarm_s": 0.523,
    "false_alarms_count_ci95": [
     10.67,
     28.45
@@ -6648,8 +8164,11 @@
      "faulty_anomaly_fraction_min": 0.1576,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.369,
      "onset_delay_max_s": 5.573,
+     "onset_delay_median_new_alarm_s": 0.489,
      "false_alarms_count_ci95": [
       1.62,
       11.67
@@ -6668,8 +8187,11 @@
      "faulty_anomaly_fraction_min": 0.1746,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 6,
+     "onset_detected_new_alarm": 4,
      "onset_delay_median_s": 0.0,
      "onset_delay_max_s": 5.659,
+     "onset_delay_median_new_alarm_s": 0.651,
      "false_alarms_count_ci95": [
       2.81,
       14.42
@@ -6688,8 +8210,11 @@
      "faulty_anomaly_fraction_min": 0.1559,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.412,
      "onset_delay_max_s": 5.488,
+     "onset_delay_median_new_alarm_s": 0.489,
      "false_alarms_count_ci95": [
       2.2,
       13.06
@@ -6710,9 +8235,21 @@
      10,
      10
     ],
+    "onset_already_active": [
+     4,
+     6
+    ],
+    "onset_detected_new_alarm": [
+     4,
+     6
+    ],
     "onset_delay_median_s": [
      0.0,
      0.412
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.489,
+     0.651
     ],
     "faulty_anomaly_fraction_mean": [
      0.859,
@@ -6732,8 +8269,11 @@
    "faulty_anomaly_fraction_min": 0.0271,
    "onset_detected": 29,
    "onset_total": 30,
+   "onset_already_active": 14,
+   "onset_detected_new_alarm": 15,
    "onset_delay_median_s": 0.453,
    "onset_delay_max_s": 5.744,
+   "onset_delay_median_new_alarm_s": 0.608,
    "false_alarms_count_ci95": [
     9.15,
     25.98
@@ -6752,8 +8292,11 @@
      "faulty_anomaly_fraction_min": 0.0271,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.497,
      "onset_delay_max_s": 5.744,
+     "onset_delay_median_new_alarm_s": 0.617,
      "false_alarms_count_ci95": [
       1.09,
       10.24
@@ -6772,8 +8315,11 @@
      "faulty_anomaly_fraction_min": 0.0678,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 6,
+     "onset_detected_new_alarm": 3,
      "onset_delay_median_s": 0.0,
      "onset_delay_max_s": 0.949,
+     "onset_delay_median_new_alarm_s": 0.608,
      "false_alarms_count_ci95": [
       2.81,
       14.42
@@ -6792,8 +8338,11 @@
      "faulty_anomaly_fraction_min": 0.0932,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.54,
      "onset_delay_max_s": 5.659,
+     "onset_delay_median_new_alarm_s": 0.617,
      "false_alarms_count_ci95": [
       1.62,
       11.67
@@ -6814,9 +8363,21 @@
      9,
      10
     ],
+    "onset_already_active": [
+     4,
+     6
+    ],
+    "onset_detected_new_alarm": [
+     3,
+     6
+    ],
     "onset_delay_median_s": [
      0.0,
      0.54
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.608,
+     0.617
     ],
     "faulty_anomaly_fraction_mean": [
      0.7826,
@@ -6836,8 +8397,11 @@
    "faulty_anomaly_fraction_min": 0.1559,
    "onset_detected": 30,
    "onset_total": 30,
+   "onset_already_active": 14,
+   "onset_detected_new_alarm": 16,
    "onset_delay_median_s": 0.284,
    "onset_delay_max_s": 5.488,
+   "onset_delay_median_new_alarm_s": 0.437,
    "false_alarms_count_ci95": [
     18.61,
     40.47
@@ -6856,8 +8420,11 @@
      "faulty_anomaly_fraction_min": 0.1559,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.327,
      "onset_delay_max_s": 5.488,
+     "onset_delay_median_new_alarm_s": 0.447,
      "false_alarms_count_ci95": [
       4.12,
       17.08
@@ -6876,8 +8443,11 @@
      "faulty_anomaly_fraction_min": 0.1644,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 6,
+     "onset_detected_new_alarm": 4,
      "onset_delay_median_s": 0.0,
      "onset_delay_max_s": 5.488,
+     "onset_delay_median_new_alarm_s": 0.523,
      "false_alarms_count_ci95": [
       4.12,
       17.08
@@ -6896,8 +8466,11 @@
      "faulty_anomaly_fraction_min": 0.1746,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.327,
      "onset_delay_max_s": 2.757,
+     "onset_delay_median_new_alarm_s": 0.404,
      "false_alarms_count_ci95": [
       4.8,
       18.39
@@ -6918,9 +8491,21 @@
      10,
      10
     ],
+    "onset_already_active": [
+     4,
+     6
+    ],
+    "onset_detected_new_alarm": [
+     4,
+     6
+    ],
     "onset_delay_median_s": [
      0.0,
      0.327
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.404,
+     0.523
     ],
     "faulty_anomaly_fraction_mean": [
      0.8469,
@@ -6940,8 +8525,11 @@
    "faulty_anomaly_fraction_min": 0.1847,
    "onset_detected": 30,
    "onset_total": 30,
+   "onset_already_active": 14,
+   "onset_detected_new_alarm": 16,
    "onset_delay_median_s": 0.283,
    "onset_delay_max_s": 5.488,
+   "onset_delay_median_new_alarm_s": 0.369,
    "false_alarms_count_ci95": [
     37.97,
     67.06
@@ -6960,8 +8548,11 @@
      "faulty_anomaly_fraction_min": 0.1847,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.284,
      "onset_delay_max_s": 5.403,
+     "onset_delay_median_new_alarm_s": 0.361,
      "false_alarms_count_ci95": [
       9.9,
       27.22
@@ -6980,8 +8571,11 @@
      "faulty_anomaly_fraction_min": 0.1847,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 6,
+     "onset_detected_new_alarm": 4,
      "onset_delay_median_s": 0.0,
      "onset_delay_max_s": 5.488,
+     "onset_delay_median_new_alarm_s": 0.395,
      "false_alarms_count_ci95": [
       9.15,
       25.98
@@ -7000,8 +8594,11 @@
      "faulty_anomaly_fraction_min": 0.2,
      "onset_detected": 10,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.319,
      "onset_delay_max_s": 2.672,
+     "onset_delay_median_new_alarm_s": 0.369,
      "false_alarms_count_ci95": [
       10.67,
       28.45
@@ -7022,9 +8619,21 @@
      10,
      10
     ],
+    "onset_already_active": [
+     4,
+     6
+    ],
+    "onset_detected_new_alarm": [
+     4,
+     6
+    ],
     "onset_delay_median_s": [
      0.0,
      0.319
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.361,
+     0.395
     ],
     "faulty_anomaly_fraction_mean": [
      0.845,
@@ -7044,8 +8653,11 @@
    "faulty_anomaly_fraction_min": 0.0,
    "onset_detected": 26,
    "onset_total": 30,
+   "onset_already_active": 10,
+   "onset_detected_new_alarm": 16,
    "onset_delay_median_s": 0.745,
    "onset_delay_max_s": 7.109,
+   "onset_delay_median_new_alarm_s": 0.968,
    "false_alarms_count_ci95": [
     2.81,
     14.42
@@ -7064,8 +8676,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.693,
      "onset_delay_max_s": 4.976,
+     "onset_delay_median_new_alarm_s": 1.205,
      "false_alarms_count_ci95": [
       0.24,
       7.22
@@ -7084,8 +8699,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 8,
      "onset_total": 10,
+     "onset_already_active": 2,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 0.801,
      "onset_delay_max_s": 7.109,
+     "onset_delay_median_new_alarm_s": 0.929,
      "false_alarms_count_ci95": [
       0.24,
       7.22
@@ -7104,8 +8722,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 0.779,
      "onset_delay_max_s": 3.101,
+     "onset_delay_median_new_alarm_s": 0.968,
      "false_alarms_count_ci95": [
       0.62,
       8.77
@@ -7126,9 +8747,21 @@
      8,
      9
     ],
+    "onset_already_active": [
+     2,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     6
+    ],
     "onset_delay_median_s": [
      0.693,
      0.801
+    ],
+    "onset_delay_median_new_alarm_s": [
+     0.929,
+     1.205
     ],
     "faulty_anomaly_fraction_mean": [
      0.6569,
@@ -7148,8 +8781,11 @@
    "faulty_anomaly_fraction_min": 0.0,
    "onset_detected": 25,
    "onset_total": 30,
+   "onset_already_active": 6,
+   "onset_detected_new_alarm": 19,
    "onset_delay_median_s": 1.205,
    "onset_delay_max_s": 9.653,
+   "onset_delay_median_new_alarm_s": 1.395,
    "false_alarms_count_ci95": [
     1.62,
     11.67
@@ -7168,8 +8804,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 8,
      "onset_total": 10,
+     "onset_already_active": 0,
+     "onset_detected_new_alarm": 8,
      "onset_delay_median_s": 1.356,
      "onset_delay_max_s": 6.597,
+     "onset_delay_median_new_alarm_s": 1.356,
      "false_alarms_count_ci95": [
       0.24,
       7.22
@@ -7188,8 +8827,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 8,
      "onset_total": 10,
+     "onset_already_active": 2,
+     "onset_detected_new_alarm": 6,
      "onset_delay_median_s": 1.224,
      "onset_delay_max_s": 7.621,
+     "onset_delay_median_new_alarm_s": 1.569,
      "false_alarms_count_ci95": [
       0.03,
       5.57
@@ -7208,8 +8850,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 9,
      "onset_total": 10,
+     "onset_already_active": 4,
+     "onset_detected_new_alarm": 5,
      "onset_delay_median_s": 1.205,
      "onset_delay_max_s": 9.653,
+     "onset_delay_median_new_alarm_s": 1.395,
      "false_alarms_count_ci95": [
       0.24,
       7.22
@@ -7230,9 +8875,21 @@
      8,
      9
     ],
+    "onset_already_active": [
+     0,
+     4
+    ],
+    "onset_detected_new_alarm": [
+     5,
+     8
+    ],
     "onset_delay_median_s": [
      1.205,
      1.356
+    ],
+    "onset_delay_median_new_alarm_s": [
+     1.356,
+     1.569
     ],
     "faulty_anomaly_fraction_mean": [
      0.6486,
@@ -7252,8 +8909,11 @@
    "faulty_anomaly_fraction_min": 0.0,
    "onset_detected": 21,
    "onset_total": 30,
+   "onset_already_active": 0,
+   "onset_detected_new_alarm": 21,
    "onset_delay_median_s": 2.512,
    "onset_delay_max_s": 8.219,
+   "onset_delay_median_new_alarm_s": 2.512,
    "false_alarms_count_ci95": [
     0.03,
     5.57
@@ -7272,8 +8932,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 7,
      "onset_total": 10,
+     "onset_already_active": 0,
+     "onset_detected_new_alarm": 7,
      "onset_delay_median_s": 2.589,
      "onset_delay_max_s": 6.939,
+     "onset_delay_median_new_alarm_s": 2.589,
      "false_alarms_count_ci95": [
       0.0,
       3.69
@@ -7292,8 +8955,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 7,
      "onset_total": 10,
+     "onset_already_active": 0,
+     "onset_detected_new_alarm": 7,
      "onset_delay_median_s": 2.683,
      "onset_delay_max_s": 8.219,
+     "onset_delay_median_new_alarm_s": 2.683,
      "false_alarms_count_ci95": [
       0.0,
       3.69
@@ -7312,8 +8978,11 @@
      "faulty_anomaly_fraction_min": 0.0,
      "onset_detected": 7,
      "onset_total": 10,
+     "onset_already_active": 0,
+     "onset_detected_new_alarm": 7,
      "onset_delay_median_s": 1.659,
      "onset_delay_max_s": 5.917,
+     "onset_delay_median_new_alarm_s": 1.659,
      "false_alarms_count_ci95": [
       0.03,
       5.57
@@ -7334,7 +9003,19 @@
      7,
      7
     ],
+    "onset_already_active": [
+     0,
+     0
+    ],
+    "onset_detected_new_alarm": [
+     7,
+     7
+    ],
     "onset_delay_median_s": [
+     1.659,
+     2.683
+    ],
+    "onset_delay_median_new_alarm_s": [
      1.659,
      2.683
     ],
@@ -7357,8 +9038,11 @@
   "faulty_anomaly_fraction_min": 0.0064,
   "onset_detected": 29,
   "onset_total": 30,
+  "onset_already_active": 12,
+  "onset_detected_new_alarm": 17,
   "onset_delay_median_s": 0.709,
   "onset_delay_max_s": 5.829,
+  "onset_delay_median_new_alarm_s": 0.779,
   "false_alarms_count_ci95": [
    58.99,
    94.01
@@ -7377,8 +9061,11 @@
     "faulty_anomaly_fraction_min": 0.0064,
     "onset_detected": 10,
     "onset_total": 10,
+    "onset_already_active": 4,
+    "onset_detected_new_alarm": 6,
     "onset_delay_median_s": 0.711,
     "onset_delay_max_s": 5.829,
+    "onset_delay_median_new_alarm_s": 0.788,
     "false_alarms_count_ci95": [
      19.42,
      41.65
@@ -7397,8 +9084,11 @@
     "faulty_anomaly_fraction_min": 0.01,
     "onset_detected": 9,
     "onset_total": 10,
+    "onset_already_active": 4,
+    "onset_detected_new_alarm": 5,
     "onset_delay_median_s": 0.285,
     "onset_delay_max_s": 1.205,
+    "onset_delay_median_new_alarm_s": 0.712,
     "false_alarms_count_ci95": [
      18.61,
      40.47
@@ -7417,8 +9107,11 @@
     "faulty_anomaly_fraction_min": 0.0254,
     "onset_detected": 10,
     "onset_total": 10,
+    "onset_already_active": 4,
+    "onset_detected_new_alarm": 6,
     "onset_delay_median_s": 0.745,
     "onset_delay_max_s": 5.744,
+    "onset_delay_median_new_alarm_s": 0.796,
     "false_alarms_count_ci95": [
      10.67,
      28.45
@@ -7439,9 +9132,21 @@
     9,
     10
    ],
+   "onset_already_active": [
+    4,
+    4
+   ],
+   "onset_detected_new_alarm": [
+    5,
+    6
+   ],
    "onset_delay_median_s": [
     0.285,
     0.745
+   ],
+   "onset_delay_median_new_alarm_s": [
+    0.712,
+    0.796
    ],
    "faulty_anomaly_fraction_mean": [
     0.644,
@@ -7463,5 +9168,5 @@
   "mismatches": [],
   "identical": true
  },
- "seconds": 39.8
+ "seconds": 34.2
 }

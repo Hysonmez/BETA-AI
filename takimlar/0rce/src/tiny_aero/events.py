@@ -38,7 +38,9 @@ Z_CLIP = 6.0  # |z| bound of the evidence statistic (ADR-0020 (c), ADR-0024)
 P_EPS = 1e-9
 # ADR-0024 md. 5: parameters used when "ewma" / "cusum" is chosen without explicit values. No candidate met the
 # pre-registered OOF rule, so these are the matched-comparison picks (most onsets detected, then fewest false alarms)
-# of benchmarks/dogrulama_2026-12-16/alarm_kanit_oof.json -> optin_parameters. The default mode stays "consecutive".
+# of benchmarks/dogrulama_2026-12-16/alarm_kanit_oof.json -> optin_parameters. "Detected" is the ADR-0015 count, which
+# includes onsets where an alarm was already active (14 of 30 for EWMA (0.2, -1)); convenience values for the opt-in
+# modes, not a validation claim. The default mode stays "consecutive".
 DEFAULT_EWMA = (0.2, -1.0)  # (lambda, c)
 DEFAULT_CUSUM = (0.0, 16.0)  # (kappa, h)
 
