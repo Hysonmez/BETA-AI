@@ -3,3 +3,6 @@ training/onbellek/
 cikti/
 __pycache__/
 *.pyc
+# MVTec AD eğitim/doğrulama görüntüleri repoya girmez (training/mvtec_hazirla.py ile yeniden üretilir)
+veri/egitim/
+veri/dogrulama/

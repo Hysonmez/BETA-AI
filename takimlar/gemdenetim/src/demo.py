@@ -11,7 +11,7 @@ CPU ve RAM kullanımı, hızlandırıcı bilgisi ve (video kaynağında) SIMÜLA
     sudo su; source /opt/t3-edgeai-env
     python3 src/demo.py --kaynak demo.mp4                 # simüle kamera (video dosyası)
     python3 src/demo.py --kaynak /dev/video2              # gerçek USB kamera
-    python3 src/demo.py --kaynak ornekler/ --kare-hizi 2  # görüntü klasörü
+    python3 src/demo.py --kaynak veri/demo --kare-hizi 0.5 --dongu  # görüntü klasörü (MVTec test görüntüleri)
     python3 src/demo.py --kaynak demo.mp4 --kaydet demo_cikti.mp4 --gosterme
 """
 
@@ -66,19 +66,22 @@ class Kaynak:
 
     def oku(self) -> np.ndarray | None:
         """Şu anki zamana karşılık gelen kareyi BGR olarak döndürür (geride kalınmışsa kare atlar)."""
-        hedef_kare = int((time.perf_counter() - self.baslangic) * self.fps)
         if self.klasor is not None:
-            hedef_kare = max(hedef_kare, self.okunan)  # geride kalındıysa atla, öndeyse bekle
-            while (time.perf_counter() - self.baslangic) * self.fps < hedef_kare:
-                time.sleep(0.002)
-            if hedef_kare >= len(self.klasor) and not self.dongu:
+            # Klasörde her görüntü ayrı bir örnek: hiçbiri atlanmaz, yalnızca sıra hızına göre beklenir
+            if self.okunan >= len(self.klasor) and not self.dongu:
                 return None
-            self.okunan = hedef_kare + 1
-            yol = self.klasor[hedef_kare % len(self.klasor)]
+            gecikme = self.baslangic + self.okunan / self.fps - time.perf_counter()
+            if gecikme > 0:
+                time.sleep(gecikme)
+            elif gecikme < -1.0 / self.fps:  # geride kalındıysa zamanlamayı yeniden kur
+                self.baslangic = time.perf_counter() - self.okunan / self.fps
+            yol = self.klasor[self.okunan % len(self.klasor)]
+            self.okunan += 1
             kare = bgr_oku(yol)
             if kare is None:
                 raise SystemExit(f"görüntü okunamadı: {yol}")
             return kare
+        hedef_kare = int((time.perf_counter() - self.baslangic) * self.fps)
         if not self.simulasyon:  # canlı kamera zaten gerçek zamanlı
             tamam, kare = self.yakala.read()
             return kare if tamam else None
@@ -101,15 +104,26 @@ class Kaynak:
         return kare if tamam else None
 
 
+VARSAYILAN_BASLIK = "GemDenetim - tekstil yuzey kusur tespiti | T3-GEM-O1"
+VARSAYILAN_ETIKET = "MVTec AD carpet test goruntuleri (egitimde yok)"
+_TR = str.maketrans("çğıöşüÇĞİÖŞÜâÂ", "cgiosuCGIOSUaA")
+
+
+def ascii_yap(metin: str) -> str:
+    """OpenCV yazı tipi yalnızca ASCII çizer; Türkçe harfleri en yakın karşılığına çevirir."""
+    return metin.translate(_TR).encode("ascii", "replace").decode("ascii")
+
+
 def yazi(tuval, metin, xy, olcek=0.6, renk=(255, 255, 255), kalinlik=1):
     # Tüm yazılar koyu panelde; gölge çizilmez (OpenCV 5'te kalın gölge yazıdan taşıyor)
     cv2.putText(tuval, metin, xy, cv2.FONT_HERSHEY_SIMPLEX, olcek, renk, kalinlik, cv2.LINE_AA)
 
 
-def ciz(kare_bgr, harita, skor, esik, anormal, bilgi: dict, simulasyon: bool) -> np.ndarray:
+def ciz(kare_bgr, harita, skor, esik, anormal, bilgi: dict, simulasyon: bool, etiket: str = VARSAYILAN_ETIKET,
+        baslik: str = VARSAYILAN_BASLIK) -> np.ndarray:
     tuval = np.full((UST + PANEL, PANEL + YAN, 3), 24, np.uint8)
     # Başlık
-    yazi(tuval, "GemDenetim - kumas kusur tespiti | T3-GEM-O1", (10, 29), 0.65, (255, 255, 255), 1)
+    yazi(tuval, ascii_yap(baslik), (10, 29), 0.65, (255, 255, 255), 1)
     # İncelenen kare + ısı haritası (yalnızca eşiğe yaklaşan bölgeler renklenir)
     kare = cv2.resize(kare_kirp(kare_bgr), (PANEL, PANEL), interpolation=cv2.INTER_AREA)
     buyuk = tam_boy_harita(harita, PANEL)
@@ -147,7 +161,7 @@ def ciz(kare_bgr, harita, skor, esik, anormal, bilgi: dict, simulasyon: bool) ->
         y = UST + PANEL - 46
         cv2.rectangle(tuval, (x - 6, y - 22), (x + genislik + 6, y + 30), (0, 140, 255), -1)
         yazi(tuval, "SIMULASYON VERISI", (x, y), 0.65, (255, 255, 255), 2)
-        yazi(tuval, "onceden kaydedilmis gercek kumas videosu", (x, y + 22), 0.45, (255, 255, 255), 1)
+        yazi(tuval, ascii_yap(etiket), (x, y + 22), 0.45, (255, 255, 255), 1)
     return tuval
 
 
@@ -157,7 +171,10 @@ def main() -> int:
     ayristirici.add_argument("--model-dizini", type=Path, default=MODEL_DIZINI)
     ayristirici.add_argument("--mod", choices=("tidl", "cpu"), default="tidl")
     ayristirici.add_argument("--kare-hizi", type=float, help="kaynak kare hızını zorla (klasörde varsayılan 2)")
-    ayristirici.add_argument("--yumusatma", type=int, default=3, help="karar için son N skorun medyanı")
+    ayristirici.add_argument("--yumusatma", type=int,
+                             help="karar için son N skorun medyanı (varsayılan: video/kamera 3, klasör 1)")
+    ayristirici.add_argument("--etiket", default=VARSAYILAN_ETIKET, help="simülasyon kutusundaki açıklama satırı")
+    ayristirici.add_argument("--baslik", default=VARSAYILAN_BASLIK, help="pencerenin üst başlığı")
     ayristirici.add_argument("--dongu", action="store_true", help="kaynak bitince başa sar")
     ayristirici.add_argument("--kaydet", type=Path, help="çıktıyı video olarak kaydet (.mp4)")
     ayristirici.add_argument("--gosterme", action="store_true", help="pencere açma (yalnızca kaydet)")
@@ -175,7 +192,9 @@ def main() -> int:
         if a.tam_ekran:
             cv2.setWindowProperty(pencere, cv2.WND_PROP_FULLSCREEN, cv2.WINDOW_FULLSCREEN)
     yazici = None
-    son_skorlar = collections.deque(maxlen=max(1, a.yumusatma))
+    # Klasördeki her görüntü ayrı bir örnek: skorları birbirine karıştırmamak için yumuşatma yok
+    yumusatma = a.yumusatma if a.yumusatma is not None else (1 if kaynak.klasor is not None else 3)
+    son_skorlar = collections.deque(maxlen=max(1, yumusatma))
     son_sureler = collections.deque(maxlen=30)
     cpu = IslemCpuOlcer()
     bilgi = {"fps": None, "model_ms": 0.0, "toplam_ms": 0.0, "cpu": 0.0, "ram": None, "saglayici": model.saglayici}
@@ -201,7 +220,8 @@ def main() -> int:
                          toplam_ms=float(np.mean([s["toplam"] for s in son_sureler])))
             cpu.sifirla()
             onceki, sayac = simdi, 0
-        tuval = ciz(kare, harita, karar_skoru, model.esik, model.karar(karar_skoru), bilgi, kaynak.simulasyon)
+        tuval = ciz(kare, harita, karar_skoru, model.esik, model.karar(karar_skoru), bilgi, kaynak.simulasyon,
+                    a.etiket, a.baslik)
         if a.kaydet:
             if yazici is None:
                 yazici = cv2.VideoWriter(str(a.kaydet), cv2.VideoWriter_fourcc(*"mp4v"), kaynak.fps,
