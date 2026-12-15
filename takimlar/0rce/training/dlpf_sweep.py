@@ -280,6 +280,40 @@ def rest_check(name: str, gate, seed: int = NOISE_SEED) -> dict:
             "idle_gate": {k: gate[k] for k in ("acc_ac_rms", "gyro_ac_rms")}}
 
 
+RESPONSE_FREQS = (5.0, 10.0, 20.0, 46.0, 60.0, 100.0, 150.0)
+
+
+def chain_response() -> dict:
+    """Additional, NOT pre-registered (written after the first --chain run, explains it): analytic magnitude of each
+    chain relative to the training filter, |H_chain(f)| / |H_train(f)| (1.0 = exact copy), accel and gyro. The chip
+    DLPF is the 2nd-order Butterworth approximation at 1125 Hz; the software biquad uses the runtime coefficients."""
+    from scipy.signal import butter, freqz
+
+    from tiny_aero.sensors.chain import CHAIN_SPECS, butter2_lowpass
+
+    f = np.asarray(RESPONSE_FREQS)
+
+    def mag(ba, fs):
+        return np.abs(freqz(*ba, worN=f, fs=fs)[1])
+
+    out = {}
+    for key in ("dlpf_current_replace", "ardupilot-1125", "ardupilot-375"):
+        row = {}
+        for axis, (train_fc, cur_bw) in (("accel", (20.0, 23.9)), ("gyro", (46.0, 51.2))):
+            h_train = mag(butter2_lowpass(train_fc, FS_INT), FS_INT)
+            if key == "dlpf_current_replace":
+                h = mag(butter(2, cur_bw / (FS_INT / 2)), FS_INT)
+            else:
+                sp = CHAIN_SPECS[key]
+                bw = ACC_BW[sp.accel_dlpf] if axis == "accel" else GYRO_BW[sp.gyro_dlpf]
+                fs_sw = sp.chip_rate_hz
+                h = mag(butter(2, min(bw, 0.99 * FS_INT / 2) / (FS_INT / 2)), FS_INT) * \
+                    mag(butter2_lowpass(train_fc, fs_sw), fs_sw)
+            row[axis] = {f"{fr:g}Hz": round(float(v), 3) for fr, v in zip(f, h / h_train)}
+        out[key] = row
+    return out
+
+
 def main_chain() -> int:
     import json
 
@@ -333,6 +367,7 @@ def main_chain() -> int:
     base = res["chains"]["dlpf_current_replace"]["real_macro_f1_2class"]
     res["summary"] = {k: f"{base:.4f} -> {v['real_macro_f1_2class']:.4f}" for k, v in res["chains"].items()
                       if k != "dlpf_current_replace"}
+    res["additional_not_preregistered_gain_vs_training_filter"] = chain_response()
     res["interpretation"] = ("consistency check in emulation: the software biquad is the training filter by design, so "
                              "values near the reference are expected; NOT an on-board accuracy (no labelled vibration "
                              "on the board)")
