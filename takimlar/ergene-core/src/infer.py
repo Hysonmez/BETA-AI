@@ -93,6 +93,7 @@ from engine import (
     prepare_frame,
     preprocess_corner,
     run_benchmark,
+    suppress_live_overlaps,
 )
 from tracker import (
     CRITICAL_CLASSES,
@@ -580,6 +581,8 @@ def run_camera_demo(
                     break
             else:
                 boxes, scores, class_ids, c7x_ms, zoom_active = _infer_frame_package(frame, orig_wh, crop_rect, cur_low_th, use_lowlight_frame)
+
+            boxes, scores, class_ids = suppress_live_overlaps(boxes, scores, class_ids)
 
             boxes, scores, class_ids, _, change_boxes = bg_calibrator.filter_with_frame(
                 frame, boxes, scores, class_ids, now=now_mono

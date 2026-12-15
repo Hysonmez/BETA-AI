@@ -82,6 +82,13 @@ def test_engine_preprocess_and_decode():
         iou_threshold=0.55,
     )
     assert len(mb) == 1 and int(mc[0]) == 23, "Ayni cisme farkli sinif cift kutusu bastirilmali"
+
+    sb, ss, sc = engine.suppress_live_overlaps(
+        np.array([[100.0, 100.0, 320.0, 150.0], [220.0, 105.0, 315.0, 148.0], [500.0, 300.0, 560.0, 340.0]], np.float32),
+        np.array([0.82, 0.49, 0.77], np.float32),
+        np.array([7, 21, 3], np.int64),
+    )
+    assert len(sb) == 2 and list(map(int, sc)) == [7, 3], "Uzun parcadaki ikincil kutu elenmeli, ayri nesneler korunmali"
     print("[PASS] engine.py PreprocessBuffer bit-esitligi, post-resize LUT ve fast decode")
 
 

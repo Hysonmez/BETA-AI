@@ -20,230 +20,562 @@ DASHBOARD_HTML = r"""<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ErgeneCore · AM67A FOD Mission Control</title>
+<title>ErgeneCore · Pist FOD Kontrol</title>
 <style>
 :root{
-  --bg:#060a11;
-  --panel:#0d1422;
-  --panel2:#111b2e;
-  --border:#1e2d47;
-  --text:#e6edf7;
-  --muted:#8fa3bf;
-  --blue:#38bdf8;
-  --cyan:#22d3ee;
-  --green:#22c55e;
-  --amber:#f59e0b;
-  --red:#ef4444;
+  --sans:system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,'Cascadia Mono','SFMono-Regular',Menlo,Consolas,monospace;
 }
+body[data-theme="night"]{
+  --bg:#242623;
+  --panel:#1C1E1B;
+  --sub:#2B2E29;
+  --screen:#0A0B0A;
+  --line:#363934;
+  --strong:#111210;
+  --text:#E6E4DC;
+  --muted:#969991;
+  --hover:#323530;
+  --crit:#D93636;
+  --crit-ink:#FFFFFF;
+  --warn:#E6A800;
+  --warn-ink:#111210;
+  --ok:#2B9348;
+  --ok-ink:#FFFFFF;
+}
+body[data-theme="day"]{
+  --bg:#E9E6DE;
+  --panel:#F5F3EE;
+  --sub:#E4E0D6;
+  --screen:#1E1E1B;
+  --line:#CFCAC0;
+  --strong:#181816;
+  --text:#181816;
+  --muted:#636058;
+  --hover:#DBD6CA;
+  --crit:#D9431A;
+  --crit-ink:#FFFFFF;
+  --warn:#D19400;
+  --warn-ink:#181816;
+  --ok:#1E7A45;
+  --ok-ink:#FFFFFF;
+}
+body[data-mode="operator"] .eng-only{display:none!important;}
 *{box-sizing:border-box;}
-body{margin:0;padding:12px 16px 24px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);}
-.topbar{max-width:1480px;margin:0 auto 12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:10px 14px;}
-.brand{display:flex;align-items:center;gap:10px;}
-.brand-dot{width:10px;height:10px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);}
-.brand h1{margin:0;font-size:16px;letter-spacing:0.4px;font-weight:700;}
-.brand small{display:block;font-size:11px;color:var(--muted);}
-.top-badges{display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
-.pill{font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;letter-spacing:0.4px;border:1px solid var(--border);background:var(--panel2);color:var(--muted);}
-.pill-ok{background:rgba(22,163,74,.18);border-color:rgba(34,197,94,.45);color:#86efac;}
-.pill-err{background:rgba(220,38,38,.2);border-color:rgba(239,68,68,.5);color:#fca5a5;}
-.pill-rec{background:rgba(220,38,38,.25);border-color:var(--red);color:#fecaca;animation:pulse 1s infinite;}
-@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.45;}}
-.btn{cursor:pointer;border:1px solid var(--border);background:var(--panel2);color:var(--text);padding:7px 11px;border-radius:8px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px;transition:all .15s;}
-.btn:hover{border-color:var(--blue);background:#16233a;}
-.btn:active{transform:scale(.98);}
-.btn-primary{background:rgba(56,189,248,.16);border-color:rgba(56,189,248,.5);color:#bae6fd;}
-.btn-primary:hover{background:rgba(56,189,248,.26);}
-.btn-danger{background:rgba(239,68,68,.18);border-color:rgba(239,68,68,.55);color:#fecaca;}
-.btn-danger:hover{background:rgba(239,68,68,.3);}
-.btn-success{background:rgba(34,197,94,.16);border-color:rgba(34,197,94,.5);color:#bbf7d0;}
-.btn-sm{padding:5px 9px;font-size:11px;}
-.wrap{max-width:1480px;margin:0 auto;display:grid;grid-template-columns:1.68fr 1fr;gap:14px;align-items:start;}
-.card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:13px;margin-bottom:14px;}
-.video-wrap{position:relative;border-radius:10px;overflow:hidden;background:#000;border:1px solid #192438;}
-.video-wrap img{width:100%;display:block;min-height:240px;object-fit:contain;}
-.rec-badge{position:absolute;top:10px;left:10px;background:rgba(185,28,28,.9);color:#fff;font-size:11px;font-weight:700;padding:4px 9px;border-radius:6px;display:none;align-items:center;gap:6px;font-variant-numeric:tabular-nums;}
+html,body{
+  margin:0;padding:0;min-height:100%;
+  background:var(--bg);color:var(--text);
+  font-family:var(--sans);font-size:13px;line-height:1.42;
+}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;}
+
+.app-bar{
+  background:var(--panel);border-bottom:1px solid var(--line);
+  padding:8px 16px;
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
+}
+.bar-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.app-name{font-size:14px;font-weight:700;letter-spacing:-0.01em;color:var(--text);}
+
+.telem-line{
+  display:flex;flex-wrap:wrap;align-items:center;gap:14px;
+  font-size:12px;color:var(--muted);
+}
+.telem-item{display:inline-flex;align-items:baseline;gap:5px;}
+.telem-item b{color:var(--text);font-weight:600;}
+.telem-item.t-alert{
+  background:var(--warn);color:var(--warn-ink);padding:2px 7px;border-radius:2px;font-weight:700;
+}
+.telem-item.t-alert b{color:var(--warn-ink);}
+.telem-item.t-good{
+  background:var(--ok);color:var(--ok-ink);padding:2px 7px;border-radius:2px;font-weight:700;
+}
+.telem-item.t-good b{color:var(--ok-ink);}
+
+.bar-right{display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
+.seg{
+  display:inline-flex;background:var(--sub);border:1px solid var(--line);border-radius:2px;padding:2px;gap:2px;
+}
+.seg button{
+  appearance:none;background:transparent;border:none;color:var(--muted);
+  padding:3px 9px;border-radius:2px;font-size:11px;font-weight:600;cursor:pointer;
+}
+.seg button:hover{color:var(--text);}
+.seg button[aria-pressed="true"]{background:var(--text);color:var(--panel);}
+body[data-theme="night"] .seg button[aria-pressed="true"]{color:var(--screen);}
+
+.lamp{
+  display:inline-flex;align-items:center;padding:3px 9px;border-radius:2px;
+  font-size:11px;font-weight:700;letter-spacing:0.04em;
+}
+.l-ok{background:var(--ok);color:var(--ok-ink);}
+.l-warn{background:var(--warn);color:var(--warn-ink);}
+.l-crit{background:var(--crit);color:var(--crit-ink);}
+
+.workspace{
+  display:grid;grid-template-columns:minmax(0,1fr) 440px;
+  min-height:calc(100vh - 45px);
+}
+.left-pane{
+  display:flex;flex-direction:column;min-width:0;
+  border-right:1px solid var(--line);background:var(--bg);
+}
+.right-pane{
+  display:flex;flex-direction:column;min-width:0;
+  background:var(--panel);
+}
+
+.sec-hdr{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:9px 14px;border-bottom:1px solid var(--line);background:var(--panel);
+}
+.sec-title{font-size:13px;font-weight:600;color:var(--text);}
+.sec-meta{font-size:11px;color:var(--muted);}
+.tool-row{display:flex;align-items:center;gap:4px;flex-wrap:wrap;}
+
+.ghost-btn{
+  appearance:none;background:transparent;color:var(--muted);
+  border:1px solid transparent;border-radius:2px;padding:4px 8px;
+  font-size:12px;font-weight:500;cursor:pointer;
+  transition:background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+.ghost-btn:hover{background:var(--hover);color:var(--text);}
+.ghost-btn[aria-pressed="true"],.ghost-btn.active-rec{
+  background:var(--sub);color:var(--text);border-color:var(--line);font-weight:600;
+}
+.ghost-btn.active-rec{background:var(--crit);color:var(--crit-ink);border-color:var(--crit);}
+.btn{
+  appearance:none;background:var(--sub);color:var(--text);
+  border:1px solid var(--line);border-radius:2px;padding:5px 10px;
+  font-size:12px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;
+  transition:background 120ms ease;
+}
+.btn:hover{background:var(--hover);}
+.btn:disabled{opacity:0.4;cursor:not-allowed;}
+.btn-primary{
+  appearance:none;background:var(--text);color:var(--panel);
+  border:1px solid var(--text);border-radius:2px;padding:5px 12px;
+  font-size:12px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;
+}
+body[data-theme="night"] .btn-primary{color:var(--screen);}
+.btn-primary:hover{opacity:0.9;}
+.btn-primary:disabled{opacity:0.4;cursor:not-allowed;}
+.link-btn{
+  appearance:none;background:transparent;border:none;padding:0;
+  color:var(--muted);font-size:11px;font-weight:600;text-decoration:underline;cursor:pointer;
+}
+.link-btn:hover{color:var(--text);}
+
+.ctrl-strip{
+  display:flex;flex-wrap:wrap;align-items:center;gap:12px;
+  padding:6px 14px;border-bottom:1px solid var(--line);background:var(--sub);
+  font-size:12px;color:var(--muted);
+}
+.ctrl-item{display:inline-flex;align-items:center;gap:7px;}
+.ctrl-item input[type=range]{width:96px;accent-color:var(--text);cursor:pointer;}
+.ctrl-item b{color:var(--text);min-width:34px;text-align:right;}
+.chk-lbl{display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--text);user-select:none;}
+.chk-lbl input{accent-color:var(--text);width:14px;height:14px;cursor:pointer;}
+
+.cal-banner{
+  display:none;padding:6px 14px;background:var(--warn);color:var(--warn-ink);
+  font-size:12px;font-weight:600;align-items:center;justify-content:space-between;
+}
+.cal-banner.active{display:flex;}
+
+.cam-stage{
+  background:var(--screen);padding:10px 14px;border-bottom:1px solid var(--line);
+}
+.cam-stage:fullscreen{padding:0;display:flex;align-items:center;justify-content:center;background:var(--screen);}
+.stream-wrap{position:relative;width:100%;background:var(--screen);overflow:hidden;}
+.stream-wrap img#stream{width:100%;height:auto;max-height:66vh;display:block;object-fit:contain;background:var(--screen);}
+.stream-grid{
+  position:absolute;inset:0;pointer-events:none;
+  display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);
+}
+.stream-grid.off{display:none;}
+.sg-cell{
+  border:1px dashed rgba(230,228,220,0.22);
+  padding:4px 6px;font-family:var(--mono);font-size:10px;color:rgba(230,228,220,0.55);
+}
+.rec-badge{
+  position:absolute;top:8px;left:8px;background:var(--crit);color:var(--crit-ink);
+  font-size:11px;font-weight:700;padding:3px 8px;border-radius:2px;display:none;align-items:center;gap:6px;
+}
 .rec-badge.on{display:inline-flex;}
-.rec-dot{width:8px;height:8px;border-radius:50%;background:#fff;animation:pulse .9s infinite;}
-.cal-overlay{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,.92);border:1px solid var(--cyan);color:#cffafe;padding:7px 14px;border-radius:999px;font-size:12px;font-weight:700;display:none;}
-.cal-overlay.on{display:block;}
-.controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:11px;padding-top:11px;border-top:1px solid var(--border);}
-.ctrl-group{display:inline-flex;align-items:center;gap:7px;background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:5px 10px;font-size:12px;color:var(--muted);}
-.ctrl-group input[type=range]{width:92px;accent-color:var(--blue);}
-.ctrl-group b{color:var(--text);font-variant-numeric:tabular-nums;min-width:34px;text-align:right;}
-.switch{display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none;}
-.switch input{accent-color:var(--cyan);width:14px;height:14px;cursor:pointer;}
-.banner{padding:13px 16px;border-radius:10px;font-weight:800;font-size:16px;letter-spacing:0.5px;margin-bottom:12px;text-align:center;border:1px solid transparent;}
-.CLEAR{background:rgba(22,163,74,.18);border-color:rgba(34,197,94,.45);color:#bbf7d0;}
-.CAUTION_HIGH{background:rgba(217,119,6,.22);border-color:rgba(245,158,11,.55);color:#fde68a;}
-.CLOSED_CRITICAL{background:rgba(220,38,38,.26);border-color:rgba(239,68,68,.7);color:#fecaca;box-shadow:0 0 18px rgba(239,68,68,.22);}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}
-.stat{background:var(--panel2);border:1px solid var(--border);padding:8px 8px;border-radius:9px;text-align:center;}
-.stat span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.4px;display:block;}
-.stat b{display:block;font-size:15px;color:var(--blue);margin-top:3px;font-variant-numeric:tabular-nums;}
-.stat small{display:block;font-size:10px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums;}
-h3{margin:10px 0 8px;font-size:12px;color:#93c5fd;text-transform:uppercase;letter-spacing:0.6px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
-.sector-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px;padding:8px;border-radius:9px;background:#080d17;border:1px dashed #23324d;}
-.sector-cell{background:var(--panel2);border:1px solid var(--border);border-radius:7px;padding:9px 4px;text-align:center;font-size:11px;color:var(--muted);transition:all .15s;}
-.sector-cell.s-CRITICAL{background:rgba(185,28,28,.45);border-color:#f87171;color:#fee2e2;font-weight:700;}
-.sector-cell.s-HIGH{background:rgba(180,83,9,.45);border-color:#fb923c;color:#ffedd5;font-weight:700;}
-.sector-cell.s-MODERATE{background:rgba(161,98,7,.42);border-color:#facc15;color:#fef9c3;font-weight:700;}
-table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums;}
-th,td{padding:6px 6px;border-bottom:1px solid #1a253a;text-align:left;}
-th{font-size:11px;color:var(--muted);font-weight:600;}
-.empty-row{color:var(--muted);text-align:center;font-style:italic;padding:14px 6px;}
-.badge{display:inline-block;padding:2px 6px;border-radius:5px;font-size:10px;font-weight:700;}
-.b-CRITICAL{background:rgba(239,68,68,.2);color:#fca5a5;border:1px solid rgba(239,68,68,.45);}
-.b-HIGH{background:rgba(249,115,22,.2);color:#fdba74;border:1px solid rgba(249,115,22,.45);}
-.b-MODERATE{background:rgba(234,179,8,.18);color:#fde047;border:1px solid rgba(234,179,8,.4);}
-.b-INFO{background:rgba(56,189,248,.18);color:#7dd3fc;border:1px solid rgba(56,189,248,.4);}
-.shake-WARN{color:#f87171!important;}
-.tabs{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;}
-.tab-btns{display:flex;gap:6px;}
-.tab-btn{cursor:pointer;background:var(--panel2);border:1px solid var(--border);color:var(--muted);padding:5px 10px;border-radius:7px;font-size:12px;font-weight:600;}
-.tab-btn.active{background:rgba(56,189,248,.18);border-color:var(--blue);color:#e0f2fe;}
-.snap-btn{cursor:pointer;color:var(--blue);background:none;border:none;padding:0;font-size:12px;font-weight:600;text-decoration:underline;}
-.toast{position:fixed;bottom:18px;right:18px;background:#0f172a;border:1px solid var(--cyan);color:#e0f2fe;padding:9px 14px;border-radius:9px;font-size:12px;font-weight:600;display:none;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.45);}
-.modal{position:fixed;inset:0;background:rgba(2,6,14,.84);display:none;align-items:center;justify-content:center;padding:18px;z-index:100;}
-.modal.open{display:flex;}
-.modal-box{background:var(--panel);border:1px solid var(--border);border-radius:12px;max-width:960px;width:100%;padding:12px;}
-.modal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:13px;font-weight:700;}
-.modal-box img{width:100%;max-height:74vh;object-fit:contain;border-radius:8px;background:#000;}
-@media(max-width:1024px){.wrap{grid-template-columns:1fr;}.stats{grid-template-columns:repeat(2,1fr);}}
+
+.history-sec{flex:1;display:flex;flex-direction:column;background:var(--panel);}
+.filter-tabs{display:flex;align-items:center;gap:4px;flex-wrap:wrap;}
+.ftab{
+  appearance:none;background:transparent;border:none;border-bottom:2px solid transparent;
+  color:var(--muted);padding:4px 8px;font-size:12px;font-weight:500;cursor:pointer;
+}
+.ftab:hover{color:var(--text);}
+.ftab[aria-pressed="true"]{color:var(--text);border-bottom-color:var(--text);font-weight:600;}
+
+.tbl-wrap{overflow-x:auto;padding-bottom:24px;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+th{
+  color:var(--muted);font-size:11px;font-weight:600;text-align:left;
+  padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap;
+}
+td{
+  padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:middle;white-space:nowrap;
+}
+tr:last-child td{border-bottom:none;}
+tbody tr{cursor:pointer;}
+tbody tr:hover td{background:var(--hover);}
+tbody tr.row-sel td{background:var(--sub);}
+.empty-row{text-align:center;color:var(--muted);padding:20px;cursor:default;}
+
+.pill{
+  display:inline-block;padding:2px 7px;border-radius:2px;
+  font-size:10px;font-weight:700;letter-spacing:0.04em;
+}
+.p-crit{background:var(--crit);color:var(--crit-ink);}
+.p-warn{background:var(--warn);color:var(--warn-ink);}
+.p-mute{color:var(--muted);font-weight:600;padding:0;}
+
+.insp-sec{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px;}
+.insp-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
+.insp-title{font-size:16px;font-weight:700;margin:0;color:var(--text);}
+.insp-sub{font-size:12px;color:var(--muted);margin-top:1px;}
+
+.thumb-stage{background:var(--screen);border:1px solid var(--line);border-radius:2px;cursor:pointer;overflow:hidden;position:relative;}
+canvas#thumbCanvas{width:100%;height:auto;display:block;background:var(--screen);}
+
+.meta-rows{display:flex;flex-direction:column;}
+.meta-row{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:5px 0;border-bottom:1px solid var(--line);font-size:12px;
+}
+.meta-row:last-child{border-bottom:none;}
+.meta-k{color:var(--muted);}
+.meta-v{color:var(--text);font-weight:600;display:inline-flex;align-items:center;gap:8px;}
+.insp-btns{display:flex;gap:6px;}
+.insp-btns .btn-primary{flex:1;}
+
+.gal-sec{padding:12px 14px;border-bottom:1px solid var(--line);}
+.gal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;}
+.gallery-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+.gal-card{
+  appearance:none;text-align:left;cursor:pointer;padding:0;overflow:hidden;
+  background:var(--sub);border:1px solid var(--line);border-radius:3px;
+  display:flex;flex-direction:column;color:var(--text);
+  transition:transform 150ms cubic-bezier(0.2,0.8,0.2,1), border-color 150ms ease;
+}
+.gal-card:hover{transform:translateY(-2px);border-color:var(--text);}
+.gal-card.selected{transform:translateY(-2px);border-color:var(--text);outline:2px solid var(--text);outline-offset:-2px;}
+.gal-img{
+  position:relative;width:100%;aspect-ratio:1 / 1;background:var(--screen);overflow:hidden;
+}
+.gal-img canvas{
+  width:100%;height:100%;display:block;
+  transition:transform 190ms cubic-bezier(0.2,0.8,0.2,1);
+}
+.gal-card:hover .gal-img canvas{transform:scale(1.04);}
+.gal-sec-tag{
+  position:absolute;top:5px;left:5px;
+  background:var(--strong);color:#FFFFFF;border-radius:2px;
+  padding:1px 5px;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:10px;font-weight:700;
+}
+.gal-score-tag{
+  position:absolute;top:5px;right:5px;
+  background:var(--strong);color:#E6E4DC;border-radius:2px;
+  padding:1px 4px;font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:10px;font-weight:700;
+}
+.gal-cap{padding:5px 7px;display:flex;align-items:baseline;justify-content:space-between;gap:4px;}
+.gal-name{font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.gal-dwell{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:10px;color:var(--muted);}
+.gal-bar{padding:3px 6px;text-align:center;font-size:10px;font-weight:700;letter-spacing:0.05em;}
+.gb-crit{background:var(--crit);color:var(--crit-ink);}
+.gb-warn{background:var(--warn);color:var(--warn-ink);}
+.gb-mute{background:var(--panel);color:var(--muted);border-top:1px solid var(--line);}
+.gal-empty{grid-column:1 / -1;text-align:center;color:var(--muted);padding:18px 8px;font-size:12px;}
+
+@media (prefers-reduced-motion: reduce){
+  .gal-card,.gal-img canvas,.ghost-btn,.btn{transition:none!important;}
+  .gal-card:hover,.gal-card.selected,.gal-card:hover .gal-img canvas{transform:none!important;}
+}
+
+.fov-sec{padding:12px 14px 28px 14px;}
+.fov-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.axis-x{
+  display:grid;grid-template-columns:20px repeat(3,1fr);gap:5px;margin-bottom:3px;
+  font-size:10px;color:var(--muted);text-align:center;
+}
+.fov-stage{display:grid;grid-template-columns:20px 1fr;gap:5px;align-items:stretch;}
+.axis-y{display:grid;grid-template-rows:repeat(3,1fr);gap:5px;font-size:10px;color:var(--muted);}
+.axis-y span{display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);}
+.sector-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;}
+.sec-cell{
+  appearance:none;text-align:left;cursor:pointer;
+  background:var(--sub);border:1px solid var(--line);border-radius:2px;
+  padding:7px 8px;min-height:44px;display:flex;align-items:center;justify-content:space-between;
+  color:var(--muted);transition:border-color 120ms ease, background 120ms ease;
+}
+.sec-cell:hover{border-color:var(--text);color:var(--text);}
+.sec-cell.selected{outline:2px solid var(--text);outline-offset:-2px;}
+.sec-code{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:12px;font-weight:700;}
+.sec-tag{font-size:10px;font-weight:700;}
+.sec-cell.s-CRITICAL{background:var(--crit);border-color:var(--crit);color:var(--crit-ink);}
+.sec-cell.s-HIGH,.sec-cell.s-MODERATE{background:var(--warn);border-color:var(--warn);color:var(--warn-ink);}
+
+.toast{
+  position:fixed;bottom:16px;right:16px;background:var(--strong);border:1px solid var(--line);
+  color:#E6E4DC;padding:8px 13px;border-radius:2px;font-size:12px;font-weight:600;display:none;z-index:110;
+}
+.modal-bg{
+  position:fixed;inset:0;background:rgba(12,12,11,0.84);
+  display:none;align-items:center;justify-content:center;padding:16px;z-index:120;
+}
+.modal-bg.open{display:flex;}
+.modal-card{background:var(--panel);border:1px solid var(--line);border-radius:2px;max-width:920px;width:100%;padding:12px;}
+.modal-hdr{display:flex;align-items:center;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:10px;font-weight:600;font-size:13px;}
+.modal-body img,.modal-body canvas{width:100%;max-height:74vh;object-fit:contain;display:block;background:var(--screen);}
+.modal-meta{margin:8px 0 0 0;font-family:var(--mono);font-size:11px;color:var(--muted);}
+
+@media(max-width:1080px){
+  .workspace{grid-template-columns:1fr;}
+  .left-pane{border-right:none;border-bottom:1px solid var(--line);}
+}
+@media(max-width:520px){
+  .gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
 </style>
 </head>
-<body>
-<div class="topbar">
-  <div class="brand">
-    <div class="brand-dot"></div>
-    <div>
-      <h1>ErgeneCore · AM67A FOD Mission Control</h1>
-      <small>T3 Gemstone O1 · Dual C7x+MMA 4 TOPS · YOLOX-s-lite INT8</small>
-    </div>
-  </div>
-  <div class="top-badges">
-    <span id="res-pill" class="pill">Kamera: -</span>
-    <span id="bg-pill" class="pill">BG: Pasif</span>
-    <span id="conn" class="pill pill-ok">CANLI</span>
-    <button id="btn-audio" class="btn btn-sm" onclick="toggleAudio()">Sesli Alarm: Kapali</button>
-    <button class="btn btn-sm" onclick="toggleFs()">Tam Ekran</button>
-  </div>
-</div>
+<body data-theme="night" data-mode="operator">
 
-<div class="wrap">
-  <div>
-    <div class="card">
-      <div class="video-wrap" id="video-box">
-        <img id="stream" src="/stream.mjpg" alt="Canli FOD Akisi" onerror="setTimeout(()=>{this.src='/stream.mjpg?t='+Date.now()},800)">
-        <div id="rec-badge" class="rec-badge"><span class="rec-dot"></span><span id="rec-timer">REC 00:00</span></div>
-        <div id="cal-overlay" class="cal-overlay">BOS PIST OGRENILIYOR...</div>
-      </div>
-      <div class="controls">
-        <button class="btn btn-primary" onclick="calibrateBg()">Bos Pisti Ogren (2sn)</button>
-        <button class="btn" onclick="clearBg()">Kalibrasyonu Sifirla</button>
-        <button class="btn btn-success" onclick="takeSnapshot()">Anlik Fotograf</button>
-        <button id="btn-rec" class="btn btn-danger" onclick="toggleRecord()">Video Kaydet</button>
-        <div class="ctrl-group">
-          <span>Esik</span>
-          <input id="conf-slider" type="range" min="0.10" max="0.80" step="0.05" value="0.30" oninput="onConfInput(this.value)">
-          <b id="conf-val">0.30</b>
-        </div>
-        <label class="ctrl-group switch" title="Kalibrasyon sonrasi AI esigi altindaki yeni cisimleri UnknownFOD olarak yakala">
-          <input id="hybrid-chk" type="checkbox" checked onchange="setHybrid(this.checked)">
-          <span>Hibrit FOD</span>
-        </label>
+<header class="app-bar">
+  <div class="bar-left">
+    <span class="app-name">ErgeneCore · Pist FOD Kontrol</span>
+    <span id="banner" class="lamp l-ok" role="status" aria-atomic="true">Pist Temiz</span>
+  </div>
+
+  <div class="telem-line" aria-label="Durum Ozeti">
+    <span class="telem-item">Aktif <b class="num" id="fodCount">0</b></span>
+    <span class="telem-item" id="vioTop">Konum <b class="num" id="vioPos">Sabit kamera</b></span>
+    <span class="telem-item eng-only">Akış <b class="num" id="fps">0.0 FPS</b></span>
+    <span class="telem-item eng-only">C7x <b class="num" id="c7x">-</b></span>
+    <span class="telem-item eng-only">Gecikme <b class="num" id="lat">0.0 ms</b></span>
+    <span class="telem-item eng-only">Zoom <b class="num" id="zoom">-</b></span>
+    <span class="telem-item eng-only" id="imuTop">IMU <b class="num" id="imu">Pasif</b></span>
+    <span class="telem-item eng-only" id="bgTop">Maske <b class="num" id="bgMask">0</b></span>
+    <span class="telem-item"><b class="num" id="res-pill">-</b></span>
+  </div>
+
+  <div class="bar-right">
+    <div class="seg" role="group" aria-label="Mod">
+      <button id="btnOp" aria-pressed="true" onclick="setMode('operator')">Operatör</button>
+      <button id="btnEng" aria-pressed="false" onclick="setMode('engineer')">Mühendis</button>
+    </div>
+    <div class="seg" role="group" aria-label="Tema">
+      <button id="btnNight" aria-pressed="true" onclick="setTheme('night')">Gece</button>
+      <button id="btnDay" aria-pressed="false" onclick="setTheme('day')">Gündüz</button>
+    </div>
+    <span id="conn" class="lamp l-ok" role="status" aria-atomic="true">CANLI</span>
+  </div>
+</header>
+
+<div class="workspace">
+  <div class="left-pane">
+    <div class="sec-hdr">
+      <span class="sec-title">Canlı Kamera</span>
+      <div class="tool-row">
+        <button class="ghost-btn" id="btnGridBox" aria-pressed="false" onclick="toggleGridBox()">3×3 ızgara</button>
+        <button class="ghost-btn" onclick="calibrateBg(2)">Pist kalibre (2s)</button>
+        <button class="ghost-btn" id="btnClrBg" style="display:none;" onclick="clearBg()">Maskeyi sil</button>
+        <button class="ghost-btn" onclick="takeSnapshot()">Anlık fotoğraf</button>
+        <button class="ghost-btn" id="btn-rec" onclick="toggleRecord()">Video kaydet</button>
+        <button class="ghost-btn" id="btn-audio" aria-pressed="false" onclick="toggleAudio()">Sesli alarm</button>
+        <button class="ghost-btn" onclick="toggleFs()">Tam ekran</button>
       </div>
     </div>
 
-    <div class="card">
-      <div class="tabs">
-        <div class="tab-btns">
-          <button id="tab-ev" class="tab-btn active" onclick="showTab('ev')">Olay & Kanit Gecmisi</button>
-          <button id="tab-vid" class="tab-btn" onclick="showTab('vid')">Kayitli Videolar (<span id="vid-cnt">0</span>)</button>
+    <div class="ctrl-strip eng-only">
+      <div class="ctrl-item">
+        <span>Güven eşiği</span>
+        <input id="conf-slider" type="range" min="0.10" max="0.80" step="0.05" value="0.30" oninput="onConfInput(this.value)">
+        <b class="num" id="conf-val">0.30</b>
+      </div>
+      <label class="chk-lbl" title="Kalibrasyon sonrası model eşiği altındaki yeni nesneleri UnknownFOD olarak yakala">
+        <input id="hybrid-chk" type="checkbox" checked onchange="setHybrid(this.checked)">
+        <span>Hibrit FOD (UnknownFOD)</span>
+      </label>
+      <span class="sec-meta num" id="engCapLine">-</span>
+    </div>
+
+    <div class="cal-banner" id="calBar">
+      <span>Boş pist kalibrasyonu sürüyor — görüş alanını boş tutun</span>
+      <span class="num" id="calRemain">2.0s</span>
+    </div>
+
+    <div class="cam-stage" id="video-box">
+      <div class="stream-wrap">
+        <img id="stream" src="/stream.mjpg" alt="Canlı FOD Akışı" onerror="setTimeout(()=>{this.src='/stream.mjpg?t='+Date.now()},800)">
+        <div class="stream-grid off" id="streamGrid">
+          <div class="sg-cell">A1</div><div class="sg-cell">A2</div><div class="sg-cell">A3</div>
+          <div class="sg-cell">B1</div><div class="sg-cell">B2</div><div class="sg-cell">B3</div>
+          <div class="sg-cell">C1</div><div class="sg-cell">C2</div><div class="sg-cell">C3</div>
         </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <a class="btn btn-sm" href="/api/export.csv" download>CSV Indir</a>
-          <a class="btn btn-sm" href="/api/export.json" download>JSON Indir</a>
-          <button class="btn btn-sm" onclick="clearEvents()">Gecmisi Temizle</button>
+        <div id="rec-badge" class="rec-badge"><span class="num" id="rec-timer">REC 00:00</span></div>
+      </div>
+    </div>
+
+    <section class="history-sec">
+      <div class="sec-hdr">
+        <div class="filter-tabs">
+          <button id="tab-ev" class="ftab" aria-pressed="true" onclick="showTab('ev')">Yakalama Geçmişi</button>
+          <button id="tab-vid" class="ftab" aria-pressed="false" onclick="showTab('vid')">Kayıtlı Videolar (<span id="vid-cnt">0</span>)</button>
+        </div>
+        <div class="tool-row">
+          <div class="filter-tabs" id="ev-filters">
+            <button class="ftab" data-ef="ALL" aria-pressed="true" onclick="setEventFilter('ALL')">Tümü</button>
+            <button class="ftab" data-ef="CRITICAL" aria-pressed="false" onclick="setEventFilter('CRITICAL')">Kritik</button>
+            <button class="ftab" data-ef="HIGH" aria-pressed="false" onclick="setEventFilter('HIGH')">Yüksek</button>
+            <button class="ftab" data-ef="MODERATE" aria-pressed="false" onclick="setEventFilter('MODERATE')">Orta</button>
+          </div>
+          <a class="btn" style="padding:3px 8px;font-size:11px;" href="/api/export.csv" download>CSV</a>
+          <a class="btn" style="padding:3px 8px;font-size:11px;" href="/api/export.json" download>JSON</a>
+          <button class="btn" style="padding:3px 8px;font-size:11px;" onclick="clearEvents()">Temizle</button>
         </div>
       </div>
-      <div id="pane-ev">
+
+      <div id="pane-ev" class="tbl-wrap">
         <table>
-          <thead><tr><th>Saat</th><th>ID</th><th>Sinif</th><th>Bolge</th><th>Risk</th><th>Guven</th><th>Sure</th><th>Kanit</th></tr></thead>
+          <thead>
+            <tr>
+              <th>Saat</th>
+              <th class="eng-only">ID</th>
+              <th>Cisim</th>
+              <th>Sektör</th>
+              <th>Risk</th>
+              <th class="eng-only">Güven</th>
+              <th>Süre</th>
+              <th>Kanıt</th>
+            </tr>
+          </thead>
           <tbody id="events"></tbody>
         </table>
       </div>
-      <div id="pane-vid" style="display:none;">
+
+      <div id="pane-vid" class="tbl-wrap" style="display:none;">
         <table>
-          <thead><tr><th>Dosya</th><th>Tarih</th><th>Boyut</th><th>Islem</th></tr></thead>
+          <thead><tr><th>Dosya</th><th>Tarih</th><th>Boyut</th><th>İşlem</th></tr></thead>
           <tbody id="videos"></tbody>
         </table>
       </div>
-    </div>
+    </section>
   </div>
 
-  <div>
-    <div class="card">
-      <div id="banner" class="banner CLEAR">PIST TEMIZ (CLEAR)</div>
-      <div class="stats">
-        <div class="stat"><span>Akis Hizi</span><b id="fps">0.0 FPS</b><small id="cap">NPU Kap: -</small></div>
-        <div class="stat"><span>C7x DSP</span><b id="c7x">-</b><small id="cores">-</small></div>
-        <div class="stat"><span>Gecikme</span><b id="lat">0.0 ms</b><small id="zoom">-</small></div>
-        <div class="stat"><span>Kart IMU</span><b id="imu">Pasif</b><small id="imu_d">-</small></div>
-        <div class="stat"><span>BG Filtre</span><b id="bg_stat">Pasif</b><small id="bg_sup">Bastirilan: 0</small></div>
-        <div class="stat"><span>Kayit</span><b id="rec_stat">Hazir</b><small id="rec_sub">0 kare</small></div>
+  <aside class="right-pane">
+    <section class="insp-sec">
+      <div class="insp-top">
+        <div>
+          <h2 class="insp-title" id="inspTitle">Seçili FOD yok</h2>
+          <div class="insp-sub" id="inspSub">Alttaki galeriden veya geçmişten bir tespit seçin</div>
+        </div>
+        <span class="pill p-mute" id="inspBadge">Temiz</span>
       </div>
 
-      <h3><span>3x3 Pist Bolge Haritasi</span><span style="font-size:10px;color:var(--muted);">KUZEY / UZAK USTTE</span></h3>
-      <div class="sector-grid" id="sectors">
-        <div class="sector-cell" id="sec-A1">A1 · SOL-UZAK</div>
-        <div class="sector-cell" id="sec-A2">A2 · ORTA-UZAK</div>
-        <div class="sector-cell" id="sec-A3">A3 · SAG-UZAK</div>
-        <div class="sector-cell" id="sec-B1">B1 · SOL-ORTA</div>
-        <div class="sector-cell" id="sec-B2">B2 · ORTA-ORTA</div>
-        <div class="sector-cell" id="sec-B3">B3 · SAG-ORTA</div>
-        <div class="sector-cell" id="sec-C1">C1 · SOL-YAKIN</div>
-        <div class="sector-cell" id="sec-C2">C2 · ORTA-YAKIN</div>
-        <div class="sector-cell" id="sec-C3">C3 · SAG-YAKIN</div>
+      <div class="thumb-stage" onclick="openSelectedModal()" title="Tam boy incele">
+        <canvas id="thumbCanvas" width="400" height="175"></canvas>
       </div>
 
-      <h3><span>Aktif Tespitler</span><span id="active-cnt" style="font-size:11px;color:var(--muted);">0 nesne</span></h3>
-      <table>
-        <thead><tr><th>ID</th><th>Sinif</th><th>Bolge</th><th>Risk</th><th>Durum</th><th>Guven</th><th>Sure</th></tr></thead>
-        <tbody id="rows"></tbody>
-      </table>
-    </div>
-  </div>
+      <div class="meta-rows">
+        <div class="meta-row">
+          <span class="meta-k">Konum (VIO / Kamera)</span>
+          <span class="meta-v"><span class="num" id="kvVio">Sabit kamera</span></span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-k">Görüş sektörü ve durum</span>
+          <span class="meta-v"><span class="num" id="kvSec">-</span></span>
+        </div>
+        <div class="meta-row">
+          <span class="meta-k">Kalış süresi</span>
+          <span class="meta-v num" id="kvDwell">-</span>
+        </div>
+        <div class="meta-row eng-only">
+          <span class="meta-k">Güven ve takip ID</span>
+          <span class="meta-v num" id="kvEng">-</span>
+        </div>
+      </div>
+
+      <div class="insp-btns">
+        <button class="btn-primary" id="btnDl" onclick="downloadEvidence()">Kanıtı İndir</button>
+        <button class="btn" id="btnBig" onclick="openSelectedModal()">Tam Boy</button>
+      </div>
+    </section>
+
+    <section class="gal-sec">
+      <div class="gal-hdr">
+        <span class="sec-title">Aktif Tespitler</span>
+        <span class="sec-meta num" id="activeCountTag">0 cisim</span>
+      </div>
+      <div class="gallery-grid" id="activeGallery"></div>
+    </section>
+
+    <section class="fov-sec">
+      <div class="fov-hdr">
+        <span class="sec-title">Görüş Alanı (A1–C3)</span>
+        <button class="link-btn" id="clearSecBtn" style="display:none;" onclick="setSectorFilter(null)">Filtreyi kaldır</button>
+      </div>
+      <div class="axis-x"><span></span><span>Sol</span><span>Orta</span><span>Sağ</span></div>
+      <div class="fov-stage">
+        <div class="axis-y"><span>Uzak</span><span>Orta</span><span>Yakın</span></div>
+        <div class="sector-grid">
+          <button class="sec-cell" id="sec-A1" onclick="setSectorFilter('A1')"><span class="sec-code">A1</span><span class="sec-tag" id="sb-A1"></span></button>
+          <button class="sec-cell" id="sec-A2" onclick="setSectorFilter('A2')"><span class="sec-code">A2</span><span class="sec-tag" id="sb-A2"></span></button>
+          <button class="sec-cell" id="sec-A3" onclick="setSectorFilter('A3')"><span class="sec-code">A3</span><span class="sec-tag" id="sb-A3"></span></button>
+          <button class="sec-cell" id="sec-B1" onclick="setSectorFilter('B1')"><span class="sec-code">B1</span><span class="sec-tag" id="sb-B1"></span></button>
+          <button class="sec-cell" id="sec-B2" onclick="setSectorFilter('B2')"><span class="sec-code">B2</span><span class="sec-tag" id="sb-B2"></span></button>
+          <button class="sec-cell" id="sec-B3" onclick="setSectorFilter('B3')"><span class="sec-code">B3</span><span class="sec-tag" id="sb-B3"></span></button>
+          <button class="sec-cell" id="sec-C1" onclick="setSectorFilter('C1')"><span class="sec-code">C1</span><span class="sec-tag" id="sb-C1"></span></button>
+          <button class="sec-cell" id="sec-C2" onclick="setSectorFilter('C2')"><span class="sec-code">C2</span><span class="sec-tag" id="sb-C2"></span></button>
+          <button class="sec-cell" id="sec-C3" onclick="setSectorFilter('C3')"><span class="sec-code">C3</span><span class="sec-tag" id="sb-C3"></span></button>
+        </div>
+      </div>
+    </section>
+  </aside>
 </div>
 
-<div id="modal" class="modal" onclick="if(event.target===this)closeModal()">
-  <div class="modal-box">
+<div class="modal-bg" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-hdr">
-      <span id="modal-title">Kanit Fotografi</span>
+      <span id="modal-title">Kanıt Fotoğrafı</span>
       <div style="display:flex;gap:8px;">
-        <a id="modal-dl" class="btn btn-sm btn-primary" href="#" download>Indir</a>
-        <button class="btn btn-sm" onclick="closeModal()">Kapat</button>
+        <a id="modal-dl" class="btn btn-primary" href="#" download>İndir</a>
+        <button class="btn" onclick="closeModal()">Kapat</button>
       </div>
     </div>
-    <img id="modal-img" src="" alt="Kanit">
+    <div class="modal-body">
+      <img id="modal-img" src="" alt="Kanıt" style="display:none;">
+      <canvas id="modal-canvas" width="640" height="480" style="display:none;"></canvas>
+    </div>
+    <p class="modal-meta" id="modal-meta"></p>
   </div>
 </div>
 <div id="toast" class="toast"></div>
 
 <script>
 const labels = {
-  CLEAR: "PIST TEMIZ (CLEAR)",
-  CAUTION_HIGH: "DIKKAT · YUKSEK RISKLI FOD",
-  CLOSED_CRITICAL: "ALARM · PIST KAPALI (KRITIK FOD)"
+  CLEAR: "Pist Temiz",
+  CAUTION_HIGH: "Yüksek Risk",
+  CLOSED_CRITICAL: "PİST KAPALI"
 };
 const secNames = {
-  A1:"SOL-UZAK", A2:"ORTA-UZAK", A3:"SAG-UZAK",
-  B1:"SOL-ORTA", B2:"ORTA-ORTA", B3:"SAG-ORTA",
-  C1:"SOL-YAKIN", C2:"ORTA-YAKIN", C3:"SAG-YAKIN"
+  A1:"Sol-Uzak", A2:"Orta-Uzak", A3:"Sağ-Uzak",
+  B1:"Sol-Orta", B2:"Orta-Orta", B3:"Sağ-Orta",
+  C1:"Sol-Yakın", C2:"Orta-Yakın", C3:"Sağ-Yakın"
 };
 const tierSet = new Set(["CRITICAL","HIGH","MODERATE","INFO"]);
+const tierTr = {CRITICAL:"KRİTİK", HIGH:"YÜKSEK", MODERATE:"Orta", INFO:"BİLGİ"};
+const stateTr = {STATIONARY:"Sabit", MOVING:"Hareketli", SNAPSHOT:"Manuel Kayıt"};
 const escMap = {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"};
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => escMap[c] || c);
 
+let theme = "night";
+let uiMode = "operator";
 let streamDown = false;
 let lastFrame = -1;
 let isRecording = false;
@@ -254,6 +586,33 @@ let confTimer = null;
 let confDirtyUntil = 0;
 let toastTimer = null;
 
+let sectorFilter = null;
+let eventFilter = "ALL";
+let selectedTrackId = null;
+let selectedEventId = null;
+let lastGalleryKey = "";
+let lastStatus = null;
+let lastEvents = [];
+const snapCache = new Map();
+
+function setTheme(t){
+  theme = t === "day" ? "day" : "night";
+  document.body.setAttribute("data-theme", theme);
+  document.getElementById("btnNight").setAttribute("aria-pressed", String(theme === "night"));
+  document.getElementById("btnDay").setAttribute("aria-pressed", String(theme === "day"));
+  lastGalleryKey = "";
+}
+function setMode(m){
+  uiMode = m === "engineer" ? "engineer" : "operator";
+  document.body.setAttribute("data-mode", uiMode);
+  document.getElementById("btnOp").setAttribute("aria-pressed", String(uiMode === "operator"));
+  document.getElementById("btnEng").setAttribute("aria-pressed", String(uiMode === "engineer"));
+}
+function toggleGridBox(){
+  const g = document.getElementById("streamGrid");
+  const isOn = g.classList.toggle("off") === false;
+  document.getElementById("btnGridBox").setAttribute("aria-pressed", String(isOn));
+}
 function toast(msg){
   const el = document.getElementById("toast");
   el.textContent = msg;
@@ -261,15 +620,15 @@ function toast(msg){
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { el.style.display = "none"; }, 2600);
 }
-
 function toggleAudio(){
   audioOn = !audioOn;
-  document.getElementById("btn-audio").textContent = "Sesli Alarm: " + (audioOn ? "Acik" : "Kapali");
+  const b = document.getElementById("btn-audio");
+  b.setAttribute("aria-pressed", String(audioOn));
+  b.textContent = audioOn ? "Sesli alarm: Açık" : "Sesli alarm";
   if(audioOn && !audioCtx){
     try{ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }catch(_){}
   }
 }
-
 function playBeep(freq){
   if(!audioOn || !audioCtx) return;
   const now = Date.now();
@@ -278,84 +637,77 @@ function playBeep(freq){
   try{
     const o = audioCtx.createOscillator();
     const g = audioCtx.createGain();
-    o.type = "sine";
-    o.frequency.value = freq;
-    g.gain.value = 0.08;
-    o.connect(g);
-    g.connect(audioCtx.destination);
-    o.start();
-    o.stop(audioCtx.currentTime + 0.16);
+    o.type = "sine"; o.frequency.value = freq; g.gain.value = 0.08;
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + 0.16);
   }catch(_){}
 }
-
 function toggleFs(){
   const el = document.getElementById("video-box");
   if(!document.fullscreenElement){ el.requestFullscreen?.(); } else { document.exitFullscreen?.(); }
 }
-
 function showTab(tab){
   document.getElementById("pane-ev").style.display = tab === "ev" ? "" : "none";
   document.getElementById("pane-vid").style.display = tab === "vid" ? "" : "none";
-  document.getElementById("tab-ev").className = "tab-btn" + (tab === "ev" ? " active" : "");
-  document.getElementById("tab-vid").className = "tab-btn" + (tab === "vid" ? " active" : "");
+  document.getElementById("ev-filters").style.display = tab === "ev" ? "flex" : "none";
+  document.getElementById("tab-ev").setAttribute("aria-pressed", String(tab === "ev"));
+  document.getElementById("tab-vid").setAttribute("aria-pressed", String(tab === "vid"));
   if(tab === "vid") refreshVideos();
 }
-
-function openModal(url, title){
-  document.getElementById("modal-img").src = url + "?t=" + Date.now();
-  document.getElementById("modal-title").textContent = title || "Kanit Fotografi";
-  document.getElementById("modal-dl").href = url;
-  document.getElementById("modal").classList.add("open");
+function setSectorFilter(code){
+  sectorFilter = sectorFilter === code ? null : code;
+  lastGalleryKey = "";
+  if(lastStatus) renderUi(lastStatus, lastEvents);
 }
-function closeModal(){ document.getElementById("modal").classList.remove("open"); }
+function setEventFilter(ef){
+  eventFilter = ef;
+  document.querySelectorAll("#ev-filters .ftab").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.ef === ef)));
+  if(lastStatus) renderUi(lastStatus, lastEvents);
+}
+function selectActiveTrack(id){
+  selectedEventId = null;
+  selectedTrackId = id;
+  lastGalleryKey = "";
+  if(lastStatus) renderUi(lastStatus, lastEvents);
+}
+function selectEventRow(eid){
+  selectedEventId = eid;
+  lastGalleryKey = "";
+  if(lastStatus) renderUi(lastStatus, lastEvents);
+}
 
 async function postJson(url, body){
-  const r = await fetch(url, {
-    method: "POST",
-    headers: {"Content-Type":"application/json"},
-    body: JSON.stringify(body || {})
-  });
+  const r = await fetch(url, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body || {})});
   return r.json();
 }
-
-async function calibrateBg(){
+async function calibrateBg(sec){
   try{
-    await postJson("/api/control", {action:"calibrate_bg", duration:2.0});
-    toast("Bos pist ogreniliyor (2 saniye sabit tutun)...");
-  }catch(_){ toast("Kalibrasyon komutu gonderilemedi"); }
+    await postJson("/api/control", {action:"calibrate_bg", duration:sec || 2.0});
+    toast("Boş pist öğreniliyor (sabit tutun)...");
+  }catch(_){ toast("Kalibrasyon komutu gönderilemedi"); }
 }
-
 async function clearBg(){
   try{
     await postJson("/api/control", {action:"clear_bg"});
-    toast("Arka plan kalibrasyonu sifirlandi");
-  }catch(_){ toast("Islem basarisiz"); }
+    toast("Arka plan kalibrasyonu sıfırlandı");
+  }catch(_){ toast("İşlem başarısız"); }
 }
-
 async function takeSnapshot(){
   try{
     const res = await postJson("/api/snapshot", {});
-    if(res && res.ok){
-      toast("Anlik fotograf kaydedildi!");
-    }else{
-      toast("Fotograf alinamadi: " + (res.error || "hata"));
-    }
-  }catch(_){ toast("Fotograf istegi basarisiz"); }
+    toast(res && res.ok ? "Anlık fotoğraf kaydedildi" : ("Fotoğraf alınamadı: " + (res?.error || "hata")));
+  }catch(_){ toast("Fotoğraf isteği başarısız"); }
 }
-
 async function toggleRecord(){
   try{
     const url = isRecording ? "/api/record/stop" : "/api/record/start";
     const res = await postJson(url, {});
     if(res && res.ok){
-      toast(isRecording ? ("Video kaydedildi: " + (res.file || "")) : "Video kaydi basladi!");
+      toast(isRecording ? ("Video kaydedildi: " + (res.file || "")) : "Video kaydı başladı");
       refreshVideos();
-    }else{
-      toast("Kayit hatasi: " + (res.error || "bilinmeyen"));
-    }
-  }catch(_){ toast("Kayit komutu basarisiz"); }
+    }else{ toast("Kayıt hatası: " + (res?.error || "bilinmeyen")); }
+  }catch(_){ toast("Kayıt komutu başarısız"); }
 }
-
 function onConfInput(val){
   document.getElementById("conf-val").textContent = Number(val).toFixed(2);
   confDirtyUntil = Date.now() + 1200;
@@ -364,21 +716,19 @@ function onConfInput(val){
     postJson("/api/control", {action:"set_conf", value:Number(val)}).catch(()=>{});
   }, 150);
 }
-
 async function setHybrid(enabled){
   try{
     await postJson("/api/control", {action:"set_hybrid", enabled:!!enabled});
-    toast("Hibrit FOD dedektoru: " + (enabled ? "ACIK" : "KAPALI"));
+    toast("Hibrit FOD dedektörü: " + (enabled ? "Açık" : "Kapalı"));
   }catch(_){}
 }
-
 async function clearEvents(){
   try{
     await postJson("/api/control", {action:"clear_events"});
-    toast("Olay gecmisi temizlendi");
+    selectedEventId = null;
+    toast("Olay geçmişi temizlendi");
   }catch(_){}
 }
-
 async function refreshVideos(){
   try{
     const r = await fetch("/api/videos");
@@ -387,16 +737,296 @@ async function refreshVideos(){
     document.getElementById("vid-cnt").textContent = String(list.length);
     document.getElementById("videos").innerHTML = list.length ? list.map(v => {
       const safeUrl = typeof v.url === "string" && v.url.startsWith("/videos/") ? esc(v.url) : "#";
-      return "<tr><td>" + esc(v.name) + "</td><td>" + esc(v.mtime_str) + "</td><td>" + Number(v.size_mb || 0).toFixed(2) + " MB</td><td><a class='btn btn-sm btn-primary' href='" + safeUrl + "' download>Indir</a></td></tr>";
-    }).join("") : "<tr><td colspan='4' class='empty-row'>Henuz video kaydi yok</td></tr>";
+      return "<tr><td class='num'>" + esc(v.name) + "</td><td class='num'>" + esc(v.mtime_str) + "</td><td class='num'>" + Number(v.size_mb || 0).toFixed(2) + " MB</td><td><a class='btn' style='padding:3px 8px;font-size:11px;' href='" + safeUrl + "' download>İndir</a></td></tr>";
+    }).join("") : "<tr><td colspan='4' class='empty-row'>Henüz video kaydı yok</td></tr>";
   }catch(_){}
+}
+
+function getInspected(d, evs){
+  if(selectedEventId !== null){
+    const ev = evs.find(e => e.event_id === selectedEventId);
+    if(ev) return ev;
+  }
+  const fods = d.confirmed_fod || [];
+  const filtered = sectorFilter ? fods.filter(x => x.sector_code === sectorFilter) : fods;
+  const hit = filtered.find(x => x.track_id === selectedTrackId) || fods.find(x => x.track_id === selectedTrackId);
+  if(hit) return hit;
+  return filtered[0] || fods[0] || evs[0] || null;
+}
+
+function loadSnap(url){
+  if(!url) return null;
+  let rec = snapCache.get(url);
+  if(!rec){
+    const img = new Image();
+    rec = {img, loaded:false};
+    img.onload = () => { rec.loaded = true; };
+    img.src = url;
+    snapCache.set(url, rec);
+  }
+  return rec.loaded ? rec.img : null;
+}
+
+function drawCropToCanvas(canvas, item){
+  if(!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width, h = canvas.height;
+  ctx.fillStyle = getComputedStyle(document.body).getPropertyValue("--screen").trim() || "#0A0B0A";
+  ctx.fillRect(0, 0, w, h);
+  if(!item){
+    ctx.fillStyle = "#969991";
+    ctx.font = "12px system-ui,sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("Görüntü önizlemesi bekleniyor", w / 2, h / 2 + 4);
+    ctx.textAlign = "left";
+    return;
+  }
+  const streamImg = document.getElementById("stream");
+  const hasStream = streamImg && streamImg.complete && streamImg.naturalWidth > 0 && Array.isArray(item.box) && Array.isArray(item.frame_wh);
+  if(hasStream){
+    const [fw, fh] = item.frame_wh;
+    const nw = streamImg.naturalWidth, nh = streamImg.naturalHeight;
+    const sxScale = nw / Math.max(1, fw), syScale = nh / Math.max(1, fh);
+    const [bx1, by1, bx2, by2] = item.box;
+    const bw = Math.max(16, (bx2 - bx1) * sxScale), bh = Math.max(16, (by2 - by1) * syScale);
+    const pad = Math.max(bw, bh) * 0.45 + 16;
+    const cx = ((bx1 + bx2) * 0.5) * sxScale, cy = ((by1 + by2) * 0.5) * syScale;
+    const side = Math.min(Math.max(nw, nh), Math.max(bw + pad * 2, bh + pad * 2));
+    const aspect = w / h;
+    let sw = side * (aspect >= 1 ? aspect : 1), sh = side / (aspect >= 1 ? 1 : aspect);
+    sw = Math.min(nw, Math.max(32, sw)); sh = Math.min(nh, Math.max(32, sh));
+    const rx = Math.max(0, Math.min(nw - sw, cx - sw * 0.5));
+    const ry = Math.max(0, Math.min(nh - sh, cy - sh * 0.5));
+    try{
+      ctx.drawImage(streamImg, rx, ry, sw, sh, 0, 0, w, h);
+      const scaleX = w / sw, scaleY = h / sh;
+      const dx1 = (bx1 * sxScale - rx) * scaleX, dy1 = (by1 * syScale - ry) * scaleY;
+      ctx.strokeStyle = item.risk_tier === "CRITICAL" ? "#D93636" : "#E6A800";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(dx1, dy1, bw * scaleX, bh * scaleY);
+      return;
+    }catch(_){}
+  }
+  const snapImg = loadSnap(item.snapshot_url);
+  if(snapImg){
+    const scale = Math.min(w / snapImg.naturalWidth, h / snapImg.naturalHeight);
+    const dw = snapImg.naturalWidth * scale, dh = snapImg.naturalHeight * scale;
+    ctx.drawImage(snapImg, (w - dw) / 2, (h - dh) / 2, dw, dh);
+    return;
+  }
+  ctx.fillStyle = "#969991";
+  ctx.font = "11px ui-monospace,Consolas,monospace";
+  ctx.textAlign = "center";
+  ctx.fillText((item.class_name || "FOD") + " · " + (item.sector_code || "-"), w / 2, h / 2 + 4);
+  ctx.textAlign = "left";
+}
+
+function downloadEvidence(){
+  if(!lastStatus) return;
+  const item = getInspected(lastStatus, lastEvents);
+  if(!item) return;
+  const a = document.createElement("a");
+  if(typeof item.snapshot_url === "string" && item.snapshot_url.startsWith("/snapshots/")){
+    a.href = item.snapshot_url;
+    a.download = `${item.class_name || "fod"}_${item.sector_code || "X"}.jpg`;
+  }else{
+    a.href = document.getElementById("thumbCanvas").toDataURL("image/png");
+    a.download = `kanit_${(item.class_name || "fod").toLowerCase()}_${item.sector_code || "X"}.png`;
+  }
+  a.click();
+}
+function openSelectedModal(){
+  if(!lastStatus) return;
+  const item = getInspected(lastStatus, lastEvents);
+  if(item) openModalFor(item);
+}
+function openEventSnap(eid, ev){
+  if(ev) ev.stopPropagation();
+  const item = lastEvents.find(x => x.event_id === eid);
+  if(item) openModalFor(item);
+}
+function openModalFor(item){
+  const mImg = document.getElementById("modal-img");
+  const mCvs = document.getElementById("modal-canvas");
+  const mDl = document.getElementById("modal-dl");
+  document.getElementById("modal-title").textContent = `${item.class_name} · ${item.sector || item.sector_code || "-"}`;
+  document.getElementById("modal-meta").textContent = `Süre: ${Number(item.dwell_sec || 0).toFixed(1)}s | Güven: ${Number(item.score || 0).toFixed(2)} | Durum: ${stateTr[item.state] || item.state}`;
+  if(typeof item.snapshot_url === "string" && item.snapshot_url.startsWith("/snapshots/")){
+    mImg.src = item.snapshot_url + "?t=" + Date.now();
+    mImg.style.display = "block";
+    mCvs.style.display = "none";
+    mDl.href = item.snapshot_url;
+  }else{
+    mImg.style.display = "none";
+    mCvs.style.display = "block";
+    drawCropToCanvas(mCvs, item);
+    mDl.href = mCvs.toDataURL("image/png");
+  }
+  document.getElementById("modal").classList.add("open");
+}
+function closeModal(){ document.getElementById("modal").classList.remove("open"); }
+
+function renderGallery(fodRows, selectedItem){
+  const host = document.getElementById("activeGallery");
+  const key = fodRows.map(x => `${x.track_id}:${x.class_name}:${x.risk_tier}:${x.sector_code}:${selectedEventId === null && selectedItem && selectedItem.track_id === x.track_id ? 1 : 0}`).join("|") + "|" + theme;
+  if(key !== lastGalleryKey){
+    lastGalleryKey = key;
+    if(!fodRows.length){
+      host.innerHTML = "<div class='gal-empty'>Bu görüş alanında aktif FOD yok</div>";
+      return;
+    }
+    host.innerHTML = fodRows.map(x => {
+      const rt = tierSet.has(x.risk_tier) ? x.risk_tier : "MODERATE";
+      const rCls = rt === "CRITICAL" ? "gb-crit" : (rt === "HIGH" ? "gb-warn" : "gb-mute");
+      const rLabel = tierTr[rt] || rt;
+      const isSel = selectedEventId === null && selectedItem && selectedItem.track_id === x.track_id;
+      return "<button class='gal-card" + (isSel ? " selected" : "") + "' onclick='selectActiveTrack(" + Number(x.track_id) + ")'>"
+        + "<div class='gal-img'>"
+        + "<canvas id='gal-c-" + Number(x.track_id) + "' width='140' height='140'></canvas>"
+        + "<span class='gal-sec-tag'>" + esc(x.sector_code) + "</span>"
+        + "<span class='gal-score-tag eng-only' id='gal-s-" + Number(x.track_id) + "'>" + Number(x.score || 0).toFixed(2) + "</span>"
+        + "</div>"
+        + "<div class='gal-cap'>"
+        + "<span class='gal-name'>" + esc(x.class_name) + "</span>"
+        + "<span class='gal-dwell' id='gal-d-" + Number(x.track_id) + "'>" + Number(x.dwell_sec || 0).toFixed(1) + "s</span>"
+        + "</div>"
+        + "<div class='gal-bar " + rCls + "'>" + esc(rLabel) + "</div>"
+        + "</button>";
+    }).join("");
+  }else{
+    fodRows.forEach(x => {
+      const dEl = document.getElementById("gal-d-" + x.track_id);
+      const sEl = document.getElementById("gal-s-" + x.track_id);
+      if(dEl) dEl.textContent = Number(x.dwell_sec || 0).toFixed(1) + "s";
+      if(sEl) sEl.textContent = Number(x.score || 0).toFixed(2);
+    });
+  }
+  fodRows.forEach(x => drawCropToCanvas(document.getElementById("gal-c-" + x.track_id), x));
 }
 
 function fmtDur(sec){
   const s = Math.max(0, Math.floor(sec || 0));
-  const mm = String(Math.floor(s / 60)).padStart(2, "0");
-  const ss = String(s % 60).padStart(2, "0");
-  return mm + ":" + ss;
+  return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+}
+
+function renderUi(d, evs){
+  const stKey = ["CLEAR","CAUTION_HIGH","CLOSED_CRITICAL"].includes(d.runway_status) ? d.runway_status : "CLEAR";
+  const banner = document.getElementById("banner");
+  banner.className = "lamp " + (stKey === "CLOSED_CRITICAL" ? "l-crit" : (stKey === "CAUTION_HIGH" ? "l-warn" : "l-ok"));
+  banner.textContent = labels[stKey];
+  if(stKey === "CLOSED_CRITICAL") playBeep(880);
+  else if(stKey === "CAUTION_HIGH") playBeep(520);
+
+  const fods = d.confirmed_fod || [];
+  document.getElementById("fodCount").textContent = String(fods.length);
+  document.getElementById("fps").textContent = Number(d.fps || 0).toFixed(1) + " FPS";
+  document.getElementById("c7x").textContent = d.c7x_ms > 0 ? Number(d.c7x_ms).toFixed(1) + " ms" : "-";
+  document.getElementById("lat").textContent = Number(d.latency_ms || 0).toFixed(1) + " ms";
+  document.getElementById("zoom").textContent = d.zoom_mode || (d.dual_zoom ? "Zoom" : "Tam Kare");
+  document.getElementById("res-pill").textContent = d.camera_res || "-";
+  document.getElementById("engCapLine").textContent =
+    ((d.active_cores || 0) > 0 ? (d.active_cores + "× C7x") : (d.provider || "CPU"))
+    + " · NPU kap: " + Number(d.npu_fps_cap || 0).toFixed(0) + " FPS";
+
+  const vio = d.vio;
+  document.getElementById("vioPos").textContent = (vio && vio.available)
+    ? `${Number(vio.x_m || 0).toFixed(1)}m, ${Number(vio.y_m || 0).toFixed(1)}m`
+    : "Sabit kamera";
+
+  const imu = d.imu || {};
+  const imuTop = document.getElementById("imuTop");
+  const imuEl = document.getElementById("imu");
+  if(imu.available){
+    imuEl.textContent = imu.shaking ? ("Sarsıntı " + Number(imu.gyro_dps || 0).toFixed(1) + "°/s") : "Sabit";
+    imuTop.className = imu.shaking ? "telem-item eng-only t-alert" : "telem-item eng-only";
+  }else{
+    imuEl.textContent = "Pasif";
+    imuTop.className = "telem-item eng-only";
+  }
+
+  const bg = d.bg || {};
+  document.getElementById("calBar").className = bg.calibrating ? "cal-banner active" : "cal-banner";
+  document.getElementById("calRemain").textContent = Number(bg.remaining_sec || 0).toFixed(1) + "s";
+  const bgActive = !!(bg.has_reference || (bg.mask_count || 0) > 0);
+  document.getElementById("btnClrBg").style.display = bgActive ? "inline-flex" : "none";
+  document.getElementById("bgMask").textContent = String(bg.mask_count || 0);
+  document.getElementById("bgTop").className = bgActive ? "telem-item eng-only t-good" : "telem-item eng-only";
+
+  const rec = d.recording || {};
+  isRecording = !!rec.recording;
+  document.getElementById("rec-badge").classList.toggle("on", isRecording);
+  document.getElementById("rec-timer").textContent = "REC " + fmtDur(rec.duration_sec);
+  const btnRec = document.getElementById("btn-rec");
+  btnRec.textContent = isRecording ? "Kaydı durdur" : "Video kaydet";
+  btnRec.classList.toggle("active-rec", isRecording);
+  document.getElementById("vid-cnt").textContent = String(rec.video_count || 0);
+
+  if(typeof d.conf_th === "number" && Date.now() > confDirtyUntil){
+    document.getElementById("conf-slider").value = d.conf_th.toFixed(2);
+    document.getElementById("conf-val").textContent = d.conf_th.toFixed(2);
+  }
+  if(typeof d.hybrid_enabled === "boolean"){
+    document.getElementById("hybrid-chk").checked = d.hybrid_enabled;
+  }
+
+  const item = getInspected(d, evs);
+  document.getElementById("btnDl").disabled = !item;
+  document.getElementById("btnBig").disabled = !item;
+  if(item){
+    const rt = tierSet.has(item.risk_tier) ? item.risk_tier : "MODERATE";
+    document.getElementById("inspTitle").textContent = item.class_name || "FOD";
+    document.getElementById("inspSub").textContent = `${item.sector || item.sector_code || "-"} · ${stateTr[item.state] || item.state || "-"}`;
+    const b = document.getElementById("inspBadge");
+    b.className = "pill " + (rt === "CRITICAL" ? "p-crit" : (rt === "HIGH" ? "p-warn" : "p-mute"));
+    b.textContent = tierTr[rt] || rt;
+    document.getElementById("kvVio").textContent = (vio && vio.available)
+      ? `${Number(vio.x_m || 0).toFixed(1)}m, ${Number(vio.y_m || 0).toFixed(1)}m`
+      : "Sabit kamera (VIO pasif)";
+    document.getElementById("kvSec").textContent = `${item.sector_code || "-"} · ${stateTr[item.state] || item.state || "-"}`;
+    document.getElementById("kvDwell").textContent = `${Number(item.dwell_sec || 0).toFixed(1)} s`;
+    document.getElementById("kvEng").textContent = `${Number(item.score || 0).toFixed(2)} · #${item.track_id || 0}`;
+  }else{
+    document.getElementById("inspTitle").textContent = bg.calibrating ? "Kalibrasyon sürüyor" : "Pist temiz";
+    document.getElementById("inspSub").textContent = bg.calibrating ? "Statik arka plan öğreniliyor" : "Aktif tespit bulunmuyor";
+    const b = document.getElementById("inspBadge");
+    b.className = "pill p-mute";
+    b.textContent = bg.calibrating ? "Kalibre" : "Temiz";
+    ["kvSec","kvDwell","kvEng"].forEach(id => document.getElementById(id).textContent = "-");
+  }
+  drawCropToCanvas(document.getElementById("thumbCanvas"), item);
+
+  const fodRows = fods.filter(x => !sectorFilter || x.sector_code === sectorFilter);
+  document.getElementById("activeCountTag").textContent = `${fodRows.length} cisim`;
+  renderGallery(fodRows, item);
+
+  const secMap = d.active_sectors || {};
+  for(const code in secNames){
+    const el = document.getElementById("sec-" + code);
+    const sb = document.getElementById("sb-" + code);
+    const tier = tierSet.has(secMap[code]) ? secMap[code] : "";
+    el.className = "sec-cell" + (tier ? (" s-" + tier) : "") + (sectorFilter === code ? " selected" : "");
+    sb.textContent = tier ? (tierTr[tier] || tier) : "";
+  }
+  document.getElementById("clearSecBtn").style.display = sectorFilter ? "inline" : "none";
+
+  const evRows = evs.filter(e => eventFilter === "ALL" || e.risk_tier === eventFilter).slice(0, 20);
+  document.getElementById("events").innerHTML = evRows.length ? evRows.map(e => {
+    const rt = tierSet.has(e.risk_tier) ? e.risk_tier : "MODERATE";
+    const cls = rt === "CRITICAL" ? "p-crit" : (rt === "HIGH" ? "p-warn" : "p-mute");
+    const selRow = selectedEventId === e.event_id ? "row-sel" : "";
+    const snapOk = typeof e.snapshot_url === "string" && e.snapshot_url.startsWith("/snapshots/");
+    const snapCell = snapOk ? ("<button class='link-btn' onclick='openEventSnap(" + Number(e.event_id) + ", event)'>Aç</button>") : "-";
+    return "<tr class='" + selRow + "' onclick='selectEventRow(" + Number(e.event_id) + ")'>"
+      + "<td class='num'>" + esc(e.time_str) + "</td>"
+      + "<td class='num eng-only'>#" + esc(e.track_id) + "</td>"
+      + "<td><b>" + esc(e.class_name) + "</b></td>"
+      + "<td class='num'>" + esc(e.sector_code || e.sector) + "</td>"
+      + "<td><span class='pill " + cls + "'>" + esc(tierTr[rt] || rt) + "</span></td>"
+      + "<td class='num eng-only'>" + Number(e.score || 0).toFixed(2) + "</td>"
+      + "<td class='num'>" + Number(e.dwell_sec || 0).toFixed(1) + "s</td>"
+      + "<td>" + snapCell + "</td>"
+      + "</tr>";
+  }).join("") : "<tr><td colspan='8' class='empty-row'>Bu filtrede kayıt yok</td></tr>";
 }
 
 async function poll(){
@@ -406,7 +1036,7 @@ async function poll(){
     if(!r.ok) throw new Error("http");
     const d = await r.json();
     connEl.textContent = "CANLI";
-    connEl.className = "pill pill-ok";
+    connEl.className = "lamp l-ok";
 
     const curFrame = d.frame_idx || 0;
     if(streamDown || (lastFrame >= 0 && curFrame < lastFrame)){
@@ -414,104 +1044,13 @@ async function poll(){
       streamDown = false;
     }
     lastFrame = curFrame;
-
-    if(d.camera_res){
-      document.getElementById("res-pill").textContent = "Kamera: " + d.camera_res;
-    }
-
-    const stKey = ["CLEAR","CAUTION_HIGH","CLOSED_CRITICAL"].includes(d.runway_status) ? d.runway_status : "CLEAR";
-    const b = document.getElementById("banner");
-    b.className = "banner " + stKey;
-    b.textContent = labels[stKey] || stKey;
-    if(stKey === "CLOSED_CRITICAL") playBeep(880);
-    else if(stKey === "CAUTION_HIGH") playBeep(520);
-
-    document.getElementById("fps").textContent = (d.fps || 0).toFixed(1) + " FPS";
-    document.getElementById("cap").textContent = "NPU Kap: " + (d.npu_fps_cap || 0).toFixed(0) + " FPS";
-    document.getElementById("lat").textContent = (d.latency_ms || 0).toFixed(1) + " ms";
-    document.getElementById("c7x").textContent = d.c7x_ms > 0 ? d.c7x_ms.toFixed(2) + " ms" : "-";
-    document.getElementById("cores").textContent = (d.active_cores || 0) > 0 ? (d.active_cores + "x C7x+MMA") : (d.provider || "CPU");
-    document.getElementById("zoom").textContent = d.zoom_mode || (d.dual_zoom ? "Zoom Aktif" : "Tam Kare");
-
-    const imu = d.imu || {};
-    const imuEl = document.getElementById("imu");
-    if(imu.available){
-      imuEl.textContent = imu.shaking ? "SARSINTI!" : "SABIT";
-      imuEl.className = imu.shaking ? "shake-WARN" : "";
-      document.getElementById("imu_d").textContent = (imu.gyro_dps || 0).toFixed(1) + " deg/s";
-    }else{
-      imuEl.textContent = "Pasif";
-      imuEl.className = "";
-      document.getElementById("imu_d").textContent = "SPI yok";
-    }
-
-    const bg = d.bg || {};
-    const bgPill = document.getElementById("bg-pill");
-    const calOv = document.getElementById("cal-overlay");
-    if(bg.calibrating){
-      bgPill.textContent = "BG: Ogreniyor " + (bg.remaining_sec || 0).toFixed(1) + "s";
-      bgPill.className = "pill pill-rec";
-      calOv.textContent = "BOS PIST OGRENILIYOR (" + (bg.remaining_sec || 0).toFixed(1) + "s) - Pisti bos tutun";
-      calOv.classList.add("on");
-      document.getElementById("bg_stat").textContent = "Kalibrasyon";
-    }else if(bg.has_reference){
-      bgPill.textContent = "BG: REF AKTIF";
-      bgPill.className = "pill pill-ok";
-      calOv.classList.remove("on");
-      document.getElementById("bg_stat").textContent = "REF AKTIF";
-    }else{
-      bgPill.textContent = "BG: Pasif";
-      bgPill.className = "pill";
-      calOv.classList.remove("on");
-      document.getElementById("bg_stat").textContent = "Pasif";
-    }
-    document.getElementById("bg_sup").textContent = "Bastirilan: " + (bg.suppressed_total || 0);
-
-    const rec = d.recording || {};
-    isRecording = !!rec.recording;
-    document.getElementById("rec-badge").classList.toggle("on", isRecording);
-    document.getElementById("rec-timer").textContent = "REC " + fmtDur(rec.duration_sec);
-    document.getElementById("btn-rec").textContent = isRecording ? "Kaydi Durdur" : "Video Kaydet";
-    document.getElementById("rec_stat").textContent = isRecording ? ("REC " + fmtDur(rec.duration_sec)) : "Hazir";
-    document.getElementById("rec_sub").textContent = isRecording ? ((rec.frames || 0) + " kare") : ((rec.video_count || 0) + " video");
-    document.getElementById("vid-cnt").textContent = String(rec.video_count || 0);
-
-    if(typeof d.conf_th === "number" && Date.now() > confDirtyUntil){
-      document.getElementById("conf-slider").value = d.conf_th.toFixed(2);
-      document.getElementById("conf-val").textContent = d.conf_th.toFixed(2);
-    }
-    if(typeof d.hybrid_enabled === "boolean"){
-      document.getElementById("hybrid-chk").checked = d.hybrid_enabled;
-    }
-
-    const secMap = d.active_sectors || {};
-    for(const code in secNames){
-      const el = document.getElementById("sec-" + code);
-      if(!el) continue;
-      const tier = tierSet.has(secMap[code]) ? secMap[code] : "";
-      el.className = "sector-cell" + (tier ? (" s-" + tier) : "");
-      el.textContent = code + " · " + secNames[code] + (tier ? (" [" + tier + "]") : "");
-    }
-
-    const fodRows = d.confirmed_fod || [];
-    document.getElementById("active-cnt").textContent = fodRows.length + " nesne";
-    document.getElementById("rows").innerHTML = fodRows.length ? fodRows.map(x => {
-      const rt = tierSet.has(x.risk_tier) ? x.risk_tier : "MODERATE";
-      return "<tr><td>#" + esc(x.track_id) + "</td><td><b>" + esc(x.class_name) + "</b></td><td>" + esc(x.sector_code || x.sector || "-") + "</td><td><span class='badge b-" + rt + "'>" + rt + "</span></td><td>" + esc(x.state) + "</td><td>" + Number(x.score || 0).toFixed(2) + "</td><td>" + Number(x.dwell_sec || 0).toFixed(1) + "s</td></tr>";
-    }).join("") : "<tr><td colspan='7' class='empty-row'>Aktif FOD yok</td></tr>";
-
-    const evRows = (d.recent_events || []).slice(0, 20);
-    document.getElementById("events").innerHTML = evRows.length ? evRows.map(e => {
-      const rt = tierSet.has(e.risk_tier) ? e.risk_tier : "MODERATE";
-      const snapOk = typeof e.snapshot_url === "string" && e.snapshot_url.startsWith("/snapshots/");
-      const snapTitle = esc((e.class_name || "FOD") + " · " + (e.time_str || ""));
-      const snapCell = snapOk ? ("<button class='snap-btn' onclick=\"openModal('" + esc(e.snapshot_url) + "','" + snapTitle + "')\">Kanit</button>") : "-";
-      return "<tr><td>" + esc(e.time_str) + "</td><td>#" + esc(e.track_id) + "</td><td>" + esc(e.class_name) + "</td><td>" + esc(e.sector_code || e.sector) + "</td><td><span class='badge b-" + rt + "'>" + rt + "</span></td><td>" + Number(e.score || 0).toFixed(2) + "</td><td>" + Number(e.dwell_sec || 0).toFixed(1) + "s</td><td>" + snapCell + "</td></tr>";
-    }).join("") : "<tr><td colspan='8' class='empty-row'>Henuz kayitli olay yok</td></tr>";
-  }catch(e){
+    lastStatus = d;
+    lastEvents = d.recent_events || [];
+    renderUi(d, lastEvents);
+  }catch(_){
     streamDown = true;
-    connEl.textContent = "BAGLANTI KESILDI";
-    connEl.className = "pill pill-err";
+    connEl.textContent = "BAĞLANTI KESİLDİ";
+    connEl.className = "lamp l-crit";
   }
 }
 setInterval(poll, 350);
@@ -816,6 +1355,9 @@ class IncidentManager:
                     "state": trk["state"],
                     "score": round(float(trk["score"]), 3),
                     "dwell_sec": float(trk["dwell_sec"]),
+                    "box": [round(float(v), 1) for v in trk["box"]],
+                    "frame_wh": [int(frame_wh[0]), int(frame_wh[1])],
+                    "snapshot_url": rec.get("snapshot_url"),
                 }
             )
 
