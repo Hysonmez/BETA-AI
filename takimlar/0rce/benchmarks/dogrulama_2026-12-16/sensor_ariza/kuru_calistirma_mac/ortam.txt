@@ -1,0 +1,10 @@
+tarih: 2026-12-15T19:56:28Z
+kernel: Darwin 25.6.0 arm64
+python: Python 3.10.16
+edgeai paketi: yok
+root: HAYIR
+spidev0.3: YOK
+git: 1c677ba
+kip: KURU ÇALIŞTIRMA (simüle IMU, CPU); arka uç: cpu
+veri: enjekte arızalar SİMÜLASYON VERİSİDİR (kaynak +inject, günlükte simule)
+onnxruntime 1.19.2 ['CoreMLExecutionProvider', 'AzureExecutionProvider', 'CPUExecutionProvider']

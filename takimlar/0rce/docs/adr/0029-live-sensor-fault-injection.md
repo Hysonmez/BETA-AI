@@ -1,6 +1,8 @@
 # ADR-0029: Canlı sensör arızası enjeksiyonu (ön kayıt)
 
-- Durum: Ön kayıt (2026-12-15). Bu belge, kuralı yargılayacak hiçbir koşu (benzetici, kuru çalıştırma, kart)
+- Durum: Kabul; sonuç **kısmen olumsuz**: benzeticide (adım 1) GEÇTİ, ARM64 kuru çalıştırmada (adım 2) KALDI
+  (ana makine zamanlamasından gelen dinlenme boşlukları; ayrıntı "Sonuç"). Kart koşusu yapılmadı. Ön kayıt
+  (2026-12-15): bu belge, kuralı yargılayacak hiçbir koşu (benzetici, kuru çalıştırma, kart)
   yapılmadan önce commit edildi. "Karar" bölümü sonuçlar görüldükten sonra değiştirilmez; sapma olursa "Sonuç"
   bölümündeki "Plandan sapmalar"da gerekçesiyle yazılır.
 - İlgili: [ADR-0013](0013-remote-board-demo.md) (uyarım kontrol dosyası, `+inject` etiketi),
@@ -128,8 +130,43 @@ düzeltilirse koşu yinelenir ve iki sonuç da yazılır.
 
 ## Sonuç
 
-(Henüz koşu yok.)
+Kart dışı, 2026-12-15; dosyalar `benchmarks/dogrulama_2026-12-16/sensor_ariza/` (README orada). Hiçbiri kart
+ölçümü değildir; enjekte arızalar simülasyon verisidir.
+
+| Koşu | K1 | K2 | K3 önce / sonra | K4 | Karar |
+|---|---|---|---|---|---|
+| 1. benzetici (`SimClock`) | 4/4 | 4/4 | geçti / geçti | geçti | **GEÇTİ** |
+| 2. ARM64 kuru çalıştırma (gerçek zaman, `--network none`) | 3/4 | 4/4 | KALDI / KALDI | geçti | **KALDI** |
+
+- **Adım 1:** donma 2. pencerede `frozen_accel` + `frozen_gyro`; kesintide tampon sıfırlama başlangıç örneğinde
+  ve ilk pencerede `timestamp_gap`; doyma ilk pencerede `saturation`; jiroskop bayrağı eşik geçişinden 4,395 s
+  sonra (sınır 5,43 s; analitik beklenti τ'lu EWMA gecikmesi + yarım pencere ≈ 4,4 s). Önce/sonra fazlarında
+  sıfır alarm.
+- **Adım 2, neden kaldı:** enjeksiyondan bağımsız zaman damgası boşlukları. Benzetilmiş çipi gerçek zamanlı yoklayan
+  sürücü `--cpus=1.5` konteynerde 32 kez geç kaldı, 37 örnek yuvası düştü; simüle olmayan 60 pencerede
+  `timestamp_gap` → "önce" fazında 10, "sonra" fazında 27 geçersiz pencere (K3). Kesinti K1'i de bu yüzden kaldı:
+  enjekte kesintiden 0,16 s önce bir ana makine boşluğu durum makinesini zaten `SENSOR_INVALID`'e almıştı; kural
+  "başlangıçtan sonra yeni `SENSOR_INVALID` olayı" istediği için olay sayılmadı (tampon sıfırlama ve
+  `timestamp_gap` görüldü). Donma, doyma, jiroskop (4,405 s) ve K2, K4 geçti.
+- Kart dışı kapı koşulu ("ARM64 kuru çalıştırmada geçmeli") **sağlanmadı**. Eşikler değiştirilmedi.
+- Kart: yapılmadı (kart yok). Komut hazır: `sudo bash scripts/board_sensor_fault_check.sh`. Kartta yoklama kipinde
+  dinlenme yalnızca 20 s'lik koşulardan biliniyor; 120 s'lik fazlarda boşluk olup olmayacağını kart gösterir.
+  Adım 2 geçmediği için kart sonucu, geçse bile, "kart dışı kapıdan geçmiş" bir sonuç olarak sunulmaz.
+
+### Öğrenilen (sonraki ADR için, bu kararı değiştirmez)
+
+- K1'deki `SENSOR_INVALID` koşulu durum makinesinin arıza başında geçerli durumda olduğunu varsayıyordu; "başlangıçta
+  ya zaten `SENSOR_INVALID` ya da N pencere içinde geçiş" daha doğru bir tanım olurdu.
+- K3 "sıfır sensör alarmı" gerçek zamanlı benzetici ortamında ana makine yüküne duyarlı; kuru çalıştırma kapısı
+  için ya CPU ayrılmış bir ortam ya da önceden yazılmış bir zemin-boşluk payı gerekir.
 
 ## Plandan sapmalar
 
-(Yok.)
+- **Uygulama düzeltmesi (değerlendirmeden önce):** ilk birim testi kesinti boşluğunun ADR'deki değerden bir periyot
+  uzun olduğunu gösterdi (etkin örnek de atılıyordu: 13 + 1). Kod ADR'ye uyduruldu (12 / 3 örnek atılır, boşluk 13 /
+  4 periyot); eşik değişmedi. Tam çizelge değerlendirmesi bu düzeltmeden sonra yapıldı.
+- **Bilgi amaçlı ek koşular (karara girmez):** adım 2 aynı komutla bir kez daha koşuldu
+  (`kuru_calistirma_arm64_tekrar/`: K1 4/4, K2 4/4, K4 geçti, "önce" geçti, "sonra" 22 geçersiz pencereyle KALDI;
+  yine ana makine boşlukları). Ayrıca plan dışı bir Mac gerçek zamanlı koşusu ARM64 koşusuyla aynı anda yapıldı
+  (`kuru_calistirma_mac/`: 1247 düşen yuva, KALDI; jiroskop bayrağı 5,648 s, çünkü geçersiz pencereler sapma
+  izleyicisini beslemez). Karar adım 2'nin ilk koşusudur.
