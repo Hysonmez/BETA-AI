@@ -1,0 +1,27 @@
+{
+ "adr": "docs/adr/0025-tidl-scaling.md",
+ "amac": "12 sondanın derlemesi (2026-12-15 10:37-10:41 UTC) commit edilmemiş çalışma kopyasıyla yapıldı ve compile_run.json betik/kalibrasyon SHA256'sı içermiyordu. Bu dosya, derleme sunucusunda kalan kopyaların SHA256'sını sonradan commit edilen dosyalarla karşılaştırır.",
+ "kontrol_tarihi_utc": "2026-12-15",
+ "derleme_sunucusundaki_kopyalar_sha256": {
+  "compile_tidl.py": "77ac9b01f76811b188f52a49bb3efac6376fdf0f432532b8575f215b83a12a7c",
+  "scaling_grid.py": "c395de0ed9c9fa38c9c16d17d9834ccaedf3fa559551c2b08ddd67a7efe48346",
+  "Dockerfile": "93142dc542b6a5044755c66932d349427882f67ae47c1cdd827d66e09f0172cf",
+  "train_calib.npy": "b734015ae8e300de21afcda948fa0d60b90df007f14900f3eb0475461611499a",
+  "train_calib120.npy": "b734015ae8e300de21afcda948fa0d60b90df007f14900f3eb0475461611499a",
+  "eski_compile_tidl.py (batch1 denetimi, eski betik kopyası)": "fefecb8e15bc5d82f7d8e3ffbb251136b403047851b966f71bf8172faa17f5a3"
+ },
+ "commit_0454037_sha256": {
+  "compile_tidl.py": "77ac9b01f76811b188f52a49bb3efac6376fdf0f432532b8575f215b83a12a7c",
+  "scaling_grid.py": "abbc10e8f7d662676d35d07a3d4ff03656076e75a91908caede6436a302ddb73",
+  "Dockerfile": "93142dc542b6a5044755c66932d349427882f67ae47c1cdd827d66e09f0172cf"
+ },
+ "commit_c687313_compile_tidl_sha256": "fefecb8e15bc5d82f7d8e3ffbb251136b403047851b966f71bf8172faa17f5a3",
+ "sonuc": {
+  "compile_tidl.py": "derlemede kullanılan kopya 0454037 ile bayt bayt aynı",
+  "Dockerfile": "aynı (imaj etiketi 93142dc542b6 bu dosyadan türetilir)",
+  "scaling_grid.py": "farklı: tek fark compile_summary() içindeki net_bin_bytes toplamı (sunucudaki kopya tempDir/ altındaki net.bin kopyasını da sayardı). compile_summary() derleme sunucusunda çalışmaz, yalnızca geliştirme makinesinde bundle adımında çalışır; commit edilen sürümle bugün yeniden hesaplanan sonda özetleri derleme_ozeti.json ile 12/12 aynı (ör. w1_b1 net.bin 1.316.076 bayt; sunucudaki satır 2.632.152 verirdi). Konteynerde çalışan emulate() ve container_script() aynı.",
+  "kalibrasyon": "derleme girdisi train_calib.npy, ADR-0025'teki tmn-w-375hz-dcyf-v1_calib.npy ile aynı SHA256 (b734015a…)",
+  "batch1_denetimi_eski_betik": "eski betik kopyası c687313'teki compile_tidl.py ile aynı"
+ },
+ "bundan_sonra": "scaling_grid.py compile artık compile_run.json içine kaynak_sha256 yazar (kalibrasyon + kopyalanan üç dosya, kopyalamadan önce)"
+}

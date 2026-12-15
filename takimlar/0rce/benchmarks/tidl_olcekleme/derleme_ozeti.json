@@ -1,0 +1,375 @@
+{
+ "adr": "docs/adr/0025-tidl-scaling.md",
+ "derleme": {
+  "host_alias": "x86 Docker host (TIDL_HOST)",
+  "image": "tiny-aero-tidl:11_00_06_00-93142dc542b6",
+  "frames": 64,
+  "timeout_s": 1800,
+  "wall_s": 206.6,
+  "variants": [
+   "w1_b1",
+   "w1_b8",
+   "w1_b32",
+   "w2_b1",
+   "w2_b8",
+   "w2_b32",
+   "w4_b1",
+   "w4_b8",
+   "w4_b32",
+   "w8_b1",
+   "w8_b8",
+   "w8_b32"
+  ],
+  "date_utc": "2026-12-15T10:41:19Z"
+ },
+ "varyantlar": [
+  {
+   "width_mult": 1,
+   "widths": [
+    16,
+    32,
+    64
+   ],
+   "batch": 1,
+   "macs_per_window": 446656,
+   "params": 9795,
+   "id": "w1_b1",
+   "rc": 0,
+   "success": true,
+   "subgraphs": 1,
+   "nodes_delegated": 11,
+   "nodes_total": 11,
+   "not_delegated": [],
+   "compile_s": 3.944,
+   "net_bin_bytes": 1316076,
+   "log_errors": [],
+   "full_offload": true,
+   "emulation": {
+    "windows": 120,
+    "calls": 120,
+    "max_abs_diff": 0.22976507246494293,
+    "max_abs_diff_rel_to_logit_range": 0.3667975607335498,
+    "argmax_agreement": 0.8666666666666667
+   }
+  },
+  {
+   "width_mult": 1,
+   "widths": [
+    16,
+    32,
+    64
+   ],
+   "batch": 8,
+   "macs_per_window": 446656,
+   "params": 9795,
+   "id": "w1_b8",
+   "rc": 0,
+   "success": true,
+   "subgraphs": 1,
+   "nodes_delegated": 11,
+   "nodes_total": 11,
+   "not_delegated": [],
+   "compile_s": 4.112,
+   "net_bin_bytes": 1391600,
+   "log_errors": [],
+   "full_offload": true,
+   "emulation": {
+    "windows": 120,
+    "calls": 15,
+    "max_abs_diff": 0.12277939170598984,
+    "max_abs_diff_rel_to_logit_range": 0.1960053410336224,
+    "argmax_agreement": 0.425
+   }
+  },
+  {
+   "width_mult": 1,
+   "widths": [
+    16,
+    32,
+    64
+   ],
+   "batch": 32,
+   "macs_per_window": 446656,
+   "params": 9795,
+   "id": "w1_b32",
+   "rc": 0,
+   "success": true,
+   "subgraphs": 1,
+   "nodes_delegated": 11,
+   "nodes_total": 11,
+   "not_delegated": [],
+   "compile_s": 4.814,
+   "net_bin_bytes": 1649624,
+   "log_errors": [],
+   "full_offload": true,
+   "emulation": {
+    "windows": 96,
+    "calls": 3,
+    "max_abs_diff": 0.55029296875,
+    "max_abs_diff_rel_to_logit_range": 0.8784891300531363,
+    "argmax_agreement": 0.2916666666666667
+   }
+  },
+  {
+   "width_mult": 2,
+   "widths": [
+    32,
+    64,
+    128
+   ],
+   "batch": 1,
+   "macs_per_window": 1614208,
+   "params": 36995,
+   "id": "w2_b1",
+   "rc": 0,
+   "success": true,
+   "subgraphs": 1,
+   "nodes_delegated": 11,
+   "nodes_total": 11,
+   "not_delegated": [],
+   "compile_s": 5.196,
+   "net_bin_bytes": 1343212,
+   "log_errors": [],
+   "full_offload": true,
+   "emulation": {
+    "windows": 120,
+    "calls": 120,
+    "max_abs_diff": 0.22979024052619934,
+    "max_abs_diff_rel_to_logit_range": 0.5402601859668359,
+    "argmax_agreement": 0.9
+   }
+  },
+  {
+   "width_mult": 2,
+   "widths": [
+    32,
+    64,
+    128
+   ],
+   "batch": 8,
+   "macs_per_window": 1614208,
+   "params": 36995,
+   "id": "w2_b8",
+   "rc": 0,
+   "success": true,
+   "subgraphs": 1,
+   "nodes_delegated": 11,
+   "nodes_total": 11,
+   "not_delegated": [],
+   "compile_s": 6.201,
+   "net_bin_bytes": 1418736,
+   "log_errors": [],
+   "full_offload": true,
+   "emulation": {
+    "windows": 120,
+    "calls": 15,
+    "max_abs_diff": 0.06632527709007263,
+    "max_abs_diff_rel_to_logit_range": 0.15593746041141857,
+    "argmax_agreement": 0.8916666666666667
+   }
+  },
+  {
+   "width_mult": 2,
+   "widths": [
+    32,
+    64,
+    128
+   ],
+   "batch": 32,
+   "macs_per_window": 1614208,
+   "params": 36995,
+   "id": "w2_b32",
+   "rc": 0,
+   "success": true,
+   "subgraphs": 1,
+   "nodes_delegated": 11,
+   "nodes_total": 11,
+   "not_delegated": [],
+   "compile_s": 6.341,
+   "net_bin_bytes": 1676760,
+   "log_errors": [],
+   "full_offload": true,
+   "emulation": {
+    "windows": 96,
+    "calls": 3,
+    "max_abs_diff": 0.317224383354187,
+    "max_abs_diff_rel_to_logit_range": 0.7626419177195523,
+    "argmax_agreement": 0.4895833333333333
+   }
+  },
+  {
+   "width_mult": 4,
+   "widths": [
+    64,
+    128,
+    256
+   ],
+   "batch": 1,
+   "macs_per_window": 6112000,
+   "params": 143619,
+   "id": "w4_b1",
+   "rc": 0,
+   "success": true,
+   "subgraphs": 1,
+   "nodes_delegated": 11,
+   "nodes_total": 11,
+   "not_delegated": [],
+   "compile_s": 9.123,
+   "net_bin_bytes": 1449836,
+   "log_errors": [],
+   "full_offload": true,
+   "emulation": {
+    "windows": 120,
+    "calls": 120,
+    "max_abs_diff": 0.6028640270233154,
+    "max_abs_diff_rel_to_logit_range": 0.5360948299905431,
+    "argmax_agreement": 0.9916666666666667
+   }
+  },
+  {
+   "width_mult": 4,
+   "widths": [
+    64,
+    128,
+    256
+   ],
+   "batch": 8,
+   "macs_per_window": 6112000,
+   "params": 143619,
+   "id": "w4_b8",
+   "rc": 0,
+   "success": true,
+   "subgraphs": 1,
+   "nodes_delegated": 11,
+   "nodes_total": 11,
+   "not_delegated": [],
+   "compile_s": 13.275,
+   "net_bin_bytes": 1525360,
+   "log_errors": [],
+   "full_offload": true,
+   "emulation": {
+    "windows": 120,
+    "calls": 15,
+    "max_abs_diff": 0.07501876354217529,
+    "max_abs_diff_rel_to_logit_range": 0.066710185853713,
+    "argmax_agreement": 1.0
+   }
+  },
+  {
+   "width_mult": 4,
+   "widths": [
+    64,
+    128,
+    256
+   ],
+   "batch": 32,
+   "macs_per_window": 6112000,
+   "params": 143619,
+   "id": "w4_b32",
+   "rc": 0,
+   "success": true,
+   "subgraphs": 1,
+   "nodes_delegated": 11,
+   "nodes_total": 11,
+   "not_delegated": [],
+   "compile_s": 11.983,
+   "net_bin_bytes": 1783384,
+   "log_errors": [],
+   "full_offload": true,
+   "emulation": {
+    "windows": 96,
+    "calls": 3,
+    "max_abs_diff": 0.27067768573760986,
+    "max_abs_diff_rel_to_logit_range": 0.24069923135772972,
+    "argmax_agreement": 0.7395833333333334
+   }
+  },
+  {
+   "width_mult": 8,
+   "widths": [
+    128,
+    256,
+    512
+   ],
+   "batch": 1,
+   "macs_per_window": 23758336,
+   "params": 565763,
+   "id": "w8_b1",
+   "rc": 0,
+   "success": true,
+   "subgraphs": 1,
+   "nodes_delegated": 11,
+   "nodes_total": 11,
+   "not_delegated": [],
+   "compile_s": 23.813,
+   "net_bin_bytes": 1871980,
+   "log_errors": [],
+   "full_offload": true,
+   "emulation": {
+    "windows": 120,
+    "calls": 120,
+    "max_abs_diff": 0.7835156917572021,
+    "max_abs_diff_rel_to_logit_range": 0.6873963300687459,
+    "argmax_agreement": 1.0
+   }
+  },
+  {
+   "width_mult": 8,
+   "widths": [
+    128,
+    256,
+    512
+   ],
+   "batch": 8,
+   "macs_per_window": 23758336,
+   "params": 565763,
+   "id": "w8_b8",
+   "rc": 0,
+   "success": true,
+   "subgraphs": 1,
+   "nodes_delegated": 11,
+   "nodes_total": 11,
+   "not_delegated": [],
+   "compile_s": 41.562,
+   "net_bin_bytes": 1947504,
+   "log_errors": [],
+   "full_offload": true,
+   "emulation": {
+    "windows": 120,
+    "calls": 15,
+    "max_abs_diff": 0.0753931999206543,
+    "max_abs_diff_rel_to_logit_range": 0.06614418764398747,
+    "argmax_agreement": 0.9833333333333333
+   }
+  },
+  {
+   "width_mult": 8,
+   "widths": [
+    128,
+    256,
+    512
+   ],
+   "batch": 32,
+   "macs_per_window": 23758336,
+   "params": 565763,
+   "id": "w8_b32",
+   "rc": 0,
+   "success": true,
+   "subgraphs": 1,
+   "nodes_delegated": 11,
+   "nodes_total": 11,
+   "not_delegated": [],
+   "compile_s": 34.795,
+   "net_bin_bytes": 2205528,
+   "log_errors": [],
+   "full_offload": true,
+   "emulation": {
+    "windows": 96,
+    "calls": 3,
+    "max_abs_diff": 0.34807658195495605,
+    "max_abs_diff_rel_to_logit_range": 0.30975546648417207,
+    "argmax_agreement": 0.6770833333333334
+   }
+  }
+ ]
+}

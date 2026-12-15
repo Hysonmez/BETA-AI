@@ -1,0 +1,97 @@
+{
+ "amac": "batch1_kontrol.json'daki üç derlemeye ek olarak jüri modelinin iki derlemesi daha yapıldı (klasörler omp1_a, omp1_b); bu dosya onları kayda geçirir",
+ "not": "Bu iki derlemenin hangi betik sürümüyle ve hangi ortam ayarıyla (klasör adı OMP_NUM_THREADS=1 denemesini düşündürüyor) yapıldığı derleme raporuna yazılmamış; bu yüzden yalnızca çıktıları karşılaştırılır, ayar iddia edilmez. Seçenekler ve kalibrasyon (64 kare, aynı 120 pencerelik eğitim dosyası) raporda diğer derlemelerle aynı.",
+ "compile_report_degisme_zamani_utc_2026_12_15": {
+  "deployed_base": "10:29:26",
+  "deployed_base2": "10:29:37",
+  "omp1_a": "10:29:49",
+  "omp1_b": "10:29:54",
+  "deployed_new": "10:30:41"
+ },
+ "secenekler_ve_kalibrasyon_ayni": {
+  "deployed_base": true,
+  "deployed_base2": true,
+  "deployed_new": true,
+  "omp1_a": true,
+  "omp1_b": true
+ },
+ "rapor_ayni_zamanlama_ve_artefaktlar_haric": {
+  "deployed_base": true,
+  "deployed_base2": true,
+  "deployed_new": true,
+  "omp1_a": true,
+  "omp1_b": true
+ },
+ "sha256": {
+  "deployed_base": {
+   "allowedNode.txt": "52e066b77407eda327b7977277580ce1074d437432aa37032e6751ad4427905c",
+   "onnxrtMetaData.txt": "83cb9ef9a3666d413bb8fcfb438fd2dfa7feccfeeedd00c29e2591c0ab5ee881",
+   "subgraph_0_tidl_io_1.bin": "316b9d09f23b9d2ae5d7b3c8ef5f35541d661b6b9a7c435299eaea787892a45a",
+   "subgraph_0_tidl_net.bin": "7401130ba2b361b901de3177caa0a9e3992d4b0c5d5fac983ee2da6b82b6593d"
+  },
+  "deployed_base2": {
+   "allowedNode.txt": "52e066b77407eda327b7977277580ce1074d437432aa37032e6751ad4427905c",
+   "onnxrtMetaData.txt": "83cb9ef9a3666d413bb8fcfb438fd2dfa7feccfeeedd00c29e2591c0ab5ee881",
+   "subgraph_0_tidl_io_1.bin": "316b9d09f23b9d2ae5d7b3c8ef5f35541d661b6b9a7c435299eaea787892a45a",
+   "subgraph_0_tidl_net.bin": "3ccd68a6a61382adc00f64ed10700c2769ce63509ed90e73ee571983039d365f"
+  },
+  "deployed_new": {
+   "allowedNode.txt": "52e066b77407eda327b7977277580ce1074d437432aa37032e6751ad4427905c",
+   "onnxrtMetaData.txt": "83cb9ef9a3666d413bb8fcfb438fd2dfa7feccfeeedd00c29e2591c0ab5ee881",
+   "subgraph_0_tidl_io_1.bin": "316b9d09f23b9d2ae5d7b3c8ef5f35541d661b6b9a7c435299eaea787892a45a",
+   "subgraph_0_tidl_net.bin": "0506e0772ec1d854f1d2b48fa818fd493916bb0bac23cd63096ae7eb72e4c05b"
+  },
+  "omp1_a": {
+   "allowedNode.txt": "52e066b77407eda327b7977277580ce1074d437432aa37032e6751ad4427905c",
+   "onnxrtMetaData.txt": "83cb9ef9a3666d413bb8fcfb438fd2dfa7feccfeeedd00c29e2591c0ab5ee881",
+   "subgraph_0_tidl_io_1.bin": "316b9d09f23b9d2ae5d7b3c8ef5f35541d661b6b9a7c435299eaea787892a45a",
+   "subgraph_0_tidl_net.bin": "7c898abc9697dd405f88b8e9282325ce5beb67e57fabea62c3a5adf18f46f09c"
+  },
+  "omp1_b": {
+   "allowedNode.txt": "52e066b77407eda327b7977277580ce1074d437432aa37032e6751ad4427905c",
+   "onnxrtMetaData.txt": "83cb9ef9a3666d413bb8fcfb438fd2dfa7feccfeeedd00c29e2591c0ab5ee881",
+   "subgraph_0_tidl_io_1.bin": "316b9d09f23b9d2ae5d7b3c8ef5f35541d661b6b9a7c435299eaea787892a45a",
+   "subgraph_0_tidl_net.bin": "76d599b5777f17dfafa1f0a32bfa2fabb888aa1c8abb98e3d0b29e7b6f06a8bb"
+  }
+ },
+ "model_manifest_ile_ayni": {
+  "deployed_base": {
+   "allowedNode.txt": true,
+   "onnxrtMetaData.txt": true,
+   "subgraph_0_tidl_io_1.bin": true,
+   "subgraph_0_tidl_net.bin": false
+  },
+  "deployed_base2": {
+   "allowedNode.txt": true,
+   "onnxrtMetaData.txt": true,
+   "subgraph_0_tidl_io_1.bin": true,
+   "subgraph_0_tidl_net.bin": false
+  },
+  "deployed_new": {
+   "allowedNode.txt": true,
+   "onnxrtMetaData.txt": true,
+   "subgraph_0_tidl_io_1.bin": true,
+   "subgraph_0_tidl_net.bin": false
+  },
+  "omp1_a": {
+   "allowedNode.txt": true,
+   "onnxrtMetaData.txt": true,
+   "subgraph_0_tidl_io_1.bin": true,
+   "subgraph_0_tidl_net.bin": false
+  },
+  "omp1_b": {
+   "allowedNode.txt": true,
+   "onnxrtMetaData.txt": true,
+   "subgraph_0_tidl_io_1.bin": true,
+   "subgraph_0_tidl_net.bin": false
+  }
+ },
+ "net_bin_farkli_bayt_deployed_base_ile": {
+  "deployed_base2": 933,
+  "deployed_new": 911,
+  "omp1_a": 559,
+  "omp1_b": 938
+ },
+ "net_bin_farkli_bayt_omp1_a_omp1_b": 924,
+ "net_bin_bes_derlemede_farkli_sha256": 5
+}
