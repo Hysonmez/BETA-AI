@@ -25,15 +25,18 @@ sys.path.insert(0, str(ROOT / "src"))
 from tiny_aero.metrics import classification_report  # noqa: E402
 from training.prepare_data import inject_impact  # noqa: E402
 from training import flight_augment  # noqa: E402
-from training.provenance import git_commit  # noqa: E402
+from training.provenance import env_commit, git_commit  # noqa: E402
 from training.tinymotionnet import TinyMotionNet, count_macs, count_params  # noqa: E402
 
 
 def git_sha() -> str:
     try:
-        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+        r = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True)
+        sha = r.stdout.strip() if r.returncode == 0 else ""
     except OSError:
-        return "unknown"
+        sha = ""
+    # no .git inside a training container: use the commit passed in via $TINY_AERO_GIT_COMMIT (without -dirty)
+    return sha or env_commit().removesuffix("-dirty") or "unknown"
 
 
 def set_seed(seed: int) -> None:

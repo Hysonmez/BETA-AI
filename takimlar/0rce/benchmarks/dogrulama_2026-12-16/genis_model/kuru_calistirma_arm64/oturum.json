@@ -1,0 +1,25 @@
+{
+ "betik": "scripts/board_wide_model_check.sh",
+ "adr": "docs/adr/0026-wide-model-accelerator.md",
+ "kuru_calistirma": true,
+ "butce_s": 15,
+ "model_sayisi": 3,
+ "repo_commit": "unknown",
+ "tahmin_s": {
+  "gecikme": 270,
+  "uyum": 270
+ },
+ "sure_s": {
+  "paket_denetimi": 0,
+  "gecikme": 6,
+  "uyum": 1,
+  "karar": 0,
+  "toplam": 7
+ },
+ "yuk_ortalamasi_son": [
+  "1.41",
+  "1.01",
+  "0.85"
+ ],
+ "uyari": "KURU ÇALIŞTIRMA: TIDL denenmedi; O1 sonucu ve ADR-0026 (D) sonucu DEĞİLDİR"
+}

@@ -39,6 +39,13 @@ EXPERIMENTS = {
     "E08yfw": ("E08yf with wider net (24-48-96), 375 Hz",
                [f"data_dir={D375}", 'preprocess={"accel_dc_removal":true}', "model.widths=[24,48,96]",
                 'augment={"rotate":1.0,"rotate_mode":"yaw_flip","scale":0.1,"noise":0.02}']),
+    # ADR-0026 (pre-registered): E08yfw with the widths at which TIDL beat the CPU on the O1 (ADR-0025, x2 and x4)
+    "E09w2": ("E08yfw recipe with widths x2 (32-64-128), 375 Hz",
+              [f"data_dir={D375}", 'preprocess={"accel_dc_removal":true}', "model.widths=[32,64,128]",
+               'augment={"rotate":1.0,"rotate_mode":"yaw_flip","scale":0.1,"noise":0.02}']),
+    "E09w4": ("E08yfw recipe with widths x4 (64-128-256), 375 Hz",
+              [f"data_dir={D375}", 'preprocess={"accel_dc_removal":true}', "model.widths=[64,128,256]",
+               'augment={"rotate":1.0,"rotate_mode":"yaw_flip","scale":0.1,"noise":0.02}']),
     "R100": ("TinyMotionNet standard at 100 Hz (sample-rate ablation)", [f"data_dir={D100}"]),
 }
 

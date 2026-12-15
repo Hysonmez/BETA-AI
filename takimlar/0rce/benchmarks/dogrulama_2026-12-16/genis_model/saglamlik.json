@@ -1,0 +1,238 @@
+{
+ "not": "training/robustness.py (değiştirilmeden), doğrulama bölmesi; eğitim sunucusunda Docker içinde hesaplandı. E08yfw satırları aynı ortamda yeniden hesaplandı (bilgi amaçlı tutarlılık denetimi; kural referansı runs/robustness.json'daki değerlerdir).",
+ "kosular": {
+  "E09w2_s1": {
+   "clean_macro_f1": 0.9443295473675221,
+   "flip180x_macro_f1": 0.9277877361841366,
+   "rot_random_macro_f1": 0.7374285193137267,
+   "yaw_flip_macro_f1": 0.9377739940972697,
+   "desk_rest_pred_normal": 0.0,
+   "desk_rest_unknown": 0.0,
+   "desk_rest_pred_counts": {
+    "normal": 0,
+    "abnormal_vibration": 400,
+    "impact_or_shock": 0
+   },
+   "desk_knock_pred_impact": 1.0,
+   "validator_detection_rate": {
+    "freeze": 1.0,
+    "saturation": 1.0,
+    "gap": 1.0,
+    "clean_false_alarm": 0.0
+   }
+  },
+  "E09w2_s2": {
+   "clean_macro_f1": 0.929154060353163,
+   "flip180x_macro_f1": 0.9115918483787846,
+   "rot_random_macro_f1": 0.7469736460378563,
+   "yaw_flip_macro_f1": 0.9193009203051012,
+   "desk_rest_pred_normal": 0.0,
+   "desk_rest_unknown": 0.0,
+   "desk_rest_pred_counts": {
+    "normal": 0,
+    "abnormal_vibration": 400,
+    "impact_or_shock": 0
+   },
+   "desk_knock_pred_impact": 1.0,
+   "validator_detection_rate": {
+    "freeze": 1.0,
+    "saturation": 1.0,
+    "gap": 1.0,
+    "clean_false_alarm": 0.0
+   }
+  },
+  "E09w2_s3": {
+   "clean_macro_f1": 0.9145588114792959,
+   "flip180x_macro_f1": 0.9058818181645499,
+   "rot_random_macro_f1": 0.760836442770763,
+   "yaw_flip_macro_f1": 0.9145588114792959,
+   "desk_rest_pred_normal": 0.0,
+   "desk_rest_unknown": 0.0,
+   "desk_rest_pred_counts": {
+    "normal": 0,
+    "abnormal_vibration": 400,
+    "impact_or_shock": 0
+   },
+   "desk_knock_pred_impact": 1.0,
+   "validator_detection_rate": {
+    "freeze": 1.0,
+    "saturation": 1.0,
+    "gap": 1.0,
+    "clean_false_alarm": 0.0
+   }
+  },
+  "E09w4_s1": {
+   "clean_macro_f1": 0.9376176813321618,
+   "flip180x_macro_f1": 0.933541302448603,
+   "rot_random_macro_f1": 0.7750873123380394,
+   "yaw_flip_macro_f1": 0.9343465002768568,
+   "desk_rest_pred_normal": 0.0,
+   "desk_rest_unknown": 0.0,
+   "desk_rest_pred_counts": {
+    "normal": 0,
+    "abnormal_vibration": 400,
+    "impact_or_shock": 0
+   },
+   "desk_knock_pred_impact": 1.0,
+   "validator_detection_rate": {
+    "freeze": 1.0,
+    "saturation": 1.0,
+    "gap": 1.0,
+    "clean_false_alarm": 0.0
+   }
+  },
+  "E09w4_s2": {
+   "clean_macro_f1": 0.9321467249161702,
+   "flip180x_macro_f1": 0.9325339006904437,
+   "rot_random_macro_f1": 0.7417031069676909,
+   "yaw_flip_macro_f1": 0.928484040272252,
+   "desk_rest_pred_normal": 0.0,
+   "desk_rest_unknown": 0.0,
+   "desk_rest_pred_counts": {
+    "normal": 0,
+    "abnormal_vibration": 400,
+    "impact_or_shock": 0
+   },
+   "desk_knock_pred_impact": 1.0,
+   "validator_detection_rate": {
+    "freeze": 1.0,
+    "saturation": 1.0,
+    "gap": 1.0,
+    "clean_false_alarm": 0.0
+   }
+  },
+  "E09w4_s3": {
+   "clean_macro_f1": 0.9243884970828198,
+   "flip180x_macro_f1": 0.9159636001443544,
+   "rot_random_macro_f1": 0.7411449009229915,
+   "yaw_flip_macro_f1": 0.9179344376248197,
+   "desk_rest_pred_normal": 0.0,
+   "desk_rest_unknown": 0.0,
+   "desk_rest_pred_counts": {
+    "normal": 0,
+    "abnormal_vibration": 400,
+    "impact_or_shock": 0
+   },
+   "desk_knock_pred_impact": 1.0,
+   "validator_detection_rate": {
+    "freeze": 1.0,
+    "saturation": 1.0,
+    "gap": 1.0,
+    "clean_false_alarm": 0.0
+   }
+  },
+  "E08yfw_s1": {
+   "clean_macro_f1": 0.9167906601463057,
+   "flip180x_macro_f1": 0.9152930451379343,
+   "rot_random_macro_f1": 0.7649486090139382,
+   "yaw_flip_macro_f1": 0.9137780327966922,
+   "desk_rest_pred_normal": 0.0,
+   "desk_rest_unknown": 0.0,
+   "desk_rest_pred_counts": {
+    "normal": 0,
+    "abnormal_vibration": 400,
+    "impact_or_shock": 0
+   },
+   "desk_knock_pred_impact": 1.0,
+   "validator_detection_rate": {
+    "freeze": 1.0,
+    "saturation": 1.0,
+    "gap": 1.0,
+    "clean_false_alarm": 0.0
+   }
+  },
+  "E08yfw_s2": {
+   "clean_macro_f1": 0.9279086802783386,
+   "flip180x_macro_f1": 0.925780275172491,
+   "rot_random_macro_f1": 0.7109657871005425,
+   "yaw_flip_macro_f1": 0.9282744913543883,
+   "desk_rest_pred_normal": 0.0,
+   "desk_rest_unknown": 0.0,
+   "desk_rest_pred_counts": {
+    "normal": 0,
+    "abnormal_vibration": 400,
+    "impact_or_shock": 0
+   },
+   "desk_knock_pred_impact": 1.0,
+   "validator_detection_rate": {
+    "freeze": 1.0,
+    "saturation": 1.0,
+    "gap": 1.0,
+    "clean_false_alarm": 0.0
+   }
+  },
+  "E08yfw_s3": {
+   "clean_macro_f1": 0.9109611916338568,
+   "flip180x_macro_f1": 0.9013240808350385,
+   "rot_random_macro_f1": 0.7541861559388169,
+   "yaw_flip_macro_f1": 0.904227009043431,
+   "desk_rest_pred_normal": 0.0,
+   "desk_rest_unknown": 0.0,
+   "desk_rest_pred_counts": {
+    "normal": 0,
+    "abnormal_vibration": 400,
+    "impact_or_shock": 0
+   },
+   "desk_knock_pred_impact": 1.0,
+   "validator_detection_rate": {
+    "freeze": 1.0,
+    "saturation": 1.0,
+    "gap": 1.0,
+    "clean_false_alarm": 0.0
+   }
+  }
+ },
+ "e08yfw_yeniden_hesap": {
+  "E08yfw_s1": {
+   "clean_macro_f1": {
+    "kayitli": 0.9167906601463057,
+    "yeniden": 0.9167906601463057,
+    "fark": 0.0
+   },
+   "flip180x_macro_f1": {
+    "kayitli": 0.9152930451379343,
+    "yeniden": 0.9152930451379343,
+    "fark": 0.0
+   },
+   "rot_random_macro_f1": {
+    "kayitli": 0.7649486090139382,
+    "yeniden": 0.7649486090139382,
+    "fark": 0.0
+   }
+  },
+  "E08yfw_s2": {
+   "clean_macro_f1": {
+    "kayitli": 0.9279086802783386,
+    "yeniden": 0.9279086802783386,
+    "fark": 0.0
+   },
+   "flip180x_macro_f1": {
+    "kayitli": 0.925780275172491,
+    "yeniden": 0.925780275172491,
+    "fark": 0.0
+   },
+   "rot_random_macro_f1": {
+    "kayitli": 0.7109657871005425,
+    "yeniden": 0.7109657871005425,
+    "fark": 0.0
+   }
+  },
+  "E08yfw_s3": {
+   "clean_macro_f1": {
+    "kayitli": 0.9109611916338568,
+    "yeniden": 0.9109611916338568,
+    "fark": 0.0
+   },
+   "flip180x_macro_f1": {
+    "kayitli": 0.9013240808350385,
+    "yeniden": 0.9013240808350385,
+    "fark": 0.0
+   },
+   "rot_random_macro_f1": {
+    "kayitli": 0.7541861559388169,
+    "yeniden": 0.7541861559388169,
+    "fark": 0.0
+   }
+  }
+ }
+}

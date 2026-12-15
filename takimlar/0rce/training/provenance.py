@@ -5,12 +5,15 @@
 
 `git_commit` is `git describe --always --dirty --abbrev=40`: the full commit hash, with a `-dirty` suffix when
 the working tree had uncommitted changes at run time (so a number cannot silently come from unreviewed code).
+Without git (code copied into a Docker container) the commit comes from $TINY_AERO_GIT_COMMIT if set.
 `onnx_sha256` is the SHA256 of the jury model in model/ at run time.
 """
 
 from __future__ import annotations
 
 import hashlib
+import os
+import re
 import subprocess
 from pathlib import Path
 from typing import Dict, Optional
@@ -26,9 +29,20 @@ def _git(*args: str) -> str:
     return r.stdout.strip() if r.returncode == 0 else ""
 
 
+ENV_COMMIT = "TINY_AERO_GIT_COMMIT"
+
+
+def env_commit() -> str:
+    """Commit passed in from outside (e.g. a Docker run with the code copied in without .git):
+    `docker run -e TINY_AERO_GIT_COMMIT="$(git describe --always --dirty --abbrev=40)" ...`; '' if unset."""
+    v = os.environ.get(ENV_COMMIT, "").strip()
+    return v if re.fullmatch(r"[0-9a-f]{7,40}(-dirty)?", v) else ""
+
+
 def git_commit() -> str:
-    """Full commit hash, suffixed with '-dirty' if the tree has uncommitted changes; 'unknown' without git."""
-    return _git("describe", "--always", "--dirty", "--abbrev=40") or "unknown"
+    """Full commit hash, suffixed with '-dirty' if the tree has uncommitted changes. Without git (code copied
+    into a container) falls back to $TINY_AERO_GIT_COMMIT, then 'unknown'."""
+    return _git("describe", "--always", "--dirty", "--abbrev=40") or env_commit() or "unknown"
 
 
 def git_describe() -> str:
