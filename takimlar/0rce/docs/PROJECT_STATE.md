@@ -28,17 +28,20 @@ altında RT win p99 11,62 ↔ varsayılan 28,60 ms), CPU'nun `yuk_cpu_varsayilan
 çerçeve hızı; yük 65 s'de durdu); yeniden koşu gerekir. O hücredeki "e2e max 0,00" raporlama kusuru `runtime.py`'de
 düzeltildi (karar değişmedi). ADR-0029 / ADR-0030 kart adımları süre nedeniyle atlandı.
 2026-12-17: oturumda bulunan iki ICM-20948 FIFO sürücü kusuru kart dışında düzeltildi (çerçeve hızı ODR'nin
-1,25 katını aşınca ya da zaman çizelgesi saatin 0,5 s ilerisine geçince `rate_faults` + FIFO sıfırlaması + geçersiz
-pencereler, 3 ardışıkta `SensorError`; sıfırlama sonrası saate geri adım; 512 bayt üstü açılış sayısı açılış
-boşaltması; [SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §6d). Nominal veride çıktı birebir aynı; kartta henüz
-koşulmadı. 2026-12-16 kararları değişmez.
+1,25 katını aşınca ya da zaman çizelgesi saatin 0,5 s ilerisine geçince `rate_faults` + FIFO sıfırlaması +
+algılama sonrası veride geçersiz pencereler, 3 ardışıkta ya da 600 s içinde 3 öncü arızasında `SensorError`;
+sıfırlama sonrası saate geri adım, örtüşen çerçeveler geçersiz; 512 bayt üstü açılış sayısı açılış boşaltması;
+[SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §6d). Sınırlar: algılama öncesi ≈ 0,5 s'lik veri geçerli kalır,
+≈ 0,5 s'den kısa 2× algılanmaz, ılımlı kalıcı fazlalıkta etkin eşik ≈ +%6 (boşaltma 8) / ≈ +%4 (boşaltma 12)
+([LIMITATIONS.md](LIMITATIONS.md) md. 33). Nominal ve ≤ +%4 veride çıktı birebir aynı; kartta henüz koşulmadı.
+2026-12-16 kararları değişmez.
 Jüri modeli, ayarlar ve demo videosu değişmedi.
 Video YouTube'a liste dışı yüklendi: https://youtu.be/DUqiuAoEDVY. Teslim son tarihi 20 Aralık 2026 23.59 TSİ.
 
 ## Tamamlananlar
 - Resmî şartname, doküman sayfaları, `olcum/` betikleri ve forum Edge AI kategorisi incelendi; uyumluluk matrisi: [COMPETITION_COMPLIANCE.md](COMPETITION_COMPLIANCE.md).
 - Fork ve takım klasörü `takimlar/0rce/`; `olcum/kontrol.py --takim 0rce` hatasız.
-- Runtime: sensör soyutlaması (ICM-20948 SPI, CSV oynatma, sentetik), doğrulayıcı, ONNX/TIDL backend politikası, olay durum makinesi, CLI, çevrimdışı pano; 895 otomatik test (2026-12-17, `python -m pytest -q tests`: 895 passed, FIFO hız arızası düzeltmesinden sonra; [TESTING.md](TESTING.md)).
+- Runtime: sensör soyutlaması (ICM-20948 SPI, CSV oynatma, sentetik), doğrulayıcı, ONNX/TIDL backend politikası, olay durum makinesi, CLI, çevrimdışı pano; 907 otomatik test (2026-12-17, `python -m pytest -q tests`: 907 passed, FIFO hız arızası düzeltmesi ve inceleme düzeltmelerinden sonra; [TESTING.md](TESTING.md)).
 - Sağlık katmanı: sağlık skoru ve sağlık uyarısı (kademeli düşüş; öncü süre iddia edilmez), açıklanabilir alarm, bilinmeyen örüntü dedektörü, jiroskop sapma izleme; doğrulama ham çıktıları `benchmarks/dogrulama_2026-12-09/`.
 - Tek komutlu demo başlatıcı `scripts/demo.sh` ([DEMO_GUIDE.md](DEMO_GUIDE.md)).
 - E04 (dar ağ, 2.723 parametre): doğrulama 0,967 ± 0,007 (3 tohum; yeniden çalıştırıldı).

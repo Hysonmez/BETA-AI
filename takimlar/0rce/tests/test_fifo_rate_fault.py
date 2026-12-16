@@ -124,8 +124,8 @@ def _read_until(prov, clock, seconds):
 def test_persistent_double_rate_is_a_sensor_error_with_bounded_lead(capsys):
     prov, _, clock = _provider(sim_cls=DoublingSim)
     got, ahead = [], []
-    t0 = clock.t
     with prov:
+        t0 = clock.t  # after open() (chip start-up settle)
         with pytest.raises(SensorError, match="rate faults in a row"):
             while True:
                 s = prov.read()
@@ -133,11 +133,20 @@ def test_persistent_double_rate_is_a_sensor_error_with_bounded_lead(capsys):
                 ahead.append(s.t_mono - clock.t)
     assert prov.stats.rate_faults == icm.FIFO_RATE_FAULT_LIMIT
     assert prov.stats.fifo_resets == icm.FIFO_RATE_FAULT_LIMIT - 1  # the last fault raises instead of resetting
-    assert clock.t - t0 < 5.0  # fails within seconds, not after a 60 s run
+    # fault times: the lead check first (~0.55 s), then one full 2 s rate window after each reset (in quarantine
+    # the backwards steps keep the lead from building again): SensorError at ~4.6 s, not after a 60 s run
+    ev = list(prov.fifo_events)
+    assert [e["cause"] for e in ev] == ["lead", "rate", "rate"]
+    assert [e["t"] - t0 for e in ev] == pytest.approx([0.55, 2.58, 4.61], abs=0.05)
+    assert clock.t - t0 == pytest.approx(4.61, abs=0.05)
     assert max(ahead) < icm.FIFO_RATE_FAULT_LEAD_S + 16 * P375  # the board run reached ~56 s
     err = capsys.readouterr().err
     assert err.count('"kind": "rate_fault"') == icm.FIFO_RATE_FAULT_LIMIT  # logged even with the event log off
-    assert [e["kind"] for e in prov.fifo_events] == ["rate_fault"] * icm.FIFO_RATE_FAULT_LIMIT
+    assert [e["kind"] for e in ev] == ["rate_fault"] * icm.FIFO_RATE_FAULT_LIMIT
+    # the drain context is in the event although the event log is off (what a board re-run needs to diagnose)
+    for e in ev:
+        assert isinstance(e["fifo_count"], int) and e["fifo_count"] > 0 and isinstance(e["status"], int)
+        assert e["since_prev_drain_ms"] is not None and e["since_prev_drain_ms"] > 0
 
 
 def test_transient_double_rate_is_detected_recovered_and_its_windows_are_invalid():
@@ -155,14 +164,18 @@ def test_transient_double_rate_is_detected_recovered_and_its_windows_are_invalid
     assert abs(ahead_a[-1]) < 10 * P375  # anchored to the clock again
     seq = before + during + after
     fault = [i for i, s in enumerate(seq) if "rate_fault" in s.meta]
-    assert len(fault) == 1 and seq[fault[0]].valid == 0
+    assert fault and fault == list(range(fault[0], fault[0] + len(fault)))  # one burst, every frame flagged
+    assert all(seq[i].valid == 0 for i in fault)
     first = next(s for s in seq if s.meta.get("fifo_reset") == "rate_fault")
-    assert first.meta["timestamp_backstep"] > 0.4 and first.valid == 0
+    assert first.meta["timestamp_backstep"] > 0.4 and first.valid == 0 and first.meta["backstep_overlap"]
     assert st.dropped == sum(int(s.meta.get("fifo_lost", 0)) for s in seq)
-    # quarantine: the first frame of every burst stays invalid until a clean 2 s rate window
+    # quarantine: every frame stays invalid until a clean 2 s rate window
     suspect = [s for s in seq if s.meta.get("rate_suspect")]
     assert suspect and all(s.valid == 0 for s in suspect)
     assert max(s.t_mono for s in suspect) - first.t_mono == pytest.approx(icm.FIFO_RATE_WINDOW_S, abs=0.1)
+    i_first = next(i for i, s in enumerate(seq) if s is first)
+    i_last_suspect = max(i for i, s in enumerate(seq) if s.meta.get("rate_suspect"))
+    assert all(s.valid == 0 for s in seq[i_first:i_last_suspect + 1])
     assert all(s.valid == VALID_ALL for s in after[-375 * 3:])  # recovered: valid data again
     assert all(s.valid == VALID_ALL for s in before)
     # sensor-fault gate: every window that contains the 2x data or the re-anchor is invalid, none before it
@@ -196,12 +209,53 @@ def test_rate_window_detects_an_excess_rate_before_the_lead_limit(monkeypatch):
 
 
 @pytest.mark.parametrize("odr", [1.20 * 375.0, 0.8 * 375.0])
-def test_rate_within_tolerance_is_not_a_fault(odr, monkeypatch):
+def test_rate_window_alone_does_not_fault_within_20_percent(odr, monkeypatch):
+    # The sliding-window rate check on its own (lead check switched off): +-20 % is not a fault. This is NOT the
+    # driver's tolerance: with the lead check on, a chip more than ~6 % fast trips it (next tests).
     monkeypatch.setattr(icm, "FIFO_RATE_FAULT_LEAD_S", 100.0)
     prov, _, clock = _provider(odr=odr)
     with prov:
         _read_until(prov, clock, 10.0)
     assert prov.stats.rate_faults == 0
+
+
+def _run_for(prov, clock, seconds):
+    t0 = clock.t
+    err = None
+    with prov:
+        try:
+            _read_until(prov, clock, seconds)
+        except SensorError as e:
+            err = e
+    return clock.t - t0, [e["t"] - t0 for e in prov.fifo_events], err
+
+
+@pytest.mark.parametrize("chip", [386.0, 394.0])  # +3 % / +5 % at drain 8: the pull-back absorbs it
+def test_slightly_fast_chip_is_absorbed_by_the_pull_back(chip):
+    prov, _, clock = _provider(odr=chip)
+    _, events, err = _run_for(prov, clock, 60.0)
+    assert err is None and prov.stats.rate_faults == 0 and events == []
+
+
+def test_chip_6_7_percent_fast_trips_the_lead_check_eventually():
+    # +6.7 % at drain 8: just above what 0.5 period per drain absorbs (6.25 %); the lead needs ~2 min to build
+    prov, _, clock = _provider(odr=400.0)
+    _, events, err = _run_for(prov, clock, 120.0)
+    assert err is None and prov.stats.rate_faults == 1 and prov.fifo_events[0]["cause"] == "lead"
+    assert 90.0 < events[0] < 120.0
+
+
+@pytest.mark.parametrize("chip,first_s,limit_s", [(405.0, (20.0, 35.0), 100.0), (450.0, (2.0, 5.0), 20.0)])
+def test_persistent_fast_chip_escalates_through_repeated_lead_faults(chip, first_s, limit_s):
+    # +8 % / +20 %: below FIFO_RATE_FAULT_RATIO, so every 2 s rate window after a fault is clean and the "in a row"
+    # streak restarts; FIFO_LEAD_FAULT_LIMIT lead faults within FIFO_LEAD_FAULT_HORIZON_S end the run instead of
+    # cycling through fault, reset and quarantine forever
+    prov, _, clock = _provider(odr=chip)
+    elapsed, events, err = _run_for(prov, clock, 300.0)
+    assert isinstance(err, SensorError) and "lead faults" in str(err)
+    assert prov.stats.rate_faults == icm.FIFO_LEAD_FAULT_LIMIT
+    assert all(e["cause"] == "lead" for e in prov.fifo_events)
+    assert first_s[0] < events[0] < first_s[1] and elapsed < limit_s
 
 
 def test_chain_v1_and_v2_agree_through_a_rate_fault():
@@ -226,9 +280,9 @@ def test_chain_v1_and_v2_agree_through_a_rate_fault():
     ia, oa = run("v1")
     ib, ob = run("v2")
     assert ia.stats.rate_faults == ib.stats.rate_faults == 1
-    assert [(s.t_mono, s.valid, s.meta.get("rate_fault"), s.meta.get("rate_suspect"), s.meta.get("fifo_reset"))
-            for s in oa] == [(s.t_mono, s.valid, s.meta.get("rate_fault"), s.meta.get("rate_suspect"),
-                              s.meta.get("fifo_reset")) for s in ob]
+    keys = ("rate_fault", "rate_suspect", "fifo_reset", "backstep_overlap", "timestamp_backstep")
+    assert [(s.t_mono, s.valid, *(s.meta.get(k) for k in keys)) for s in oa] == \
+        [(s.t_mono, s.valid, *(s.meta.get(k) for k in keys)) for s in ob]
     assert any(s.valid == 0 and s.meta.get("rate_suspect") for s in oa)
 
 
@@ -338,3 +392,126 @@ def test_nominal_windows_stay_valid():
     for i in range(0, len(t) - 128, 32):
         assert validate_window(t[i:i + 128], x[i:i + 128]).ok
     assert prov.stats.rate_faults == 0 and all(s.valid == VALID_ALL for s in got)
+
+
+# ------------------------------------------------------------------------- downstream: windows over the 2x data
+def _windows_by_phase(seq, phase):
+    """Feed ``seq`` through StreamWindower + check_window; Counter of (ok, phases in the window)."""
+    from collections import Counter
+
+    from tiny_aero.preprocessing import ValidatorConfig
+
+    win = StreamWindower(window=128, stride=32, max_dt=5 * P375)
+    vcfg = ValidatorConfig(sample_rate_hz=375.0)
+    c: Counter = Counter()
+    for s in seq:
+        w = win.push(s)
+        if w is not None:
+            c[(check_window(win, w[0], w[1], vcfg).ok, frozenset(phase[id(b)] for b in win._buf))] += 1
+    return c, win
+
+
+def _double_for(seconds, after=8.0):
+    """3 s nominal, ``seconds`` of 2x, ``after`` s nominal; every sample tagged pre / 2x-before (detection) /
+    2x-after / post."""
+    prov, sim, clock = _provider(sim_cls=DoublingSim)
+    sim.doubled = False
+    seq, phase = [], {}
+
+    def take(label):
+        s = prov.read()
+        seq.append(s)
+        phase[id(s)] = label
+
+    with prov:
+        t0 = clock.t
+        while clock.t - t0 < 3.0:
+            take("pre")
+        sim.doubled = True
+        t1 = clock.t
+        while clock.t - t1 < seconds:
+            take("2x-after" if prov.stats.rate_faults else "2x-before")
+        sim.doubled = False
+        t2 = clock.t
+        while clock.t - t2 < after:
+            take("post")
+    return prov, seq, phase
+
+
+@pytest.mark.parametrize("seconds", [0.55, 1.0, 1.5, 3.0])
+def test_no_valid_window_contains_2x_data_after_the_detection(seconds):
+    # The backwards steps in quarantine make the windower drop the overlapping frames; every frame of a
+    # quarantined burst is invalid, so the frames it does accept still make each window over them invalid.
+    prov, seq, phase = _double_for(seconds)
+    assert prov.stats.rate_faults >= 1
+    c, win = _windows_by_phase(seq, phase)
+    assert win.dropped > 0  # the backwards steps did happen
+    assert sum(n for (ok, ph), n in c.items() if "2x-after" in ph) > 0
+    assert not any(ok for (ok, ph), n in c.items() if "2x-after" in ph)
+    assert any(ok for (ok, ph), n in c.items() if ph == {"post"})  # recovered afterwards
+    # known gap (LIMITATIONS): the ~0.5 s of 2x data before the detection is not invalidated afterwards
+    assert any(ok for (ok, ph), n in c.items() if "2x-before" in ph)
+
+
+def test_short_double_rate_transient_is_not_detected():
+    # known gap (LIMITATIONS): 0.3 s of 2x never builds the 0.5 s lead and never fills a 2 s rate window
+    prov, seq, phase = _double_for(0.3)
+    assert prov.stats.rate_faults == 0
+    c, _ = _windows_by_phase(seq, phase)
+    assert any(ok for (ok, ph), n in c.items() if "2x-before" in ph)
+
+
+def test_reset_backstep_on_a_near_nominal_chip_invalidates_the_seam():
+    # chip 400 Hz (+6.7 %, below the lead limit for minutes): the timeline sits ~8+ periods ahead, so an ordinary
+    # overflow reset steps back. The windower drops the overlapping frames; the flagged seam keeps it from
+    # stitching the two time bases into a valid window.
+    prov, sim, clock = _provider(odr=400.0)
+    seq, phase = [], {}
+    with prov:
+        t0 = clock.t
+        while clock.t - t0 < 10.0:
+            s = prov.read()
+            seq.append(s)
+            phase[id(s)] = "a"
+        for s in _drain_pending(prov):
+            seq.append(s)
+            phase[id(s)] = "a"
+        sim._fifo_overflow = True
+        while clock.t - t0 < 20.0:
+            s = prov.read()
+            seq.append(s)
+            phase[id(s)] = "b"
+    first = next(s for s in seq if s.meta.get("fifo_reset"))
+    assert first.meta["timestamp_backstep"] > 8 * P375 and first.meta["backstep_overlap"] and first.valid == 0
+    assert prov.stats.rate_faults == 0
+    c, win = _windows_by_phase(seq, phase)
+    assert win.dropped > 0
+    across = [ok for (ok, ph), n in c.items() if ph == {"a", "b"}]
+    assert across and not any(across)
+    assert any(ok for (ok, ph), n in c.items() if ph == {"b"})
+
+
+def test_quarantine_ends_although_frequent_resets_keep_the_rate_window_empty():
+    # after a rate fault, overflow resets every 0.7 s (heavily loaded host) never let a 2 s rate window fill;
+    # the quarantine still ends FIFO_RATE_WINDOW_S after the last fault / backwards step
+    prov, sim, clock = _provider(sim_cls=DoublingSim)
+    sim.doubled = False
+    seq = []
+    with prov:
+        t0 = clock.t
+        while clock.t - t0 < 3.0:
+            seq.append((clock.t - t0, prov.read()))
+        sim.doubled = True
+        while clock.t - t0 < 4.0:
+            seq.append((clock.t - t0, prov.read()))
+        sim.doubled = False
+        nxt = 4.7
+        while clock.t - t0 < 14.0:
+            if clock.t - t0 >= nxt:
+                sim._fifo_overflow = True
+                nxt += 0.7
+            seq.append((clock.t - t0, prov.read()))
+    assert prov.stats.rate_faults == 1 and prov.stats.fifo_resets > 10
+    last_suspect = max(t for t, s in seq if s.meta.get("rate_suspect"))
+    assert last_suspect < 4.0 + icm.FIFO_RATE_WINDOW_S + 0.5
+    assert all(s.valid == VALID_ALL for t, s in seq if t > 8.0 and not s.meta.get("fifo_reset"))

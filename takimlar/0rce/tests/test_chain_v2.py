@@ -527,8 +527,12 @@ def test_prerun_on_the_dry_run_simulator(tmp_path, monkeypatch):
 
     h = _v2h()
     monkeypatch.setenv("TINY_AERO_DRY_RUN", "1")
-    for k in ("TINY_AERO_CHAIN_IMPL", "TINY_AERO_FIFO_DRAIN_SAMPLES"):
-        monkeypatch.delenv(k, raising=False)
+    # cmd_prerun sets these in os.environ (the event log with setdefault). setenv + delenv makes monkeypatch
+    # record them (delenv alone records nothing for an absent variable), so they are removed again afterwards
+    # and later tests do not run with the FIFO event log switched on
+    for k in ("TINY_AERO_CHAIN_IMPL", "TINY_AERO_FIFO_DRAIN_SAMPLES", "TINY_AERO_FIFO_EVENT_LOG"):
+        monkeypatch.setenv(k, "")
+        monkeypatch.delenv(k)
     out = tmp_path / "prerun_7000000_12.json"
     assert h.main(["prerun", "--spi-hz", "7000000", "--drain", "12", "--seconds", "1.0", "--out", str(out)]) == 0
     r = json.loads(out.read_text())
