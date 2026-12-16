@@ -2,6 +2,10 @@
 
 İşitme engelli bireyler için T3 Gemstone O1 üzerinde geliştirilen, yapay zekâ destekli tahliye alarmı algılama ve görsel uyarı sistemi.
 
+**Takım: Çift Çekirdek**
+
+**Kurum: Manisa Bilim ve Sanat Merkezi**
+
 ## Problem ve kullanım senaryosu
 
 Projemizin çıkış noktası, Manisa'daki bir sanayi kuruluşunun Ar-Ge biriminde çalışan bir tanıdığımızın bizimle paylaştığı bir olaydır.
@@ -39,11 +43,17 @@ Hedef referans ortam:
 
 Kurulum tamamlandıktan sonra uygulamanın internet bağlantısı olmadan çalışması hedeflenmektedir.
 
+Model çıkarımı sırasında harici sunucu, bulut hizmeti veya başka bir bilgisayardan işlem desteği alınmayacaktır.
+
 Kurulum ve çalıştırma komutları Gemstone üzerindeki doğrulama sonrasında eklenecektir.
+
+Takım klasörü uygunluk kontrolü:
+
+    python3 olcum/kontrol.py --takim cift-cekirdek
 
 Değerlendirme komutu:
 
-    sudo python3 olcum/calistir.py --takim o1-in-sultanlari
+    sudo python3 olcum/calistir.py --takim cift-cekirdek
 
 ## Model
 
@@ -53,7 +63,9 @@ Değerlendirme komutu:
 - Model dosyaları: model/ klasöründe sunulacaktır.
 - Görev türü: Ses sınıflandırma ve tahliye alarmı algılama.
 - Sınıflar: Alarm ve normal ortam sesi.
-- Başarım metriği ve gerekçesi: F1 skoru. Alarm tespitinde yanlış pozitif ve yanlış negatif sonuçların birlikte değerlendirilmesi amaçlanmaktadır.
+- Başarım metriği: F1 skoru.
+
+F1 skorunun tercih edilmesinin nedeni, alarm tespitinde yanlış pozitif ve yanlış negatif sonuçların birlikte değerlendirilmesidir.
 
 ### Eğitim verisi
 
@@ -63,11 +75,13 @@ Veri setinde tahliye alarmı, konuşma, müzik, makine sesleri ve sessiz ortam �
 
 Ses kayıtları alarm ve normal ortam sesi olmak üzere iki sınıfa ayrılmıştır.
 
-Eğitim verilerinin kaynak bağlantıları, kesin örnek sayıları, lisans ve kullanım izinleri tamamlanacaktır. Paylaşım izni bulunmayan kayıtlar kamuya açık depoya yüklenmeyecektir.
+Eğitim verilerinin kaynak bağlantıları, kesin örnek sayıları, lisans ve kullanım izinleri tamamlanacaktır. Kullanım hakkı doğrulanamayan kayıtlar yarışmaya sunulan çalışmada kullanılmayacaktır.
 
 ### Test verisi
 
-Eğitim verisinden ayrılan ses kayıtları kullanılacaktır. Yarışmaya sunulacak test setinin veri biçimi, kaynak bilgileri ve kullanım izinleri hazırlanacaktır.
+Eğitim sürecinden ayrı tutulan ses kayıtları kullanılacaktır. Yarışmaya sunulacak test setinin veri biçimi, kaynak bilgileri ve kullanım izinleri hazırlanacaktır.
+
+Test verileri test-seti/ klasöründe sunulacaktır.
 
 ### Eğitim süreci
 
@@ -94,10 +108,14 @@ Bu sonuçlar ön test niteliğindedir ve Gemstone üzerinde elde edilmiş yarı�
 
 | Başarım metriği | Değer |
 | --- | --- |
-| F1 skoru | Gemstone testi bekleniyor |
+| Bilgisayar ön testi doğruluk oranı | %100 (16/16) |
+| Bilgisayar ön testi F1 skoru | 1,00 |
+| Gemstone F1 skoru | Cihaz testi bekleniyor |
 | FPS | Ölçülecek |
 | Ortalama gecikme (ms) | Ölçülecek |
 | p95 gecikme (ms) | Ölçülecek |
+
+Bilgisayar ortamında gerçekleştirilen ön testin örnek sayısı sınırlıdır. Elde edilen sonuçlar sistemin bütün gerçek ortam koşullarında aynı başarıyı göstereceği anlamına gelmemektedir.
 
 Yarışma değerlendirme betiği ile elde edilen sonuc.json dosyasındaki sonuçlar cihaz testlerinden sonra eklenecektir.
 
@@ -105,15 +123,21 @@ CPU ve donanımsal hızlandırıcı karşılaştırması uygunluk ve performans 
 
 ## Demo videosu
 
-Gemstone O1 üzerinde gerçekleştirilecek 30-90 saniyelik kesintisiz canlı uygulamanın YouTube video bağlantısı eklenecektir.
+Gemstone O1 üzerinde gerçekleştirilecek 30-90 saniyelik kesintisiz ve kurgusuz canlı uygulamanın YouTube video bağlantısı eklenecektir.
+
+Demo videosunda T3 Gemstone O1 kartı, mikrofon, görsel uyarı ekranı ve sistemin gerçek zamanlı çalışması gösterilecektir.
 
 ## Bu yarışmadaki katkı
 
-Proje bu yarışma için geliştirilmiştir.
+Proje, Manisa Bilim ve Sanat Merkezi adına yarışmaya katılan Çift Çekirdek Takımı tarafından T3 Gemstone Challenge Edge AI yarışması için geliştirilmiştir.
 
 Gerçek yaşamda karşılaşılan bir erişilebilirlik ve iş güvenliği problemine uçta çalışan yapay zekâ teknolojisiyle çözüm geliştirilmesi amaçlanmıştır.
 
 Hazır ses sınıflandırma modelinin tahliye alarmı algılama problemine uyarlanması, özel sınıflandırıcının eğitilmesi ve gerçek zamanlı görsel uyarı sisteminin geliştirilmesi projenin temel katkılarıdır.
+
+Takımımızın engelsiz yaşam teknolojileri, robotik, yazılım geliştirme ve proje tasarımı alanlarındaki deneyimlerinin T3 Gemstone O1 platformunun sunduğu uçta yapay zekâ olanaklarıyla birleştirilmesi hedeflenmektedir.
+
+Proje ile yerli ve millî teknoloji ekosistemine katkı sağlanması ve yapay zekâ teknolojilerinin toplumsal fayda amacıyla kullanılması hedeflenmektedir.
 
 ## Gelecekteki geliştirme hedefleri
 
@@ -135,22 +159,79 @@ Akıllı saat ve bileklik entegrasyonu mevcut prototipin değil, sonraki gelişt
 
 OpenAI ChatGPT; proje planlama, Python kodu geliştirme, hata giderme, model entegrasyonu, Gemstone kurulum hazırlıkları ve teknik dokümantasyon çalışmalarında kullanılmıştır.
 
+## Etik, güvenlik ve kişisel veriler
+
+Proje, 14 Aralık 2026 tarihli v1.3 yarışma şartnamesindeki etik, güvenlik ve kişisel veri hükümleri esas alınarak geliştirilmektedir.
+
+Eğitim, test ve demo süreçlerinde 18 yaşından küçük kişilere ait veriler kullanılmayacaktır.
+
+Kişisel veri içeren kayıtların kullanım koşulları kontrol edilecek, gerekli izinler alınacak ve kamuya açık olarak paylaşılacak içeriklerde kişisel verilerin bulunmamasına dikkat edilecektir.
+
+Sistem, ortam seslerinin yerel olarak analiz edilmesi ve harici sunuculara aktarılmaması hedefiyle tasarlanmaktadır.
+
 ## Takım ve lisans
 
-- Takım adı: O1'in Sultanları
+- Takım adı: Çift Çekirdek
 - Proje adı: Sessiz Hayatlar
 - Kurum: Manisa Bilim ve Sanat Merkezi
 - İl: Manisa
-- Takım yapısı: 4 öğrenci ve 1 danışman öğretmen
+- İlçe: Şehzadeler
+- Takım yapısı: İki yetişkin yarışmacı
+- Takım kaptanı: @sabanerkan
+- Takım kaptanı GitHub hesabı: https://github.com/sabanerkan
+- Proje deposu: https://github.com/sabanerkan/challenge-01
+- Takım klasörü: takimlar/cift-cekirdek
+- Danışman: Yok
+- Yarışma: T3 Gemstone Challenge Edge AI
 
-### Takım üyeleri
+### Takım üyeleri ve görev dağılımı
 
-Öğrenci isimleri ve GitHub kullanıcı adları gerekli paylaşım izinleri kontrol edildikten sonra eklenecektir.
+**Takım kaptanı – Teknoloji geliştirme (@sabanerkan)**
 
-### Danışman öğretmen
+- Yazılım geliştirme
+- Yapay zekâ modeli eğitimi ve entegrasyonu
+- T3 Gemstone O1 donanım ve yazılım kurulumu
+- Sistem testleri
+- Teknik dokümantasyon
+- GitHub deposunun yönetimi
+- Yarışma başvuru ve teslim işlemleri
 
-- Şaban Erkan
-- GitHub: sabanerkan
+**Takım üyesi – Proje tasarımı**
+
+- Problem ve ihtiyaç analizi
+- Proje tasarımı ve araştırma
+- Erişilebilirlik ve kullanıcı ihtiyaçlarının değerlendirilmesi
+- Maliyet ve sürdürülebilirlik analizi
+- Test süreçlerinin planlanması
+- Proje dokümantasyonu
+
+### Takım hakkında
+
+Çift Çekirdek Takımı, 2024 yılında farklı mesleki deneyimlere ve ortak hedeflere sahip iki yetişkin tarafından kurulmuştur.
+
+Takımımız; teknoloji ve tasarım, eğitim, robotik, yazılım geliştirme, proje yönetimi ve erişilebilirlik alanlarındaki deneyimlerini birleştirerek insan odaklı, yenilikçi ve sürdürülebilir teknolojik çözümler geliştirmeyi amaçlamaktadır.
+
+Takımımızın ulusal ve uluslararası proje yarışmalarında deneyimi ve başarıları bulunmaktadır.
+
+Deneyap Kart ve T3 Gemstone O1 gibi yerli teknoloji platformlarıyla özgün ürünler geliştirmek, yapay zekâ teknolojilerini toplumsal faydaya dönüştürmek ve yerli teknoloji ekosistemine katkı sağlamak takımımızın temel hedefleri arasındadır.
+
+Çift Çekirdek Takımı, T3 Gemstone Challenge Edge AI yarışmasına Manisa Bilim ve Sanat Merkezi adına katılmaktadır.
+
+Takım üyelerinin resmî kimlik ve üyelik bilgileri T3 KYS başvuru sistemi üzerinden sunulacaktır.
+
+Projenin GitHub deposu takım kaptanının hesabı üzerinden yönetilmektedir.
+
+### Yarışma teslim süreci
+
+Proje, T3 Gemstone Challenge Edge AI yarışmasının referans GitHub deposu fork edilerek geliştirilmektedir.
+
+Referans GitHub deposu:
+
+https://github.com/t3gemstone/challenge-01
+
+14 Aralık 2026 tarihli v1.3 şartnamesine uygun olarak geliştirme ve doğrulama işlemleri tamamlandıktan sonra yarışmanın ana GitHub deposuna takım kaptanı tarafından Pull Request (PR) gönderilecektir.
+
+Yarışma başvurusu ve proje teslimi T3 KYS sistemi üzerinden gerçekleştirilecektir.
 
 ### Lisans
 
