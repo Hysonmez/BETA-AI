@@ -34,7 +34,7 @@ algılama sonrası veride geçersiz pencereler, 3 ardışıkta ya da 600 s için
 sıfırlama sonrası saate geri adım, örtüşen çerçeveler geçersiz; 512 bayt üstü açılış sayısı açılış boşaltması;
 [SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §6d; sürekli 2× simülatörde ≈ 4,6 s'de, sık taşma sıfırlamasıyla
 4,9–12,5 s'de `SensorError`). Sınırlar: algılama öncesi ≈ 0,5–1,8 s'lik veri geçerli kalır,
-≈ 0,5 s'den kısa 2× algılanmaz, ılımlı kalıcı fazlalıkta etkin eşik ≈ +%6 (boşaltma 8) / ≈ +%4 (boşaltma 12)
+≈ 0,5 s'den kısa 2× algılanmaz, ılımlı kalıcı fazlalıkta etkin eşik ≈ +%6 (boşaltma 8) / ≈ +%4 (boşaltma 12; sık FIFO taşma sıfırlamasında geri adım öncüyü sildiği için etkin eşik 1,25 oranıdır)
 ([LIMITATIONS.md](LIMITATIONS.md) md. 33). Nominal ve ≈ +%5'e (boşaltma 8) / ≈ +%4'e (boşaltma 12) kadar hızlı
 yongalarda çıktı birebir aynı; kartta henüz koşulmadı.
 2026-12-16 kararları değişmez.

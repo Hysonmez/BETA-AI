@@ -298,10 +298,10 @@
    `SensorError`; sürekli 2× hızda koşu sıfırlamasız simülatörde ≈ 4,6 s'de, 60–150 ms'lik duraklamalarla
    ~0,2–1 s'de bir taşma sıfırlaması gelen simülatörde 4,9–12,5 s'de durur; [SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §6d);
    yalnızca simülatörde doğrulandı, kartta yeniden koşu gerekir. Denetimin sınırları: (i) ilk algılamadan önceki
-   veri (sıfırlamasız ≈ 0,5 s'lik öncü, 375 Hz'de ≈ 11 pencere; sık sıfırlamada 0,9–1,8 s, 4–13 pencere) sonradan
+   veri (sıfırlamasız ≈ 0,5 s'lik öncü, 375 Hz'de ≈ 11 pencere; sık sıfırlamada 0,55–1,8 s, 4–13 pencere) sonradan
    geçersiz sayılmaz; (ii) ≈ 0,5 s'den kısa bir 2× geçici
    hiç algılanmaz; (iii) kalıcı ılımlı fazlalıkta etkin eşik 1,25 oranı değil öncü sınırıdır: boşaltma 8'de
-   ≈ +%6, boşaltma 12'de ≈ +%4 üstü (simülatörde boşaltma 12: +%4 300 s arızasız, +%5 üç öncü arızasıyla
+   ≈ +%6, boşaltma 12'de ≈ +%4 üstü (bu eşik sıfırlamalar seyrekken geçerli; sık FIFO taşma sıfırlamasında geri adım öncüyü sildiği için etkin eşik 1,25 oranıdır: simülatörde +%20 hızlı yonga, ≈ 0,2 s'de bir 60–150 ms duraklamayla 60 s arızasız kaldı; simülatörde boşaltma 12: +%4 300 s arızasız, +%5 üç öncü arızasıyla
    `SensorError`; yük altında daha büyük boşaltmalarda daha da altı) arıza verir; (iv) arıza
    sonrası geri adım zaman damgalarını bilerek geriye götürür, `StreamWindower` ve CSV oynatma örtüşen örnekleri
    sessizce atar (örtüşen ve dikişteki çerçeveler geçersiz işaretli olduğundan geçerli pencereye girmezler); (v)
