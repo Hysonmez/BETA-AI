@@ -18,10 +18,16 @@ import time
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+
+try:  # kartın referans ortamında OpenCV var, Pillow yok; bilgisayarda ikisinden biri yeter
+    import cv2
+except ImportError:
+    cv2 = None
+    from PIL import Image
 
 VARSAYILAN = {
     "giris": [416, 416],          # yükseklik, genişlik
+    "giris_tipi": "float32",      # float32 | uint8 (TI'ın derlenmiş modelleri uint8 alır)
     "kanal_sirasi": "BGR",        # modelin beklediği kanal sırası
     "ortalama": [0.0, 0.0, 0.0],  # (piksel - ortalama) * olcek
     "olcek": [1.0, 1.0, 1.0],
@@ -33,7 +39,8 @@ VARSAYILAN = {
     "skor_esigi_map": 0.001,      # mAP için düşük eşik
     "skor_esigi": 0.30,           # precision/recall/yanlış alarm için çalışma eşiği
     "nms_iou": 0.45,              # yalnız yolox_ham için
-    "dron_sinifi": 0,
+    "dron_sinifi": 0,             # modelin çıktısındaki dron sınıf numarası
+    "test_dron_sinifi": 0,        # test-seti/etiketler'deki dron sınıf numarası (siniflar.txt sırası)
 }
 
 
@@ -55,26 +62,42 @@ def test_setini_oku(kok: Path):
     return siniflar, ornekler
 
 
-def on_isle(im: Image.Image, b: dict):
-    """Görüntüyü modelin girişine çevirir; kutuları geri çevirmek için ölçek ve kaydırmayı döndürür."""
+def goruntu_oku(yol: Path) -> np.ndarray:
+    """RGB uint8 [Y, G, 3]."""
+    if cv2 is not None:
+        a = cv2.imread(str(yol), cv2.IMREAD_COLOR)
+        if a is None:
+            raise FileNotFoundError(yol)
+        return a[..., ::-1]
+    return np.asarray(Image.open(yol).convert("RGB"))
+
+
+def boyutla(a: np.ndarray, gen: int, yuk: int) -> np.ndarray:
+    if cv2 is not None:
+        return cv2.resize(np.ascontiguousarray(a), (gen, yuk), interpolation=cv2.INTER_LINEAR)
+    return np.asarray(Image.fromarray(a).resize((gen, yuk), Image.BILINEAR))
+
+
+def on_isle(rgb: np.ndarray, b: dict):
+    """RGB görüntüyü modelin girişine çevirir; kutuları geri çevirmek için ölçek ve kaydırmayı döndürür."""
     H, W = b["giris"]
-    im = im.convert("RGB")
-    w0, h0 = im.size
+    h0, w0 = rgb.shape[:2]
     if b["boyutlandirma"] == "letterbox":
         r = min(W / w0, H / h0)
         nw, nh = round(w0 * r), round(h0 * r)
-        tuval = Image.new("RGB", (W, H), (b["dolgu"],) * 3)
+        tuval = np.full((H, W, 3), b["dolgu"], np.uint8)
         dx, dy = ((W - nw) // 2, (H - nh) // 2) if b["dolgu_konumu"] == "orta" else (0, 0)
-        tuval.paste(im.resize((nw, nh), Image.BILINEAR), (dx, dy))
+        tuval[dy:dy + nh, dx:dx + nw] = boyutla(rgb, nw, nh)
         rx = ry = r
     else:
-        tuval = im.resize((W, H), Image.BILINEAR)
+        tuval = boyutla(rgb, W, H)
         rx, ry, dx, dy = W / w0, H / h0, 0, 0
-    x = np.asarray(tuval, dtype=np.float32)
-    if b["kanal_sirasi"].upper() == "BGR":
-        x = x[..., ::-1]
-    x = (x - np.array(b["ortalama"], np.float32)) * np.array(b["olcek"], np.float32)
-    x = np.ascontiguousarray(x.transpose(2, 0, 1)[None])
+    x = tuval[..., ::-1] if b["kanal_sirasi"].upper() == "BGR" else tuval
+    if b["giris_tipi"] == "uint8":
+        x = np.ascontiguousarray(x.transpose(2, 0, 1)[None])
+    else:
+        x = (x.astype(np.float32) - np.array(b["ortalama"], np.float32)) * np.array(b["olcek"], np.float32)
+        x = np.ascontiguousarray(x.transpose(2, 0, 1)[None])
     return x, (rx, ry, dx, dy, w0, h0)
 
 
@@ -258,7 +281,7 @@ def main():
     giris_adi = oturum.get_inputs()[0].name
     print(f"{len(ornekler)} görüntü, sağlayıcı={saglayici}, sınıflar={siniflar}", flush=True)
 
-    x0, _ = on_isle(Image.open(ornekler[0][0]), b)
+    x0, _ = on_isle(goruntu_oku(ornekler[0][0]), b)
     for _ in range(a.isinma):
         oturum.run(None, {giris_adi: x0})
 
@@ -266,8 +289,7 @@ def main():
     ag_ms, uctan_uca_ms = [], []
     for g, etiket in ornekler:
         t0 = time.perf_counter()
-        im = Image.open(g)
-        x, donusum = on_isle(im, b)
+        x, donusum = on_isle(goruntu_oku(g), b)
         t1 = time.perf_counter()
         cikti = oturum.run(None, {giris_adi: x})
         t2 = time.perf_counter()
@@ -277,7 +299,7 @@ def main():
         t3 = time.perf_counter()
         ag_ms.append((t2 - t1) * 1000); uctan_uca_ms.append((t3 - t0) * 1000)
         w0, h0 = donusum[4], donusum[5]
-        gk = etiket[etiket[:, 0] == b["dron_sinifi"], 1:] if len(etiket) else np.zeros((0, 4))
+        gk = etiket[etiket[:, 0] == b["test_dron_sinifi"], 1:] if len(etiket) else np.zeros((0, 4))
         gk = np.stack([(gk[:, 0] - gk[:, 2] / 2) * w0, (gk[:, 1] - gk[:, 3] / 2) * h0,
                        (gk[:, 0] + gk[:, 2] / 2) * w0, (gk[:, 1] + gk[:, 3] / 2) * h0], 1) if len(gk) else np.zeros((0, 4))
         tahminler.append(d); gercekler.append(gk)
