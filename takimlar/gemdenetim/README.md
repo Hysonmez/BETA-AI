@@ -1,6 +1,6 @@
 # GemDenetim — T3-GEM-O1 Üzerinde Tekstil Yüzey Kusur Tespiti
 
-Yalnızca **kusursuz** tekstil yüzeyiyle (MVTec AD *carpet*) eğitilen bir öğretmen–öğrenci ağı (EfficientAD-S), kartın yapay zekâ hızlandırıcısında (C7x DSP + MMA, TIDL) INT8 çalışarak renk lekesi, delik, kesik, iplik ve metal kirlenme gibi kusurları **hiç görmeden** yakalar, ısı haritasıyla yerini gösterir.
+Yalnızca **kusursuz** tekstil yüzeyiyle (MVTec AD *carpet*) eğitilen bir öğretmen–öğrenci ağı (EfficientAD-S), kartın yapay zekâ hızlandırıcısında (C7x DSP + MMA, TIDL) çalışarak renk lekesi, delik, kesik, iplik ve metal kirlenme gibi kusurları **hiç görmeden** yakalar, ısı haritasıyla yerini gösterir.
 
 > ⏳ İşaretli değerler kartta ölçüldükçe doldurulacaktır. Uydurma değer yazılmaz.
 
@@ -48,7 +48,7 @@ pip install -r requirements.txt               # yalnızca Pillow (sürümü sabi
 # Uygulamayı çalıştırma
 python3 src/demo.py --kaynak veri/demo --kare-hizi 0.5 --dongu   # simüle kamera (MVTec test görüntüleri), ısı haritası + FPS
 python3 src/demo.py --kaynak /dev/video2       # gerçek kamera
-python3 src/profil.py --yapilandirma int8=tidl:model/artifacts/int8 cpu=cpu   # performans profili
+python3 src/profil.py --yapilandirma b16=tidl:model/artifacts/b16 int8=tidl:model/artifacts/int8 cpu=cpu   # performans profili
 
 # test-seti/ ile değerlendirme (repo kök dizininden; degerlendir.sh'ı çalıştırır)
 sudo python3 olcum/calistir.py --takim gemdenetim
@@ -58,7 +58,7 @@ sudo python3 olcum/calistir.py --takim gemdenetim
 
 - **Mimari:** EfficientAD-S (Batzner vd., WACV 2024) öğretmen–öğrenci kısmı: iki adet PDN-S (Patch Description Network) ağı; giriş 256×256 RGB, çıkış 56×56 anomali haritası. EfficientAD'nin otoenkoder dalı "mantıksal" anomaliler (eksik parça, yanlış yerleşim) içindir; halı ve kumaş yüzeyi bir doku problemi olduğu için bilinçli olarak kullanılmamıştır (daha hızlı, TIDL'e tamamen uygun).
 - **Model biçimi:** ONNX (opset 11) + TIDL derleme çıktıları (SDK 11.0).
-- **Model dosyaları:** `model/gemdenetim_s.onnx`, `model/artifacts/` (TIDL), `model/normalizasyon.json` (kantiller ve eşik), `model/model_bilgisi.json`.
+- **Model dosyaları:** `model/gemdenetim_s.onnx` (CPU), `model/gemdenetim_s_tidl.onnx` (TIDL'e uygun eşdeğeri), `model/artifacts/b16` ve `model/artifacts/int8` (TIDL derleme çıktıları), `model/normalizasyon.json` (kantiller ve eşik), `model/model_bilgisi.json`.
 - **Görev türü:** Görüntü düzeyi anomali tespiti (sağlam / kusurlu) + piksel düzeyi ısı haritası.
 - **Başarım metriği ve gerekçesi:** **Görüntü düzeyi AUROC.** Anomali skorunun kusurlu görüntüleri sağlamlardan ne kadar iyi ayırdığını eşikten bağımsız ölçer; sınıf oranından etkilenmez ve anomali tespiti literatürünün (MVTec AD) standart metriğidir, böylece sonuç yayımlanmış yöntemlerle karşılaştırılabilir. Üretimde bir eşik gerektiği için, **yalnızca sağlam eğitim ve doğrulama görüntülerinden** seçilen eşikte F1, precision, recall ve yanlış alarm oranı `ek_metrikler` içinde ayrıca raporlanır. Hız (FPS, gecikme) ikincil metriktir.
 - **Karar eşiği (şeffaflık notu):** İlk sürümde eşik, 30 doğrulama görüntüsünün skorlarının %99 yüzdeliğiydi (`esik_ilk`). İlk test ölçümünde AUROC 0,992 iken bu eşikte sağlam test görüntülerinin %43'ü yanlış alarm verdi; sebebi, 30 görüntünün halının doğal desen çeşitliliğini kapsamamasıydı (eğitim görüntülerinin bir kısmı bile eşiği aşıyordu). Eşik bu yüzden **280 sağlam eğitim+doğrulama görüntüsünün en yüksek skoruna** çekildi (`training/esik_belirle.py`, skorlar `docs/esik_skorlari.csv`). Yeni eşik **test setine bakılarak ayarlanmamıştır**; ama bu kural değişikliğinin test sonuçlarını gördükten sonra yapıldığını açıkça belirtiyoruz. AUROC eşikten bağımsızdır, bu değişiklikten etkilenmez.
@@ -66,17 +66,18 @@ sudo python3 olcum/calistir.py --takim gemdenetim
 - **Eğitim verisi:** MVTec'in resmî eğitim kısmı (280 sağlam görüntü), sabit tohumla (42) **250 eğitim + 30 doğrulama** olarak ayrıldı. Etiketleme gerekmez (yalnızca "sağlam"). Eğitim görüntüleri repoya konmamıştır; betik aynı ayrımı yeniden üretir.
 - **Test verisi:** `test-seti/` (sınıflandırma biçimi: `siniflar.txt` + `goruntuler/saglam`, `goruntuler/kusurlu`): MVTec'in **resmî test kısmının tamamı**, 28 sağlam + 89 kusurlu = 117 görüntü (renk 19, kesik 17, delik 17, metal kirlenme 17, iplik 19). Kusur etiketleri MVTec'e aittir (görüntü düzeyi sınıf; piksel maskeleri kullanılmadı). Test görüntüleri eğitimde ve doğrulamada **hiç kullanılmamıştır**; betik eğitim ve test kaynaklarının kesişiminin boş olduğunu denetler. Bu görüntüler MIT değil, CC BY-NC-SA 4.0 lisanslıdır (`test-seti/README.md`).
 - **Eğitim süreci:** Google Colab (NVIDIA L4), `training/egitim_colab.ipynb` → `training/egitim.py`. Öğretmen dondurulmuş, yalnızca öğrenci eğitilir: Adam, lr 1e-4, weight decay 1e-5, 70 000 adım, batch 1, hard feature loss (q = 0,999), sabit tohum (42). Model seçimi test setine bakmadan, doğrulama görüntülerine eklenen **sentetik kusurlarla** izlenir. Süre: ~12 dk (70 000 adım, L4); eğitim günlüğü `docs/egitim_gunlugu.csv`, özet `docs/egitim_ozeti.json`.
-- **Hızlandırıcıya derleme:** TI `edgeai-tidl-tools` 11_00_08_00 (x86, WSL2 Ubuntu 22.04), `training/derle_tidl.py`. INT8 kalibrasyonu yalnızca eğitim görüntüleriyle (20 kare, 50 iterasyon; %25'ine sentetik kusur eklenerek, kusurlarda aktivasyon doymasın diye). Grafik hızlandırıcı için yeniden yazılmıştır (`training/onnx_disa_aktar.py`):
-  1. `/255` ve ImageNet normalizasyonu ilk konvolüsyonların ağırlıklarına gömüldü (dolgusuz ağda birebir eşdeğer) → CPU'da normalizasyon yok.
-  2. Öğretmen çıktı normalizasyonu son konvolüsyona gömüldü.
-  3. Öğretmen ve öğrencinin son konvolüsyonları **tek bir "fark konvolüsyonunda"** birleştirildi: `Conv([W_t | −W_s])(Concat(h_t, h_s)) = t − s`. INT8'de iki büyük tensörü ayrı nicemleyip çıkarmak yerine doğrudan küçük farkı nicemler.
-  4. Fark², kanal ortalaması (1×1 konvolüsyon) grafikte → karttan CPU'ya 2×384×56×56 yerine yalnızca 56×56 harita çıkar.
+- **Hızlandırıcıya derleme:** TI `edgeai-tidl-tools` 11_00_08_00 (x86, WSL2 Ubuntu 22.04; kurulum `training/tidl_kurulum.sh`), `training/derle_tidl.py`. Kalibrasyon yalnızca eğitim görüntüleriyle (6 kare, 2'sine sentetik kusur eklenerek; `accuracy_level` 0, 1 iterasyon), **kanal başına asimetrik nicemleme** (`quantization_scale_type` 4). İki derleme repodadır: **16-bit (`artifacts/b16`, varsayılan)** ve INT8 (`artifacts/int8`). Grafik iki adımda hızlandırıcıya uyarlanmıştır:
+  1. `training/onnx_disa_aktar.py`: `/255` ve ImageNet normalizasyonu ilk konvolüsyonlara, öğretmen çıktı normalizasyonu son konvolüsyona gömüldü (dolgusuz ağda birebir eşdeğer); fark², kanal ortalaması (1×1 konvolüsyon) grafikte → karttan CPU'ya yalnızca 56×56 harita çıkar.
+  2. `training/tidl_uyumlu.py` (PC'de derleme sırasında karşılaştığımız TIDL 11.0 sorunları için, **birebir eşdeğer** dönüşümler; CPU ile en büyük göreli fark 3·10⁻⁷):
+     - PDN'nin dolgusuz **4×4** konvolüsyonları TIDL'in bellek planlamasını bozuyordu (`ERR_HIGHER_INSTANCEMEM`, tek sayılı çözünürlükler). 4×4 çekirdekler son satır/sütunu sıfır **5×5** çekirdeğe çevrildi ve girdi 256'dan **260**'a (sağ/alt 4 sıfır piksel) büyütüldü: tüm ara çözünürlükler çift oldu (260→256→128→124→62→60→56), çıktı değişmedi. Bedeli hesapta artış: 30,6 → 46,1 GMAC. (Asimetrik dolgu denemesi derleniyor ama TIDL dolguyu simetrik uyguladığı için yanlış sonuç veriyordu; kullanılmadı.)
+     - İlk tasarımdaki **birleşik fark konvolüsyonu** (`Conv([W_t | −W_s])(Concat(h_t, h_s))`) TIDL'de çalışmadı: öğretmen ağırlıkları (normalizasyon gömülü, |w| ≤ 5,5) öğrencininkilerden ~12 kat büyük olduğu için tek ölçekle nicemlemede öğrenci kısmı kayboluyor, harita her yerde ~5 kat büyüyordu (PC emülasyonunda öğretmen dalı birebir doğruyken fark katmanının korelasyonu 0,45). Katman tekrar **öğretmen + öğrenci konvolüsyonu ve toplama** olarak ayrıldı; kanal başına nicemlemeyle düzeldi.
+  - **PC'de TIDL emülasyonuyla doğrulama** (10 test görüntüsü, 5 sağlam + 5 kusurlu; `model/artifacts/*_emulasyon_dogrulama.json`): 16-bit skorları CPU ile aynı (en büyük fark 0,003; AUROC 1,0, F1 1,0). INT8'de sıralama korunuyor (AUROC 1,0, F1 1,0, korelasyon 0,994) ama skorlar ortalama 0,28 düşük, bu yüzden 117 görüntünün tamamında recall düşebilir; varsayılan bu nedenle 16-bit'tir. Karma 16-bit (yalnız son katmanlar) derlemesi TIDL içe aktarıcısında çöktü.
 - **Hızlandırıcıda / CPU'da çalışan kısım:**
 
   | Kısım | Nerede |
   |---|---|
-  | Öğretmen PDN-S, öğrenci PDN-S (Conv, ReLU, AvgPool), Concat, fark konvolüsyonu, Mul (kare), 1×1 Conv (ortalama) | **C7x + MMA (TIDL)** — ⏳/⏳ ONNX düğümü (`model/artifacts/int8_hizlandirici_raporu.json`) |
-  | Ortadan kare kırpma, 256×256 boyutlandırma (kamera görüntüsü için) | CPU (ARM A53) |
+  | Öğretmen PDN-S, öğrenci PDN-S (Conv, ReLU, AvgPool), son konvolüsyonlar ve toplama (fark), Mul (kare), 1×1 Conv (ortalama) | **C7x + MMA (TIDL)** — 21/21 ONNX düğümü, tek alt grafik (`model/artifacts/b16_hizlandirici_raporu.json`) |
+  | Ortadan kare kırpma, 256×256 boyutlandırma, 260'a sıfır dolgu (kamera görüntüsü için) | CPU (ARM A53) |
   | Kantil normalizasyonu, maksimum → skor, eşik kararı; demoda ısı haritası büyütme ve çizim | CPU (ARM A53) |
 
 - **Hazır model kullanıldıysa:** Öğretmen ağı ağırlıkları anomalib'in yayımladığı ImageNet'te damıtılmış PDN-S öğretmenidir ([anomalib](https://github.com/open-edge-platform/anomalib), Apache-2.0; "efficientad_pretrained_weights" sürümü). Öğretmen dondurulmuştur; **öğrenci ağı sıfırdan, MVTec AD carpet eğitim görüntüleriyle tarafımızca eğitilmiştir.**
@@ -85,7 +86,7 @@ sudo python3 olcum/calistir.py --takim gemdenetim
 
 **Kart öncesi referans** (PC, ONNX Runtime FP32, aynı `src/degerlendir.py`, 117 test görüntüsü): AUROC **0,992**, AP 0,998; eşikte (0,710) F1 **0,977**, precision 1,00, recall 0,955 (89 kusurdan 85'i), yanlış alarm oranı 0 (28 sağlamdan 0). İlk eşikle (0,319) aynı model: F1 0,931, recall 0,989, yanlış alarm oranı 0,43. Kart sonuçları aşağıya, ölçüldükçe yazılacaktır.
 
-`olcum/calistir.py` ile `test-seti/` üzerinde (TIDL, INT8):
+`olcum/calistir.py` ile `test-seti/` üzerinde (TIDL, 16-bit):
 
 | | Değer |
 |---|---|
@@ -97,7 +98,7 @@ sudo python3 olcum/calistir.py --takim gemdenetim
 
 **Hızlandırıcı – CPU karşılaştırması ve kart performans profili** (`src/profil.py`, 3 tekrar ortalaması, ayrıntı `docs/profil.json`):
 
-| Ölçüm | TIDL INT8 | TIDL karma 16-bit | Yalnız CPU (FP32) |
+| Ölçüm | TIDL 16-bit | TIDL INT8 | Yalnız CPU (FP32) |
 |---|---|---|---|
 | AUROC | ⏳ | ⏳ | ⏳ |
 | Model gecikmesi ort / p95 (ms) | ⏳ | ⏳ | ⏳ |
@@ -106,7 +107,7 @@ sudo python3 olcum/calistir.py --takim gemdenetim
 | RAM tepe (MB) | ⏳ | ⏳ | ⏳ |
 | Soğuk başlangıç (ms) | ⏳ | ⏳ | ⏳ |
 
-Model boyutu: 5,39 M parametre, 61,2 GFLOPs (30,6 GMAC), ONNX 20,6 MB (`model/model_bilgisi.json`). Ölçümler T3 Vakfı uzaktan erişim kartında yapılmıştır; kart başka takımlarla ortak kullanıldığı için ölçümden önce boşta olduğu kontrol edilmiştir. Güç tüketimi ölçülememiştir (kartta güç ölçer yok).
+Model boyutu: 5,39 M parametre, 61,2 GFLOPs (30,6 GMAC), ONNX 20,6 MB; TIDL'e uygun eşdeğeri 46,1 GMAC; derleme çıktıları 16-bit 17 MB, INT8 9 MB (`model/model_bilgisi.json`). Ölçümler T3 Vakfı uzaktan erişim kartında yapılmıştır; kart başka takımlarla ortak kullanıldığı için ölçümden önce boşta olduğu kontrol edilmiştir. Güç tüketimi ölçülememiştir (kartta güç ölçer yok).
 
 ## Demo videosu
 
@@ -116,10 +117,10 @@ Model boyutu: 5,39 M parametre, 61,2 GFLOPs (30,6 GMAC), ONNX 20,6 MB (`model/mo
 
 Proje bu yarışma için geliştirilmiştir. Katkılar:
 
-- EfficientAD-S'nin TI TIDL hızlandırıcısına uygun tek-grafik biçimi: normalizasyonların ağırlıklara gömülmesi ve INT8 için **birleşik fark konvolüsyonu**.
-- EfficientAD-S'nin MVTec AD carpet üzerindeki başarımının 4 TOPS'luk uç kartta **INT8** ile korunup korunmadığının ölçülmesi (yayımlanmış GPU sonucuyla karşılaştırma).
+- EfficientAD-S'nin TI TIDL 11.0 hızlandırıcısında **tamamen** (21/21 düğüm) çalışan, CPU ile birebir eşdeğer biçimi: normalizasyonların ağırlıklara gömülmesi, 4×4 konvolüsyonların dolgusuz 5×5 + 260 piksel girdiyle yeniden yazılması ve öğretmen–öğrenci farkının nicemlemede neden ayrık tutulması gerektiğinin PC emülasyonuyla katman katman gösterilmesi (`training/tidl_uyumlu.py`).
+- EfficientAD-S'nin MVTec AD carpet üzerindeki başarımının 4 TOPS'luk uç kartta 16-bit ve **INT8** ile korunup korunmadığının ölçülmesi (yayımlanmış GPU sonucuyla karşılaştırma).
 - Kendi verisiyle yeniden eğitime hazır zincir: `training/veri_bol.py` (parça bazlı, sızıntı denetimli bölme), `training/mvtec_hazirla.py`, Colab defteri.
-- T3-GEM-O1 için ilk açık **performans profili**: aşama bazlı gecikme, CPU, RAM, sıcaklık, TIDL INT8 / karma 16-bit / CPU karşılaştırması (`src/profil.py`, `docs/profil.json`).
+- T3-GEM-O1 için ilk açık **performans profili**: aşama bazlı gecikme, CPU, RAM, sıcaklık, TIDL 16-bit / INT8 / CPU karşılaştırması (`src/profil.py`, `docs/profil.json`).
 
 ## Kullanılan yapay zekâ araçları
 

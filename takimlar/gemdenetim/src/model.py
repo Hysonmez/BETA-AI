@@ -130,6 +130,11 @@ class GemDenetim:
         self.esik = float(ayarlar["esik"])
         self.cikis_turu = ayarlar.get("cikis", "harita")  # "harita" ya da "fark"
         self.onnx_yolu = self.model_dizini / ayarlar.get("onnx", "gemdenetim_s.onnx")
+        # TIDL, derlediği grafiğin aynısını ister: 4x4 konvolüsyonları 5x5+kırpmaya çevrilmiş eşdeğer model
+        # (training/tidl_uyumlu.py). CPU modu özgün modeli kullanır; iki modelin çıktısı birebir aynıdır.
+        self.onnx_tidl_yolu = self.model_dizini / ayarlar.get("onnx_tidl", "gemdenetim_s_tidl.onnx")
+        if not self.onnx_tidl_yolu.is_file():
+            self.onnx_tidl_yolu = self.onnx_yolu
         self.artifacts = Path(artifacts) if artifacts else self.model_dizini / ayarlar.get("artifacts", "artifacts/int8")
         self.istenen_mod = mod
         self.uyari = ""
@@ -149,7 +154,7 @@ class GemDenetim:
             else:
                 try:
                     self.oturum = ort.InferenceSession(
-                        str(self.onnx_yolu),
+                        str(self.onnx_tidl_yolu),
                         providers=["TIDLExecutionProvider", "CPUExecutionProvider"],
                         provider_options=[{"artifacts_folder": str(self.artifacts), "debug_level": 0}, {}],
                         sess_options=secenekler,
@@ -163,6 +168,8 @@ class GemDenetim:
         self.saglayici = self.oturum.get_providers()[0]
         self.tidl_kullaniliyor = self.saglayici == "TIDLExecutionProvider"
         self.giris_adi = self.oturum.get_inputs()[0].name
+        # TIDL modeli 260x260 girdi bekler (sağ/alt 4 sıfır piksel; çıktıyı etkilemez, tidl_uyumlu.py)
+        self.giris_boyutu = self.oturum.get_inputs()[0].shape[2:]
         if ayrinti and self.uyari:
             print(f"UYARI: {self.uyari}", flush=True)
 
@@ -170,6 +177,9 @@ class GemDenetim:
 
     def ham_harita(self, tensor: np.ndarray) -> np.ndarray:
         """Hızlandırıcıda (ya da CPU'da) grafiği çalıştırır, (56, 56) ham harita döndürür."""
+        ek_h, ek_w = self.giris_boyutu[0] - tensor.shape[2], self.giris_boyutu[1] - tensor.shape[3]
+        if ek_h > 0 or ek_w > 0:
+            tensor = np.pad(tensor, ((0, 0), (0, 0), (0, ek_h), (0, ek_w)), mode="constant")
         cikti = self.oturum.run(None, {self.giris_adi: tensor})[0]
         if self.cikis_turu == "fark":  # fark² ve kanal ortalaması CPU'da (yedek grafik)
             cikti = np.mean(np.square(cikti, dtype=np.float32), axis=1, keepdims=True)

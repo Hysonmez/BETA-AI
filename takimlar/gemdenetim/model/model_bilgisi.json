@@ -15,5 +15,16 @@
   },
   "opset": 11,
   "birlesik_fark": true,
-  "ortalama": "conv"
+  "ortalama": "conv",
+  "tidl_modeli": {
+    "dosya": "gemdenetim_s_tidl.onnx",
+    "giris": "1x3x260x260 (sag/alt 4 sifir piksel; cikti birebir ayni)",
+    "donusum": "training/tidl_uyumlu.py: 4x4 konvolusyonlar 5x5 dolgusuz; birlesik fark konvolusyonu ogretmen+ogrenci olarak ayrik",
+    "onnx_dugum_sayisi": 21,
+    "derlemeler": {
+      "b16": "artifacts/b16 (varsayilan)",
+      "int8": "artifacts/int8"
+    },
+    "gmac": 46.112
+  }
 }

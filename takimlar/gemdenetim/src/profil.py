@@ -1,4 +1,4 @@
-"""Kart performans profili: aynı test setinde farklı yapılandırmaları (TIDL INT8, TIDL karma 16-bit,
+"""Kart performans profili: aynı test setinde farklı yapılandırmaları (TIDL 16-bit, TIDL INT8,
 yalnız CPU) karşılaştırır ve docs/profil.json + docs/profil.md yazar.
 
 Her yapılandırma için ölçülenler:
@@ -14,7 +14,7 @@ için ölçümden önce kartın boşta olduğunu (top) kontrol edin; her yapıla
 Örnek (kartta, root):
     source /opt/t3-edgeai-env
     python3 src/profil.py --test-seti test-seti \\
-        --yapilandirma int8=tidl:model/artifacts/int8 karma16=tidl:model/artifacts/karma16 cpu=cpu \\
+        --yapilandirma b16=tidl:model/artifacts/b16 int8=tidl:model/artifacts/int8 cpu=cpu \\
         --tekrar 3 --kare 300
 """
 

@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
-# WSL2 / Ubuntu 22.04 (x86) üzerinde TI edgeai-tidl-tools kurulumu — T3-GEM-O1 (AM67A), t3-gem-o1-edgeai 11.0.
+# WSL2 / Ubuntu 22.04 (x86) üzerinde TIDL derleme ortamı — T3-GEM-O1 (AM67A), t3-gem-o1-edgeai 11.0.
 # Bir kez çalıştırılır:   bash training/tidl_kurulum.sh [etiket]
 # Sonra her yeni terminalde:   source ~/tidl-ortam.sh
+#
+# TI'ın setup.sh betiği torch, timm, gluoncv, TVM, ARM GCC ve C7x derleyicisi gibi birkaç GB'lık
+# paketler indirir; ONNX modelini TIDL ile derlemek için bunların hiçbiri gerekmez. Bu betik
+# setup.sh'in yalnızca gerekli adımlarını uygular: onnxruntime_tidl tekerleği + AM67A tidl_tools.
 #
 # [Doğrula] Etiket kartın SDK'sıyla aynı olmalı. Kartta kontrol:  dpkg -l | grep -E "tidl|onnxruntime|edgeai"
 # master dalı SDK 11.2 içindir, KULLANMAYIN.
@@ -10,36 +14,47 @@ set -euo pipefail
 ETIKET="${1:-11_00_08_00}"
 KOK="${TIDL_KOK:-$HOME/edgeai-tidl-tools}"
 VENV="${TIDL_VENV:-$HOME/tidl-venv}"
+SOC_UST=AM67A
+TI_URL="https://software-dl.ti.com/jacinto7/esd/tidl-tools/$ETIKET"
 
-sudo apt-get update
-sudo apt-get install -y git python3.10 python3.10-venv python3-pip libyaml-cpp-dev cmake build-essential wget
+eksik=()
+for paket in git python3.10 python3.10-venv python3-pip wget; do
+    dpkg -s "$paket" >/dev/null 2>&1 || eksik+=("$paket")
+done
+if [ ${#eksik[@]} -gt 0 ]; then
+    sudo apt-get update
+    sudo apt-get install -y "${eksik[@]}"
+fi
 
 if [ ! -d "$KOK" ]; then
-    git clone https://github.com/TexasInstruments/edgeai-tidl-tools.git "$KOK"
+    git clone --branch "$ETIKET" --depth 1 https://github.com/TexasInstruments/edgeai-tidl-tools.git "$KOK"
 fi
-git -C "$KOK" fetch --tags
-git -C "$KOK" checkout "$ETIKET"
 
 python3.10 -m venv "$VENV"
 # shellcheck disable=SC1091
 source "$VENV/bin/activate"
 pip install --upgrade pip
+# Sürümler TI'ın requirements_pc.txt dosyasından (numpy/protobuf/onnx); onnxruntime'ı ayrıca KURMAYIN.
+pip install numpy==1.23.0 protobuf==3.20.3 onnx==1.14.0 pillow==10.4.0 pyyaml
+pip install "$TI_URL/OSRT_TOOLS/X86_64_LINUX/UBUNTU_22_04/onnxruntime_tidl-1.15.0-cp310-cp310-linux_x86_64.whl"
 
-cd "$KOK"
-export SOC=am67a
-# setup.sh TI'ın onnxruntime (TIDLCompilationProvider) tekerleğini ve tidl_tools'u indirir.
-# shellcheck disable=SC1091
-source ./setup.sh
-
-# Proje betiklerinin ihtiyaçları (onnxruntime'ı TI sürümünün üzerine YAZMAYIN)
-pip install pillow==10.4.0
-python3 -c "import onnx" 2>/dev/null || pip install onnx==1.14.0
+ARAC_DIZINI="$KOK/tools/$SOC_UST"
+if [ ! -d "$ARAC_DIZINI/tidl_tools" ]; then
+    mkdir -p "$ARAC_DIZINI"
+    wget -q --show-progress -O "$ARAC_DIZINI/tidl_tools.tar.gz" "$TI_URL/TIDL_TOOLS/$SOC_UST/tidl_tools.tar.gz"
+    tar -xzf "$ARAC_DIZINI/tidl_tools.tar.gz" -C "$ARAC_DIZINI"
+    rm "$ARAC_DIZINI/tidl_tools.tar.gz"
+fi
+( cd "$ARAC_DIZINI/tidl_tools" && { [ -e libvx_tidl_rt.so.1.0 ] || ln -s libvx_tidl_rt.so libvx_tidl_rt.so.1.0; } )
 
 cat > "$HOME/tidl-ortam.sh" <<EOT
 source "$VENV/bin/activate"
 export SOC=am67a
-export TIDL_TOOLS_PATH="$KOK/tidl_tools"
+export TIDL_TOOLS_PATH="$ARAC_DIZINI/tidl_tools"
 export LD_LIBRARY_PATH="\$TIDL_TOOLS_PATH:\${LD_LIBRARY_PATH:-}"
 EOT
-echo "Kurulum tamam. Kullanım: source ~/tidl-ortam.sh && python3 -c 'import onnxruntime as o; print(o.get_available_providers())'"
+# shellcheck disable=SC1091
+source "$HOME/tidl-ortam.sh"
+python3 -c 'import onnxruntime as o; print(o.__version__, o.get_available_providers())'
+echo "Kurulum tamam. Kullanım: source ~/tidl-ortam.sh"
 echo "Çıktıda TIDLCompilationProvider ve TIDLExecutionProvider görünmeli."
