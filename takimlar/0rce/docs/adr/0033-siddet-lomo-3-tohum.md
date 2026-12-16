@@ -139,7 +139,7 @@ commit'li `siddet_kontrolleri.json` ile aynı (|Δ| = 0). Bu yüzden tohum 2 ve 
   0,1024 ± 0,0229) ve NO_FAULT1'in %26'sı doğru.
 - Tohum değişkenliği: en büyük kat aralığı 0,1363 (M6), 0,15 eşiğinin altında; not gerekmiyor. Değişkenlik katlar
   arası farktan çok küçüktür (kat ortalamaları 0,33–0,84). En değişken uçuşlar FAULT_M5_10 (0,5409 ± 0,1799) ve
-  FAULT_M6_10 (0,6527 ± 0,1405); sağlam uçuşlardaki doğruluk tohumlar arasında kararlı, ama NO_FAULT1 iki katta da
+  FAULT_M6_10 (0,6527 ± 0,1405); sağlam uçuşlarda tohum SS ≤ 0,0171 (M6'daki NO_FAULT1 hariç: 0,2133 ± 0,068), ama NO_FAULT1 iki katta da
   düşük (M1 0,2615, M6 0,2133). Zayıf uçuşlar tohum 1'dekilerle aynı: FAULT_M1_10 (0,1024) ve FAULT_M2_5 (0,084)
   üç tohumda da çok düşük (yanlış sınıfların dökümü dosyada yok; yalnızca doğruluk raporlanır).
 
