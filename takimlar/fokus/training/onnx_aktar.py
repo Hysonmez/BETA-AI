@@ -108,6 +108,10 @@ def aktar(
     except TypeError:
         torch.onnx.export(model, (ornek_giris,), **export_kwargs)
 
+    # TIDL ayrıştırıcısı ara tensör boyutlarını (value_info) beklediği için şekil çıkarımı uygula
+    onnx_modeli = onnx.shape_inference.infer_shapes(onnx.load(str(cikti_yolu)))
+    onnx.save(onnx_modeli, str(cikti_yolu))
+
     # PyTorch vs ONNX Runtime sayısal doğrulama
     with torch.no_grad():
         pt_cikti = model(ornek_giris).numpy()

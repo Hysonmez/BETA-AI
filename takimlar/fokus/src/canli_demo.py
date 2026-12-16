@@ -164,11 +164,22 @@ def gorsel_panel_olustur(
     return np.hstack([sol, sag])
 
 
+def renk_dengesi_uygula(bgr: np.ndarray, harita_ort: np.ndarray, harita_std: np.ndarray, guc: float = 0.75) -> np.ndarray:
+    """Oda ışığı / baskı renk kaymasını (ör. sarı lamba tonunu) referans haritaya yumuşakça hizalar."""
+    x = bgr.astype(np.float32)
+    m = x.mean(axis=(0, 1))
+    s = np.maximum(x.std(axis=(0, 1)), 12.0)
+    duz = (x - m) * (harita_std / s) + harita_ort
+    karisim = (1.0 - guc) * x + guc * duz
+    return np.clip(karisim, 0.0, 255.0).astype(np.uint8)
+
+
 class _WebDurumu:
-    def __init__(self, baslangic_zoom: float = 1.0) -> None:
+    def __init__(self, baslangic_zoom: float = 1.0, renk_dengesi: bool = True) -> None:
         self.kilit = threading.Lock()
         self.son_jpeg: bytes | None = None
         self.zoom = baslangic_zoom
+        self.renk_dengesi = renk_dengesi
         self.sifirla_istegi = False
 
 
@@ -185,6 +196,7 @@ def web_sunucusu_baslat(durum: _WebDurumu, port: int) -> ThreadingHTTPServer:
         "<div>"
         "<button onclick=\"fetch('/cmd/zoom_in')\">Zoom +</button>"
         "<button onclick=\"fetch('/cmd/zoom_out')\">Zoom -</button>"
+        "<button onclick=\"fetch('/cmd/color')\">Renk Dengesi Ac/Kapat</button>"
         "<button onclick=\"fetch('/cmd/reset')\">Filtreyi Sifirla</button>"
         "</div><img src='/stream.mjpg'/></body></html>"
     ).encode("utf-8")
@@ -207,6 +219,11 @@ def web_sunucusu_baslat(durum: _WebDurumu, port: int) -> ThreadingHTTPServer:
             elif self.path == "/cmd/zoom_out":
                 with durum.kilit:
                     durum.zoom = max(1.0, round(durum.zoom - 0.15, 2))
+                self.send_response(204)
+                self.end_headers()
+            elif self.path == "/cmd/color":
+                with durum.kilit:
+                    durum.renk_dengesi = not durum.renk_dengesi
                 self.send_response(204)
                 self.end_headers()
             elif self.path == "/cmd/reset":
@@ -278,6 +295,8 @@ def main() -> int:
 
     panel_h = 640
     harita_h, harita_w = harita.shape[:2]
+    harita_ort = harita.astype(np.float32).mean(axis=(0, 1))
+    harita_std = np.maximum(harita.astype(np.float32).std(axis=(0, 1)), 12.0)
     panel_w = int(round(harita_w * (panel_h / harita_h)))
     harita_onizleme = cv2.resize(harita, (panel_w, panel_h), interpolation=cv2.INTER_AREA)
     olcek_x = panel_w / harita_w
@@ -378,16 +397,18 @@ def main() -> int:
                         filtre_izi.clear()
                         web_durumu.sifirla_istegi = False
                     aktif_zoom = web_durumu.zoom
+                    renk_aktif = web_durumu.renk_dengesi
 
                 kare_kirp = kare_ortadan_kirp(kare, zoom=aktif_zoom)
-                vektor, ms = kodlayici.kodla(kare_kirp)
+                kare_model = renk_dengesi_uygula(kare_kirp, harita_ort, harita_std) if renk_aktif else kare_kirp
+                vektor, ms = kodlayici.kodla(kare_model)
                 t_f = time.perf_counter()
                 sonuc = filtre.guncelle(vektor)
                 toplam_ms = ms + (time.perf_counter() - t_f) * 1000.0
                 filtre_izi.append((sonuc.x, sonuc.y))
 
                 panel = gorsel_panel_olustur(
-                    kamera_karesi=kare_kirp,
+                    kamera_karesi=kare_model,
                     harita_onizleme=harita_onizleme,
                     olcek_x=olcek_x,
                     olcek_y=olcek_y,
@@ -421,6 +442,9 @@ def main() -> int:
                     tus = cv2.waitKey(1) & 0xFF
                     if tus in (ord("q"), 27):
                         break
+                    elif tus == ord("c"):
+                        with web_durumu.kilit:
+                            web_durumu.renk_dengesi = not web_durumu.renk_dengesi
                     elif tus == ord("r"):
                         filtre.sifirla()
                         filtre_izi.clear()

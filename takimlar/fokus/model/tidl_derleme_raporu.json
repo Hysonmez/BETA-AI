@@ -1,0 +1,23 @@
+{
+  "onnx": "model/student_geoloc.onnx",
+  "hedef_donanim": "T3-GEM-O1 (TI AM67A / J722S)",
+  "tidl_tools_surum": "11_00_06_00",
+  "c7x_firmware_surum": "11_00_00_00",
+  "runtime_surum": "1.15.0",
+  "tensor_bits": 8,
+  "accuracy_level": 1,
+  "kalibrasyon_kare": 24,
+  "derleme_suresi_sn": 1075.1,
+  "ozet": {
+    "artefakt_dizini": "model/tidl_artifacts",
+    "dosya_sayisi": 4,
+    "toplam_boyut_mb": 12.38,
+    "tidl_altgraf_sayisi": 1,
+    "tidl_altgraf_dosyalari": [
+      "subgraph_0_tidl_net.bin"
+    ],
+    "toplam_onnx_dugum": 49,
+    "npu_izinli_dugum": 49,
+    "npu_offload_orani": 1.0
+  }
+}

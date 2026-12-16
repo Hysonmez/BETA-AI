@@ -20,8 +20,8 @@ if [ -d "$ARTIFACTS_DIR" ] && [ -n "$(ls -A "$ARTIFACTS_DIR" 2>/dev/null)" ]; th
     exit 0
 fi
 
-# TIDLCompilationProvider varsa (T3-GEM-O1 Edge AI ortamında) derle
-if python3 -c "import onnxruntime as ort; assert 'TIDLCompilationProvider' in ort.get_available_providers()" 2>/dev/null; then
+# TIDLCompilationProvider yalnızca x86_64 konak ortamında (edgeai-tidl-tools) çalışır
+if [ "$(uname -m)" = "x86_64" ] && python3 -c "import onnxruntime as ort; assert 'TIDLCompilationProvider' in ort.get_available_providers()" 2>/dev/null; then
     echo "TIDLCompilationProvider algılandı; INT8 TIDL derlemesi başlatılıyor..."
     python3 training/tidl_derle.py \
         --onnx "$MODEL_ONNX" \
