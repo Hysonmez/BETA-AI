@@ -467,6 +467,24 @@ kümesi ↔ etkinlik aralıkları) ayrılamaz. Bilgi: jüri modelinin gönderile
 0,9882 (504/510). S2 yalnızca indeks düzeyinde ayrıktır (örtüşen pencereler); derlemelerin ön kayıt commit'inden
 sonra koşulduğunun zamanlama kanıtı zayıftır (ADR-0028 "Plandan sapmalar").
 
+## Yük altında gerçek zamanlılık (ADR-0031; ön kayıt 2026-12-16, kart koşusu bekliyor, sonuç yok)
+
+Protokol, kod ve betikler herhangi bir koşudan önce commit edildi. Etiketli veri ve test kümesi kullanılmaz; sonuç
+yalnızca gerçek O1'den gelir (`benchmarks/o1_<tarih>/rt_yuk/`: ham JSONL, `karar.json`, `OZET.md`).
+
+| Öğe | Değer |
+|---|---|
+| Hipotez | FIFO kipinde, çıkarım çekirdeği dışındaki çekirdekler meşgulken `--cpu-affinity <son çekirdek> --rt-priority 50` hem TIDL hem CPU arka ucunda sıfır sensör kaybı ve geçersiz pencere, p99 pencere gecikmesi < adımın yarısı verir ve varsayılandan kötü değildir |
+| Matris | {`bosta`, `yuk`} × {`tidl`, `cpu`} × {`varsayilan`, `rt`} = 8 hücre × 120 s, sabit sıra |
+| Geçerlilik | G1–G6 (tek özet, gerçek sensör ve `fifo`, arka uç düşmemiş, ≥ 1266 pencere, RT ayarı tüm iş parçacıklarına uygulanmış, yük özeti) |
+| Kural | R1 sensör bütünlüğü, R2 geçersiz pencere 0, R3 p99 ≤ 42,67 ms ve kaçırma 0, R4 RT varsayılandan kötü değil; GEÇTİ / KALDI / EKSİK (`scripts/rt_load_score.py`) |
+| Kart dışı kuru çalıştırma | ARM64 Ubuntu 22.04 konteyneri, simüle IMU (O1 değil): sabitleme ve `SCHED_FIFO` uygulandı, CPU hücreleri geçerli, TIDL hücreleri koşamadığı için karar EKSİK (beklenen; SİMÜLASYON, sayıları sonuç değildir) |
+| Jüri yolu | Değişmedi: bayraksız özet anahtarları aynı (testle); temiz klondan ARM64'te ağsız resmî değerlendirme `basarili`, macro F1 0,949951 |
+| Kart koşusu | **Yapılmadı.** `sudo bash scripts/board_rt_load_check.sh` (~20 dk) ya da `sudo bash scripts/board_pending.sh --randevu-2saat` (~70 dk) |
+
+Bilinen sınır (ön kayıtta yazıldı): yük çıkarım çekirdeğini boş bırakır, bu yüzden R4 RT'nin zarar vermediğini sınar;
+yükün tüm çekirdekleri kapsadığı ağır senaryo bu matriste yoktur.
+
 ## Gerçek O1 oturumu (2026-12-11; uzaktan erişim kartı, kart hareketsiz)
 
 İlk gerçek donanım ölçümleri. Kaynak ve ortam: [`benchmarks/o1_2026-12-11/README.md`](../benchmarks/o1_2026-12-11/README.md).

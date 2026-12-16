@@ -159,7 +159,8 @@ uyarım kapanınca bitti; dinlenmede cihaz alarmı yok; ortalama çıkarım 1,79
 Sekizi de ön kayıtlıdır (ADR-0028, ADR-0026'nın olumsuz sonucundan sonra tasarlanmış bir takiptir), test uçuşlarını
 ve `test-seti/`'ni kullanmaz, jüri modelini ve varsayılanları değiştirmez. ADR-0023 ve ADR-0025 için 2026-12-15'te
 O1'de kart ölçümü yapıldı (`benchmarks/o1_2026-12-15/`); ADR-0024, ADR-0026 ve ADR-0028
-yalnızca kart dışındadır; ADR-0027, ADR-0029 ve ADR-0030 (şimdilik) yalnızca kart dışındadır.
+yalnızca kart dışındadır; ADR-0027, ADR-0029 ve ADR-0030 (şimdilik) yalnızca kart dışındadır. 2026-12-16'da
+eklenen ADR-0031 (yük altında gerçek zamanlılık) yalnızca ön kayıttır, ölçüm sonucu yoktur (bölümün sonunda).
 
 **Yazılım sensör zinciri (ADR-0023; `benchmarks/dogrulama_2026-12-16/dlpf_zincir.json`).** "Yerine koyma"
 öykünmesinde (doğrulama pencereleri, dondurulmuş jüri ONNX'i, CPU FP32) gerçek veri F1 (2 sınıf); zincirsiz referans
@@ -343,6 +344,21 @@ RMS ≈ 0,08–0,09 m/s², kapı 0,060) dinlenme saymadığı için kapsama koş
 dalı (`sicaklik_iliskili`) gerçek veride hiç çalışmadı (kart kaydında sıcaklık yok, doğrulama verisinde aralık
 < 1 °C). Kart betiği (`scripts/board_consistency_check.sh`, ~8 dk, isteğe bağlı; ARM64 kuru çalıştırması
 SİMÜLASYON etiketli) kartta **koşulmadı**. Yalnızca doğrulama bölmesi ve kart dinlenme kayıtları kullanıldı.
+
+**Yük altında uçtan uca gerçek zamanlılık (ADR-0031; ön kayıt, kart sonucu yok).** Soru: başka süreçler CPU'yu meşgul
+ederken canlı zincir (FIFO kipi okuma → pencere → çıkarım → karar) sensör örneği kaybeder mi, pencere geçersizleşir
+mi, son tarihi kaçırır mı; isteğe bağlı çekirdek sabitleme + `SCHED_FIFO` (`live --cpu-affinity C --rt-priority 50`)
+bunu korur mu. Matris: {`bosta`, `yuk` (çıkarım çekirdeği dışındaki her çekirdekte bir meşgul döngü)} × {`tidl`,
+`cpu`} × {`varsayilan`, `rt`}, hücre başına 120 s, adım 32 (`hop_ms` 85,33). Kural (yalnızca `yuk_*_rt` hücreleri,
+iki arka uçta): R1 sıfır FIFO sıfırlaması / okuma hatası / düşen örnek / kuyruk taşması; R2 sıfır geçersiz pencere;
+R3 pencere gecikmesi p99 ≤ `hop_ms`'nin yarısı ve sıfır son tarih kaçırma; R4 p99, aynı yükteki varsayılan
+hücreden kötü değil (pay: 1 ms ile varsayılan p99'unun %10'undan büyüğü). Karar GEÇTİ / KALDI / EKSİK (geçersiz ya da eksik hücre). Kart
+betiği `sudo bash scripts/board_rt_load_check.sh` (~18–20 dk; çıktı `benchmarks/o1_<tarih>/rt_yuk/`) ya da bekleyen
+tüm denetimlerle `sudo bash scripts/board_pending.sh --randevu-2saat` (~70 dk) **koşulmadı**. ARM64 Ubuntu 22.04
+konteynerinde (simüle IMU, O1 değil) kuru çalıştırma yalnızca betiklerin çalıştığını ve RT yolunun Linux ARM64'te
+uygulandığını gösterir; TIDL hücreleri kart dışında koşamadığından kuru karar beklendiği gibi EKSİK'tir ve sayıları
+burada sonuç olarak yazılmaz. Bilinen sınır: yük çıkarım çekirdeğini boş bıraktığı için R4 RT'nin zarar vermediğini
+sınar, kazancını değil ([`LIMITATIONS.md`](LIMITATIONS.md) md. 33).
 
 ## Model boyutu
 

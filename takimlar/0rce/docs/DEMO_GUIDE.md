@@ -373,6 +373,48 @@ nedeniyle 1–2 pencerede; jiroskop sapmasında `gyro_bias_drift` bayrağı 1 °
 kayıtlı kapıdan kaldı (ana makine zamanlama boşlukları); kart sonucu ne çıkarsa çıksın olduğu gibi yazılır.
 Ayrıntı: [`adr/0029-live-sensor-fault-injection.md`](adr/0029-live-sensor-fault-injection.md).
 
+### 0.7 Bekleyen kart denetimleri tek komutla (ADR-0027, ADR-0029, ADR-0030, ADR-0031; henüz koşulmadı)
+
+`scripts/board_pending.sh` bekleyen dört kart denetimini sırayla çalıştırır; biri kalsa da sonrakine geçer. Her adımın
+kendi çıktı klasörü ve `karar.json` / `OZET.md`'si vardır; birleşik özet `benchmarks/o1_<tarih>/bekleyen/OZET.md`.
+
+| Sıra | Adım | Betik | Süre |
+|---|---|---|---|
+| 1 | `chain_v2` (ADR-0027) | `scripts/board_chain_v2_check.sh` | ~29 dk (en çok 45) |
+| 2 | `sensor_fault` (ADR-0029) | `scripts/board_sensor_fault_check.sh` | ~8 dk (en çok 15) |
+| 3 | `consistency` (ADR-0030) | `scripts/board_consistency_check.sh` | ~9 dk (en çok 10) |
+| 4 | `rt_load` (ADR-0031) | `scripts/board_rt_load_check.sh` | ~18 dk (en çok ~20) |
+
+**Randevu süresi:** toplam ~70 dk (en çok ~90 dk), üstüne `--setup` (~5 dk, olası yeniden başlatma) ve randevu
+sonundaki 5 dk sıfırlama payı: **en az 2 saatlik randevu gerekir.** Betik bu yüzden kart koşusunda `--randevu-2saat`
+ister; toplam tahmin 50 dk'yı aşıyorsa bayraksız başlamaz. 1 saatlik randevuda yalnızca
+`sudo bash scripts/board_rt_load_check.sh` (~20 dk) çalıştırılır. Kart masada hareketsiz durur; aynı anda demo ya da
+başka bir IMU okuyucu çalışmaz.
+
+```bash
+# kartta, takım klasöründen
+sudo bash scripts/remote_session.sh --setup                 # her randevuda önce (Edge AI paketi; gerekirse reboot)
+sudo bash scripts/board_pending.sh --randevu-2saat          # hepsi, ön planda
+sudo bash scripts/board_pending.sh --randevu-2saat --detach # arka planda (ssh kopsa da sürer); günlük /tmp/tiny-aero-pending.log
+sudo bash scripts/board_pending.sh --randevu-2saat --skip-chain-v2   # adım atlama: --skip-sensor-fault, --skip-consistency, --skip-rt-load
+bash scripts/board_pending.sh --dry-run                     # kart olmadan; her betiğin kendi --dry-run'ı, SİMÜLASYON
+sudo bash scripts/board_rt_load_check.sh                    # 1 saatlik randevu: yalnızca ADR-0031 (~20 dk)
+
+# bilgisayarda: bitişi bekle (ssh ile bitiş işaretini yoklar; <ssh-hedefi> ~/.ssh/config takma adı)
+bash scripts/wait_board_done.sh <ssh-hedefi>                # varsayılan --timeout 6000 --interval 30 (saniye)
+```
+
+Durum dosyaları: çalışırken `/tmp/tiny-aero-pending.pid`, bitince (kesilse de) `/tmp/tiny-aero-pending.done` (adım
+başına çıkış kodu, birleşik özet yolu). `wait_board_done.sh` bitiş işaretini okur; yoksa PID'i `ps -p` ile denetler
+(`pgrep -f` kullanmaz). Çıkış kodu: 0 bitti ve tüm adımlar tamam / atlandı; 1 bitti ama adım kaldı ya da kesildi;
+2 kullanım; 3 zaman aşımı; 4 süreç bitiş işareti bırakmadan yok.
+
+**Durdurma:** ön planda Ctrl-C; `--detach` ile `sudo kill $(cat /tmp/tiny-aero-pending.pid)`. Sinyal çalışan adımın
+süreç grubuna (adım betiği, canlı koşu, yük üreteci) hemen iletilir, adımın kendi temizliği (yükü durdurma) biter ve
+bitiş işareti "durum: kesildi" ile yazılır; kalan adımlar çalışmaz. `/tmp` randevu sonunda silindiği için sonuç
+klasörleri (`benchmarks/o1_<tarih>/`) randevu bitmeden arşivlenir (§0.0 adım 6). Sonuçlar ne çıkarsa çıksın her
+ADR'nin "Sonuç" bölümüne olduğu gibi yazılır; kuru çalıştırma çıktıları sonuç olarak yazılmaz.
+
 ## 1. Kurallar
 
 - **Oynatma ya da sentetik akış asla canlı diye gösterilmez.** Videoda yalnızca `live` komutu çalışır;

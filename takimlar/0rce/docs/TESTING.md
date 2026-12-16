@@ -1,6 +1,6 @@
 # Testler
 
-Son güncelleme: 2026-12-15. İlgili: [`ARCHITECTURE.md`](ARCHITECTURE.md), [`SECURITY.md`](SECURITY.md),
+Son güncelleme: 2026-12-16. İlgili: [`ARCHITECTURE.md`](ARCHITECTURE.md), [`SECURITY.md`](SECURITY.md),
 [`INFRASTRUCTURE.md`](INFRASTRUCTURE.md).
 
 ## 1. Çalıştırma
@@ -15,7 +15,7 @@ python -m pytest tests/test_core.py -q -k evaluate_end_to_end
 `tests/conftest.py`, `src/` ve takım kökünü `sys.path`'e ekler; kurulum gerekmez. `torch`/`onnxruntime`
 yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`pytest.importorskip`).
 
-2026-12-15 çıktısı (geliştirme iş istasyonunda, `python -m pytest -q tests`: 746 passed, ADR-0030 birleştirmesinden sonra; dosya başına sayılar `--collect-only` ile; tek komutluk tüm denetimler: `bash scripts/quality_gate.sh`):
+2026-12-16 çıktısı (geliştirme iş istasyonunda, `python -m pytest -q tests`: 830 passed, ADR-0031 birleştirmesinden sonra; dosya başına sayılar `--collect-only` ile; tek komutluk tüm denetimler: `bash scripts/quality_gate.sh`):
 
 | Dosya | Sonuç |
 |---|---|
@@ -54,6 +54,7 @@ yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`
 | `tests/test_quality_gate.py` | 3 passed |
 | `tests/test_remote_session.py` | 22 passed |
 | `tests/test_rigour.py` | 9 passed |
+| `tests/test_rt_load.py` | 84 passed |
 | `tests/test_sensor_chain.py` | 37 passed |
 | `tests/test_sensors.py` | 84 passed |
 | `tests/test_service.py` | 28 passed |
@@ -63,7 +64,7 @@ yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`
 | `tests/test_stimulus_faults.py` | 17 passed |
 | `tests/test_tidl_scaling.py` | 25 passed |
 | `tests/test_wide_model.py` | 36 passed |
-| **Toplam** (`pytest tests -q`) | **746 passed** |
+| **Toplam** (`pytest tests -q`) | **830 passed** |
 
 ## 2. Envanter
 
@@ -202,6 +203,7 @@ olması, numpy AUROC hesabı.
 | `tests/test_provenance_env.py` | (2026-12-15) `.git` olmayan eğitim konteynerinde commit kökeni: `TINY_AERO_GIT_COMMIT` yalnızca git yokken ve yalnızca hash biçimindeyse kullanılır; git varsa git kazanır |
 | `tests/test_stimulus_faults.py` | (2026-12-15, ADR-0029) Canlı sensör arızası enjeksiyonu, simüle ICM-20948 + gerçek sürücü (`SimClock`): arıza komutları yalnızca `inject-*` koşusunda; CLI ve kontrol betiği arıza türlerini kabul eder; enjekte her örnek simülasyon olarak etiketli; donma son gerçek örneği tekrarlar, kesinti önce tamponu sıfırlar sonra `timestamp_gap` üretir, doyma ivme z'yi tam ölçek koduna kırpar, jiroskop sapması x ekseninde rampa; `on <arıza>` türü geçersiz kılar; enjeksiyonsuz varsayılan canlı kayıtlar değişmez; kısaltılmış çizelgede kapı geçer, eksik arıza / etiket / dinlenme alarmında kalır; ön kayıtlı çizelge ve parametreler; kesinti için gerçek etkinleşme anının kaydı (bilgi amaçlı); kart betiği ortam denetimi geçmezse canlı koşuyu başlatmaz. Kart ölçümü değildir |
 | `tests/test_consistency.py` | (2026-12-15, ADR-0030) Dinlenme tutarlılık izleyicisi, yalnızca sentetik pencereler: temiz dinlenmede bayrak yok ve taban öğrenilir; ölçek / jiroskop basamağı / takılı kanal enjeksiyonları 3 pencere içinde; dönüşsüz eğim `ivme_tutarsiz`, gerçek dönüş değil; dinlenme dışı pencereler yok sayılır ve aralığı sıfırlar; bayrağın kapanması; bias ↔ sıcaklık etiketleri; ön kayıtlı yapılandırma; `Monitor` varsayılanında izleyici yok; `run_stream` kalıp sıcaklığını geçirir, son geçerli sıcaklığı korur; değerlendirme hattı sentetik parçalarda; kart betiğinin sözdizimi ve zaman sınırı. Kayıtlı veri okumaz |
+| `tests/test_rt_load.py` | (2026-12-16, ADR-0031) Yük altında gerçek zamanlılık: çekirdek listesi ayrıştırma; `live` bayraklarının varsayılanda kapalı olması ve yalnızca `live`'a eklenmesi; `sched_*` desteklenmiyorsa, izin yoksa ya da çekirdek geçersizse koşunun durmadan nedenini kaydetmesi; başarıda uygulanan ayarların kaydı ve o anda çalışan iş parçacıklarına uygulanması (çağıran hariç; ana iş parçacığında hata olursa diğerlerine dokunulmaması); öncelik > 50 uyarısı; kaynak örnekleyici alanları; **bayrak yokken özet anahtarlarının değişmemesi** (`RuntimeStats` ve `run_stream`), yeni anahtarların yalnızca izleme açıkken eklenmesi; simüle IMU ile `live` kuru çalıştırması (`rt_settings` kaydı; varsayılanda RT kaydı yok); `cpu_load.py` başlatma / SIGTERM ile durma / süre dolunca durma / hatalı argüman; puanlayıcı (`rt_load_score.py`) sentetik günlüklerle GEÇTİ, R1–R4 kalma durumları, büyük p99'da göreli R4 payı, `yuk_*_varsayilan`'ın yalnızca bilgi olması, geçersiz ya da eksik hücrede EKSİK, ayarın her iş parçacığına ulaşması şartı, eksik sayıların KALDI değil EKSİK sayılması, simülasyonun asla kart sonucu sayılmaması, kısaltılmış provanın geçerli karar vermemesi, `.gz` okuma; betiklerin sözdizimi ve `--help`'i, yeniden başlatma / paket kurma / sistem ayarı değiştirme içermemesi, kartta root istemesi; `board_pending.sh` (taklit adımlarla: hepsini çalıştırma, kalan adıma rağmen devam, bitiş işareti, 50 dk'yı aşan kart koşusunda `--randevu-2saat` şartı, durdurma sinyalinin çalışan adıma hemen iletilmesi, ikinci koşuyu reddetme) ve `wait_board_done.sh` (taklit ssh ile: başarı / kalma, zaman aşımı, işaretsiz kaybolan süreç, hedef şartı). Kart, root ya da ağ gerektirmez; test kümesini okumaz; kart ölçümü değildir |
 
 ## 3. Ek doğrulamalar (pytest dışı)
 
@@ -230,7 +232,12 @@ olması, numpy AUROC hesabı.
   sensör zinciri v2 kart denetimi (ADR-0027, `scripts/board_chain_v2_check.sh`) yalnızca ARM64 konteynerde kuru
   çalıştırıldı; kartta çalıştırılmadı. Sensör arızası enjeksiyonu (ADR-0029, `scripts/board_sensor_fault_check.sh`)
   ve tutarlılık izleyicisi (ADR-0030, `scripts/board_consistency_check.sh`) de yalnızca kart dışında koşuldu
-  (benzetici ve ARM64 kuru çalıştırma; ADR-0029'un ARM64 kuru çalıştırması ön kayıtlı kapıdan kaldı).
+  (benzetici ve ARM64 kuru çalıştırma; ADR-0029'un ARM64 kuru çalıştırması ön kayıtlı kapıdan kaldı). Yük altında
+  gerçek zamanlılık matrisi (ADR-0031, `scripts/board_rt_load_check.sh`) kartta koşulmadı; ARM64 Ubuntu 22.04
+  konteynerinde (simüle IMU, O1 değil) kuru çalıştırmada sabitleme ve `SCHED_FIFO` Linux'ta uygulandı ve CPU
+  hücreleri geçerliydi, TIDL hücreleri kart dışında koşamadığı için kuru karar beklendiği gibi EKSİK'ti (SİMÜLASYON;
+  gecikme sayıları kart sonucu değildir). Bekleyen dört kart denetimini sırayla çalıştıran `scripts/board_pending.sh`
+  ve bilgisayar tarafı `scripts/wait_board_done.sh` yalnızca taklit adımlar / taklit ssh ile sınandı.
 - Birim testlerinde gerçek `TIDLExecutionProvider` yoktur (yalnızca sağlayıcının yokluğu ve sahte artefaktlar
   denenir); gerçek oturum yalnızca O1 oturumunda çalıştı.
 - 15 dakikadan uzun canlı çalışmada bellek ve sıcaklık davranışı (15 dakikada RSS sabit 59,8 MB, çıkarım süresinde kayma yok).

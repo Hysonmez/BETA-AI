@@ -376,13 +376,13 @@ dosyalardan hesaplanan macro F1 resmî 0,949951 ve O1 0,949904 değerlerini bire
 taban penceresinden gelir; 66'sının tabanı sette gerçek örnek olarak da vardır ve iki grupta da darbe doğruluğu 1,0'dır
 (darbe sınıfı yarı sentetik olduğundan bu yine üst sınırdır).
 
-### 4.12 Ön kayıtlı ek çalışmalar ve kart denetimleri (ADR-0023 – ADR-0030)
+### 4.12 Ön kayıtlı ek çalışmalar ve kart denetimleri (ADR-0023 – ADR-0031)
 
 Sekiz çalışmanın protokolü sonuçlardan önce commit edildi ((F), (D)'nin olumsuz sonucundan sonra tasarlanmış bir
 takiptir; onda yalnızca G1–G5 hücreleri sonuçlarından önce yazıldı). Hiçbiri test uçuşlarını ya da `test-seti/`'ni kullanmadı;
 jüri modeli, `degerlendir.sh` ve çalışma zamanı varsayılanları değişmedi. (A) ve (C) için 2026-12-15'te O1'de (uzaktan
 erişim kartı, kart hareketsiz, tek oturum) kart ölçümü yapıldı (`benchmarks/o1_2026-12-15/`); (B), (D), (E), (F), (G) ve (H) yalnızca
-kart dışındadır.
+kart dışındadır. (I) 2026-12-16'da eklenen bir ön kayıttır; henüz ölçüm sonucu yoktur.
 
 **(A) Eğitim süzgecini kopyalayan sensör zinciri (ADR-0023).** Eğitim verisi ArduPilot'un 2. derece Butterworth
 süzgecinden (ivme 20 Hz, jiroskop 46 Hz) geçmiştir; canlı zincir ise yonganın DLPF'sini kullanır (Bölüm 4.9). İsteğe
@@ -622,3 +622,25 @@ bias dalı gerçek veride hiç çalışmadı. Kart ham dinlenmesi yalnızca 60 s
 ısınma kayması ölçülmedi. Kart betiği (`scripts/board_consistency_check.sh`, ~8 dk, isteğe bağlı; ADR-0030 kararına
 girmez) koşulmadı; ARM64 kuru çalıştırması SİMÜLASYON etiketlidir. Yalnızca doğrulama bölmesi ve önceden kaydedilmiş
 kart dinlenme dosyaları kullanıldı, test verisi okunmadı.
+
+**(I) Yük altında uçtan uca gerçek zamanlılık (ADR-0031; ön kayıt, kart koşusu yapılmadı).** Kartta bugüne kadar
+yalıtılmış çıkarım boşta ve yük altında (Bölüm 4.8) ve canlı akış rakip CPU yükü olmadan ölçüldü. Gerçek bir İHA
+bilgisayarında izleme süreci tek başına çalışmaz; yük altında okuyucu geç uyanırsa donanım FIFO'su taşar, örnek
+çizelgesinde boşluk oluşur ya da karar gecikir. `live`'a isteğe bağlı bayraklar eklendi: `--cpu-affinity` (çekirdek
+sabitleme), `--rt-priority` (`SCHED_FIFO`; o anda çalışan iş parçacıklarına da uygulanır, sayıları kaydedilir),
+`--latency-stats` (pencere hazır → karar günlükte gecikmesinin p50/p99/max'ı, son tarih kaçırma, kuyruk derinliği) ve
+`--resource-interval`. İzin ya da platform desteği yoksa koşu durmaz, uygulanmadığı kaydedilir; bayrak verilmezse
+varsayılan özet kaydının anahtarları aynıdır (`tests/test_rt_load.py` denetler), jüri yolu değişmez.
+
+Ön kayıtlı matris: {boşta, yük (çıkarım çekirdeği dışındaki her çekirdekte bir meşgul döngü)} × {TIDL, CPU} ×
+{varsayılan, sabit + RT 50}, FIFO kipi, hücre başına 120 s, adım 32 (`hop_ms` 85,33). Kural yük altındaki RT
+hücrelerinde iki arka uç için: R1 sıfır FIFO sıfırlaması, okuma hatası, düşen örnek ve kuyruk taşması; R2 sıfır
+geçersiz pencere; R3 pencere gecikmesi p99 ≤ 42,67 ms ve sıfır son tarih kaçırma; R4 p99 aynı yükteki varsayılan
+hücreden kötü değil. Geçersiz ya da eksik hücre (G1–G6) EKSİK verir, kalma sayılmaz; kart dışı koşu hiçbir zaman kart
+sonucu sayılmaz (`scripts/rt_load_score.py`). Kart betiği `scripts/board_rt_load_check.sh` (~20 dk) ya da bekleyen dört
+kart denetimini sırayla çalıştıran `scripts/board_pending.sh` (~70 dk, en az 2 saatlik randevu) **koşulmadı**. ARM64
+Ubuntu 22.04 konteynerinde (simüle IMU, O1 değil) yapılan kuru çalıştırma, sabitleme ve `SCHED_FIFO`'nun Linux ARM64'te
+uygulandığını ve CPU hücrelerinin geçerli olduğunu gösterdi; TIDL hücreleri kart dışında koşamadığından kuru karar
+beklendiği gibi EKSİK'tir ve gecikme sayıları sonuç olarak verilmez. Bilinen sınır (ön kayıtta yazıldı): yük çıkarım
+çekirdeğini boş bıraktığından R4 RT'nin zarar vermediğini sınar, kazancını değil; yükün tüm çekirdekleri kapsadığı ağır
+senaryo bu matriste yoktur. Sonuç ne olursa olsun RT varsayılan olmaz (root ya da `CAP_SYS_NICE` ister).

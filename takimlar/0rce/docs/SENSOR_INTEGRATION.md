@@ -449,6 +449,25 @@ Sensör arızaları modelde değil, kural tabanlı doğrulayıcıda (`preprocess
 Sonuçlar ve sınırlar: [`BENCHMARKS.md`](BENCHMARKS.md) "Ön kayıtlı ek çalışmalar", [`LIMITATIONS.md`](LIMITATIONS.md)
 md. 10 ve 14.
 
+## 6d. Yük altında okuma: çekirdek sabitleme ve SCHED_FIFO (ADR-0031; ön kayıt, kartta ölçülmedi)
+
+Yük altında okuyucu iş parçacığı geç uyanırsa FIFO kipinde donanım FIFO'su taşar (FIFO sıfırlaması, kayıp örnek),
+örnek çizelgesinde boşluk oluşur (`timestamp_gap`) ya da tüketici geride kalır. `live` bunun için isteğe bağlı
+bayraklar alır (`src/tiny_aero/rt.py`); hiçbiri verilmezse davranış ve özet kaydı değişmez:
+
+- `--cpu-affinity LİSTE` (ör. `3`): süreci çekirdeğe sabitler; model açılmadan ve okuyucu başlamadan önce uygulanır,
+  o anda çalışan iş parçacıklarına da tek tek uygulanır (sayıları günlükte).
+- `--rt-priority N` (1..99): `SCHED_FIFO`; N > 50 uyarı verir (PREEMPT_RT çekirdekte SPI kesme iş parçacığı 50'dedir).
+  İzin yoksa (root değil) ya da platform desteklemiyorsa (macOS) koşu durmaz, `applied: false` ve neden kaydedilir.
+- `--latency-stats`: pencere işleme gecikmesi p50/p99/max, `hop_ms`, son tarih kaçırma, kuyruk derinliği (yalnızca
+  yeni özet anahtarları); `--resource-interval S`: S saniyede bir süreç / sistem CPU'su ve RSS.
+
+Ön kayıtlı kart matrisi (`sudo bash scripts/board_rt_load_check.sh`, ~18–20 dk; FIFO kipi, {boşta, yük} × {tidl,
+cpu} × {varsayılan, sabit + RT 50}, hücre başına 120 s; yük `scripts/cpu_load.py`, puanlama `scripts/rt_load_score.py`)
+**koşulmadı**; kart sonucu yoktur. ARM64 Ubuntu 22.04 konteynerinde (simüle IMU, O1 değil) kuru çalıştırmada
+sabitleme ve `SCHED_FIFO` uygulandı; bu, kart davranışı hakkında bir şey söylemez. RT varsayılan değildir ve sonuç ne
+olursa olsun varsayılan olmaz ([`LIMITATIONS.md`](LIMITATIONS.md) md. 33).
+
 ## 7. Testler
 
 `tests/test_sensors.py`, gerçek aygıt yerine yazmaç düzeyinde bir sahte ICM-20948 kullanır: ioctl numaraları
@@ -502,3 +521,4 @@ python -m pytest tests/test_sensor_chain.py -q # 2026-12-15: 35 passed
 | S7 | Eğitim süzgecini kopyalayan zincir (ADR-0023) | **Kart denetiminde olumsuz (2026-12-15):** kod, testler, öykünme (`ardupilot-1125` 0,79 → 0,90, kural 1'i geçti; `ardupilot-375` 0,62, geçmedi). O1 kart denetimi (`scripts/board_chain_check.sh`, §5b) kural 2'yi geçmedi: 3 FIFO sıfırlaması + 1 okuma hatası, süreç CPU'su `dlpf`'den 36,6 puan fazla. Varsayılan `dlpf` kalır; zincir isteğe bağlı |
 | S8 | Sensör zinciri v2 (ADR-0027) | **Yalnızca kart dışı (2026-12-15):** simülatörde v1 ile birebir aynı çıkış (E1), boşaltma başına 2 `ioctl`, FIFO olay günlüğü. **Açık:** kart denetimi (`scripts/board_chain_v2_check.sh`, §5b "v2"); yapılana kadar varsayılan `dlpf` |
 | S9 | Sensör sağlığı katmanının kartta sınanması (ADR-0029, ADR-0030) | **Yalnızca kart dışı (2026-12-15):** §6c. **Açık:** `scripts/board_sensor_fault_check.sh` (~8 dk) ve isteğe bağlı `scripts/board_consistency_check.sh` (~8 dk) |
+| S10 | Yük altında gerçek zamanlı okuma (ADR-0031) | **Ön kayıt, kart ölçümü yok (2026-12-16):** §6d. **Açık:** `scripts/board_rt_load_check.sh` (~20 dk). S8, S9 ve S10'un kart betikleri tek komutla: `sudo bash scripts/board_pending.sh --randevu-2saat` (~70 dk; en az 2 saatlik randevu; bilgisayardan `bash scripts/wait_board_done.sh <ssh-hedefi>`; [`DEMO_GUIDE.md`](DEMO_GUIDE.md) §0.7) |

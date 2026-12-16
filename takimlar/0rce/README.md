@@ -69,7 +69,11 @@ kurulumdan sonra her şey çevrimdışı çalışır.
   dinlenme tutarlılık izleyicisi (`TINY_AERO_CONSISTENCY=1`, varsayılan kapalı) kartta kaydedilmiş ham dinlenmenin
   700 penceresinde ve iki doğrulama IMU'sunda yanlış bayrak vermedi, 40 enjeksiyonun 40'ını 1–2 dinlenme penceresinde
   yakaladı; ama üçüncü IMU'da hiç dinlenme penceresi olmadığından ön kayıtlı kapsama koşulu sağlanmadı ve sonuç
-  olumsuzdur ([ADR-0030](docs/adr/0030-rest-cross-sensor-consistency.md), kart dışı).
+  olumsuzdur ([ADR-0030](docs/adr/0030-rest-cross-sensor-consistency.md), kart dışı). Yük altında uçtan uca gerçek
+  zamanlılık için `live`'a isteğe bağlı çekirdek sabitleme ve `SCHED_FIFO` (`--cpu-affinity`, `--rt-priority`),
+  pencere işleme gecikmesi (`--latency-stats`) ve kaynak kaydı (`--resource-interval`) eklendi; bayrak verilmezse
+  davranış ve özet kaydı aynıdır. Bunu kartta CPU yükü altında ölçen ön kayıtlı matris henüz koşulmadı, kart sonucu
+  yoktur ([ADR-0031](docs/adr/0031-realtime-under-load.md), ön kayıt).
 
 | Ne | Sonuç | Kaynak |
 |---|---|---|
@@ -148,6 +152,11 @@ sınırı anlatan [docs/LIMITATIONS.md](docs/LIMITATIONS.md) maddesini gösterir
   isteğe bağlı kalır ([ADR-0023](docs/adr/0023-ardupilot-sensor-chain.md), [§5b](docs/SENSOR_INTEGRATION.md)).
   Daha ucuz G/Ç'li v2 uygulaması (`TINY_AERO_CHAIN_IMPL=v2`) simülatörde v1 ile bit düzeyinde aynı; kart denetimi
   (`scripts/board_chain_v2_check.sh`) henüz yapılmadı ([ADR-0027](docs/adr/0027-sensor-chain-v2.md)).
+- **Bekleyen kart denetimleri:** ADR-0027, ADR-0029, ADR-0030 ve ADR-0031 kart betikleri tek komutla sırayla
+  çalışır: `sudo bash scripts/board_pending.sh --randevu-2saat` (~70 dk, en çok ~90 dk; en az 2 saatlik randevu,
+  önce `sudo bash scripts/remote_session.sh --setup`). 1 saatlik randevuda yalnızca
+  `sudo bash scripts/board_rt_load_check.sh` (~20 dk) çalıştırılır. Bilgisayardan bitiş
+  `bash scripts/wait_board_done.sh <ssh-hedefi>` ile beklenir ([docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md) §0.7).
 - **Demo düzeneği:** takımın kendi kartı yok; organizatörün uzaktan erişim kartı kullanılır. Karta dokunulamadığı
   için uyarım sensörün kendi öz-testiyle verilir ([ADR-0013](docs/adr/0013-remote-board-demo.md)).
 

@@ -14,7 +14,8 @@
    (tek oturum, hareketsiz kart): zincir kart denetimini geçmedi, ölçekleme sondaları eğitilmemiş gecikme
    sondalarıdır (`benchmarks/o1_2026-12-15/`). Geniş model (ADR-0026, ADR-0028, md. 32), sensör zinciri v2 (ADR-0027, md. 8),
    canlı sensör arızası enjeksiyonu (ADR-0029, md. 10) ve dinlenme tutarlılık izleyicisi (ADR-0030, md. 14) yalnızca
-   kart dışında değerlendirildi.
+   kart dışında değerlendirildi. Yük altında uçtan uca gerçek zamanlılık (ADR-0031, md. 33) ön kayıtlıdır ve kartta
+   henüz ölçülmedi.
 2. **Darbe sınıfı yarı sentetik.** Gerçek pencerelere modellenmiş şok eklenerek üretildi; ayırt edilmesi kolay
    (F1 ≈ 1,0) ve 3 sınıflı macro F1'i yukarı çeker. Bu yüzden `gercek_veri_macro_f1` ayrıca raporlanır. Stres testi
    (ADR-0020 (d), doğrulama pencereleri) sınıfın eğitimde görülmeyen kısa darbe biçimlerine genelleştiğini gösterdi
@@ -266,3 +267,21 @@
    kümesini, kare ve yineleme sayısını birlikte değiştirdiği için düşüşün nedeni ayrılamadı. Jüri modelinin kendi
    uyumu aynı emülasyonda S1'de 0,9922, ayrık S2'de 0,9882'dir; 0,99 eşiği jüri modelinin düzeyindedir ve S2 S1'den
    yalnızca indeks düzeyinde ayrıktır.
+33. **Yük altında uçtan uca gerçek zamanlılık kartta ölçülmedi; RT isteğe bağlıdır (ADR-0031).** Kartta bugüne kadar
+   yalnızca yalıtılmış çıkarım boşta ve yük altında (md. 29) ve canlı akış rakip CPU yükü **olmadan** (md. 28) ölçüldü.
+   Sensör okuma → pencere → çıkarım → karar zincirinin başka süreçler CPU'yu meşgul ederken sensör kaybı, geçersiz
+   pencere ve son tarih açısından nasıl davrandığı bilinmiyor. Bunun için `live`'a isteğe bağlı çekirdek sabitleme ve
+   `SCHED_FIFO` (`--cpu-affinity`, `--rt-priority`), pencere gecikmesi istatistikleri (`--latency-stats`) ve kaynak
+   kaydı (`--resource-interval`) eklendi; ön kayıtlı kart matrisi ({boşta, yük} × {tidl, cpu} × {varsayılan, sabit +
+   RT 50}, FIFO kipi, hücre başına 120 s; R1–R4 kuralı, karar GEÇTİ / KALDI / EKSİK) **koşulmadı** ve kart sonucu yoktur
+   (`scripts/board_rt_load_check.sh` ya da `scripts/board_pending.sh`). Kart dışında yalnızca ARM64 Ubuntu 22.04
+   konteynerinde, simüle IMU ile kuru çalıştırma yapıldı: sabitleme ve `SCHED_FIFO` Linux ARM64'te uygulanıyor, CPU
+   hücreleri geçerli; TIDL hücreleri kart dışında koşamadığından kuru karar beklendiği gibi EKSİK'tir ve bu koşunun
+   gecikme sayıları kart sonucu değildir. Sınırlar: (a) RT ve sabitleme varsayılan değildir ve sonuç ne olursa olsun
+   varsayılan olmaz (root ya da `CAP_SYS_NICE` ister, sistemin geri kalanını aç bırakabilir; ayrı ADR gerekir); izin
+   yoksa koşu durmaz, uygulanmadığı kaydedilir. (b) Matristeki yük çıkarım çekirdeğini boş bırakır; varsayılan
+   zamanlayıcı canlı süreci büyük olasılıkla zaten o çekirdeğe taşır. Bu yüzden R4 RT'nin **zarar vermediğini** sınar
+   (do-no-harm), kazancını değil; yükün tüm çekirdekleri kapsadığı ağır senaryo bu matriste yoktur. (c) Tek koşu, tek
+   kart, sabit hücre sırası (ısınma / frekans etkisi karışabilir); p99 hücre başına ≈ 1400 pencereden hesaplanır.
+   (d) PREEMPT_RT çekirdekte SPI dahil kesme iş parçacıkları da `SCHED_FIFO 50`'dedir; yorum çekirdeğin kesme modeline
+   bağlıdır (`ortam.txt` bunu kaydeder).
