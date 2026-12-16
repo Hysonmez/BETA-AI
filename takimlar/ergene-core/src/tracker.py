@@ -628,7 +628,7 @@ class StaticBackgroundCalibrator:
         noise = self._ref_noise if self._ref_noise is not None else 5.0
         return np.maximum(0.0, raw_diff - 1.0 * noise)
 
-    def _extract_change_boxes(self, diff_map, orig_wh, diff_thresh=14.0, min_area_ratio=0.00004, max_area_ratio=0.20):
+    def _extract_change_boxes(self, diff_map, orig_wh, diff_thresh=8.5, min_area_ratio=0.00003, max_area_ratio=0.22):
         if cv2 is None or diff_map is None:
             return []
         fg = (diff_map >= float(diff_thresh)).astype(np.uint8) * 255
@@ -657,7 +657,7 @@ class StaticBackgroundCalibrator:
             rx, ry, rw, rh = cv2.boundingRect(cnt)
             roi = diff_map[ry : ry + rh, rx : rx + rw]
             peak = float(np.percentile(roi, 90)) if roi.size > 0 else 0.0
-            if peak < diff_thresh * 1.05:
+            if peak < diff_thresh:
                 continue
             pad_x = max(6.0, rw * sx * 0.12)
             pad_y = max(6.0, rh * sy * 0.12)
@@ -701,7 +701,7 @@ class StaticBackgroundCalibrator:
                 return boxes, scores, class_ids, 0
             return boxes[keep], scores[keep], class_ids[keep], suppressed
 
-    def filter_with_frame(self, frame_bgr, boxes, scores, class_ids, now, diff_thresh=11.0):
+    def filter_with_frame(self, frame_bgr, boxes, scores, class_ids, now, diff_thresh=8.5):
         with self._lock:
             if not self.enabled:
                 return boxes, scores, class_ids, 0, []

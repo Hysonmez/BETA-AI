@@ -212,6 +212,17 @@ class Ov5647CsiCapture:
             return float(cv2.VideoWriter_fourcc(*"BG10"))
         return self._cap.get(prop_id) if self._cap is not None else 0.0
 
+    # Fast SIMD NEON 3x3 Rec.709 saturation/vibrance matrix (s=1.55) for vivid OV5647 colors
+    _VIB_S = 1.55
+    _VIBRANCE_CCM = np.array(
+        [
+            [0.0722 * (1.0 - _VIB_S) + _VIB_S, 0.7152 * (1.0 - _VIB_S), 0.2126 * (1.0 - _VIB_S)],
+            [0.0722 * (1.0 - _VIB_S), 0.7152 * (1.0 - _VIB_S) + _VIB_S, 0.2126 * (1.0 - _VIB_S)],
+            [0.0722 * (1.0 - _VIB_S), 0.7152 * (1.0 - _VIB_S), 0.2126 * (1.0 - _VIB_S) + _VIB_S],
+        ],
+        dtype=np.float32,
+    )
+
     def read(self):
         if not self.isOpened():
             return False, None
@@ -227,6 +238,8 @@ class Ov5647CsiCapture:
         cv2.LUT(f8, self._GAMMA_1CH, dst=f8)
         # OpenCV naming is inverted vs V4L2 SBGGR -> COLOR_BayerRG2BGR gives true BGR (no R/B swap)
         bgr = cv2.cvtColor(f8, cv2.COLOR_BayerRG2BGR)
+        # Boost raw Bayer color vibrancy/saturation via SIMD cv2.transform (~1.5ms at 1080p)
+        cv2.transform(bgr, self._VIBRANCE_CCM, dst=bgr)
         self._frame_cnt += 1
 
         # Smooth AE every 8 frames on a tiny thumbnail (<0.1ms) + zero-fork ioctl
