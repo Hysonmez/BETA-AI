@@ -9,7 +9,7 @@ Test sonuçları yalnız raporlanır, ayar seçiminde kullanılmadı.
 - Yanlış 146 klibin 61'inde doğru tür ilk 3'te; 10'inde tahmin aynı cinsten.
 - `kus_yok` denen kuş klibi: 9; kuş denen `kus_yok` klibi: 6 / 10.
 - 5 sn'den kısa (sıfırla doldurulmuş) 42 klipte top-1 0,714, diğerlerinde 0,629.
-- TIDL 8-bit (PC emülasyonu) ile float tahmini 22 klipte farklı: 9 klip bozuldu, 0 klip düzeldi.
+- TIDL 8-bit (PC emülasyonu) ile float tahmini 22 klipte farklı: 10 klip bozuldu, 0 klip düzeldi.
 
 ## Güven eşiği
 

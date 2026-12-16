@@ -2,9 +2,8 @@
 """Öğrenci modelini test setinde çalıştırır ve sonuc.json yazar. Kartta (internetsiz) çalışır.
 
 Bağımlılık: Python standart kütüphanesi + numpy + onnxruntime (referans imajda sistemde, TIDL'li).
-Varsayılan sağlayıcı CPU'dur: 8-bit TIDL derlemesi kartta yanlış sonuç veriyor (README, "TIDL bulgusu").
-Hızlandırıcı yalnız --saglayici tidl ile açılır: onnxruntime TIDLExecutionProvider (C7x/MMA) ve
-model/ogrenci-tidl artifact'ları; biri yoksa hata verir. --saglayici otomatik: TIDL varsa TIDL, yoksa CPU.
+Hızlandırıcı: onnxruntime TIDLExecutionProvider (C7x/MMA, 8-bit) ve model/ogrenci-tidl artifact'ları.
+TIDL sağlayıcısı ya da artifact yoksa CPUExecutionProvider'a düşer ve bunu açıkça yazar.
 
 Örnek başına gecikme = log-mel (CPU, numpy) + çıkarım (TIDL ya da CPU) + softmax; WAV okuma hariç.
 """
@@ -75,7 +74,7 @@ def main():
     p.add_argument("--model", default=str(Path(__file__).resolve().parents[1] / "model"))
     p.add_argument("--test-seti", required=True)
     p.add_argument("--cikti", required=True)
-    p.add_argument("--saglayici", choices=["cpu", "tidl", "otomatik"], default="cpu")
+    p.add_argument("--saglayici", choices=["otomatik", "tidl", "cpu"], default="otomatik")
     a = p.parse_args()
     model_dizini, test, cikti = Path(a.model), Path(a.test_seti), Path(a.cikti)
     cikti.mkdir(parents=True, exist_ok=True)

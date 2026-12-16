@@ -72,6 +72,8 @@ def komut_derle(a):
         "advanced_options:pre_batchnorm_fold": 1,
         "deny_list": "",
     }
+    if a.cikis16:                                        # 8-bit son katman kartta (C7x) yanlış sonuç veriyor
+        secenek["advanced_options:output_feature_16bit_names_list"] = a.cikis16
     if a.c7x_surumu:                                     # yalnız C7x yazılımı yamalı kart (11_00_08_00)
         secenek["advanced_options:c7x_firmware_version"] = a.c7x_surumu
     oturum = ort.InferenceSession(str(gecici), providers=["TIDLCompilationProvider", "CPUExecutionProvider"],
@@ -101,6 +103,9 @@ def main():
     d.add_argument("--kare", type=int, default=102, help="kalibrasyon girdisi sayısı")
     d.add_argument("--yineleme", type=int, default=5)
     d.add_argument("--bit", type=int, default=8)
+    d.add_argument("--cikis16", default="logit",
+                   help="çıkışı 16-bit tutulan katmanlar (virgülle). Son Gemm 8-bit iken PC emülasyonu doğru, kart yanlış "
+                        "sonuç veriyor; boş verilirse tüm ağ --bit değerindedir")
     d.add_argument("--dogruluk-duzeyi", type=int, default=1)
     d.add_argument("--c7x-surumu", default="", help="yamalı C7x yazılımı sürümü, ör. 11_00_08_00; boş: SDK'nınki")
     d.add_argument("--model-dizini", default=str(TAKIM / "model"),

@@ -7,8 +7,8 @@ dosyalar kullanılır; ön işleme kartla eğitim arasında birebir aynıdır.
   (32 kHz, NFFT 1024, adım 640 = 20 ms, 64 mel bandı 150 Hz–15 kHz → 64×250) ve öğrenci girdisi
   (`ozellik`: tepeden 18 log birimi aşağısı kırpılır, pencere ortalaması çıkarılır → kazançtan bağımsız).
 - `degerlendir.py`: test setini öğrenci modeliyle çalıştırır, `sonuc.json` ve `tahminler.csv` yazar.
-  Varsayılan `CPUExecutionProvider`'dır; `--saglayici tidl` hızlandırıcıyı (`TIDLExecutionProvider`, C7x/MMA, 8-bit)
-  açar. TIDL derlemesi kartta yanlış sonuç verdiği için varsayılan değildir ([README](../README.md#tidl-bulgusu)).
+  onnxruntime `TIDLExecutionProvider` (C7x/MMA, 8-bit) ve `model/ogrenci-tidl` varsa onu, yoksa
+  `CPUExecutionProvider`'ı kullanır ve bunu yazar (`--saglayici cpu|tidl` ile zorlanır).
   Gecikme = log-mel (CPU) + çıkarım + softmax; ayrı ayrı `ek_metrikler`'de.
 - `canli.py`: mikrofondan canlı demo (terminal + isteğe bağlı web sayfası); değerlendirmede kullanılmaz.
 - `metrikler.py`: makro ROC AUC (pozitifi olmayan sınıf atlanır), top-1 doğruluk, makro F1; numpy.

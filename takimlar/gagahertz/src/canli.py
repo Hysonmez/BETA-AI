@@ -2,7 +2,7 @@
 """Canlı demo: mikrofondan 5 sn'lik kayan pencereyle kuş türü tahmini (terminal + isteğe bağlı tarayıcı).
 
 Bağımlılık: Python standart kütüphanesi + numpy + onnxruntime + `arecord` (alsa-utils). Model ve ön işleme
-degerlendir.py ile aynıdır; varsayılan CPU'dur (--saglayici tidl hızlandırıcıyı açar). Değerlendirmede kullanılmaz.
+degerlendir.py ile aynıdır; TIDL varsa hızlandırıcı, yoksa CPU kullanılır. Değerlendirmede kullanılmaz.
 
 Örnek:
   arecord -l                                              # cihazı bul (card 1, device 0 → plughw:1,0)
@@ -145,7 +145,7 @@ def main():
     p.add_argument("--yumusatma", type=int, default=1, metavar="N",
                    help="son N pencerenin olasılık ortalaması (varsayılan 1 = kapalı)")
     p.add_argument("--gunluk", metavar="DOSYA", help="eşiği geçen tespitleri CSV'ye ekle (ham ses yazılmaz)")
-    p.add_argument("--saglayici", choices=["cpu", "tidl", "otomatik"], default="cpu")
+    p.add_argument("--saglayici", choices=["otomatik", "tidl", "cpu"], default="otomatik")
     p.add_argument("--tarayici", type=int, metavar="PORT", help="sonuçları web sayfasında da göster")
     p.add_argument("--adres", default="127.0.0.1", help="sayfanın dinlediği adres")
     a = p.parse_args()

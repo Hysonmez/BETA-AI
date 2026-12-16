@@ -15,7 +15,7 @@ docker run --rm -u $(id -u):$(id -g) -v $PWD:/is gagahertz-tidl:11_00_06_00 \
 ```
 
 Çıktı: `model/ogrenci-tidl/` (repoya girmez) ve `model/ogrenci-tidl.tar` (repoda; `kurulum.sh` açar).
-Ayarlar: 8 bit, `accuracy_level` 1, 5 kalibrasyon yinelemesi, giriş float (dönüşüm C7x'te).
+Ayarlar: 8 bit (son katmanın çıkışı 16 bit, `--cikis16`; yoksa kart yanlış sonuç verir), `accuracy_level` 1, 5 kalibrasyon yinelemesi, giriş float (dönüşüm C7x'te).
 
 ## Kartta sürüm farklı çıkarsa
 
@@ -32,5 +32,5 @@ training/tidl/surum_sec.sh 11_00_08_00        # kartın sürümünü model/ogren
 | 11_00_07_00 | Processor SDK Linux 10.01.00.04 | SDK 11.0 için listelenmiyor |
 | 11_00_08_00 | Processor SDK Linux 11.00.00.08 | karta C7x yazılım yaması ister; `c7x_firmware_version` ile derlenir |
 
-Kartta 11_00_07_00 ve 11_00_08_00 yüklenmiyor; 11_00_06_00 yükleniyor ama yanlış sonuç veriyor
-([README](../../README.md#tidl-bulgusu)).
+Kartta 11_00_07_00 ve 11_00_08_00 yüklenmiyor; 11_00_06_00 çalışıyor
+(son katman 16-bit iken; [README](../../README.md#tidl-bulgusu)).
