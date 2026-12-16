@@ -187,7 +187,19 @@ python3 src/canli.py --cihaz plughw:1,0 --tarayici 8000 \
     --gunluk tespitler.csv                                  # sayfa: http://localhost:8000
 ```
 
-Son 5 sn her saniye yeniden sınıflanır. `arecord` (alsa-utils) gerekir.
+Son 5 sn her saniye yeniden sınıflanır. Mikrofon için `arecord` (alsa-utils) gerekir; referans imajda yoktur.
+
+**Ses ağdan (`--stdin`).** Karta mikrofon takmadan, başka bir bilgisayarın mikrofonu kullanılabilir: ham akış (32 kHz,
+mono, S16_LE) SSH ile karta gider, ön işleme ve çıkarım kartta yapılır, kartta `arecord` gerekmez. PC'de:
+
+```bash
+read -rs P      # karttaki sudo parolası (TIDL root ister); ekrana ve geçmişe yazılmaz
+{ echo "$P"; arecord -q -t raw -f S16_LE -c 1 -r 32000; } | ssh gemstone@kart \
+    "cd gagahertz/takimlar/gagahertz && sudo -S -p '' bash -c '. /opt/t3-edgeai-env; python3 src/canli.py --stdin'"
+```
+
+`gemstone@kart` yerine kartın kullanıcı adı ve adresi yazılır; `kurulum.sh` kartta bir kez çalıştırılmış olmalıdır. Sudo
+parolasızsa `echo "$P"` çıkarılır. Root istenmezse `sudo` yerine `python3 src/canli.py --stdin --saglayici cpu` yeterlidir.
 
 - **Yumuşatma** (`--yumusatma N`, varsayılan 1 = kapalı): karar, son N pencerenin olasılık ortalamasıyla verilir.
   Ortalama 0,5'in (`--esik`) altındaysa "belirsiz" yazılır. Sessiz pencere ortalamaya girmez ve geçmişi siler.
@@ -214,7 +226,19 @@ mikrofondan alındı ([ESC-50](https://github.com/karolpiczak/ESC-50) klipleri; 
 eşiği geçen yanlış tür tespiti yumuşatma 1 ile de 3 ile de 0'dır. Yumuşatmanın ölçülebilir bir kazancı olmadığından
 varsayılan 1'dir (kapalı). Deneme kısadır ve gerçek saha kaydı içermez; test setindeki böcek ve memeli seslerinde model
 10 klibin 6'sında ilk sıraya bir kuş koyuyor ([Model kartı](#model-kartı)).
-Kartta denenmedi.
+
+**Kartta deneme (16 Aralık 2026):** aynı 3 kayıt PC hoparlöründen birer kez çalındı; ses PC'nin mikrofonundan ağ üzerinden
+karta geldi. Log-mel, TIDL'li CNN ve karar kartta çalıştı: pencere başına 25–30 ms (adım 1 sn, eşik 0,5, yumuşatma kapalı).
+
+| Tür | Kartın kararı | İlk tespit | En yüksek olasılık | Eşiği geçen pencere |
+| --- | --- | ---: | ---: | ---: |
+| Karatavuk | Karatavuk | ~2 sn | %99 | 7 |
+| Bülbül | Bülbül | ~5 sn | %73 | 3 |
+| Saksağan | bulunamadı ("belirsiz") | — | eşiğin altında | 0 |
+
+1 dk 15 sn boyunca yanlış tür tespiti olmadı. Tek tekrardır: hattın kartta çalıştığını gösterir, doğruluk ölçümü değildir.
+Bu denemede ses karta geçici bir ara betikle verildi; `--stdin` sonradan eklendi ve kartta dosyadan akıtılan sesle denendi.
+**Karta doğrudan takılı mikrofon henüz denenmedi.**
 
 ## Demo videosu
 
@@ -230,7 +254,8 @@ Proje bu yarışma için geliştirilmiştir.
   yanlış sonuç veren son katmanın bulunup düzeltilmesi ([TIDL bulgusu](#tidl-bulgusu)).
 - Kartta ek paket gerektirmeyen saf numpy ön işleme ve metrikler; eğitimle birebir aynı kod.
 - Canlı çalışma: mikrofondan 5 sn'lik kayan pencereyle tahmin, isteğe bağlı zamansal yumuşatma, terminal ve yerel web sayfası,
-  ham ses yazmayan tespit günlüğü ([src/canli.py](src/canli.py)). PC'de denendi, kartta denenmedi.
+  ham ses yazmayan tespit günlüğü ([src/canli.py](src/canli.py)). PC'de ve
+  kartta denendi; kartta ses PC mikrofonundan ağ üzerinden geldi.
 - Hata analizi: tür bazında duyarlılık ve kesinlik, en sık karışan çiftler, olasılık eşiğinin etkisi
   ([docs/hata-analizi.md](docs/hata-analizi.md)).
 

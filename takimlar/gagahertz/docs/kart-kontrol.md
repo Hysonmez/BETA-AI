@@ -1,7 +1,8 @@
 # Kart üstü ölçüm kontrol listesi
 
 Kartta (T3 Gemstone O1) sırayla izlenir. 16 Aralık 2026'da 1–4. adımlar yapıldı; TIDL
-kartta PC emülasyonuyla aynı sonucu veriyor (README, "TIDL bulgusu"). 5–7. adımlar kartta denenmedi; her
+kartta PC emülasyonuyla aynı sonucu veriyor (README, "TIDL bulgusu"). 5. adım yalnız
+ağdan gelen sesle (`canli.py --stdin`) denendi, 6–7. adımlar denenmedi; her
 adım yapılınca sonucu README'ye işleyin, olmayanı "ölçülemedi" diye yazın. Komutlar aksi belirtilmedikçe kartta,
 takım klasöründe (`takimlar/gagahertz`) çalışır.
 
@@ -150,7 +151,7 @@ kurulamazsa ya da 4 GB bellek yetmezse "ölçülemedi" ve nedenini yazın.
 - [x] `sudo python3 olcum/calistir.py --takim gagahertz` başarılı; `tidl_kullanildi` = 1, AUC 0,968
 - [x] README (b) ve (c) satırları kart sonuçlarıyla dolduruldu (AUC, top-1, F1, gecikme, hızlandırıcı dökümü)
 - [x] CPU ve TIDL karşılaştırması yapıldı: CPU PC ile, TIDL PC emülasyonuyla aynı (403/403 tahmin)
-- [ ] `arecord -l` ve `canli.py` mikrofonla denendi; README "Canlı demo" "Kartta denenmedi" ifadesi güncellendi
+- [ ] `arecord -l` ve `canli.py` mikrofonla karta takılı mikrofonla denendi (16 Aralık: yalnız `--stdin` ile, ses PC mikrofonundan)
 - [ ] Güç ölçer ile 5 koşul ölçüldü, tablo dolduruldu (ya da "ölçülemedi")
 - [ ] Perch v2 kart CPU gecikmesi ölçüldü ya da "ölçülemedi" yazıldı
 - [x] docs/README.md "Donanım" bölümündeki "doğrulanmadı" notu güncellendi

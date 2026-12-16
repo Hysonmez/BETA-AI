@@ -9,6 +9,8 @@ degerlendir.py ile aynıdır; TIDL varsa hızlandırıcı, yoksa CPU kullanılı
   python3 src/canli.py --cihaz plughw:1,0 --tarayici 8000   # http://localhost:8000
   python3 src/canli.py --dosya kayit.wav                    # mikrofonsuz deneme (32 kHz mono 16-bit)
   python3 src/canli.py --gunluk tespitler.csv               # eşiği geçen tespitleri CSV'ye ekle
+  arecord -q -t raw -f S16_LE -c 1 -r 32000 | ssh kart 'cd <takım klasörü> && python3 src/canli.py --stdin'
+                                                          # ses başka bilgisayarın mikrofonundan, çıkarım kartta
 Karar son --yumusatma pencerenin olasılık ortalamasıyla verilir (1 = kapalı). --gunluk dosyasına yalnız
 zaman (ISO 8601), sınıf ve ortalanmış olasılık yazılır (sessiz, belirsiz ve kus_yok yazılmaz); ham ses asla
 hiçbir yere kaydedilmez.
@@ -82,18 +84,22 @@ def sunucu_ac(adres, port, durum):
 
 
 class Mikrofon:
-    """arecord çıktısını ayrı iş parçacığında okur; çıkarım yavaşlasa da kayıt taşmaz, hep en yeni 5 sn işlenir."""
+    """arecord çıktısını (cihaz None ise standart girdiyi) ayrı iş parçacığında okur; çıkarım yavaşlasa da kayıt
+    taşmaz, hep en yeni 5 sn işlenir. Ses yalnız bellekteki 5 sn'lik tamponda tutulur."""
 
     def __init__(self, cihaz):
-        self.surec = subprocess.Popen(["arecord", "-q", "-D", cihaz, "-t", "raw", "-f", "S16_LE", "-c", "1",
-                                       "-r", str(ORNEKLEME_HIZI)], stdout=subprocess.PIPE)
+        self.surec = None
+        if cihaz is not None:
+            self.surec = subprocess.Popen(["arecord", "-q", "-D", cihaz, "-t", "raw", "-f", "S16_LE", "-c", "1",
+                                           "-r", str(ORNEKLEME_HIZI)], stdout=subprocess.PIPE)
+        self.akis = self.surec.stdout if self.surec else sys.stdin.buffer
         self.tampon, self.toplam, self.kilit = np.zeros(PENCERE_ORNEK, np.float32), 0, threading.Condition()
         self.bitti = False
         threading.Thread(target=self._oku, daemon=True).start()
 
     def _oku(self):
         while True:
-            ham = self.surec.stdout.read(2 * ORNEKLEME_HIZI // 10)
+            ham = self.akis.read(2 * ORNEKLEME_HIZI // 10)
             with self.kilit:
                 if not ham:
                     self.bitti = True
@@ -111,12 +117,16 @@ class Mikrofon:
             with self.kilit:
                 self.kilit.wait_for(lambda: self.bitti or self.toplam >= hedef)
                 if self.bitti:
+                    if self.surec is None:
+                        print("Ses akışı bitti.")
+                        return
                     raise SystemExit("Mikrofon akışı kesildi (cihaz adını `arecord -l` ile kontrol edin).")
                 x, hedef = self.tampon, self.toplam + adim
             yield x
 
     def kapat(self):
-        self.surec.terminate()
+        if self.surec:
+            self.surec.terminate()
 
 
 def gunluk_ac(yol):
@@ -137,8 +147,11 @@ def dosya_pencereleri(yol, adim):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--cihaz", default="default", help="ALSA cihazı, ör. plughw:1,0")
-    p.add_argument("--dosya", help="mikrofon yerine WAV")
+    kaynak = p.add_mutually_exclusive_group()
+    kaynak.add_argument("--cihaz", default="default", help="ALSA cihazı, ör. plughw:1,0")
+    kaynak.add_argument("--dosya", help="mikrofon yerine WAV")
+    kaynak.add_argument("--stdin", action="store_true",
+                        help=f"mikrofon yerine standart girdiden ham akış ({ORNEKLEME_HIZI} Hz, mono, S16_LE)")
     p.add_argument("--adim", type=float, default=1.0, help="tahmin aralığı, sn")
     p.add_argument("--esik", type=float, default=0.5, help="bu olasılığın altında 'belirsiz'")
     p.add_argument("--sessiz", type=float, default=-60.0, help="bu seviyenin (dBFS) altında model sonucu gösterilmez")
@@ -163,7 +176,7 @@ def main():
     print(f"Sağlayıcı: {saglayici}. İlk tahmin 5 sn sonra. Çıkış: Ctrl+C", flush=True)
 
     adim = max(1, int(a.adim * ORNEKLEME_HIZI))
-    mikrofon = None if a.dosya else Mikrofon(a.cihaz)
+    mikrofon = None if a.dosya else Mikrofon(None if a.stdin else a.cihaz)
     son = None
     son_olasiliklar = deque(maxlen=a.yumusatma)
     gunluk = gunluk_ac(a.gunluk) if a.gunluk else None
