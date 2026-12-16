@@ -83,13 +83,19 @@ kurulumdan sonra her şey çevrimdışı çalışır.
 | INT8 / TIDL derleme | 1 alt-graf, **14/14 düğüm** C7x/MMA'da; TIDL ↔ CPU karar uyumu 0,983 | [O1 README](benchmarks/o1_2026-12-11/README.md) |
 | Model gecikmesi, O1 (2000 tekrar, ort.) | TIDL **1,37 ms** ↔ CPU **1,06 ms**; tüm işlem hattı 13,3 / 13,0 ms | [O1 README](benchmarks/o1_2026-12-11/README.md) §2–§3 |
 
-### Jüri için 3 komut
+### Jüri için 4 komut
 
 ```bash
 python3 olcum/kontrol.py --takim 0rce                  # 1) klasör yapısı ve README denetimi (repo kökünden)
 sudo python3 olcum/calistir.py --takim 0rce            # 2) test-seti/ ile resmî değerlendirme (degerlendir.sh)
 cat "$(ls -td sonuclar/*/ | head -1)0rce/cikti/sonuc.json"   # 3) son koşunun sonucu (ozet.json aynı klasörde)
+python3 takimlar/0rce/scripts/sonuc_karsilastir.py     # 4) son koşuyu O1 referansıyla dosya dosya karşılaştırır
 ```
+
+4\. komut yalnız standart kütüphaneyle çalışır, salt okunurdur ve test setini açmaz: son koşunun `tahminler.csv`'sini
+commit'li O1 TIDL çıktısıyla 480 dosyanın her birinde, model dosyalarının SHA256 özetlerini de sabit değerlerle
+karşılaştırır. Çıkış kodu 0 **AYNI**, 1 **BEKLENEN SAPMA** (CPU yedeği ya da yalnız bilinen 8 sınır dosyası),
+2 **FARKLI** (neden ve dosyalar listelenir), 3 **EKSİK** ([ADR-0032](docs/adr/0032-sonuc-karsilastirici.md)).
 
 ### Güvenilirlik
 
@@ -127,7 +133,7 @@ sınırı anlatan [docs/LIMITATIONS.md](docs/LIMITATIONS.md) maddesini gösterir
 
 | Resmî ölçüt (aynen) | En güçlü kanıt | Sayı | Kaynak | Sınır |
 |---|---|---|---|---|
-| "tekrar çalıştırılabilir ve aynı sonuçları verebilir" | Resmî `calistir.py` gerçek O1'de, TIDL ile, `main`'in temiz klonundan: ilk koşuyla aynı skor, commit dışı değişiklik yok | `basarili`; macro F1 `0.949904` (iki koşuda da); `480` örnek | [temiz klon, 2026-12-14](benchmarks/o1_2026-12-14/resmi_calistir_temiz/ozet.json), [ilk koşu, 2026-12-11](benchmarks/o1_2026-12-11/resmi_calistir/ozet.json) | İki koşu da organizatörün uzaktan erişim kartında; Edge AI paketi oturumda kuruldu ([md. 1](docs/LIMITATIONS.md)) |
+| "tekrar çalıştırılabilir ve aynı sonuçları verebilir" | Resmî `calistir.py` gerçek O1'de, TIDL ile, `main`'in temiz klonundan: ilk koşuyla aynı skor, commit dışı değişiklik yok | `basarili`; macro F1 `0.949904` (iki koşuda da); `480` örnek; dosya dosya `480`/`480` aynı tahmin, güven farkı `0` (üç O1 koşusu, `scripts/sonuc_karsilastir.py`) | [temiz klon, 2026-12-14](benchmarks/o1_2026-12-14/resmi_calistir_temiz/ozet.json), [ilk koşu, 2026-12-11](benchmarks/o1_2026-12-11/resmi_calistir/ozet.json), [dosya dosya karşılaştırma](benchmarks/dogrulama_2026-12-16/sonuc_karsilastir/o1_1211_vs_o1_1214.json), [r2](benchmarks/dogrulama_2026-12-16/sonuc_karsilastir/o1_1211r2_vs_o1_1214.json) | İki koşu da organizatörün uzaktan erişim kartında; Edge AI paketi oturumda kuruldu ([md. 1](docs/LIMITATIONS.md)) |
 | "test verisi, reponun içinde ilgili dizine takım tarafından yüklenmiş olmalıdır" | `test-seti/`: yalnızca test uçuşlarından pencereler, dosya başına SHA256; eğitimden önce seçildi, model donduruldu | `480` örnek, sınıf başına `160` | [test-seti/README.md](test-seti/README.md) | Darbe sınıfı yarı sentetik; `160` darbe örneğinin `66`'sının taban penceresi sette gerçek örnek olarak da var ([md. 2](docs/LIMITATIONS.md)) |
 | "hangi metrikle ölçtüğünü ve bu metriğin neden uygun olduğunu bildirir" | Macro F1, sonuçlardan önce seçildi (gerekçe "Model" başlığında); gerçek veri macro F1 hep yanında; test verisine dokunmayan LOMO çapraz doğrulaması (üç tohum) daha temkinli beklentiyi verir | O1 gerçek veri macro F1 `0.924856`; LOMO tohum ortalamalarının ortancası, 2 sınıf `0.7327`, resmî tanım `0.5765` | [O1 özeti](benchmarks/o1_2026-12-14/resmi_calistir_temiz/ozet.json), [lomo_cnn_tohum_1_3.json](benchmarks/dogrulama_2026-12-14/lomo_cnn_tohum_1_3.json) | Test başlığı tek görülmemiş motora (M4) dayanıyor ve iyimser ([md. 27](docs/LIMITATIONS.md)) |
 | "hız gibi yan metrikler, Jüri Heyeti'nin değerlendirmesinde ikincil referans olarak alınır" | Resmî koşuda TIDL INT8 çıkarımı. Ayrı, tek oturumluk `tidl_perf.py` ölçümünde boşta TIDL CPU'dan hızlı değil; yalnızca çekirdekler meşgulken p99 ve çağrı başına süreç CPU'su TIDL'de düşük. Bu, canlı hatta CPU kazancı demek değil | FPS `533.798`, ort. / p95 `1.4827` / `1.5694` ms; boşta p50 TIDL `1.201` ↔ CPU `0.887` ms; meşgulken p99 `1.564` ↔ `6.242` ms, süreç CPU / çağrı `0.728` ↔ `1.111` ms | [O1 özeti](benchmarks/o1_2026-12-14/resmi_calistir_temiz/ozet.json), [OZET.md](benchmarks/o1_2026-12-14/OZET.md) | Tek oturum; genel hız ya da CPU kazancı iddia edilmez: ilk oturumdaki canlı izlemede süreç CPU'su TIDL ile düşmedi ([md. 29](docs/LIMITATIONS.md)); kartta ölçülen eğitilmemiş ölçekleme sondalarına göre jüri modeli, TIDL'in batch 1'de CPU'yu geçtiği model büyüklüğünün altında ([ADR-0025](docs/adr/0025-tidl-scaling.md)) |

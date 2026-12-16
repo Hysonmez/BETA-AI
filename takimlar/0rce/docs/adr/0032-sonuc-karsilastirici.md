@@ -1,7 +1,8 @@
 # ADR-0032: Jürinin koşusunu commit'li O1 referansıyla dosya dosya karşılaştırma (`sonuc_karsilastir.py`, ön kayıt)
 
-- Durum: Önerildi (ön kayıt). **Araç henüz yazılmadı ve hiçbir karşılaştırma koşulmadı.** Bu belge, kuralı uygulayacak
-  betik (`scripts/sonuc_karsilastir.py`) ve testleri yazılmadan **önce** commit edildi. "Karar" bölümündeki kural ve
+- Durum: Kabul (araç ve kart dışı araç doğrulaması tamam; ileriye dönük kart / jüri koşusu henüz yok). Bu belge, kuralı
+  uygulayacak betik (`scripts/sonuc_karsilastir.py`) ve testleri yazılmadan **önce** commit edildi (`3c485bc`; araç
+  `e11a387`). "Karar" bölümündeki kural ve
   toleranslar sonuçlar görüldükten sonra değiştirilmez; sapma olursa "Sonuç" bölümündeki "Plandan sapmalar"da
   gerekçesiyle yazılır.
 - İlgili: `degerlendir.sh` ve `src/tiny_aero/evaluate.py` (resmî çıktılar: `sonuc.json`, `sonuc_meta.json`,
@@ -181,8 +182,34 @@ güven farklı → BEKLENEN SAPMA (TIDL, küçük)). Güven farkı için bu alt 
 
 ## Sonuç
 
-Henüz yok (ön kayıt).
+Ayrıntı ve dosyalar: [`benchmarks/dogrulama_2026-12-16/sonuc_karsilastir/`](../../benchmarks/dogrulama_2026-12-16/sonuc_karsilastir/README.md).
+Araç ön kayıt commit'inden (`3c485bc`) sonra yazıldı (`e11a387`), sonra bir kez commit'li çıktılar üzerinde koşuldu;
+kural, toleranslar ve sabit değerler değişmedi. **Bunlar araç doğrulamasıdır, yeni yeniden üretilebilirlik kanıtı
+değildir** (Bağlam: sonuçlar önceden biliniyordu).
+
+| Koşu | Referans | Karar (çıkış) | Aynı tahmin | En büyük / ort. \|Δgüven\| | ΔF1 | İkincil (bilgi) |
+|---|---|---|---|---|---|---|
+| O1 TIDL 2026-12-11 resmî | O1 TIDL 2026-12-14 | **AYNI** (0) | 480/480 | 0,0000 / 0 | 0 | CPU'ya karşı 472/480, farklı küme = 8 sınır dosyası |
+| O1 TIDL 2026-12-11 r2 | O1 TIDL 2026-12-14 | **AYNI** (0) | 480/480 | 0,0000 / 0 | 0 | aynı |
+| ARM64 CPU 2026-12-10 | ARM64 CPU (aynı dosyalar) | **BEKLENEN SAPMA (CPU yedeği)** (1) | 480/480 | 0,0000 / 0 | 0 | TIDL'e karşı 472/480, en büyük \|Δgüven\| 0,3157, ort. 0,022639, ΔF1 +0,000047; farklı küme = 8 sınır dosyası |
+
+- K0–K3 üç koşuda da geçti; 11 artefakt satırının hepsi eşleşti. 2026-12-11 koşularında `commit_disi_degisiklik=true`
+  uyarı olarak yazıldı, karara girmedi.
+- Birim testleri (24): kuralın her dalı (AYNI, iki BEKLENEN SAPMA alt türü, K1/K2/K3 FARKLI nedenleri, EKSİK), otomatik
+  bulma, mutlak yol olmaması, sabitlerin manifest / `FROZEN_ONNX_SHA` / bu ADR ile aynılığı, F1'in
+  `src/tiny_aero/metrics.py` ile aynılığı, yalnız standart kütüphane içe aktarımı. Tüm test takımı 854 passed.
+- Yalnız standart kütüphane: macOS `/usr/bin/python3` 3.9.6 (sanal ortamsız, `-I`) ve ARM64 Ubuntu 22.04.5
+  kapsayıcısında sistem `python3` 3.10.12 (`-I`, ağsız; O1 değil) bayt düzeyinde aynı JSON üretti.
+- **Kart ya da jüri koşusu yok.** H1 henüz sınanmadı. İlk ileriye dönük veri noktası bir sonraki kart randevusundaki
+  `olcum/calistir.py` koşusu ya da jürinin koşusu olacak ([DEMO_GUIDE.md](../DEMO_GUIDE.md) §0.0 adım 2, §0.7).
 
 ### Plandan sapmalar
 
-Henüz yok.
+- "TIDL, küçük" alt türünde farklı tahmin kümesinin boş olabilmesi yargıç taslağından ayrılır; araç yazılmadan önce,
+  ön kayıtta gerekçesiyle yazıldı (yukarıda "Kural").
+- Sonuç klasörü taslaktaki `dogrulama_2026-12-17` yerine çalışmanın yapıldığı günün klasörü `dogrulama_2026-12-16`.
+- Taslaktaki "2026-12-14 ↔ 2026-12-14" eşleşmesi yok (referansın kendisi); CPU satırında koşu ve referans aynı
+  dosyalardır, bilgi değeri ikincil karşılaştırmadadır.
+- Testlerde taslağa ek olarak: yalnız güvende fark (→ TIDL, küçük), CPU koşusunda TIDL dosyası farkının kararı
+  değiştirmemesi, CPU koşusunda ONNX farkının kararı değiştirmesi, bozuk başlık / eksik satır / tanınmayan arka uç
+  (→ EKSİK), en yeni koşuda çıktı yoksa eskisine geçilmemesi, alt süreç olarak çalıştırma.

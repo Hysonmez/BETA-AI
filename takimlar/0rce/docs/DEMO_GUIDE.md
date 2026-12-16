@@ -75,6 +75,9 @@ randevu sonunda silinir. Edge AI paketi kurulumu ve tek yeniden başlatma bu yü
    - [ ] Kabul: `$D/sonuc/ozet.json` → `takimlar[0]` içinde `durum` = `basarili`,
      `sonuc.ek_metrikler.tidl_aktif` = 1, `commit_disi_degisiklik` = `false`; `commit` takım klasörüne dokunan son
      commit'tir (`git -C "$D/challenge-01" log -1 --format=%H -- takimlar/0rce`). Biri tutmazsa sonuç olduğu gibi kaydedilir ve nedeni not edilir; tekrar denemeden önce videoya geçilir.
+   - [ ] İsteğe bağlı, ~1 s (ADR-0032; salt okunur, dosya yazmaz):
+     `python3 $D/challenge-01/takimlar/0rce/scripts/sonuc_karsilastir.py --cikti $D/sonuc/0rce/cikti` → karar
+     satırı ve çıkış kodu olduğu gibi kaydedilir (0 AYNI, 1 BEKLENEN SAPMA, 2 FARKLI, 3 EKSİK).
    - [ ] Bu klonda başka hiçbir şey çalıştırılmaz (demo ve ölçümler takım klasörüne dosya yazar).
 3. **Video çekimi** (§0.1, §0.3, §0.5; bu adım `~/challenge-01` klonunda yapılır)
    - [ ] Kamera dışı: `sudo bash scripts/demo_remote.sh --prepare` → son satır `READY backend=tidl ...`.
@@ -414,6 +417,16 @@ süreç grubuna (adım betiği, canlı koşu, yük üreteci) hemen iletilir, ad�
 bitiş işareti "durum: kesildi" ile yazılır; kalan adımlar çalışmaz. `/tmp` randevu sonunda silindiği için sonuç
 klasörleri (`benchmarks/o1_<tarih>/`) randevu bitmeden arşivlenir (§0.0 adım 6). Sonuçlar ne çıkarsa çıksın her
 ADR'nin "Sonuç" bölümüne olduğu gibi yazılır; kuru çalıştırma çıktıları sonuç olarak yazılmaz.
+
+**Resmî koşudan sonra (isteğe bağlı, ADR-0032).** Randevuda `olcum/calistir.py` çalıştırıldıysa çıktısı commit'li O1
+referansıyla dosya dosya karşılaştırılır; araç salt okunurdur, test setini açmaz, ~1 s sürer:
+
+```bash
+python3 takimlar/0rce/scripts/sonuc_karsilastir.py --cikti <calistir --cikti klasörü>/0rce/cikti --json karsilastirma.json
+```
+
+Bu, ön kayıtlı kuralın ilk gerçekten ileriye dönük O1 veri noktasıdır; yalnız aracın yazdırdığı karar ve sayılar
+ADR-0032'nin "Sonuç" bölümüne yazılır. Yalnız bu araç için test setinde ayrıca koşu başlatılmaz.
 
 ## 1. Kurallar
 

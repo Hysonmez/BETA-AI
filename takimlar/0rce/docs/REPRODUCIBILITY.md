@@ -103,6 +103,18 @@ sudo python3 olcum/calistir.py --takim 0rce          # kartta; O1 dışı ARM64 
 Beklenen (O1 dışı ölçümler): macro F1 0,9500 (CPU FP32), 0,9499 (TIDL INT8 emülasyonu); v2 ile ayrıca
 `ek_metrikler.siddet_macro_f1` 0,802 (CPU FP32) / 0,789 (TIDL INT8 emülasyonu).
 
+Koşudan sonra sonucu commit'li O1 referansıyla dosya dosya karşılaştırmak için (ADR-0032; yalnız standart kütüphane,
+salt okunur, test setini açmaz, yeni çıkarım yapmaz):
+```bash
+python3 takimlar/0rce/scripts/sonuc_karsilastir.py                 # en yeni sonuclar/*/0rce/cikti
+python3 takimlar/0rce/scripts/sonuc_karsilastir.py --cikti DİZİN --json rapor.json
+```
+Karar ve çıkış kodu: 0 **AYNI** (TIDL; 480/480 aynı tahmin, güven farkı 0, tüm artefakt SHA256'ları eşleşiyor),
+1 **BEKLENEN SAPMA** (CPU yedeği: CPU referansıyla aynı, TIDL referansından yalnız bilinen 8 sınır dosyasında farklı;
+ya da TIDL'de yalnız bu 8 dosyada / yalnız güvende fark), 2 **FARKLI** (nedeni ve dosyaları yazılır), 3 **EKSİK**.
+Commit'li üç O1 koşusu birbirinin aynısıdır; bu karşılaştırmalar aracın doğrulamasıdır
+(`benchmarks/dogrulama_2026-12-16/sonuc_karsilastir/`).
+
 ## 6. Testler ve kalite kapısı
 ```bash
 python -m pytest -q tests                       # tümü geçmeli (sayı: docs/TESTING.md)
