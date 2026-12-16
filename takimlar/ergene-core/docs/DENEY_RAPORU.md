@@ -68,10 +68,11 @@ Her bileşenin sisteme kattığı ölçülebilir etki aşağıdaki ablasyon tabl
 | 2. `YOLOX-s-lite` + 2K Boş Zemin Negatifi (CPU ONNX FP32) | `0.6541` | `0.9545` | `~1.2 FPS` | — | `widen_factor=0.5`, boş zemin sahte tespiti `-%15.3` |
 | 3. + TIDL `11_00_06_00` (`v2`: `uint8` giriş + 16-bit baş + `prototxt 0.01`, Çift C7x) | `0.6661` | `0.9665` | `103.3 FPS` | `15.92 ms` | `270/270` C7x düğümü, `0` CPU fallback, `0` DMA sızıntısı |
 | **4. + `YOLOX-s-lite v3` (`loss_cls=1.5` + `saha_dataset_v3` + koyu asfalt artırma, Çift C7x)** | **`0.6714`** | **`0.9727`** | **`102.3 FPS`** | **`16.03 ms`** | **31-sınıf `+0.0053`, `AR@100 +0.0144`, FOD `AP@0.5 %97.27`, küçük nesne FP32 AP `+49%`** |
-| 4. + Dinamik Hedef Yakınlaştırma (`Dual Zoom` + Koyu Kırpma CLAHE) | Canlı saha | Canlı saha | `12–21 FPS` (canlı) | `15.5–16.2 ms` | Küçük/koyu zemin metal nesnelerde tür oylama iyileştirmesi |
-| 5. + `StaticBackgroundCalibrator` (`BG-REF` + 3×3/2×2 morfoloji) | Canlı saha | Canlı saha | `12.4–13.5 FPS` (`1080p`) | `16.0 ms` | Beyaz pist şeridi sahte alarmlarında `%100` bastırma (`41.500+` bastırılan kutu) |
-| 6. + `FODTracker` (ByteTrack tarzı zamansal kalıcılık + sınıf oylaması) | Canlı saha | Canlı saha | `12.4–13.5 FPS` (`1080p`) | `16.0 ms` | Tek karelik gürültü ve uzun nesne bölünme engelleme |
-| 7. + `ICM-20948` SPI IMU Sarsıntı Koruması (`/dev/spidev0.3`) | Canlı saha | Canlı saha | Sıfır ek gecikme | — | Kamera titreşimi anında yanlış alarm dondurma |
+| 5. + Dinamik Hedef Yakınlaştırma (`Dual Zoom` + Koyu Kırpma CLAHE) | `3/3` fiziksel FOD (`0` kaçırma) | `0.00 FP/saat` | `6.4–10.3 FPS` (`1080p`) | `14.9–30.0 ms` | Koşullu 1080p yakınlaştırma: boş pistte uyur (`14.9 ms`), FOD gelince uyanır |
+| 6. + `StaticBackgroundCalibrator` (3-kanal BGR `BG-REF`) | `0` şerit sahte alarmı | `0.00 FP/saat` (15 dk) | `10.3–12.6 FPS` (`1080p`) | `14.9–16.4 ms` | `22.923` sabit zemin/şerit tespiti bastırıldı; koyu mor kablo 3-kanal BGR farkıyla yakalandı |
+| 7. + `FODTracker` (ByteTrack histerezis + sınıf oylaması) | `3/3` iz, `0` tekrarlı alarm | `100.0%` iz kararlılığı | `6.4–10.3 FPS` (`1080p`) | `15–30 ms` | 60 sn çoklu FOD testinde `0` ID sıçraması, `0.015 sn` ilk tespit |
+| 8. + `ICM-20948` SPI IMU Sarsıntı Koruması (`/dev/spidev0.3`) | `%48.33` aktif titreşim | **`0.00 FP/saat`** | `8.93 FPS` (`1080p`) | `15.08 ms` | 2 dk fiziksel titreşimde sıfır yanlış alarm, sıfır sahte `MOVING` sıçraması |
+| 9. Ablasyon: `UnknownFOD` Piksel-Farkı (`hybrid=on` vs `off`) | Işık değişimi (2 dk) | `20` vs **`0` YOLOX FP** | `8.63 → 9.99 FPS` | `21.7 → 16.3 ms` | Değişken ışık/gölgede `hybrid=off` (saf AI + `BG-REF` bastırma) **`0.00 FP/saat`** verir |
 
 ---
 
@@ -107,9 +108,15 @@ python3 takimlar/ergene-core/training/run_false_alarm_test.py \
 ```
 Araç, test sonunda hem makine okunur `false_alarm_<tarih>.json` hem de doğrudan rapora eklenebilir `false_alarm_<tarih>.md` özetini üretir.
 
-### Gerçek T3 Gemstone O1 Canlı Boş Zemin Test Sonucu (`15.00 dk`, `1920×1080 OV5647`, `2026-12-15`)
+### Gerçek T3 Gemstone O1 Canlı Kontrollü Deney Sonuçları (`1920×1080 OV5647`, `YOLOX-s-lite v3`)
 
-| Aşama | Süre | Örnek / Bağlantı Hatası | Yanlış Alarm | **FP/saat** | Alarm Kare (%) | Takip Kararlılığı | Bastırılan Arka Plan Tespiti | Ort. FPS | Ort. C7x | Ort. Gecikme |
-|---|---|---|---|---|---|---|---|---|---|---|
-| `bos_zemin` | `15.00 dk` (`900 sn`) | `900 / 0` | **`0`** | **`0.00`** | `0.0%` | `100.0%` | `22.923` | `12.61 FPS` | `16.39 ms` | `72.04 ms` |
+| Aşama | Tarih / Mod | Süre | Beklenen FOD | Yanlış Alarm | **FP/saat** | Kaçırılan / Tekrarlı | Takip Kararlılığı | IMU Sarsıntı (%) | Ort. FPS | Ort. C7x | Not |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `bos_zemin` (Uzun) | 15.12 (`v2`) | `15.00 dk` | `0` | **`0`** | **`0.00`** | `0 / 0` | `100.0%` | `0.0%` | `12.61` | `16.39 ms` | `22.923` bastırılan arka plan tespiti |
+| `bos_zemin` (`v3` + BGR) | 16.12 (`hybrid=on`) | `3.00 dk` | `0` | **`0`** | **`0.00`** | `0 / 0` | `100.0%` | `0.0%` | `10.27` | `14.86 ms` | 3-kanal BGR `BG-REF` + vibrance CCM |
+| `degisken_aydinlatma` | 16.12 (`hybrid=on`) | `2.00 dk` | `0` | `20` (`UnknownFOD`) / **`0` YOLOX** | `0.00` (AI) | `0 / 0` | `62.5%` | `0.0%` | `8.63` | `21.70 ms` | Ablasyon: tüm 20 alarm piksel-farkı `UnknownFOD`, **0 AI FP** |
+| `golgeler` | 16.12 (`hybrid=off`) | `2.00 dk` | `0` | **`0`** | **`0.00`** | `0 / 0` | `100.0%` | `0.0%` | `9.99` | `16.33 ms` | Hareketli/sabit gölgelerde saf AI + `BG-REF` bastırma |
+| `kamera_titresimi` | 16.12 (`hybrid=off`) | `2.00 dk` | `0` | **`0`** | **`0.00`** | `0 / 0` | `100.0%` | **`48.33%`** | `8.93` | `15.08 ms` | `ICM-20948` aktif titreşimde sıfır yanlış alarm |
+| `coklu_fod_3_nesne` | 16.12 (`hybrid=off`) | `1.00 dk` | `3` | **`0`** | **`0.00`** | **`0 / 0`** | **`100.0%`** | `0.0%` | `6.43` | `29.98 ms` | `3/3` eşzamanlı tespit, ilk tespit `0.015 sn`, `0` ID sıçraması |
+
 

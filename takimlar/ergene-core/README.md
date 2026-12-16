@@ -84,7 +84,7 @@ YouTube bağlantısı T3 Gemstone O1 kartı üzerinde canlı pist demosu çekild
 
 ## Bu yarışmadaki katkı
 
-Proje bu yarışma için geliştirilmiştir. FOD-A veri setindeki zamansal veri sızıntısı video sekansı ayrıştırmasıyla giderilmiş, `YOLOX-tiny-lite` modeli küçük FOD nesneleri, sınıf dengesizliği ve iç mekân zemin genellemesi için yeniden yapılandırılmış, `uint8` giriş ve ilk/başlık katmanları 16-bit karma hassasiyetle TI AM67A C7x/MMA hızlandırıcısına derlenmiş; ayrıca iki aşamalı FOD kalıcılık takibi, 3 katmanlı havacılık tehlike sınıflandırması ve Minimal OS uyumlu gömülü Web FOD Radar arayüzü geliştirilmiştir.
+Proje bu yarışma için geliştirilmiştir. FOD-A veri setindeki zamansal veri sızıntısı video sekansı ayrıştırmasıyla giderilmiş, `YOLOX-s-lite` modeli küçük FOD nesneleri, sınıf dengesizliği ve siyah pist genellemesi için yeniden yapılandırılmış, `uint8` giriş ve ilk/başlık katmanları 16-bit karma hassasiyetle TI AM67A C7x/MMA hızlandırıcısına derlenmiş; ayrıca iki aşamalı FOD kalıcılık takibi, 3-kanal BGR arka plan kalibrasyonu, 3 katmanlı havacılık tehlike sınıflandırması ve Minimal OS uyumlu gömülü Web FOD Radar arayüzü geliştirilmiştir.
 
 ## Kullanılan yapay zekâ araçları
 
@@ -98,7 +98,7 @@ Proje geliştirme sürecinde kod denetimi, veri sızıntısı analizi, çıkarı
 - **Danışman:** var
 - **Lisans:** Bu repodaki çalışmalar referans repodaki lisans koşullarına tabidir; [LICENSE](LICENSE) dosyasına bakın.
 - **Üçüncü taraf model, veri seti ve kütüphaneler:**
-  - YOLOX / edgeai-mmdetection (`yolox_tiny_lite`, Megvii & Texas Instruments, Apache-2.0 / BSD-3-Clause)
+  - YOLOX / edgeai-mmdetection (`yolox_s_lite`, Megvii & Texas Instruments, Apache-2.0 / BSD-3-Clause)
   - FOD-A Dataset (UNO Aviation, Academic Research License, arXiv:2110.03072)
   - ONNX Runtime & TI TIDL (`TIDLExecutionProvider`, MIT / TI BSD)
   - OpenCV (Apache-2.0 / BSD-3-Clause)
