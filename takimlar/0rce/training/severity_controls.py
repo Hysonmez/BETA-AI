@@ -389,10 +389,18 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("command", choices=("controls", "lomo", "lomo3"))
     ap.add_argument("--threads", type=int, default=2)
-    ap.add_argument("--seeds", type=lambda s: [int(v) for v in s.split(",")], default=[1, 2, 3])
+    ap.add_argument("--seeds", type=lambda s: [int(v) for v in s.split(",")], default=None)
     a = ap.parse_args(argv)
     if a.command == "lomo3":
+        if a.seeds is None:
+            a.seeds = [1, 2, 3]
         return cmd_lomo3(a)
+    if a.command == "lomo":
+        # The committed seed-1 file is the ADR-0033 parity reference: never rewrite it with more seeds.
+        if a.seeds is None:
+            a.seeds = [1]
+        if a.seeds != [1]:
+            ap.error("'lomo' writes the committed seed-1 reference; use 'lomo3' for seeds 1-3 (ADR-0033)")
     t0 = time.time()
     path = OUT_DIR / OUT_NAME
     res = json.loads(path.read_text()) if path.is_file() else {}

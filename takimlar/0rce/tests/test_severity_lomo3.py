@@ -138,3 +138,10 @@ def test_committed_reference_is_seed1_only_and_unchanged():
     ref = json.loads(sc.REF_E4.read_text())["e4_lomo_severity"]
     assert sorted(ref["runs"]) == [f"{f}_s1" for f in FOLDS]
     assert ref["median"] == 0.5724
+
+
+def test_lomo_refuses_extra_seeds_to_protect_reference():
+    import pytest
+    from training import severity_controls as sc
+    with pytest.raises(SystemExit):
+        sc.main(["lomo", "--seeds", "1,2,3"])
