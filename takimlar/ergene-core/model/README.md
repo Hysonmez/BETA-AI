@@ -1,6 +1,6 @@
 # Model Dosyaları
 
-Bu klasör T3 Gemstone O1 (`TI AM67A`) için derlenmiş **`YOLOX-s-lite v3`** FOD tespit modelini ve TIDL artifact dosyalarını içerir.
+Bu klasör T3 Gemstone O1 (`TI AM67A`) için derlenmiş **`YOLOX-s-lite v4`** FOD tespit modelini ve TIDL artifact dosyalarını içerir.
 
 ## Dosya Yapısı
 
@@ -16,8 +16,8 @@ Bu klasör T3 Gemstone O1 (`TI AM67A`) için derlenmiş **`YOLOX-s-lite v3`** FO
 - **Çıkarım motoru:** `onnxruntime` + `TIDLExecutionProvider` (Çift C7x DSP / MMA hızlandırıcı, 4 TOPS)
 - **Sınıf sayısı:** 31 (FOD-A v2.1 + 2.000 sızıntısız boş zemin negatifi + `saha_dataset_v3` gerçek 1080p pist ince ayarı)
 - **Niceleme:** INT8 per-channel PTQ (`quantization_scale_type=4`) + ilk konvolüsyon ve 9 tespit başı katmanında (`1, 165, 166, 164, 179, 180, 178, 192, 193, 191`) 16-bit karma hassasiyet
-- **Gerçek T3 Gemstone O1 Silikon Sonucu (`olcum/calistir.py`, 300 test görüntüsü, internetsiz):**
-  - **31-Sınıf:** `mAP@0.5 = 0.6714` (`mAP@0.5:0.95 = 0.5375`, `AR@100 = 0.6225`)
-  - **1-Sınıf FOD Konumlandırma:** **`fod_ap_50 = 0.9727` (`%97.27`)** (`fod_ap_50_95 = 0.7552`, `fod_ar_100 = 0.8093`)
-  - **Hız & Bellek:** `102.3 FPS` (uçtan uca toplu iş hacmi), ortalama `18.0 ms` (`p95: 20.0 ms`), saf C7x `16.03 ms`, `270/270` C7x, `0` CPU fallback, `0` DMA sızıntısı.
-- **CPU FP32 Referans (`degerlendir.sh` / `use_tidl=False`):** `31-sınıf mAP@0.5 = 0.6834` (`1-sınıf FOD AP@0.5 = 0.9675`).
+- **Gerçek T3 Gemstone O1 Silikon Sonucu (`degerlendir.sh` / `olcum/calistir.py`, 300 test görüntüsü, internetsiz):**
+  - **31-Sınıf:** `mAP@0.5 = 0.6697` (**`mAP@0.5:0.95 = 0.5417`**, `AR@100 = 0.6217`)
+  - **1-Sınıf FOD Konumlandırma:** **`fod_ap_50 = 0.9691` (`%96.91`)** (**`fod_ap_50_95 = 0.7595`**, **`fod_ar_100 = 0.8137`**)
+  - **Hız & Bellek:** **`104.3 FPS`** (uçtan uca toplu iş hacmi), ortalama **`17.6 ms`** (`p95: 19.7 ms`), saf C7x **`15.67 ms`**, `270/270` C7x, `0` CPU fallback, `DDR_SHARED_MEM: 16 alloc / 16 free / 0 open`.
+- **CPU FP32 Referans (`use_tidl=False`):** `31-sınıf mAP@0.5 = 0.6717` (`1-sınıf FOD AP@0.5 = 0.9650`, `FOD AP@0.5:0.95 = 0.7800`).
