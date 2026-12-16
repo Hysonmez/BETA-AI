@@ -15,7 +15,7 @@ python -m pytest tests/test_core.py -q -k evaluate_end_to_end
 `tests/conftest.py`, `src/` ve takım kökünü `sys.path`'e ekler; kurulum gerekmez. `torch`/`onnxruntime`
 yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`pytest.importorskip`).
 
-2026-12-16 çıktısı (geliştirme iş istasyonunda, `python -m pytest -q tests`: 872 passed, ADR-0033 şiddet LOMO düzeltmesinden sonra; dosya başına sayılar `--collect-only` ile; tek komutluk tüm denetimler: `bash scripts/quality_gate.sh`):
+2026-12-16 çıktısı (geliştirme iş istasyonunda, `python -m pytest -q tests`: 873 passed, ADR-0033 şiddet LOMO düzeltmesinden sonra; dosya başına sayılar `--collect-only` ile; tek komutluk tüm denetimler: `bash scripts/quality_gate.sh`):
 
 | Dosya | Sonuç |
 |---|---|
@@ -60,13 +60,13 @@ yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`
 | `tests/test_sonuc_karsilastir.py` | 29 passed |
 | `tests/test_service.py` | 28 passed |
 | `tests/test_severity.py` | 6 passed |
-| `tests/test_severity_lomo3.py` | 13 passed |
+| `tests/test_severity_lomo3.py` | 14 passed |
 | `tests/test_spectrum.py` | 4 passed |
 | `tests/test_stimulus.py` | 16 passed |
 | `tests/test_stimulus_faults.py` | 17 passed |
 | `tests/test_tidl_scaling.py` | 25 passed |
 | `tests/test_wide_model.py` | 36 passed |
-| **Toplam** (`pytest tests -q`) | **872 passed** |
+| **Toplam** (`pytest tests -q`) | **873 passed** |
 
 ## 2. Envanter
 
