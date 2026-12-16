@@ -1,8 +1,8 @@
 # ADR-0033: Şiddet başlığının LOMO analizi üç tohumla (ADR-0020 (e) 4. madde; sessiz atlama hatasının düzeltilmesi, ön kayıt)
 
-- Durum: Önerildi (ön kayıt). Bu belge, hata düzeltmesi ve analiz koşusundan **önce** commit edilir. "Karar"
-  bölümündeki ölçüler, parite koşulu ve yorum kuralı sonuçlar görüldükten sonra değiştirilmez; sapma olursa "Sonuç"
-  bölümündeki "Plandan sapmalar"a gerekçesiyle yazılır.
+- Durum: Tamamlandı (K1, tek tohum yorumu korunur; tohum 1 paritesi BİREBİR). Bu belge, hata düzeltmesi ve analiz
+  koşusundan **önce** commit edildi (`be944ca`; düzeltme `8e379b6`). "Karar" bölümündeki ölçüler, parite koşulu
+  ve yorum kuralı sonuçlar görüldükten sonra değiştirilmez; sapma olursa "Sonuç" bölümündeki "Plandan sapmalar"a gerekçesiyle yazılır.
 - İlgili: [ADR-0020](0020-in-domain-statistical-rigour.md) (e) 4 (LOMO şiddet, ön kayıt 3 tohum istiyordu),
   [ADR-0022](0022-lomo-classical-baseline.md) (B) (LOMO tohum 2 ve 3 gövdeleri), [ADR-0008](0008-damage-severity-head.md)
   (şiddet başlığı), [LIMITATIONS md. 17 ve 31](../LIMITATIONS.md).
@@ -113,6 +113,44 @@ K2 bile şiddet başlığının hasar düzeyini uçuş koşullarından ayırdı�
 Ayrıca başlık sabit gömmelerle, artırımsız ve son dönemle eğitilir (ADR-0020 sapma 6); jüri başlığının tarifi
 değildir.
 
-## Sonuç
+## Sonuç (2026-12-16): K1 — tek tohum yorumu korunur; M = 0,5524
 
-(Koşudan sonra doldurulacak.)
+Kaynak: `benchmarks/dogrulama_2026-12-16/siddet_lomo_3tohum/siddet_lomo_3tohum.json` (kod commit'i `8e379b6`, ön kayıt
+`be944ca`). Bu Mac'te CPU, `nice -n 10`, 2 iş parçacığı, 106 s. Test uçuşları ve `test-seti/` yüklenmedi
+(`test_flights_used: false`). Yeni gövde eğitilmedi; 15 kontrol noktasının SHA256'sı dosyadadır.
+
+**Parite (tohum 1): BİREBİR.** Beş katın hepsinde macro F1 (4 basamak) ve dışarıdaki her uçuşta `k` / `n`
+commit'li `siddet_kontrolleri.json` ile aynı (|Δ| = 0). Bu yüzden tohum 2 ve 3 koşuldu.
+
+| Kat (dışarıdaki uçuşlar) | Tohum 1 | Tohum 2 | Tohum 3 | Ortalama ± SS | Aralık |
+|---|---|---|---|---|---|
+| M1 (NO_FAULT1, M1_5, M1_10) | 0,3317 | 0,3367 | 0,3241 | 0,3308 ± 0,0063 | 0,0126 |
+| M2 (NO_FAULT2, M2_5, M2_10) | 0,4883 | 0,5140 | 0,4926 | 0,4983 ± 0,0138 | 0,0257 |
+| M3 (NO_FAULT4, M3_5, M3_10) | 0,8272 | 0,8461 | 0,8515 | 0,8416 ± 0,0128 | 0,0243 |
+| M5 (NO_FAULT3, M5_5, M5_10) | 0,6626 | 0,5779 | 0,6984 | 0,6463 ± 0,0619 | 0,1205 |
+| M6 (NO_FAULT1, M6_5, M6_10) | 0,5724 | 0,4743 | 0,6106 | 0,5524 ± 0,0703 | 0,1363 |
+| **Tohum ortancası** | 0,5724 | 0,5140 | 0,6106 | 0,5657 ± 0,0487 | |
+
+- **Birincil M (tohum ortalamalarının ortancası) = 0,5524 → K1** (M ≤ 0,65). Tek tohum yorumu korunur: şiddet
+  başlığının motorlar arası genellemesi zayıftır, test 0,802 (M4) beklenen genellemeyi iyimser gösterir. Tek tohum
+  ortancası 0,5724 tohum 1'e özgü bir düşüklük değildi; üç tohumla değer biraz daha düşük.
+- İkincil: 15 koşu ortalaması 0,5739 ± 0,1782 (0,3241–0,8515). Tohum ortalaması 0,802'ye eşit ya da üstünde olan tek
+  kat M3'tür (0,8416). M1 şansa yakındır (0,3308 ≤ 0,40): FAULT_M1_10 pencerelerinin yalnızca %10'u (tohum ort.
+  0,1024 ± 0,0229) ve NO_FAULT1'in %26'sı doğru.
+- Tohum değişkenliği: en büyük kat aralığı 0,1363 (M6), 0,15 eşiğinin altında; not gerekmiyor. Değişkenlik katlar
+  arası farktan çok küçüktür (kat ortalamaları 0,33–0,84). En değişken uçuşlar FAULT_M5_10 (0,5409 ± 0,1799) ve
+  FAULT_M6_10 (0,6527 ± 0,1405); sağlam uçuşlardaki doğruluk tohumlar arasında kararlı, ama NO_FAULT1 iki katta da
+  düşük (M1 0,2615, M6 0,2133). Zayıf uçuşlar tohum 1'dekilerle aynı: FAULT_M1_10 (0,1024) ve FAULT_M2_5 (0,084)
+  üç tohumda da çok düşük (yanlış sınıfların dökümü dosyada yok; yalnızca doğruluk raporlanır).
+
+**Plandan sapmalar.** Yok. Yorum kuralı ve parite toleransı değiştirilmedi. Uygulama notları: (1) tohum 1 gövdeleri
+Apple Silicon'da, tohum 2–3 gövdeleri x86 Docker'da eğitildi (ADR-0022 (B)); başlık eğitimi ve çıkarımın hepsi bu
+Mac'te yapıldı. (2) `lomo` komutunun satırlarına ek alan olarak `checkpoint` (göreli yol) ve `checkpoint_sha256`
+eklendi; ADR-0020 tanımındaki ölçüler değişmedi. (3) Aynı kalıp (`LOMO_RUNS / f"{kat}_s{tohum}"`)
+`training/cv_lomo.py` içinde de var, ama orada eksik klasör `run.json` okunurken hata verir (sessiz atlama yok);
+bu ADR kapsamında değiştirilmedi.
+
+**Sınırlar.** Bu sonuç karıştırıcıyı (ADR-0020 (e) 1, negatif kontrol 0,7219) çözmez; LIMITATIONS md. 17 korunur.
+Başlık sabit gömmelerle, artırımsız, son dönemle eğitildi; jüri başlığının tarifi değildir. Her motor için tek bir
+%5 ve tek bir %10 uçuşu olduğu için kat değerleri uçuş çiftine özgüdür; 5 kat × 3 tohum yalnızca tohum (başlatma)
+değişkenliğini ölçer, yeni uçuş örneklemez.

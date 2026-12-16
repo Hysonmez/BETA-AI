@@ -1,0 +1,945 @@
+{
+ "protocol": "docs/adr/0033-siddet-lomo-3-tohum.md",
+ "preregistration_commit": "be944cab5d05aaa670cd8701577a5ced021194db",
+ "git_commit": "8e379b61eb35ec329a707e224676b4d9a7a7735a",
+ "test_flights_used": false,
+ "threads": 2,
+ "reference_file": "benchmarks/dogrulama_2026-12-12/siddet_kontrolleri.json",
+ "reference_sha256": "b3ff3f3cb6154c58aec76fcfe3776a44bc79da4c8f527da18770d76fcbd5e408",
+ "fold_data_sha256": {
+  "M1": {
+   "train": {
+    "n": 14011,
+    "sha256": "dc5d0b287222a0a5242b5594fa00c4d7338ec771d244b847394b921fa60202bc"
+   },
+   "val": {
+    "n": 5827,
+    "sha256": "e9f8822a967bd1b2af58718d8e48f807c6de43b007ac62ea134315fbf42e17cd"
+   }
+  },
+  "M2": {
+   "train": {
+    "n": 13858,
+    "sha256": "233fb7d70de325ca5df5ba99f1c36389f6442f14dcfd8b7cedb458031c5cd684"
+   },
+   "val": {
+    "n": 6056,
+    "sha256": "2c164a46f8e170faef5575551a341c9d21ee87382b5adafa6b17c18dafd9a39b"
+   }
+  },
+  "M3": {
+   "train": {
+    "n": 14010,
+    "sha256": "b4da604961015db96834f109e26ec1670054ba1f595a6e88850298cd1a660d7f"
+   },
+   "val": {
+    "n": 5828,
+    "sha256": "1852b97012096466edf99da3413bcc772b5efe1b0dd5f31ac2e08e1a512af218"
+   }
+  },
+  "M5": {
+   "train": {
+    "n": 14263,
+    "sha256": "f33e5124402c9db9638cc5e3912928ccda04a5f55d0b2f4e99d2b4683ea40024"
+   },
+   "val": {
+    "n": 5449,
+    "sha256": "ccc38f7f4090c7dad5844cb05ac2940d2f4f0ad1f258e64d0b4e36652d794f9a"
+   }
+  },
+  "M6": {
+   "train": {
+    "n": 14737,
+    "sha256": "e44a4044bac13850f1c235e74e39f6d2d68ab1a13354e0865cf3ea930dc1f12b"
+   },
+   "val": {
+    "n": 4738,
+    "sha256": "c85d48466b481e1aed11f7f508ea68299bc9d3881516aac4446e3b5cd5b1d978"
+   }
+  }
+ },
+ "definition": {
+  "head": "mlp32 on the fold's last-epoch trunk, 30 epochs, last epoch, no augmentation (fixed embeddings)",
+  "deviation": "training/severity.py trains through the trunk with yaw/flip augmentation and picks the epoch on validation; here the embeddings are fixed and the last epoch is used (no held-out selection)"
+ },
+ "parity_seed1": {
+  "verdict": "BIREBIR",
+  "rule": "BIREBIR: same 4-decimal F1 and same k/n per flight; TOLERANS_ICINDE: |dF1| <= 0.002 per fold and |dk| <= 0.005 n per flight; otherwise TUTMADI (seeds 2-3 are then not run)",
+  "runs": {
+   "M1_s1": {
+    "f1_new": 0.3317,
+    "f1_ref": 0.3317,
+    "d_f1": 0.0,
+    "flights": {
+     "FAULT_M1_10": {
+      "k_new": 171,
+      "k_ref": 171,
+      "n": 1680,
+      "dk": 0
+     },
+     "FAULT_M1_5": {
+      "k_new": 1222,
+      "k_ref": 1222,
+      "n": 1500,
+      "dk": 0
+     },
+     "NO_FAULT1": {
+      "k_new": 183,
+      "k_ref": 183,
+      "n": 705,
+      "dk": 0
+     }
+    }
+   },
+   "M2_s1": {
+    "f1_new": 0.4883,
+    "f1_ref": 0.4883,
+    "d_f1": 0.0,
+    "flights": {
+     "FAULT_M2_10": {
+      "k_new": 1069,
+      "k_ref": 1069,
+      "n": 1767,
+      "dk": 0
+     },
+     "FAULT_M2_5": {
+      "k_new": 64,
+      "k_ref": 64,
+      "n": 957,
+      "dk": 0
+     },
+     "NO_FAULT2": {
+      "k_new": 1211,
+      "k_ref": 1211,
+      "n": 1314,
+      "dk": 0
+     }
+    }
+   },
+   "M3_s1": {
+    "f1_new": 0.8272,
+    "f1_ref": 0.8272,
+    "d_f1": 0.0,
+    "flights": {
+     "FAULT_M3_10": {
+      "k_new": 1095,
+      "k_ref": 1095,
+      "n": 1293,
+      "dk": 0
+     },
+     "FAULT_M3_5": {
+      "k_new": 1290,
+      "k_ref": 1290,
+      "n": 1639,
+      "dk": 0
+     },
+     "NO_FAULT4": {
+      "k_new": 816,
+      "k_ref": 816,
+      "n": 954,
+      "dk": 0
+     }
+    }
+   },
+   "M5_s1": {
+    "f1_new": 0.6626,
+    "f1_ref": 0.6626,
+    "d_f1": 0.0,
+    "flights": {
+     "FAULT_M5_10": {
+      "k_new": 962,
+      "k_ref": 962,
+      "n": 1545,
+      "dk": 0
+     },
+     "FAULT_M5_5": {
+      "k_new": 345,
+      "k_ref": 345,
+      "n": 834,
+      "dk": 0
+     },
+     "NO_FAULT3": {
+      "k_new": 1213,
+      "k_ref": 1213,
+      "n": 1254,
+      "dk": 0
+     }
+    }
+   },
+   "M6_s1": {
+    "f1_new": 0.5724,
+    "f1_ref": 0.5724,
+    "d_f1": 0.0,
+    "flights": {
+     "FAULT_M6_10": {
+      "k_new": 1008,
+      "k_ref": 1008,
+      "n": 1548,
+      "dk": 0
+     },
+     "FAULT_M6_5": {
+      "k_new": 793,
+      "k_ref": 793,
+      "n": 906,
+      "dk": 0
+     },
+     "NO_FAULT1": {
+      "k_new": 177,
+      "k_ref": 177,
+      "n": 705,
+      "dk": 0
+     }
+    }
+   }
+  }
+ },
+ "runs": {
+  "M1_s1": {
+   "heldout": [
+    "NO_FAULT1",
+    "FAULT_M1_5",
+    "FAULT_M1_10"
+   ],
+   "severity_macro_f1": 0.3317,
+   "per_flight": {
+    "FAULT_M1_10": {
+     "k": 171,
+     "n": 1680,
+     "p": 0.1018,
+     "wilson95": [
+      0.0882,
+      0.1172
+     ]
+    },
+    "FAULT_M1_5": {
+     "k": 1222,
+     "n": 1500,
+     "p": 0.8147,
+     "wilson95": [
+      0.7942,
+      0.8335
+     ]
+    },
+    "NO_FAULT1": {
+     "k": 183,
+     "n": 705,
+     "p": 0.2596,
+     "wilson95": [
+      0.2286,
+      0.2932
+     ]
+    }
+   },
+   "checkpoint": "lomo_runs/M1_s1/last.pt",
+   "checkpoint_sha256": "2f294d015870a2ae428be0b20bbaaebf9d89a07bd5812db3590a3b0a2d22637a"
+  },
+  "M1_s2": {
+   "heldout": [
+    "NO_FAULT1",
+    "FAULT_M1_5",
+    "FAULT_M1_10"
+   ],
+   "severity_macro_f1": 0.3367,
+   "per_flight": {
+    "FAULT_M1_10": {
+     "k": 211,
+     "n": 1680,
+     "p": 0.1256,
+     "wilson95": [
+      0.1106,
+      0.1423
+     ]
+    },
+    "FAULT_M1_5": {
+     "k": 1183,
+     "n": 1500,
+     "p": 0.7887,
+     "wilson95": [
+      0.7673,
+      0.8086
+     ]
+    },
+    "NO_FAULT1": {
+     "k": 173,
+     "n": 705,
+     "p": 0.2454,
+     "wilson95": [
+      0.2151,
+      0.2785
+     ]
+    }
+   },
+   "checkpoint": "lomo_runs_adr0022/M1_s2/last.pt",
+   "checkpoint_sha256": "66294133977639e924008e29740b2dc7ffa24f9f7c29601dfb9392af316cf7ab"
+  },
+  "M1_s3": {
+   "heldout": [
+    "NO_FAULT1",
+    "FAULT_M1_5",
+    "FAULT_M1_10"
+   ],
+   "severity_macro_f1": 0.3241,
+   "per_flight": {
+    "FAULT_M1_10": {
+     "k": 134,
+     "n": 1680,
+     "p": 0.0798,
+     "wilson95": [
+      0.0677,
+      0.0937
+     ]
+    },
+    "FAULT_M1_5": {
+     "k": 1210,
+     "n": 1500,
+     "p": 0.8067,
+     "wilson95": [
+      0.7859,
+      0.8259
+     ]
+    },
+    "NO_FAULT1": {
+     "k": 197,
+     "n": 705,
+     "p": 0.2794,
+     "wilson95": [
+      0.2476,
+      0.3137
+     ]
+    }
+   },
+   "checkpoint": "lomo_runs_adr0022/M1_s3/last.pt",
+   "checkpoint_sha256": "d7816965089bf674543d5fd46e67ad5b190dd360e499bd72f375ea44216c90cf"
+  },
+  "M2_s1": {
+   "heldout": [
+    "NO_FAULT2",
+    "FAULT_M2_5",
+    "FAULT_M2_10"
+   ],
+   "severity_macro_f1": 0.4883,
+   "per_flight": {
+    "FAULT_M2_10": {
+     "k": 1069,
+     "n": 1767,
+     "p": 0.605,
+     "wilson95": [
+      0.582,
+      0.6275
+     ]
+    },
+    "FAULT_M2_5": {
+     "k": 64,
+     "n": 957,
+     "p": 0.0669,
+     "wilson95": [
+      0.0527,
+      0.0845
+     ]
+    },
+    "NO_FAULT2": {
+     "k": 1211,
+     "n": 1314,
+     "p": 0.9216,
+     "wilson95": [
+      0.9058,
+      0.9349
+     ]
+    }
+   },
+   "checkpoint": "lomo_runs/M2_s1/last.pt",
+   "checkpoint_sha256": "88c5a13a430aeb4604e37c65774e82580a07fbf34c680f44243b16a6d34f8e0c"
+  },
+  "M2_s2": {
+   "heldout": [
+    "NO_FAULT2",
+    "FAULT_M2_5",
+    "FAULT_M2_10"
+   ],
+   "severity_macro_f1": 0.514,
+   "per_flight": {
+    "FAULT_M2_10": {
+     "k": 1124,
+     "n": 1767,
+     "p": 0.6361,
+     "wilson95": [
+      0.6134,
+      0.6582
+     ]
+    },
+    "FAULT_M2_5": {
+     "k": 82,
+     "n": 957,
+     "p": 0.0857,
+     "wilson95": [
+      0.0696,
+      0.1051
+     ]
+    },
+    "NO_FAULT2": {
+     "k": 1224,
+     "n": 1314,
+     "p": 0.9315,
+     "wilson95": [
+      0.9166,
+      0.9439
+     ]
+    }
+   },
+   "checkpoint": "lomo_runs_adr0022/M2_s2/last.pt",
+   "checkpoint_sha256": "bef706a9fd3a1430c0eb574a8e059563be4705f7b4d2ce9cfda82064a42512ad"
+  },
+  "M2_s3": {
+   "heldout": [
+    "NO_FAULT2",
+    "FAULT_M2_5",
+    "FAULT_M2_10"
+   ],
+   "severity_macro_f1": 0.4926,
+   "per_flight": {
+    "FAULT_M2_10": {
+     "k": 947,
+     "n": 1767,
+     "p": 0.5359,
+     "wilson95": [
+      0.5126,
+      0.5591
+     ]
+    },
+    "FAULT_M2_5": {
+     "k": 95,
+     "n": 957,
+     "p": 0.0993,
+     "wilson95": [
+      0.0819,
+      0.1198
+     ]
+    },
+    "NO_FAULT2": {
+     "k": 1230,
+     "n": 1314,
+     "p": 0.9361,
+     "wilson95": [
+      0.9215,
+      0.9481
+     ]
+    }
+   },
+   "checkpoint": "lomo_runs_adr0022/M2_s3/last.pt",
+   "checkpoint_sha256": "027358f1f2f59d19a115cfca0dcea2c29d1bf3bf363d8f9f985fb8cf469dfb22"
+  },
+  "M3_s1": {
+   "heldout": [
+    "NO_FAULT4",
+    "FAULT_M3_5",
+    "FAULT_M3_10"
+   ],
+   "severity_macro_f1": 0.8272,
+   "per_flight": {
+    "FAULT_M3_10": {
+     "k": 1095,
+     "n": 1293,
+     "p": 0.8469,
+     "wilson95": [
+      0.8262,
+      0.8655
+     ]
+    },
+    "FAULT_M3_5": {
+     "k": 1290,
+     "n": 1639,
+     "p": 0.7871,
+     "wilson95": [
+      0.7666,
+      0.8062
+     ]
+    },
+    "NO_FAULT4": {
+     "k": 816,
+     "n": 954,
+     "p": 0.8553,
+     "wilson95": [
+      0.8316,
+      0.8762
+     ]
+    }
+   },
+   "checkpoint": "lomo_runs/M3_s1/last.pt",
+   "checkpoint_sha256": "9af65928689562b6d74caf0ca9c382fed94faa34afbeddc105344304b03dddbe"
+  },
+  "M3_s2": {
+   "heldout": [
+    "NO_FAULT4",
+    "FAULT_M3_5",
+    "FAULT_M3_10"
+   ],
+   "severity_macro_f1": 0.8461,
+   "per_flight": {
+    "FAULT_M3_10": {
+     "k": 1089,
+     "n": 1293,
+     "p": 0.8422,
+     "wilson95": [
+      0.8213,
+      0.8611
+     ]
+    },
+    "FAULT_M3_5": {
+     "k": 1347,
+     "n": 1639,
+     "p": 0.8218,
+     "wilson95": [
+      0.8026,
+      0.8396
+     ]
+    },
+    "NO_FAULT4": {
+     "k": 835,
+     "n": 954,
+     "p": 0.8753,
+     "wilson95": [
+      0.8528,
+      0.8947
+     ]
+    }
+   },
+   "checkpoint": "lomo_runs_adr0022/M3_s2/last.pt",
+   "checkpoint_sha256": "a859382640eef689a84c8a4ca519819cbf1fd5cdd2a059d621238655214e07eb"
+  },
+  "M3_s3": {
+   "heldout": [
+    "NO_FAULT4",
+    "FAULT_M3_5",
+    "FAULT_M3_10"
+   ],
+   "severity_macro_f1": 0.8515,
+   "per_flight": {
+    "FAULT_M3_10": {
+     "k": 1126,
+     "n": 1293,
+     "p": 0.8708,
+     "wilson95": [
+      0.8515,
+      0.888
+     ]
+    },
+    "FAULT_M3_5": {
+     "k": 1371,
+     "n": 1639,
+     "p": 0.8365,
+     "wilson95": [
+      0.8178,
+      0.8536
+     ]
+    },
+    "NO_FAULT4": {
+     "k": 808,
+     "n": 954,
+     "p": 0.847,
+     "wilson95": [
+      0.8227,
+      0.8684
+     ]
+    }
+   },
+   "checkpoint": "lomo_runs_adr0022/M3_s3/last.pt",
+   "checkpoint_sha256": "42ff42ca78efcc5796f1086d3c6f27d78d8332b850c2fe69a3455c63691aa6a2"
+  },
+  "M5_s1": {
+   "heldout": [
+    "NO_FAULT3",
+    "FAULT_M5_5",
+    "FAULT_M5_10"
+   ],
+   "severity_macro_f1": 0.6626,
+   "per_flight": {
+    "FAULT_M5_10": {
+     "k": 962,
+     "n": 1545,
+     "p": 0.6227,
+     "wilson95": [
+      0.5982,
+      0.6465
+     ]
+    },
+    "FAULT_M5_5": {
+     "k": 345,
+     "n": 834,
+     "p": 0.4137,
+     "wilson95": [
+      0.3807,
+      0.4474
+     ]
+    },
+    "NO_FAULT3": {
+     "k": 1213,
+     "n": 1254,
+     "p": 0.9673,
+     "wilson95": [
+      0.9559,
+      0.9758
+     ]
+    }
+   },
+   "checkpoint": "lomo_runs/M5_s1/last.pt",
+   "checkpoint_sha256": "f9c21f62d5da519484596f8ecfed68b0de9a7bfdbda1c2edb2bb50f2342a8c80"
+  },
+  "M5_s2": {
+   "heldout": [
+    "NO_FAULT3",
+    "FAULT_M5_5",
+    "FAULT_M5_10"
+   ],
+   "severity_macro_f1": 0.5779,
+   "per_flight": {
+    "FAULT_M5_10": {
+     "k": 517,
+     "n": 1545,
+     "p": 0.3346,
+     "wilson95": [
+      0.3115,
+      0.3585
+     ]
+    },
+    "FAULT_M5_5": {
+     "k": 477,
+     "n": 834,
+     "p": 0.5719,
+     "wilson95": [
+      0.5381,
+      0.6051
+     ]
+    },
+    "NO_FAULT3": {
+     "k": 1206,
+     "n": 1254,
+     "p": 0.9617,
+     "wilson95": [
+      0.9496,
+      0.971
+     ]
+    }
+   },
+   "checkpoint": "lomo_runs_adr0022/M5_s2/last.pt",
+   "checkpoint_sha256": "3525c82cf587d901b5896dfac0bc59fafb50bbdc6551e5503598851d7ba365b7"
+  },
+  "M5_s3": {
+   "heldout": [
+    "NO_FAULT3",
+    "FAULT_M5_5",
+    "FAULT_M5_10"
+   ],
+   "severity_macro_f1": 0.6984,
+   "per_flight": {
+    "FAULT_M5_10": {
+     "k": 1028,
+     "n": 1545,
+     "p": 0.6654,
+     "wilson95": [
+      0.6415,
+      0.6885
+     ]
+    },
+    "FAULT_M5_5": {
+     "k": 389,
+     "n": 834,
+     "p": 0.4664,
+     "wilson95": [
+      0.4328,
+      0.5004
+     ]
+    },
+    "NO_FAULT3": {
+     "k": 1197,
+     "n": 1254,
+     "p": 0.9545,
+     "wilson95": [
+      0.9416,
+      0.9648
+     ]
+    }
+   },
+   "checkpoint": "lomo_runs_adr0022/M5_s3/last.pt",
+   "checkpoint_sha256": "12ef1d46e9d44f97b9f9c1580120402b40d390e3532e9e35bdb18ecb65a27a63"
+  },
+  "M6_s1": {
+   "heldout": [
+    "NO_FAULT1",
+    "FAULT_M6_5",
+    "FAULT_M6_10"
+   ],
+   "severity_macro_f1": 0.5724,
+   "per_flight": {
+    "FAULT_M6_10": {
+     "k": 1008,
+     "n": 1548,
+     "p": 0.6512,
+     "wilson95": [
+      0.6271,
+      0.6745
+     ]
+    },
+    "FAULT_M6_5": {
+     "k": 793,
+     "n": 906,
+     "p": 0.8753,
+     "wilson95": [
+      0.8522,
+      0.8952
+     ]
+    },
+    "NO_FAULT1": {
+     "k": 177,
+     "n": 705,
+     "p": 0.2511,
+     "wilson95": [
+      0.2205,
+      0.2844
+     ]
+    }
+   },
+   "checkpoint": "lomo_runs/M6_s1/last.pt",
+   "checkpoint_sha256": "2733a47a3489d549faacfc6bda6e87d5904b18a535267f16bcbe4a6611755b68"
+  },
+  "M6_s2": {
+   "heldout": [
+    "NO_FAULT1",
+    "FAULT_M6_5",
+    "FAULT_M6_10"
+   ],
+   "severity_macro_f1": 0.4743,
+   "per_flight": {
+    "FAULT_M6_10": {
+     "k": 794,
+     "n": 1548,
+     "p": 0.5129,
+     "wilson95": [
+      0.488,
+      0.5378
+     ]
+    },
+    "FAULT_M6_5": {
+     "k": 825,
+     "n": 906,
+     "p": 0.9106,
+     "wilson95": [
+      0.8902,
+      0.9275
+     ]
+    },
+    "NO_FAULT1": {
+     "k": 95,
+     "n": 705,
+     "p": 0.1348,
+     "wilson95": [
+      0.1115,
+      0.1619
+     ]
+    }
+   },
+   "checkpoint": "lomo_runs_adr0022/M6_s2/last.pt",
+   "checkpoint_sha256": "a14e066318197348cd207c0b37e6d03fb3b2b0e98b71c2f62eed952aef950472"
+  },
+  "M6_s3": {
+   "heldout": [
+    "NO_FAULT1",
+    "FAULT_M6_5",
+    "FAULT_M6_10"
+   ],
+   "severity_macro_f1": 0.6106,
+   "per_flight": {
+    "FAULT_M6_10": {
+     "k": 1229,
+     "n": 1548,
+     "p": 0.7939,
+     "wilson95": [
+      0.7731,
+      0.8133
+     ]
+    },
+    "FAULT_M6_5": {
+     "k": 748,
+     "n": 906,
+     "p": 0.8256,
+     "wilson95": [
+      0.7995,
+      0.8489
+     ]
+    },
+    "NO_FAULT1": {
+     "k": 179,
+     "n": 705,
+     "p": 0.2539,
+     "wilson95": [
+      0.2232,
+      0.2873
+     ]
+    }
+   },
+   "checkpoint": "lomo_runs_adr0022/M6_s3/last.pt",
+   "checkpoint_sha256": "c9979020f18e743e8fb400c0b66fcad6caaf9b5c81fa5daf1bf7a53187b61cb8"
+  }
+ },
+ "summary": {
+  "per_seed": {
+   "1": {
+    "median": 0.5724,
+    "min": 0.3317,
+    "max": 0.8272
+   },
+   "2": {
+    "median": 0.514,
+    "min": 0.3367,
+    "max": 0.8461
+   },
+   "3": {
+    "median": 0.6106,
+    "min": 0.3241,
+    "max": 0.8515
+   }
+  },
+  "per_fold": {
+   "M1": {
+    "per_seed": {
+     "1": 0.3317,
+     "2": 0.3367,
+     "3": 0.3241
+    },
+    "mean": 0.3308,
+    "sd": 0.0063,
+    "range": 0.0126,
+    "near_chance": true,
+    "per_flight_accuracy": {
+     "FAULT_M1_10": {
+      "mean": 0.1024,
+      "sd": 0.0229
+     },
+     "FAULT_M1_5": {
+      "mean": 0.8034,
+      "sd": 0.0133
+     },
+     "NO_FAULT1": {
+      "mean": 0.2615,
+      "sd": 0.0171
+     }
+    }
+   },
+   "M2": {
+    "per_seed": {
+     "1": 0.4883,
+     "2": 0.514,
+     "3": 0.4926
+    },
+    "mean": 0.4983,
+    "sd": 0.0138,
+    "range": 0.0257,
+    "near_chance": false,
+    "per_flight_accuracy": {
+     "FAULT_M2_10": {
+      "mean": 0.5923,
+      "sd": 0.0513
+     },
+     "FAULT_M2_5": {
+      "mean": 0.084,
+      "sd": 0.0163
+     },
+     "NO_FAULT2": {
+      "mean": 0.9297,
+      "sd": 0.0074
+     }
+    }
+   },
+   "M3": {
+    "per_seed": {
+     "1": 0.8272,
+     "2": 0.8461,
+     "3": 0.8515
+    },
+    "mean": 0.8416,
+    "sd": 0.0128,
+    "range": 0.0243,
+    "near_chance": false,
+    "per_flight_accuracy": {
+     "FAULT_M3_10": {
+      "mean": 0.8533,
+      "sd": 0.0153
+     },
+     "FAULT_M3_5": {
+      "mean": 0.8151,
+      "sd": 0.0254
+     },
+     "NO_FAULT4": {
+      "mean": 0.8592,
+      "sd": 0.0145
+     }
+    }
+   },
+   "M5": {
+    "per_seed": {
+     "1": 0.6626,
+     "2": 0.5779,
+     "3": 0.6984
+    },
+    "mean": 0.6463,
+    "sd": 0.0619,
+    "range": 0.1205,
+    "near_chance": false,
+    "per_flight_accuracy": {
+     "FAULT_M5_10": {
+      "mean": 0.5409,
+      "sd": 0.1799
+     },
+     "FAULT_M5_5": {
+      "mean": 0.484,
+      "sd": 0.0806
+     },
+     "NO_FAULT3": {
+      "mean": 0.9612,
+      "sd": 0.0064
+     }
+    }
+   },
+   "M6": {
+    "per_seed": {
+     "1": 0.5724,
+     "2": 0.4743,
+     "3": 0.6106
+    },
+    "mean": 0.5524,
+    "sd": 0.0703,
+    "range": 0.1363,
+    "near_chance": false,
+    "per_flight_accuracy": {
+     "FAULT_M6_10": {
+      "mean": 0.6527,
+      "sd": 0.1405
+     },
+     "FAULT_M6_5": {
+      "mean": 0.8705,
+      "sd": 0.0427
+     },
+     "NO_FAULT1": {
+      "mean": 0.2133,
+      "sd": 0.068
+     }
+    }
+   }
+  },
+  "primary_M_median_of_seed_means": 0.5524,
+  "seed_medians_mean": 0.5657,
+  "seed_medians_sd": 0.0487,
+  "all_runs_mean": 0.5739,
+  "all_runs_sd": 0.1782,
+  "all_runs_min": 0.3241,
+  "all_runs_max": 0.8515,
+  "n_runs": 15,
+  "folds_with_mean_ge_test": 1,
+  "max_fold_seed_range": 0.1363,
+  "fold_of_max_range": "M6",
+  "large_seed_variability_note": false,
+  "rule_outcome": "K1",
+  "rule": "M <= 0.65: K1 (single-seed reading holds: weak cross-motor generalisation, test 0.802 optimistic); M >= 0.75: K2 (single seed was too pessimistic); otherwise K3 (intermediate). Note if any fold seed range > 0.15.",
+  "test_reference_macro_f1": 0.802
+ },
+ "seconds": 106.2
+}
