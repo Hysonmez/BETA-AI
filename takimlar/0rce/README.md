@@ -16,7 +16,7 @@ Her satırın kanıtı repoda commit'li bir dosyadır; sayılar o dosyalardaki d
 | Sensör | Kartın kendi ICM-20948 IMU'su (SPI), kartta 375,0 Hz ölçüldü; ek donanım yok | [`imu_ilk_okuma.txt`](benchmarks/o1_2026-12-11/imu_ilk_okuma.txt) |
 | Demo videosu | Gerçek O1'de tek çekim, 64 s: <https://youtu.be/DUqiuAoEDVY>. Uzaktan erişim oturumunun ekran kaydıdır, kart görüntüde görünmez; anlatım sesi sonradan eklendi. Karta dokunulamadığı için uyarım IMU'nun öz-testidir ve ekranda "simüle" diye belirtilir | [Çekim özeti](benchmarks/o1_2026-12-14/OZET.md) |
 | Yük altında gerçek zamanlılık (ADR-0031) | TIDL'de R1–R4 geçti: CPU yükü altında pencere gecikmesi p99 **11,62 ms** (çekirdek sabitleme + RT) ↔ 28,60 ms (varsayılan). Genel karar **EKSİK**: CPU'nun bir hücresi geçersiz, yeniden koşulmalı | [`rt_yuk/OZET.md`](benchmarks/o1_2026-12-16/rt_yuk/OZET.md) |
-| Test ve ön kayıt | 875 otomatik test geçiyor; 33 ADR (kararlar ve sonuç görülmeden yazılmış deney kuralları; olumsuz sonuçlar da yazılı) | [TESTING.md](docs/TESTING.md), [docs/adr/](docs/adr/README.md) |
+| Test ve ön kayıt | 914 otomatik test geçiyor; 33 ADR (kararlar ve sonuç görülmeden yazılmış deney kuralları; olumsuz sonuçlar da yazılı) | [TESTING.md](docs/TESTING.md), [docs/adr/](docs/adr/README.md) |
 
 **Sınır:** eğitim tek bir kamuya açık veri setine (UAV-FD, tek drone) dayanır; görülmemiş motorda çapraz doğrulama
 (LOMO) gerçek veri F1'i resmî tanımda 0,58 (test 0,925), şiddet başlığı 0,55 (test 0,802) verir; test başlıkları iyimser; sensör
