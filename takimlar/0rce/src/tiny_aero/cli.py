@@ -76,6 +76,9 @@ def _cpu_list(v: str):
         raise argparse.ArgumentTypeError(str(exc)) from None
 
 
+RT_PRIORITY_WARN_ABOVE = 50  # default priority of threaded IRQ handlers on PREEMPT_RT kernels (ADR-0031)
+
+
 def _rt_priority(v: str) -> int:
     try:
         n = int(v)
@@ -167,13 +170,18 @@ def rt_requested(a) -> bool:
 
 
 def apply_live_rt(a) -> Optional[dict]:
-    """ADR-0031: apply --cpu-affinity / --rt-priority to the calling (main) thread BEFORE the model and the sensor
-    reader thread exist, so every thread created afterwards inherits them. Returns the settings record for the log
+    """ADR-0031: apply --cpu-affinity / --rt-priority BEFORE the model and the sensor reader thread exist, to the
+    main thread and every thread already running (e.g. a BLAS pool started at numpy import); threads created
+    afterwards inherit them. Returns the settings record for the log
     (None when no ADR-0031 option was given). A setting that cannot be applied is reported, never fatal."""
     if not rt_requested(a):
         return None
     from .rt import apply_rt_settings, describe
 
+    if a.rt_priority is not None and a.rt_priority > RT_PRIORITY_WARN_ABOVE:
+        print(f"[tiny-aero] WARNING: --rt-priority {a.rt_priority} is above {RT_PRIORITY_WARN_ABOVE}: on a PREEMPT_RT "
+              "kernel the threaded IRQ handlers (SPI included) run at SCHED_FIFO 50, so this can starve the sensor "
+              "bus and other kernel work", file=sys.stderr)
     applied = apply_rt_settings(a.cpu_affinity, a.rt_priority)
     for line in describe(applied):
         print(line, file=sys.stderr)

@@ -94,13 +94,23 @@ stop_load() {
         rm -f "$LOADPIDFILE"
     fi
 }
-cleanup() { stop_load; }
+LIVEPID=""
+stop_live() {  # the live run of the current cell, if a signal interrupted the wait for it
+    if [ -n "$LIVEPID" ]; then
+        kill -TERM "$LIVEPID" 2>/dev/null || true
+        wait "$LIVEPID" 2>/dev/null || true
+        LIVEPID=""
+    fi
+}
+cleanup() { stop_live; stop_load; }
 trap cleanup EXIT
-trap 'exit 130' INT TERM
+trap 'exit 130' INT TERM   # the live run waits in "wait" (below), so the trap fires at once, not after the cell
 
 {
     echo "tarih: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
     echo "kernel: $(uname -srm)"
+    echo "uname -v: $(uname -v)"   # PREEMPT / PREEMPT_RT: needed to read R1/R4 (threaded IRQs at FIFO 50 on RT)
+    echo "realtime: $(cat /sys/kernel/realtime 2>/dev/null || echo yok)"
     grep -E '^PRETTY_NAME=' /etc/os-release 2>/dev/null || true
     echo "python: $($PY --version 2>&1)"
     echo "edgeai paketi: $(dpkg-query -W -f='${Package} ${Version}' t3-gem-o1-edgeai 2>/dev/null || echo yok)"
@@ -147,8 +157,12 @@ run_cell() {  # run_cell <yük> <arka uç> <kip>
     fi
     command -v timeout >/dev/null 2>&1 && to="timeout -k 10 $((CELL_S + 120))"
     $to $PY -m tiny_aero live --backend "$be" --imu-read-mode fifo --seconds "$CELL_S" --quiet --latency-stats \
-        --resource-interval 5 ${extra[@]+"${extra[@]}"} --log "$OUT/$cell.jsonl" > "$OUT/${cell}_konsol.txt" 2>&1
+        --resource-interval 5 ${extra[@]+"${extra[@]}"} --log "$OUT/$cell.jsonl" > "$OUT/${cell}_konsol.txt" 2>&1 \
+        < /dev/null &
+    LIVEPID=$!
+    wait "$LIVEPID"
     rc=$?
+    LIVEPID=""
     stop_load
     grep -E 'WARNING|ERROR|HATA' "$OUT/${cell}_konsol.txt" | head -3 | sed 's/^/   /'
     if [ "$rc" -eq 0 ]; then STEPS+=("| $cell | tamam |"); else STEPS+=("| $cell | HATA (kod $rc) |"); fi

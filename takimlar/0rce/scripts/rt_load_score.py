@@ -31,6 +31,9 @@ MODES = ("varsayilan", "rt")
 ORDER = [f"{ld}_{b}_{m}" for b in BACKENDS for ld in LOADS for m in MODES]  # pre-registered run order
 REQUIRED = [f"yuk_{b}_{m}" for b in BACKENDS for m in ("rt", "varsayilan")]
 MIN_WINDOW_SHARE = 0.9
+# G1: numbers R1-R3 read; a missing/non-numeric one makes the cell invalid (EKSİK), never a failed rule (KALDI)
+REQUIRED_NUMBERS = ("fifo_resets", "read_errors", "dropped", "queue_overflow", "gecersiz_pencere", "win_p99_ms",
+                    "deadline_misses", "hop_ms")
 R3_SHARE = 0.5
 R4_ABS_MS = 1.0
 R4_REL = 0.10
@@ -38,7 +41,8 @@ RULE = ("ADR-0031 (pre-registered): per backend B in {tidl, cpu}, Y = yuk_B_rt, 
         "R1: Y sensor_stats fifo_resets = read_errors = dropped = 0 and queue_overflow = 0; "
         "R2: Y invalid_windows = 0; R3: Y win_p99_ms <= 0.5 x hop_ms and deadline_misses = 0; "
         "R4: win_p99(Y) <= win_p99(D) + max(1.0 ms, 0.10 x win_p99(D)). KALDI if any rule fails on a valid cell, "
-        "else EKSİK if a required cell is missing/invalid, else GEÇTİ. Cell validity G1-G6 (docs/adr/0031).")
+        "else EKSİK if a required cell is missing/invalid (missing numbers included), else GEÇTİ. Cell validity G1-G6 "
+        "(docs/adr/0031).")
 
 
 def _read_jsonl(path: Path) -> List[dict]:
@@ -105,6 +109,9 @@ def validity(cell: str, m: Dict[str, object], load: Optional[dict], mx: dict, al
     why = []
     if not m["identity_var"] or m["summary_sayisi"] != 1 or m["hata"] is not None:
         why.append(f"G1: identity={m['identity_var']} summary={m['summary_sayisi']} error={m['hata']}")
+    absent = [k for k in REQUIRED_NUMBERS if _num(m.get(k)) is None]
+    if absent:  # a measurement gap is no observed failure: the cell cannot be scored (EKSİK, not KALDI)
+        why.append(f"G1: sayı olmayan/eksik ölçü: {', '.join(absent)}")
     src = str(m["kaynak"] or "")
     sim = src.startswith("dryrun-sim:")
     if (sim and not allow_sim) or "+inject" in src or "+selftest" in src or not src:
@@ -121,6 +128,10 @@ def validity(cell: str, m: Dict[str, object], load: Optional[dict], mx: dict, al
     aff, pri = rt.get("cpu_affinity"), rt.get("rt_priority")
     if mode == "rt":
         c = int(mx["cikarim_cekirdegi"])
+        for name, blk in (("sabitleme", aff), ("SCHED_FIFO", pri)):
+            if isinstance(blk, dict) and blk.get("applied") and not _all_threads(blk):
+                why.append(f"G5: {name} çalışan tüm iş parçacıklarına uygulanmadı (diğer={blk.get('other_threads')} "
+                           f"uygulanan={blk.get('other_threads_applied')} {blk.get('other_thread_errors')})")
         if not (isinstance(aff, dict) and aff.get("applied") and aff.get("effective") == [c]):
             why.append(f"G5: sabitleme [{c}] uygulanmadı ({(aff or {}).get('error') if isinstance(aff, dict) else aff})")
         if not (isinstance(pri, dict) and pri.get("applied") and pri.get("effective_policy") == "SCHED_FIFO"
@@ -146,7 +157,13 @@ def validity(cell: str, m: Dict[str, object], load: Optional[dict], mx: dict, al
 
 
 def _num(v) -> Optional[float]:
-    return float(v) if isinstance(v, (int, float)) else None
+    return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+
+
+def _all_threads(blk: dict) -> bool:
+    """G5: the setting reached every thread that was already running (counts written by tiny_aero.rt)."""
+    n, ok = blk.get("other_threads"), blk.get("other_threads_applied")
+    return isinstance(n, int) and isinstance(ok, int) and ok == n
 
 
 def rules_r1_r3(m: Dict[str, object]) -> Dict[str, dict]:

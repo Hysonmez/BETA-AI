@@ -127,11 +127,75 @@ def test_success_records_effective_settings(monkeypatch):
         sched_priority = 50
 
     monkeypatch.setattr(os, "sched_getparam", lambda _p: Param(), raising=False)
+    monkeypatch.setattr(rt, "_other_thread_ids", lambda: [])
     out = rt.apply_rt_settings([3], 50)
-    assert out["cpu_affinity"] == {"requested": [3], "applied": True, "effective": [3], "error": None}
+    assert out["cpu_affinity"] == {"requested": [3], "applied": True, "effective": [3], "error": None,
+                                   "other_threads": 0, "other_threads_applied": 0, "other_thread_errors": []}
     assert out["rt_priority"]["applied"] and out["rt_priority"]["effective_policy"] == "SCHED_FIFO"
     assert out["rt_priority"]["effective_priority"] == 50
     assert rt.describe(out)[0].startswith("[tiny-aero] CPU affinity: [3]")
+
+
+def test_settings_reach_threads_that_already_run(monkeypatch):
+    """sched_setaffinity(0)/sched_setscheduler(0) change the caller only: existing threads (e.g. a BLAS pool started
+    at numpy import) get the same setting one by one, and the counts go to the log."""
+    calls = []
+
+    def set_aff(tid, cpus):
+        if tid == 12:
+            raise ProcessLookupError(3, "No such process")  # ended meanwhile: not counted
+        calls.append(("aff", tid, frozenset(cpus)))
+
+    def set_sched(tid, pol, prm):
+        if tid == 13:
+            raise PermissionError(1, "Operation not permitted")
+        calls.append(("rt", tid, pol, prm))
+
+    monkeypatch.setattr(os, "sched_setaffinity", set_aff, raising=False)
+    monkeypatch.setattr(os, "sched_getaffinity", lambda _p: {3}, raising=False)
+    monkeypatch.setattr(os, "sched_setscheduler", set_sched, raising=False)
+    monkeypatch.setattr(os, "SCHED_FIFO", 1, raising=False)
+    monkeypatch.setattr(os, "sched_param", lambda p: p, raising=False)
+    monkeypatch.delattr(os, "sched_getscheduler", raising=False)
+    monkeypatch.setattr(rt, "_other_thread_ids", lambda: [11, 12, 13])
+    out = rt.apply_rt_settings([3], 50)
+    aff, pri = out["cpu_affinity"], out["rt_priority"]
+    assert ("aff", 0, frozenset({3})) in calls and ("aff", 11, frozenset({3})) in calls
+    assert (aff["other_threads"], aff["other_threads_applied"]) == (2, 2)
+    assert (pri["other_threads"], pri["other_threads_applied"]) == (3, 2) and "tid 13" in pri["other_thread_errors"][0]
+    lines = rt.describe(out)
+    assert "also 2 already running thread(s)" in lines[0] and "only 2/3" in lines[1]
+
+
+def test_other_threads_not_touched_when_the_main_thread_fails(monkeypatch):
+    def deny(*_a):
+        raise PermissionError(1, "Operation not permitted")
+
+    monkeypatch.setattr(os, "sched_setaffinity", deny, raising=False)
+    monkeypatch.delattr(os, "sched_getaffinity", raising=False)
+    monkeypatch.setattr(rt, "_other_thread_ids", lambda: pytest.fail("must not be called"))
+    out = rt.apply_cpu_affinity([3])
+    assert out["applied"] is False and "other_threads" not in out
+
+
+def test_other_thread_ids_excludes_the_caller():
+    ids = rt._other_thread_ids()
+    if not Path("/proc/self/task").is_dir():
+        assert ids is None
+        return
+    import threading
+
+    assert threading.get_native_id() not in ids
+
+
+def test_high_rt_priority_warns(monkeypatch, capsys):
+    monkeypatch.setattr(rt, "apply_rt_settings", lambda _c, _p: {"cpu_affinity": None, "rt_priority": None})
+    a = cli.build_parser().parse_args(["live", "--rt-priority", "80"])
+    cli.apply_live_rt(a)
+    assert "above 50" in capsys.readouterr().err
+    a = cli.build_parser().parse_args(["live", "--rt-priority", "50"])
+    cli.apply_live_rt(a)
+    assert "above 50" not in capsys.readouterr().err
 
 
 def test_resource_sampler_fields():
@@ -294,9 +358,10 @@ def _rt_block(mode):
     if mode != "rt":
         return {"cpu_affinity": None, "rt_priority": None, "latency_stats": True, "resource_interval_s": 5.0,
                 "imu_read_mode": "fifo", "sensor_chain": "dlpf", "stride": 32, "hop_ms": 85.333}
-    return {"cpu_affinity": {"requested": [3], "applied": True, "effective": [3], "error": None},
+    th = {"other_threads": 2, "other_threads_applied": 2, "other_thread_errors": []}
+    return {"cpu_affinity": {"requested": [3], "applied": True, "effective": [3], "error": None, **th},
             "rt_priority": {"requested": 50, "policy": "SCHED_FIFO", "applied": True, "effective_policy": "SCHED_FIFO",
-                            "effective_priority": 50, "error": None},
+                            "effective_priority": 50, "error": None, **th},
             "latency_stats": True, "resource_interval_s": 5.0, "imu_read_mode": "fifo", "sensor_chain": "dlpf",
             "stride": 32, "hop_ms": 85.333}
 
@@ -378,6 +443,39 @@ def test_score_invalid_cell_gives_incomplete(tmp_path, cell, over, why):
     k = json.loads((d / "karar.json").read_text())
     assert k["karar"] == "EKSİK" and cell in k["eksik_hucreler"]
     assert any(w.startswith(why) for w in k["hucreler"][cell]["gecersizlik"])
+
+
+def test_score_rt_must_reach_every_running_thread(tmp_path):
+    blk = _rt_block("rt")
+    blk["cpu_affinity"] = {**blk["cpu_affinity"], "other_threads_applied": 1}
+    d = _full(tmp_path / "th", yuk_tidl_rt={"rt_block": blk})
+    assert rs.main([str(d)]) == 3
+    k = json.loads((d / "karar.json").read_text())
+    assert any(w.startswith("G5: sabitleme çalışan tüm") for w in k["hucreler"]["yuk_tidl_rt"]["gecersizlik"])
+    blk["cpu_affinity"] = {**blk["cpu_affinity"], "other_threads": None, "other_threads_applied": None}
+    d = _full(tmp_path / "th2", yuk_tidl_rt={"rt_block": blk})
+    assert rs.main([str(d)]) == 3  # thread coverage unknown: cannot be scored
+
+
+@pytest.mark.parametrize("drop", ["sensor_stats", "queue_overflow", "win_p99_ms", "deadline_misses",
+                                  "invalid_windows", "hop_ms", "fifo_resets"])
+def test_score_missing_numbers_are_incomplete_not_fail(tmp_path, drop):
+    d = _full(tmp_path / "n")
+    p = d / "yuk_cpu_rt.jsonl"
+    recs = [json.loads(x) for x in p.read_text().splitlines()]
+    for r in recs:
+        if r["kind"] == "summary":
+            if drop == "fifo_resets":
+                r["sensor_stats"].pop("fifo_resets")
+            else:
+                r.pop(drop)
+        if r["kind"] == "rt_settings" and drop == "hop_ms":
+            r.pop("hop_ms")
+    p.write_text("\n".join(json.dumps(r) for r in recs) + "\n")
+    assert rs.main([str(d)]) == 3
+    k = json.loads((d / "karar.json").read_text())
+    assert k["karar"] == "EKSİK" and not k["kalan_kurallar"]
+    assert any(w.startswith("G1: sayı olmayan") for w in k["hucreler"]["yuk_cpu_rt"]["gecersizlik"])
 
 
 def test_score_missing_cell_and_failure_gives_fail(tmp_path):
@@ -478,6 +576,54 @@ def test_board_pending_runs_all_continues_on_failure_and_writes_marker(tmp_path)
     ozet = (tmp_path / "bo" / "bekleyen" / "OZET.md").read_text()
     assert "KURU ÇALIŞTIRMA" in ozet and "| sensor_fault | ADR-0029 | 1 |" in ozet and "## board_rt_load_check.sh ozet" in ozet
     assert "args: --dry-run" in (tmp_path / "bo" / "bekleyen" / "rt_load_konsol.txt").read_text()
+
+
+def test_board_pending_board_run_needs_a_long_slot(tmp_path):
+    sd = _fake_scripts(tmp_path / "sd", {n: 0 for n in ("board_chain_v2_check.sh", "board_sensor_fault_check.sh",
+                                                        "board_consistency_check.sh", "board_rt_load_check.sh")})
+    env = _pending_env(tmp_path, sd)
+    r = subprocess.run(["bash", str(SCRIPTS / "board_pending.sh")], capture_output=True, text=True, env=env,
+                       timeout=30)
+    assert r.returncode == 2 and "2 saatlik" in r.stderr and "board_rt_load_check.sh" in r.stderr
+    assert not (tmp_path / "p.done").exists() and not (tmp_path / "p.pid").exists()
+    # a shortened run that fits one hour starts without the flag
+    r = subprocess.run(["bash", str(SCRIPTS / "board_pending.sh"), "--skip-chain-v2", "--skip-sensor-fault"],
+                       capture_output=True, text=True, env=env, timeout=60)
+    assert r.returncode == 0, r.stderr
+    r = subprocess.run(["bash", str(SCRIPTS / "board_pending.sh"), "--randevu-2saat"], capture_output=True,
+                       text=True, env=env, timeout=60)
+    assert r.returncode == 0, r.stderr
+    assert "durum: tamam" in (tmp_path / "p.done").read_text()
+
+
+def test_board_pending_stops_the_running_step_at_once(tmp_path):
+    """TERM to the pending runner reaches the running step (and its children) right away; the step's own cleanup
+    runs and the marker says "kesildi". Before, bash ran the trap only after the foreground step ended."""
+    sd = tmp_path / "sd"
+    sd.mkdir()
+    flag = tmp_path / "cleanup_ran"
+    child_pid = tmp_path / "child.pid"
+    (sd / "board_chain_v2_check.sh").write_text(
+        "#!/usr/bin/env bash\n"
+        f"trap 'echo temizlik > \"{flag}\"' EXIT\ntrap 'exit 130' INT TERM\n"
+        f"sleep 60 & echo $! > \"{child_pid}\"\nwait\n")
+    for n in ("board_sensor_fault_check.sh", "board_consistency_check.sh", "board_rt_load_check.sh"):
+        (sd / n).write_text("#!/usr/bin/env bash\nexit 0\n")
+    p = subprocess.Popen(["bash", str(SCRIPTS / "board_pending.sh"), "--dry-run"], env=_pending_env(tmp_path, sd),
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    try:
+        assert _wait_file(child_pid, timeout=20)
+        t0 = time.monotonic()
+        p.send_signal(signal.SIGTERM)
+        assert p.wait(timeout=20) == 130
+        assert time.monotonic() - t0 < 15
+    finally:
+        if p.poll() is None:
+            p.kill()
+    assert flag.is_file()
+    assert not _alive(int(child_pid.read_text()))
+    done = (tmp_path / "p.done").read_text()
+    assert "durum: kesildi" in done and "sensor_fault=calismadi" in done
 
 
 def test_board_pending_refuses_a_second_run(tmp_path):

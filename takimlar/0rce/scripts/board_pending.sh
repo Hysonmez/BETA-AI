@@ -1,11 +1,21 @@
 #!/usr/bin/env bash
 # Bekleyen kart denetimlerini TEK komutla sırayla çalıştırır (biri kalsa da devam eder). Tahmini ~70 dk, en çok ~90 dk.
 #
+# RANDEVU: en az 2 saatlik randevu gerekir (~70-90 dk + remote_session.sh --setup ~5 dk, olası reboot; her randevunun
+# son 5 dk'sı sıfırlamaya ayrılır). 1 saatlik randevuda bunu DEĞİL, yalnızca
+# `sudo bash scripts/board_rt_load_check.sh` (~20 dk) çalıştırın. Kart koşusu bu yüzden --randevu-2saat ister;
+# toplam tahmin 50 dk'yı aşıyorsa bayraksız başlamaz (--dry-run ve --skip-* ile kısaltılmış koşu hariç).
+#
 #   sudo bash scripts/remote_session.sh --setup           # önce, her randevuda (Edge AI paketi; gerekirse reboot)
-#   sudo bash scripts/board_pending.sh                    # hepsi, ön planda; kart masada HAREKETSİZ durmalı
-#   sudo bash scripts/board_pending.sh --detach           # arka planda (ssh kopsa da sürer); günlük: /tmp/tiny-aero-pending.log
+#   sudo bash scripts/board_pending.sh --randevu-2saat    # hepsi, ön planda; kart masada HAREKETSİZ durmalı
+#   sudo bash scripts/board_pending.sh --randevu-2saat --detach   # arka planda (ssh kopsa da sürer);
+#                                                         # günlük: /tmp/tiny-aero-pending.log
 #   bash scripts/board_pending.sh --dry-run               # kart olmadan: her betiğin kendi --dry-run'ı; SİMÜLASYON
 #   ... --skip-chain-v2 --skip-sensor-fault --skip-consistency --skip-rt-load   # adım atla
+#
+# Durdurma: ön planda Ctrl-C; --detach ile `sudo kill $(cat /tmp/tiny-aero-pending.pid)`. Sinyal o an çalışan adımın
+# süreç grubuna (adım betiği, canlı koşu, yük üreteci) TERM olarak iletilir, adımın kendi temizliği (yükü durdurma)
+# biter, sonra bitiş işareti "durum: kesildi" ile yazılır. Kalan adımlar çalışmaz.
 #
 # Adımlar (sırayla; her birinin kendi çıktı klasörü, karar.json/OZET.md'si vardır):
 #   1. chain_v2      scripts/board_chain_v2_check.sh       ADR-0027, ~29 dk (en çok 45)
@@ -32,13 +42,14 @@ LOG="${TINY_AERO_PENDING_LOG:-/tmp/tiny-aero-pending.log}"
 cd "$HERE"
 usage() { awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' "$SELF"; }
 
-DRY=0; DETACH=0
+DRY=0; DETACH=0; LONG_SLOT=0
 SKIP_chain_v2=0; SKIP_sensor_fault=0; SKIP_consistency=0; SKIP_rt_load=0
 ARGS=()
 while [ $# -gt 0 ]; do
     case "$1" in
         --dry-run) DRY=1; ARGS+=("$1") ;;
         --detach) DETACH=1 ;;
+        --randevu-2saat) LONG_SLOT=1; ARGS+=("$1") ;;
         --skip-chain-v2) SKIP_chain_v2=1; ARGS+=("$1") ;;
         --skip-sensor-fault) SKIP_sensor_fault=1; ARGS+=("$1") ;;
         --skip-consistency) SKIP_consistency=1; ARGS+=("$1") ;;
@@ -48,6 +59,23 @@ while [ $# -gt 0 ]; do
     esac
     shift
 done
+
+NAMES=(chain_v2 sensor_fault consistency rt_load)
+SCRIPTS=(board_chain_v2_check.sh board_sensor_fault_check.sh board_consistency_check.sh board_rt_load_check.sh)
+ADRS=(ADR-0027 ADR-0029 ADR-0030 ADR-0031)
+EST_MIN=(29 8 9 18)   # typical minutes per step (header); the slot check uses these
+PLAN_MIN=0
+for i in "${!NAMES[@]}"; do
+    skip_var="SKIP_${NAMES[$i]}"
+    [ "${!skip_var}" -eq 1 ] || PLAN_MIN=$((PLAN_MIN + EST_MIN[i]))
+done
+SLOT_LIMIT_MIN=50   # 1 h slot - setup (~5 min) - reset reserve (5 min)
+if [ "$DRY" -eq 0 ] && [ "$PLAN_MIN" -gt "$SLOT_LIMIT_MIN" ] && [ "$LONG_SLOT" -eq 0 ]; then
+    echo "HATA: seçilen adımlar ~$PLAN_MIN dk sürer (en çok ~90); 1 saatlik randevuya sığmaz." >&2
+    echo "  En az 2 saatlik randevuda: sudo bash scripts/board_pending.sh --randevu-2saat" >&2
+    echo "  1 saatlik randevuda yalnızca: sudo bash scripts/board_rt_load_check.sh (~20 dk)" >&2
+    exit 2
+fi
 
 running() {  # a previous run still alive?
     local p
@@ -82,9 +110,6 @@ mkdir -p "$OUT"
 
 rm -f "$DONE"
 echo "$$" > "$PIDFILE"
-NAMES=(chain_v2 sensor_fault consistency rt_load)
-SCRIPTS=(board_chain_v2_check.sh board_sensor_fault_check.sh board_consistency_check.sh board_rt_load_check.sh)
-ADRS=(ADR-0027 ADR-0029 ADR-0030 ADR-0031)
 RC=(calismadi calismadi calismadi calismadi); DUR=("" "" "" ""); OUTDIR=("" "" "" "")   # indexed like NAMES (bash 3 ok)
 STATE=kesildi
 T0=$(date +%s)
@@ -132,8 +157,18 @@ finish() {
     head -20 "$OUT/OZET.md"
     echo "birleşik özet: $OUT/OZET.md; bitiş işareti: $DONE"
 }
+CHILD=""; TEEPID=""; FIFO=""
+stop_step() {  # forward the signal to the running step's process group, let its own cleanup finish, then stop
+    if [ -n "$CHILD" ]; then
+        kill -TERM -- "-$CHILD" 2>/dev/null || kill -TERM "$CHILD" 2>/dev/null || true
+        wait "$CHILD" 2>/dev/null || true
+    fi
+    [ -n "$TEEPID" ] && wait "$TEEPID" 2>/dev/null
+    [ -n "$FIFO" ] && rm -f "$FIFO"
+    exit 130
+}
 trap finish EXIT
-trap 'exit 130' INT TERM HUP
+trap stop_step INT TERM HUP
 
 echo "== bekleyen kart denetimleri: ${NAMES[*]} (tahmini ~70 dk; kart HAREKETSİZ kalmalı)"
 for i in "${!NAMES[@]}"; do
@@ -143,8 +178,23 @@ for i in "${!NAMES[@]}"; do
     echo "== $(date +%H:%M:%S) $nm ($sc, ${ADRS[$i]})"
     t=$(date +%s)
     flags=(); [ "$DRY" -eq 1 ] && flags=(--dry-run)
-    bash "$SD/$sc" ${flags[@]+"${flags[@]}"} 2>&1 | tee "$OUT/${nm}_konsol.txt"
-    RC[$i]=${PIPESTATUS[0]}
+    # The step runs in the background (own process group via set -m) and the script waits on it, so a signal is
+    # handled at once (a trap would otherwise wait for a foreground pipeline, up to 45 min) and reaches the whole
+    # step: its script, the live run and the load generator. Its output goes through a FIFO to tee (console + file).
+    FIFO="$(mktemp -u "${TMPDIR:-/tmp}/tiny-aero-pending-fifo.XXXXXX")"
+    mkfifo "$FIFO"
+    tee "$OUT/${nm}_konsol.txt" < "$FIFO" &
+    TEEPID=$!
+    set -m
+    bash "$SD/$sc" ${flags[@]+"${flags[@]}"} > "$FIFO" 2>&1 < /dev/null &
+    CHILD=$!
+    set +m
+    wait "$CHILD"
+    RC[$i]=$?
+    CHILD=""
+    wait "$TEEPID"
+    TEEPID=""
+    rm -f "$FIFO"; FIFO=""
     DUR[$i]=$(( ($(date +%s) - t + 30) / 60 ))
     d="$(sed -n -E 's/^çıktı(lar)?[[:space:]]*: *//p' "$OUT/${nm}_konsol.txt" | tail -1)"
     [ -n "$d" ] && OUTDIR[$i]="$d"

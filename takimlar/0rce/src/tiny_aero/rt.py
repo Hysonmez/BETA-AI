@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import os
 import sys
+import threading
 import time
 from typing import Dict, List, Optional
 
@@ -43,8 +44,51 @@ def _reason(exc: BaseException) -> str:
     return f"{type(exc).__name__}: {exc}"
 
 
+def _other_thread_ids() -> Optional[List[int]]:
+    """Native ids of this process's threads other than the caller (Linux ``/proc/self/task``); None if unreadable."""
+    try:
+        tids = [int(t) for t in os.listdir("/proc/self/task")]
+    except (OSError, ValueError):
+        return None
+    get_id = getattr(threading, "get_native_id", None)
+    me = get_id() if get_id is not None else None
+    return sorted(t for t in tids if t != me)
+
+
+def _apply_to_other_threads(setter, *args) -> Dict[str, object]:
+    """``sched_setaffinity(0, ...)`` / ``sched_setscheduler(0, ...)`` change the calling thread only. Threads that
+    already exist (e.g. a BLAS pool started when numpy was imported) keep their old settings, so apply the same
+    setting to every other thread of the process too. Never raises; the counts go to the log (ADR-0031 G5)."""
+    tids = _other_thread_ids()
+    if tids is None:
+        return {"other_threads": None, "other_threads_applied": None, "other_thread_errors": []}
+    present, ok, errors = 0, 0, []
+    for tid in tids:
+        try:
+            setter(tid, *args)
+        except ProcessLookupError:  # the thread ended in the meantime: nothing left to configure
+            continue
+        except (OSError, ValueError, OverflowError) as exc:
+            present += 1
+            errors.append(f"tid {tid}: {_reason(exc)}")
+        else:
+            present += 1
+            ok += 1
+    return {"other_threads": present, "other_threads_applied": ok, "other_thread_errors": errors[:5]}
+
+
+def _others_note(res: Dict[str, object]) -> str:
+    n, ok = res.get("other_threads"), res.get("other_threads_applied")
+    if n is None:
+        return "; other threads: unknown (no /proc/self/task)" if "other_threads" in res else ""
+    if ok == n:
+        return f"; also {n} already running thread(s)"
+    return f"; WARNING: only {ok}/{n} already running thread(s): {res.get('other_thread_errors')}"
+
+
 def apply_cpu_affinity(cpus: List[int]) -> Dict[str, object]:
-    """Pin the calling thread (threads created later inherit it) to ``cpus``. Never raises."""
+    """Pin the calling thread and every other existing thread (threads created later inherit it) to ``cpus``.
+    Never raises."""
     out: Dict[str, object] = {"requested": list(cpus), "applied": False, "effective": None, "error": None}
     setter = getattr(os, "sched_setaffinity", None)
     getter = getattr(os, "sched_getaffinity", None)
@@ -57,6 +101,7 @@ def apply_cpu_affinity(cpus: List[int]) -> Dict[str, object]:
         out["error"] = _reason(exc)
     else:
         out["applied"] = True
+        out.update(_apply_to_other_threads(setter, set(cpus)))
     if getter is not None:
         try:
             out["effective"] = sorted(getter(0))
@@ -66,7 +111,8 @@ def apply_cpu_affinity(cpus: List[int]) -> Dict[str, object]:
 
 
 def apply_rt_priority(priority: int) -> Dict[str, object]:
-    """SCHED_FIFO with ``priority`` for the calling thread (threads created later inherit it). Never raises."""
+    """SCHED_FIFO with ``priority`` for the calling thread and every other existing thread (threads created later
+    inherit it). Never raises."""
     out: Dict[str, object] = {"requested": int(priority), "policy": "SCHED_FIFO", "applied": False,
                               "effective_policy": None, "effective_priority": None, "error": None}
     setter = getattr(os, "sched_setscheduler", None)
@@ -81,6 +127,7 @@ def apply_rt_priority(priority: int) -> Dict[str, object]:
         out["error"] = _reason(exc)
     else:
         out["applied"] = True
+        out.update(_apply_to_other_threads(setter, fifo, param(int(priority))))
     get_pol, get_param = getattr(os, "sched_getscheduler", None), getattr(os, "sched_getparam", None)
     if get_pol is not None and get_param is not None:
         try:
@@ -110,14 +157,16 @@ def describe(settings: Dict[str, object]) -> List[str]:
     aff = settings.get("cpu_affinity")
     if isinstance(aff, dict):
         if aff["applied"]:
-            lines.append(f"[tiny-aero] CPU affinity: {aff['effective']} (requested {aff['requested']})")
+            lines.append(f"[tiny-aero] CPU affinity: {aff['effective']} (requested {aff['requested']})"
+                         f"{_others_note(aff)}")
         else:
             lines.append(f"[tiny-aero] WARNING: CPU affinity {aff['requested']} NOT applied: {aff['error']}; "
                          "continuing without (recorded in the log)")
     rt = settings.get("rt_priority")
     if isinstance(rt, dict):
         if rt["applied"]:
-            lines.append(f"[tiny-aero] scheduling: {rt['effective_policy']} priority {rt['effective_priority']}")
+            lines.append(f"[tiny-aero] scheduling: {rt['effective_policy']} priority {rt['effective_priority']}"
+                         f"{_others_note(rt)}")
         else:
             lines.append(f"[tiny-aero] WARNING: SCHED_FIFO priority {rt['requested']} NOT applied: {rt['error']}; "
                          "continuing without (recorded in the log)")
