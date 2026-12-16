@@ -167,15 +167,20 @@ class FODTracker:
 
             if best_trk_idx >= 0:
                 trk = self.tracks[best_trk_idx]
-                trk["box"] = self.alpha * box + (1.0 - self.alpha) * trk["box"]
-                new_cx, new_cy = box_center(trk["box"])
-                old_cx, old_cy = trk["prev_center"]
-                disp = float(((new_cx - old_cx) ** 2 + (new_cy - old_cy) ** 2) ** 0.5)
-                dt = min(1.0, max(1.0 / 120.0, now - trk["last_seen_ts"]))
-                norm_vel = (disp / diag) / dt
-                trk["norm_speed"] = 0.5 * norm_vel + 0.5 * trk["norm_speed"]
-                trk["prev_center"] = (new_cx, new_cy)
-                trk["score"] = (0.25 * score + 0.75 * trk["score"]) if is_low_stage else (0.55 * score + 0.45 * trk["score"])
+                if imu_shaking:
+                    trk["box"] = box.copy()
+                    new_cx, new_cy = box_center(trk["box"])
+                    trk["prev_center"] = (new_cx, new_cy)
+                else:
+                    trk["box"] = self.alpha * box + (1.0 - self.alpha) * trk["box"]
+                    new_cx, new_cy = box_center(trk["box"])
+                    old_cx, old_cy = trk["prev_center"]
+                    disp = float(((new_cx - old_cx) ** 2 + (new_cy - old_cy) ** 2) ** 0.5)
+                    dt = min(1.0, max(1.0 / 120.0, now - trk["last_seen_ts"]))
+                    norm_vel = (disp / diag) / dt
+                    trk["norm_speed"] = 0.5 * norm_vel + 0.5 * trk["norm_speed"]
+                    trk["prev_center"] = (new_cx, new_cy)
+                trk["score"] = (0.15 * score + 0.85 * trk["score"]) if is_low_stage else (0.55 * score + 0.45 * trk["score"])
                 votes = trk["class_votes"]
                 for k in list(votes.keys()):
                     votes[k] *= 0.92
@@ -347,6 +352,8 @@ class ICM20948Monitor:
             who = self._read_regs(0x00, 1)[0]
             if who != 0xEA:
                 raise OSError(f"WHO_AM_I=0x{who:02x}")
+            self._write_reg(0x06, 0x81)
+            time.sleep(0.02)
             self._write_reg(0x06, 0x01)
             self._write_reg(0x03, 0x10)
             time.sleep(0.02)

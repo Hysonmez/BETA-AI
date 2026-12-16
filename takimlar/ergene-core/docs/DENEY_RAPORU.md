@@ -105,3 +105,10 @@ python3 takimlar/ergene-core/training/run_false_alarm_test.py \
     --url http://127.0.0.1:8080 --protocol full60 --out-dir false_alarm_reports
 ```
 Araç, test sonunda hem makine okunur `false_alarm_<tarih>.json` hem de doğrudan rapora eklenebilir `false_alarm_<tarih>.md` özetini üretir.
+
+### Gerçek T3 Gemstone O1 Canlı Boş Zemin Test Sonucu (`15.00 dk`, `1920×1080 OV5647`, `2026-12-15`)
+
+| Aşama | Süre | Örnek / Bağlantı Hatası | Yanlış Alarm | **FP/saat** | Alarm Kare (%) | Takip Kararlılığı | Bastırılan Arka Plan Tespiti | Ort. FPS | Ort. C7x | Ort. Gecikme |
+|---|---|---|---|---|---|---|---|---|---|---|
+| `bos_zemin` | `15.00 dk` (`900 sn`) | `900 / 0` | **`0`** | **`0.00`** | `0.0%` | `100.0%` | `22.923` | `12.61 FPS` | `16.39 ms` | `72.04 ms` |
+

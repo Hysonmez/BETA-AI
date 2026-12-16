@@ -1188,10 +1188,11 @@ setInterval(poll, 600);
 
 
 class AsyncSnapshotWriter:
-    def __init__(self, snapshot_dir, max_snapshots, rec_lock):
+    def __init__(self, snapshot_dir, max_snapshots, rec_lock, events_ref=None):
         self._dir = Path(snapshot_dir)
         self._max_snapshots = max(1, int(max_snapshots))
         self._rec_lock = rec_lock
+        self._events_ref = events_ref
         self._params = [int(cv2.IMWRITE_JPEG_QUALITY), 88]
         self._queue = queue.Queue(maxsize=8)
         self._stopped = False
@@ -1234,6 +1235,12 @@ class AsyncSnapshotWriter:
                             oldest.unlink(missing_ok=True)
                         except OSError:
                             pass
+                        if self._events_ref is not None:
+                            dead_url = f"/snapshots/{oldest.name}"
+                            with self._rec_lock:
+                                for ev in self._events_ref:
+                                    if ev.get("snapshot_url") == dead_url:
+                                        ev["snapshot_url"] = None
             except (OSError, cv2.error):
                 pass
 
@@ -1410,7 +1417,9 @@ class IncidentManager:
         if self.snapshot_dir is not None:
             try:
                 self.snapshot_dir.mkdir(parents=True, exist_ok=True)
-                self._snap_writer = AsyncSnapshotWriter(self.snapshot_dir, self.max_snapshots, self._rec_lock)
+                self._snap_writer = AsyncSnapshotWriter(
+                    self.snapshot_dir, self.max_snapshots, self._rec_lock, events_ref=self.events
+                )
             except OSError:
                 self.snapshot_dir = None
 
