@@ -15,7 +15,7 @@ python -m pytest tests/test_core.py -q -k evaluate_end_to_end
 `tests/conftest.py`, `src/` ve takım kökünü `sys.path`'e ekler; kurulum gerekmez. `torch`/`onnxruntime`
 yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`pytest.importorskip`).
 
-2026-12-16 çıktısı (geliştirme iş istasyonunda, `python -m pytest -q tests`: 875 passed, e2e gecikme raporlama düzeltmesinden sonra; dosya başına sayılar `--collect-only` ile; tek komutluk tüm denetimler: `bash scripts/quality_gate.sh`):
+2026-12-17 çıktısı (geliştirme iş istasyonunda, `python -m pytest -q tests`: 895 passed, ICM-20948 FIFO hız arızası düzeltmesinden sonra; dosya başına sayılar `--collect-only` ile; tek komutluk tüm denetimler: `bash scripts/quality_gate.sh`):
 
 | Dosya | Sonuç |
 |---|---|
@@ -40,6 +40,7 @@ yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`
 | `tests/test_external_v2.py` | 17 passed |
 | `tests/test_fault_isolation.py` | 9 passed |
 | `tests/test_fetch_dronepropa_inflate.py` | 3 passed |
+| `tests/test_fifo_rate_fault.py` | 20 passed |
 | `tests/test_fifo_selftest.py` | 17 passed |
 | `tests/test_flight_augment.py` | 5 passed |
 | `tests/test_health.py` | 12 passed |
@@ -66,7 +67,7 @@ yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`
 | `tests/test_stimulus_faults.py` | 17 passed |
 | `tests/test_tidl_scaling.py` | 25 passed |
 | `tests/test_wide_model.py` | 36 passed |
-| **Toplam** (`pytest tests -q`) | **875 passed** |
+| **Toplam** (`pytest tests -q`) | **895 passed** |
 
 ## 2. Envanter
 

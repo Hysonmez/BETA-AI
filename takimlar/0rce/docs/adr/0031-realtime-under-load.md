@@ -193,6 +193,8 @@ Sonraki adım: matrisin yeniden koşusu (`sudo bash scripts/board_rt_load_check.
 görmek için FIFO olay günlüğünün (`TINY_AERO_FIFO_EVENT_LOG=1`) açılması önerilir; açılırsa bu, ölçüm koşulundan bir
 sapma olarak "Plandan sapmalar"a yazılır. Varsayılan canlı davranış ve jüri yolu değişmez.
 
+Not (2026-12-17, karar ve kurallar değişmedi): bu oturumda bulunan sürücü kusurları kart dışında düzeltildi ([SENSOR_INTEGRATION.md](../SENSOR_INTEGRATION.md) §6d). Sürücü artık nominalin 1,25 katını aşan FIFO çerçeve hızını ya da 0,5 s'yi aşan zaman çizelgesi öncüsünü sensör arızası sayar (`rate_faults`; FIFO sıfırlaması, `fifo_resets` de artar; etkilenen pencereler geçersiz; 3 ardışık arızada `SensorError`, koşu hata ile biter). Yeniden koşuda böyle bir hücre bu yüzden görünür hale gelir (kalıcı arızada koşu hata ile biter ve hücre G kuralıyla geçersiz olur; kısa arıza `fifo_resets` ve geçersiz pencere olarak görünür); bu, ön kayıtlı G1–G6 / R1–R4 metnini değiştirmez ve 2026-12-16 kararı (EKSİK) yeniden puanlanmaz. `rt_load_score.py` `rate_faults` ve `timestamp_reanchors` değerlerini yalnızca bilgi olarak yazar. Düzeltme kartta henüz koşulmadı.
+
 ### Plandan sapmalar
 
 - Yok. Kart koşusu ön kayıttaki betik ve matrisle yapıldı; ADR-0029 ve ADR-0030 adımları aynı oturumda süre

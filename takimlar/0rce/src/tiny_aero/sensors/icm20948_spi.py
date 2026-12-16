@@ -283,6 +283,12 @@ FIFO_REANCHOR_PERIODS = 8.0  # timeline behind the clock by more than this -> re
 FIFO_REANCHOR_STEP = 0.5  # timeline ahead by more than FIFO_REANCHOR_PERIODS -> pull back this many periods
 FIFO_PARTIAL_LIMIT = 2  # consecutive non-frame-multiple counts -> treat as lost alignment, reset
 FIFO_STALL_S = 0.25  # no frame for this long (or 4 drain periods if longer) -> read error
+# Frame-rate plausibility (2026-12-16 O1 finding: the FIFO delivered ~2x the nominal frame count for a whole cell and
+# the bounded pull-back let the timeline run ~56 s ahead of the clock). Never triggers at the nominal rate.
+FIFO_RATE_WINDOW_S = 2.0  # delivered frames are counted over at least this much host time (or 64 periods if longer)
+FIFO_RATE_FAULT_RATIO = 1.25  # delivered rate above this multiple of the nominal ODR -> rate fault
+FIFO_RATE_FAULT_LEAD_S = 0.5  # timeline ahead of the clock by more than this (or 24 + drain periods) -> rate fault
+FIFO_RATE_FAULT_LIMIT = 3  # rate faults in a row without a clean rate window in between -> SensorError
 
 RAW_BLOCK_LEN = 14
 BASE_ODR_HZ = 1125.0  # ODR = 1125 / (1 + divider) when the DLPF is enabled
@@ -502,6 +508,14 @@ class Icm20948Provider(SensorProvider):
         self._gap_reason: Optional[str] = None  # set by a FIFO reset; labels the next sample
         self.startup_flushes = 0  # FIFO full before the first sample was delivered (see _drain_fifo)
         self._startup_flag = False
+        # frame-rate plausibility (see _drain_fifo): (host time of a drain, running frame index after it)
+        self._rate_hist: Deque[Tuple[float, int]] = deque()
+        self._rate_window_s = max(FIFO_RATE_WINDOW_S, 64 * self._period)
+        self._rate_lead_limit = max(FIFO_RATE_FAULT_LEAD_S,
+                                    (2 * FIFO_REANCHOR_PERIODS + self.config.fifo_drain_samples) * self._period)
+        self._rate_streak = 0  # rate faults since the last clean rate window
+        self._rate_quarantine = False  # after a rate fault, until a clean rate window: bursts flagged invalid
+        self._last_target: Optional[float] = None  # host-clock estimate of the newest delivered frame
         # FIFO mode + self-test stimulus: (host time the bits took their state, bits possibly on, command label),
         # oldest first; a frame is labelled with the last entry at or before its timestamp
         self._st_marks: Deque[Tuple[float, bool, str]] = deque()
@@ -606,6 +620,10 @@ class Icm20948Provider(SensorProvider):
         self._gap_reason = None
         self.startup_flushes = 0
         self._startup_flag = False
+        self._rate_hist.clear()
+        self._rate_streak = 0
+        self._rate_quarantine = False
+        self._last_target = None
         self._last_frame_clock = self._clock()
         self._st_marks.clear()
         self._st_eval_t = -math.inf
@@ -737,6 +755,8 @@ class Icm20948Provider(SensorProvider):
         if dead:
             meta["bus_suspect"] = True
             return 0
+        if "rate_fault" in meta or "rate_suspect" in meta:
+            return 0  # FIFO frame rate implausible (see _drain_fifo): the window's time base cannot be trusted
         valid = VALID_ALL
         if any(v in (32767, -32768) for v in raw[0:3]):
             valid &= ~VALID_ACCEL
@@ -979,7 +999,8 @@ class Icm20948Provider(SensorProvider):
     def _log_event(self, kind: str, **ctx) -> None:
         """ADR-0027 diagnostics: record one FIFO event (reset / read error / start-up flush) with its context
         (FIFO count and INT_STATUS_2 of the last drain, time since the previous count read) and print it to stderr.
-        Only called when ``event_log`` is on; reads the clock once and touches no register."""
+        Only called when ``event_log`` is on, except for ``rate_fault`` (always logged: a sensor fault that never
+        occurs at the nominal rate); reads the clock once and touches no register."""
         now = self._clock()
         ev: Dict[str, object] = {"t": round(now, 6), "kind": kind}
         ev.update(ctx)
@@ -998,6 +1019,7 @@ class Icm20948Provider(SensorProvider):
         self._gap_reason = reason
         self._t_anchor = None
         self._partial_cycles = 0
+        self._rate_hist.clear()
         self._last_frame_clock = self._clock()
         self.stats.fifo_resets += 1
         if self.event_log:
@@ -1015,7 +1037,18 @@ class Icm20948Provider(SensorProvider):
         above FIFO_REANCHOR_PERIODS re-anchors to the clock (meta ``timestamp_reanchor``); a timeline more than
         FIFO_REANCHOR_PERIODS ahead of the clock is pulled back by FIFO_REANCHOR_STEP periods per drain (same
         meta, keeps monotonic order); both count in stats.timestamp_reanchors. After a FIFO reset
-        the first burst is always anchored to the clock and the frames lost in between go to stats.dropped."""
+        the first burst is always anchored to the clock and the frames lost in between go to stats.dropped; if the
+        timeline was more than FIFO_REANCHOR_PERIODS ahead of the clock it steps back once (meta
+        ``timestamp_backstep`` = seconds) and the loss is estimated from the clock instead of the timeline.
+
+        Rate plausibility: the frames delivered over the last FIFO_RATE_WINDOW_S of host time must not exceed
+        FIFO_RATE_FAULT_RATIO x ODR, and the timeline must not lead the clock by more than the lead limit. A
+        violation is a sensor fault (``stats.rate_faults``, FIFO event ``rate_fault``): the burst is flagged
+        (meta ``rate_fault``, its first frame invalid), the FIFO is reset (reason ``rate_fault``) and re-anchored
+        to the clock, and the first frame of every burst stays flagged (meta ``rate_suspect``) until a clean rate
+        window (meanwhile a timeline ahead of the clock steps back at once, meta ``timestamp_backstep``);
+        FIFO_RATE_FAULT_LIMIT faults in a row raise SensorError. Nominal-rate data never trips it.
+        A FIFO count above FIFO_SIZE before the first sample goes through the start-up flush."""
         p = self._period
         if self._bank != 0:
             self.select_bank(0)
@@ -1032,10 +1065,13 @@ class Icm20948Provider(SensorProvider):
             self._last_count, self._last_status, self._prev_drain_t = count, status, t_b
             if status & FIFO_OVERFLOW_BITS or count >= FIFO_SIZE or count % FIFO_FRAME_LEN:
                 self._evt_since = since
-        if count > FIFO_SIZE:
+        startup = self._last_t is None and self.startup_flushes == 0
+        if count > FIFO_SIZE and not startup:
             raise OSError(f"implausible FIFO count {count} (> {FIFO_SIZE} bytes)")
         if status & FIFO_OVERFLOW_BITS or count >= FIFO_SIZE:
-            if self._last_t is None and self.startup_flushes == 0:
+            if startup:
+                # Also a count above FIFO_SIZE here (2026-12-16 O1: 564 / 672 bytes ~0.34 s before the first
+                # sample): nothing has been delivered, so it is a start-up flush, not a read error.
                 # The consumer's first read came later than the FIFO depth after open() (37 ms at 1125 Hz): no
                 # sample has been delivered yet, so nothing is lost from the stream. Flush once, without counting a
                 # FIFO reset; the first sample carries meta "fifo_startup_flush" and the count stays visible in
@@ -1046,6 +1082,7 @@ class Icm20948Provider(SensorProvider):
                     self._log_event("startup_flush", since_prev_drain_ms=self._evt_since)
                 self._t_anchor = None
                 self._partial_cycles = 0
+                self._rate_hist.clear()
                 self._last_frame_clock = self._clock()
                 self.reset_fifo()
                 return
@@ -1085,11 +1122,19 @@ class Icm20948Provider(SensorProvider):
         target = t_b - 0.5 * p  # expected time of the newest frame
         i_last = self._fifo_index + n - 1
         meta0: Dict[str, object] = {}
+        fault: Optional[Dict[str, object]] = None
         if self._t_anchor is None:
             t_first = target - (n - 1) * p
             if self._last_t is not None:
-                t_first = max(t_first, self._last_t + p)
-                lost = max(0, int(round((t_first - self._last_t) / p)) - 1)
+                if self._last_t + p - t_first > FIFO_REANCHOR_PERIODS * p and self._last_target is not None:
+                    # The timeline was ahead of the clock (e.g. a rate fault): re-anchor to the clock with one
+                    # backwards step instead of keeping the lead; frames lost are estimated from the clock time
+                    # of the newest delivered frame, not from its (ahead) timestamp.
+                    meta0["timestamp_backstep"] = round(self._last_t + p - t_first, 6)
+                    lost = max(0, int(round((t_first - self._last_target) / p)) - 1)
+                else:
+                    t_first = max(t_first, self._last_t + p)
+                    lost = max(0, int(round((t_first - self._last_t) / p)) - 1)
                 self.stats.dropped += lost
                 meta0["fifo_lost"] = lost
             if self._gap_reason is not None:
@@ -1101,6 +1146,8 @@ class Icm20948Provider(SensorProvider):
             self._t_anchor, self._i_anchor = t_first, self._fifo_index
         elif t_b - t_a <= p:  # skip the clock comparison when the count read itself was delayed
             err = target - (self._t_anchor + (i_last - self._i_anchor) * p)
+            if -err > self._rate_lead_limit:
+                fault = {"cause": "lead", "lead_s": round(-err, 6)}
             if err > FIFO_REANCHOR_PERIODS * p:
                 self._t_anchor, self._i_anchor = target - (n - 1) * p, self._fifo_index
                 meta0["timestamp_reanchor"] = True
@@ -1110,12 +1157,41 @@ class Icm20948Provider(SensorProvider):
                 # cannot step back without breaking monotonic order, so pull it back by up to half a period
                 # per drain. The first frame of this burst then follows the previous one after >= 0.5 period;
                 # the newest timestamp stays within about FIFO_REANCHOR_PERIODS of the clock.
-                self._t_anchor += max(err, -FIFO_REANCHOR_STEP * p)
+                if self._rate_quarantine:
+                    # After a rate fault the bursts are flagged invalid anyway: step back to the clock at once
+                    # instead of the slow pull-back (which would leave the timeline ahead for seconds).
+                    meta0["timestamp_backstep"] = round(-err, 6)
+                    self._t_anchor, self._i_anchor = target - (n - 1) * p, self._fifo_index
+                else:
+                    self._t_anchor += max(err, -FIFO_REANCHOR_STEP * p)
                 meta0["timestamp_reanchor"] = True
                 self.stats.timestamp_reanchors += 1
             else:
                 bound = min(FIFO_MAX_RATE_ERROR * n, 0.5) * p
                 self._t_anchor += max(-bound, min(bound, FIFO_SLEW_GAIN * err))
+        self._last_target = target
+
+        # frame-rate plausibility over a sliding host-time window (state restarts at every FIFO reset)
+        hist = self._rate_hist
+        total = self._fifo_index + n
+        hist.append((t_b, total))
+        win = self._rate_window_s
+        while len(hist) >= 2 and t_b - hist[1][0] >= win:
+            hist.popleft()
+        span = t_b - hist[0][0]
+        if span >= win:
+            rate = (total - hist[0][1]) / span
+            if rate > FIFO_RATE_FAULT_RATIO * self.config.odr_hz:
+                if fault is None:
+                    fault = {"cause": "rate"}
+                fault["rate_hz"] = round(rate, 3)
+            elif fault is None:
+                self._rate_streak = 0  # a clean rate window: the fault (if any) is over
+                self._rate_quarantine = False
+        if fault is not None:
+            meta0["rate_fault"] = fault["cause"]
+        elif self._rate_quarantine:
+            meta0["rate_suspect"] = True
 
         if self.raw_bursts:
             if data is None:
@@ -1129,6 +1205,8 @@ class Icm20948Provider(SensorProvider):
                                               meta0, temp_c, labels))
             self._last_t = self._t_anchor + (self._fifo_index + n - 1 - self._i_anchor) * p
             self._fifo_index += n
+            if fault is not None:
+                self._rate_fault(fault, n)
             return
         if frames is None:
             assert data is not None
@@ -1153,6 +1231,25 @@ class Icm20948Provider(SensorProvider):
             ))
             self._last_t = t
         self._fifo_index += n
+        if fault is not None:
+            self._rate_fault(fault, n)
+
+    def _rate_fault(self, fault: Dict[str, object], n: int) -> None:
+        """Implausible FIFO frame rate (see _drain_fifo): count it, always log a FIFO event, then reset the FIFO
+        and re-anchor to the clock at the next drain; FIFO_RATE_FAULT_LIMIT in a row without a clean rate window
+        in between are fatal (SensorError), like persistent read errors."""
+        self.stats.rate_faults += 1
+        self._rate_streak += 1
+        self._rate_quarantine = True
+        lead = round(self._last_t - self._clock(), 6) if self._last_t is not None else None
+        self._log_event("rate_fault", nominal_hz=round(self.config.odr_hz, 3), burst_frames=n, timeline_lead_s=lead,
+                        streak=self._rate_streak, **fault)
+        if self._rate_streak >= FIFO_RATE_FAULT_LIMIT:
+            raise SensorError(
+                f"ICM-20948: {self._rate_streak} FIFO rate faults in a row ({fault}): the chip delivers frames "
+                f"faster than its configured ODR ({self.config.odr_hz:.1f} Hz)"
+            )
+        self._fifo_resync("rate_fault")
 
     # ------------------------------------------------------------------ ADR-0027 fast drain I/O
     _TX_STATUS = bytes([REG_INT_STATUS_2 | READ_FLAG, 0])

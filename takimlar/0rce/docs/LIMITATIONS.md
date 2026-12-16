@@ -77,7 +77,8 @@
    yeterli olmadı. 2026-12-16'da `misaligned` FIFO sıfırlamaları `dlpf` referansında da görüldü (4;
    adayda 6): bu oturumda iki zincirde de FIFO çerçeve hizası kaybedildi, nedeni (SPI, kart, sürücü) belirlenmedi.
    2026-12-15'te `dlpf`'de 2 sıfırlama vardı, nedeni kaydedilmedi (FIFO olay günlüğü v2 ile geldi). Varsayılan `dlpf` kalır; v2 isteğe bağlıdır. Sürücü 512 bayt üstü açılış FIFO sayısını
-   açılış boşaltması yerine okuma hatası sayıyor (bilinen kusur, düzeltilmedi; kart doğrulaması ister).
+   açılış boşaltması yerine okuma hatası sayıyordu; 2026-12-17'de kart dışında düzeltildi (açılış boşaltması
+   sayılır; [SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §6d), kartta henüz doğrulanmadı. 2026-12-16 kararı değişmez.
 9. **Test seti erişim kaydı.** Bir uyumluluk denemesi sırasında, seçilmemiş E03 modeli test setinde bir kez
    çalıştırıldı ([EXPERIMENTS.md](EXPERIMENTS.md)). Bu sonuç hiçbir kararda kullanılmadı.
 10. **Sensör arızaları modelde yok.** Donma, doyma ve zaman boşlukları kural tabanlı doğrulayıcıyla bulunur ve
@@ -291,8 +292,10 @@
    p99 11,62 ↔ varsayılan 28,60 ms, uçtan uca p99 33,58 ↔ 49,43 ms), CPU'da R1–R3 geçti, ama gerekli
    `yuk_cpu_varsayilan` hücresi geçersizdi; ön kayıtlı karar iki arka ucu istediği için sonuç yoktur ve yeniden koşu
    gerekir. O hücrede IMU baştan nominalin ≈ 2 katı çerçeve verdi (752,4 Hz), sürücünün zaman çizelgesi ana makine
-   saatinin ilerisine kaydı ve uçtan uca gecikme negatif çıktı; sürücü bu durumda hata vermiyor (bilinen kusur,
-   düzeltilmedi; donanım nedeni belirlenemedi). Ön kayıtlı geçerlilik denetimleri (G1–G6) örnek hızına bakmıyor; bu
+   saatinin ilerisine kaydı ve uçtan uca gecikme negatif çıktı; sürücü o koşuda hata vermedi (donanım nedeni
+   belirlenemedi). 2026-12-17'de sürücüye çerçeve hızı denetimi eklendi (`rate_faults`, FIFO sıfırlaması, etkilenen
+   pencereler geçersiz, 3 ardışık arızada `SensorError`; [SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §6d);
+   yalnızca simülatörde doğrulandı, kartta yeniden koşu gerekir. Karar (EKSİK) değişmez. Ön kayıtlı geçerlilik denetimleri (G1–G6) örnek hızına bakmıyor; bu
    hücreyi yalnızca yük süresi denetimi dolaylı yakaladı. Boşta RT hücrelerinde birer koşu ortası FIFO sıfırlaması
    vardı (R1 yalnızca yük + RT hücrelerine uygulanır). Kart dışında yalnızca ARM64 Ubuntu 22.04
    konteynerinde, simüle IMU ile kuru çalıştırma yapıldı: sabitleme ve `SCHED_FIFO` Linux ARM64'te uygulanıyor, CPU

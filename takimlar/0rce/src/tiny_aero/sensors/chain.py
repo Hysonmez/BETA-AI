@@ -55,7 +55,8 @@ CHAINS = ("dlpf", "ardupilot-375", "ardupilot-1125")
 GAP_PERIODS = 1.5
 MAX_BURST = 256  # samples taken from the inner provider per processing block
 # meta keys of older samples in a decimation group that must survive into the output sample
-_CARRY = ("fifo_reset", "timestamp_reanchor", "saturated", "bus_suspect", "stale")
+_CARRY = ("fifo_reset", "timestamp_reanchor", "saturated", "bus_suspect", "stale", "rate_fault", "rate_suspect",
+          "timestamp_backstep")
 CHAIN_IMPLS = ("v1", "v2")  # ADR-0023 per-sample path / ADR-0027 fused raw-burst path
 DEFAULT_CHAIN_IMPL = "v1"
 CHAIN_IMPL_ENV = "TINY_AERO_CHAIN_IMPL"

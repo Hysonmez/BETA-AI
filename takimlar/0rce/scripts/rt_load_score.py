@@ -94,6 +94,9 @@ def measure(recs: List[dict]) -> Dict[str, object]:
         "gecersiz_nedenleri": dict(reasons), "timestamp_gap": reasons.get("timestamp_gap", 0),
         "fifo_resets": ss.get("fifo_resets"), "read_errors": ss.get("read_errors"), "dropped": ss.get("dropped"),
         "queue_overflow": s.get("queue_overflow"), "window_resets": s.get("window_resets"),
+        # information only (no G/R rule uses them): FIFO frame-rate faults (driver fix after 2026-12-16) and
+        # timeline corrections; None in logs written before the fix
+        "rate_faults": ss.get("rate_faults"), "timestamp_reanchors": ss.get("timestamp_reanchors"),
         "hop_ms": s.get("hop_ms") or (rts or {}).get("hop_ms"), "deadline_misses": s.get("deadline_misses"),
         "win_p50_ms": s.get("win_p50_ms"), "win_p99_ms": s.get("win_p99_ms"), "win_max_ms": s.get("win_max_ms"),
         "e2e_p50_ms": s.get("e2e_p50_ms"), "e2e_p99_ms": s.get("e2e_p99_ms"), "e2e_max_ms": s.get("e2e_max_ms"),

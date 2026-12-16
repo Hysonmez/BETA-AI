@@ -547,8 +547,8 @@ referansı, 600 s v2 dinlenme ve öz-test koşar; karar ADR-0023 kural 2 eşikle
 sistem, yani spidev süresi) ve öz-test `rehearsal_summary.py` çıkışı 0 olmalıydı (3: `read_errors=1`). Öz-testin
 diğer ölçütleri geçti (iki 8 Hz bölümü 0,295 / 0,276 s'de algılandı, dinlenmede yanlış bölüm 0). Öz-testteki ve
 `dlpf` referansındaki tek okuma hatası ilk örnekten ≈ 0,34 s önce 512 baytı aşan bir açılış FIFO sayısıdır (0 düşen
-örnek); sürücü bunu açılış boşaltması yerine okuma hatası sayıyor. Bu bir sınıflandırma kusurudur, kararı
-değiştirmez. `misaligned` sıfırlamaları `dlpf`'de de görüldü (bu oturumda 4); yani kart/sürücü düzeyinde bir FIFO
+örnek); sürücü bunu açılış boşaltması yerine okuma hatası sayıyordu. Bu bir sınıflandırma kusurudur, kararı
+değiştirmez (2026-12-17'de kart dışında düzeltildi, kartta doğrulanmadı). `misaligned` sıfırlamaları `dlpf`'de de görüldü (bu oturumda 4); yani kart/sürücü düzeyinde bir FIFO
 hizalama sorunudur, v2'ye özgü değildir. v2 CPU farkını v1'in +36,64 puanından +15,82 puana indirdi, yeterli olmadı.
 Varsayılan `dlpf` kalır, v2 isteğe bağlıdır; tek deneme kuralı gereği yeniden koşulmaz.
 
@@ -682,7 +682,7 @@ gecikme her pencerede negatif çıktı (p99 −679,88 ms). 1406 pencerelik koşu
 Donanım nedeni belirlenemedi (FIFO olay günlüğü kapalıydı); önceki ve sonraki hücreler normaldi. Özetteki "uçtan uca
 max 0,00" bir ölçüm değil, sayacın başlangıç değeriydi; bu raporlama kusuru oturumdan sonra düzeltildi (karar ve
 dosyalar değişmedi). Ön kayıtlı geçerlilik denetimleri örnek hızına bakmadığı için böyle bir hücreyi yalnızca yük süresi
-denetimi dolaylı yakalar; ekleme yeni ön kayıt ister. İki boşta RT hücresinde birer koşu ortası FIFO sıfırlaması vardı
+denetimi dolaylı yakalar; ekleme yeni ön kayıt ister. Oturumdan sonra (2026-12-17) sürücüye çerçeve hızı denetimi eklendi: nominalin 1,25 katını aşan hız ya da 0,5 s'yi aşan zaman çizelgesi öncüsü sensör arızası sayılır (FIFO sıfırlaması, etkilenen pencereler geçersiz, 3 ardışık arızada hata). Yalnızca simülatörde doğrulandı; karar değişmez. İki boşta RT hücresinde birer koşu ortası FIFO sıfırlaması vardı
 (16 / 17 düşen örnek; R1 yalnızca yük + RT hücrelerine uygulanır). Bilinen sınır (ön kayıtta yazıldı): yük çıkarım
 çekirdeğini boş bıraktığından R4 RT'nin zarar vermediğini sınar, kazancını değil; yükün tüm çekirdekleri kapsadığı ağır
 senaryo bu matriste yoktur. Sonuç ne olursa olsun RT varsayılan olmaz (root ya da `CAP_SYS_NICE` ister).

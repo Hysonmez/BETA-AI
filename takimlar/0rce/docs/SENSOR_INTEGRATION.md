@@ -398,7 +398,7 @@ boşaltma 8/12 çerçeve ön koşusu, temiz ayarlar içinde CPU'su en düşük o
 +2,54 puan); öz-test çıkış 3. `dlpf` referansında da 4 `misaligned` sıfırlama vardı (64 düşen örnek): FIFO çerçeve
 hizası kaybı iki zincirde de görülüyor, nedeni belirlenmedi. Öz-testteki ve `dlpf`'deki tek okuma hatası, ilk
 örnekten ≈ 0,34 s önce 512 baytı aşan (672 / 564; 12'nin tam katı) bir açılış FIFO sayısıdır: `_drain_fifo` bu
-denetimi açılış boşaltması dalından önce yaptığı için okuma hatası sayılıyor (bilinen kusur, düzeltilmedi). Varsayılan
+denetimi açılış boşaltması dalından önce yaptığı için okuma hatası sayılıyordu (2026-12-17'de kart dışında düzeltildi, §6d). Varsayılan
 `dlpf` kalır, v2 isteğe bağlıdır.
 
 ## 6. Eksen ve yönelim
@@ -479,11 +479,13 @@ cpu} × {varsayılan, sabit + RT 50}, hücre başına 120 s; yük `scripts/cpu_l
 ↔ 49,43 ms; yük + RT hücrelerinde FIFO sıfırlaması 0); CPU'nun `yuk_cpu_varsayilan` hücresi geçersizdi. O hücrede
 IMU baştan ≈ 2 kat çerçeve verdi (752,4 Hz, `timestamp_reanchors` 2790): sürücü, zaman çizelgesi saatin ilerisindeyken
 boşaltma başına en çok yarım örnek aralığı geri çekildiği ve ODR'nin çok üstündeki çerçeve hızında hata vermediği
-için zaman damgaları koşu sonunda ≈ 56 s ileri kaydı (son kaynak kaydında 52 s; bilinen kusur, düzeltilmedi; donanım nedeni belirlenemedi). Özetteki
+için zaman damgaları koşu sonunda ≈ 56 s ileri kaydı (son kaynak kaydında 52 s; donanım nedeni belirlenemedi). Özetteki
 "e2e max 0,00" sayacın başlangıç değeriydi; `runtime.py` artık −∞'dan başlar ve negatif e2e değerlerini
 `e2e_negative` olarak sayar. ARM64 Ubuntu 22.04 konteynerinde (simüle IMU, O1 değil) kuru çalıştırmada
 sabitleme ve `SCHED_FIFO` uygulandı; bu, kart davranışı hakkında bir şey söylemez. RT varsayılan değildir ve sonuç ne
 olursa olsun varsayılan olmaz ([`LIMITATIONS.md`](LIMITATIONS.md) md. 33).
+
+**Sürücü düzeltmesi (2026-12-17, yalnızca kart dışı doğrulandı):** `_drain_fifo` artık çerçeve hızını denetler: ≥ 2 s'lik kayan pencerede teslim edilen çerçeve hızı nominal ODR'nin 1,25 katını aşarsa ya da zaman çizelgesi saatin 0,5 s'den fazla ilerisine geçerse bu bir sensör arızasıdır (`stats.rate_faults`, her zaman yazılan FIFO olayı `rate_fault`). Sürücü o boşaltmayı işaretler (`rate_fault`, ilk çerçeve geçersiz), FIFO'yu sıfırlar (`fifo_reset: rate_fault`, `fifo_resets` de artar) ve saate yeniden bağlanır; temiz bir hız penceresine kadar her boşaltmanın ilk çerçevesi geçersizdir (`rate_suspect`), böylece bu verileri içeren pencereler `sensor_flag_invalid` ile geçersiz sayılır, sessizce anomali üretmez. Arka arkaya 3 hız arızası `SensorError` verir (koşu hata ile biter). FIFO sıfırlamasından sonra zaman çizelgesi saatin 8 örnek aralığından fazla ilerisindeyse tek bir geri adımla saate döner (`timestamp_backstep`, saniye) ve kayıp örnekler saatten sayılır (eski `max()` sınırlaması 0 sayıyordu). İlk örnekten önce 512 baytı aşan FIFO sayısı artık okuma hatası değil, açılış boşaltmasıdır (`startup_flushes`). Nominal hızdaki veride zaman damgaları, işaretler ve sayaçlar değişmedi (düzeltme öncesi sürücüden alınan özetlerle birebir; `tests/test_fifo_rate_fault.py`). Simülatörde sürekli 2× hız ≈ 0,6 s'de yakalanır, öncü fark ≈ 0,5 s'yi geçmez (kartta ≈ 56 s idi) ve üçüncü arızada (≈ 1,8 s) koşu hata ile durur. 2026-12-16 kararları ve dosyaları değişmez; düzeltme kartta henüz koşulmadı (yeniden koşu gerekir).
 
 ## 7. Testler
 
@@ -500,6 +502,8 @@ yarım çerçeve, hiza kaybı, aktarım boyu sınırı, okuma hatası ve kalıc�
 FIFO, CLI/servis seçimi. `test_fifo_survives_host_jitter_that_makes_poll_mode_lose_samples`, ana makine
 beklemelerini (ortalama 2 ms aşım, %1 olasılıkla 20–80 ms duraklama) simüle eder: aynı koşulda `poll`
 örnek kaybeder ve `timestamp_gap` üretir, `fifo` kaybetmez. Bu bir simülasyondur, kart ölçümü değildir.
+
+FIFO hız arızası testleri (`tests/test_fifo_rate_fault.py`, simülatör; §6d): nominal ve nominale yakın akışlar (375 / 371–390 Hz, titreşim, duraklama, hiza kaybı, hızlı boşaltma, ham burst, 1125 Hz) düzeltme öncesi sürücüyle birebir aynı (özet karşılaştırması); kalıcı 2× hız `SensorError` ve sınırlı öncü fark; geçici 2× hız yakalanır, sıfırlanır, saate döner, etkilenen pencereler geçersiz; kayan pencere hız denetimi; ±%20 hızda arıza yok; v1 / v2 zincir eşitliği; `sensor_stats_of`'ta `rate_faults`; sıfırlama sonrası geri adım ve kayıp sayımı; 512 bayt üstü açılış sayısının açılış boşaltması sayılması.
 
 FIFO + öz-test testleri (`tests/test_fifo_selftest.py`, simülatör): yazmaç sırası (öz-test yazımı hiçbir
 boşaltmanın içine girmez, FIFO sıfırlanmaz, bank 0'a dönülür, kapanışta temizlenir, eksen seçimi), etiketlerin
