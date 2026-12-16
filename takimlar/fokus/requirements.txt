@@ -1,0 +1,6 @@
+# Referans ortamda (T3 Gemstone OS Minimal v2026.1 + t3-gem-o1-edgeai 11.0)
+# onnxruntime (TIDLExecutionProvider), numpy ve opencv-python sistem paketleri olarak
+# hazır gelir; olcum/calistir.py sanal ortamı --system-site-packages ile oluşturur.
+# Kart tarafındaki çıkarım kodu yalnızca standart kütüphane + numpy + opencv + onnxruntime
+# kullanır; bu yüzden ek pip bağımlılığına ihtiyaç yoktur.
+# (Yerel PC'de geliştirme/test için: pip install numpy opencv-python onnxruntime)
