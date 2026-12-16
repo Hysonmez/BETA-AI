@@ -1,0 +1,7 @@
+python3-tk
+python3-venv
+libportaudio2
+portaudio19-dev
+libasound2
+alsa-utils
+libsndfile1
