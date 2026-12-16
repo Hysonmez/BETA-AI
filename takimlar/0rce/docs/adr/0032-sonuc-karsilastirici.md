@@ -1,6 +1,6 @@
 # ADR-0032: Jürinin koşusunu commit'li O1 referansıyla dosya dosya karşılaştırma (`sonuc_karsilastir.py`, ön kayıt)
 
-- Durum: Kabul (araç ve kart dışı araç doğrulaması tamam; ileriye dönük kart / jüri koşusu henüz yok). Bu belge, kuralı
+- Durum: Kabul (araç ve kart dışı araç doğrulaması tamam; ilk ileriye dönük kart koşusu 2026-12-16: AYNI). Bu belge, kuralı
   uygulayacak betik (`scripts/sonuc_karsilastir.py`) ve testleri yazılmadan **önce** commit edildi (`3c485bc`; araç
   `e11a387`). "Karar" bölümündeki kural ve
   toleranslar sonuçlar görüldükten sonra değiştirilmez; sapma olursa "Sonuç" bölümündeki "Plandan sapmalar"da
@@ -201,8 +201,15 @@ değildir** (Bağlam: sonuçlar önceden biliniyordu).
   (düzeltmeden sonra 859).
 - Yalnız standart kütüphane: macOS `/usr/bin/python3` 3.9.6 (sanal ortamsız, `-I`) ve ARM64 Ubuntu 22.04.5
   kapsayıcısında sistem `python3` 3.10.12 (`-I`, ağsız; O1 değil) bayt düzeyinde aynı JSON üretti.
-- **Kart ya da jüri koşusu yok.** H1 henüz sınanmadı. İlk ileriye dönük veri noktası bir sonraki kart randevusundaki
-  `olcum/calistir.py` koşusu ya da jürinin koşusu olacak ([DEMO_GUIDE.md](../DEMO_GUIDE.md) §0.0 adım 2, §0.7).
+- Yukarıdaki doğrulama sırasında kart ya da jüri koşusu yoktu; ilk ileriye dönük veri noktası aşağıdadır.
+
+### Sonuç (2026-12-16 kart)
+
+İlk ileriye dönük veri noktası: dördüncü O1 oturumunda (commit `b42e3d1`) resmî `olcum/calistir.py --takim 0rce`
+`basarili`, ardından `scripts/sonuc_karsilastir.py`: **KARAR: AYNI (çıkış 0)**. 2026-12-14 referansına göre 480/480
+aynı tahmin, en büyük |Δgüven| 0, ΔF1 0; K0–K3 tamam; ONNX, manifest ve dört TIDL dosyasının özetleri eşleşiyor
+([`benchmarks/o1_2026-12-16/resmi_calistir/karsilastirma.txt`](../../benchmarks/o1_2026-12-16/resmi_calistir/karsilastirma.txt)).
+H1 bu koşuda sağlandı (tek koşu; jürinin koşusu değildir). Yalnız aracın yazdırdığı karar yazıldı.
 
 ### Plandan sapmalar
 

@@ -376,7 +376,11 @@ nedeniyle 1–2 pencerede; jiroskop sapmasında `gyro_bias_drift` bayrağı 1 °
 kayıtlı kapıdan kaldı (ana makine zamanlama boşlukları); kart sonucu ne çıkarsa çıksın olduğu gibi yazılır.
 Ayrıntı: [`adr/0029-live-sensor-fault-injection.md`](adr/0029-live-sensor-fault-injection.md).
 
-### 0.7 Bekleyen kart denetimleri tek komutla (ADR-0027, ADR-0029, ADR-0030, ADR-0031; henüz koşulmadı)
+### 0.7 Bekleyen kart denetimleri tek komutla (ADR-0027, ADR-0029, ADR-0030, ADR-0031)
+
+**Durum (2026-12-16):** ilk koşu yapıldı ([`benchmarks/o1_2026-12-16/`](../benchmarks/o1_2026-12-16/OZET.md)):
+ADR-0027 geçmedi (tek deneme; yeniden koşulmaz, sonraki koşularda `--skip-chain-v2`), ADR-0031 EKSİK (yeniden
+koşulur), ADR-0029 ve ADR-0030 süre nedeniyle atlandı (hâlâ bekliyor).
 
 `scripts/board_pending.sh` bekleyen dört kart denetimini sırayla çalıştırır; biri kalsa da sonrakine geçer. Her adımın
 kendi çıktı klasörü ve `karar.json` / `OZET.md`'si vardır; birleşik özet `benchmarks/o1_<tarih>/bekleyen/OZET.md`.

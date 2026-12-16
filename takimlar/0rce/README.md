@@ -33,7 +33,9 @@ kurulumdan sonra her şey çevrimdışı çalışır.
 
 - **Gerçek kartta çalıştı:** O1 üzerinde resmî `calistir.py`, TIDL hızlandırıcısı etkinken (`tidl_aktif=1`)
   `basarili` sonucu ve macro F1 **0,9499** verdi; modelin 14/14 düğümü hızlandırıcıda koştu. 2026-12-14'te
-  `main`'in temiz klonundan yeniden koşuldu: aynı sonuç, `commit_disi_degisiklik: false`.
+  `main`'in temiz klonundan yeniden koşuldu: aynı sonuç, `commit_disi_degisiklik: false`. 2026-12-16'daki dördüncü
+  O1 oturumunda da `basarili`, macro F1 0,949904; sonuç karşılaştırıcısına göre 2026-12-14 referansıyla **AYNI**
+  (480/480 aynı tahmin, model SHA'ları eşleşiyor; [O1 2026-12-16 özeti](benchmarks/o1_2026-12-16/OZET.md)).
 - **Gerçek veride iyi, ama iyimser:** yalnız gerçek uçuş verisinde macro F1 **0,925**; test verisine dokunmadan
   yapılan çapraz doğrulama (LOMO) daha temkinli bir beklenti veriyor (aşağıda "Güvenilirlik").
 - **Dürüst donanım bulgusu:** bu küçük modelde (24 bin parametre) TIDL ortalamada CPU'dan hızlı değil (1,37 ↔ 1,06 ms; ortanca 1,20 ↔ 0,89 ms);
@@ -60,8 +62,10 @@ kurulumdan sonra her şey çevrimdışı çalışır.
   kanal başına ağırlık, karma ve tam 16 bit) iki adayda da hiçbir hücrede 0,99'a ulaşmadı (en iyisi yine ADR-0026
   ayarı); model eklenmedi ([ADR-0028](docs/adr/0028-int8-calibration-grid.md), olumsuz sonuç, kart dışı). ADR-0023'ün
   kart denetimindeki sorunlara yönelik sensör zinciri v2 (boşaltma başına 4 yerine 2 `ioctl`, FIFO olay günlüğü)
-  simülatörde v1 ile birebir aynı çıkışı veriyor; kartta henüz ölçülmedi, kart CPU'su için bir şey söylemez ve
-  varsayılan `dlpf` kalır ([ADR-0027](docs/adr/0027-sensor-chain-v2.md), yalnızca kart dışı).
+  simülatörde v1 ile birebir aynı çıkışı veriyor, ama 2026-12-16 kart denetimini geçmedi: 600 s dinlenmede 6 FIFO
+  sıfırlaması (`misaligned`, 146 düşen örnek), süreç CPU'su %46,65 ↔ `dlpf` %30,83 (+15,82 puan; sınır +10; v1'de
+  +36,6) ve öz-test çıkış 3; varsayılan `dlpf` kalır ([ADR-0027](docs/adr/0027-sensor-chain-v2.md), olumsuz kart
+  sonucu).
   Canlı IMU akışına yazılımda simüle sensör arızası (donma, kesinti, doyma, jiroskop sapması; enjekte her örnek
   `simule` etiketli) ekleyen yol benzetilmiş ICM-20948 ile (gerçek IMU verisi kullanılmadı) benzeticide ön kayıtlı kapıyı geçti, ama ARM64 konteynerdeki gerçek zamanlı kuru
   çalıştırmada ana makine zamanlamasından gelen zaman damgası boşlukları yüzünden kaldı; kart koşusu yapılmadı
@@ -72,8 +76,12 @@ kurulumdan sonra her şey çevrimdışı çalışır.
   olumsuzdur ([ADR-0030](docs/adr/0030-rest-cross-sensor-consistency.md), kart dışı). Yük altında uçtan uca gerçek
   zamanlılık için `live`'a isteğe bağlı çekirdek sabitleme ve `SCHED_FIFO` (`--cpu-affinity`, `--rt-priority`),
   pencere işleme gecikmesi (`--latency-stats`) ve kaynak kaydı (`--resource-interval`) eklendi; bayrak verilmezse
-  davranış ve özet kaydı aynıdır. Bunu kartta CPU yükü altında ölçen ön kayıtlı matris henüz koşulmadı, kart sonucu
-  yoktur ([ADR-0031](docs/adr/0031-realtime-under-load.md), ön kayıt).
+  davranış ve özet kaydı aynıdır. Bunu kartta CPU yükü altında ölçen ön kayıtlı matris 2026-12-16'da koşuldu ve
+  karar **EKSİK** çıktı: TIDL'de dört kural da geçti (yük altında sabitleme + RT ile pencere gecikmesi p99 11,62 ↔
+  varsayılan 28,60 ms; uçtan uca p99 33,58 ↔ 49,43 ms), ama CPU'nun yük altındaki varsayılan hücresi geçersizdi
+  (IMU o hücrede ≈ 2 kat çerçeve hızı verdi, yük erken durdu), yani sonuç yoktur, hücre yeniden koşulmalı
+  ([ADR-0031](docs/adr/0031-realtime-under-load.md)). Sensör arızası (ADR-0029) ve tutarlılık (ADR-0030) kart
+  adımları aynı oturumda süre nedeniyle atlandı.
 
 | Ne | Sonuç | Kaynak |
 |---|---|---|
@@ -134,7 +142,7 @@ sınırı anlatan [docs/LIMITATIONS.md](docs/LIMITATIONS.md) maddesini gösterir
 
 | Resmî ölçüt (aynen) | En güçlü kanıt | Sayı | Kaynak | Sınır |
 |---|---|---|---|---|
-| "tekrar çalıştırılabilir ve aynı sonuçları verebilir" | Resmî `calistir.py` gerçek O1'de, TIDL ile, `main`'in temiz klonundan: ilk koşuyla aynı skor, commit dışı değişiklik yok | `basarili`; macro F1 `0.949904` (iki koşuda da); `480` örnek; dosya dosya `480`/`480` aynı tahmin, güven farkı `0` (üç O1 koşusu, `scripts/sonuc_karsilastir.py`) | [temiz klon, 2026-12-14](benchmarks/o1_2026-12-14/resmi_calistir_temiz/ozet.json), [ilk koşu, 2026-12-11](benchmarks/o1_2026-12-11/resmi_calistir/ozet.json), [dosya dosya karşılaştırma](benchmarks/dogrulama_2026-12-16/sonuc_karsilastir/o1_1211_vs_o1_1214.json), [r2](benchmarks/dogrulama_2026-12-16/sonuc_karsilastir/o1_1211r2_vs_o1_1214.json) | Üç koşu da organizatörün uzaktan erişim kartında; Edge AI paketi oturumda kuruldu ([md. 1](docs/LIMITATIONS.md)) |
+| "tekrar çalıştırılabilir ve aynı sonuçları verebilir" | Resmî `calistir.py` gerçek O1'de, TIDL ile, `main`'in temiz klonundan: ilk koşuyla aynı skor, commit dışı değişiklik yok | `basarili`; macro F1 `0.949904` (iki koşuda da); `480` örnek; dosya dosya `480`/`480` aynı tahmin, güven farkı `0` (dört O1 koşusu, `scripts/sonuc_karsilastir.py`) | [temiz klon, 2026-12-14](benchmarks/o1_2026-12-14/resmi_calistir_temiz/ozet.json), [ilk koşu, 2026-12-11](benchmarks/o1_2026-12-11/resmi_calistir/ozet.json), [dosya dosya karşılaştırma](benchmarks/dogrulama_2026-12-16/sonuc_karsilastir/o1_1211_vs_o1_1214.json), [r2](benchmarks/dogrulama_2026-12-16/sonuc_karsilastir/o1_1211r2_vs_o1_1214.json), [2026-12-16 karşılaştırması](benchmarks/o1_2026-12-16/resmi_calistir/karsilastirma.txt) | Dört koşu da organizatörün uzaktan erişim kartında; Edge AI paketi oturumda kuruldu ([md. 1](docs/LIMITATIONS.md)) |
 | "test verisi, reponun içinde ilgili dizine takım tarafından yüklenmiş olmalıdır" | `test-seti/`: yalnızca test uçuşlarından pencereler, dosya başına SHA256; eğitimden önce seçildi, model donduruldu | `480` örnek, sınıf başına `160` | [test-seti/README.md](test-seti/README.md) | Darbe sınıfı yarı sentetik; `160` darbe örneğinin `66`'sının taban penceresi sette gerçek örnek olarak da var ([md. 2](docs/LIMITATIONS.md)) |
 | "hangi metrikle ölçtüğünü ve bu metriğin neden uygun olduğunu bildirir" | Macro F1, sonuçlardan önce seçildi (gerekçe "Model" başlığında); gerçek veri macro F1 hep yanında; test verisine dokunmayan LOMO çapraz doğrulaması (üç tohum) daha temkinli beklentiyi verir | O1 gerçek veri macro F1 `0.924856`; LOMO tohum ortalamalarının ortancası, 2 sınıf `0.7327`, resmî tanım `0.5765` | [O1 özeti](benchmarks/o1_2026-12-14/resmi_calistir_temiz/ozet.json), [lomo_cnn_tohum_1_3.json](benchmarks/dogrulama_2026-12-14/lomo_cnn_tohum_1_3.json) | Test başlığı tek görülmemiş motora (M4) dayanıyor ve iyimser ([md. 27](docs/LIMITATIONS.md)) |
 | "hız gibi yan metrikler, Jüri Heyeti'nin değerlendirmesinde ikincil referans olarak alınır" | Resmî koşuda TIDL INT8 çıkarımı. Ayrı, tek oturumluk `tidl_perf.py` ölçümünde boşta TIDL CPU'dan hızlı değil; yalnızca çekirdekler meşgulken p99 ve çağrı başına süreç CPU'su TIDL'de düşük. Bu, canlı hatta CPU kazancı demek değil | FPS `533.798`, ort. / p95 `1.4827` / `1.5694` ms; boşta p50 TIDL `1.201` ↔ CPU `0.887` ms; meşgulken p99 `1.564` ↔ `6.242` ms, süreç CPU / çağrı `0.728` ↔ `1.111` ms | [O1 özeti](benchmarks/o1_2026-12-14/resmi_calistir_temiz/ozet.json), [OZET.md](benchmarks/o1_2026-12-14/OZET.md) | Tek oturum; genel hız ya da CPU kazancı iddia edilmez: ilk oturumdaki canlı izlemede süreç CPU'su TIDL ile düşmedi ([md. 29](docs/LIMITATIONS.md)); kartta ölçülen eğitilmemiş ölçekleme sondalarına göre jüri modeli, TIDL'in batch 1'de CPU'yu geçtiği model büyüklüğünün altında ([ADR-0025](docs/adr/0025-tidl-scaling.md)) |
@@ -157,12 +165,14 @@ sınırı anlatan [docs/LIMITATIONS.md](docs/LIMITATIONS.md) maddesini gösterir
   eğitim verisinin ArduPilot süzgecini (20 / 46 Hz) yazılımda kopyalar; öykünmede 0,79 → 0,90, ama 2026-12-15 kart
   denetimini geçmedi (FIFO sıfırlamaları ve okuma hatası; süreç CPU'su `dlpf`'den 36,6 puan fazla), bu yüzden
   isteğe bağlı kalır ([ADR-0023](docs/adr/0023-ardupilot-sensor-chain.md), [§5b](docs/SENSOR_INTEGRATION.md)).
-  Daha ucuz G/Ç'li v2 uygulaması (`TINY_AERO_CHAIN_IMPL=v2`) simülatörde v1 ile bit düzeyinde aynı; kart denetimi
-  (`scripts/board_chain_v2_check.sh`) henüz yapılmadı ([ADR-0027](docs/adr/0027-sensor-chain-v2.md)).
-- **Bekleyen kart denetimleri:** ADR-0027, ADR-0029, ADR-0030 ve ADR-0031 kart betikleri tek komutla sırayla
-  çalışır: `sudo bash scripts/board_pending.sh --randevu-2saat` (~70 dk, en çok ~90 dk; en az 2 saatlik randevu,
-  önce `sudo bash scripts/remote_session.sh --setup`). 1 saatlik randevuda yalnızca
-  `sudo bash scripts/board_rt_load_check.sh` (~20 dk) çalıştırılır. Bilgisayardan bitiş
+  Daha ucuz G/Ç'li v2 uygulaması (`TINY_AERO_CHAIN_IMPL=v2`) simülatörde v1 ile bit düzeyinde aynı, ama 2026-12-16
+  kart denetimini de geçmedi (6 FIFO sıfırlaması; süreç CPU'su `dlpf`'den 15,82 puan fazla)
+  ([ADR-0027](docs/adr/0027-sensor-chain-v2.md), [O1 2026-12-16](benchmarks/o1_2026-12-16/OZET.md)).
+- **Kart denetimleri (2026-12-16):** `sudo bash scripts/board_pending.sh --randevu-2saat` ile ADR-0027 (geçmedi) ve
+  ADR-0031 (EKSİK) koşuldu; ADR-0029 ve ADR-0030 süre nedeniyle atlandı. Kalanlar aynı betikle (adım atlama
+  bayraklarıyla) ya da tek tek koşulur: `sudo bash scripts/board_rt_load_check.sh` (~20 dk; ADR-0031 yeniden koşusu),
+  `scripts/board_sensor_fault_check.sh`, `scripts/board_consistency_check.sh`; önce
+  `sudo bash scripts/remote_session.sh --setup`. Bilgisayardan bitiş
   `bash scripts/wait_board_done.sh <ssh-hedefi>` ile beklenir ([docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md) §0.7).
 - **Demo düzeneği:** takımın kendi kartı yok; organizatörün uzaktan erişim kartı kullanılır. Karta dokunulamadığı
   için uyarım sensörün kendi öz-testiyle verilir ([ADR-0013](docs/adr/0013-remote-board-demo.md)).

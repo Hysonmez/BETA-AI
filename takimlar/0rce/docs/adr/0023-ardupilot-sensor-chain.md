@@ -174,7 +174,8 @@ sağlanmadı. Olası sonraki adım (ön kayıt gerekir, yapılmadı): 1125 Hz FI
 okuma iş parçacığını önceliklendiren bir sürücü değişikliği ve yeni bir kart denetimi.
 
 Ek (2026-12-15): bu adım [ADR-0027](0027-sensor-chain-v2.md) ile ön kayda alındı (sensör zinciri v2; kart
-dışı E1 geçti, kart denetimi `scripts/board_chain_v2_check.sh` henüz yapılmadı; varsayılan `dlpf`).
+dışı E1 geçti; kart denetimi `scripts/board_chain_v2_check.sh` 2026-12-16'da yapıldı ve geçmedi: 6 FIFO
+sıfırlaması, süreç CPU'su `dlpf`'den 15,82 puan fazla; varsayılan `dlpf`).
 
 ### Plandan sapmalar (gerekçeli)
 

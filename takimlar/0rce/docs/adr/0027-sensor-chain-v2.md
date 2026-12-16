@@ -1,6 +1,6 @@
 # ADR-0027: Sensör zinciri v2, `ardupilot-1125` daha ucuz ve daha sağlam (ön kayıt)
 
-- Durum: Kabul (ön kayıt); kart dışı E1 geçti, kart denetimi henüz yapılmadı, varsayılan `dlpf`. **Hiçbir profil ölçümü, kart dışı karşılaştırma ya da kart ölçümü yapılmadan önce
+- Durum: Kabul (ön kayıt); kart dışı E1 geçti, **kart denetimi 2026-12-16: GEÇMEDİ** ("Sonuç"), varsayılan `dlpf`. **Hiçbir profil ölçümü, kart dışı karşılaştırma ya da kart ölçümü yapılmadan önce
   yazıldı** (2026-12-15). "Karar" bölümü sonuçlar görüldükten sonra değiştirilmez; sapma olursa "Plandan sapmalar"
   bölümünde gerekçesiyle yazılır.
 - İlgili: [ADR-0023](0023-ardupilot-sensor-chain.md) (eğitim süzgecini kopyalayan zincir; öykünme kural 1'i
@@ -164,10 +164,29 @@ Kod commit'i `e5215cf` (ön kayıt `b4fd77d`'den sonra). Test seti kullanılmad�
 - **Kuru çalıştırma:** `scripts/board_chain_v2_check.sh --dry-run` ARM64 konteynerde (`--network none`) uçtan uca
   çalıştı; bütün adımlar "tamam", karar beklendiği gibi "kart ölçümü değil, geçersiz" (`kuru_calistirma_arm64/`).
 
-### Kart
+### Sonuç (2026-12-16 kart)
 
-**Yapılmadı** (kart şu an erişilebilir değil). Varsayılan zincir `dlpf` kalır; v2 isteğe bağlıdır
-(`TINY_AERO_CHAIN_IMPL=v2`). Oturum komutu: `sudo bash scripts/board_chain_v2_check.sh` (tahmini ~29 dk).
+**GEÇMEDİ.** Gerçek O1, kart hareketsiz, kod `b42e3d1`, `scripts/board_chain_v2_check.sh` (26 dk);
+kanıt [`benchmarks/o1_2026-12-16/zincir_v2/`](../../benchmarks/o1_2026-12-16/zincir_v2/OZET.md), özet
+[`benchmarks/o1_2026-12-16/OZET.md`](../../benchmarks/o1_2026-12-16/OZET.md). Kural değiştirilmedi.
+
+- Ön koşu: 6 ayardan 2'si temiz; seçim kuralı SPI 1 MHz, boşaltma 12 çerçeveyi seçti (CPU %24,5).
+- Aday `ardupilot-1125` v2, 600 s dinlenme: geçersiz pencere 0, hız 376,44 Hz, boşta oranı 1,0, `ANOMALY` 0; ama
+  **6 FIFO sıfırlaması** (hepsi `misaligned`, 146 düşen örnek, 0 okuma hatası) → `fifo_resets` 0 koşulu kaldı.
+- Süreç CPU'su: aday **%46,65** ↔ aynı oturumdaki `dlpf` %30,83 = **+15,82 puan** (sınır +10) → kaldı. Farkın
+  +13,26 puanı sistem (çekirdek, spidev), +2,56 puanı kullanıcı süresi. v1'de (2026-12-15) fark +36,64 puandı.
+- Öz-test: `rehearsal_summary.py` çıkış **3** (`read_errors=1`) → kaldı. İki 8 Hz bölümü 0,295 / 0,276 s'de
+  algılandı, dinlenmede yanlış bölüm 0.
+
+Bilgi (karara girmez): öz-testteki ve `dlpf` referansındaki tek okuma hatası, ilk örnekten ≈ 0,34 s önceki bir
+açılış olayıdır (FIFO sayısı 672 / 564 bayt > 512, 0 düşen örnek); sürücü bunu açılış boşaltması yerine okuma
+hatası sayıyor (sınıflandırma kusuru, düzeltilmedi). `misaligned` sıfırlamaları `dlpf` referansında da var (bu
+oturumda 4, 2026-12-15'te 2): v2'ye özgü değil, kart/sürücü düzeyinde bir FIFO hizalama sorunu. Bunlar kararı
+değiştirmez; CPU ve aday sıfırlama koşulları bağımsız olarak kalıyor.
+
+Sonuç: varsayılan zincir **`dlpf` kalır**; v2 isteğe bağlı durur (`TINY_AERO_CHAIN_IMPL=v2`). Tek deneme kuralı
+gereği yeniden koşulmaz; başka ayarlarla bir deneme (ör. FIFO hizalama sorununa ya da 1125 Hz'deki çekirdek CPU
+maliyetine yönelik) yeni ön kayıt ister.
 
 ## Plandan sapmalar
 

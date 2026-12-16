@@ -159,8 +159,9 @@ uyarım kapanınca bitti; dinlenmede cihaz alarmı yok; ortalama çıkarım 1,79
 Sekizi de ön kayıtlıdır (ADR-0028, ADR-0026'nın olumsuz sonucundan sonra tasarlanmış bir takiptir), test uçuşlarını
 ve `test-seti/`'ni kullanmaz, jüri modelini ve varsayılanları değiştirmez. ADR-0023 ve ADR-0025 için 2026-12-15'te
 O1'de kart ölçümü yapıldı (`benchmarks/o1_2026-12-15/`); ADR-0024, ADR-0026 ve ADR-0028
-yalnızca kart dışındadır; ADR-0027, ADR-0029 ve ADR-0030 (şimdilik) yalnızca kart dışındadır. 2026-12-16'da
-eklenen ADR-0031 (yük altında gerçek zamanlılık) yalnızca ön kayıttır, ölçüm sonucu yoktur (bölümün sonunda).
+yalnızca kart dışındadır; ADR-0029 ve ADR-0030 (şimdilik) yalnızca kart dışındadır. ADR-0027 (sensör zinciri v2)
+ve 2026-12-16'da eklenen ADR-0031 (yük altında gerçek zamanlılık) 2026-12-16'da O1'de koşuldu
+(`benchmarks/o1_2026-12-16/`): ADR-0027 geçmedi, ADR-0031 EKSİK (bölümün sonunda).
 
 **Yazılım sensör zinciri (ADR-0023; `benchmarks/dogrulama_2026-12-16/dlpf_zincir.json`).** "Yerine koyma"
 öykünmesinde (doğrulama pencereleri, dondurulmuş jüri ONNX'i, CPU FP32) gerçek veri F1 (2 sınıf); zincirsiz referans
@@ -283,8 +284,8 @@ gönderilen artefaktları aynı emülasyonda S1'de 0,9922 (256/258), S2'de 0,988
 modelinin kendi düzeyindedir. S2 yalnızca indeks düzeyinde ayrıktır (örtüşen pencereler); derlemelerin ön kayıt
 commit'inden sonra koşulduğunun zamanlama kanıtı zayıftır (ADR-0028 "Plandan sapmalar" 4, 7).
 
-**Sensör zinciri v2 (ADR-0027; `benchmarks/dogrulama_2026-12-16/zincir_v2/`, yalnızca kart dışı; kart ölçümü
-değildir).** ADR-0023 kart denetiminde kalan `ardupilot-1125` için isteğe bağlı uygulama (`TINY_AERO_CHAIN_IMPL=v2`):
+**Sensör zinciri v2 (ADR-0027; kart dışı `benchmarks/dogrulama_2026-12-16/zincir_v2/`, kart
+`benchmarks/o1_2026-12-16/zincir_v2/`).** ADR-0023 kart denetiminde kalan `ardupilot-1125` için isteğe bağlı uygulama (`TINY_AERO_CHAIN_IMPL=v2`):
 kaynaşık ham boşaltma yolu, FIFO boşaltması başına 4 yerine 2 `ioctl`, olay başına FIFO tanılama satırı. **E1
 (kapı): geçti**, simülatörde v2 ve v1 birebir aynı çıkış (26/26 test); bu yüzden ADR-0023 öykünme sonucu (0,9031) v2
 için de geçerlidir. **E2 (bilgi amaçlı, simülatör):** okuma döngüsü iş parçacığının CPU'su, giriş örneği başına,
@@ -295,9 +296,20 @@ için de geçerlidir. **E2 (bilgi amaçlı, simülatör):** okuma döngüsü iş
 | Geliştirme Mac'i (arm64) | 7,69 | 3,10 | 0,403 | 0,654 | 0,500 → 0,250 |
 | ARM64 konteyner (Neoverse-N1) | 14,92 | 6,04 | 0,405 | 0,681 | 0,500 → 0,250 |
 
-Bu oranlar kartın CPU'sunu öngörmez (spidev sistem süresi ve SPI saati simülatörde yok). Kart denetimi
-(`scripts/board_chain_v2_check.sh`, ~29 dk: SPI 1/4/7 MHz × boşaltma 8/12 çerçeve ön koşusu, sonra ADR-0023 kural 2
-eşikleriyle 600 s `dlpf` ↔ v2) **henüz yapılmadı**; varsayılan `dlpf` kalır.
+Bu oranlar kartın CPU'sunu öngörmez (spidev sistem süresi ve SPI saati simülatörde yok). **Kart denetimi
+(2026-12-16, `scripts/board_chain_v2_check.sh`, 26 dk): GEÇMEDİ.** Ön koşuda (SPI 1/4/7 MHz × boşaltma 8/12, 40 s)
+2/6 ayar temizdi; seçilen SPI 1 MHz, boşaltma 12 (CPU %24,5). ADR-0023 kural 2 eşikleriyle 600 s:
+
+| Koşu | FIFO sıfırlaması / okuma hatası / düşen | Süreç CPU'su | Hız (Hz) | Geçersiz pencere |
+|---|---|---|---|---|
+| `dlpf` (referans) | 5 / 1 / 64 (4 `misaligned` + 1 açılış) | %30,83 | 376,37 | 0 |
+| `ardupilot-1125` v2 (aday) | **6 / 0 / 146** (hepsi `misaligned`) | **%46,65** (+15,82 puan; sınır +10) | 376,44 | 0 |
+
+Öz-test `rehearsal_summary.py` çıkış 3 (`read_errors=1`; ilk örnekten ≈ 0,34 s önceki açılış olayı, 0 düşen örnek);
+iki 8 Hz bölümü 0,295 / 0,276 s'de algılandı. Üç koşul kaldı; varsayılan `dlpf` kalır, v2 isteğe bağlı durur. CPU
+farkının +13,26 puanı sistem (spidev), +2,56 puanı kullanıcı süresi; v1'de (2026-12-15) fark +36,64 puandı.
+`misaligned` sıfırlamaları `dlpf`'de de görüldüğü için v2'ye özgü değildir
+([`o1_2026-12-16/OZET.md`](../benchmarks/o1_2026-12-16/OZET.md)).
 
 **Canlı sensör arızası enjeksiyonu (ADR-0029; `benchmarks/dogrulama_2026-12-16/sensor_ariza/`, kart dışı; kart
 ölçümü değildir).** Gerçek akışa okunduktan sonra yazılımda dört arıza eklenir (`live --stimulus inject-freeze |
@@ -345,7 +357,7 @@ dalı (`sicaklik_iliskili`) gerçek veride hiç çalışmadı (kart kaydında s�
 < 1 °C). Kart betiği (`scripts/board_consistency_check.sh`, ~9 dk, en çok 10, isteğe bağlı; ARM64 kuru çalıştırması
 SİMÜLASYON etiketli) kartta **koşulmadı**. Yalnızca doğrulama bölmesi ve kart dinlenme kayıtları kullanıldı.
 
-**Yük altında uçtan uca gerçek zamanlılık (ADR-0031; ön kayıt, kart sonucu yok).** Soru: başka süreçler CPU'yu meşgul
+**Yük altında uçtan uca gerçek zamanlılık (ADR-0031; ön kayıt; kart koşusu 2026-12-16: EKSİK).** Soru: başka süreçler CPU'yu meşgul
 ederken canlı zincir (FIFO kipi okuma → pencere → çıkarım → karar) sensör örneği kaybeder mi, pencere geçersizleşir
 mi, son tarihi kaçırır mı; isteğe bağlı çekirdek sabitleme + `SCHED_FIFO` (`live --cpu-affinity C --rt-priority 50`)
 bunu korur mu. Matris: {`bosta`, `yuk` (çıkarım çekirdeği dışındaki her çekirdekte bir meşgul döngü)} × {`tidl`,
@@ -354,8 +366,24 @@ iki arka uçta): R1 sıfır FIFO sıfırlaması / okuma hatası / düşen örnek
 R3 pencere gecikmesi p99 ≤ `hop_ms`'nin yarısı ve sıfır son tarih kaçırma; R4 p99, aynı yükteki varsayılan
 hücreden kötü değil (pay: 1 ms ile varsayılan p99'unun %10'undan büyüğü). Karar GEÇTİ / KALDI / EKSİK
 (EKSİK: geçersiz ya da eksik hücre). Kart betiği `sudo bash scripts/board_rt_load_check.sh` (~18–20 dk; çıktı
-`benchmarks/o1_<tarih>/rt_yuk/`) ya da bekleyen tüm denetimlerle `sudo bash scripts/board_pending.sh --randevu-2saat`
-(~70 dk) **koşulmadı**. ARM64 Ubuntu 22.04 konteynerinde (simüle IMU, O1 değil) kuru çalıştırma yalnızca betiklerin
+`benchmarks/o1_<tarih>/rt_yuk/`).
+
+**Kart sonucu (2026-12-16, `benchmarks/o1_2026-12-16/rt_yuk/`): EKSİK.** Hiçbir kural kalmadı; TIDL'de R1–R4,
+CPU'da R1–R3 geçti; CPU için R4 değerlendirilemedi çünkü gerekli `yuk_cpu_varsayilan` hücresi geçersiz (G6).
+
+| Hücre (yük altında) | win p50 / p99 / max (ms) | e2e p99 / max (ms) | Son tarih kaçırma | FIFO sıf. / okuma hatası |
+|---|---|---|---|---|
+| `yuk_tidl_varsayilan` | 10,07 / 28,60 / 65,65 | 49,43 / 115,74 | 0 | 0 / 0 |
+| `yuk_tidl_rt` | 9,87 / **11,62** / 13,11 | **33,58** / 35,31 | 0 | 0 / 0 |
+| `yuk_cpu_rt` | 9,54 / 11,20 / 12,58 | 33,31 / 53,58 | 0 | 0 / 0 |
+| `yuk_cpu_varsayilan` (geçersiz) | 9,44 / 29,17 / 49,35 | ölçü geçersiz (aşağıda) | 0 | 1 / 1 |
+
+R4 (TIDL): 11,62 ≤ 28,60 + 2,86 = 31,46 ms. Boşta hücrelerinde win p99 12,01–13,08 ms; iki boşta RT hücresinde birer
+koşu ortası FIFO sıfırlaması (16 / 17 düşen örnek; R1 yalnızca `yuk_*_rt`'ye uygulanır). Geçersiz hücrede IMU
+baştan ≈ 2 kat çerçeve verdi (752,4 Hz; `timestamp_reanchors` 2790), örnek zaman damgaları ana makine saatinin
+ilerisine kaydı ve e2e negatif çıktı (p99 −679,88 ms; özetteki "max 0,00" sayacın başlangıç değeriydi, oturumdan
+sonra `runtime.py`'de düzeltildi); 1406 pencere 59,95 s'de doldu, yük 65,007 s'de durdu (< 120 s). Sonuç yoktur;
+hücre yeniden koşulmalıdır. ARM64 Ubuntu 22.04 konteynerinde (simüle IMU, O1 değil) kuru çalıştırma yalnızca betiklerin
 çalıştığını ve RT yolunun Linux ARM64'te uygulandığını gösterir; TIDL hücreleri kart dışında koşamadığından kuru karar
 beklendiği gibi EKSİK'tir ve sayıları burada sonuç olarak yazılmaz. Bilinen sınır: yük çıkarım çekirdeğini boş
 bıraktığı için R4 RT'nin zarar vermediğini sınar, kazancını değil ([`LIMITATIONS.md`](LIMITATIONS.md) md. 33).

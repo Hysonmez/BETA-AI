@@ -42,6 +42,7 @@ H2 çok eksen alt kümelerden iyidir, H3 INT8 kuantalama başarımı korur, H5 r
 | 2026-12-13 | Test tahminlerinin uçuş dökümü (ADR-0022 C, `training/flight_breakdown.py`). | **Yeni çıkarım yok, model çalıştırılmadı:** yalnızca resmî koşuların daha önce üretilmiş `tahminler.csv` dosyaları (ARM64 CPU 2026-12-10, O1 TIDL 2026-12-11) ile `test-seti/etiketler.csv` ve `kaynak_bilgisi.json` okundu; pencere verisi okunmadı. Resmî macro F1 dosyalardan birebir yeniden üretildi (0,949951; 0,949904). Tanımlayıcıdır, hiçbir seçimde kullanılmadı. |
 | 2026-12-14 | Dondurulmuş v2 modeli gerçek O1'de (uzaktan erişim kartı) `main`'in temiz klonundan (`ea64bcf`) resmî `olcum/kontrol.py` + `olcum/calistir.py` ile `test-seti/` üzerinde çalıştırıldı (`benchmarks/o1_2026-12-14/resmi_calistir_temiz/`): `basarili`, macro F1 0,949904, `commit_disi_degisiklik: false`. | Jüri yolunun temiz klondan yeniden doğrulanması; model, eşik ya da varsayılan değiştirilmedi, hiçbir kararda kullanılmadı. |
 | 2026-12-15 | Kanıt biriktiren alarm (ADR-0024): EWMA / CUSUM, 3 tohumlu OOF seçimi ve öğren-izle CUSUM'u, çok oturum. | **Test kullanılmadı:** ön kayıtlı kural geçmedi (uygun aday yok), bu yüzden tek seferlik olay düzeyi test geçişi çalıştırılmadı (`training.alarm_persistence evidence-test` reddeder); test uçuşları ve `test-seti/` yüklenmedi (`benchmarks/dogrulama_2026-12-16/`). Aynı gün inceleme sonrası OOF raporu ek alanlarla yeniden üretildi (ADR-0024 "Plandan sapmalar" (a)); test yine kullanılmadı. |
+| 2026-12-16 | Dondurulmuş v2 modeli gerçek O1'de (uzaktan erişim kartı, dördüncü oturum, commit `b42e3d1`) resmî `olcum/calistir.py --takim 0rce` ile `test-seti/` üzerinde çalıştırıldı (`benchmarks/o1_2026-12-16/resmi_calistir/`): `basarili`, macro F1 0,949904, `commit_disi_degisiklik: false`; `scripts/sonuc_karsilastir.py` 2026-12-14 referansına göre AYNI (480/480). Aynı oturumdaki ADR-0027 / ADR-0031 kart denetimleri test verisi kullanmadı (canlı kart sensörü). | Jüri yolunun yeniden doğrulanması; model, eşik ya da varsayılan değiştirilmedi, hiçbir kararda kullanılmadı. |
 
 Türetilmiş istatistikler (ör. güven aralıkları, `benchmarks/guven_araliklari.json`) yalnızca
 yukarıdaki koşuların repoya yazılmış sayılarından hesaplanır; yeni erişim değildir. Dış doğrulama (ADR-0018,
@@ -491,7 +492,7 @@ kümesi ↔ etkinlik aralıkları) ayrılamaz. Bilgi: jüri modelinin gönderile
 0,9882 (504/510). S2 yalnızca indeks düzeyinde ayrıktır (örtüşen pencereler); derlemelerin ön kayıt commit'inden
 sonra koşulduğunun zamanlama kanıtı zayıftır (ADR-0028 "Plandan sapmalar").
 
-## Yük altında gerçek zamanlılık (ADR-0031; ön kayıt 2026-12-16, kart koşusu bekliyor, sonuç yok)
+## Yük altında gerçek zamanlılık (ADR-0031; ön kayıt 2026-12-16, kart koşusu 2026-12-16: EKSİK)
 
 Protokol, kod ve betikler herhangi bir koşudan önce commit edildi. Etiketli veri ve test kümesi kullanılmaz; sonuç
 yalnızca gerçek O1'den gelir (`benchmarks/o1_<tarih>/rt_yuk/`: ham JSONL, `karar.json`, `OZET.md`).
@@ -504,10 +505,22 @@ yalnızca gerçek O1'den gelir (`benchmarks/o1_<tarih>/rt_yuk/`: ham JSONL, `kar
 | Kural | R1 sensör bütünlüğü, R2 geçersiz pencere 0, R3 p99 ≤ 42,67 ms ve kaçırma 0, R4 RT varsayılandan kötü değil; GEÇTİ / KALDI / EKSİK (`scripts/rt_load_score.py`) |
 | Kart dışı kuru çalıştırma | ARM64 Ubuntu 22.04 konteyneri, simüle IMU (O1 değil): sabitleme ve `SCHED_FIFO` uygulandı, CPU hücreleri geçerli, TIDL hücreleri koşamadığı için karar EKSİK (beklenen; SİMÜLASYON, sayıları sonuç değildir) |
 | Jüri yolu | Değişmedi: bayraksız özet anahtarları aynı (testle); `tiny-aero/dev` temiz klonundan ARM64 konteynerinde (O1 değil) ağsız resmî değerlendirme `basarili`, macro F1 0,949951 |
-| Kart koşusu | **Yapılmadı.** `sudo bash scripts/board_rt_load_check.sh` (~20 dk) ya da `sudo bash scripts/board_pending.sh --randevu-2saat` (~70 dk) |
+| Kart koşusu (2026-12-16, `benchmarks/o1_2026-12-16/rt_yuk/`) | **EKSİK** (geçerli karar, kalan kural yok). TIDL: R1–R4 geçti (yük altında win p99 RT 11,62 ↔ varsayılan 28,60 ms, sınır 31,46; e2e p99 33,58 ↔ 49,43 ms). CPU: R1–R3 geçti (win p99 11,20 ms, kaçırma 0); R4 değerlendirilemedi: `yuk_cpu_varsayilan` geçersiz (G6, yük 65,007 s < 120 s). O hücrede IMU baştan ≈ 2 kat çerçeve verdi (752,4 Hz, `timestamp_reanchors` 2790), e2e negatif çıktı (p99 −679,88 ms; "max 0,00" sayacın başlangıç değeriydi, oturumdan sonra düzeltildi). Sonuç yok; hücre yeniden koşulmalı |
 
 Bilinen sınır (ön kayıtta yazıldı): yük çıkarım çekirdeğini boş bırakır, bu yüzden R4 RT'nin zarar vermediğini sınar;
 yükün tüm çekirdekleri kapsadığı ağır senaryo bu matriste yoktur.
+
+## Gerçek O1 oturumu (2026-12-16; dördüncü oturum, kart hareketsiz)
+
+Kaynak: [`benchmarks/o1_2026-12-16/OZET.md`](../benchmarks/o1_2026-12-16/OZET.md). Kod `b42e3d1`; kurulumda bir
+yeniden başlatma gerekti. Model değiştirilmedi; kart verisiyle eğitim ya da eşik ayarı yapılmadı.
+
+| Ölçüm | Sonuç |
+|---|---|
+| Resmî `calistir.py` (TIDL) | `basarili`, macro F1 0,949904, `tidl_aktif` 1; `sonuc_karsilastir.py`: AYNI (480/480, model SHA'ları eşleşiyor) |
+| ADR-0027 sensör zinciri v2 | **GEÇMEDİ**: aday (SPI 1 MHz, boşaltma 12) 600 s'de 6 FIFO sıfırlaması (`misaligned`, 146 düşen), süreç CPU'su %46,65 ↔ `dlpf` %30,83 (+15,82 puan > +10), öz-test çıkış 3 (açılış okuma hatası). Varsayılan `dlpf` kalır |
+| ADR-0031 yük altında gerçek zamanlılık | **EKSİK**: TIDL R1–R4 geçti; CPU `yuk_cpu_varsayilan` hücresi geçersiz (yukarıda) |
+| ADR-0029, ADR-0030 kart adımları | Süre nedeniyle atlandı |
 
 ## Gerçek O1 oturumu (2026-12-11; uzaktan erişim kartı, kart hareketsiz)
 

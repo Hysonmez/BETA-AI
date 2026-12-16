@@ -64,7 +64,8 @@ UAV-FD (CC BY 4.0): gerçek altı rotorlu İHA, kırık pervane kanadı arızala
   denetimi (2026-12-15) ön kayıtlı kural 2'yi geçmedi: 600 s dinlenmede 3 FIFO sıfırlaması + 1 okuma hatası (koşul
   0 / 0) ve süreç CPU'su %68,2 ↔ `dlpf` %31,6 (sınır +10 puan) (`benchmarks/o1_2026-12-15/sensor_chain/karar.json`).
   Canlı varsayılan `dlpf` kalır. Kart dışı v2 uygulaması (ADR-0027) simülatörde v1 ile birebir aynı çıkış verdiği
-  için öykünme sonucu (0,9031) v2 için de geçerlidir; v2 kartta denetlenmedi.
+  için öykünme sonucu (0,9031) v2 için de geçerlidir; v2 de O1 kart denetimini (2026-12-16) geçmedi: 6 FIFO
+  sıfırlaması, süreç CPU'su %46,65 ↔ `dlpf` %30,83 (`benchmarks/o1_2026-12-16/zincir_v2/karar.json`).
 - **Daha geniş varyantlar denendi, ön kayıtlı INT8 kuralıyla reddedildi (ADR-0026):** aynı tarifle eğitilen ×2
   (32-64-128) ve ×4 (64-128-256) genişlikli modeller doğrulamada daha doğru çıktı (val macro F1 3 tohum ort.
   0,9293 / 0,9314 ↔ jüri tarifi 0,9186), ama x86 INT8 TIDL emülasyonunda FP32 argmax uyumu 0,9574 / 0,9767 ile

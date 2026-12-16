@@ -1,6 +1,6 @@
 # ADR-0031: Yük altında uçtan uca gerçek zamanlılık: çekirdek sabitleme + SCHED_FIFO (ön kayıt)
 
-- Durum: Önerildi (ön kayıt). **Hiçbir ölçüm yapılmadı.** Bu belge; kod, betikler ve kuralı yargılayacak her koşu
+- Durum: Ön kayıt; **kart koşusu 2026-12-16: EKSİK** (TIDL R1–R4 geçti, CPU D hücresi geçersiz; "Sonuç"). Bu belge; kod, betikler ve kuralı yargılayacak her koşu
   (kart, ARM64 kapsayıcısı, Mac) yapılmadan **önce** commit edildi. "Karar" bölümü sonuçlar görüldükten sonra
   değiştirilmez; sapma olursa "Sonuç" bölümündeki "Plandan sapmalar"da gerekçesiyle yazılır.
 - İlgili: [ADR-0014](0014-service-mode.md) (canlı akış), [ADR-0025](0025-tidl-scaling.md) ve `scripts/tidl_perf.py`
@@ -161,17 +161,42 @@ Gerekli hücreler: `yuk_tidl_rt`, `yuk_tidl_varsayilan`, `yuk_cpu_rt`, `yuk_cpu_
 
 ## Sonuç
 
-Henüz yok. Kart koşusu: `sudo bash scripts/board_rt_load_check.sh` (≈ 20 dk; 1 saatlik randevuya sığar) ya da
-bekleyen tüm kart denetimleriyle birlikte `sudo bash scripts/board_pending.sh --randevu-2saat`. Bu ikincisi
-≈ 70 dk (en çok ≈ 90 dk) sürer, üstüne `remote_session.sh --setup` (≈ 5 dk, olası reboot) ve randevu sonundaki 5 dk
-sıfırlama payı gelir: **en az 2 saatlik randevu gerekir; 1 saatlik randevuda yalnızca
-`sudo bash scripts/board_rt_load_check.sh` (≈ 20 dk)** çalıştırılır. Betik, bayrak verilmeden 50 dk'yı aşan bir kart
-koşusuna başlamaz. Kart dışı kuru çalıştırma (`--dry-run`) yalnızca betiğin çalıştığını
-gösterir; çıktısı SİMÜLASYON olarak etiketlidir ve burada sonuç olarak yazılmaz.
+### Sonuç (2026-12-16 kart)
+
+**EKSİK** (geçerli karar; sonuç yok, yeniden koşu gerekir). Gerçek O1, kod `b42e3d1`,
+`scripts/board_rt_load_check.sh` (16 dk), puanlama `scripts/rt_load_score.py`; kanıt
+[`benchmarks/o1_2026-12-16/rt_yuk/`](../../benchmarks/o1_2026-12-16/rt_yuk/OZET.md), özet
+[`benchmarks/o1_2026-12-16/OZET.md`](../../benchmarks/o1_2026-12-16/OZET.md). Kural değiştirilmedi.
+
+| Arka uç | R1 | R2 | R3 (win p99 ≤ 42,67 ms, son tarih kaçırma 0) | R4 |
+|---|---|---|---|---|
+| tidl | geçti | geçti | geçti (11,62 ms) | geçti: Y 11,62 ≤ D 28,60 + 2,86 = 31,46 ms |
+| cpu | geçti | geçti | geçti (11,20 ms) | değerlendirilmedi (D geçersiz) |
+
+- Hiçbir kural kalmadı; gerekli hücre `yuk_cpu_varsayilan` geçersiz (G6: yük 65,007 s'de durdu, < 120 s) →
+  ön kayıtlı metin gereği **EKSİK**.
+- Yük altında TIDL: RT ile win p99 **11,62 ms** (varsayılan 28,60), e2e p99 **33,58 ms** (varsayılan 49,43);
+  win max 13,11 ↔ 65,65 ms. CPU + RT: win p99 11,20 ms, e2e p99 33,31 ms.
+- Geçersiz hücrenin nedeni (bilgi): IMU bu hücrede baştan nominalin ≈ 2 katı çerçeve verdi (752,4 Hz ↔ ≈ 376,5 Hz;
+  `timestamp_reanchors` 2790, diğer hücrelerde 0); örnek zaman damgaları ana makine saatinin ilerisine kaydı, e2e
+  her pencerede negatif oldu (p99 −679,88 ms) ve `--seconds 120` = 1406 pencere 59,95 s'de doldu. Donanım nedeni
+  belirlenemedi (FIFO olay günlüğü kapalıydı); önceki ve sonraki hücreler normaldi. Özetteki "e2e max 0,00" ölçüm
+  değil, sayacın başlangıç değeriydi; bu raporlama kusuru oturumdan sonra `runtime.py`'de düzeltildi (`e2e_max`
+  −∞'dan başlar, `e2e_negative` sayılır). Karar ve dosyalar değiştirilmedi; yeniden puanlama yapılmadı (e2e pencere
+  başına kaydedilmez ve düzeltme hiçbir G/R koşulunu etkilemez).
+- Bilgi: `bosta_tidl_rt` ve `bosta_cpu_rt`'de birer koşu ortası FIFO sıfırlaması (16 / 17 düşen örnek); R1 yalnızca
+  `yuk_*_rt` hücrelerine uygulanır, onlarda sıfırlama 0.
+- Ön kayıttaki G1–G6 örnek hızını ve e2e işaretini denetlemiyor; bu hücreyi yalnızca G6 dolaylı yakaladı. Böyle bir
+  denetim gelecekteki koşular için yeni ön kayıtla eklenebilir; bu koşuya uygulanmaz.
+
+Sonraki adım: matrisin yeniden koşusu (`sudo bash scripts/board_rt_load_check.sh`, ≈ 20 dk). Sıfırlama nedenlerini
+görmek için FIFO olay günlüğünün (`TINY_AERO_FIFO_EVENT_LOG=1`) açılması önerilir; açılırsa bu, ölçüm koşulundan bir
+sapma olarak "Plandan sapmalar"a yazılır. Varsayılan canlı davranış ve jüri yolu değişmez.
 
 ### Plandan sapmalar
 
-- Yok (henüz koşu yapılmadı).
+- Yok. Kart koşusu ön kayıttaki betik ve matrisle yapıldı; ADR-0029 ve ADR-0030 adımları aynı oturumda süre
+  nedeniyle atlandı (bu ADR'yi etkilemez).
 
 ### Koşudan önce yapılan ön kayıt düzeltmeleri
 

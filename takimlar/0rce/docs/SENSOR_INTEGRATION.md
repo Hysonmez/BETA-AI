@@ -247,7 +247,7 @@ pencerelerde ivme en çok 6,33 g, jiroskop en çok 173,9 °/s. İkisi de seçile
 > 2'yi **geçmedi** (FIFO sıfırlamaları + okuma hatası, süreç CPU'su; aşağıda "Kart denetimi sonucu"). Varsayılan
 > zincir `dlpf` (§5) kalır; `ardupilot-*` zincirleri isteğe bağlıdır
 > ([ADR-0023](adr/0023-ardupilot-sensor-chain.md) kural 3). Bu sorunlara yönelik v2 uygulaması
-> ([ADR-0027](adr/0027-sensor-chain-v2.md), aşağıda "v2") yalnızca kart dışında sınandı; kart denetimi yapılmadı.
+> ([ADR-0027](adr/0027-sensor-chain-v2.md), aşağıda "v2") 2026-12-16 kart denetimini de geçmedi.
 
 §5'teki risk, yonga DLPF'sinin eğitim süzgecinin yerini tutmamasıdır. Bunun yerine yonganın DLPF'si geniş tutulur
 ve eğitim süzgeci yazılımda aynı tasarımla uygulanır. Bu tasarım ArduPilot `LowPassFilter2p`'dir: 2. derece
@@ -373,7 +373,7 @@ Varsayılan değişikliği yalnızca kural 2 geçerse ayrı commit'le yapılır;
 - Öykünmedeki 0,79 → 0,9031 yalnızca öykünme içi tutarlılık denetimi olarak geçerlidir; kart üstü doğruluk ölçülmedi
   (etiketli titreşim yok).
 
-**v2 (ADR-0027; yalnızca kart dışı, kart denetimi yapılmadı).** `ardupilot-1125` / `ardupilot-375` için isteğe bağlı
+**v2 (ADR-0027; kart denetimi 2026-12-16: geçmedi).** `ardupilot-1125` / `ardupilot-375` için isteğe bağlı
 uygulama, `TINY_AERO_CHAIN_IMPL=v2` (varsayılan `v1` = yukarıdaki ADR-0023 kodu; varsayılan zincir yine `dlpf`):
 
 - kaynaşık ham boşaltma yolu: sürücü bir boşaltmanın ham baytlarını tek parça verir; tek `struct.unpack`, ölçekleme +
@@ -390,6 +390,16 @@ konteyner), simüle veri yolu dahil toplam iş parçacığı CPU'su oranı 0,654
 kartın CPU'sunu öngörmez. Kart denetimi `sudo bash scripts/board_chain_v2_check.sh` (~29 dk): SPI 1/4/7 MHz ×
 boşaltma 8/12 çerçeve ön koşusu, temiz ayarlar içinde CPU'su en düşük olanın seçimi, sonra 600 s `dlpf` referansı,
 600 s v2 ve öz-test; karar ADR-0023 kural 2 eşikleriyle (değişmeden). Geçmeden varsayılan değişmez.
+
+**ADR-0027 durumu: kart denetimi GEÇMEDİ (2026-12-16, [`benchmarks/o1_2026-12-16/zincir_v2/`](../benchmarks/o1_2026-12-16/zincir_v2/OZET.md)).**
+Ön koşuda 2/6 ayar temizdi, seçilen SPI 1 MHz / boşaltma 12 (CPU %24,5). 600 s'de aday: 6 FIFO sıfırlaması (hepsi
+`misaligned`: iki ardışık boşaltmada FIFO sayısı 12'nin katı değil, 286–298 bayt; boşaltmalar zamanında, 10,55–10,62 ms),
+146 düşen örnek, 0 okuma hatası; süreç CPU'su %46,65 ↔ `dlpf` %30,83 (+15,82 puan > +10; sistem +13,26, kullanıcı
++2,56 puan); öz-test çıkış 3. `dlpf` referansında da 4 `misaligned` sıfırlama vardı (64 düşen örnek): FIFO çerçeve
+hizası kaybı iki zincirde de görülüyor, nedeni belirlenmedi. Öz-testteki ve `dlpf`'deki tek okuma hatası, ilk
+örnekten ≈ 0,34 s önce 512 baytı aşan (672 / 564; 12'nin tam katı) bir açılış FIFO sayısıdır: `_drain_fifo` bu
+denetimi açılış boşaltması dalından önce yaptığı için okuma hatası sayılıyor (bilinen kusur, düzeltilmedi). Varsayılan
+`dlpf` kalır, v2 isteğe bağlıdır.
 
 ## 6. Eksen ve yönelim
 
@@ -449,7 +459,7 @@ Sensör arızaları modelde değil, kural tabanlı doğrulayıcıda (`preprocess
 Sonuçlar ve sınırlar: [`BENCHMARKS.md`](BENCHMARKS.md) "Ön kayıtlı ek çalışmalar", [`LIMITATIONS.md`](LIMITATIONS.md)
 md. 10 ve 14.
 
-## 6d. Yük altında okuma: çekirdek sabitleme ve SCHED_FIFO (ADR-0031; ön kayıt, kartta ölçülmedi)
+## 6d. Yük altında okuma: çekirdek sabitleme ve SCHED_FIFO (ADR-0031; ön kayıt, kart kararı EKSİK)
 
 Yük altında okuyucu iş parçacığı geç uyanırsa FIFO kipinde donanım FIFO'su taşar (FIFO sıfırlaması, kayıp örnek),
 örnek çizelgesinde boşluk oluşur (`timestamp_gap`) ya da tüketici geride kalır. `live` bunun için isteğe bağlı
@@ -464,7 +474,14 @@ bayraklar alır (`src/tiny_aero/rt.py`); hiçbiri verilmezse davranış ve özet
 
 Ön kayıtlı kart matrisi (`sudo bash scripts/board_rt_load_check.sh`, ~18–20 dk; FIFO kipi, {boşta, yük} × {tidl,
 cpu} × {varsayılan, sabit + RT 50}, hücre başına 120 s; yük `scripts/cpu_load.py`, puanlama `scripts/rt_load_score.py`)
-**koşulmadı**; kart sonucu yoktur. ARM64 Ubuntu 22.04 konteynerinde (simüle IMU, O1 değil) kuru çalıştırmada
+2026-12-16'da koşuldu ([`benchmarks/o1_2026-12-16/rt_yuk/`](../benchmarks/o1_2026-12-16/rt_yuk/OZET.md)): karar
+**EKSİK**. TIDL'de R1–R4 geçti (yük altında RT: pencere gecikmesi p99 11,62 ms ↔ varsayılan 28,60 ms; e2e p99 33,58
+↔ 49,43 ms; yük + RT hücrelerinde FIFO sıfırlaması 0); CPU'nun `yuk_cpu_varsayilan` hücresi geçersizdi. O hücrede
+IMU baştan ≈ 2 kat çerçeve verdi (752,4 Hz, `timestamp_reanchors` 2790): sürücü, zaman çizelgesi saatin ilerisindeyken
+boşaltma başına en çok yarım örnek aralığı geri çekildiği ve ODR'nin çok üstündeki çerçeve hızında hata vermediği
+için zaman damgaları ≈ 52 s ileri kaydı (bilinen kusur, düzeltilmedi; donanım nedeni belirlenemedi). Özetteki
+"e2e max 0,00" sayacın başlangıç değeriydi; `runtime.py` artık −∞'dan başlar ve negatif e2e değerlerini
+`e2e_negative` olarak sayar. ARM64 Ubuntu 22.04 konteynerinde (simüle IMU, O1 değil) kuru çalıştırmada
 sabitleme ve `SCHED_FIFO` uygulandı; bu, kart davranışı hakkında bir şey söylemez. RT varsayılan değildir ve sonuç ne
 olursa olsun varsayılan olmaz ([`LIMITATIONS.md`](LIMITATIONS.md) md. 33).
 
@@ -519,6 +536,6 @@ python -m pytest tests/test_sensor_chain.py -q # 2026-12-15: 35 passed
 | S5 | Root gereksinimi | **Kontrol edildi:** `/dev/spidev0.3` root:spi 660; oturumda root ile çalışıldı (`oturum_olcumleri/on_kontrol.txt`) |
 | S6 | FIFO kipinin kartta doğrulanması | **Yapıldı (2026-12-14):** 240 s `live --imu-read-mode fifo`, geçersiz pencere 0 (`poll`: %2,4); §3b. Varsayılan `poll` kalır. FIFO + öz-test uyarımı 2026-12-14 demo çekiminde kartta çalıştı, 609 pencerede geçersiz 0 (tek oturum; §3b) |
 | S7 | Eğitim süzgecini kopyalayan zincir (ADR-0023) | **Kart denetiminde olumsuz (2026-12-15):** kod, testler, öykünme (`ardupilot-1125` 0,79 → 0,90, kural 1'i geçti; `ardupilot-375` 0,62, geçmedi). O1 kart denetimi (`scripts/board_chain_check.sh`, §5b) kural 2'yi geçmedi: 3 FIFO sıfırlaması + 1 okuma hatası, süreç CPU'su `dlpf`'den 36,6 puan fazla. Varsayılan `dlpf` kalır; zincir isteğe bağlı |
-| S8 | Sensör zinciri v2 (ADR-0027) | **Yalnızca kart dışı (2026-12-15):** simülatörde v1 ile birebir aynı çıkış (E1), boşaltma başına 2 `ioctl`, FIFO olay günlüğü. **Açık:** kart denetimi (`scripts/board_chain_v2_check.sh`, §5b "v2"); yapılana kadar varsayılan `dlpf` |
-| S9 | Sensör sağlığı katmanının kartta sınanması (ADR-0029, ADR-0030) | **Yalnızca kart dışı (2026-12-15):** §6c. **Açık:** `scripts/board_sensor_fault_check.sh` (~8 dk) ve isteğe bağlı `scripts/board_consistency_check.sh` (~9 dk, en çok 10) |
-| S10 | Yük altında gerçek zamanlı okuma (ADR-0031) | **Ön kayıt, kart ölçümü yok (2026-12-16):** §6d. **Açık:** `scripts/board_rt_load_check.sh` (~20 dk). S8, S9 ve S10'un kart betikleri tek komutla: `sudo bash scripts/board_pending.sh --randevu-2saat` (~70 dk; en az 2 saatlik randevu; bilgisayardan `bash scripts/wait_board_done.sh <ssh-hedefi>`; [`DEMO_GUIDE.md`](DEMO_GUIDE.md) §0.7) |
+| S8 | Sensör zinciri v2 (ADR-0027) | **Kart denetiminde olumsuz (2026-12-16):** kart dışı E1 geçti (simülatörde v1 ile birebir aynı çıkış); O1'de 600 s'de 6 FIFO sıfırlaması, süreç CPU'su `dlpf`'den 15,82 puan fazla, öz-test çıkış 3 (§5b "v2"). Varsayılan `dlpf` kalır; v2 isteğe bağlı |
+| S9 | Sensör sağlığı katmanının kartta sınanması (ADR-0029, ADR-0030) | **Yalnızca kart dışı (2026-12-15):** §6c; 2026-12-16 kart oturumunda süre nedeniyle atlandı. **Açık:** `scripts/board_sensor_fault_check.sh` (~8 dk) ve isteğe bağlı `scripts/board_consistency_check.sh` (~9 dk, en çok 10) |
+| S10 | Yük altında gerçek zamanlı okuma (ADR-0031) | **Kart kararı EKSİK (2026-12-16):** TIDL R1–R4 geçti, CPU'nun yük + varsayılan hücresi geçersiz (§6d). **Açık:** yeniden koşu `scripts/board_rt_load_check.sh` (~20 dk). S9 ve S10'un kart betikleri tek komutla: `sudo bash scripts/board_pending.sh --randevu-2saat` (~70 dk; en az 2 saatlik randevu; bilgisayardan `bash scripts/wait_board_done.sh <ssh-hedefi>`; [`DEMO_GUIDE.md`](DEMO_GUIDE.md) §0.7) |
