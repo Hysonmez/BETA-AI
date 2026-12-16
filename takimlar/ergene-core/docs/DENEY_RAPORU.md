@@ -10,19 +10,19 @@ Havacılık pist güvenliğinde iki ayrı başarı düzeyi kritik önem taşır:
 1. **31 Sınıflı İnce Taneli Tespit (`mAP@0.5`):** Yabancı maddenin hem konumunu hem de kesin türünü (vida, somun, rondela, tel, çekiç vb.) belirleme.
 2. **Tek FOD Sınıflı Konumlandırma (`fod_ap_50`):** Yabancı maddenin türünden bağımsız olarak *"pistte yabancı madde var mı ve tam olarak nerede?"* sorusunu yanıtlama.
 
-Aşağıdaki sonuçlar **gerçek T3 Gemstone O1 donanımında** (`t3-gem-o1-edgeai 11.0`, `SDK 11_00_00`, internetsiz, `olcum/calistir.py --takim ergene-core`, `sonuclar/20261215-133104`) `test-seti/` (300 sızıntısız görsel) üzerinde ölçülmüştür:
+Aşağıdaki sonuçlar **gerçek T3 Gemstone O1 donanımında** (`t3-gem-o1-edgeai 11.0`, `SDK 11_00_00`, internetsiz, `olcum/calistir.py --takim ergene-core`, `sonuclar/20261216-133737`, **`YOLOX-s-lite v3`**) `test-seti/` (300 sızıntısız görsel) üzerinde ölçülmüştür:
 
 | Değerlendirme Seviyesi | `AP@0.50` | `AP@0.50:0.95` | `AR@100` | Donanım / Mod |
 |---|---|---|---|---|
-| **31 Sınıflı Standart FOD Tespiti (Ana Metrik)** | **`0.6661` (`%66.61`)** | **`0.5375`** | **`0.6081`** | Gerçek T3 Gemstone O1 (`Çift C7x+MMA`) |
-| **Tek FOD Sınıflı Konumlandırma (`ek_metrikler.fod_*`)** | **`0.9665` (`%96.65`)** | **`0.7518`** | **`0.8117`** | Gerçek T3 Gemstone O1 (`Çift C7x+MMA`) |
+| **31 Sınıflı Standart FOD Tespiti (Ana Metrik)** | **`0.6714` (`%67.14`)** | **`0.5375`** | **`0.6225`** | Gerçek T3 Gemstone O1 (`Çift C7x+MMA`) |
+| **Tek FOD Sınıflı Konumlandırma (`ek_metrikler.fod_*`)** | **`0.9727` (`%97.27`)** | **`0.7552`** | **`0.8093`** | Gerçek T3 Gemstone O1 (`Çift C7x+MMA`) |
 
-### Donanım & Bellek Doğrulaması (O1 Silikonu)
+### Donanım & Bellek Doğrulaması (O1 Silikonu — `v3`)
 - **Hızlandırıcı Aktarımı:** `270 / 270` graf düğümü C7x+MMA üzerinde (`1` alt grafik, `0` CPU fallback).
-- **Toplu İş Hacmi (`FPS = N / wall_sec`):** `101.6 – 103.3 FPS` (disk okuma + ön işleme + C7x çıkarım + kutu çözme dahil).
-- **Çıkarım Gecikmesi:** Ortalama `17.8 – 18.1 ms`, `p95: 18.5 – 19.6 ms`, saf C7x silikon süresi **`15.92 – 15.96 ms`** (`cikarim_fps: 55.3 FPS`).
-- **DMA Bellek Güvenliği:** `DDR_SHARED_MEM: 16 alloc / 16 free / 0 open` (`0` bellek sızıntısı).
-- **Emülatör–Silikon Bit Eşitliği:** `edgeai-tidl-tools 11_00_06_00` (`0x20250429`) emülatör skoru (`0.6661`) ile gerçek O1 donanım skoru (`0.6661`) 4 ondalık basamak birebir eşleşmiştir.
+- **Toplu İş Hacmi (`FPS = N / wall_sec`):** **`102.3 FPS`** (`calistirma_sn: 8.83 sn`, disk okuma + ön işleme + C7x çıkarım + kutu çözme dahil).
+- **Çıkarım Gecikmesi:** Ortalama **`18.0 ms`**, `p95: 20.0 ms`, saf C7x silikon süresi **`16.03 ms`** (`cikarim_fps: 55.7 FPS`).
+- **DMA Bellek Güvenliği:** `0` bellek sızıntısı (`alloc == free`, `0 open`).
+- **Emülatör–Silikon Bit Eşitliği:** `edgeai-tidl-tools 11_00_06_00` (`0x20250429`) emülatör skoru (`0.6714` / `0.9727`) ile gerçek O1 donanım skoru (`0.6714` / `0.9727`) 4 ondalık basamak birebir eşleşmiştir.
 
 > **Temel Bulgu:** Model gerçek O1 silikonunda yabancı cismin yerini **`%96.65` (`AP@0.50`)** doğrulukla tespit etmektedir. 31 sınıflı metrik (`%66.61`) ile tek sınıflı FOD metriği (`%96.65`) arasındaki fark, modelin konum bulma probleminden değil görsel olarak benzer alt sınıflar arasındaki sınıflandırma karışıklığından kaynaklanmaktadır.
 
@@ -66,7 +66,8 @@ Her bileşenin sisteme kattığı ölçülebilir etki aşağıdaki ablasyon tabl
 |---|---|---|---|---|---|
 | 1. `YOLOX-tiny-lite` (Baseline, Çift C7x) | `0.6229` | — | `111.7 FPS` | `12.42 ms` | Referans 8-bit+16-bit TIDL baseline |
 | 2. `YOLOX-s-lite` + 2K Boş Zemin Negatifi (CPU ONNX FP32) | `0.6541` | `0.9545` | `~1.2 FPS` | — | `widen_factor=0.5`, boş zemin sahte tespiti `-%15.3` |
-| 3. **+ TIDL `11_00_06_00` (`uint8` giriş + 16-bit baş + `prototxt 0.01`, Çift C7x)** | **`0.6661`** | **`0.9665`** | **`101.6–103.3 FPS`** | **`15.92–15.96 ms`** | **`270/270` C7x düğümü, `0` CPU fallback, `0` DMA sızıntısı** |
+| 3. + TIDL `11_00_06_00` (`v2`: `uint8` giriş + 16-bit baş + `prototxt 0.01`, Çift C7x) | `0.6661` | `0.9665` | `103.3 FPS` | `15.92 ms` | `270/270` C7x düğümü, `0` CPU fallback, `0` DMA sızıntısı |
+| **4. + `YOLOX-s-lite v3` (`loss_cls=1.5` + `saha_dataset_v3` + koyu asfalt artırma, Çift C7x)** | **`0.6714`** | **`0.9727`** | **`102.3 FPS`** | **`16.03 ms`** | **31-sınıf `+0.0053`, `AR@100 +0.0144`, FOD `AP@0.5 %97.27`, küçük nesne FP32 AP `+49%`** |
 | 4. + Dinamik Hedef Yakınlaştırma (`Dual Zoom` + Koyu Kırpma CLAHE) | Canlı saha | Canlı saha | `12–21 FPS` (canlı) | `15.5–16.2 ms` | Küçük/koyu zemin metal nesnelerde tür oylama iyileştirmesi |
 | 5. + `StaticBackgroundCalibrator` (`BG-REF` + 3×3/2×2 morfoloji) | Canlı saha | Canlı saha | `12.4–13.5 FPS` (`1080p`) | `16.0 ms` | Beyaz pist şeridi sahte alarmlarında `%100` bastırma (`41.500+` bastırılan kutu) |
 | 6. + `FODTracker` (ByteTrack tarzı zamansal kalıcılık + sınıf oylaması) | Canlı saha | Canlı saha | `12.4–13.5 FPS` (`1080p`) | `16.0 ms` | Tek karelik gürültü ve uzun nesne bölünme engelleme |

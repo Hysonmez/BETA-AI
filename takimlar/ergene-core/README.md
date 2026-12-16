@@ -59,13 +59,14 @@ Gerçek **T3 Gemstone O1 (`TI AM67A / J722S`, `t3-gem-o1-edgeai 11.0`, `SDK 11_0
 
 | Model / Donanım Modu (T3 Gemstone O1) | 31-Sınıf `mAP@0.5` | 1-Sınıf FOD `AP@0.5` | `mAP@0.5:0.95` | `AR@100` | Toplu İş Hacmi (`N / wall_sec`) | Tek Kare Çıkarım ort / p95 (ms) | Saf C7x (`c7x_ort_ms`) | Toplam `calistir.py` Süresi |
 |---|---|---|---|---|---|---|---|---|
-| **Mevcut `YOLOX-s-lite` — Çift C7x+MMA (4 TOPS, Resmi `calistir.py`)** | **`0.6661`** | **`0.9665` (`%96.65`)** | **`0.5375`** | **`0.6081`** | **`101.6–103.3 FPS`** | **`17.8–18.1 / 18.5–19.6 ms`** | **`15.92–15.96 ms`** | **`8.67 sn`** |
-| Önceki `YOLOX-tiny-lite` — Çift C7x+MMA (Referans Baseline) | `0.6229` | — | `0.5176` | `0.5798` | `111.7 FPS` | `14.7 / 16.5 ms` | `12.42 ms` | `7.41 sn` |
+| **Mevcut `YOLOX-s-lite v3` (`loss_cls=1.5` + `saha_v3`) — Çift C7x+MMA (Resmi `calistir.py`)** | **`0.6714`** | **`0.9727` (`%97.27`)** | **`0.5375`** | **`0.6225`** | **`102.3 FPS`** | **`18.0 / 20.0 ms`** | **`16.03 ms`** | **`8.83 sn`** |
+| Önceki `YOLOX-s-lite v2` — Çift C7x+MMA (2K boş zemin negatifi) | `0.6661` | `0.9665` (`%96.65`) | `0.5375` | `0.6081` | `103.3 FPS` | `17.8 / 18.5 ms` | `15.92 ms` | `8.67 sn` |
+| İlk `YOLOX-tiny-lite v1` — Çift C7x+MMA (Referans Baseline) | `0.6229` | — | `0.5176` | `0.5798` | `111.7 FPS` | `14.7 / 16.5 ms` | `12.42 ms` | `7.41 sn` |
 
-- **Çift Seviyeli FOD Değerlendirmesi (Gerçek O1 Silikonu, `sonuclar/20261215-133104`):** 31 sınıf tek bir yabancı madde (FOD) kategorisinde birleştirilerek ölçüldüğünde gerçek O1 kartı üzerinde **`fod_ap_50 = 0.9665` (`%96.65`)**, `fod_ap_50_95 = 0.7518` ve `fod_ar_100 = 0.8117` elde edilmiştir. Bu sonuç modelin pistteki yabancı cismin yerini çok yüksek doğrulukla bulduğunu, ana iyileştirme alanının benzer alt sınıflar arasındaki tür ayrımı olduğunu kanıtlamaktadır.
-- **Doğruluk kazanımı (`YOLOX-tiny-lite` → `YOLOX-s-lite` + 2K boş zemin negatifi):** Gerçek O1 silikonunda `mAP@0.5` **`0.6229 → 0.6661` (`+0.0432`)**, `mAP@0.5:0.95` **`+0.0199`**, `AR@100` **`+0.0283`** yükselmiş; canlı eşikte (`conf >= 0.40`) boş zemin sahte tespit oranı `%15.3` azaltılmıştır.
-- **Emülatör–silikon bit eşitliği ve bellek güvenliği:** `edgeai-tidl-tools 11_00_06_00` (`0x20250429`) emülatör skoru (`0.6661`) ile gerçek O1 donanım skoru (`0.6661`) virgülden sonra 4 basamak birebir eşleşmiş, `270/270` düğüm donanıma aktarılmış ve `0` DMA bellek sızıntısı doğrulanmıştır.
-- **Ayrıntılı Bilimsel Deney, Karışıklık Matrisi ve Ablasyon Raporu:** [docs/DENEY_RAPORU.md](docs/DENEY_RAPORU.md) (kontrollü 60 dakikalık yanlış alarm test aracı: [training/run_false_alarm_test.py](training/run_false_alarm_test.py)).
+- **Çift Seviyeli FOD Değerlendirmesi (Gerçek O1 Silikonu, `sonuclar/20261216-133737`):** 31 sınıf tek bir yabancı madde (FOD) kategorisinde birleştirilerek ölçüldüğünde gerçek O1 kartı üzerinde **`fod_ap_50 = 0.9727` (`%97.27`)**, `fod_ap_50_95 = 0.7552` ve `fod_ar_100 = 0.8093` elde edilmiştir.
+- **Doğruluk kazanımı (`v1` → `v2` → `v3`):** Gerçek O1 silikonunda 31 sınıflı `mAP@0.5` **`0.6229 → 0.6661 → 0.6714` (`+0.0485`)**, `AR@100` **`0.5798 → 0.6081 → 0.6225` (`+0.0427`)** ve tek sınıflı `fod_ap_50` **`0.9665 → 0.9727`** yükselmiş; canlı boş zemin testinde (`15 dk`, `1080p OV5647`) **`0.00 FP/saat`** doğrulanmıştır.
+- **Emülatör–silikon bit eşitliği ve bellek güvenliği:** `edgeai-tidl-tools 11_00_06_00` (`0x20250429`) emülatör skoru (`0.6714` / `0.9727`) ile gerçek O1 donanım skoru (`0.6714` / `0.9727`) virgülden sonra 4 basamak birebir eşleşmiş, `270/270` düğüm donanıma aktarılmış ve `0` DMA bellek sızıntısı doğrulanmıştır.
+- **Ayrıntılı Bilimsel Deney, Karışıklık Matrisi, Ablasyon ve Demo Senaryosu:** [docs/DENEY_RAPORU.md](docs/DENEY_RAPORU.md), [docs/DEMO_SENARYOSU.md](docs/DEMO_SENARYOSU.md), [training/run_false_alarm_test.py](training/run_false_alarm_test.py).
 
 ### 2. Gerçek Zamanlı Canlı Kamera Uçtan Uca Akış (`infer.py --camera`, T3 Gemstone O1)
 
