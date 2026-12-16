@@ -34,6 +34,27 @@ class RuntimeStats:
     infer_ms: Deque[float] = field(default_factory=lambda: deque(maxlen=10000))
     e2e_ms: Deque[float] = field(default_factory=lambda: deque(maxlen=10000))  # newest sample -> decision
     started: float = field(default_factory=time.monotonic)
+    # ADR-0031 (opt-in, run_stream(latency_stats=True)): window ready -> decision logged. None = not tracked, and
+    # then summary() has exactly the keys it always had.
+    win_ms: Optional[Deque[float]] = None
+    hop_ms: Optional[float] = None
+    win_max_ms: float = 0.0
+    deadline_misses: int = 0
+    e2e_max_ms: float = 0.0
+    queue_depth_max: int = 0
+
+    def track_latency(self, hop_ms: float) -> "RuntimeStats":
+        self.win_ms = deque(maxlen=10000)
+        self.hop_ms = float(hop_ms)
+        return self
+
+    def add_window_latency(self, ms: float) -> None:
+        if self.win_ms is None:
+            return
+        self.win_ms.append(ms)
+        self.win_max_ms = max(self.win_max_ms, ms)
+        if self.hop_ms is not None and ms > self.hop_ms:
+            self.deadline_misses += 1
 
     def summary(self) -> Dict[str, float]:
         out = {"samples": float(self.samples), "windows": float(self.windows),
@@ -45,6 +66,23 @@ class RuntimeStats:
                 out[f"{name}_mean_ms"] = float(a.mean())
                 out[f"{name}_p95_ms"] = float(np.percentile(a, 95))
                 out[f"{name}_p99_ms"] = float(np.percentile(a, 99))
+        if self.win_ms is not None:  # new keys only; the existing ones above are unchanged
+            out.update(self.latency_summary())
+        return out
+
+    def latency_summary(self) -> Dict[str, float]:
+        """ADR-0031 keys: window processing latency p50/p99/max (last 10000 windows for the percentiles, all
+        windows for max and deadline misses), hop period, e2e p50/max, deepest sensor queue seen."""
+        out: Dict[str, float] = {"hop_ms": float(self.hop_ms or 0.0), "deadline_misses": float(self.deadline_misses),
+                                 "win_max_ms": float(self.win_max_ms), "queue_depth_max": float(self.queue_depth_max)}
+        if self.win_ms:
+            a = np.asarray(self.win_ms)
+            out["win_mean_ms"] = float(a.mean())
+            out["win_p50_ms"] = float(np.percentile(a, 50))
+            out["win_p99_ms"] = float(np.percentile(a, 99))
+        if self.e2e_ms:
+            out["e2e_p50_ms"] = float(np.percentile(np.asarray(self.e2e_ms), 50))
+            out["e2e_max_ms"] = float(self.e2e_max_ms)
         return out
 
 
@@ -242,7 +280,14 @@ def run_stream(samples: Iterable[SensorSample], model: OnnxModel, logger: JsonlL
                stop: Optional[StopFlag] = None, on_result: Optional[Callable[[WindowResult, object], None]] = None,
                max_windows: Optional[int] = None, measure_e2e: bool = True,
                monitor=None, snapshot_every_s: float = 1.0, spectrum_every_s: float = 0.25,
-               device_baseline=None) -> RuntimeStats:
+               device_baseline=None, latency_stats: bool = False, resource_every_s: float = 0.0,
+               summary_extra: Optional[Dict[str, object]] = None) -> RuntimeStats:
+    """Stream ``samples`` through windowing, validation, the model and the event logic into ``logger``.
+
+    ADR-0031 (all off by default; with the defaults the log is the same as before): ``latency_stats`` adds the
+    window processing latency keys to the summary (:meth:`RuntimeStats.latency_summary`), ``resource_every_s > 0``
+    writes a ``resource`` record at that interval (:class:`tiny_aero.rt.ResourceSampler`), ``summary_extra`` is
+    merged into the summary record (e.g. the applied real-time settings)."""
     from .monitor import Monitor  # local import: monitor imports runtime helpers indirectly
 
     m = model.manifest
@@ -253,6 +298,14 @@ def run_stream(samples: Iterable[SensorSample], model: OnnxModel, logger: JsonlL
     mon = monitor or Monitor(model, stride=stride, event_cfg=event_cfg, device_baseline=device_baseline,
                              alarm_from_env=True)
     stats = RuntimeStats()
+    if latency_stats:
+        stats.track_latency(1000.0 * stride / m.sample_rate_hz)
+    sampler = None
+    if resource_every_s and resource_every_s > 0:
+        from .rt import ResourceSampler
+
+        sampler = ResourceSampler(resource_every_s)
+    sensor_q = getattr(samples, "q", None) if latency_stats else None  # ThreadedSource queue (backlog)
     t_snap = None
     t_spec = None
     from .spectrum import window_spectrum
@@ -288,6 +341,7 @@ def run_stream(samples: Iterable[SensorSample], model: OnnxModel, logger: JsonlL
                 logger.write("window_reset", {"t_mono": s.t_mono, "resets": win.resets, "source": s.source})
             if out is None:
                 continue
+            t_ready = time.monotonic() if latency_stats else 0.0
             t, x = out
             rep = check_window(win, t, x, vcfg)
             r, records = (mon.process(float(t[-1]), x, rep, s.source, temp_c=temp_c) if want_temp
@@ -305,6 +359,17 @@ def run_stream(samples: Iterable[SensorSample], model: OnnxModel, logger: JsonlL
                 logger.write("window", r)
             for kind, payload in records:
                 logger.write(kind, payload)
+            if latency_stats:  # decision is in the log now
+                stats.add_window_latency((time.monotonic() - t_ready) * 1000.0)
+                if measure_e2e:
+                    stats.e2e_max_ms = max(stats.e2e_max_ms, e2e_ms)
+                if sensor_q is not None:
+                    try:
+                        stats.queue_depth_max = max(stats.queue_depth_max, sensor_q.qsize())
+                    except (AttributeError, NotImplementedError):
+                        sensor_q = None
+            if sampler is not None and sampler.due():
+                logger.write("resource", sampler.sample())
             if spectrum_every_s > 0 and (t_spec is None or r.t_mono - t_spec >= spectrum_every_s):
                 t_spec = r.t_mono
                 logger.write("spectrum", {"t_mono": r.t_mono, **window_spectrum(x, m.sample_rate_hz)})
@@ -330,5 +395,6 @@ def run_stream(samples: Iterable[SensorSample], model: OnnxModel, logger: JsonlL
                                  "queue_overflow": getattr(samples, "overflow", 0),
                                  "window_resets": win.resets, "backend": model.info.active,
                                  "model_version": m.model_version, "explanations": mon.n_explanations,
-                                 **snap, "sensor_stats": sensor_stats_of(samples), "error": error})
+                                 **snap, "sensor_stats": sensor_stats_of(samples), "error": error,
+                                 **(summary_extra or {})})
     return stats
