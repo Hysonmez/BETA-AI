@@ -20,6 +20,8 @@ Gizlilik: dosyalardaki kart kullanıcı ev dizini `~` ile değiştirildi. 2026-1
 aynı kurala uyması için kartın ana makine adı da kaldırıldı: `resmi_calistir/ozet.json` ve
 `oturum_olcumleri_r2/calistir/ozet.json` içindeki `ortam.makine` alanı `<kaldirildi>` yapıldı. Başka değişiklik
 yapılmadı; ölçüm değerleri, skorlar ve öteki alanlar olduğu gibidir.
+2026-12-16'da `resmi_calistir/0rce/cikti/` ve `oturum_olcumleri_r2/calistir/0rce/cikti/` dosyaları (`.gitignore`
+kapsamında olduğu için önce commit edilmemişti) değiştirilmeden arşive eklendi (ADR-0032 araç doğrulaması).
 
 ## Sonuçlar
 

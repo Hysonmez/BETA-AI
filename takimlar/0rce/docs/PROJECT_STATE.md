@@ -1,6 +1,6 @@
 # Proje durumu
 
-Son güncelleme: 2026-12-16 (ADR-0031 ön kaydı ve tek komutluk bekleyen kart denetimleri eklendi; önceki: 2026-12-15, ADR-0026 / ADR-0027 / ADR-0028 / ADR-0029 / ADR-0030). Genel durum: **YAZILIM HAZIR / `main` GERÇEK O1'DE TEMİZ KLONDAN YENİDEN DOĞRULANDI (2026-12-14) / DEMO VİDEOSU YAYIMLANDI (LİSTE DIŞI) / RESMÎ REPOYA PR BEKLİYOR**.
+Son güncelleme: 2026-12-16 (ADR-0032 sonuç karşılaştırıcı; öncesinde aynı gün ADR-0031 ön kaydı ve tek komutluk bekleyen kart denetimleri; önceki: 2026-12-15, ADR-0026 / ADR-0027 / ADR-0028 / ADR-0029 / ADR-0030). Genel durum: **YAZILIM HAZIR / `main` GERÇEK O1'DE TEMİZ KLONDAN YENİDEN DOĞRULANDI (2026-12-14) / DEMO VİDEOSU YAYIMLANDI (LİSTE DIŞI) / RESMÎ REPOYA PR BEKLİYOR**.
 
 Kısaca: ilk uzaktan erişim oturumunda resmî `calistir.py` kartta TIDL ile `basarili` döndü
 ([`benchmarks/o1_2026-12-11/README.md`](../benchmarks/o1_2026-12-11/README.md)). İkinci oturumda (2026-12-14)
@@ -17,13 +17,16 @@ bağlı dinlenme tutarlılık izleyicisi (ADR-0030; tespit iyi, ama ön kayıtl�
 2026-12-16'da yük altında uçtan uca gerçek zamanlılık çalışması ön kayıtla eklendi (ADR-0031; isteğe bağlı çekirdek
 sabitleme + `SCHED_FIFO`, pencere gecikmesi istatistikleri; kart koşusu bekliyor, kart sonucu yok) ve bekleyen dört kart
 denetimi tek komuta bağlandı (`scripts/board_pending.sh`).
+Aynı gün jüri için dördüncü komut eklendi: `scripts/sonuc_karsilastir.py` (ADR-0032) son resmî koşuyu commit'li O1
+TIDL çıktısıyla dosya dosya ve model dosyalarını SHA256 ile karşılaştırır (AYNI / BEKLENEN SAPMA / FARKLI / EKSİK);
+commit'li O1 koşuları üzerinde beklenen kararları verdi (araç doğrulaması, yeni kanıt değil).
 Jüri modeli, ayarlar ve demo videosu değişmedi.
 Video YouTube'a liste dışı yüklendi: https://youtu.be/DUqiuAoEDVY. Teslim son tarihi 20 Aralık 2026 23.59 TSİ.
 
 ## Tamamlananlar
 - Resmî şartname, doküman sayfaları, `olcum/` betikleri ve forum Edge AI kategorisi incelendi; uyumluluk matrisi: [COMPETITION_COMPLIANCE.md](COMPETITION_COMPLIANCE.md).
 - Fork ve takım klasörü `takimlar/0rce/`; `olcum/kontrol.py --takim 0rce` hatasız.
-- Runtime: sensör soyutlaması (ICM-20948 SPI, CSV oynatma, sentetik), doğrulayıcı, ONNX/TIDL backend politikası, olay durum makinesi, CLI, çevrimdışı pano; 830 otomatik test (2026-12-16, `python -m pytest -q tests`: 830 passed, ADR-0031 birleştirmesinden sonra; [TESTING.md](TESTING.md)).
+- Runtime: sensör soyutlaması (ICM-20948 SPI, CSV oynatma, sentetik), doğrulayıcı, ONNX/TIDL backend politikası, olay durum makinesi, CLI, çevrimdışı pano; 859 otomatik test (2026-12-16, `python -m pytest -q tests`: 859 passed, ADR-0032'den ve sağlamlık düzeltmesinden sonra; [TESTING.md](TESTING.md)).
 - Sağlık katmanı: sağlık skoru ve sağlık uyarısı (kademeli düşüş; öncü süre iddia edilmez), açıklanabilir alarm, bilinmeyen örüntü dedektörü, jiroskop sapma izleme; doğrulama ham çıktıları `benchmarks/dogrulama_2026-12-09/`.
 - Tek komutlu demo başlatıcı `scripts/demo.sh` ([DEMO_GUIDE.md](DEMO_GUIDE.md)).
 - E04 (dar ağ, 2.723 parametre): doğrulama 0,967 ± 0,007 (3 tohum; yeniden çalıştırıldı).
@@ -86,8 +89,10 @@ Video YouTube'a liste dışı yüklendi: https://youtu.be/DUqiuAoEDVY. Teslim so
   - Dinlenmede sensörler arası tutarlılık (ADR-0030; `benchmarks/dogrulama_2026-12-16/tutarlilik/`): isteğe bağlı `ConsistencyMonitor` (`TINY_AERO_CONSISTENCY=1`, varsayılan kapalı; `health` kaydına `consistency` bloğu, `health_event` (`category: "consistency"`) ve pano kartı). Kartta kaydedilmiş ham dinlenmenin 700 penceresinde ve `NO_FAULT4` IMU 0 / IMU 2'de 0 yanlış bayrak; 40/40 enjeksiyon 1–2 dinlenme penceresinde yakalandı. Sonuç **olumsuz**: `NO_FAULT4` IMU 1'de dinlenme penceresi olmadığından üç IMU kapsama koşulu sağlanmadı (kapı değiştirilmedi). Maliyet ARM64 konteynerde dinlenme penceresi başına ort. 75 µs. Sıcaklık dalı gerçek veride çalışmadı.
 
 - Yük altında gerçek zamanlılık (ADR-0031, 2026-12-16; ön kayıt, **kart ölçümü yok**): `live`'a isteğe bağlı `--cpu-affinity`, `--rt-priority` (`SCHED_FIFO`; ayar o anda çalışan iş parçacıklarına da uygulanır ve sayıları kaydedilir), `--latency-stats` (pencere işleme gecikmesi p50/p99/max, son tarih kaçırma, kuyruk derinliği) ve `--resource-interval` (`src/tiny_aero/rt.py`). İzin ya da platform desteği yoksa koşu durmaz, uygulanmadığı kaydedilir. Bayrak verilmezse varsayılan özet kaydının anahtarları aynıdır (testle denetlenir); jüri yolu değişmedi. Yeni betikler: `scripts/cpu_load.py` (saf Python, çekirdeğe sabitli yük üreteci), `scripts/rt_load_score.py` (G1–G6 geçerlilik, R1–R4 kuralı; GEÇTİ / KALDI / EKSİK), `scripts/board_rt_load_check.sh` (8 hücre × 120 s, FIFO kipi, ~18 dk), `scripts/board_pending.sh` (bekleyen dört kart denetimi sırayla, ~70 dk) ve `scripts/wait_board_done.sh` (bilgisayar tarafı, bitiş işaretini ssh ile bekler). Gözden geçirmede bulunan 5 eksik koşudan önce düzeltildi (ör. `board_pending.sh` durdurma sinyalini çalışan adıma hemen iletir). Kart dışı: ARM64 Ubuntu 22.04 konteynerinde (simüle IMU, O1 değil) sabitleme ve `SCHED_FIFO` uygulandı, CPU hücreleri geçerliydi; TIDL hücreleri kart dışında koşamadığından kuru karar beklendiği gibi EKSİK (SİMÜLASYON; sayıları sonuç değildir). Birleştirmeden sonra `tiny-aero/dev` dalının temiz klonundan ARM64 konteynerinde ağsız resmî değerlendirme `basarili`, macro F1 0,949951 (değişmedi; O1 değil).
+- Sonuç karşılaştırıcı (ADR-0032, 2026-12-16; ön kayıt `3c485bc` araçtan önce): `python3 takimlar/0rce/scripts/sonuc_karsilastir.py` (yalnız standart kütüphane, salt okunur, test setini açmaz) son `sonuclar/*/0rce/cikti`'yi sabitlenmiş O1 TIDL referansıyla (2026-12-14 temiz klon) karşılaştırır: K0 girdi, K1 artefakt SHA256 (ONNX + dört TIDL dosyası), K2 iç tutarlılık (F1 yeniden hesabı), K3 dosya. Çıkış 0 AYNI, 1 BEKLENEN SAPMA (CPU yedeği ya da yalnız 8 sınır dosyası), 2 FARKLI, 3 EKSİK. `.gitignore` yüzünden commit edilmemiş üç O1 `cikti/` klasörü değiştirilmeden arşive eklendi. Kart dışı araç doğrulaması: 2026-12-11 ve r2 → AYNI (480/480, güven farkı 0), ARM64 CPU → BEKLENEN SAPMA (CPU yedeği), TIDL'e karşı tam 8 sınır dosyası; macOS python3 3.9 ve ARM64 kapsayıcısında python3 3.10 aynı JSON (`benchmarks/dogrulama_2026-12-16/sonuc_karsilastir/`). Kart / jüri koşusu yok; jüri yolu değişmedi.
 
 ## Bekleyenler
+- ADR-0032: bir sonraki kart randevusunda resmî `calistir.py`'den sonra `scripts/sonuc_karsilastir.py` (~1 s; [DEMO_GUIDE.md](DEMO_GUIDE.md) §0.0 adım 2, §0.7). İlk ileriye dönük O1 veri noktası; yalnız aracın yazdırdığı karar yazılır.
 - Demo videosu: 2026-12-14'te çekildi, 2026-12-15'te YouTube'a liste dışı yüklendi (https://youtu.be/DUqiuAoEDVY); bağlantı README'de; PR açıklamasına da yazılacak ([BLOCKERS.md](BLOCKERS.md) B5).
 - FIFO kipi: kartta doğrulandı ama isteğe bağlı (varsayılan `poll`); dayanıklılık testi 240 s sürdü (15 dk değil); FIFO + öz-test yalnızca bir oturumda (demo çekimi, geçersiz pencere 0) sınandı ([LIMITATIONS.md](LIMITATIONS.md) md. 28, [BLOCKERS.md](BLOCKERS.md) B11).
 - Tohum değişkenliği: LOMO sınıflandırma (ADR-0022 (B)) ve OOF alarm seçimi (ADR-0024) üç tohumla koşuldu; LOMO şiddet analizi hâlâ yalnızca tohum 1 (LIMITATIONS md. 30, 31).

@@ -1,0 +1,196 @@
+{
+  "arac": "sonuc_karsilastir",
+  "adr": "ADR-0032",
+  "kosu": {
+    "cikti": "benchmarks/o1_2026-12-11/resmi_calistir/0rce/cikti",
+    "backend": "tidl",
+    "durum_json": {
+      "durum": "basarili",
+      "commit": "3e12c237b8f0d8fa66a61fdcecc4011c1ee5a27b",
+      "commit_disi_degisiklik": true,
+      "baslangic": "2026-12-11T20:54:12+03:00"
+    },
+    "onnxruntime": "1.15.0",
+    "platform": {
+      "machine": "aarch64",
+      "python": "3.10.12",
+      "system": "Linux-6.12.24-ti-aarch64-with-glibc2.35",
+      "numpy": "1.26.4"
+    }
+  },
+  "uyarilar": [
+    "durum.json: commit_disi_degisiklik=true (yalnız uyarı, karara girmez)"
+  ],
+  "karar": "AYNI",
+  "cikis_kodu": 0,
+  "nedenler": [],
+  "referans": {
+    "tur": "tidl",
+    "ad": "O1 TIDL, 2026-12-14 (main'in temiz klonu)",
+    "tahminler": "benchmarks/o1_2026-12-14/resmi_calistir_temiz/0rce/cikti/tahminler.csv"
+  },
+  "kontroller": {
+    "K0_girdi": {
+      "gecti": true
+    },
+    "K1_artefakt": {
+      "gecti": true,
+      "satirlar": [
+        {
+          "dosya": "model/tinymotionnet.onnx",
+          "beklenen": "3f25a9a156d0f52fd25bf34c7dd8467654e366f3574544c1d92228cee5031853",
+          "bulunan": "3f25a9a156d0f52fd25bf34c7dd8467654e366f3574544c1d92228cee5031853",
+          "eslesiyor": true,
+          "karar_etkili": true
+        },
+        {
+          "dosya": "manifest.onnx_sha256",
+          "beklenen": "3f25a9a156d0f52fd25bf34c7dd8467654e366f3574544c1d92228cee5031853",
+          "bulunan": "3f25a9a156d0f52fd25bf34c7dd8467654e366f3574544c1d92228cee5031853",
+          "eslesiyor": true,
+          "karar_etkili": true
+        },
+        {
+          "dosya": "koşu sonuc_meta.onnx_sha256",
+          "beklenen": "3f25a9a156d0f52fd25bf34c7dd8467654e366f3574544c1d92228cee5031853",
+          "bulunan": "3f25a9a156d0f52fd25bf34c7dd8467654e366f3574544c1d92228cee5031853",
+          "eslesiyor": true,
+          "karar_etkili": true
+        },
+        {
+          "dosya": "manifest.model_version",
+          "beklenen": "tmn-w-375hz-dcyf-sev-v2",
+          "bulunan": "tmn-w-375hz-dcyf-sev-v2",
+          "eslesiyor": true,
+          "karar_etkili": true
+        },
+        {
+          "dosya": "koşu sonuc_meta.model_version",
+          "beklenen": "tmn-w-375hz-dcyf-sev-v2",
+          "bulunan": "tmn-w-375hz-dcyf-sev-v2",
+          "eslesiyor": true,
+          "karar_etkili": true
+        },
+        {
+          "dosya": "manifest extra.tidl.files",
+          "beklenen": {
+            "allowedNode.txt": "52e066b77407eda327b7977277580ce1074d437432aa37032e6751ad4427905c",
+            "onnxrtMetaData.txt": "83cb9ef9a3666d413bb8fcfb438fd2dfa7feccfeeedd00c29e2591c0ab5ee881",
+            "subgraph_0_tidl_io_1.bin": "316b9d09f23b9d2ae5d7b3c8ef5f35541d661b6b9a7c435299eaea787892a45a",
+            "subgraph_0_tidl_net.bin": "938270e41a75e853eaa0a0cde263320ca02499ec6f69e8bef0f4606689e299e5"
+          },
+          "bulunan": {
+            "allowedNode.txt": "52e066b77407eda327b7977277580ce1074d437432aa37032e6751ad4427905c",
+            "onnxrtMetaData.txt": "83cb9ef9a3666d413bb8fcfb438fd2dfa7feccfeeedd00c29e2591c0ab5ee881",
+            "subgraph_0_tidl_io_1.bin": "316b9d09f23b9d2ae5d7b3c8ef5f35541d661b6b9a7c435299eaea787892a45a",
+            "subgraph_0_tidl_net.bin": "938270e41a75e853eaa0a0cde263320ca02499ec6f69e8bef0f4606689e299e5"
+          },
+          "eslesiyor": true,
+          "karar_etkili": true
+        },
+        {
+          "dosya": "koşu sonuc_meta.tidl_compile.files",
+          "beklenen": {
+            "allowedNode.txt": "52e066b77407eda327b7977277580ce1074d437432aa37032e6751ad4427905c",
+            "onnxrtMetaData.txt": "83cb9ef9a3666d413bb8fcfb438fd2dfa7feccfeeedd00c29e2591c0ab5ee881",
+            "subgraph_0_tidl_io_1.bin": "316b9d09f23b9d2ae5d7b3c8ef5f35541d661b6b9a7c435299eaea787892a45a",
+            "subgraph_0_tidl_net.bin": "938270e41a75e853eaa0a0cde263320ca02499ec6f69e8bef0f4606689e299e5"
+          },
+          "bulunan": {
+            "allowedNode.txt": "52e066b77407eda327b7977277580ce1074d437432aa37032e6751ad4427905c",
+            "onnxrtMetaData.txt": "83cb9ef9a3666d413bb8fcfb438fd2dfa7feccfeeedd00c29e2591c0ab5ee881",
+            "subgraph_0_tidl_io_1.bin": "316b9d09f23b9d2ae5d7b3c8ef5f35541d661b6b9a7c435299eaea787892a45a",
+            "subgraph_0_tidl_net.bin": "938270e41a75e853eaa0a0cde263320ca02499ec6f69e8bef0f4606689e299e5"
+          },
+          "eslesiyor": true,
+          "karar_etkili": true
+        },
+        {
+          "dosya": "model/tidl/allowedNode.txt",
+          "beklenen": "52e066b77407eda327b7977277580ce1074d437432aa37032e6751ad4427905c",
+          "bulunan": "52e066b77407eda327b7977277580ce1074d437432aa37032e6751ad4427905c",
+          "eslesiyor": true,
+          "karar_etkili": true
+        },
+        {
+          "dosya": "model/tidl/onnxrtMetaData.txt",
+          "beklenen": "83cb9ef9a3666d413bb8fcfb438fd2dfa7feccfeeedd00c29e2591c0ab5ee881",
+          "bulunan": "83cb9ef9a3666d413bb8fcfb438fd2dfa7feccfeeedd00c29e2591c0ab5ee881",
+          "eslesiyor": true,
+          "karar_etkili": true
+        },
+        {
+          "dosya": "model/tidl/subgraph_0_tidl_io_1.bin",
+          "beklenen": "316b9d09f23b9d2ae5d7b3c8ef5f35541d661b6b9a7c435299eaea787892a45a",
+          "bulunan": "316b9d09f23b9d2ae5d7b3c8ef5f35541d661b6b9a7c435299eaea787892a45a",
+          "eslesiyor": true,
+          "karar_etkili": true
+        },
+        {
+          "dosya": "model/tidl/subgraph_0_tidl_net.bin",
+          "beklenen": "938270e41a75e853eaa0a0cde263320ca02499ec6f69e8bef0f4606689e299e5",
+          "bulunan": "938270e41a75e853eaa0a0cde263320ca02499ec6f69e8bef0f4606689e299e5",
+          "eslesiyor": true,
+          "karar_etkili": true
+        }
+      ]
+    },
+    "K2_tutarlilik": {
+      "f1_yeniden_hesap": 0.949904,
+      "f1_sonuc_json": 0.949904,
+      "f1_uyumlu": true,
+      "ornek_sayisi": 480,
+      "ornek_sayisi_uyumlu": true,
+      "tidl_aktif": 1.0,
+      "tidl_aktif_uyumlu": true,
+      "gecti": true
+    },
+    "K3_dosya": {
+      "gecti": true
+    }
+  },
+  "karsilastirma": {
+    "ayni_dosya_kumesi": true,
+    "eksik_dosyalar": [],
+    "fazla_dosyalar": [],
+    "etiket_farki": [],
+    "gecerli_farki": [],
+    "n_ortak": 480,
+    "ayni_tahmin": 480,
+    "farkli_tahmin": [],
+    "en_buyuk_dguven": 0.0,
+    "ort_dguven": 0.0,
+    "f1_kosu": 0.949904,
+    "f1_referans": 0.949904,
+    "dF1": 0.0
+  },
+  "ikincil": {
+    "bilgi": true,
+    "tur": "cpu",
+    "ad": "ARM64 CPU FP32, 2026-12-10 (O1 değil)",
+    "tahminler": "benchmarks/dogrulama_2026-12-14/tahminler_final_test_arm64_cpu.csv",
+    "farkli_tahmin_dosyalari": [
+      "ornek_0093.csv",
+      "ornek_0210.csv",
+      "ornek_0244.csv",
+      "ornek_0293.csv",
+      "ornek_0354.csv",
+      "ornek_0403.csv",
+      "ornek_0443.csv",
+      "ornek_0468.csv"
+    ],
+    "farkli_kume_8_sinir_dosyasi_mi": true,
+    "ayni_dosya_kumesi": true,
+    "eksik_dosyalar": [],
+    "fazla_dosyalar": [],
+    "etiket_farki": [],
+    "gecerli_farki": [],
+    "n_ortak": 480,
+    "ayni_tahmin": 472,
+    "en_buyuk_dguven": 0.3157,
+    "ort_dguven": 0.022639,
+    "f1_kosu": 0.949904,
+    "f1_referans": 0.949951,
+    "dF1": -4.7e-05
+  }
+}

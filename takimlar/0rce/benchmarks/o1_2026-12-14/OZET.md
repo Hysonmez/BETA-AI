@@ -14,6 +14,7 @@ kartın ana makine adı ve mutlak yollar arşivlenmeden önce kaldırılır).
 
 - durum: **basarili**, macro_f1 = 0.949904, tidl_aktif = 1.0
 - klon commit: `ea64bcf0b120ac9b1fefe7841a57147c0c24fcf7`; calistir.py commit: `ea64bcf0b120ac9b1fefe7841a57147c0c24fcf7`; commit_disi_degisiklik: False
+- `0rce/cikti/` (`tahminler.csv`, `sonuc.json`, `sonuc_meta.json`; `.gitignore` kapsamında olduğu için önce commit edilmemişti) 2026-12-16'da değiştirilmeden arşive eklendi: ADR-0032 karşılaştırıcısının sabitlenmiş TIDL referansıdır.
 
 ## FIFO okuma modu dayanıklılık testi (`dayaniklilik_fifo/`)
 

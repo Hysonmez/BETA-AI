@@ -229,6 +229,9 @@
    doğruluk iddiası yoktur. Eğitilmiş ×2 / ×4 adaylar (ADR-0026) ön kayıtlı INT8 uyum kuralını geçmedi (md. 32); jüri
    modeli büyütülmedi. Jüri modelinin `subgraph_0_tidl_net.bin` dosyası
    yeniden derlemeyle SHA256 düzeyinde yeniden üretilemiyor (TIDL derleyicisi aynı girdiyle farklı bayt üretiyor).
+   Bu çözülmedi; ama dağıtılan artefaktların baytları her resmî koşudan sonra denetlenebilir:
+   `scripts/sonuc_karsilastir.py` (ADR-0032) ONNX ve dört TIDL dosyasının SHA256'sını sabit değerlerle, koşunun
+   tahminlerini commit'li O1 çıktısıyla dosya dosya karşılaştırır.
 30. **Alarm kuralı modelin görmediği uçuşlarda çok yanlış alarm veriyor (OOF).** ADR-0016'nın (6, 3) kuralı LOMO
    modelleriyle katlar dışında (ADR-0020 (c), 3,44 dk sağlam akış) 29 yanlış alarm bölümü verdi (saatte 506; sayım %95
    [19,42–41,65]); seçim verisinde 0'dı. Bu, ADR-0016 seçim yanlılığının doğrudan ölçüsüdür. 58 adaydan hiçbiri sıfır
