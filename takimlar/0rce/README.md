@@ -3,6 +3,25 @@
 T3 Gemstone O1'in kart üstü IMU'sundan gelen titreşimi tamamen kart üzerinde inceleyip mekanik arıza belirtisini
 internetsiz bildiren bir sistem sağlığı izleme uygulaması.
 
+### Kanıt kutusu
+
+Her satırın kanıtı repoda commit'li bir dosyadır; sayılar o dosyalardaki değerlerdir.
+
+| Ne | Doğrulanan | Kanıt |
+|---|---|---|
+| Resmî jüri betiği, gerçek O1 | `olcum/calistir.py` → `basarili`, macro F1 **0,949904**, TIDL etkin (`tidl_aktif=1`), 480 örnek, `commit_disi_degisiklik: false` | [2026-12-16 `ozet.json`](benchmarks/o1_2026-12-16/resmi_calistir/ozet.json) |
+| Aynı sonuç, tekrar tekrar | 3 ayrı günde 4 resmî O1 koşusu (2026-12-11 ×2, 12-14, 12-16) aynı tahminleri verdi: diğer üçü 2026-12-14 referansıyla **AYNI**, 480/480 aynı tahmin, güven farkı 0 (`scripts/sonuc_karsilastir.py`) | [12-16](benchmarks/o1_2026-12-16/resmi_calistir/karsilastirma.txt), [12-11](benchmarks/dogrulama_2026-12-16/sonuc_karsilastir/o1_1211_vs_o1_1214.txt), [12-11 r2](benchmarks/dogrulama_2026-12-16/sonuc_karsilastir/o1_1211r2_vs_o1_1214.txt) |
+| Model | Sıfırdan bizim eğittiğimiz küçük CNN (TinyMotionNet-W), 24.254 parametre, 98 KB ONNX; hazır model yok | [Model kartı](docs/MODEL_CARD.md), [`training/`](training/) |
+| Hızlandırıcı | INT8 TIDL, 1 alt-graf, **14/14 düğüm** C7x/MMA'da ("Offloaded Nodes - 14, Total Nodes - 14") | [`calistirma.log`](benchmarks/o1_2026-12-16/resmi_calistir/0rce/calistirma.log), [`allowedNode.txt`](model/tidl/allowedNode.txt) |
+| Sensör | Kartın kendi ICM-20948 IMU'su (SPI), kartta 375,0 Hz ölçüldü; ek donanım yok | [`imu_ilk_okuma.txt`](benchmarks/o1_2026-12-11/imu_ilk_okuma.txt) |
+| Demo videosu | Gerçek O1'de tek çekim, 64 s: <https://youtu.be/DUqiuAoEDVY>. Karta dokunulamadığı için uyarım IMU'nun öz-testidir ve ekranda "simüle" diye belirtilir | [Çekim özeti](benchmarks/o1_2026-12-14/OZET.md) |
+| Yük altında gerçek zamanlılık (ADR-0031) | TIDL'de R1–R4 geçti: CPU yükü altında pencere gecikmesi p99 **11,62 ms** (çekirdek sabitleme + RT) ↔ 28,60 ms (varsayılan). Genel karar **EKSİK**: CPU'nun bir hücresi geçersiz, yeniden koşulmalı | [`rt_yuk/OZET.md`](benchmarks/o1_2026-12-16/rt_yuk/OZET.md) |
+| Test ve ön kayıt | 875 otomatik test geçiyor; 33 ADR (kararlar ve sonuç görülmeden yazılmış deney kuralları; olumsuz sonuçlar da yazılı) | [TESTING.md](docs/TESTING.md), [docs/adr/](docs/adr/README.md) |
+
+**Sınır:** eğitim tek bir kamuya açık veri setine (UAV-FD, tek drone) dayanır; görülmemiş motorda çapraz doğrulama
+(LOMO) gerçek veri F1'ini resmî tanımda 0,58'e, şiddet başlığını 0,55'e indirir (test başlığı 0,925 iyimser); sensör
+zinciri v2 (ADR-0027) kart denetimini geçmedi. Hepsi: [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
+
 ![Gerçek O1 üzerinde canlı pano: CİHAZ ANOMALİSİ](docs/img/o1_canli_pano_cihaz_anomalisi.jpg)
 
 *Gerçek T3 Gemstone O1 (organizatörün uzaktan erişim kartı), 2026-12-14 ilk kesintisiz demo çekiminden (`poll` kipi) bir kare. Kart
@@ -31,11 +50,8 @@ kurulumdan sonra her şey çevrimdışı çalışır.
 
 ## Bir bakışta
 
-- **Gerçek kartta çalıştı:** O1 üzerinde resmî `calistir.py`, TIDL hızlandırıcısı etkinken (`tidl_aktif=1`)
-  `basarili` sonucu ve macro F1 **0,9499** verdi; modelin 14/14 düğümü hızlandırıcıda koştu. 2026-12-14'te
-  `main`'in temiz klonundan yeniden koşuldu: aynı sonuç, `commit_disi_degisiklik: false`. 2026-12-16'daki dördüncü
-  O1 oturumunda da `basarili`, macro F1 0,949904; sonuç karşılaştırıcısına göre 2026-12-14 referansıyla **AYNI**
-  (480/480 aynı tahmin, model SHA'ları eşleşiyor; [O1 2026-12-16 özeti](benchmarks/o1_2026-12-16/OZET.md)).
+- **Gerçek kartta çalıştı:** yukarıdaki kanıt kutusu; 2026-12-14 koşusu `main`'in temiz klonundandır, 2026-12-16
+  koşusunda model SHA'ları da eşleşti ([O1 2026-12-16 özeti](benchmarks/o1_2026-12-16/OZET.md)).
 - **Gerçek veride iyi, ama iyimser:** yalnız gerçek uçuş verisinde macro F1 **0,925**; test verisine dokunmadan
   yapılan çapraz doğrulama (LOMO) daha temkinli bir beklenti veriyor (aşağıda "Güvenilirlik").
 - **Dürüst donanım bulgusu:** bu küçük modelde (24 bin parametre) TIDL ortalamada CPU'dan hızlı değil (1,37 ↔ 1,06 ms; ortanca 1,20 ↔ 0,89 ms);
@@ -319,6 +335,13 @@ kavramsal referans olarak kullanıldı; kod, model ya da veri alınmadı. Başl�
 bir CNN ve aynı çıkarımda hasar şiddeti başlığı (ADR-0008); uçuş bazlı bölmenin pencere bazlı bölmeye göre başarımı ne
 kadar şişirdiğinin ölçülmesi; etiketsiz öğren-izle katmanı (ADR-0009); sensör öz-testiyle dürüst uzaktan demo
 (ADR-0013); olumsuz sonuçların da raporlanması. Tam liste: [docs/SONUCLAR_AYRINTI.md §13](docs/SONUCLAR_AYRINTI.md).
+
+**IMU kullanan diğer yaklaşımlardan farkı.** IMU titreşiminden arıza sınıflamak tek başına yeni değil; bu çalışmayı
+ayıran şunlardır: ek sensör ya da donanım olmadan kartın kendi IMU'su kullanılır; model sıfırdan eğitilir ve
+grafiğin tamamı (14/14 düğüm) hızlandırıcıda koşar; bölme pencere değil uçuş bazlıdır ve iyimser test başlığının
+yanında görülmemiş motordaki (LOMO) daha düşük değer de verilir; etiketsiz öğren-izle katmanı cihazın kendi
+normalinden sapmayı yakalar; jüri koşusu commit'li O1 referansıyla dosya dosya karşılaştırılabilir (ADR-0032); deney
+kuralları sonuçtan önce yazılır ve olumsuz sonuçlar da yayımlanır.
 
 ## Kullanılan yapay zekâ araçları
 
