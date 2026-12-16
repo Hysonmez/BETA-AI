@@ -41,6 +41,12 @@ Hedef referans ortam:
 - Ubuntu 22.04
 - t3-gem-o1-edgeai 11.0
 
+Uygulamanın kaynak kodu src/ klasöründe bulunmaktadır.
+
+Gerekli Python kütüphaneleri requirements.txt, sistem paketleri ise apt.txt dosyasında belirtilmiştir.
+
+Model dosyaları yerel olarak kullanılmak üzere model/ klasörüne eklenmiştir.
+
 Kurulum tamamlandıktan sonra uygulamanın internet bağlantısı olmadan çalışması hedeflenmektedir.
 
 Model çıkarımı sırasında harici sunucu, bulut hizmeti veya başka bir bilgisayardan işlem desteği alınmayacaktır.
@@ -55,67 +61,136 @@ Değerlendirme komutu:
 
     sudo python3 olcum/calistir.py --takim cift-cekirdek
 
+Değerlendirme betiği ve yarışma test seti tamamlandıktan sonra bu komutlar doğrulanacaktır.
+
 ## Model
 
-- Mimari: YAMNet (MobileNet tabanlı ses sınıflandırma modeli) ve özel eğitilmiş ikili sınıflandırıcı.
+- Mimari: YAMNet (MobileNet tabanlı ses sınıflandırma modeli) ve Lojistik Regresyon tabanlı özel ikili sınıflandırıcı.
 - Giriş: 16 kHz, mono ses sinyali.
 - Model biçimi: TensorFlow SavedModel ve PKL.
-- Model dosyaları: model/ klasöründe sunulacaktır.
+- Model dosyaları: model/ klasöründe bulunmaktadır.
 - Görev türü: Ses sınıflandırma ve tahliye alarmı algılama.
-- Sınıflar: Alarm ve normal ortam sesi.
+- Sınıflar: Alarm (1) ve normal ortam sesi (0).
 - Başarım metriği: F1 skoru.
 
 F1 skorunun tercih edilmesinin nedeni, alarm tespitinde yanlış pozitif ve yanlış negatif sonuçların birlikte değerlendirilmesidir.
 
+### Hazır model bilgileri
+
+- Model: Google YAMNet
+- Sürüm: TensorFlow 2 - Version 1
+- Mimari: MobileNet
+- Lisans: Apache 2.0
+- Kaynak: https://www.kaggle.com/models/google/yamnet/tensorFlow2/yamnet/1
+- Orijinal kaynak: https://tfhub.dev/google/yamnet/1
+
+YAMNet modeli değiştirilmeden kullanılmıştır. Modelden elde edilen ses özellikleri özel sınıflandırıcının eğitiminde değerlendirilmiştir.
+
+YAMNet model dosyaları ve lisans metni model/ klasöründe bulunmaktadır.
+
 ### Eğitim verisi
 
-Eğitim verilerinin hazırlanmasında YouTube, internet üzerindeki çeşitli ses kaynakları ve proje kapsamında mikrofonla gerçekleştirilen özgün ses kayıtlarından yararlanılmıştır.
+Veri setinin hazırlanmasında Freesound, Pixabay, YouTube ve proje kapsamında mikrofonla gerçekleştirilen özgün ses kayıtlarından yararlanılmıştır.
 
-Veri setinde tahliye alarmı, konuşma, müzik, makine sesleri ve sessiz ortam örnekleri bulunmaktadır.
+Veri setinde tahliye alarmları, endüstriyel sirenler, yangın alarmları, konuşma, müzik, makine sesleri ve sessiz ortam örnekleri bulunmaktadır.
 
-Ses kayıtları alarm ve normal ortam sesi olmak üzere iki sınıfa ayrılmıştır.
+Başlangıçta 66 ses dosyasından oluşan veri seti SHA-256 dosya özeti yöntemiyle kontrol edilmiştir.
 
-Eğitim verilerinin kaynak bağlantıları, kesin örnek sayıları, lisans ve kullanım izinleri tamamlanacaktır. Kullanım hakkı doğrulanamayan kayıtlar yarışmaya sunulan çalışmada kullanılmayacaktır.
+Birebir aynı içeriğe sahip 5 tekrar dosyası veri setinden ayrılmıştır. Böylece aynı dosyaların eğitim ve test gruplarında bulunmasından kaynaklanabilecek veri sızıntısı riski azaltılmıştır.
+
+Güncel veri seti dağılımı:
+
+| Ses sınıfı | Kayıt sayısı |
+| --- | ---: |
+| Alarm | 33 |
+| Normal ortam sesi | 28 |
+| Toplam | 61 |
+
+Veri setindeki normal ortam sesleri arasında 6 sessizlik kaydı da bulunmaktadır.
+
+Ses kayıtları iki sınıfa ayrılmıştır:
+
+- Alarm: 1
+- Normal ortam sesi: 0
+
+Veri kaynaklarının ayrıntılı bağlantıları, lisansları ve kullanım koşulları belgelenecektir. Kullanım hakkı doğrulanamayan kayıtlar yarışmaya sunulan çalışmada kullanılmayacaktır.
 
 ### Test verisi
 
-Eğitim sürecinden ayrı tutulan ses kayıtları kullanılacaktır. Yarışmaya sunulacak test setinin veri biçimi, kaynak bilgileri ve kullanım izinleri hazırlanacaktır.
+Bilgisayar ortamındaki ön değerlendirmede kayıt bazında ayrılmış test verileri kullanılmıştır.
 
-Test verileri test-seti/ klasöründe sunulacaktır.
+Son ön testte 8 alarm ve 7 normal ortam sesi olmak üzere toplam 15 kayıt değerlendirilmiştir.
+
+Yarışmanın nihai değerlendirmesinde kullanılacak bağımsız test kayıtları test-seti/ klasöründe sunulacaktır.
+
+Test setinin kaynak bilgileri, kullanım izinleri ve değerlendirme biçimi ayrıca belgelenecektir.
 
 ### Eğitim süreci
 
-Model eğitimi Python, TensorFlow, YAMNet ve scikit-learn kullanılarak bilgisayar ortamında gerçekleştirilmiştir.
+Model eğitimi Python, TensorFlow, YAMNet, Librosa ve scikit-learn kullanılarak bilgisayar ortamında gerçekleştirilmiştir.
 
-YAMNet modelinden elde edilen ses özellikleri kullanılarak alarm ve normal ortam seslerini birbirinden ayıran özel bir sınıflandırıcı eğitilmiştir.
+Ses kayıtları 16 kHz örnekleme hızında ve mono biçiminde işlenmiştir.
 
-Eğitim sürecinin ayrıntıları ve eğitim betikleri training/ klasörüne eklenecektir.
+YAMNet modelinden elde edilen ses özellikleri kullanılarak alarm ve normal ortam seslerini birbirinden ayıran Lojistik Regresyon tabanlı özel bir sınıflandırıcı eğitilmiştir.
+
+Eğitim ve test ayrımı ses kaydı bazında, yaklaşık %75 eğitim ve %25 test oranıyla gerçekleştirilmiştir.
+
+Eğitim sırasında sınıf dengesi ve farklı uzunluklardaki ses kayıtlarının modele etkisi dikkate alınmıştır.
+
+17 Aralık 2026 tarihinde birebir tekrar eden dosyalar veri setinden ayrıldıktan sonra model yeniden eğitilmiş ve güncel ön test sonuçları elde edilmiştir.
+
+Güncel sınıflandırıcı alarm_model.pkl adıyla kaydedilmiş ve model/ klasörüne eklenmiştir.
+
+Eğitim kaynak kodu, gerekli kütüphaneler ve eğitim sürecine ilişkin açıklamalar training/ klasöründe bulunmaktadır.
 
 ### Donanımsal hızlandırma
 
 - Hızlandırıcıya derleme: Henüz doğrulanmadı.
 - Hızlandırıcıda ve CPU'da çalışan kısımlar: Gemstone testlerinden sonra belirlenecektir.
 - Hazır model: Google YAMNet.
-- Modelin kaynak bağlantısı ve lisans bilgileri tamamlanacaktır.
+- Modelin kaynak bağlantısı ve lisans bilgileri model/ klasöründe belirtilmiştir.
+
+## Uygulamanın çalışma prensibi
+
+1. Mikrofon aracılığıyla ortam sesleri sürekli alınır.
+2. Ses sinyali YAMNet modeli tarafından analiz edilir.
+3. Elde edilen ses özellikleri özel sınıflandırıcı tarafından değerlendirilir.
+4. Alarm olasılığı ve ardışık algılama sonuçları kontrol edilir.
+5. Tahliye alarmı algılandığında ekran kırmızı renge dönüşür.
+6. Ekranda TAHLİYE ALARMI ALGILANDI uyarısı gösterilir.
+7. Alarm algılanmadığında sistem ortamı dinlemeye devam eder.
+
+Uygulamada yanlış alarm olasılığını azaltmak amacıyla güven eşikleri, sessizlik kontrolü ve ardışık algılama mekanizması kullanılmaktadır.
 
 ## Sonuçlar
 
-Bilgisayar ortamında gerçekleştirilen ön testte 8 alarm ve 8 normal ses kaydı olmak üzere toplam 16 örnek doğru sınıflandırılmıştır.
+17 Aralık 2026 tarihinde güncellenen model, bilgisayar ortamında kayıt bazında ayrılmış 15 ses örneği üzerinde değerlendirilmiştir.
 
-Canlı ortam denemelerinde bazı tiz müzik ve kapı zili seslerinin yanlış alarm oluşturabildiği gözlemlenmiştir.
+8 alarm ve 7 normal ortam sesi doğru sınıflandırılmıştır.
 
-Bu sonuçlar ön test niteliğindedir ve Gemstone üzerinde elde edilmiş yarışma sonuçları değildir.
+| Sınıf | Precision | Recall | F1 skoru | Örnek sayısı |
+| --- | ---: | ---: | ---: | ---: |
+| Normal | 1,00 | 1,00 | 1,00 | 7 |
+| Alarm | 1,00 | 1,00 | 1,00 | 8 |
 
 | Başarım metriği | Değer |
 | --- | --- |
-| Bilgisayar ön testi doğruluk oranı | %100 (16/16) |
+| Bilgisayar ön testi doğruluk oranı | %100 (15/15) |
 | Bilgisayar ön testi F1 skoru | 1,00 |
 | Gemstone F1 skoru | Cihaz testi bekleniyor |
 | FPS | Ölçülecek |
 | Ortalama gecikme (ms) | Ölçülecek |
 | p95 gecikme (ms) | Ölçülecek |
 
+Güncellenen model bilgisayar ortamında canlı olarak da denenmiş ve çalıştığı gözlemlenmiştir.
+
+Önceki canlı ortam denemelerinde bazı tiz müzik ve kapı zili seslerinin yanlış alarm oluşturabildiği gözlemlenmiştir. Bu durum sonraki testlerde ayrıca değerlendirilecektir.
+
 Bilgisayar ortamında gerçekleştirilen ön testin örnek sayısı sınırlıdır. Elde edilen sonuçlar sistemin bütün gerçek ortam koşullarında aynı başarıyı göstereceği anlamına gelmemektedir.
+
+Birebir tekrar eden dosyalar ayrılmış olmakla birlikte, farklı biçimlerde kaydedilmiş benzer seslerin bulunma ihtimali ayrıca değerlendirilecektir.
+
+Bu sonuçlar ön test niteliğindedir ve Gemstone üzerinde elde edilmiş yarışma sonuçları değildir.
 
 Yarışma değerlendirme betiği ile elde edilen sonuc.json dosyasındaki sonuçlar cihaz testlerinden sonra eklenecektir.
 
@@ -168,6 +243,8 @@ Eğitim, test ve demo süreçlerinde 18 yaşından küçük kişilere ait verile
 Kişisel veri içeren kayıtların kullanım koşulları kontrol edilecek, gerekli izinler alınacak ve kamuya açık olarak paylaşılacak içeriklerde kişisel verilerin bulunmamasına dikkat edilecektir.
 
 Sistem, ortam seslerinin yerel olarak analiz edilmesi ve harici sunuculara aktarılmaması hedefiyle tasarlanmaktadır.
+
+Geliştirilen sistem deneysel bir prototiptir. Sertifikalı yangın, tahliye ve acil durum sistemlerinin yerine kullanılmak üzere tasarlanmamıştır.
 
 ## Takım ve lisans
 
@@ -235,7 +312,11 @@ Yarışma başvurusu ve proje teslimi T3 KYS sistemi üzerinden gerçekleştiril
 
 ### Lisans
 
-Bu repodaki çalışmalar referans repodaki lisans koşullarına tabidir. LICENSE dosyasına bakın.
+Bu repodaki özgün çalışmalar referans repodaki lisans koşullarına tabidir. LICENSE dosyasına bakın.
+
+Google YAMNet modeli Apache 2.0 lisansı kapsamında kullanılmaktadır. İlgili lisans metni model/YAMNet-LICENSE.txt dosyasında bulunmaktadır.
+
+Üçüncü taraf veri ve yazılımlar kendi lisans koşullarına tabidir.
 
 ### Üçüncü taraf model, veri seti ve kütüphaneler
 
@@ -246,5 +327,6 @@ Bu repodaki çalışmalar referans repodaki lisans koşullarına tabidir. LICENS
 - NumPy
 - SoundDevice
 - Joblib
+- Librosa
 
-Kaynak bağlantıları ve lisans bilgileri tamamlanacaktır.
+Model kaynak bilgileri model/README.md dosyasında bulunmaktadır. Veri kaynaklarının ve diğer bağımlılıkların ayrıntılı lisans bilgileri tamamlanacaktır.
