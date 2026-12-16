@@ -1,0 +1,187 @@
+# ADR-0031: Yük altında uçtan uca gerçek zamanlılık: çekirdek sabitleme + SCHED_FIFO (ön kayıt)
+
+- Durum: Önerildi (ön kayıt). **Hiçbir ölçüm yapılmadı.** Bu belge; kod, betikler ve kuralı yargılayacak her koşu
+  (kart, ARM64 kapsayıcısı, Mac) yapılmadan **önce** commit edildi. "Karar" bölümü sonuçlar görüldükten sonra
+  değiştirilmez; sapma olursa "Sonuç" bölümündeki "Plandan sapmalar"da gerekçesiyle yazılır.
+- İlgili: [ADR-0014](0014-service-mode.md) (canlı akış), [ADR-0025](0025-tidl-scaling.md) ve `scripts/tidl_perf.py`
+  (yalıtılmış çıkarım gecikmesi, boşta ↔ yük), `src/tiny_aero/runtime.py` (`run_stream`, `RuntimeStats.summary`),
+  `src/tiny_aero/cli.py` (`cmd_live`, `--imu-read-mode`), sürücü sayaçları `src/tiny_aero/sensors/base.py`
+  (`SensorStats`).
+- Sonuç dosyaları: yalnızca kart, `benchmarks/o1_<tarih>/rt_yuk/` (ham JSONL + `karar.json` + `OZET.md`).
+
+## Bağlam
+
+Bugüne kadar kartta ölçülenler:
+
+- **Yalıtılmış çıkarım** (`scripts/tidl_perf.py`, `benchmarks/o1_2026-12-14/tidl_perf/`): `session.run` gecikmesi,
+  boşta ve 3 meşgul döngü süreci (çekirdek − 1) altında. Bu, sensör okuma, pencereleme, doğrulama, olay makinesi ve
+  günlük yazma olmadan **yalnızca modeli** ölçer.
+- **Dinlenmede uçtan uca canlı akış**, rakip CPU yükü **olmadan**: poll kipinde 15 dk dayanıklılık koşusunda
+  255 pencere (%2,4) `timestamp_gap` ile geçersiz (`benchmarks/o1_2026-12-11/README.md`); FIFO kipinde 240 s
+  koşuda 0/2812 geçersiz pencere, 0 FIFO sıfırlaması, 0 okuma hatası
+  (`benchmarks/o1_2026-12-14/dayaniklilik_fifo/ozet.json`).
+
+Ölçülmemiş olan: **rakip CPU yükü altında uçtan uca** davranış (sensör okuma → pencere → çıkarım → karar).
+Gerçek bir İHA bilgisayarında izleme süreci tek başına çalışmaz (uçuş yazılımı, telemetri, kayıt). Yük altında
+okuyucu iş parçacığı geç uyanırsa donanım FIFO'su taşar (FIFO sıfırlaması, kayıp örnek), örnek zaman çizelgesinde
+boşluk oluşur (`timestamp_gap` → geçersiz pencere) ya da tüketici geride kalır (kuyruk taşması, karar gecikmesi).
+Linux'ta bunun bilinen karşılığı süreci bir çekirdeğe sabitlemek (`sched_setaffinity`) ve gerçek zamanlı
+zamanlama sınıfına almaktır (`SCHED_FIFO`). Bu ADR, ikisini **isteğe bağlı** bayraklar olarak ekler ve yük altında
+işe yarayıp yaramadığını önceden yazılmış bir kuralla, yalnızca kartta, ölçer.
+
+## Hipotez
+
+H1: FIFO okuma kipinde, çıkarım çekirdeği dışındaki tüm çekirdekler meşgulken, `--cpu-affinity <son çekirdek>
+--rt-priority 50` ile çalışan canlı koşu hem TIDL hem CPU arka ucunda (a) sıfır sensör kaybı/hatası ve sıfır geçersiz
+pencere verir, (b) pencere işleme gecikmesinin p99'u adım süresinin yarısının altında kalır ve (c) aynı yük altındaki
+varsayılan (sabitlemesiz, `SCHED_OTHER`) koşudan kötü değildir.
+
+## Genel kurallar
+
+- **Jüri yolu değişmez.** `model/`, `test-seti/`, `degerlendir.sh`, `olcum/` (`calistir.py`), resmî değerlendirme
+  (`evaluate`), varsayılan canlı davranış ve varsayılan günlük içeriği değişmez. Yeni davranış yalnızca yeni
+  bayraklarla açılır; bayrak verilmezse `cmd_live` `run_stream`'i bugünkü argümanlarla çağırır ve özet kaydına yeni
+  anahtar eklenmez.
+- **Varsayılan, sonuç ne olursa olsun değişmez.** Sabitleme/RT'yi varsayılan yapmak ayrı bir ADR ister (root ya da
+  `CAP_SYS_NICE` gerektirir, sistemin geri kalanını aç bırakma riski vardır).
+- **Test kümesi kullanılmaz.** Bu çalışma etiketli veri okumaz.
+- **Kart kuralları:** `/boot` ve imaj değişmez, paket kurulmaz, sistem ayarı (ör. `sched_rt_runtime_us`, CPU
+  frekans yöneticisi) değişmez; yalnızca okunur ve `ortam.txt`'ye yazılır. Yük üreteci saf Python/stdlib'dir ve
+  çıkışta (tuzak ile) durdurulur.
+- **Dürüstlük:** sonuç yalnızca gerçek O1 kartından gelir. Mac ya da ARM64 kapsayıcısında yapılan kuru
+  çalıştırmalar betiklerin çalıştığını gösterir; sayıları sonuç değildir ve belgelere sonuç olarak yazılmaz.
+
+## Karar (protokol, değiştirilmez)
+
+### Uygulama (isteğe bağlı bayraklar, `live`)
+
+- `--cpu-affinity LİSTE` (ör. `3`, `2,3`, `0-2`): `os.sched_setaffinity(0, LİSTE)`, model açılmadan ve okuyucu
+  iş parçacığı başlamadan **önce** (sonradan açılan iş parçacıkları devralır). Bu çağrı yalnızca çağıran iş
+  parçacığını değiştirdiğinden aynı ayar o anda **zaten çalışan** diğer iş parçacıklarına da (`/proc/self/task`,
+  ör. numpy içe aktarılırken başlayan OpenBLAS havuzu) tek tek uygulanır; sayıları günlüğe yazılır
+  (`other_threads`, `other_threads_applied`, `other_thread_errors`). Varsayılan: kapalı.
+- `--rt-priority N` (1..99): `os.sched_setscheduler(0, os.SCHED_FIFO, os.sched_param(N))`, aynı anda ve aynı
+  şekilde zaten çalışan iş parçacıklarına da. N > 50 ise uyarı yazılır (PREEMPT_RT çekirdekte iş parçacıklı kesme
+  işleyicileri, SPI dâhil, `SCHED_FIFO 50`'dedir). Varsayılan: kapalı.
+- İkisi de izin yoksa (root değil) ya da platform desteklemiyorsa (macOS'ta bu çağrılar yok) koşu **durmaz**:
+  stderr'e açık bir satır yazılır ve günlükte uygulanmadığı (`applied: false`, neden) kaydedilir.
+- `--latency-stats`: pencere işleme gecikmesi = pencere hazır olduğu an (pencereleyici pencereyi döndürdü) ile
+  kararın günlüğe yazıldığı an (`window` ve olay kayıtları yazıldıktan sonra) arasındaki monotonik süre. Özet
+  kaydına **yalnızca yeni** anahtarlar eklenir: `win_p50_ms`, `win_p99_ms`, `win_max_ms`, `win_mean_ms`, `hop_ms`
+  (= adım / örnekleme hızı), `deadline_misses` (gecikme > `hop_ms` olan pencere sayısı), `e2e_p50_ms`,
+  `e2e_max_ms`, `queue_depth_max`. `--cpu-affinity`, `--rt-priority` ya da `--resource-interval > 0` bunu da açar.
+- `--resource-interval S` (varsayılan 0 = kapalı): her S saniyede bir `resource` kaydı (süreç CPU %, anlık RSS,
+  sistem CPU % ve yük ortalaması; okunamayan alan null).
+- Bayraklardan biri verildiyse `identity` kaydından hemen sonra bir `rt_settings` kaydı (istenen ve uygulanan
+  ayarlar, okuma kipi, sensör zinciri, adım, `hop_ms`) yazılır; aynı blok özet kaydına `rt` anahtarıyla eklenir.
+- `serve` (ADR-0014) yapılandırma dosyası kullanır, `live` argümanlarını paylaşmaz: bu ADR'de değişmez.
+
+### Yük üreteci (`scripts/cpu_load.py`)
+
+N süreç, her biri saf Python tamsayı döngüsü (paket yok); süreç i, verilen çekirdek listesinin `i mod |liste|`.
+elemanına sabitlenir. Süre dolunca ya da SIGTERM/SIGINT ile temiz kapanır; PID'leri bir PID dosyasına yazar;
+bitişte JSON özet (süreç sayısı, istenen/uygulanan sabitleme, geçen süre) basar. Üst süreç ölürse işçiler kendiliğinden
+çıkar.
+
+### Matris (sabit, `scripts/board_rt_load_check.sh`)
+
+Kartın çekirdek sayısı `N` (`nproc`; O1'de 4). Çıkarım çekirdeği `C = N − 1`; yük çekirdekleri `0 .. N − 2`.
+
+| Eksen | Değerler |
+|---|---|
+| yük | `bosta` (yük yok) · `yuk` (`N − 1` meşgul döngü süreci, çekirdek `0 .. N − 2`'ye birer birer sabitli) |
+| arka uç | `tidl` · `cpu` (`--backend tidl` / `--backend cpu`, CPU'ya geçiş yok) |
+| kip | `varsayilan` (sabitleme yok, `SCHED_OTHER`) · `rt` (`--cpu-affinity C --rt-priority 50`) |
+
+Her hücre: `python3 -m tiny_aero live --backend <B> --imu-read-mode fifo --seconds 120 --quiet --latency-stats
+--resource-interval 5 --log <hücre>.jsonl`, varsayılan sensör zinciri (`dlpf`), adım 32 (hop 85,33 ms), kart
+hareketsiz, uyarım yok. Hücre başına 120 s; yük üreteci canlı koşudan önce başlar ve koşu bitince durdurulur.
+Sıra sabittir: her arka uç için (`tidl`, sonra `cpu`) `bosta_varsayilan`, `bosta_rt`, `yuk_varsayilan`, `yuk_rt`.
+Toplam: 8 × 120 s = 16 dk + model açılışları ≈ 18–20 dk. Dosya adı: `<yük>_<arka uç>_<kip>.jsonl`, yük
+özeti `<hücre>_yuk.json`, konsol `<hücre>_konsol.txt`.
+
+### Hücre geçerliliği (G)
+
+Bir hücre ancak şunların hepsi sağlanırsa puanlanır, aksi hâlde "geçersiz" sayılır:
+
+- G1: günlükte `identity` ve tek `summary` kaydı var, `summary.error` null; R1–R3'ün okuduğu ölçülerin hepsi sayı:
+  `sensor_stats.fifo_resets`, `sensor_stats.read_errors`, `sensor_stats.dropped`, `summary.queue_overflow`,
+  `summary.invalid_windows`, `win_p99_ms`, `deadline_misses`, `hop_ms`. Eksik ya da sayı olmayan ölçü bir ölçüm
+  boşluğudur, gözlenmiş bir kalma değildir: hücre geçersizdir (EKSİK), kural kalmış sayılmaz (KALDI değil).
+- G2: kaynak gerçek sensör (`dryrun-sim:` öneki, `+inject`, `+selftest` yok); `rt_settings.imu_read_mode == "fifo"`.
+- G3: `summary.backend` hücrenin arka ucuna eşit (TIDL hücresi CPU'ya düşmüşse geçersiz).
+- G4: `summary.windows ≥ ⌈0,9 × 120 × 375 / 32⌉` (= 1266).
+- G5: `rt` hücrelerinde sabitleme `[C]` olarak ve `SCHED_FIFO` önceliği 50 olarak **uygulanmış**; ikisi de o anda
+  çalışan tüm diğer iş parçacıklarına uygulanmış (`other_threads_applied == other_threads`); `varsayilan`
+  hücrelerinde ikisi de istenmemiş.
+- G6: `yuk` hücrelerinde yük özeti var, süreç sayısı `N − 1`, sabitleme uygulanmış ve `C`'yi içermiyor, geçen süre
+  ≥ 120 s; `bosta` hücrelerinde yük özeti yok.
+
+### Kural (ön kayıt; `scripts/rt_load_score.py` bu kuralı mekanik uygular)
+
+Her arka uç B ∈ {tidl, cpu} için Y = `yuk_B_rt`, D = `yuk_B_varsayilan`:
+
+- **R1 (sensör):** Y'de `sensor_stats.fifo_resets = 0`, `sensor_stats.read_errors = 0`, `sensor_stats.dropped = 0`
+  ve `summary.queue_overflow = 0`.
+- **R2 (geçerlilik):** Y'de `summary.invalid_windows = 0` (`timestamp_gap` dâhil her neden).
+- **R3 (son tarih):** Y'de `win_p99_ms ≤ 0,5 × hop_ms` (= 42,67 ms) ve `deadline_misses = 0`.
+- **R4 (RT kötü değil):** `win_p99_ms(Y) ≤ win_p99_ms(D) + max(1,0 ms; 0,10 × win_p99_ms(D))`.
+
+Gerekli hücreler: `yuk_tidl_rt`, `yuk_tidl_varsayilan`, `yuk_cpu_rt`, `yuk_cpu_varsayilan`.
+
+- **KALDI**: geçerli bir gerekli hücrede R1–R4'ten biri sağlanmazsa (R4 yalnızca Y ve D geçerliyse
+  değerlendirilir). **Olumsuz sonuç budur**: bu yükte sabitleme + RT, son tarihi ve sensör bütünlüğünü korumuyor.
+- **EKSİK**: hiçbir kural kalmadıysa ama gerekli bir hücre yok ya da geçersizse. Sonuç yoktur; yeniden koşu gerekir.
+- **GEÇTİ**: dört gerekli hücre geçerli ve R1–R4 iki arka uçta da sağlanıyor.
+- `kart_olcumu`: tüm puanlanan hücrelerde `identity.board_model` dolu ve kaynak gerçek sensör. Değilse karar
+  ne olursa olsun "kart sonucu değil" diye etiketlenir (kuru çalıştırma SİMÜLASYON olarak).
+
+**Bilgi (karara girmez):** `bosta_*` hücrelerinin aynı ölçüleri; `yuk_*_varsayilan` hücrelerinin R1–R3 durumu
+(varsayılan da geçiyorsa yorum: "bu yükte sabitleme/RT gerekli değil"; yine de karar yukarıdaki kurala göredir);
+`timestamp_gap` sayısı; `e2e_*` (en yeni örnek → karar), `infer_p99_ms`, `queue_depth_max`; `resource` kayıtları
+(süreç ve sistem CPU %).
+
+### Riskler ve bilinen sınırlar (ön kayıtta yazıldı)
+
+- Yük çekirdek `C`'yi boş bırakır; varsayılan zamanlayıcı canlı süreci büyük olasılıkla zaten `C`'ye taşır. Bu
+  nedenle R4, RT'nin **zarar vermediğini** sınar; RT'nin kazancı yük `C`'yi de kapsadığında daha büyük olabilir.
+  Bu ağır senaryo (yük tüm çekirdeklerde) bu matriste **yok**; gerekirse ayrı ön kayıt.
+- `rt` hücresinde süreçteki tüm iş parçacıkları aynı çekirdekte `SCHED_FIFO 50`'dedir: ana iş parçacığı, ayarlar
+  uygulandığında zaten çalışanlar (ör. numpy içe aktarılırken başlayan OpenBLAS havuzu; G5 bunu sayılarla
+  denetler) ve sonradan açılanlar (sensör okuyucu). ONNX Runtime `--threads 1` ile çalışır, ayrı bir iş parçacığı
+  havuzu açmaz. Eşit öncelikte zaman dilimi yoktur. Bir iş parçacığı meşgul beklerse diğerleri aç kalabilir; bu, R1–R3'te
+  görünür (ölçmek istediğimiz şey de budur). Çekirdeğin RT kısıtlaması (`sched_rt_runtime_us`) değiştirilmez,
+  yalnızca kaydedilir.
+- Çekirdek PREEMPT_RT ise iş parçacıklı kesme işleyicileri (SPI dâhil) de `SCHED_FIFO 50`'dedir, yani canlı
+  koşuyla aynı öncelikte; R1/R4 yorumu çekirdeğin kesme modeline bağlıdır. `ortam.txt` bu yüzden `uname -v` ve
+  `/sys/kernel/realtime` değerini kaydeder.
+- Sıra sabit olduğundan ısınma/frekans etkisi hücrelerle karışabilir; sıcaklık/frekans ölçülmez (ortam dosyasına
+  okunabilen frekans yöneticisi yazılır).
+- Tek koşu, tek kart; tekrar yok. p99, hücre başına ≈ 1400 pencereden hesaplanır (en kötü ≈ 14 pencere).
+
+## Sonuç
+
+Henüz yok. Kart koşusu: `sudo bash scripts/board_rt_load_check.sh` (≈ 20 dk; 1 saatlik randevuya sığar) ya da
+bekleyen tüm kart denetimleriyle birlikte `sudo bash scripts/board_pending.sh --randevu-2saat`. Bu ikincisi
+≈ 70 dk (en çok ≈ 90 dk) sürer, üstüne `remote_session.sh --setup` (≈ 5 dk, olası reboot) ve randevu sonundaki 5 dk
+sıfırlama payı gelir: **en az 2 saatlik randevu gerekir; 1 saatlik randevuda yalnızca
+`sudo bash scripts/board_rt_load_check.sh` (≈ 20 dk)** çalıştırılır. Betik, bayrak verilmeden 50 dk'yı aşan bir kart
+koşusuna başlamaz. Kart dışı kuru çalıştırma (`--dry-run`) yalnızca betiğin çalıştığını
+gösterir; çıktısı SİMÜLASYON olarak etiketlidir ve burada sonuç olarak yazılmaz.
+
+### Plandan sapmalar
+
+- Yok (henüz koşu yapılmadı).
+
+### Koşudan önce yapılan ön kayıt düzeltmeleri
+
+Gözden geçirmede bulunan eksikler, **hiçbir koşu yapılmadan** düzeltildi (sonuç görülmeden):
+
+- Uygulama: sabitleme ve `SCHED_FIFO` zaten çalışan iş parçacıklarına da uygulanır, sayıları kaydedilir; G5 bunu
+  denetler. Önceki metin "tüm iş parçacıkları" diyordu, oysa ayar yalnızca ana iş parçacığına ve sonradan
+  açılanlara geçiyordu.
+- G1: R1–R3 ölçülerinden biri eksik ya da sayı değilse hücre geçersiz (EKSİK); önceden bu durum kuralın kalması
+  (KALDI) olarak puanlanabiliyordu.
+- `ortam.txt`: çekirdek kesme modeli (`uname -v`, `/sys/kernel/realtime`) eklendi; `--rt-priority` > 50 uyarısı.
+- `board_pending.sh`: randevu süresi uyarısı ve `--randevu-2saat` bayrağı; sinyal artık çalışan adıma hemen
+  iletilir (önceden adım bitene kadar, en çok 45 dk, bekleniyordu).

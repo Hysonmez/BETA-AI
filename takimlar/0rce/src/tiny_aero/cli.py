@@ -67,6 +67,28 @@ def _nonneg_float(v: str) -> float:
     return f
 
 
+def _cpu_list(v: str):
+    from .rt import parse_cpu_list
+
+    try:
+        return parse_cpu_list(v)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError(str(exc)) from None
+
+
+RT_PRIORITY_WARN_ABOVE = 50  # default priority of threaded IRQ handlers on PREEMPT_RT kernels (ADR-0031)
+
+
+def _rt_priority(v: str) -> int:
+    try:
+        n = int(v)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"not an integer: {v!r}") from None
+    if not 1 <= n <= 99:
+        raise argparse.ArgumentTypeError(f"must be 1..99 (SCHED_FIFO priority), got {n}")
+    return n
+
+
 def _existing_file(v: str) -> str:
     if not Path(v).is_file():
         raise argparse.ArgumentTypeError(f"file not found: {v} (a typo would silently disable the layer)")
@@ -141,9 +163,35 @@ def cmd_replay(a) -> int:
     return 0
 
 
+def rt_requested(a) -> bool:
+    """True if any ADR-0031 option was given to ``live`` (otherwise the run is exactly the default one)."""
+    return (getattr(a, "cpu_affinity", None) is not None or getattr(a, "rt_priority", None) is not None
+            or bool(getattr(a, "latency_stats", False)) or bool(getattr(a, "resource_interval", 0.0)))
+
+
+def apply_live_rt(a) -> Optional[dict]:
+    """ADR-0031: apply --cpu-affinity / --rt-priority BEFORE the model and the sensor reader thread exist, to the
+    main thread and every thread already running (e.g. a BLAS pool started at numpy import); threads created
+    afterwards inherit them. Returns the settings record for the log
+    (None when no ADR-0031 option was given). A setting that cannot be applied is reported, never fatal."""
+    if not rt_requested(a):
+        return None
+    from .rt import apply_rt_settings, describe
+
+    if a.rt_priority is not None and a.rt_priority > RT_PRIORITY_WARN_ABOVE:
+        print(f"[tiny-aero] WARNING: --rt-priority {a.rt_priority} is above {RT_PRIORITY_WARN_ABOVE}: on a PREEMPT_RT "
+              "kernel the threaded IRQ handlers (SPI included) run at SCHED_FIFO 50, so this can starve the sensor "
+              "bus and other kernel work", file=sys.stderr)
+    applied = apply_rt_settings(a.cpu_affinity, a.rt_priority)
+    for line in describe(applied):
+        print(line, file=sys.stderr)
+    return {**applied, "latency_stats": True, "resource_interval_s": float(a.resource_interval or 0.0)}
+
+
 def cmd_live(a) -> int:
     from .runtime import StopFlag, ThreadedSource, identity_record, run_stream
 
+    rt = apply_live_rt(a)  # before anything else starts a thread (opt-in; None = default run)
     model = _open_model(a)
     logger, fh = _log_stream(a.log)
     stop = StopFlag().install()
@@ -176,13 +224,20 @@ def cmd_live(a) -> int:
         # identity first (it may run slow system queries), THEN open the sensor: in FIFO mode the reader thread
         # must start within the FIFO depth after open (37 ms at 1125 Hz for the ardupilot-1125 chain)
         ident = identity_record(model, source=inner.source_id)
+        extra = {}
+        if rt is not None:  # ADR-0031 (opt-in): the run's real-time settings in the header and the summary
+            rt.update(imu_read_mode=imu_read_mode(a), sensor_chain=sensor_chain(a), stride=a.stride,
+                      hop_ms=1000.0 * a.stride / model.manifest.sample_rate_hz)
+            extra = {"latency_stats": True, "resource_every_s": rt["resource_interval_s"], "summary_extra": {"rt": rt}}
         with inner as prov:
             print(f"[tiny-aero] LIVE sensor: {prov.source_id} @ {prov.nominal_rate_hz:.1f} Hz", file=sys.stderr)
             logger.write("identity", ident)  # first record of the log
+            if rt is not None:
+                logger.write("rt_settings", rt)
             src = ThreadedSource(prov, maxsize=int(10 * prov.nominal_rate_hz))  # 10 s of buffering
             stats = run_stream(src, model, logger, stride=a.stride, stop=stop, max_windows=max_windows,
                                device_baseline=a.baseline,
-                               on_result=None if a.quiet else _print_state)
+                               on_result=None if a.quiet else _print_state, **extra)
     finally:
         if fh:
             fh.close()
@@ -762,6 +817,18 @@ def build_parser() -> argparse.ArgumentParser:
                                 "the source id and log; inject-freeze/dropout/saturate/gyro-drift = simulated sensor "
                                 "faults (ADR-0029)")
             p.add_argument("--stimulus-control", default="/tmp/tiny-aero-uyarim")
+            g = p.add_argument_group("real-time options (ADR-0031, opt-in; default: none of them)")
+            g.add_argument("--cpu-affinity", type=_cpu_list, default=None, metavar="LIST",
+                           help="pin the process to these CPUs (e.g. 3, 2,3, 0-2) via sched_setaffinity; not applied "
+                                "(reported and logged) where unsupported or not permitted")
+            g.add_argument("--rt-priority", type=_rt_priority, default=None, metavar="N",
+                           help="SCHED_FIFO with priority N (1..99); needs root/CAP_SYS_NICE; not applied (reported "
+                                "and logged) where unsupported or not permitted")
+            g.add_argument("--latency-stats", action="store_true",
+                           help="add window processing latency p50/p99/max and deadline misses to the summary "
+                                "(implied by the other real-time options)")
+            g.add_argument("--resource-interval", type=_nonneg_float, default=0.0, metavar="S",
+                           help="write a 'resource' record (process/system CPU %%, RSS) every S seconds; 0 = off")
         if name == "synth":
             p.add_argument("--mode", default="rest",
                            choices=("rest", "vibration", "impact", "freeze", "saturation", "dropout", "bias"))
