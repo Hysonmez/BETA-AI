@@ -272,7 +272,9 @@ sentetik senaryolardan gelir. **İstisnalar** (bu ve sonraki tabloda): olay düz
 
 **Aynı İHA, görülmemiş motorlar (ADR-0020, LOMO, test kullanılmadı):** §6'daki "Genelleme çekincesi"; gerçek
 veri F1 ortancası resmî tanımla 0,56, 2 sınıf görünümüyle 0,74. Hasar şiddeti başlığında LOMO ortancası 0,5724
-(test 0,802 aralığın üst ucunda); şiddet başlığı uçuş kimliğinden ayrıştırılamadı (negatif kontrol: üç sağlam uçuş
+(tohum 1; üç tohumla tohum ortalamalarının ortancası 0,5524, ADR-0033,
+[`siddet_lomo_3tohum.json`](../benchmarks/dogrulama_2026-12-16/siddet_lomo_3tohum/siddet_lomo_3tohum.json); test
+0,802 aralığın üst ucunda); şiddet başlığı uçuş kimliğinden ayrıştırılamadı (negatif kontrol: üç sağlam uçuş
 gömmeden dengeli doğruluk 0,7219 ile ayrılıyor, şans 0,333; [`siddet_kontrolleri.json`](../benchmarks/dogrulama_2026-12-12/siddet_kontrolleri.json)).
 
 **İyileştirme denemesi (ADR-0021, ön kayıtlı, test kullanılmadı):** uçuş başına AdaBN, uçuş düzeyi artırım ve mixup

@@ -396,7 +396,7 @@ durdurma kapatıldı (son dönem birincil). Çalışma zamanı varsayılanları 
 | (c) OOF alarm kuralı | Sağlam akış 3,44 dk, bütçe 0 bölüm; 58 adaydan **hiçbiri** sağlamadı, öneri yok. Mevcut (6, 3): **29 yanlış alarm bölümü** (saatte 506,3), başlangıç 10/10, ortanca 0,711 s; seçim verisinde 0'dı (ADR-0016 seçim yanlılığı). EWMA λ 0,1, c −1: 3 bölüm, 0,54 s | `alarm_oof_secim.json` |
 | (c2) Öğren-izle eşiği | Bir-sağlam-uçuş-dışarıda (8,29 dk): ×1,5 (mevcut) 22 yanlış alarm, ×2,0 0 ama arızalı alarm oranı 0,3866 → 0,0529. CUSUM κ 0,5, h 2: 0 bölüm, oran 0,2739. Çok oturumlu öğrenmede ×1,5 bütçeye uyuyor | `ogren_izle_esik.json` |
 | (d) Darbe stres (doğrulama pencereleri) | Eğitimde olmayan kısa biçimler 0,9675–1,0 (genelleşiyor); uzun tümsek 0,88 (kısmi); %50 tespit 0,366 g (jiroskop korunur) / 0,683 g (jiroskop ölçekli); gerçek pencerelerde yanlış "darbe" normal 0/954, titreşim 2/2932 | `darbe_stres.json` |
-| (e) Şiddet karıştırıcıları | Negatif kontrol: sağlam uçuş kimliği dengeli doğruluk 0,7219 (şans 0,333) → belirsiz; doğrulama uçuşları 0,8184; ESC ortak değişkenleri şiddet etkisini açıklamıyor; LOMO şiddet ortancası 0,5724 | `siddet_kontrolleri.json` |
+| (e) Şiddet karıştırıcıları | Negatif kontrol: sağlam uçuş kimliği dengeli doğruluk 0,7219 (şans 0,333) → belirsiz; doğrulama uçuşları 0,8184; ESC ortak değişkenleri şiddet etkisini açıklamıyor; LOMO şiddet ortancası 0,5724 (tohum 1; üç tohumla ADR-0033: tohum ortalamalarının ortancası 0,5524, aşağıda) | `siddet_kontrolleri.json` |
 | (f) DLPF taraması (öykünme, kart değil) | Referans gerçek veri 0,8938; eğitim süzgeci yerine mevcut DLPF (23,9 / 51,2 Hz) 0,7900; DLPFCFG 4–6 0,46–0,62; ardışık (çift süzme) zincirde mevcut ayar 0,4574 | `dlpf_taramasi.json` |
 | (g) Boşta kapısı marjı (sentetik) | Sınıflandırıcı tek başına tüm hücrelerde %100 titreşim; boşta kapısı 25–30 Hz'de 0,15, 35 Hz'de 0,2 m/s²'de bozuluyor | `bosta_kapisi_marj.json` |
 
@@ -422,6 +422,30 @@ zarar verdi; keşif amaçlı kontrol, bunun nedeninin BatchNorm istatistiklerini
 Hata türleri farklı: CNN arızalı uçuşları "normal" sayıyor (FAULT_M2_5 0,0543), RF sağlam uçuşları "titreşim"
 sayıyor (NO_FAULT1 0,2340 / 0,3177). Jüri modeli değişmedi; CNN montaj dayanıklılığı (ADR-0007) ve TIDL için seçildi,
 RF'nin yön değişimine dayanıklılığı bu çalışmada sınanmadı.
+
+## Şiddet başlığının LOMO analizi üç tohumla (ADR-0033; ön kayıtlı, test verisine dokunulmadı)
+
+Ön kayıt: [ADR-0033](adr/0033-siddet-lomo-3-tohum.md) (`be944ca`). Ham çıktı:
+[`benchmarks/dogrulama_2026-12-16/siddet_lomo_3tohum/`](../benchmarks/dogrulama_2026-12-16/siddet_lomo_3tohum/README.md).
+ADR-0020 (e) 4 ölçüsü (katın son dönem gövdesinden sabit gömme + mlp32 başlığı, 30 dönem, son dönem; dışarıdaki üç
+uçuşta şiddet macro F1) önce yalnızca tohum 1 ile vardı: `training/severity_controls.py` kontrol noktasını her tohum
+için tohum 1 klasöründe arıyor, tohum 2–3'ü (ADR-0022 (B) gövdeleri) bulamayınca sessizce atlıyordu. Düzeltildi
+(`lomo_run_dir`; eksik kontrol noktası hesaplamadan önce hata verir). Bu Mac'te CPU, 106 s; yeni gövde eğitilmedi.
+
+| Kat | Tohum 1 | Tohum 2 | Tohum 3 | Ortalama ± SS |
+|---|---|---|---|---|
+| M1 | 0,3317 | 0,3367 | 0,3241 | 0,3308 ± 0,0063 (şansa yakın) |
+| M2 | 0,4883 | 0,5140 | 0,4926 | 0,4983 ± 0,0138 |
+| M3 | 0,8272 | 0,8461 | 0,8515 | 0,8416 ± 0,0128 |
+| M5 | 0,6626 | 0,5779 | 0,6984 | 0,6463 ± 0,0619 |
+| M6 | 0,5724 | 0,4743 | 0,6106 | 0,5524 ± 0,0703 |
+| Tohum ortancası | 0,5724 | 0,5140 | 0,6106 | 0,5657 ± 0,0487 |
+
+- Parite: tohum 1 commit'li `siddet_kontrolleri.json` ile **birebir** (5 katta F1, her uçuşta `k` / `n`).
+- Birincil M (tohum ortalamalarının ortancası) **0,5524 → K1**: tek tohum yorumu korunur; şiddet başlığının motorlar
+  arası genellemesi zayıf, test 0,802 (M4) iyimser. 0,802'yi yalnızca M3 katı aşıyor. En büyük tohum aralığı 0,1363
+  (M6) < 0,15; tohum değişkenliği katlar arası farktan çok küçük.
+- Uçuş kimliği karıştırıcısını çözmez (negatif kontrol 0,7219; LIMITATIONS md. 17).
 
 ## Geniş model (ADR-0026; ön kayıtlı, yalnızca doğrulama, test verisine dokunulmadı; sonuç olumsuz)
 
