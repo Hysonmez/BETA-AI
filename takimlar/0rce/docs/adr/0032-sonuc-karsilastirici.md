@@ -144,8 +144,8 @@ CPU referansı: ARM64 CPU FP32 (O1 değil), 2026-12-10
 | **FARKLI** (2) | Geri kalan her şey: artefakt uyuşmazlığı, K2 tutarsızlığı, farklı dosya kümesi / etiket / `gecerli`, 8 sınır dosyası dışında farklı tahmin, aşılan tolerans. Farklı dosyaların hepsi listelenir |
 | **EKSİK** (3) | Girdiler ya da referans eksik / değişmiş |
 
-Ön kayıtta yazılan açıklama (araç yazılmadan önce): yargıç taslağı "TIDL, küçük" alt türü için farklı tahmin
-kümesinin **boş olmayan** bir alt küme olmasını yazıyordu. Bu, tüm tahminleri aynı ama yalnız güveni farklı bir TIDL
+Ön kayıtta yazılan açıklama (araç yazılmadan önce): ilk plan taslağı (repoda değil) "TIDL, küçük" alt türü için
+farklı tahmin kümesinin **boş olmayan** bir alt küme olmasını yazıyordu. Bu, tüm tahminleri aynı ama yalnız güveni farklı bir TIDL
 koşusunu (ör. başka bir ürün yazılımında 4. basamak farkı) FARKLI'ya atardı; sınır dosyalarında karar değiştiren bir
 koşuyu ise BEKLENEN SAPMA sayardı, ki bu tutarsızdır. Bu ADR'de küme **boş da olabilir** (tahminler aynı, yalnız
 güven farklı → BEKLENEN SAPMA (TIDL, küçük)). Güven farkı için bu alt türde üst sınır yoktur; en büyük ve ortalama
@@ -195,9 +195,10 @@ değildir** (Bağlam: sonuçlar önceden biliniyordu).
 
 - K0–K3 üç koşuda da geçti; 11 artefakt satırının hepsi eşleşti. 2026-12-11 koşularında `commit_disi_degisiklik=true`
   uyarı olarak yazıldı, karara girmedi.
-- Birim testleri (24): kuralın her dalı (AYNI, iki BEKLENEN SAPMA alt türü, K1/K2/K3 FARKLI nedenleri, EKSİK), otomatik
+- Birim testleri (24; sağlamlık düzeltmesinden sonra 29): kuralın her dalı (AYNI, iki BEKLENEN SAPMA alt türü, K1/K2/K3 FARKLI nedenleri, EKSİK), otomatik
   bulma, mutlak yol olmaması, sabitlerin manifest / `FROZEN_ONNX_SHA` / bu ADR ile aynılığı, F1'in
-  `src/tiny_aero/metrics.py` ile aynılığı, yalnız standart kütüphane içe aktarımı. Tüm test takımı 854 passed.
+  `src/tiny_aero/metrics.py` ile aynılığı, yalnız standart kütüphane içe aktarımı. Tüm test takımı 854 passed
+  (düzeltmeden sonra 859).
 - Yalnız standart kütüphane: macOS `/usr/bin/python3` 3.9.6 (sanal ortamsız, `-I`) ve ARM64 Ubuntu 22.04.5
   kapsayıcısında sistem `python3` 3.10.12 (`-I`, ağsız; O1 değil) bayt düzeyinde aynı JSON üretti.
 - **Kart ya da jüri koşusu yok.** H1 henüz sınanmadı. İlk ileriye dönük veri noktası bir sonraki kart randevusundaki
@@ -205,11 +206,16 @@ değildir** (Bağlam: sonuçlar önceden biliniyordu).
 
 ### Plandan sapmalar
 
-- "TIDL, küçük" alt türünde farklı tahmin kümesinin boş olabilmesi yargıç taslağından ayrılır; araç yazılmadan önce,
-  ön kayıtta gerekçesiyle yazıldı (yukarıda "Kural").
-- Sonuç klasörü taslaktaki `dogrulama_2026-12-17` yerine çalışmanın yapıldığı günün klasörü `dogrulama_2026-12-16`.
-- Taslaktaki "2026-12-14 ↔ 2026-12-14" eşleşmesi yok (referansın kendisi); CPU satırında koşu ve referans aynı
-  dosyalardır, bilgi değeri ikincil karşılaştırmadadır.
-- Testlerde taslağa ek olarak: yalnız güvende fark (→ TIDL, küçük), CPU koşusunda TIDL dosyası farkının kararı
+- "TIDL, küçük" alt türünde farklı tahmin kümesinin boş olabilmesi ilk plan taslağından (repoda değil) ayrılır; araç
+  yazılmadan önce, ön kayıtta gerekçesiyle yazıldı (yukarıda "Kural").
+- Sonuç klasörü ilk plan taslağındaki `dogrulama_2026-12-17` yerine çalışmanın yapıldığı günün klasörü `dogrulama_2026-12-16`.
+- İlk plan taslağındaki "2026-12-14 ↔ 2026-12-14" eşleşmesi yok (referansın kendisi); CPU satırında koşu ve
+  referans aynı dosyalardır, bilgi değeri ikincil karşılaştırmadadır.
+- Testlerde ilk plan taslağına ek olarak: yalnız güvende fark (→ TIDL, küçük), CPU koşusunda TIDL dosyası farkının kararı
   değiştirmemesi, CPU koşusunda ONNX farkının kararı değiştirmesi, bozuk başlık / eksik satır / tanınmayan arka uç
   (→ EKSİK), en yeni koşuda çıktı yoksa eskisine geçilmemesi, alt süreç olarak çalıştırma.
+- Sağlamlık düzeltmesi (sonuçlardan sonra, inceleme bulgusu; kural değişikliği değil): sonlu olmayan güven
+  (`nan`, `inf`) artık EKSİK verir, beklenmeyen bir hata da (ör. okunamayan model dosyası, beklenmeyen manifest
+  biçimi) iz dökümüyle çıkış 1 yerine "beklenmeyen hata: <tür>" nedeniyle EKSİK (çıkış 3) verir; önceden bir çökme
+  çıkış 1 ile BEKLENEN SAPMA'yla karışabiliyordu. Kural, toleranslar, sabit SHA256'lar ve üç sonuç dosyası
+  değişmedi (yeniden koşuldu, JSON ve TXT bayt düzeyinde aynı). Testler 24 → 29.

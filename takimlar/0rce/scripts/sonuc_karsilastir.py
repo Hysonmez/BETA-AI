@@ -122,9 +122,11 @@ def read_predictions(path: Path) -> Dict[str, Dict[str, str]]:
         if name in out:
             raise Eksik(f"{path.name}: {name} iki kez var")
         try:
-            Decimal(guven)
+            d = Decimal(guven)
         except InvalidOperation:
             raise Eksik(f"{path.name} satır {i}: güven sayı değil: {guven!r}") from None
+        if not d.is_finite():
+            raise Eksik(f"{path.name} satır {i}: güven sonlu bir sayı değil: {guven!r}")
         out[name] = {"gercek": gercek, "tahmin": tahmin, "guven": guven, "gecerli": gecerli}
     if len(out) != N_EXPECTED:
         raise Eksik(f"{path.name}: {len(out)} satır, beklenen {N_EXPECTED}")
@@ -414,7 +416,7 @@ def yazdir(r: Mapping[str, object], out=None) -> None:
     p = lambda s="": print(s, file=out)  # noqa: E731
     k = r.get("kosu") or {}
     p("ADR-0032 sonuç karşılaştırıcı")
-    p(f"Koşu: {k.get('cikti')}  (arka uç: {k.get('backend', '?')})")  # type: ignore[union-attr]
+    p(f"Koşu: {k.get('cikti') or 'yok'}  (arka uç: {k.get('backend', '?')})")  # type: ignore[union-attr]
     d = k.get("durum_json")  # type: ignore[union-attr]
     if isinstance(d, dict) and "commit" in d:
         cdd = d.get("commit_disi_degisiklik")
@@ -470,7 +472,12 @@ def main(argv: Optional[Sequence[str]] = None, team: Path = TEAM, repo: Path = R
         rapor: Dict[str, object] = {"arac": "sonuc_karsilastir", "adr": "ADR-0032", "kosu": {"cikti": None},
                                     "uyarilar": [], "karar": EKSIK, "cikis_kodu": CIKIS[EKSIK], "nedenler": [str(e)]}
     else:
-        rapor = karsilastir(cikti, a.model_dir, team, repo, ref_root)
+        try:
+            rapor = karsilastir(cikti, a.model_dir, team, repo, ref_root)
+        except Exception as e:  # noqa: BLE001 - a crash must never read as exit 1 (BEKLENEN SAPMA)
+            rapor = {"arac": "sonuc_karsilastir", "adr": "ADR-0032", "kosu": {"cikti": goster(cikti, team, repo)},
+                     "uyarilar": [], "karar": EKSIK, "cikis_kodu": CIKIS[EKSIK],
+                     "nedenler": [f"beklenmeyen hata: {type(e).__name__}"]}
     yazdir(rapor)
     if a.json is not None:
         a.json.parent.mkdir(parents=True, exist_ok=True)

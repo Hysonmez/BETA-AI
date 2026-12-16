@@ -111,7 +111,8 @@ python3 takimlar/0rce/scripts/sonuc_karsilastir.py --cikti DİZİN --json rapor.
 ```
 Karar ve çıkış kodu: 0 **AYNI** (TIDL; 480/480 aynı tahmin, güven farkı 0, tüm artefakt SHA256'ları eşleşiyor),
 1 **BEKLENEN SAPMA** (CPU yedeği: CPU referansıyla aynı, TIDL referansından yalnız bilinen 8 sınır dosyasında farklı;
-ya da TIDL'de yalnız bu 8 dosyada / yalnız güvende fark), 2 **FARKLI** (nedeni ve dosyaları yazılır), 3 **EKSİK**.
+ya da TIDL'de yalnız bu 8 dosyada / yalnız güvende fark), 2 **FARKLI** (nedeni ve dosyaları yazılır), 3 **EKSİK**
+(eksik ya da bozuk girdi; araçta beklenmeyen bir hata da çıkış 1 değil, "beklenmeyen hata" nedeniyle EKSİK verir).
 Commit'li üç O1 koşusu birbirinin aynısıdır; bu karşılaştırmalar aracın doğrulamasıdır
 (`benchmarks/dogrulama_2026-12-16/sonuc_karsilastir/`).
 

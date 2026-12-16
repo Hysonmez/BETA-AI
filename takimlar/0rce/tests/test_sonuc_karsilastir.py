@@ -207,6 +207,29 @@ def test_t9c_malformed_inputs_are_incomplete(tmp_path, mutate):
     assert sk.karsilastir(c)["karar"] == sk.EKSIK
 
 
+@pytest.mark.parametrize("value", ["nan", "NaN", "inf", "-Infinity"])
+def test_t9d_non_finite_confidence_is_incomplete_not_crash(tmp_path, value):
+    c = _copy_run(O1_1214, tmp_path / "c")
+    _edit(c, "ornek_0001.csv", "guven", value, fix_f1=False)
+    r = sk.karsilastir(c)
+    assert r["karar"] == sk.EKSIK and "sonlu" in r["nedenler"][0]
+    assert sk.main(["--cikti", str(c)]) == 3
+
+
+def test_t9e_unexpected_error_is_incomplete_exit_3_not_1(tmp_path, monkeypatch, capsys):
+    c = _copy_run(O1_1214, tmp_path / "c")
+
+    def boom(*_a, **_k):
+        raise PermissionError("izin yok")
+
+    monkeypatch.setattr(sk, "sha256", boom)
+    out = tmp_path / "rapor.json"
+    assert sk.main(["--cikti", str(c), "--json", str(out)]) == 3
+    rep = json.loads(out.read_text(encoding="utf-8"))
+    assert rep["karar"] == sk.EKSIK and rep["nedenler"] == ["beklenmeyen hata: PermissionError"]
+    assert "Traceback" not in capsys.readouterr().out
+
+
 def _fake_tree(tmp_path: Path):
     repo = tmp_path / "repo"
     team = repo / "takimlar" / "0rce"
@@ -246,10 +269,11 @@ def test_t10b_newest_run_without_outputs_is_not_skipped(tmp_path):
     assert sk.main([], team=team, repo=repo, env={}, ref_root=ROOT) == 3
 
 
-def test_t10c_nothing_found_is_incomplete(tmp_path):
+def test_t10c_nothing_found_is_incomplete(tmp_path, capsys):
     team = tmp_path / "repo" / "takimlar" / "0rce"
     team.mkdir(parents=True)
     assert sk.main([], team=team, repo=tmp_path / "repo", env={}) == 3
+    assert "Koşu: yok " in capsys.readouterr().out
 
 
 def test_t11_constants_match_manifest_and_gate():
