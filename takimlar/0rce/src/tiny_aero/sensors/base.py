@@ -47,6 +47,9 @@ class SensorStats:
                  them are counted in ``dropped``. Always 0 for providers without a hardware FIFO
     timestamp_reanchors  hardware-FIFO timeline corrections beyond the bounded slew (sample meta
                  ``timestamp_reanchor``). Always 0 for providers without a hardware FIFO
+    rate_faults  hardware-FIFO frame rate implausible (delivered frames above 1.25x the nominal ODR, or the
+                 timeline leading the clock); each one also resets the FIFO (``fifo_resets``). Always 0 for
+                 providers without a hardware FIFO
     """
 
     samples: int = 0
@@ -56,6 +59,7 @@ class SensorStats:
     duplicates: int = 0
     fifo_resets: int = 0
     timestamp_reanchors: int = 0
+    rate_faults: int = 0
 
     def as_dict(self) -> Dict[str, int]:
         return asdict(self)

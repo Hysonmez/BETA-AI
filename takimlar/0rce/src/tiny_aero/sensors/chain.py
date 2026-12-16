@@ -55,7 +55,8 @@ CHAINS = ("dlpf", "ardupilot-375", "ardupilot-1125")
 GAP_PERIODS = 1.5
 MAX_BURST = 256  # samples taken from the inner provider per processing block
 # meta keys of older samples in a decimation group that must survive into the output sample
-_CARRY = ("fifo_reset", "timestamp_reanchor", "saturated", "bus_suspect", "stale")
+_CARRY = ("fifo_reset", "timestamp_reanchor", "saturated", "bus_suspect", "stale", "rate_fault", "rate_suspect",
+          "timestamp_backstep", "backstep_overlap")
 CHAIN_IMPLS = ("v1", "v2")  # ADR-0023 per-sample path / ADR-0027 fused raw-burst path
 DEFAULT_CHAIN_IMPL = "v1"
 CHAIN_IMPL_ENV = "TINY_AERO_CHAIN_IMPL"
@@ -407,17 +408,21 @@ class SensorChainProvider(SensorProvider):
         n, data = b.n, b.data
         vals = _unpacker(n)(data)
         temp_c, labels, meta0 = b.temp_c, b.labels, b.meta0
+        meta_all = getattr(b, "meta_all", None) or {}  # markers for every frame (rate fault / backstep overlap)
         flagged: Dict[int, Tuple[int, Dict[str, object]]] = {}
         suspicious = 32767 in vals or -32768 in vals or _DEAD_ZERO in data or _DEAD_ONES in data
-        if meta0 or suspicious:
+        if meta0 or suspicious or meta_all:
             validity = Icm20948Provider._validity
-            for k in (range(n) if suspicious else (0,)):
+            for k in (range(n) if suspicious or meta_all else (0,)):
                 frame = data[k * FIFO_FRAME_LEN:(k + 1) * FIFO_FRAME_LEN]
                 raw = vals[6 * k:6 * k + 6]
                 dead = frame == _DEAD_ONES or frame == _DEAD_ZERO
-                if not (k == 0 and meta0) and not dead and 32767 not in raw and -32768 not in raw:
+                if (not meta_all and not (k == 0 and meta0) and not dead and 32767 not in raw
+                        and -32768 not in raw):
                     continue
                 meta: Dict[str, object] = {"temp_c": temp_c}
+                if meta_all:
+                    meta.update(meta_all)
                 if k == 0:
                     meta.update(meta0)
                 if labels is not None:

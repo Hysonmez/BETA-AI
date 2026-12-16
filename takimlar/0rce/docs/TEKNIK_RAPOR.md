@@ -2,7 +2,7 @@
 
 # Tiny-Aero Edge AI: Teknik Rapor
 
-<div class="alt">T3 Gemstone Challenge 2026, Edge AI — Takım 0rce. Belge sürümü: kaynak bölümleri değiştiren son commit 4ba7d60 + kaydedilmemiş değişiklikler; derleme tarihi 2026-12-17.</div>
+<div class="alt">T3 Gemstone Challenge 2026, Edge AI — Takım 0rce. Belge sürümü: kaynak bölümleri değiştiren son commit 63193d0; derleme tarihi 2026-12-17.</div>
 
 </div>
 
@@ -907,8 +907,8 @@ referansı, 600 s v2 dinlenme ve öz-test koşar; karar ADR-0023 kural 2 eşikle
 sistem, yani spidev süresi) ve öz-test `rehearsal_summary.py` çıkışı 0 olmalıydı (3: `read_errors=1`). Öz-testin
 diğer ölçütleri geçti (iki 8 Hz bölümü 0,295 / 0,276 s'de algılandı, dinlenmede yanlış bölüm 0). Öz-testteki ve
 `dlpf` referansındaki tek okuma hatası ilk örnekten ≈ 0,34 s önce 512 baytı aşan bir açılış FIFO sayısıdır (0 düşen
-örnek); sürücü bunu açılış boşaltması yerine okuma hatası sayıyor. Bu bir sınıflandırma kusurudur, kararı
-değiştirmez. `misaligned` sıfırlamaları `dlpf`'de de görüldü (bu oturumda 4); yani kart/sürücü düzeyinde bir FIFO
+örnek); sürücü bunu açılış boşaltması yerine okuma hatası sayıyordu. Bu bir sınıflandırma kusurudur, kararı
+değiştirmez (2026-12-17'de kart dışında düzeltildi, kartta doğrulanmadı). `misaligned` sıfırlamaları `dlpf`'de de görüldü (bu oturumda 4); yani kart/sürücü düzeyinde bir FIFO
 hizalama sorunudur, v2'ye özgü değildir. v2 CPU farkını v1'in +36,64 puanından +15,82 puana indirdi, yeterli olmadı.
 Varsayılan `dlpf` kalır, v2 isteğe bağlıdır; tek deneme kuralı gereği yeniden koşulmaz.
 
@@ -1042,7 +1042,7 @@ gecikme her pencerede negatif çıktı (p99 −679,88 ms). 1406 pencerelik koşu
 Donanım nedeni belirlenemedi (FIFO olay günlüğü kapalıydı); önceki ve sonraki hücreler normaldi. Özetteki "uçtan uca
 max 0,00" bir ölçüm değil, sayacın başlangıç değeriydi; bu raporlama kusuru oturumdan sonra düzeltildi (karar ve
 dosyalar değişmedi). Ön kayıtlı geçerlilik denetimleri örnek hızına bakmadığı için böyle bir hücreyi yalnızca yük süresi
-denetimi dolaylı yakalar; ekleme yeni ön kayıt ister. İki boşta RT hücresinde birer koşu ortası FIFO sıfırlaması vardı
+denetimi dolaylı yakalar; ekleme yeni ön kayıt ister. Oturumdan sonra (2026-12-17) sürücüye çerçeve hızı denetimi eklendi: nominalin 1,25 katını aşan hız ya da 0,5 s'yi aşan zaman çizelgesi öncüsü sensör arızası sayılır (FIFO sıfırlaması, algılamadan sonraki veriyi içeren pencereler geçersiz; 3 ardışık arızada ya da 600 s içinde 3 öncü arızasında hata, sürekli 2× hızda ≈ 4,6 s'de, sık FIFO taşma sıfırlamasıyla 4,9–12,5 s'de; hız penceresi sıfırlamaların üstünden sayılır). Algılamadan önceki ≈ 0,5–1,8 s'lik veri geçerli kalır, ≈ 0,5 s'den kısa 2× algılanmaz; ılımlı kalıcı fazlalıkta etkin eşik ≈ +%6 (boşaltma 8) / ≈ +%4 (boşaltma 12). Yalnızca simülatörde doğrulandı; karar değişmez. İki boşta RT hücresinde birer koşu ortası FIFO sıfırlaması vardı
 (16 / 17 düşen örnek; R1 yalnızca yük + RT hücrelerine uygulanır). Bilinen sınır (ön kayıtta yazıldı): yük çıkarım
 çekirdeğini boş bıraktığından R4 RT'nin zarar vermediğini sınar, kazancını değil; yükün tüm çekirdekleri kapsadığı ağır
 senaryo bu matriste yoktur. Sonuç ne olursa olsun RT varsayılan olmaz (root ya da `CAP_SYS_NICE` ister).
@@ -1225,7 +1225,7 @@ Aşağıdaki liste bir özettir; tam liste, ayrıntı ve kanıt dosyaları `docs
 - **Açıklamalar ve bilinmeyen örüntü dedektörü sınırlı.** Frekans açıklaması rotor bandına (95–140 Hz) dayanır ve bu bant normal pencerelerde de baskındır (%76,2); açıklama fiziksel neden değil model duyarlılığı bildirir. Dedektör küçük tek öznitelik kaymalarına duyarsızdır (md. 12–13).
 - **Güven kalibrasyonu çevrimdışı.** Sıcaklık CPU FP32 logitlerinde uyduruldu; gerçek O1'de TIDL çıktılarında ECE 0,0640 → 0,0223 (md. 22).
 - **Sensör sağlığı katmanı kartta sınanmadı (ADR-0029, ADR-0030, kart dışı).** Canlı akışa yazılımda simüle arıza (donma, kesinti, doyma, jiroskop sapması; enjekte örnekler `simule` etiketli) ekleyen yol benzetilmiş ICM-20948 ile (gerçek IMU verisi kullanılmadı) benzeticide ön kayıtlı kapıyı geçti, ama ARM64 konteynerdeki gerçek zamanlı kuru çalıştırmada ana makine zamanlamasından gelen zaman damgası boşlukları (dinlenmede önce 10 / sonra 27 geçersiz pencere) yüzünden kaldı; kart koşusu yapılmadı (2026-12-16'da süre nedeniyle atlandı). İsteğe bağlı dinlenme tutarlılık izleyicisi (varsayılan kapalı) ölçülebildiği yerde yanlış bayrak vermedi ve 40 enjeksiyonun 40'ını yakaladı, ama doğrulama uçuşunun bir IMU'sunda dinlenme penceresi olmadığından ön kayıtlı kapsama koşulu sağlanmadı ve sonuç olumsuzdur; sıcaklıkla ilişkili bias dalı gerçek veride çalışmadı (Bölüm 4.12 (G), (H); `docs/LIMITATIONS.md`, md. 10, 14).
-- **Yük altında gerçek zamanlılık için kart kararı yok (ADR-0031, EKSİK).** Ön kayıtlı 8 hücreli kart matrisi 2026-12-16'da O1'de koşuldu: TIDL'de dört kural da geçti (yük altında RT ile pencere gecikmesi p99 11,62 ↔ varsayılan 28,60 ms), ama CPU'nun yük + varsayılan hücresi geçersizdi (IMU o hücrede ≈ 2 kat çerçeve hızı verdi; sürücü bunu hata olarak yakalamıyor), bu yüzden ön kayıtlı karar EKSİK'tir ve yeniden koşu gerekir. Tek koşu, tek kart. RT isteğe bağlıdır ve sonuç ne olursa olsun varsayılan olmaz. Matristeki yük çıkarım çekirdeğini boş bıraktığından R4 yalnızca RT'nin zarar vermediğini sınar (Bölüm 4.12 (I); `docs/LIMITATIONS.md`, md. 33).
+- **Yük altında gerçek zamanlılık için kart kararı yok (ADR-0031, EKSİK).** Ön kayıtlı 8 hücreli kart matrisi 2026-12-16'da O1'de koşuldu: TIDL'de dört kural da geçti (yük altında RT ile pencere gecikmesi p99 11,62 ↔ varsayılan 28,60 ms), ama CPU'nun yük + varsayılan hücresi geçersizdi (IMU o hücrede ≈ 2 kat çerçeve hızı verdi; sürücü bunu o koşuda hata olarak yakalamadı, denetim 2026-12-17'de kart dışında eklendi, kartta doğrulanmadı), bu yüzden ön kayıtlı karar EKSİK'tir ve yeniden koşu gerekir. Tek koşu, tek kart. RT isteğe bağlıdır ve sonuç ne olursa olsun varsayılan olmaz. Matristeki yük çıkarım çekirdeğini boş bıraktığından R4 yalnızca RT'nin zarar vermediğini sınar (Bölüm 4.12 (I); `docs/LIMITATIONS.md`, md. 33).
 - **Uzaktan demo uyarımı fiziksel değil.** Demo, IMU öz-test uyarımı ya da etiketli yazılım enjeksiyonu kullanır; bu, mekanik arıza tespitinin kanıtı değildir. Öz-test tepkisi gerçek O1'de güçlü ölçüldü (ivme ~437–533 mg); `rapor/uzaktan_demo_simulasyon.png` ise bir ölçüm değil simülasyondur (md. 24; `docs/adr/0013-remote-board-demo.md`).
 - **Kapsam dışı ve izlenebilirlik.** Arızalı motor konumu (araştırmada ortalama macro F1 0,56), barometre/pusula füzyonu ve dijital ikiz üründe yok. `run.json` dosyalarında `git_sha` "unknown"dır; sonuçlar modele ONNX SHA256 ile bağlıdır (md. 15–16, 23).
 

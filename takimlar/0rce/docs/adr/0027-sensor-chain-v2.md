@@ -185,6 +185,8 @@ oturumda 4; neden yalnızca bu oturum için FIFO olay günlüğüyle doğruland�
 nedeni kaydedilmedi): v2'ye özgü değil, büyük olasılıkla kart/sürücü düzeyinde bir FIFO hizalama sorunu. Bunlar kararı
 değiştirmez; CPU ve aday sıfırlama koşulları bağımsız olarak kalıyor.
 
+Not (2026-12-17, karar ve kurallar değişmedi): bu oturumda bulunan sürücü kusurları kart dışında düzeltildi ([SENSOR_INTEGRATION.md](../SENSOR_INTEGRATION.md) §6d). 512 bayt üstü açılış FIFO sayısı artık açılış boşaltması sayılır (`startup_flushes`), okuma hatası değil. Bu, ADR-0027 kuralını ve 2026-12-16 kararını (GEÇMEDİ) değiştirmez; tek deneme kuralı geçerlidir. Kartta henüz koşulmadı.
+
 Sonuç: varsayılan zincir **`dlpf` kalır**; v2 isteğe bağlı durur (`TINY_AERO_CHAIN_IMPL=v2`). Tek deneme kuralı
 gereği yeniden koşulmaz; başka ayarlarla bir deneme (ör. FIFO hizalama sorununa ya da 1125 Hz'deki çekirdek CPU
 maliyetine yönelik) yeni ön kayıt ister.
