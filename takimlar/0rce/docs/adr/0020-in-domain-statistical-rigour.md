@@ -360,6 +360,9 @@ uçuşları ve `test-seti/` hiçbir analizde yüklenmedi. Çalışma zamanı var
 - **Tohum 2 ve 3:** ön kayıt LOMO, OOF alarm ve LOMO şiddet için 3 tohum istiyordu; bütçe kuralı gereği yalnızca
   tohum 1 koştu. Kabul ölçütü bu yüzden kısmen karşılandı. Makine boşaldığında aynı betiklerle tohum 2 ve 3
   koşulmalı; koşulamazsa "tohum değişkenliği ölçülmedi" LIMITATIONS'a sınırlama olarak yazılmalıdır.
+  *Sonradan eklenen not:* LOMO sınıflandırma tohum 2–3 ADR-0022 (B), OOF alarm ADR-0024, LOMO şiddet tohum 2–3
+  [ADR-0033](0033-siddet-lomo-3-tohum.md) ile koşuldu (şiddette tohum ortalamalarının ortancası 0,5524; bu ADR'deki
+  tek tohum sayıları değiştirilmedi).
 - **EXPERIMENTS.md:** bu sonuçlar henüz `docs/EXPERIMENTS.md`'ye eklenmedi. Belgelere bütünleştirme (README,
   rapor, LIMITATIONS, EXPERIMENTS) WP-1/WP-8'e bırakıldı; birleştirmede EXPERIMENTS.md'ye bu ADR'ye bağlantılı bir
   giriş eklenmelidir.

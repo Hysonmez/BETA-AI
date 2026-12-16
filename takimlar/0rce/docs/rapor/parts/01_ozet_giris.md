@@ -154,7 +154,7 @@ kullanılmamıştır. Test verisine yapılan tüm erişimler tarihleriyle erişi
 | 2026-12-13 | Test tahminlerinin uçuş dökümü (ADR-0022 C) | Yeni çıkarım yok; yalnızca mevcut `tahminler.csv` dosyaları okundu; tanımlayıcı |
 | 2026-12-14 | Dondurulmuş v2 model, gerçek O1'de `main`'in temiz klonundan resmî betik (TIDL) | `basarili`, 0,949904, `commit_disi_degisiklik: false`; jüri yolunun yeniden doğrulanması, hiçbir kararda kullanılmadı |
 
-ADR-0017, ADR-0020, ADR-0021, ADR-0023, ADR-0024, ADR-0025, ADR-0026, ADR-0027, ADR-0028, ADR-0029, ADR-0030 ve ADR-0031 test verisine dokunmamıştır (ADR-0024'ün tek seferlik
+ADR-0017, ADR-0020, ADR-0021, ADR-0023, ADR-0024, ADR-0025, ADR-0026, ADR-0027, ADR-0028, ADR-0029, ADR-0030, ADR-0031 ve ADR-0033 test verisine dokunmamıştır (ADR-0024'ün tek seferlik
 test geçişi, kuralı geçmediği için çalıştırılmamıştır); ADR-0018 ve ADR-0019 UAV-FD test uçuşlarını kullanmaz.
 
 **Ayrımlar.** Raporda doğrulama ve test sonuçları, gerçek ve yarı sentetik (darbe) veriler, simülasyon ve

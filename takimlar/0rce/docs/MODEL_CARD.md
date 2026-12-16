@@ -43,8 +43,10 @@ UAV-FD (CC BY 4.0): gerçek altı rotorlu İHA, kırık pervane kanadı arızala
   0,695, ağır 0,770). `test-seti/` gerçek örnekleri (320): 0,802 FP32 / 0,789 TIDL INT8 emülasyonu. INT8
   emülasyonunda `severity_logits` argmax uyumu 0,915 (258 doğrulama penceresi; `logits` 0,992); gerçek O1'de TIDL ile
   0,789. Şiddet uçuş koşullarıyla karışabilir (motor başına birer %5 / %10 uçuşu): negatif kontrolde üç sağlam uçuş
-  gömmeden dengeli doğruluk 0,7219 ile ayrılıyor (şans 0,333) ve şiddet başlığının LOMO ortancası 0,5724
-  (ADR-0020 (e), `benchmarks/dogrulama_2026-12-12/siddet_kontrolleri.json`). Şiddet iddiası tutucu okunmalıdır.
+  gömmeden dengeli doğruluk 0,7219 ile ayrılıyor (şans 0,333) ve şiddet başlığının LOMO ortancası tohum 1 ile 0,5724
+  (ADR-0020 (e), `benchmarks/dogrulama_2026-12-12/siddet_kontrolleri.json`); üç tohumla tohum ortalamalarının
+  ortancası 0,5524 (kat ortalamaları 0,3308–0,8416; tohum ortancaları 0,5724 / 0,5140 / 0,6106; ADR-0033,
+  `benchmarks/dogrulama_2026-12-16/siddet_lomo_3tohum/`). Test 0,802 iyimserdir; şiddet iddiası tutucu okunmalıdır.
 - Masa vekilleri (sentetik, doğrulama): durağan kart 400/400 `abnormal_vibration` (NORMAL kararı kural tabanlı boşta
   kapısından gelir, `idle`); 30 Hz / 2 m/s² sinüs %100 `impact_or_shock`. Fan demosunda beklenen sınıf garanti
   değildir; planlanan önlem kart üstü ince ayardır ([LIMITATIONS.md](LIMITATIONS.md)).

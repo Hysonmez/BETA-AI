@@ -2,7 +2,7 @@
 
 # Tiny-Aero Edge AI: Teknik Rapor
 
-<div class="alt">T3 Gemstone Challenge 2026, Edge AI — Takım 0rce. Belge sürümü: kaynak bölümleri değiştiren son commit afc2182; derleme tarihi 2026-12-16.</div>
+<div class="alt">T3 Gemstone Challenge 2026, Edge AI — Takım 0rce. Belge sürümü: kaynak bölümleri değiştiren son commit 4e2d209; derleme tarihi 2026-12-16.</div>
 
 </div>
 
@@ -164,7 +164,7 @@ kullanılmamıştır. Test verisine yapılan tüm erişimler tarihleriyle erişi
 | 2026-12-13 | Test tahminlerinin uçuş dökümü (ADR-0022 C) | Yeni çıkarım yok; yalnızca mevcut `tahminler.csv` dosyaları okundu; tanımlayıcı |
 | 2026-12-14 | Dondurulmuş v2 model, gerçek O1'de `main`'in temiz klonundan resmî betik (TIDL) | `basarili`, 0,949904, `commit_disi_degisiklik: false`; jüri yolunun yeniden doğrulanması, hiçbir kararda kullanılmadı |
 
-ADR-0017, ADR-0020, ADR-0021, ADR-0023, ADR-0024, ADR-0025, ADR-0026, ADR-0027, ADR-0028, ADR-0029, ADR-0030 ve ADR-0031 test verisine dokunmamıştır (ADR-0024'ün tek seferlik
+ADR-0017, ADR-0020, ADR-0021, ADR-0023, ADR-0024, ADR-0025, ADR-0026, ADR-0027, ADR-0028, ADR-0029, ADR-0030, ADR-0031 ve ADR-0033 test verisine dokunmamıştır (ADR-0024'ün tek seferlik
 test geçişi, kuralı geçmediği için çalıştırılmamıştır); ADR-0018 ve ADR-0019 UAV-FD test uçuşlarını kullanmaz.
 
 **Ayrımlar.** Raporda doğrulama ve test sonuçları, gerçek ve yarı sentetik (darbe) veriler, simülasyon ve
@@ -656,7 +656,9 @@ katta da yalnızca ~%45 doğru sınıflanmıştır.
   0,9675–1,0; uzun tümsekte (40–100 ms) 0,88; jiroskop tepkisi genlikle ölçeklenince %50 tespit 0,683 g. Gerçek
   pencerelerde yanlış "darbe" normal 0/954, titreşim 2/2932.
 - **Şiddet karıştırıcıları** (`siddet_kontrolleri.json`): üç sağlam uçuş gömmeden dengeli doğruluk 0,7219 ile ayrılır
-  (şans 0,333); şiddet başlığı uçuş kimliğinden ayrıştırılamadı. LOMO şiddet ortancası 0,5724; test 0,802 üst uçta.
+  (şans 0,333); şiddet başlığı uçuş kimliğinden ayrıştırılamadı. LOMO şiddet ortancası 0,5724 (tohum 1); üç tohumla
+  (ADR-0033, `benchmarks/dogrulama_2026-12-16/siddet_lomo_3tohum/`) tohum ortalamalarının ortancası 0,5524, kat
+  ortalamaları 0,3308–0,8416, tohumlar arası en büyük kat aralığı 0,1363; test 0,802 üst uçta (yalnızca M3 katı aşıyor).
 - **DLPF öykünmesi** (`dlpf_taramasi.json`, kart ölçümü değil): eğitim süzgeci yerine mevcut DLPF ayarı konunca gerçek
   veri F1 0,8938 → 0,7900; daha dar ayarlar (DLPFCFG 4–6) 0,46–0,62. Kartta titreşim altında karşılaştırılmalıdır.
   Eğitim süzgecini yazılımda kopyalayan zincir için Bölüm 4.12'ye bakınız (ADR-0023, v2: ADR-0027).
@@ -1167,7 +1169,7 @@ Aşağıdaki liste bir özettir; tam liste, ayrıntı ve kanıt dosyaları `docs
 - **Darbe sınıfı yarı sentetik.** Gerçek pencerelere modellenmiş şok eklenerek üretildi ve kolay ayırt ediliyor (test F1 1,0). Bu yüzden yalnızca gerçek pencerelerden hesaplanan macro F1 ayrıca verilir: 0,925 (CPU FP32), 3 sınıflı 0,950'ye karşı (`benchmarks/final_test_2026-12-10_v2/arm64_cpu_calistir_sonuc.json`).
 - **Tek veri seti, tek platform, küçük veri.** Tüm etiketli veri UAV-FD'nin 18 uçuşundan gelir; doğrulama ve test birkaç uçuştan oluşur, güven aralıkları geniştir (`docs/DATASET_CARD.md`; `docs/LIMITATIONS.md`, md. 5). Örnek: sağlam test uçuşlarında 117,2 s'de 3 yanlış alarm için tam Poisson %95 aralığı 0,62–8,77 olaydır (`benchmarks/guven_araliklari.json`).
 - **Montaj varsayımı.** Dayanıklılık düz montaj için sağlandı; tam 3B rastgele yönelimde doğrulama F1 0,743'e düşer (`docs/LIMITATIONS.md`, md. 4).
-- **Şiddet uçuş koşullarıyla karışabilir.** Her motor ve hasar düzeyi için tek uçuş vardır; görülmemiş M4 motorunda %10 hasarlı pencerelerin %32'si (60/187) `hafif` sayıldı. Negatif kontrolde üç sağlam uçuş gömmeden dengeli doğruluk 0,7219 ile ayrılıyor (şans 0,333); şiddet LOMO ortancası 0,5724 (`docs/LIMITATIONS.md`, md. 17).
+- **Şiddet uçuş koşullarıyla karışabilir.** Her motor ve hasar düzeyi için tek uçuş vardır; görülmemiş M4 motorunda %10 hasarlı pencerelerin %32'si (60/187) `hafif` sayıldı. Negatif kontrolde üç sağlam uçuş gömmeden dengeli doğruluk 0,7219 ile ayrılıyor (şans 0,333); şiddet LOMO ortancası tohum 1 ile 0,5724, üç tohumla (ADR-0033) tohum ortalamalarının ortancası 0,5524 (`docs/LIMITATIONS.md`, md. 17 ve 31).
 
 **İzleme katmanları ve demo**
 

@@ -122,8 +122,10 @@
     sayılmasıdır. Şiddet yalnızca bu iki hasar düzeyi ve bu İHA için anlamlıdır; başka makinede kalibre değildir.
    Karıştırıcı kontrolleri (ADR-0020 (e)) bu riski doğruladı: negatif kontrolde üç sağlam uçuş, gömmeden dengeli
    doğruluk 0,7219 ile ayrılıyor (şans 0,333), yani gömme uçuş koşullarını belirgin biçimde kodluyor. Şiddet
-   başlığının LOMO ortancası 0,5724 (0,3317–0,8272); test 0,802 bu aralığın üst ucunda
-   (`benchmarks/dogrulama_2026-12-12/siddet_kontrolleri.json`).
+   başlığının LOMO ortancası tohum 1 ile 0,5724 (0,3317–0,8272); üç tohumla (ADR-0033) tohum ortalamalarının
+   ortancası 0,5524 (kat ortalamaları 0,3308–0,8416, M1 şansa yakın); test 0,802 yalnızca M3 katında aşılıyor
+   (`benchmarks/dogrulama_2026-12-12/siddet_kontrolleri.json`,
+   `benchmarks/dogrulama_2026-12-16/siddet_lomo_3tohum/siddet_lomo_3tohum.json`).
 18. **Şiddette INT8 kaybı daha büyük.** x86 emülasyonunda `severity_logits` argmax uyumu 0,915 (`logits` 0,992);
     `test-seti/` şiddet macro F1'i 0,802 (FP32) → 0,789 (INT8 emülasyonu). Gerçek O1'de TIDL ile de 0,789 (doğruluk
     0,825; `benchmarks/o1_2026-12-11/resmi_calistir/ozet.json`).
@@ -245,15 +247,22 @@
    (`benchmarks/dogrulama_2026-12-16/alarm_kanit_oof.json`). EWMA / CUSUM kipleri çalışma zamanına isteğe bağlı
    olarak eklendi (`TINY_AERO_ALARM_MODE`); doğrulama iddiası taşımaz ve kartta çalıştırılmadı. Üç tohum aynı uçuşları
    kullandığı için havuzlanmış dakikalar bağımsız değildir ve aralıklar iyimserdir.
-31. **Tohum değişkenliği LOMO sınıflandırmada ve OOF alarm seçiminde ölçüldü, LOMO şiddette ölçülmedi (ADR-0020, ADR-0022, ADR-0024).** Ön kayıt LOMO, OOF alarm ve
+31. **Tohum değişkenliği yalnızca başlatma değişkenliğidir; LOMO sınıflandırma, OOF alarm seçimi ve LOMO şiddet üç tohumla ölçüldü (ADR-0020, ADR-0022, ADR-0024, ADR-0033).** Ön kayıt LOMO, OOF alarm ve
    LOMO şiddet için 3 tohum istiyordu; makine paylaşıldığı için bütçe kuralı gereği ADR-0020 kapsamında yalnızca
    tohum 1 koştu. LOMO sınıflandırma için tohum 2 ve 3 sonradan koşuldu (ADR-0022 (B)): 2 sınıf görünümünde tohum
    başına ortanca 0,7399 / 0,6846 / 0,7447, tohum ortalamalarının ortancası 0,7327; tek katta tohumlar arası fark en
    çok 0,1249 (M2). Resmî tanımla tohum ortalamalarının ortancası 0,5765 ve tek katta fark en çok 0,312 (M2: tohum 1
    0,3742, tohum 2 0,6509, tohum 3 0,6862); resmî tanımda tohum değişkenliği daha büyüktür
    (`benchmarks/dogrulama_2026-12-14/lomo_cnn_tohum_1_3.json`). OOF alarm seçimi ADR-0024 ile üç tohumla
-   tekrarlandı (md. 30); LOMO şiddet analizi hâlâ yalnızca tohum 1'e dayanır ve aralığı yalnızca katlar arası
-   değişkenliği gösterir.
+   tekrarlandı (md. 30). LOMO şiddet analizi de 2026-12-16'da üç tohumla koşuldu (ADR-0033): tohum 2–3 daha önce
+   koşulmamıştı, çünkü `training/severity_controls.py` kontrol noktasını her tohum için tohum 1 klasöründe arıyor ve
+   bulamayınca **sessizce** atlıyordu (düzeltildi; eksik kontrol noktası artık hata verir). Tohum 1 commit'li
+   değerleri birebir yeniden üretti. Kat ortalamaları ± SS: M1 0,3308 ± 0,0063, M2 0,4983 ± 0,0138, M3 0,8416 ±
+   0,0128, M5 0,6463 ± 0,0619, M6 0,5524 ± 0,0703; tohum ortancaları 0,5724 / 0,5140 / 0,6106; tohum ortalamalarının
+   ortancası **0,5524** → ön kayıtlı K1 (tek tohum yorumu korunur, test 0,802 iyimser). Tohumlar arası en büyük kat
+   aralığı 0,1363 (M6), katlar arası farktan çok küçük
+   (`benchmarks/dogrulama_2026-12-16/siddet_lomo_3tohum/`). Üç tohum yalnızca başlatma değişkenliğini ölçer; her
+   motor için tek bir %5 ve tek bir %10 uçuşu olduğundan uçuştan uçuşa değişkenlik örneklenmez.
 32. **Geniş modeller INT8'e daha duyarlı; hızlandırıcıyı haklı çıkaran model yok (ADR-0026, ADR-0028).** Jüri tarifiyle eğitilen
    ×2 (E09w2, 32-64-128) ve ×4 (E09w4, 64-128-256) genişlikli adaylar doğrulamada daha doğru (val macro F1 3 tohum
    ort. 0,9293 / 0,9314 ↔ E08yfw 0,9186; flip180x ve rot_random eşiklerin üstünde), ama x86 INT8 TIDL emülasyonunda

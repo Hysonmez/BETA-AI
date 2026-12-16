@@ -302,7 +302,9 @@ katta da yalnızca ~%45 doğru sınıflanmıştır.
   0,9675–1,0; uzun tümsekte (40–100 ms) 0,88; jiroskop tepkisi genlikle ölçeklenince %50 tespit 0,683 g. Gerçek
   pencerelerde yanlış "darbe" normal 0/954, titreşim 2/2932.
 - **Şiddet karıştırıcıları** (`siddet_kontrolleri.json`): üç sağlam uçuş gömmeden dengeli doğruluk 0,7219 ile ayrılır
-  (şans 0,333); şiddet başlığı uçuş kimliğinden ayrıştırılamadı. LOMO şiddet ortancası 0,5724; test 0,802 üst uçta.
+  (şans 0,333); şiddet başlığı uçuş kimliğinden ayrıştırılamadı. LOMO şiddet ortancası 0,5724 (tohum 1); üç tohumla
+  (ADR-0033, `benchmarks/dogrulama_2026-12-16/siddet_lomo_3tohum/`) tohum ortalamalarının ortancası 0,5524, kat
+  ortalamaları 0,3308–0,8416, tohumlar arası en büyük kat aralığı 0,1363; test 0,802 üst uçta (yalnızca M3 katı aşıyor).
 - **DLPF öykünmesi** (`dlpf_taramasi.json`, kart ölçümü değil): eğitim süzgeci yerine mevcut DLPF ayarı konunca gerçek
   veri F1 0,8938 → 0,7900; daha dar ayarlar (DLPFCFG 4–6) 0,46–0,62. Kartta titreşim altında karşılaştırılmalıdır.
   Eğitim süzgecini yazılımda kopyalayan zincir için Bölüm 4.12'ye bakınız (ADR-0023, v2: ADR-0027).

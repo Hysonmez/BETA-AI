@@ -49,7 +49,7 @@ ortanca 0,5624 (0,3742–0,7440), 2 sınıf görünümüyle 0,7399 (0,4807–0,8
 | **T3 Gemstone O1**, resmî `calistir.py` | TIDL INT8 (C7x/MMA) | 0,789 | 0,825 | `benchmarks/o1_2026-12-11/resmi_calistir/ozet.json` |
 
 Şiddette INT8 kaybı 1,3 puandır (sınıflandırmada ≈0,005 puan); gerçek O1'deki değer x86 emülasyonuyla aynıdır.
-Şiddet başlığının LOMO ortancası 0,5724'tür (test 0,802 aralığın üst ucunda; `benchmarks/dogrulama_2026-12-12/siddet_kontrolleri.json`).
+Şiddet başlığının LOMO ortancası tohum 1 ile 0,5724'tür (test 0,802 aralığın üst ucunda; `benchmarks/dogrulama_2026-12-12/siddet_kontrolleri.json`). Üç tohumla (ADR-0033) tohum ortalamalarının ortancası 0,5524, kat ortalamaları 0,3308–0,8416; 0,802'yi yalnızca M3 katı aşıyor (`benchmarks/dogrulama_2026-12-16/siddet_lomo_3tohum/siddet_lomo_3tohum.json`).
 
 ## Gecikme ve kaynak kullanımı (yalnızca model çıkarımı, batch 1, 1 iş parçacığı)
 
