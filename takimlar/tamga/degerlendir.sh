@@ -20,8 +20,7 @@
 #   }
 set -euo pipefail
 
-# Örnek:
-# python3 src/degerlendir.py --test-seti "$TEST_SETI" --sonuc "$CIKTI_DIZINI/sonuc.json"
-
-echo "degerlendir.sh henüz doldurulmadı" >&2
-exit 1
+# Hızlandırıcı (TIDL) varsa onu, yoksa CPU'yu kullanır; hangisinin kullanıldığı
+# sonuc.json'daki ek_metrikler.hizlandirici alanına yazılır (1 = TIDL).
+python3 src/degerlendir.py --test-seti "$TEST_SETI" --model-dizini model \
+    --sonuc "$CIKTI_DIZINI/sonuc.json" --tahminler "$CIKTI_DIZINI/tahminler.json"
