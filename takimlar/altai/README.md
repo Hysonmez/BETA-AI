@@ -1,39 +1,26 @@
-<!--
-README şablonu. Köşeli parantezli alanları doldurun ve bu açıklamayı silin.
-README Türkçe yazılır (şartname md. 3: yarışmanın resmî dili Türkçedir).
+# Çatlak Radarı
 
-Aşağıdaki başlıklar, şartnamenin repoda belirtilmesini istediği bilgileri kapsar: kurulum ve çalıştırma adımları,
-başarım metriği ve gerekçesi, veri setinin niteliği, hızlandırıcıda ve CPU'da çalışan kısımlar, kullanılan üçüncü
-taraf model, veri seti ve kütüphanelerin lisansları. Jüri Heyeti'nin aradığı bilgiyi her repoda aynı yerde
-bulabilmesi için başlıkları silmeyin.
-
-Repoda ad soyad gibi kişiyi tanımlayabilecek bilgi bulunmamalıdır (şartname md. 8).
-
-Bu klasörü takimlar/<takim-adi>/ olarak kopyalayın. Klasör yapısı:
-  README.md          bu dosya
-  LICENSE            referans repodaki lisans; lisans türünü değiştirmeyin
-  degerlendir.sh     modeli test-seti/ ile çalıştırıp sonuc.json yazan betik (olcum/README.md)
-  kurulum.sh         isteğe bağlı: requirements.txt ve apt.txt dışındaki kurulum adımları (ör. model derleme)
-  src/               kart üzerinde çalışan uygulama ve çıkarım kodu
-  model/             model dosyaları (repo dışında barındırılacaksa HuggingFace/Kaggle bağlantıları indir.txt'de)
-  training/          eğitim, ince ayar ve dönüştürme betikleri
-  test-seti/         Jüri Heyeti'nin modeli test etmesi için gereken test verisi
-  requirements.txt   Python bağımlılıkları, sürümleriyle
-  apt.txt            varsa sistem paketleri, sürümleriyle
-  docs/              düzenek fotoğrafları, şemalar
--->
-
-# [Proje adı]
-
-[Bir cümlelik özet.]
+Beton yüzeylerdeki çatlakları T3-GEM-O1'in yapay zekâ hızlandırıcısında, internetsiz ve gerçek zamanlı olarak piksel düzeyinde bölütleyen, çatlağın uzunluğunu ve genişliğini ölçen kart üstü muayene uygulaması.
 
 ## Problem ve kullanım senaryosu
 
-[Çözülen problem ve uygulamanın bulut ya da bilgisayar yerine kart üzerinde (uçta) çalışmasının gerekçesi.]
+Binalarda, köprülerde, tünellerde ve otoparklarda beton çatlak taraması bugün büyük ölçüde gözle yapılıyor. Bu yöntem yavaş, kişiye bağlı ve kayıt tutmaya elverişsiz. Çatlak Radarı, kameranın gördüğü yüzeyde çatlakları anında işaretleyerek uzmanın dikkat etmesi gereken yerleri gösterir ve her çatlağın yaklaşık uzunluğunu ve genişliğini verir.
+
+**Neden kart üzerinde (uçta)?**
+
+- **Bağlantı yok:** Bodrum katlar, tüneller, köprü altları ve afet sonrası hasarlı binalarda internet çoğunlukla yoktur ya da güvenilir değildir. Uygulama hiçbir sunucuya ihtiyaç duymaz.
+- **Gerçek zamanlı geri bildirim:** Kullanıcı kamerayı yüzeyde gezdirirken sonucu anında görmelidir. Görüntüyü buluta gönderip beklemek muayeneyi yavaşlatır.
+- **Taşınabilirlik ve güç:** Bir dizüstü bilgisayar ve GPU yerine avuç içi boyutunda, düşük güçlü bir kart; ileride drone'a ya da bir gezgin robota takılabilir.
+- **Gizlilik:** Yapı görüntüleri cihazdan çıkmaz.
+
+**Sınır:** Uygulama "bu yapı güvenlidir" kararı vermez. Yalnızca uzmanın incelemesi gereken çatlakları işaretler ve ölçer.
 
 ## Donanım düzeneği
 
-[Kullanılan kamera, mikrofon ya da sensör, model adı, bağlantı şekli (MIPI CSI, USB, I2C, kart üstü sensör vb.).]
+- **Kart:** T3 Gemstone O1 (TI AM67A, 2 × C7x DSP + MMA derin öğrenme hızlandırıcısı)
+- **Kamera:** Logitech C270 HD, **USB** bağlantı (`/dev/video0`, UVC), 1280×720 @ 30 FPS, sabit odaklı
+- **Ekran:** HDMI monitör (canlı çıktı için)
+- **Çalışma mesafesi:** [kesinleşecek: kameranın duvara uzaklığı, ör. 40 cm. Ölçek dönüşümü ve eğitim verisinin ölçeği bu mesafeye göre ayarlanır.]
 
 ![Düzenek](docs/duzenek.jpg)
 
@@ -44,29 +31,30 @@ Referans ortam: T3 Gemstone OS Minimal v2026.1 (Ubuntu 22.04) + t3-gem-o1-edgeai
 Kurulum tamamlandıktan sonra uygulama internet bağlantısı olmadan çalışmalıdır.
 
 ```bash
-# Kurulum (requirements.txt, apt.txt, varsa model dosyalarının indirilmesi ve kurulum.sh)
-[komutlar]
+# Kurulum (repo kök dizininden)
+cd takimlar/altai
+pip install -r requirements.txt
 
-# Uygulamayı çalıştırma
-[komut]
+# Uygulamayı çalıştırma (C270 kartın USB portuna takılıyken; TIDL hızlandırıcısı root yetkisi ister)
+sudo bash -c "source /opt/t3-edgeai-env && python3 src/canli.py --kamera /dev/video0"
 
 # test-seti/ ile değerlendirme (repo kök dizininden; degerlendir.sh'ı çalıştırır)
-sudo python3 olcum/calistir.py --takim [takim-adi]
+sudo python3 olcum/calistir.py --takim altai
 ```
 
 ## Model
 
-- **Mimari:** [ör. YOLOX-nano-lite, giriş boyutu 416×416]
-- **Model biçimi:** [ör. ONNX, TFLite]
-- **Model dosyaları:** [`model/` altında ya da HuggingFace/Kaggle bağlantısı]
-- **Görev türü:** [ör. nesne tespiti]
-- **Başarım metriği ve gerekçesi:** [ör. mAP@0.5; bu metriğin problem için neden uygun olduğu]
-- **Eğitim verisi:** [kaynağı, boyutu, içeriği, etiketleme biçimi, lisansı; kendi topladığınız veriyse nasıl toplandığı. Veri setini paylaşmak zorunlu değildir.]
-- **Test verisi:** [`test-seti/` klasöründeki verinin kaynağı, boyutu, biçimi ([Test Seti Biçimleri](https://docs.t3gemstone.org/tr/competitions/t3-gemstone-challenge/edge-ai/test-set-formats)) ve eğitim verisinden nasıl ayrıldığı]
-- **Eğitim süreci:** [ortam, süre, önemli ayarlar; betikler `training/` altında. Model eğitilmediyse ya da yalnızca ince ayar yapıldıysa belirtin.]
-- **Hızlandırıcıya derleme:** [kullanılan araç ve adımlar]
-- **Hızlandırıcıda / CPU'da çalışan kısım:** [hızlandırıcıda çalışan katmanlar ve CPU'da kalan katmanlar]
-- **Hazır model kullanıldıysa:** [kaynağı ve lisansı]
+- **Mimari:** [kesinleşecek: hafif bir segmentasyon ağı, ör. MobileNetV2 omurgalı DeepLabV3-lite ya da küçük U-Net; giriş boyutu]
+- **Model biçimi:** ONNX; TIDL ile hızlandırıcı için derlenmiş dosyalar `model/artifacts/` altında (Edge AI SDK 11.0)
+- **Model dosyaları:** `model/` altında
+- **Görev türü:** Anlamsal bölütleme (semantic segmentation), 2 sınıf: `arkaplan`, `catlak`
+- **Başarım metriği ve gerekçesi:** Ana metrik **çatlak sınıfı IoU'su**. Ek olarak çatlak sınıfı F1 (Dice), precision ve recall raporlanır. Çatlak pikselleri görüntünün çok küçük bir bölümünü oluşturduğu için piksel doğruluğu (accuracy) yanıltıcıdır: her pikseli "arkaplan" diyen bir model bile %95'in üzerinde doğruluk alır. IoU ve F1 doğrudan çatlak sınıfını ölçer; hem yanlış alarmları hem kaçırılan çatlakları cezalandırır. Muayenede en tehlikeli hata çatlağı kaçırmak olduğu için recall ayrıca izlenir.
+- **Eğitim verisi:** Özgenel (2019), *Concrete Crack Segmentation Dataset*: ODTÜ kampüsündeki çeşitli binalarda çekilmiş 458 yüksek çözünürlüklü fotoğraf ve her fotoğraf için çatlak piksellerini işaretleyen ikili maske (CC BY 4.0). Aynı duvarın parçalarının hem eğitime hem teste düşmesini (veri sızıntısı) önlemek için veri **fotoğraf bazında** bölünmüştür (%80 eğitim, %10 doğrulama, %10 test; tohum 42; bölme `bolme.json` dosyasında saklanır). Fotoğraflar kameramızın ölçeğine yaklaşmak için birkaç ölçekte küçültülüp 256×256 kesitlere ayrılmış, çatlaksız kesitler seyreltilerek sınıf dengesi sağlanmıştır (`training/veri_hazirla.py`). Aynı çalışmanın 40.000 resimlik sınıflandırma seti, kaynak fotoğraf bilgisi içermediği ve fotoğraf bazında bölmeye izin vermediği için kullanılmamıştır.
+- **Test verisi:** [kesinleşecek: Logitech C270 ile [yer/bina] beton yüzeylerinde, eğitim verisinden bağımsız olarak çekilmiş N adet 1280×720 görüntü; maskeler elle çizilmiştir. Biçim: [Test Seti Biçimleri](https://docs.t3gemstone.org/tr/competitions/t3-gemstone-challenge/edge-ai/test-set-formats) sayfasındaki segmentasyon biçimi (`goruntuler/`, `maskeler/`, `siniflar.txt`; 0 = arkaplan, 1 = çatlak, 255 = yok say). Görüntülerde kişisel veri bulunmaz.]
+- **Eğitim süreci:** [kesinleşecek: ortam (ör. Ubuntu/WSL2, NVIDIA GPU), epoch sayısı, süre, kayıp fonksiyonu, veri artırma; betikler `training/` altında]
+- **Hızlandırıcıya derleme:** [kesinleşecek: PyTorch → ONNX dönüşümü ve TIDL derleme adımları, nicemleme (8/16 bit) ve kalibrasyon verisi]
+- **Hızlandırıcıda / CPU'da çalışan kısım:** [kesinleşecek: TIDL'de çalışan katmanlar ve CPU'da kalanlar. Planlanan dağılım: segmentasyon ağı C7x/MMA hızlandırıcısında; kamera okuma, kesitleme, iskelet çıkarma ve uzunluk/genişlik ölçümü CPU'da.]
+- **Hazır model kullanıldıysa:** [kesinleşecek: ön eğitimli omurga kullanılırsa kaynağı ve lisansı]
 
 ## Sonuçlar
 
@@ -74,29 +62,40 @@ sudo python3 olcum/calistir.py --takim [takim-adi]
 
 | | Değer |
 |---|---|
-| [Başarım metriği] | |
+| Çatlak IoU | |
+| Çatlak F1 (Dice) | |
 | FPS | |
 | Gecikme ortalama / p95 (ms) | |
 
-[Varsa hızlandırıcılı ve yalnız CPU çalışmanın karşılaştırması: hız kazanımı, doğruluk farkı ve nedenleri.]
+Planlanan ek karşılaştırmalar:
+
+- **İki test seti:** ODTÜ test fotoğrafları (aynı veri kaynağı) ve kendi C270 çekimlerimiz (farklı kamera, farklı bina). Aradaki fark, modelin yeni ortamlara ne kadar genellendiğini gösterir.
+- **Hızlandırıcı ve yalnız CPU:** Aynı model TIDL hızlandırıcısında ve yalnızca CPU'da çalıştırılarak hız kazanımı ve doğruluk farkı (nicemleme etkisi) raporlanacak.
 
 ## Demo videosu
 
-[YouTube bağlantısı (liste dışı ya da herkese açık); aynı bağlantı başvuru formunda da paylaşılır. 30–90 saniye uzunluğunda, kesintisiz ve kurgusuz canlı çalışma çekimi olmalıdır. Kart, düzenek ve modelin gerçek bir ortamda gerçek zamanlı çalışması anlaşılır biçimde gösterilmeli; test verisi olarak sunulan içeriğin modelin başarımında avantaj yaratmadığı gösterilmelidir. Anlatım ya da altyazı eklenebilir.]
+[YouTube bağlantısı (liste dışı)]
+
+Videoda kart, C270 kamera ve monitör aynı kadrededir. Kamera, eğitim ve test setinde bulunmayan gerçek bir çatlaklı beton duvar boyunca gezdirilir; çatlaklar ekranda canlı olarak işaretlenir, uzunluk/genişlik ve FPS gösterilir. Ardından sağlam bir yüzeyde yanlış alarm verilmediği gösterilir. Çekim 30–90 saniye, kesintisiz ve kurgusuzdur.
 
 ## Bu yarışmadaki katkı
 
-[Proje önceki bir çalışmadan (TEKNOFEST vb.) türetildiyse: önceki çalışma neydi ve bu yarışma süresinde ne yapıldı (O1'e taşıma, hızlandırıcıya uyarlama, yeni model vb.). Yeni bir projeyse "Proje bu yarışma için geliştirilmiştir." yazın.]
+Proje bu yarışma için geliştirilmiştir. Bu yarışma süresinde yapılanlar: fotoğraf bazında sızıntısız veri hazırlama hattı, segmentasyon modelinin eğitimi, ONNX'e dönüştürülmesi ve TIDL ile T3-GEM-O1 hızlandırıcısı için derlenmesi, C270 ile gerçek zamanlı kart üstü uygulama, çatlak uzunluğu/genişliği ölçümü ve kendi çekimlerimizden oluşan bağımsız test seti.
 
 ## Kullanılan yapay zekâ araçları
 
-[Geliştirmede kullanılan yapay zekâ asistanları ve ne için kullanıldıkları. Kullanılmadıysa "Kullanılmadı." yazın.]
+- **Claude (Anthropic):** Yarışma şartnamesinin ve referans reponun incelenmesi, proje fikrinin ve yöntemin tartışılması, GitHub iş akışının planlanması, veri hazırlama betiğinin (`training/veri_hazirla.py`) ilk sürümünün yazılması ve bu README'nin taslağı. Üretilen kod takım tarafından incelenip test edilmiştir.
+- [Varsa diğer araçlar]
 
 ## Takım ve lisans
 
-- **Takım:** [takım adı]
-- **Takım Kaptanı:** [GitHub kullanıcı adı]
-- **Üyeler:** [GitHub kullanıcı adları]
-- **Danışman:** [var / yok; lise takımları için zorunludur]
+- **Takım:** ALTAI
+- **Takım Kaptanı:** hasanclkk
+- **Üyeler:** hasanclkk, taha-coban, iremcakmk
+- **Danışman:** [var / yok]
 - **Lisans:** Bu repodaki çalışmalar referans repodaki lisans koşullarına tabidir; [LICENSE](LICENSE) dosyasına bakın.
-- **Üçüncü taraf model, veri seti ve kütüphaneler:** [adı, kaynağı, lisansı]
+- **Üçüncü taraf model, veri seti ve kütüphaneler:**
+  - *Concrete Crack Segmentation Dataset*, Ç. F. Özgenel, Mendeley Data, 2019, DOI: [10.17632/jwsn7tfbrp.1](https://doi.org/10.17632/jwsn7tfbrp.1), CC BY 4.0. İlgili yayın: Özgenel, Ç.F., Gönenç Sorguç, A. "Performance Comparison of Pretrained Convolutional Neural Networks on Crack Detection in Buildings", ISARC 2018, Berlin.
+  - OpenCV (Apache 2.0), NumPy (BSD-3-Clause)
+  - TI Edge AI SDK / TIDL ([kesinleşecek: lisans])
+  - [Eğitimde kullanılan çerçeve, ör. PyTorch (BSD-3-Clause)]
