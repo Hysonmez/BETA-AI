@@ -11,5 +11,5 @@
 
 ## Donanım
 
-Hedef kart T3 Gemstone O1. Kart üstünde ölçüm ve kartta mikrofon denemesi henüz yapılmadı
-(doğrulanmadı).
+Hedef kart T3 Gemstone O1. Kart üstü ölçüm 16 Aralık 2026'da yapıldı (README, Sonuçlar); kartta mikrofon
+denemesi henüz yapılmadı (doğrulanmadı).

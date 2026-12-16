@@ -1,8 +1,9 @@
 # Gagahertz
 
 T3 Gemstone O1 (TI AM67A) üzerinde, 5 saniyelik ses pencerelerinden **kuş türü tespiti**: Türkiye'de
-yaygın 50 tür + "kuş yok" (`kus_yok`). Karta giden model küçük bir CNN'dir (öğrenci); 8-bit TIDL ile
-C7x/MMA hızlandırıcısında çalışır. Google Perch v2 yalnız PC'de öğretmen olarak kullanılır.
+yaygın 50 tür + "kuş yok" (`kus_yok`). Karta giden model küçük bir CNN'dir (öğrenci) ve şu an kartın CPU'sunda
+çalışır: 8-bit TIDL derlemesi C7x/MMA hızlandırıcısında çok daha hızlı, ama kartta yanlış sonuç veriyor
+([TIDL bulgusu](#tidl-bulgusu)). Google Perch v2 yalnız PC'de öğretmen olarak kullanılır.
 
 ## Problem ve kullanım senaryosu
 
@@ -21,15 +22,15 @@ Küçük bir model ve 8-bit hızlandırıcı bu yüzden seçildi. Bu bir tasarı
 ## Donanım düzeneği
 
 T3 Gemstone O1 (AM67A: 4× Cortex-A53 1,4 GHz, 2× C7x/MMA, toplam 4 TOPS 8-bit, 4 GB RAM).
-Log-mel CPU'da (numpy), CNN hızlandırıcıda (onnxruntime `TIDLExecutionProvider`). TIDL yoksa CPU'ya
-düşülür ve bu yazılır. **Kart üstünde henüz çalıştırılmadı:** aşağıdaki tüm sayılar PC'dendir.
+Log-mel (numpy) ve CNN (onnxruntime) varsayılan olarak CPU'da çalışır; `--saglayici tidl` CNN'i hızlandırıcıya
+(`TIDLExecutionProvider`) verir. Kart üstü ölçüm 16 Aralık 2026'da yapıldı ([Sonuçlar](#sonuçlar)).
 
 ## Kurulum ve çalıştırma
 
 Referans ortam: T3 Gemstone OS Minimal v2026.1 (Ubuntu 22.04) + t3-gem-o1-edgeai 11.0.
 Kartta ek Python paketi gerekmez (`requirements.txt` bilerek boş; numpy ve TIDL'li onnxruntime
 referans imajda hazır). `kurulum.sh` `model/ogrenci-tidl.tar`'ı açar; `degerlendir.sh`
-`src/degerlendir.py`'yi çalıştırır (internetsiz; PC'de 403 örnek ~8 sn).
+`src/degerlendir.py`'yi CPU ile çalıştırır (internetsiz; 403 örnek kartta ~80 sn, PC'de ~8 sn).
 
 ```bash
 # Repo kök dizininden
@@ -82,10 +83,10 @@ $py training/ogretmen/degerlendir_perch.py --test-seti test-seti --cikti /tmp/pe
   16-bit, 5 sn) + `etiketler.csv` (`dosya,sinif`) + `siniflar.txt`. Lisanslar ND hariç Creative Commons
   (çoğu CC-BY-NC). Ayrıntı ve seçim kuralları [test-seti/README.md](test-seti/README.md), atıflar
   [docs/veri-atiflari.csv](docs/veri-atiflari.csv).
-- **Hızlandırıcı ve CPU:** log-mel + softmax CPU'da; CNN'in 49 düğümünün 49'u tek TIDL alt grafı
-  olarak C7x/MMA'ya gider (8-bit, edgeai-tidl-tools 11_00_06_00, 102 kalibrasyon penceresi).
-  Hızlandırıcı/kopyalama süreleri `get_TI_benchmark_data()` ile `sonuc.json`'a yazılır
-  (`hizlandirici_ort_ms`, `tidl_kopyalama_ort_ms`); kartta ölçülmedi.
+- **Hızlandırıcı ve CPU:** varsayılan yolda her şey CPU'dadır. `--saglayici tidl` ile log-mel + softmax CPU'da
+  kalır, CNN'in 49 düğümünün 49'u tek TIDL alt grafı olarak C7x/MMA'ya gider (8-bit, edgeai-tidl-tools 11_00_06_00,
+  102 kalibrasyon penceresi). Hızlandırıcı/kopyalama süreleri `get_TI_benchmark_data()` ile `sonuc.json`'a yazılır
+  (`hizlandirici_ort_ms`, `tidl_kopyalama_ort_ms`); kartta ölçülen döküm [TIDL bulgusu](#tidl-bulgusu) bölümündedir.
 
 ### Model kartı
 
@@ -109,16 +110,18 @@ Aşağıdaki test sayıları float ONNX modelinindir (PC, 403 klip; [docs/hata-a
 
 ## Sonuçlar
 
-Aynı test setinde (403 klip, iNaturalist Türkiye), 15 Aralık 2026. PC: Intel i7-11800H.
-**Kart üstü ölçüm henüz yok**; kart sütunları [docs/kart-kontrol.md](docs/kart-kontrol.md) adımlarıyla doldurulacak.
+Aynı test setinde (403 klip, iNaturalist Türkiye). PC (Intel i7-11800H) 15 Aralık, kart 16 Aralık 2026.
+**Değerlendirmede çalışan satır (b), kart CPU'sudur.**
 
 | Model | Çalıştığı yer | Makro ROC AUC | Top-1 | Makro F1 | Gecikme/pencere (PC) | Gecikme (kart) |
 | --- | --- | ---: | ---: | ---: | ---: | --- |
 | (a) Perch v2, TensorFlow (öğretmen) | PC CPU, 4 iş parçacığı | 0,985 | 0,759 | 0,755 | 423 ms | ölçülmedi |
-| (b) Öğrenci, ONNX float | PC CPU (onnxruntime) | 0,968 | 0,638 | 0,636 | 15,6 ms (log-mel 10,7 + CNN 4,9) | ölçülmedi |
-| (c) Öğrenci, TIDL 8-bit | PC'de TIDL emülasyonu | 0,968 | 0,615 | 0,611 | — (emülasyon hızı anlamsız) | ölçülmedi |
+| **(b) Öğrenci, ONNX float** | kart CPU'su ve PC CPU (skorlar aynı) | 0,968 | 0,638 | 0,636 | 15,6 ms (log-mel 10,7 + CNN 4,9) | **186,6 ms** (log-mel 23,3 + CNN 163,0) |
+| (c) Öğrenci, TIDL 8-bit | PC'de TIDL emülasyonu | 0,968 | 0,615 | 0,611 | — (emülasyon hızı anlamsız) | — |
+| (d) Öğrenci, TIDL 8-bit | kart, C7x/MMA | **0,737** | **0,109** | **0,123** | — | 25,9 ms (log-mel 21,3 + CNN 4,3) |
 
-- 8-bit nicemleme AUC'yi değiştirmiyor (fark < 0,001); top-1 0,638'den 0,615'e iniyor (tahminlerin %95'i float ile
+- Kart CPU'su 5 sn'lik pencereyi 0,19 sn'de işler (p95 210 ms, saniyede 5,4 pencere): gerçek zamanlı çalışma için yeterli.
+- PC emülasyonunda 8-bit nicemleme AUC'yi değiştirmiyor (fark < 0,001); top-1 0,638'den 0,615'e iniyor (tahminlerin %95'i float ile
   aynı). QAT uygulanmadı.
 - Öğretmenin skoru iyimser olabilir: Perch v2 iNaturalist verisiyle de eğitildi; 2024 ve öncesi
   test kayıtlarını görmüş olabilir. Öğrenci bu kayıtların hiçbirini görmedi.
@@ -131,6 +134,16 @@ Aynı test setinde (403 klip, iNaturalist Türkiye), 15 Aralık 2026. PC: Intel 
 - Test seti 15 Aralık'ta temizlendi: iki algılayıcının konuşma bulduğu klipler ve aynı sesi farklı tür adıyla taşıyan
   kayıtlar çıkarıldı (427 → 403 klip). Kurallar model sonuçlarından bağımsızdır, ama skorları yükseltti: aynı
   8-bit model eski sette AUC 0,952, top-1 0,593 alıyordu.
+
+### TIDL bulgusu
+
+16 Aralık 2026, kartta `arm-tidl-j722s` 11.0.0-2. Aynı 8-bit derleme (c) ve (d) satırlarında iki farklı sonuç veriyor:
+
+- Hızlandırıcıda CNN 163,0 ms'den 4,3 ms'ye iniyor (C7x/MMA 3,1 ms, kopyalama 0,2 ms), toplam 186,6 ms'den 25,9 ms'ye.
+- Ama çıktı yanlış: top-1 0,109, AUC 0,737. PC emülasyonu aynı derlemede doğru sonuç veriyor (top-1 0,615).
+- Hata her çalıştırmada aynı, yeniden başlatmadan sonra da değişmiyor; yani rastgele değil.
+- 11_00_07_00 ve 11_00_08_00 ile yapılan yedek derlemeler kartta yüklenmiyor.
+- Neden araştırılıyor. Doğru çalışan bir derleme kartta doğrulanana kadar varsayılan CPU'dur.
 
 ### Damıtmanın katkısı (alfa karşılaştırması)
 
@@ -206,7 +219,8 @@ Proje bu yarışma için geliştirilmiştir.
 
 - Türkiye için açık lisanslı ses veri seti derlemesi (Xeno-canto + iNaturalist + GBIF; atıflı, test
   kaydedenleri eğitimden ayrık) ve iNaturalist Türkiye'den sızıntısız test seti.
-- Perch v2'den küçük, TIDL uyumlu bir CNN'e bilgi damıtma; tamamen hızlandırıcıya inen 8-bit model.
+- Perch v2'den küçük, TIDL uyumlu bir CNN'e bilgi damıtma; tamamen hızlandırıcıya inen 8-bit model
+  (kartta henüz doğru sonuç vermiyor, [TIDL bulgusu](#tidl-bulgusu)).
 - Kartta ek paket gerektirmeyen saf numpy ön işleme ve metrikler; eğitimle birebir aynı kod.
 - Canlı çalışma: mikrofondan 5 sn'lik kayan pencereyle tahmin, isteğe bağlı zamansal yumuşatma, terminal ve yerel web sayfası,
   ham ses yazmayan tespit günlüğü ([src/canli.py](src/canli.py)). PC'de denendi, kartta denenmedi.

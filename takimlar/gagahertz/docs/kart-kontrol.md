@@ -1,6 +1,7 @@
 # Kart üstü ölçüm kontrol listesi
 
-Kart (T3 Gemstone O1) elimize geçince sırayla izlenir. **Bu belgedeki hiçbir adım kartta denenmedi**; her
+Kartta (T3 Gemstone O1) sırayla izlenir. 16 Aralık 2026'da 1–4. adımlar yapıldı: TIDL kartta yanlış sonuç
+verdiği için **varsayılan sağlayıcı CPU'dur** (README, "TIDL bulgusu"). 5–7. adımlar kartta denenmedi; her
 adım yapılınca sonucu README'ye işleyin, olmayanı "ölçülemedi" diye yazın. Komutlar aksi belirtilmedikçe kartta,
 takım klasöründe (`takimlar/gagahertz`) çalışır.
 
@@ -52,16 +53,16 @@ Süre sınırı 1800 sn (`--zaman-asimi`); `durum.json`'daki süreler bunun ne k
 
 | Alan | README'de nereye |
 | --- | --- |
-| `metrik_degeri` (makro ROC AUC) | (c) satırı, "Makro ROC AUC" |
-| `ek_metrikler.top1_dogruluk`, `ek_metrikler.makro_f1` | (c) satırı, "Top-1", "Makro F1" |
-| `gecikme_ort_ms` (log-mel + çıkarım + softmax), `gecikme_p95_ms` | (c) satırı, "Gecikme (kart)" |
+| `metrik_degeri` (makro ROC AUC) | (b) CPU / (d) TIDL satırı, "Makro ROC AUC" |
+| `ek_metrikler.top1_dogruluk`, `ek_metrikler.makro_f1` | (b) CPU / (d) TIDL satırı, "Top-1", "Makro F1" |
+| `gecikme_ort_ms` (log-mel + çıkarım + softmax), `gecikme_p95_ms` | (b) CPU / (d) TIDL satırı, "Gecikme (kart)" |
 | `ek_metrikler.on_isleme_cpu_ort_ms`, `cikarim_ort_ms`, `cikarim_p95_ms` | gecikmenin log-mel / CNN dökümü |
 | `ek_metrikler.hizlandirici_ort_ms`, `tidl_kopyalama_ort_ms`, `ort_oturum_ort_ms` | hızlandırıcı/CPU dökümü (yalnız TIDL ile bulunur) |
 | `fps` | "pencere/sn" (test seti boyunca ortalama) |
 | `ornek_sayisi` | 403 olmalı |
 
-**TIDL'in gerçekten kullanıldığını gösteren alan:** `ek_metrikler.tidl_kullanildi` 1 olmalı (0 ise CPU'ya düşülmüştür;
-`calistirma.log`'da "UYARI: ... hızlandırıcı YOK" yazar). `hizlandirici_ort_ms` alanının varlığı da TIDL işaretidir.
+Resmî betik varsayılan olarak CPU ile çalışır; bu durumda sonuçlar README (b) satırına gider ve
+`ek_metrikler.tidl_kullanildi` 0'dır. TIDL yalnız 4. adımdaki `--saglayici tidl` ile ölçülür; orada bu alan 1 olmalı. `hizlandirici_ort_ms` alanının varlığı da TIDL işaretidir.
 
 ## 4. CPU ve TIDL karşılaştırması
 
@@ -72,7 +73,7 @@ python3 src/degerlendir.py --test-seti test-seti --cikti /tmp/kart/tidl --saglay
 ```
 
 TIDL sağlayıcısı ya da artifact yoksa ikincisi hata verir (sessizce CPU'ya düşmez).
-İki `sonuc.json`'ı yan yana koyun: (b) satırı = cpu, (c) satırı = tidl.
+İki `sonuc.json`'ı yan yana koyun: (b) satırı = cpu, (d) satırı = tidl.
 
 Beklenti (PC'de TIDL emülasyonu, README Sonuçlar): AUC 0,968 (float ile aynı), top-1 0,615, F1 0,611.
 Kart sonucu buna yakın olmalı; belirgin sapma varsa derleme sürümünü (adım 1) ve
@@ -144,12 +145,12 @@ kurulamazsa ya da 4 GB bellek yetmezse "ölçülemedi" ve nedenini yazın.
 
 ## Kontrol listesi
 
-- [ ] `dpkg -l arm-tidl-j722s` sürümü not edildi; gerekirse `surum_sec.sh` ile doğru arşiv karta taşındı
-- [ ] `TIDLExecutionProvider` listede
-- [ ] `sudo python3 olcum/calistir.py --takim gagahertz` başarılı; `tidl_kullanildi` = 1; süre < 1800 sn
-- [ ] README (c) satırı kart sonuçlarıyla dolduruldu (AUC, top-1, F1, gecikme, hızlandırıcı dökümü)
-- [ ] CPU ve TIDL `degerlendir.py` karşılaştırması yapıldı, PC emülasyonuyla uyumu not edildi
+- [x] `dpkg -l arm-tidl-j722s` sürümü not edildi (11.0.0-2); gerekirse `surum_sec.sh` ile doğru arşiv karta taşındı
+- [x] `TIDLExecutionProvider` listede
+- [x] `sudo python3 olcum/calistir.py --takim gagahertz` başarılı (CPU, AUC 0,968); süre 81 sn < 1800 sn
+- [x] README (b) ve (d) satırları kart sonuçlarıyla dolduruldu (AUC, top-1, F1, gecikme, hızlandırıcı dökümü)
+- [x] CPU ve TIDL karşılaştırması yapıldı: CPU PC ile aynı, TIDL PC emülasyonuyla **uyumsuz**
 - [ ] `arecord -l` ve `canli.py` mikrofonla denendi; README "Canlı demo" "Kartta denenmedi" ifadesi güncellendi
 - [ ] Güç ölçer ile 5 koşul ölçüldü, tablo dolduruldu (ya da "ölçülemedi")
 - [ ] Perch v2 kart CPU gecikmesi ölçüldü ya da "ölçülemedi" yazıldı
-- [ ] docs/README.md "Donanım" bölümündeki "doğrulanmadı" notu güncellendi
+- [x] docs/README.md "Donanım" bölümündeki "doğrulanmadı" notu güncellendi
