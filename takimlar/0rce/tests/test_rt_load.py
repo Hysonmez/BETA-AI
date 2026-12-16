@@ -228,6 +228,48 @@ def test_latency_keys_are_added_only_when_tracked():
     assert out["win_p50_ms"] == 2.0
 
 
+def test_e2e_max_is_not_the_start_value_when_all_e2e_are_negative():
+    """O1 2026-12-16 yuk_cpu_varsayilan: sample timestamps ran ahead of the host clock, every e2e was negative and
+    the summary reported e2e_max 0.00 (the start value). The max must be a measured value and the fault counted."""
+    st = RuntimeStats().track_latency(85.0)
+    st.add_window_latency(1.0)
+    st.infer_ms.append(1.0)
+    for v in (-700.0, -28000.0, -50000.0):
+        st.e2e_ms.append(v)
+        st.e2e_max_ms = max(st.e2e_max_ms, v)
+        st.e2e_negative += 1 if v < 0 else 0
+    out = st.summary()
+    assert out["e2e_max_ms"] == -700.0
+    assert out["e2e_negative"] == 3.0
+    assert set(out) == BASE_SUMMARY_KEYS | NEW_KEYS | {"e2e_negative"}
+
+
+def test_run_stream_counts_negative_e2e_from_future_timestamps(restore_signals):
+    pytest.importorskip("onnxruntime")
+    import dataclasses
+    import io
+    import time
+
+    from tiny_aero.events import JsonlLogger
+    from tiny_aero.inference import OnnxModel, default_model_dir
+    from tiny_aero.runtime import run_stream
+    from tiny_aero.sensors.synthetic import SyntheticProvider
+
+    model = OnnxModel(default_model_dir(), backend="cpu")
+
+    rate = model.manifest.sample_rate_hz
+    ahead = time.monotonic() + 10.0  # sample timeline 10 s ahead of the host clock, spacing unchanged
+
+    def future():
+        with SyntheticProvider(mode="rest", n_samples=int(3 * rate), rate_hz=rate, seed=0) as prov:
+            for s in prov:
+                yield dataclasses.replace(s, t_mono=ahead + s.t_mono)
+
+    stats = run_stream(future(), model, JsonlLogger(io.StringIO()), max_windows=3, latency_stats=True)
+    out = stats.summary()
+    assert out["e2e_max_ms"] < 0 and out["e2e_negative"] == 3.0
+
+
 def test_run_stream_default_summary_has_no_new_keys(restore_signals):
     pytest.importorskip("onnxruntime")
     from tiny_aero.events import JsonlLogger

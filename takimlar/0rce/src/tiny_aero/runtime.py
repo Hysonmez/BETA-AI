@@ -40,7 +40,10 @@ class RuntimeStats:
     hop_ms: Optional[float] = None
     win_max_ms: float = 0.0
     deadline_misses: int = 0
-    e2e_max_ms: float = 0.0
+    # -inf, not 0.0: when every e2e value is negative (sample timestamps ahead of the host clock, O1 2026-12-16
+    # yuk_cpu_varsayilan) a 0.0 start was reported as the "max" although no window measured it.
+    e2e_max_ms: float = float("-inf")
+    e2e_negative: int = 0  # e2e values < 0 seen (t_mono in the future): a timestamp fault, not a fast decision
     queue_depth_max: int = 0
 
     def track_latency(self, hop_ms: float) -> "RuntimeStats":
@@ -83,6 +86,8 @@ class RuntimeStats:
         if self.e2e_ms:
             out["e2e_p50_ms"] = float(np.percentile(np.asarray(self.e2e_ms), 50))
             out["e2e_max_ms"] = float(self.e2e_max_ms)
+            if self.e2e_negative:  # key only when it happened, so a healthy run's summary is unchanged
+                out["e2e_negative"] = float(self.e2e_negative)
         return out
 
 
@@ -363,6 +368,7 @@ def run_stream(samples: Iterable[SensorSample], model: OnnxModel, logger: JsonlL
                 stats.add_window_latency((time.monotonic() - t_ready) * 1000.0)
                 if measure_e2e:
                     stats.e2e_max_ms = max(stats.e2e_max_ms, e2e_ms)
+                    stats.e2e_negative += 1 if e2e_ms < 0 else 0
                 if sensor_q is not None:
                     try:
                         stats.queue_depth_max = max(stats.queue_depth_max, sensor_q.qsize())
