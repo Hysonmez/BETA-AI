@@ -40,8 +40,9 @@ class DoublingSim(SimIcm20948):
 def _provider(odr=375.0, sim_cls=SimIcm20948, sleep=None, **cfg):
     clock = SimClock()
     sim = sim_cls(clock, seed=1, odr_hz=odr)
+    # event_log=False explicitly: independent of $TINY_AERO_FIFO_EVENT_LOG (the rate_fault event is logged anyway)
     prov = Icm20948Provider(Icm20948Config(read_mode="fifo", **cfg), transport=sim, clock=clock,
-                            sleep=sleep(clock) if sleep else clock.sleep, settle_sleep=clock.sleep)
+                            sleep=sleep(clock) if sleep else clock.sleep, settle_sleep=clock.sleep, event_log=False)
     return prov, sim, clock
 
 
