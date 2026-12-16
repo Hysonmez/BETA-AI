@@ -342,7 +342,7 @@ jiroskop bias ↔ sıcaklık etiketi yalnızca bilgi:
 Karar ön kayıtlı kurala göre **olumsuz**: dağıtılmış dinlenme kapısı `NO_FAULT4` IMU 1'in yer gürültüsünü (ivme AC
 RMS ≈ 0,08–0,09 m/s², kapı 0,060) dinlenme saymadığı için kapsama koşulu sağlanmadı; kapı değiştirilmedi. Sıcaklık
 dalı (`sicaklik_iliskili`) gerçek veride hiç çalışmadı (kart kaydında sıcaklık yok, doğrulama verisinde aralık
-< 1 °C). Kart betiği (`scripts/board_consistency_check.sh`, ~8 dk, isteğe bağlı; ARM64 kuru çalıştırması
+< 1 °C). Kart betiği (`scripts/board_consistency_check.sh`, ~9 dk, en çok 10, isteğe bağlı; ARM64 kuru çalıştırması
 SİMÜLASYON etiketli) kartta **koşulmadı**. Yalnızca doğrulama bölmesi ve kart dinlenme kayıtları kullanıldı.
 
 **Yük altında uçtan uca gerçek zamanlılık (ADR-0031; ön kayıt, kart sonucu yok).** Soru: başka süreçler CPU'yu meşgul
@@ -352,13 +352,13 @@ bunu korur mu. Matris: {`bosta`, `yuk` (çıkarım çekirdeği dışındaki her 
 `cpu`} × {`varsayilan`, `rt`}, hücre başına 120 s, adım 32 (`hop_ms` 85,33). Kural (yalnızca `yuk_*_rt` hücreleri,
 iki arka uçta): R1 sıfır FIFO sıfırlaması / okuma hatası / düşen örnek / kuyruk taşması; R2 sıfır geçersiz pencere;
 R3 pencere gecikmesi p99 ≤ `hop_ms`'nin yarısı ve sıfır son tarih kaçırma; R4 p99, aynı yükteki varsayılan
-hücreden kötü değil (pay: 1 ms ile varsayılan p99'unun %10'undan büyüğü). Karar GEÇTİ / KALDI / EKSİK (geçersiz ya da eksik hücre). Kart
-betiği `sudo bash scripts/board_rt_load_check.sh` (~18–20 dk; çıktı `benchmarks/o1_<tarih>/rt_yuk/`) ya da bekleyen
-tüm denetimlerle `sudo bash scripts/board_pending.sh --randevu-2saat` (~70 dk) **koşulmadı**. ARM64 Ubuntu 22.04
-konteynerinde (simüle IMU, O1 değil) kuru çalıştırma yalnızca betiklerin çalıştığını ve RT yolunun Linux ARM64'te
-uygulandığını gösterir; TIDL hücreleri kart dışında koşamadığından kuru karar beklendiği gibi EKSİK'tir ve sayıları
-burada sonuç olarak yazılmaz. Bilinen sınır: yük çıkarım çekirdeğini boş bıraktığı için R4 RT'nin zarar vermediğini
-sınar, kazancını değil ([`LIMITATIONS.md`](LIMITATIONS.md) md. 33).
+hücreden kötü değil (pay: 1 ms ile varsayılan p99'unun %10'undan büyüğü). Karar GEÇTİ / KALDI / EKSİK
+(EKSİK: geçersiz ya da eksik hücre). Kart betiği `sudo bash scripts/board_rt_load_check.sh` (~18–20 dk; çıktı
+`benchmarks/o1_<tarih>/rt_yuk/`) ya da bekleyen tüm denetimlerle `sudo bash scripts/board_pending.sh --randevu-2saat`
+(~70 dk) **koşulmadı**. ARM64 Ubuntu 22.04 konteynerinde (simüle IMU, O1 değil) kuru çalıştırma yalnızca betiklerin
+çalıştığını ve RT yolunun Linux ARM64'te uygulandığını gösterir; TIDL hücreleri kart dışında koşamadığından kuru karar
+beklendiği gibi EKSİK'tir ve sayıları burada sonuç olarak yazılmaz. Bilinen sınır: yük çıkarım çekirdeğini boş
+bıraktığı için R4 RT'nin zarar vermediğini sınar, kazancını değil ([`LIMITATIONS.md`](LIMITATIONS.md) md. 33).
 
 ## Model boyutu
 

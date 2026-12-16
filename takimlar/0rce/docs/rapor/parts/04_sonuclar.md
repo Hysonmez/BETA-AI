@@ -619,7 +619,7 @@ ama dağıtılmış dinlenme kapısı `NO_FAULT4` IMU 1'in yer gürültüsünü 
 dinlenme saymadığı için ön kayıtlı kapsama koşulu sağlanmadı. Kapı değiştirilmedi (jüri davranışını etkiler).
 Sınırlar: kart kaydında sıcaklık yoktur, doğrulama verisinde sıcaklık aralığı < 1 °C'dir; bu yüzden sıcaklıkla ilişkili
 bias dalı gerçek veride hiç çalışmadı. Kart ham dinlenmesi yalnızca 60 s'dir; taban bir kez öğrenilir, uzun dinlenmede
-ısınma kayması ölçülmedi. Kart betiği (`scripts/board_consistency_check.sh`, ~8 dk, isteğe bağlı; ADR-0030 kararına
+ısınma kayması ölçülmedi. Kart betiği (`scripts/board_consistency_check.sh`, ~9 dk, en çok 10, isteğe bağlı; ADR-0030 kararına
 girmez) koşulmadı; ARM64 kuru çalıştırması SİMÜLASYON etiketlidir. Yalnızca doğrulama bölmesi ve önceden kaydedilmiş
 kart dinlenme dosyaları kullanıldı, test verisi okunmadı.
 
