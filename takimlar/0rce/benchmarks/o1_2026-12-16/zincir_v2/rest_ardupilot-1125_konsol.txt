@@ -1,0 +1,44 @@
+[tiny-aero] model=tmn-w-375hz-dcyf-sev-v2 backend=tidl providers=['TIDLExecutionProvider', 'CPUExecutionProvider']
+[tiny-aero] sensor chain: ardupilot-1125 (chip ACCEL/GYRO_DLPFCFG 7/7, 1125 Hz FIFO, software biquad 20/46 Hz, 1 of 3 kept -> 375 Hz; ADR-0023, simulator only, NOT yet verified on the O1)
+[tiny-aero] sensor chain impl: v2 (ADR-0027; fast drain on, drain every 12 frames, SPI 1000000 Hz; simulator only, NOT yet verified on the O1)
+[tiny-aero] LIVE sensor: icm20948-spi+chain-ardupilot-1125 @ 375.0 Hz
+[tiny-aero] FIFO event: {"fifo_count": 286, "fifo_resets": 1, "kind": "fifo_reset", "read_errors": 0, "reason": "misaligned", "since_prev_drain_ms": 10.619, "status": 0, "t": 956.145443}
+[tiny-aero] FIFO event: {"fifo_count": 293, "fifo_resets": 2, "kind": "fifo_reset", "read_errors": 0, "reason": "misaligned", "since_prev_drain_ms": 10.551, "status": 0, "t": 972.646752}
+[tiny-aero] FIFO event: {"fifo_count": 286, "fifo_resets": 3, "kind": "fifo_reset", "read_errors": 0, "reason": "misaligned", "since_prev_drain_ms": 10.623, "status": 0, "t": 1139.454316}
+[tiny-aero] FIFO event: {"fifo_count": 298, "fifo_resets": 4, "kind": "fifo_reset", "read_errors": 0, "reason": "misaligned", "since_prev_drain_ms": 10.621, "status": 0, "t": 1198.089029}
+[tiny-aero] FIFO event: {"fifo_count": 292, "fifo_resets": 5, "kind": "fifo_reset", "read_errors": 0, "reason": "misaligned", "since_prev_drain_ms": 10.619, "status": 0, "t": 1233.534314}
+[tiny-aero] FIFO event: {"fifo_count": 291, "fifo_resets": 6, "kind": "fifo_reset", "read_errors": 0, "reason": "misaligned", "since_prev_drain_ms": 10.62, "status": 0, "t": 1333.224997}
+{"samples": 225791.0, "windows": 7031.0, "invalid_windows": 0.0, "peak_rss_mb": 60.203125, "elapsed_s": 599.8257253780001, "infer_mean_ms": 1.7714085814251173, "infer_p95_ms": 1.856873, "infer_p99_ms": 2.2700721999999964, "e2e_mean_ms": 20.287533908666564, "e2e_p95_ms": 25.38317745745644, "e2e_p99_ms": 29.391683421113154}
+libtidl_onnxrt_EP loaded 0xaaab106782a0 
+Final number of subgraphs created are : 1, - Offloaded Nodes - 14, Total Nodes - 14 
+APP: Init ... !!!
+ 12475.636255 s: MEM: Init ... !!!
+ 12475.636309 s: MEM: Initialized DMA HEAP (fd=5) !!!
+ 12475.636541 s: MEM: Init ... Done !!!
+ 12475.636557 s: IPC: Init ... !!!
+ 12475.644385 s: IPC: Init ... Done !!!
+REMOTE_SERVICE: Init ... !!!
+REMOTE_SERVICE: Init ... Done !!!
+ 12475.654702 s: GTC Frequency = 200 MHz
+APP: Init ... Done !!!
+ 12475.654872 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_ERROR
+ 12475.654880 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_WARNING
+ 12475.654885 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_INFO
+ 12475.655893 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-0 
+ 12475.656117 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-1 
+ 12475.656337 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-2 
+ 12475.656525 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-3 
+ 12475.656533 s:  VX_ZONE_INFO: [tivxInitLocal:202] Initialization Done !!!
+ 12475.656552 s:  VX_ZONE_INFO: Globally Disabled VX_ZONE_INFO
+APP: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... Done !!!
+ 13075.847004 s: IPC: Deinit ... !!!
+ 13075.848406 s: IPC: DeInit ... Done !!!
+ 13075.848440 s: MEM: Deinit ... !!!
+ 13075.848449 s: DDR_SHARED_MEM: Alloc's: 9 alloc's of 1781072 bytes 
+ 13075.848454 s: DDR_SHARED_MEM: Free's : 9 free's  of 1781072 bytes 
+ 13075.848458 s: DDR_SHARED_MEM: Open's : 0 allocs  of 0 bytes 
+ 13075.848476 s: MEM: Deinit ... Done !!!
+APP: Deinit ... Done !!!
+{"exit_code": 0, "wall_s": 602.987, "user_s": 172.44, "system_s": 108.86, "cpu_percent_of_one_core": 46.65, "max_rss_mb": 60.2, "note": "child process user+system over wall time"}

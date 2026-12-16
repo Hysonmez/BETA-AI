@@ -1,0 +1,4 @@
+[tiny-aero] model=tmn-w-375hz-dcyf-sev-v2 backend=cpu providers=['CPUExecutionProvider']
+[tiny-aero] IMU read mode: fifo (hardware FIFO; verified on the O1 2026-12-14, 240 s soak)
+[tiny-aero] LIVE sensor: icm20948-spi @ 375.0 Hz
+{"samples": 45088.0, "windows": 1406.0, "invalid_windows": 0.0, "peak_rss_mb": 52.4765625, "elapsed_s": 59.96405029299967, "infer_mean_ms": 1.47575446799431, "infer_p95_ms": 1.57520175, "infer_p99_ms": 2.1247506500000024, "e2e_mean_ms": -28304.386590398673, "e2e_p95_ms": -2928.295317193488, "e2e_p99_ms": -679.8844221562813, "hop_ms": 85.33333333333333, "deadline_misses": 0.0, "win_max_ms": 49.354535000020405, "queue_depth_max": 56.0, "win_mean_ms": 9.64101092745263, "win_p50_ms": 9.439067999892359, "win_p99_ms": 29.167395700119425, "e2e_p50_ms": -28288.49063142184, "e2e_max_ms": 0.0}

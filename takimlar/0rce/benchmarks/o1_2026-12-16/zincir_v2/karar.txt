@@ -1,0 +1,24 @@
+{
+ "candidate": "ardupilot-1125",
+ "checks": {
+  "rest_run_ge_600s": true,
+  "invalid_windows_0": true,
+  "fifo_resets_0_read_errors_0": false,
+  "rate_375_pm_1pct": true,
+  "idle_share_ge_0_99": true,
+  "anomaly_events_0": true,
+  "cpu_le_dlpf_plus_10": false,
+  "selftest_rehearsal_summary_exit_0": false
+ },
+ "pass": false,
+ "is_board_measurement": true,
+ "quick": false,
+ "min_rest_s": 600.0,
+ "selftest_rehearsal_summary_exit": 3,
+ "cpu_method": "process (user + system) / wall time of the whole `live` process, start-up included; reference and candidate rest runs have the same commanded length (wall: dlpf 602.643 s, candidate 602.987 s)",
+ "rule": "docs/adr/0027-sensor-chain-v2.md (ADR-0023 rule 2 unchanged, via board_chain_check.judge) + v2 / chosen settings visible in sensor_stats",
+ "checks_adr0027": {
+  "candidate_is_v2": true,
+  "candidate_uses_chosen_settings": true
+ }
+}

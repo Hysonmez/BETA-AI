@@ -1,0 +1,11 @@
+tarih: 2026-12-16T19:45:39Z
+kernel: Linux 6.12.24-ti aarch64
+PRETTY_NAME="Ubuntu 22.04.5 LTS"
+python: Python 3.10.12
+edgeai paketi: t3-gem-o1-edgeai 11.0-3~ubuntu22.04
+root: evet
+spidev0.3: var
+git: b42e3d1
+kip: kart / tam
+aday: ardupilot-1125 v2; arka uç: tidl; ön koşu SPI {1000000 4000000 7000000} x boşaltma {8 12}, her biri 40 s
+onnxruntime 1.15.0 ['TIDLExecutionProvider', 'TIDLCompilationProvider', 'CPUExecutionProvider']

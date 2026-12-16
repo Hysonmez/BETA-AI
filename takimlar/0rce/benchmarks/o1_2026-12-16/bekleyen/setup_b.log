@@ -1,0 +1,6 @@
+== kurulum (--setup) [0 s]
+edgeai      : t3-gem-o1-edgeai 11.0-3~ubuntu22.04 zaten kurulu
+overlay     : edgeai-apps var (/boot/uEnv.txt)
+== model denemesi (arka uç: tidl) [0 s]
+model       : açıldı, arka uç tidl ['TIDLExecutionProvider', 'CPUExecutionProvider'] window (1, 3)
+HAZIR: sudo bash scripts/remote_session.sh   (ya da --rehearse / scripts/demo_remote.sh)

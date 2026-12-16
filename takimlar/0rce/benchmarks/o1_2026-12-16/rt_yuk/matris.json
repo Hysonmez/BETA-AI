@@ -1,0 +1,19 @@
+{
+ "cekirdek_sayisi": 4,
+ "cikarim_cekirdegi": 3,
+ "yuk_cekirdekleri": [
+  0,
+  1,
+  2
+ ],
+ "yuk_surec": 3,
+ "sure_s": 120.0,
+ "rt_oncelik": 50,
+ "okuma_kipi": "fifo",
+ "adim": 32,
+ "kuru_calistirma": false,
+ "arka_uclar": [
+  "tidl",
+  "cpu"
+ ]
+}

@@ -1,0 +1,60 @@
+{
+ "spi_hz": 4000000,
+ "drain": 8,
+ "chain": "ardupilot-1125",
+ "impl": "v2",
+ "source": "icm20948-spi+chain-ardupilot-1125",
+ "is_board": true,
+ "seconds": 40.0,
+ "wall_s": 40.007,
+ "user_s": 6.98,
+ "system_s": 0.354,
+ "cpu_percent_of_one_core": 18.33,
+ "outputs": 15047,
+ "output_rate_hz": 376.0792925931825,
+ "bus_suspect_outputs": 0,
+ "saturated_outputs": 0,
+ "mean_abs_accel_ms2": 9.81737447016039,
+ "sensor_stats": {
+  "samples": 45151,
+  "dropped": 32,
+  "read_errors": 0,
+  "late": 0,
+  "duplicates": 0,
+  "fifo_resets": 2,
+  "timestamp_reanchors": 0,
+  "startup_flushes": 0,
+  "chain_resets_gap": 0,
+  "chain_resets_fifo_reset": 2,
+  "chain_resets_invalid_sample": 0,
+  "chain_reanchor_continued": 0,
+  "chain_partial_dropped": 4,
+  "chain_impl_v2": 1,
+  "spi_hz": 4000000,
+  "fifo_drain_samples": 8,
+  "fifo_fast": 1
+ },
+ "fifo_events": [
+  {
+   "t": 196.87513,
+   "kind": "fifo_reset",
+   "reason": "misaligned",
+   "since_prev_drain_ms": 7.082,
+   "fifo_count": 193,
+   "status": 0,
+   "fifo_resets": 1,
+   "read_errors": 0
+  },
+  {
+   "t": 198.716887,
+   "kind": "fifo_reset",
+   "reason": "misaligned",
+   "since_prev_drain_ms": 7.085,
+   "fifo_count": 199,
+   "status": 0,
+   "fifo_resets": 2,
+   "read_errors": 0
+  }
+ ],
+ "note": "sensor + chain only (no model); CPU = this process (user + system) over the read loop"
+}

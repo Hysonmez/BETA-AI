@@ -1,0 +1,54 @@
+{
+  "kaynak": "icm20948-spi+chain-ardupilot-1125",
+  "pencere": 7031,
+  "etiketler": {
+    "idle": 7031
+  },
+  "olay_durumlari": {
+    "NORMAL": 1
+  },
+  "bosta_orani": 1.0,
+  "bilinmeyen_orani": 0.0,
+  "alarm_orani": 0.0,
+  "ornek": 225791.0,
+  "sure_s": 599.8048293109999,
+  "olculen_hiz_hz": 376.44078367853047,
+  "infer_mean_ms": 1.7714085814251173,
+  "infer_p99_ms": 2.2700721999999964,
+  "e2e_p95_ms": 25.38317745745644,
+  "peak_rss_mb": 60.078125,
+  "sensor_stats": {
+    "samples": 677402,
+    "dropped": 146,
+    "read_errors": 0,
+    "late": 3,
+    "duplicates": 0,
+    "fifo_resets": 6,
+    "timestamp_reanchors": 0,
+    "startup_flushes": 0,
+    "chain_resets_gap": 0,
+    "chain_resets_fifo_reset": 6,
+    "chain_resets_invalid_sample": 0,
+    "chain_reanchor_continued": 0,
+    "chain_partial_dropped": 6,
+    "chain_impl_v2": 1,
+    "spi_hz": 1000000,
+    "fifo_drain_samples": 12,
+    "fifo_fast": 1,
+    "queue_overflow": 0
+  },
+  "sensor_sorunlari": [],
+  "hata": null,
+  "ozet_var": true,
+  "bozuk_satir": 0,
+  "kimlik": {
+    "board_model": "T3 Gemstone O1 Obsidian",
+    "host_id": "6a752319702f",
+    "kernel": "6.12.24-ti",
+    "edgeai_version": "11.0-3~ubuntu22.04",
+    "onnxruntime_version": "1.15.0",
+    "backend": "tidl",
+    "source": "icm20948-spi+chain-ardupilot-1125"
+  },
+  "beklenen": "hareketsiz kartta büyük çoğunluk idle/normal; kaynak icm20948-spi; hız ~375 Hz"
+}

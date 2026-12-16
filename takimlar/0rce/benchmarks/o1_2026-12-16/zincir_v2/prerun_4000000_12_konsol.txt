@@ -1,0 +1,7 @@
+[tiny-aero] sensor chain: ardupilot-1125 (chip ACCEL/GYRO_DLPFCFG 7/7, 1125 Hz FIFO, software biquad 20/46 Hz, 1 of 3 kept -> 375 Hz; ADR-0023, simulator only, NOT yet verified on the O1)
+[tiny-aero] sensor chain impl: v2 (ADR-0027; fast drain on, drain every 12 frames, SPI 4000000 Hz; simulator only, NOT yet verified on the O1)
+[tiny-aero] FIFO event: {"fifo_count": 292, "fifo_resets": 1, "kind": "fifo_reset", "read_errors": 0, "reason": "misaligned", "since_prev_drain_ms": 10.618, "status": 0, "t": 208.219141}
+[tiny-aero] FIFO event: {"fifo_count": 299, "fifo_resets": 2, "kind": "fifo_reset", "read_errors": 0, "reason": "misaligned", "since_prev_drain_ms": 10.623, "status": 0, "t": 224.80581}
+[tiny-aero] FIFO event: {"fifo_count": 281, "fifo_resets": 3, "kind": "fifo_reset", "read_errors": 0, "reason": "misaligned", "since_prev_drain_ms": 10.618, "status": 0, "t": 225.915154}
+{"spi_hz": 4000000, "drain": 12, "cpu_percent_of_one_core": 15.69, "outputs": 15036, "output_rate_hz": 375.84416659830487, "mean_abs_accel_ms2": 9.816622641171568, "bus_suspect_outputs": 0, "saturated_outputs": 0}
+   sensör {"fifo_resets": 3, "read_errors": 0, "dropped": 71}
