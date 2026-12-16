@@ -104,7 +104,8 @@ Aşağıdaki test sayıları float ONNX modelinindir (PC, 403 klip; [docs/hata-a
   - *`kus_yok` güvenilir değil.* Test setinde duyarlılığı 0,40, kesinliği 0,31: 10 `kus_yok` klibinin 6'sına kuş dendi
     (yanlış alarm), 9 kuş klibine de `kus_yok` dendi. Bu sınıf çekirge, kurbağa, yarasa ve kara memelisi sesleriyle
     eğitildi; insan konuşması, rüzgâr ve trafik için ayrıca veri toplanmadı. Canlı demo denemesinde ise (PC; oda,
-    rüzgâr ve trafik sesi) 0,5 eşiğiyle 532 kuşsuz pencerede yanlış tür tespiti 0'dır ([Canlı demo](#canlı-demo)).
+    rüzgâr ve trafik sesi) 0,5 eşiğiyle 532 kuşsuz pencerede yanlış tür tespiti 0'dır; gürültülü bir odada kartta yapılan
+    uzun denemede ise pencerelerin %29'unda yanlış tür, neredeyse hep karatavuk, yazıldı ([Canlı demo](#canlı-demo)).
   - *Alan kayması.* Eğitim verisinin çoğu Xeno-canto, test ise çoğunlukla telefon kaydıdır: top-1 doğrulamada 0,814,
     testte 0,638.
   - *Düşük olasılıklı tahminler.* Olasılığı en az 0,5 olan 240 klipte (%60) top-1 0,838'dir; canlı demo bu yüzden
@@ -239,6 +240,22 @@ karta geldi. Log-mel, TIDL'li CNN ve karar kartta çalıştı: pencere başına 
 1 dk 15 sn boyunca yanlış tür tespiti olmadı. Tek tekrardır: hattın kartta çalıştığını gösterir, doğruluk ölçümü değildir.
 Bu denemede ses karta geçici bir ara betikle verildi; `--stdin` sonradan eklendi ve kartta dosyadan akıtılan sesle denendi.
 **Karta doğrudan takılı mikrofon henüz denenmedi.**
+
+**Kartta uzun deneme, kuşsuz oda (16 Aralık 2026):** aynı düzenek (`--stdin`, web sayfası) ~20 dk açık kaldı. Oda öncekinden
+gürültülüydü (pencere ortalaması −27 dBFS). Kuş sesi çalınmayan 1218 pencerenin 353'ünde (%29) eşik 0,5 aşıldı ve yanlış tür
+yazıldı: 351 karatavuk, 2 angıt. Yukarıdaki kısa denemelerin sıfır yanlışı bu yüzden genellenemez. Arada çalınan karatavuk
+kaydı %99 ile bulundu. Eşiğin etkisi, aynı günlükten:
+
+| Eşik (`--esik`) | Yanlış tespit (1218 pencere) | Çalınan karatavuğu bulan pencere |
+| ---: | ---: | ---: |
+| 0,5 (varsayılan) | 353 (%29) | 8 |
+| 0,7 | 82 (%7) | 7 |
+| 0,8 | 20 (%2) | 4 |
+| 0,9 | 5 (<%1) | 2 |
+
+Gürültülü ortamda `--esik 0.8` önerilir; bedeli zayıf seslerin kaçmasıdır (yukarıdaki bülbül %73'te kalmıştı). Eşik tek bir
+odanın sesinden seçildi, başka ortamda ayrıca denenmelidir. 0,7–0,9 satırları günlükteki tam sayıya yuvarlanmış
+olasılıklardan sayıldı; ses kaydedilmediği için odanın içeriği sonradan denetlenemez. Test seti metrikleri eşik kullanmaz, etkilenmez.
 
 ## Demo videosu
 
