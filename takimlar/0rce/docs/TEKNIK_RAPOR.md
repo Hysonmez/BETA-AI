@@ -2,7 +2,7 @@
 
 # Tiny-Aero Edge AI: Teknik Rapor
 
-<div class="alt">T3 Gemstone Challenge 2026, Edge AI — Takım 0rce. Belge sürümü: kaynak bölümleri değiştiren son commit 1453c70; derleme tarihi 2026-12-17.</div>
+<div class="alt">T3 Gemstone Challenge 2026, Edge AI — Takım 0rce. Belge sürümü: kaynak bölümleri değiştiren son commit 63193d0; derleme tarihi 2026-12-17.</div>
 
 </div>
 
@@ -1042,7 +1042,7 @@ gecikme her pencerede negatif çıktı (p99 −679,88 ms). 1406 pencerelik koşu
 Donanım nedeni belirlenemedi (FIFO olay günlüğü kapalıydı); önceki ve sonraki hücreler normaldi. Özetteki "uçtan uca
 max 0,00" bir ölçüm değil, sayacın başlangıç değeriydi; bu raporlama kusuru oturumdan sonra düzeltildi (karar ve
 dosyalar değişmedi). Ön kayıtlı geçerlilik denetimleri örnek hızına bakmadığı için böyle bir hücreyi yalnızca yük süresi
-denetimi dolaylı yakalar; ekleme yeni ön kayıt ister. Oturumdan sonra (2026-12-17) sürücüye çerçeve hızı denetimi eklendi: nominalin 1,25 katını aşan hız ya da 0,5 s'yi aşan zaman çizelgesi öncüsü sensör arızası sayılır (FIFO sıfırlaması, algılamadan sonraki veriyi içeren pencereler geçersiz; 3 ardışık arızada ya da 600 s içinde 3 öncü arızasında hata, sürekli 2× hızda ≈ 4,6 s'de). Algılamadan önceki ≈ 0,5 s'lik veri geçerli kalır, ≈ 0,5 s'den kısa 2× algılanmaz; ılımlı kalıcı fazlalıkta etkin eşik ≈ +%6 (boşaltma 8). Yalnızca simülatörde doğrulandı; karar değişmez. İki boşta RT hücresinde birer koşu ortası FIFO sıfırlaması vardı
+denetimi dolaylı yakalar; ekleme yeni ön kayıt ister. Oturumdan sonra (2026-12-17) sürücüye çerçeve hızı denetimi eklendi: nominalin 1,25 katını aşan hız ya da 0,5 s'yi aşan zaman çizelgesi öncüsü sensör arızası sayılır (FIFO sıfırlaması, algılamadan sonraki veriyi içeren pencereler geçersiz; 3 ardışık arızada ya da 600 s içinde 3 öncü arızasında hata, sürekli 2× hızda ≈ 4,6 s'de, sık FIFO taşma sıfırlamasıyla 4,9–12,5 s'de; hız penceresi sıfırlamaların üstünden sayılır). Algılamadan önceki ≈ 0,5–1,8 s'lik veri geçerli kalır, ≈ 0,5 s'den kısa 2× algılanmaz; ılımlı kalıcı fazlalıkta etkin eşik ≈ +%6 (boşaltma 8) / ≈ +%4 (boşaltma 12). Yalnızca simülatörde doğrulandı; karar değişmez. İki boşta RT hücresinde birer koşu ortası FIFO sıfırlaması vardı
 (16 / 17 düşen örnek; R1 yalnızca yük + RT hücrelerine uygulanır). Bilinen sınır (ön kayıtta yazıldı): yük çıkarım
 çekirdeğini boş bıraktığından R4 RT'nin zarar vermediğini sınar, kazancını değil; yükün tüm çekirdekleri kapsadığı ağır
 senaryo bu matriste yoktur. Sonuç ne olursa olsun RT varsayılan olmaz (root ya da `CAP_SYS_NICE` ister).
