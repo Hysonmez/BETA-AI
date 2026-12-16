@@ -307,7 +307,7 @@ Bu oranlar kartın CPU'sunu öngörmez (spidev sistem süresi ve SPI saati simü
 
 Öz-test `rehearsal_summary.py` çıkış 3 (`read_errors=1`; ilk örnekten ≈ 0,34 s önceki açılış olayı, 0 düşen örnek);
 iki 8 Hz bölümü 0,295 / 0,276 s'de algılandı. Üç koşul kaldı; varsayılan `dlpf` kalır, v2 isteğe bağlı durur. CPU
-farkının +13,26 puanı sistem (spidev), +2,56 puanı kullanıcı süresi; v1'de (2026-12-15) fark +36,64 puandı.
+farkının +13,29 puanı sistem (spidev), +2,54 puanı kullanıcı süresi; v1'de (2026-12-15) fark +36,64 puandı.
 `misaligned` sıfırlamaları `dlpf`'de de görüldüğü için v2'ye özgü değildir
 ([`o1_2026-12-16/OZET.md`](../benchmarks/o1_2026-12-16/OZET.md)).
 

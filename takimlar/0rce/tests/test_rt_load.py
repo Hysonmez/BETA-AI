@@ -608,7 +608,8 @@ def _pending_env(tmp_path, sd):
 def test_board_pending_runs_all_continues_on_failure_and_writes_marker(tmp_path):
     sd = _fake_scripts(tmp_path / "sd", {"board_chain_v2_check.sh": 0, "board_sensor_fault_check.sh": 1,
                                          "board_consistency_check.sh": 0, "board_rt_load_check.sh": 3})
-    r = subprocess.run(["bash", str(SCRIPTS / "board_pending.sh"), "--dry-run", "--skip-consistency"],
+    r = subprocess.run(["bash", str(SCRIPTS / "board_pending.sh"), "--dry-run", "--include-chain-v2",
+                        "--skip-consistency"],
                        capture_output=True, text=True, env=_pending_env(tmp_path, sd), timeout=60)
     assert r.returncode == 0, r.stderr
     done = (tmp_path / "p.done").read_text()
@@ -620,22 +621,31 @@ def test_board_pending_runs_all_continues_on_failure_and_writes_marker(tmp_path)
     assert "args: --dry-run" in (tmp_path / "bo" / "bekleyen" / "rt_load_konsol.txt").read_text()
 
 
-def test_board_pending_board_run_needs_a_long_slot(tmp_path):
+def test_board_pending_skips_chain_v2_by_default_and_refuses_it_on_the_board(tmp_path):
+    """ADR-0027 ran on the board on 2026-12-16 and did not pass; its single-trial rule forbids a rerun. The runner
+    skips chain_v2 by default, and --include-chain-v2 is accepted only for a dry run."""
     sd = _fake_scripts(tmp_path / "sd", {n: 0 for n in ("board_chain_v2_check.sh", "board_sensor_fault_check.sh",
                                                         "board_consistency_check.sh", "board_rt_load_check.sh")})
     env = _pending_env(tmp_path, sd)
-    r = subprocess.run(["bash", str(SCRIPTS / "board_pending.sh")], capture_output=True, text=True, env=env,
-                       timeout=30)
-    assert r.returncode == 2 and "2 saatlik" in r.stderr and "board_rt_load_check.sh" in r.stderr
+    r = subprocess.run(["bash", str(SCRIPTS / "board_pending.sh"), "--include-chain-v2", "--randevu-2saat"],
+                       capture_output=True, text=True, env=env, timeout=30)
+    assert r.returncode == 2 and "ADR-0027" in r.stderr and "--dry-run" in r.stderr
     assert not (tmp_path / "p.done").exists() and not (tmp_path / "p.pid").exists()
-    # a shortened run that fits one hour starts without the flag
-    r = subprocess.run(["bash", str(SCRIPTS / "board_pending.sh"), "--skip-chain-v2", "--skip-sensor-fault"],
+    assert not (sd / "out_board_chain_v2_check.sh").exists()
+    # default board run: three remaining steps (~35 min) start without the long-slot flag; chain_v2 is skipped
+    r = subprocess.run(["bash", str(SCRIPTS / "board_pending.sh")], capture_output=True, text=True, env=env,
+                       timeout=60)
+    assert r.returncode == 0, r.stderr
+    done = (tmp_path / "p.done").read_text()
+    assert "durum: tamam" in done and "chain_v2=atlandi" in done and "sensor_fault=0" in done
+    assert "consistency=0" in done and "rt_load=0" in done and "hata_sayisi=0" in done
+    assert not (sd / "out_board_chain_v2_check.sh").exists()
+    # the old flag stays accepted and changes nothing
+    r = subprocess.run(["bash", str(SCRIPTS / "board_pending.sh"), "--randevu-2saat", "--skip-chain-v2"],
                        capture_output=True, text=True, env=env, timeout=60)
     assert r.returncode == 0, r.stderr
-    r = subprocess.run(["bash", str(SCRIPTS / "board_pending.sh"), "--randevu-2saat"], capture_output=True,
-                       text=True, env=env, timeout=60)
-    assert r.returncode == 0, r.stderr
-    assert "durum: tamam" in (tmp_path / "p.done").read_text()
+    assert "chain_v2=atlandi" in (tmp_path / "p.done").read_text()
+    assert not (sd / "out_board_chain_v2_check.sh").exists()
 
 
 def test_board_pending_stops_the_running_step_at_once(tmp_path):
@@ -651,7 +661,8 @@ def test_board_pending_stops_the_running_step_at_once(tmp_path):
         f"sleep 60 & echo $! > \"{child_pid}\"\nwait\n")
     for n in ("board_sensor_fault_check.sh", "board_consistency_check.sh", "board_rt_load_check.sh"):
         (sd / n).write_text("#!/usr/bin/env bash\nexit 0\n")
-    p = subprocess.Popen(["bash", str(SCRIPTS / "board_pending.sh"), "--dry-run"], env=_pending_env(tmp_path, sd),
+    p = subprocess.Popen(["bash", str(SCRIPTS / "board_pending.sh"), "--dry-run", "--include-chain-v2"],
+                         env=_pending_env(tmp_path, sd),
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         assert _wait_file(child_pid, timeout=20)

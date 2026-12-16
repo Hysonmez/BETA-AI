@@ -379,31 +379,32 @@ Ayrıntı: [`adr/0029-live-sensor-fault-injection.md`](adr/0029-live-sensor-faul
 ### 0.7 Bekleyen kart denetimleri tek komutla (ADR-0027, ADR-0029, ADR-0030, ADR-0031)
 
 **Durum (2026-12-16):** ilk koşu yapıldı ([`benchmarks/o1_2026-12-16/`](../benchmarks/o1_2026-12-16/OZET.md)):
-ADR-0027 geçmedi (tek deneme; yeniden koşulmaz, sonraki koşularda `--skip-chain-v2`), ADR-0031 EKSİK (yeniden
+ADR-0027 geçmedi (tek deneme; yeniden koşulmaz: betik `chain_v2` adımını artık varsayılan olarak atlar ve kart koşusunda `--include-chain-v2`'yi reddeder; komutlarda yine de `--skip-chain-v2` yazılır), ADR-0031 EKSİK (yeniden
 koşulur), ADR-0029 ve ADR-0030 süre nedeniyle atlandı (hâlâ bekliyor).
 
-`scripts/board_pending.sh` bekleyen dört kart denetimini sırayla çalıştırır; biri kalsa da sonrakine geçer. Her adımın
+`scripts/board_pending.sh` bekleyen üç kart denetimini (ADR-0029, ADR-0030, ADR-0031) sırayla çalıştırır; biri kalsa da sonrakine geçer. Her adımın
 kendi çıktı klasörü ve `karar.json` / `OZET.md`'si vardır; birleşik özet `benchmarks/o1_<tarih>/bekleyen/OZET.md`.
 
 | Sıra | Adım | Betik | Süre |
 |---|---|---|---|
-| 1 | `chain_v2` (ADR-0027) | `scripts/board_chain_v2_check.sh` | ~29 dk (en çok 45) |
+| 1 | ~~`chain_v2` (ADR-0027)~~ | `scripts/board_chain_v2_check.sh` | varsayılan atlanır (2026-12-16'da koşuldu, geçmedi; yalnızca `--dry-run --include-chain-v2`) |
 | 2 | `sensor_fault` (ADR-0029) | `scripts/board_sensor_fault_check.sh` | ~8 dk (en çok 15) |
 | 3 | `consistency` (ADR-0030) | `scripts/board_consistency_check.sh` | ~9 dk (en çok 10) |
 | 4 | `rt_load` (ADR-0031) | `scripts/board_rt_load_check.sh` | ~18 dk (en çok ~20) |
 
-**Randevu süresi:** toplam ~70 dk (en çok ~90 dk), üstüne `--setup` (~5 dk, olası yeniden başlatma) ve randevu
-sonundaki 5 dk sıfırlama payı: **en az 2 saatlik randevu gerekir.** Betik bu yüzden kart koşusunda `--randevu-2saat`
-ister; toplam tahmin 50 dk'yı aşıyorsa bayraksız başlamaz. 1 saatlik randevuda yalnızca
-`sudo bash scripts/board_rt_load_check.sh` (~20 dk) çalıştırılır. Kart masada hareketsiz durur; aynı anda demo ya da
+**Randevu süresi:** üç adım toplam ~35 dk (en çok ~45 dk), üstüne `--setup` (~5 dk, olası yeniden başlatma;
+2026-12-16'da bir yeniden başlatma gerekti) ve randevu sonundaki 5 dk sıfırlama payı: 1 saatlik randevuya ancak dar
+payla sığar, **mümkünse 2 saatlik randevu.** Seçilen adımların toplam tahmini 50 dk'yı aşarsa betik kart koşusunda
+`--randevu-2saat` ister (üç adım için gerekmez; bayrak zararsızdır). 1 saatlik randevuda öncelik
+`sudo bash scripts/board_rt_load_check.sh` (~20 dk) olabilir. Kart masada hareketsiz durur; aynı anda demo ya da
 başka bir IMU okuyucu çalışmaz.
 
 ```bash
 # kartta, takım klasöründen
 sudo bash scripts/remote_session.sh --setup                 # her randevuda önce (Edge AI paketi; gerekirse reboot)
-sudo bash scripts/board_pending.sh --randevu-2saat          # hepsi, ön planda
-sudo bash scripts/board_pending.sh --randevu-2saat --detach # arka planda (ssh kopsa da sürer); günlük /tmp/tiny-aero-pending.log
-sudo bash scripts/board_pending.sh --randevu-2saat --skip-chain-v2   # adım atlama: --skip-sensor-fault, --skip-consistency, --skip-rt-load
+sudo bash scripts/board_pending.sh --randevu-2saat --skip-chain-v2           # kalan üçü, ön planda
+sudo bash scripts/board_pending.sh --randevu-2saat --skip-chain-v2 --detach  # arka planda (ssh kopsa da sürer); günlük /tmp/tiny-aero-pending.log
+# adım atlama: --skip-sensor-fault, --skip-consistency, --skip-rt-load (ADR-0027 kartta yeniden koşulmaz)
 bash scripts/board_pending.sh --dry-run                     # kart olmadan; her betiğin kendi --dry-run'ı, SİMÜLASYON
 sudo bash scripts/board_rt_load_check.sh                    # 1 saatlik randevu: yalnızca ADR-0031 (~20 dk)
 

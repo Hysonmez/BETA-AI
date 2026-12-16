@@ -169,8 +169,10 @@ sınırı anlatan [docs/LIMITATIONS.md](docs/LIMITATIONS.md) maddesini gösterir
   kart denetimini de geçmedi (6 FIFO sıfırlaması; süreç CPU'su `dlpf`'den 15,82 puan fazla)
   ([ADR-0027](docs/adr/0027-sensor-chain-v2.md), [O1 2026-12-16](benchmarks/o1_2026-12-16/OZET.md)).
 - **Kart denetimleri (2026-12-16):** `sudo bash scripts/board_pending.sh --randevu-2saat` ile ADR-0027 (geçmedi) ve
-  ADR-0031 (EKSİK) koşuldu; ADR-0029 ve ADR-0030 süre nedeniyle atlandı. Kalanlar aynı betikle (adım atlama
-  bayraklarıyla) ya da tek tek koşulur: `sudo bash scripts/board_rt_load_check.sh` (~20 dk; ADR-0031 yeniden koşusu),
+  ADR-0031 (EKSİK) koşuldu; ADR-0029 ve ADR-0030 süre nedeniyle atlandı. Kalanlar aynı betikle
+  (`sudo bash scripts/board_pending.sh --randevu-2saat --skip-chain-v2`; ADR-0027 tek deneme kuralı gereği yeniden
+  koşulmaz, betik onu varsayılan olarak atlar) ya da tek tek koşulur:
+  `sudo bash scripts/board_rt_load_check.sh` (~20 dk; ADR-0031 yeniden koşusu),
   `scripts/board_sensor_fault_check.sh`, `scripts/board_consistency_check.sh`; önce
   `sudo bash scripts/remote_session.sh --setup`. Bilgisayardan bitiş
   `bash scripts/wait_board_done.sh <ssh-hedefi>` ile beklenir ([docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md) §0.7).

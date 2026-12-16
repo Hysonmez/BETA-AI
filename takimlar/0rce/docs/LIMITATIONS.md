@@ -72,11 +72,11 @@
    boşaltma başına 4 yerine 2 `ioctl`, FIFO olay günlüğü) simülatörde v1 ile birebir aynı çıkış verdi (E1), ama
    **O1 kart denetimini (2026-12-16) de geçmedi:** seçilen ayarla (SPI 1 MHz, boşaltma 12) 600 s dinlenmede 6 FIFO
    sıfırlaması (hepsi `misaligned`, 146 düşen örnek), süreç CPU'su %46,65 ↔ `dlpf` %30,83 (+15,82 puan, sınır +10;
-   farkın +13,26 puanı spidev sistem süresi) ve öz-test çıkış 3 (ilk örnekten önceki bir açılış okuma hatası)
+   farkın +13,29 puanı spidev sistem süresi) ve öz-test çıkış 3 (ilk örnekten önceki bir açılış okuma hatası)
    (`benchmarks/o1_2026-12-16/zincir_v2/karar.json`). v2 CPU farkını v1'e göre +36,6'dan +15,8 puana indirdi,
-   yeterli olmadı. `misaligned` FIFO sıfırlamaları `dlpf` referansında da görüldü (bu oturumda 4, 2026-12-15'te 2):
-   her iki zincirde 600 s'lik her kart dinlenme koşusunda FIFO çerçeve hizası kaybediliyor, nedeni (SPI, kart,
-   sürücü) belirlenmedi. Varsayılan `dlpf` kalır; v2 isteğe bağlıdır. Sürücü 512 bayt üstü açılış FIFO sayısını
+   yeterli olmadı. 2026-12-16'da `misaligned` FIFO sıfırlamaları `dlpf` referansında da görüldü (4;
+   adayda 6): bu oturumda iki zincirde de FIFO çerçeve hizası kaybedildi, nedeni (SPI, kart, sürücü) belirlenmedi.
+   2026-12-15'te `dlpf`'de 2 sıfırlama vardı, nedeni kaydedilmedi (FIFO olay günlüğü v2 ile geldi). Varsayılan `dlpf` kalır; v2 isteğe bağlıdır. Sürücü 512 bayt üstü açılış FIFO sayısını
    açılış boşaltması yerine okuma hatası sayıyor (bilinen kusur, düzeltilmedi; kart doğrulaması ister).
 9. **Test seti erişim kaydı.** Bir uyumluluk denemesi sırasında, seçilmemiş E03 modeli test setinde bir kez
    çalıştırıldı ([EXPERIMENTS.md](EXPERIMENTS.md)). Bu sonuç hiçbir kararda kullanılmadı.

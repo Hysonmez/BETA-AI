@@ -1,24 +1,28 @@
 #!/usr/bin/env bash
-# Bekleyen kart denetimlerini TEK komutla sırayla çalıştırır (biri kalsa da devam eder). Tahmini ~70 dk, en çok ~90 dk.
+# Bekleyen kart denetimlerini TEK komutla sırayla çalıştırır (biri kalsa da devam eder). Varsayılan üç adım
+# (sensor_fault, consistency, rt_load): tahmini ~35 dk, en çok ~45 dk.
 #
-# RANDEVU: en az 2 saatlik randevu gerekir (~70-90 dk + remote_session.sh --setup ~5 dk, olası reboot; her randevunun
-# son 5 dk'sı sıfırlamaya ayrılır). 1 saatlik randevuda bunu DEĞİL, yalnızca
-# `sudo bash scripts/board_rt_load_check.sh` (~20 dk) çalıştırın. Kart koşusu bu yüzden --randevu-2saat ister;
-# toplam tahmin 50 dk'yı aşıyorsa bayraksız başlamaz (--dry-run ve --skip-* ile kısaltılmış koşu hariç).
+# ADR-0027 (chain_v2) 2026-12-16'da kartta koşuldu ve geçmedi; tek deneme kuralı gereği YENİDEN KOŞULMAZ. Bu yüzden
+# chain_v2 varsayılan olarak atlanır; --include-chain-v2 yalnızca --dry-run ile kabul edilir, kart koşusunda reddedilir.
+#
+# RANDEVU: ~35-45 dk + remote_session.sh --setup (~5 dk, olası reboot) + randevu sonundaki 5 dk sıfırlama payı;
+# 1 saatlik randevuya ancak dar payla sığar, mümkünse 2 saatlik randevu. Seçilen adımların toplam tahmini 50 dk'yı
+# aşarsa kart koşusu --randevu-2saat ister (varsayılan üç adım için gerekmez; bayrak zararsızdır).
 #
 #   sudo bash scripts/remote_session.sh --setup           # önce, her randevuda (Edge AI paketi; gerekirse reboot)
-#   sudo bash scripts/board_pending.sh --randevu-2saat    # hepsi, ön planda; kart masada HAREKETSİZ durmalı
+#   sudo bash scripts/board_pending.sh --randevu-2saat    # üç adım, ön planda; kart masada HAREKETSİZ durmalı
 #   sudo bash scripts/board_pending.sh --randevu-2saat --detach   # arka planda (ssh kopsa da sürer);
 #                                                         # günlük: /tmp/tiny-aero-pending.log
 #   bash scripts/board_pending.sh --dry-run               # kart olmadan: her betiğin kendi --dry-run'ı; SİMÜLASYON
-#   ... --skip-chain-v2 --skip-sensor-fault --skip-consistency --skip-rt-load   # adım atla
+#   ... --skip-sensor-fault --skip-consistency --skip-rt-load   # adım atla (--skip-chain-v2 kabul edilir, etkisiz)
+#   bash scripts/board_pending.sh --dry-run --include-chain-v2  # yalnızca kuru: chain_v2 adımını da çalıştır
 #
 # Durdurma: ön planda Ctrl-C; --detach ile `sudo kill $(cat /tmp/tiny-aero-pending.pid)`. Sinyal o an çalışan adımın
 # süreç grubuna (adım betiği, canlı koşu, yük üreteci) TERM olarak iletilir, adımın kendi temizliği (yükü durdurma)
 # biter, sonra bitiş işareti "durum: kesildi" ile yazılır. Kalan adımlar çalışmaz.
 #
 # Adımlar (sırayla; her birinin kendi çıktı klasörü, karar.json/OZET.md'si vardır):
-#   1. chain_v2      scripts/board_chain_v2_check.sh       ADR-0027, ~29 dk (en çok 45)
+#   1. chain_v2      scripts/board_chain_v2_check.sh       ADR-0027, ~29 dk (en çok 45); varsayılan atlanır
 #   2. sensor_fault  scripts/board_sensor_fault_check.sh   ADR-0029, ~8 dk (en çok 15)
 #   3. consistency   scripts/board_consistency_check.sh    ADR-0030, ~9 dk (en çok 10)
 #   4. rt_load       scripts/board_rt_load_check.sh        ADR-0031, ~18 dk (en çok ~20)
@@ -42,15 +46,16 @@ LOG="${TINY_AERO_PENDING_LOG:-/tmp/tiny-aero-pending.log}"
 cd "$HERE"
 usage() { awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' "$SELF"; }
 
-DRY=0; DETACH=0; LONG_SLOT=0
-SKIP_chain_v2=0; SKIP_sensor_fault=0; SKIP_consistency=0; SKIP_rt_load=0
+DRY=0; DETACH=0; LONG_SLOT=0; INCLUDE_CHAIN_V2=0
+SKIP_chain_v2=1; SKIP_sensor_fault=0; SKIP_consistency=0; SKIP_rt_load=0
 ARGS=()
 while [ $# -gt 0 ]; do
     case "$1" in
         --dry-run) DRY=1; ARGS+=("$1") ;;
         --detach) DETACH=1 ;;
         --randevu-2saat) LONG_SLOT=1; ARGS+=("$1") ;;
-        --skip-chain-v2) SKIP_chain_v2=1; ARGS+=("$1") ;;
+        --skip-chain-v2) SKIP_chain_v2=1; INCLUDE_CHAIN_V2=0; ARGS+=("$1") ;;
+        --include-chain-v2) SKIP_chain_v2=0; INCLUDE_CHAIN_V2=1; ARGS+=("$1") ;;
         --skip-sensor-fault) SKIP_sensor_fault=1; ARGS+=("$1") ;;
         --skip-consistency) SKIP_consistency=1; ARGS+=("$1") ;;
         --skip-rt-load) SKIP_rt_load=1; ARGS+=("$1") ;;
@@ -59,6 +64,12 @@ while [ $# -gt 0 ]; do
     esac
     shift
 done
+
+if [ "$INCLUDE_CHAIN_V2" -eq 1 ] && [ "$DRY" -eq 0 ]; then
+    echo "HATA: ADR-0027 kart denetimi 2026-12-16'da koşuldu ve geçmedi; tek deneme kuralı gereği yeniden koşulmaz." >&2
+    echo "  Yeni bir deneme yeni bir ön kayıt ister. --include-chain-v2 yalnızca --dry-run ile kabul edilir." >&2
+    exit 2
+fi
 
 NAMES=(chain_v2 sensor_fault consistency rt_load)
 SCRIPTS=(board_chain_v2_check.sh board_sensor_fault_check.sh board_consistency_check.sh board_rt_load_check.sh)
@@ -72,7 +83,7 @@ done
 SLOT_LIMIT_MIN=50   # 1 h slot - setup (~5 min) - reset reserve (5 min)
 if [ "$DRY" -eq 0 ] && [ "$PLAN_MIN" -gt "$SLOT_LIMIT_MIN" ] && [ "$LONG_SLOT" -eq 0 ]; then
     echo "HATA: seçilen adımlar ~$PLAN_MIN dk sürer (en çok ~90); 1 saatlik randevuya sığmaz." >&2
-    echo "  En az 2 saatlik randevuda: sudo bash scripts/board_pending.sh --randevu-2saat" >&2
+    echo "  En az 2 saatlik randevuda: aynı komuta --randevu-2saat ekleyin" >&2
     echo "  1 saatlik randevuda yalnızca: sudo bash scripts/board_rt_load_check.sh (~20 dk)" >&2
     exit 2
 fi
@@ -170,7 +181,7 @@ stop_step() {  # forward the signal to the running step's process group, let its
 trap finish EXIT
 trap stop_step INT TERM HUP
 
-echo "== bekleyen kart denetimleri: ${NAMES[*]} (tahmini ~70 dk; kart HAREKETSİZ kalmalı)"
+echo "== bekleyen kart denetimleri (tahmini ~$PLAN_MIN dk; kart HAREKETSİZ kalmalı)"
 for i in "${!NAMES[@]}"; do
     nm="${NAMES[$i]}"; sc="${SCRIPTS[$i]}"
     skip_var="SKIP_$nm"

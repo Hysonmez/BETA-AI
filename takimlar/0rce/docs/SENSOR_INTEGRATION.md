@@ -394,8 +394,8 @@ boşaltma 8/12 çerçeve ön koşusu, temiz ayarlar içinde CPU'su en düşük o
 **ADR-0027 durumu: kart denetimi GEÇMEDİ (2026-12-16, [`benchmarks/o1_2026-12-16/zincir_v2/`](../benchmarks/o1_2026-12-16/zincir_v2/OZET.md)).**
 Ön koşuda 2/6 ayar temizdi, seçilen SPI 1 MHz / boşaltma 12 (CPU %24,5). 600 s'de aday: 6 FIFO sıfırlaması (hepsi
 `misaligned`: iki ardışık boşaltmada FIFO sayısı 12'nin katı değil, 286–298 bayt; boşaltmalar zamanında, 10,55–10,62 ms),
-146 düşen örnek, 0 okuma hatası; süreç CPU'su %46,65 ↔ `dlpf` %30,83 (+15,82 puan > +10; sistem +13,26, kullanıcı
-+2,56 puan); öz-test çıkış 3. `dlpf` referansında da 4 `misaligned` sıfırlama vardı (64 düşen örnek): FIFO çerçeve
+146 düşen örnek, 0 okuma hatası; süreç CPU'su %46,65 ↔ `dlpf` %30,83 (+15,82 puan > +10; sistem +13,29, kullanıcı
++2,54 puan); öz-test çıkış 3. `dlpf` referansında da 4 `misaligned` sıfırlama vardı (64 düşen örnek): FIFO çerçeve
 hizası kaybı iki zincirde de görülüyor, nedeni belirlenmedi. Öz-testteki ve `dlpf`'deki tek okuma hatası, ilk
 örnekten ≈ 0,34 s önce 512 baytı aşan (672 / 564; 12'nin tam katı) bir açılış FIFO sayısıdır: `_drain_fifo` bu
 denetimi açılış boşaltması dalından önce yaptığı için okuma hatası sayılıyor (bilinen kusur, düzeltilmedi). Varsayılan
@@ -479,7 +479,7 @@ cpu} × {varsayılan, sabit + RT 50}, hücre başına 120 s; yük `scripts/cpu_l
 ↔ 49,43 ms; yük + RT hücrelerinde FIFO sıfırlaması 0); CPU'nun `yuk_cpu_varsayilan` hücresi geçersizdi. O hücrede
 IMU baştan ≈ 2 kat çerçeve verdi (752,4 Hz, `timestamp_reanchors` 2790): sürücü, zaman çizelgesi saatin ilerisindeyken
 boşaltma başına en çok yarım örnek aralığı geri çekildiği ve ODR'nin çok üstündeki çerçeve hızında hata vermediği
-için zaman damgaları ≈ 52 s ileri kaydı (bilinen kusur, düzeltilmedi; donanım nedeni belirlenemedi). Özetteki
+için zaman damgaları koşu sonunda ≈ 56 s ileri kaydı (son kaynak kaydında 52 s; bilinen kusur, düzeltilmedi; donanım nedeni belirlenemedi). Özetteki
 "e2e max 0,00" sayacın başlangıç değeriydi; `runtime.py` artık −∞'dan başlar ve negatif e2e değerlerini
 `e2e_negative` olarak sayar. ARM64 Ubuntu 22.04 konteynerinde (simüle IMU, O1 değil) kuru çalıştırmada
 sabitleme ve `SCHED_FIFO` uygulandı; bu, kart davranışı hakkında bir şey söylemez. RT varsayılan değildir ve sonuç ne
@@ -538,4 +538,4 @@ python -m pytest tests/test_sensor_chain.py -q # 2026-12-15: 35 passed
 | S7 | Eğitim süzgecini kopyalayan zincir (ADR-0023) | **Kart denetiminde olumsuz (2026-12-15):** kod, testler, öykünme (`ardupilot-1125` 0,79 → 0,90, kural 1'i geçti; `ardupilot-375` 0,62, geçmedi). O1 kart denetimi (`scripts/board_chain_check.sh`, §5b) kural 2'yi geçmedi: 3 FIFO sıfırlaması + 1 okuma hatası, süreç CPU'su `dlpf`'den 36,6 puan fazla. Varsayılan `dlpf` kalır; zincir isteğe bağlı |
 | S8 | Sensör zinciri v2 (ADR-0027) | **Kart denetiminde olumsuz (2026-12-16):** kart dışı E1 geçti (simülatörde v1 ile birebir aynı çıkış); O1'de 600 s'de 6 FIFO sıfırlaması, süreç CPU'su `dlpf`'den 15,82 puan fazla, öz-test çıkış 3 (§5b "v2"). Varsayılan `dlpf` kalır; v2 isteğe bağlı |
 | S9 | Sensör sağlığı katmanının kartta sınanması (ADR-0029, ADR-0030) | **Yalnızca kart dışı (2026-12-15):** §6c; 2026-12-16 kart oturumunda süre nedeniyle atlandı. **Açık:** `scripts/board_sensor_fault_check.sh` (~8 dk) ve isteğe bağlı `scripts/board_consistency_check.sh` (~9 dk, en çok 10) |
-| S10 | Yük altında gerçek zamanlı okuma (ADR-0031) | **Kart kararı EKSİK (2026-12-16):** TIDL R1–R4 geçti, CPU'nun yük + varsayılan hücresi geçersiz (§6d). **Açık:** yeniden koşu `scripts/board_rt_load_check.sh` (~20 dk). S9 ve S10'un kart betikleri tek komutla: `sudo bash scripts/board_pending.sh --randevu-2saat` (~70 dk; en az 2 saatlik randevu; bilgisayardan `bash scripts/wait_board_done.sh <ssh-hedefi>`; [`DEMO_GUIDE.md`](DEMO_GUIDE.md) §0.7) |
+| S10 | Yük altında gerçek zamanlı okuma (ADR-0031) | **Kart kararı EKSİK (2026-12-16):** TIDL R1–R4 geçti, CPU'nun yük + varsayılan hücresi geçersiz (§6d). **Açık:** yeniden koşu `scripts/board_rt_load_check.sh` (~20 dk). S9 ve S10'un kart betikleri tek komutla: `sudo bash scripts/board_pending.sh --randevu-2saat --skip-chain-v2` (ADR-0029, ADR-0030, ADR-0031; ~35 dk, en çok ~45; ADR-0027 tek deneme kuralı gereği yeniden koşulmaz, betik onu varsayılan olarak atlar; mümkünse 2 saatlik randevu; bilgisayardan `bash scripts/wait_board_done.sh <ssh-hedefi>`; [`DEMO_GUIDE.md`](DEMO_GUIDE.md) §0.7) |

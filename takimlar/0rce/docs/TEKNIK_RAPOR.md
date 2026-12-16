@@ -2,7 +2,7 @@
 
 # Tiny-Aero Edge AI: Teknik Rapor
 
-<div class="alt">T3 Gemstone Challenge 2026, Edge AI — Takım 0rce. Belge sürümü: kaynak bölümleri değiştiren son commit 4ba7d60; derleme tarihi 2026-12-16.</div>
+<div class="alt">T3 Gemstone Challenge 2026, Edge AI — Takım 0rce. Belge sürümü: kaynak bölümleri değiştiren son commit 4ba7d60 + kaydedilmemiş değişiklikler; derleme tarihi 2026-12-17.</div>
 
 </div>
 
@@ -903,7 +903,7 @@ referansı, 600 s v2 dinlenme ve öz-test koşar; karar ADR-0023 kural 2 eşikle
 *Kaynak: `benchmarks/o1_2026-12-16/zincir_v2/karar.json`, `rest_*_ozet.json`, `cpu_*.json`, konsol kayıtları.*
 
 Üç koşul kaldı: adayda FIFO sıfırlaması 0 olmalıydı (6, hepsi `misaligned`: FIFO bayt sayısı iki ardışık boşaltmada
-12'nin katı değil; boşaltmalar zamanındaydı), CPU farkı en çok +10 puan olmalıydı (+15,82; bunun +13,26 puanı
+12'nin katı değil; boşaltmalar zamanındaydı), CPU farkı en çok +10 puan olmalıydı (+15,82; bunun +13,29 puanı
 sistem, yani spidev süresi) ve öz-test `rehearsal_summary.py` çıkışı 0 olmalıydı (3: `read_errors=1`). Öz-testin
 diğer ölçütleri geçti (iki 8 Hz bölümü 0,295 / 0,276 s'de algılandı, dinlenmede yanlış bölüm 0). Öz-testteki ve
 `dlpf` referansındaki tek okuma hatası ilk örnekten ≈ 0,34 s önce 512 baytı aşan bir açılış FIFO sayısıdır (0 düşen

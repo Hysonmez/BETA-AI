@@ -47,9 +47,9 @@ Bilgi (karara girmez; konsol ve `jsonl` kayıtlarından):
 - Adayın 6 sıfırlaması ilk pencereden 19,95 / 36,45 / 203,25 / 261,89 / 297,33 / 397,02 s sonra; o anki FIFO sayısı
   286–298 bayt (12'nin katı değil), önceki boşaltmadan beri 10,55–10,62 ms (nominal boşaltma aralığı; ana makine geç
   kalmadı). Bayt akışı çerçeve hizasını kaybetmiş. Aynı mekanizma `dlpf` referansında da görüldü: 4 `misaligned`
-  sıfırlama, 64 düşen örnek (2026-12-15'te `dlpf`'de 2). Yani bu, v2'ye özgü değil, kart/sürücü düzeyinde bir FIFO
-  hizalama sorunudur; ama ön kayıtlı kural adayda 0 ister.
-- CPU farkının çoğu çekirdek (sistem) süresidir: kullanıcı +2,56 puan, sistem +13,26 puan (1125 Hz'de, 1 MHz SPI ile
+  sıfırlama, 64 düşen örnek (2026-12-15'te `dlpf`'de 2 sıfırlama vardı, nedeni kaydedilmedi; FIFO olay günlüğü v2 ile
+  geldi). Yani bu, v2'ye özgü değil, büyük olasılıkla kart/sürücü düzeyinde bir FIFO hizalama sorunudur; ama ön kayıtlı kural adayda 0 ister.
+- CPU farkının çoğu çekirdek (sistem) süresidir: kullanıcı +2,54 puan, sistem +13,29 puan (1125 Hz'de, 1 MHz SPI ile
   spidev okuması). v1 kart denetiminde (2026-12-15) fark +36,64 puandı (%68,19 ↔ %31,55); v2 bunu +15,82'ye indirdi,
   sınırın altına indiremedi.
 - Öz-test (D) ve `dlpf` referansındaki (B) tek okuma hatası birer **açılış olayıdır**: ilk örnekten ≈ 0,34 s önce
@@ -89,8 +89,8 @@ Boşta hücrelerinde win p99 12,01–13,08 ms, e2e p99 33,39–35,07 ms.
 `yuk_cpu_varsayilan` neden geçersiz (G6): yük üreteci 65,007 s'de durduruldu (< 120 s). Kayıtlardan çıkan neden
 (bilgi): bu hücrede IMU ilk saniyeden itibaren nominalin ≈ 2 katı çerçeve verdi (45104 örnek / 59,95 s = 752,4 Hz;
 diğer hücreler ≈ 376,5 Hz; `timestamp_reanchors` 2790, diğerlerinde 0). Sürücünün FIFO zaman çizelgesi boşaltma
-başına en çok yarım örnek aralığı geri çekilebildiği için örnek zaman damgaları ana makine saatinin ≈ 52 s ilerisine
-kaydı; `e2e = şimdi − t_mono` her pencerede negatif oldu. `--seconds 120` pencere sayısına (1406) çevrildiği için
+başına en çok yarım örnek aralığı geri çekilebildiği için örnek zaman damgaları ana makine saatinin koşu sonunda ≈ 56 s
+ilerisine kaydı (son kaynak kaydında 52 s); `e2e = şimdi − t_mono` her pencerede negatif oldu. `--seconds 120` pencere sayısına (1406) çevrildiği için
 koşu 59,95 s'de bitti, yük de erken durdu. 2× hızın donanım/ayar nedeni belirlenemedi (FIFO olay günlüğü kapalıydı);
 hemen önceki ve sonraki hücreler normaldi. Hücredeki 1 FIFO sıfırlaması ve 1 okuma hatası (koşunun ≈ 21,7 s'sinde)
 ikincildir.

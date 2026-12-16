@@ -174,14 +174,15 @@ kanıt [`benchmarks/o1_2026-12-16/zincir_v2/`](../../benchmarks/o1_2026-12-16/zi
 - Aday `ardupilot-1125` v2, 600 s dinlenme: geçersiz pencere 0, hız 376,44 Hz, boşta oranı 1,0, `ANOMALY` 0; ama
   **6 FIFO sıfırlaması** (hepsi `misaligned`, 146 düşen örnek, 0 okuma hatası) → `fifo_resets` 0 koşulu kaldı.
 - Süreç CPU'su: aday **%46,65** ↔ aynı oturumdaki `dlpf` %30,83 = **+15,82 puan** (sınır +10) → kaldı. Farkın
-  +13,26 puanı sistem (çekirdek, spidev), +2,56 puanı kullanıcı süresi. v1'de (2026-12-15) fark +36,64 puandı.
+  +13,29 puanı sistem (çekirdek, spidev), +2,54 puanı kullanıcı süresi. v1'de (2026-12-15) fark +36,64 puandı.
 - Öz-test: `rehearsal_summary.py` çıkış **3** (`read_errors=1`) → kaldı. İki 8 Hz bölümü 0,295 / 0,276 s'de
   algılandı, dinlenmede yanlış bölüm 0.
 
 Bilgi (karara girmez): öz-testteki ve `dlpf` referansındaki tek okuma hatası, ilk örnekten ≈ 0,34 s önceki bir
 açılış olayıdır (FIFO sayısı 672 / 564 bayt > 512, 0 düşen örnek); sürücü bunu açılış boşaltması yerine okuma
 hatası sayıyor (sınıflandırma kusuru, düzeltilmedi). `misaligned` sıfırlamaları `dlpf` referansında da var (bu
-oturumda 4, 2026-12-15'te 2): v2'ye özgü değil, kart/sürücü düzeyinde bir FIFO hizalama sorunu. Bunlar kararı
+oturumda 4; neden yalnızca bu oturum için FIFO olay günlüğüyle doğrulandı; 2026-12-15'te `dlpf`'de 2 sıfırlama vardı,
+nedeni kaydedilmedi): v2'ye özgü değil, büyük olasılıkla kart/sürücü düzeyinde bir FIFO hizalama sorunu. Bunlar kararı
 değiştirmez; CPU ve aday sıfırlama koşulları bağımsız olarak kalıyor.
 
 Sonuç: varsayılan zincir **`dlpf` kalır**; v2 isteğe bağlı durur (`TINY_AERO_CHAIN_IMPL=v2`). Tek deneme kuralı
