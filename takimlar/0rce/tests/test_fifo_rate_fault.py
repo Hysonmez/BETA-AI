@@ -491,9 +491,9 @@ def test_reset_backstep_on_a_near_nominal_chip_invalidates_the_seam():
     assert any(ok for (ok, ph), n in c.items() if ph == {"b"})
 
 
-def test_quarantine_ends_although_frequent_resets_keep_the_rate_window_empty():
-    # after a rate fault, overflow resets every 0.7 s (heavily loaded host) never let a 2 s rate window fill;
-    # the quarantine still ends FIFO_RATE_WINDOW_S after the last fault / backwards step
+def test_quarantine_ends_with_frequent_resets_after_the_fault():
+    # after a rate fault, overflow resets every 0.7 s (heavily loaded host): the rate window continues across the
+    # resets, so a clean 2 s window still ends the quarantine about FIFO_RATE_WINDOW_S after the fault
     prov, sim, clock = _provider(sim_cls=DoublingSim)
     sim.doubled = False
     seq = []
@@ -515,3 +515,87 @@ def test_quarantine_ends_although_frequent_resets_keep_the_rate_window_empty():
     last_suspect = max(t for t, s in seq if s.meta.get("rate_suspect"))
     assert last_suspect < 4.0 + icm.FIFO_RATE_WINDOW_S + 0.5
     assert all(s.valid == VALID_ALL for t, s in seq if t > 8.0 and not s.meta.get("fifo_reset"))
+
+
+# ------------------------------------------------------------------------- 2x with frequent FIFO resets
+def _stalling_sleep(seed, every=0.2, stall=(0.06, 0.15)):
+    """Loaded host: sleep overshoot plus a 60-150 ms stall about every ``every`` s (at 2x the 512-byte FIFO
+    overflows after ~56 ms, so nearly every stall is an overflow reset)."""
+    rng = random.Random(seed)
+
+    def make(clock):
+        nxt = [clock.t + every]
+
+        def sl(dt):
+            extra = rng.expovariate(500.0)
+            if clock.t >= nxt[0]:
+                extra += rng.uniform(*stall)
+                nxt[0] = clock.t + rng.expovariate(1.0 / every)
+            clock.t += max(0.0, dt) + extra
+        return sl
+    return make
+
+
+@pytest.mark.parametrize("seed", [0, 1, 2, 3])
+def test_persistent_double_rate_with_frequent_overflow_resets_is_detected_and_escalates(seed):
+    # Review finding: when every FIFO reset emptied the rate window and the reset backstep removed the lead, a
+    # persistent 2x with an overflow reset every ~0.2 s ran for minutes with one fault and no SensorError. The rate
+    # windows now continue across resets (and the short window catches a 2x before the first detection).
+    clock = SimClock()
+    sim = DoublingSim(clock, seed=1, odr_hz=375.6)
+    prov = Icm20948Provider(Icm20948Config(read_mode="fifo"), transport=sim, clock=clock,
+                            sleep=_stalling_sleep(seed)(clock), settle_sleep=clock.sleep, event_log=False)
+    win = StreamWindower(window=128, stride=32, max_dt=5 * P375)
+    valid_before = valid_after = 0
+    with prov:
+        t0 = clock.t
+        with pytest.raises(SensorError, match="rate faults in a row"):
+            while clock.t - t0 < 60.0:
+                s = prov.read()
+                w = win.push(s)
+                if w is not None and win.last_valid_min == VALID_ALL:
+                    if prov.stats.rate_faults:
+                        valid_after += 1
+                    else:
+                        valid_before += 1
+    ev = [e for e in prov.fifo_events if e["kind"] == "rate_fault"]
+    assert len(ev) == icm.FIFO_RATE_FAULT_LIMIT and prov.stats.fifo_resets > 20  # the resets did come often
+    assert ev[0]["t"] - t0 < 2.5  # detected within a few seconds (before: one fault in 60 s)
+    assert clock.t - t0 < 20.0  # escalated (before: no SensorError in 60 s)
+    assert valid_after == 0  # no valid window after the first detection
+    assert valid_before <= 20  # known gap: the 2x data before the detection is not invalidated afterwards
+
+
+@pytest.mark.parametrize("chip", [375.0, 393.75])
+def test_nominal_chip_with_frequent_overflow_resets_has_no_rate_fault(chip):
+    # the same host load at the nominal frame rate (and +5 %): many overflow resets, no rate fault
+    clock = SimClock()
+    sim = SimIcm20948(clock, seed=1, odr_hz=chip)
+    prov = Icm20948Provider(Icm20948Config(read_mode="fifo"), transport=sim, clock=clock,
+                            sleep=_stalling_sleep(5, every=0.2, stall=(0.06, 0.2))(clock), settle_sleep=clock.sleep,
+                            event_log=False)
+    with prov:
+        got, _ = _read_until(prov, clock, 60.0)
+    assert prov.stats.fifo_resets > 50 and prov.stats.rate_faults == 0
+    assert not any(s.meta.get("rate_suspect") or s.meta.get("rate_fault") for s in got)
+
+
+def test_failed_fifo_reset_after_a_rate_fault_keeps_the_reason_and_counts_once():
+    prov, _, clock = _provider(sim_cls=DoublingSim)
+    orig = prov.reset_fifo
+    calls = {"n": 0}
+
+    def failing_after_fault():
+        if prov.stats.rate_faults and calls["n"] == 0:
+            calls["n"] += 1
+            raise OSError("SPI write failed")
+        orig()
+
+    with prov:
+        prov.reset_fifo = failing_after_fault
+        got, _ = _read_until(prov, clock, 1.0)
+    st = prov.stats
+    assert calls["n"] == 1 and st.rate_faults == 1
+    assert st.fifo_resets == 1 and st.read_errors == 1  # one reset attempt, no second "read_error" resync
+    first = next(s for s in got if s.meta.get("fifo_reset"))
+    assert first.meta["fifo_reset"] == "rate_fault" and first.valid == 0

@@ -28,12 +28,15 @@ altında RT win p99 11,62 ↔ varsayılan 28,60 ms), CPU'nun `yuk_cpu_varsayilan
 çerçeve hızı; yük 65 s'de durdu); yeniden koşu gerekir. O hücredeki "e2e max 0,00" raporlama kusuru `runtime.py`'de
 düzeltildi (karar değişmedi). ADR-0029 / ADR-0030 kart adımları süre nedeniyle atlandı.
 2026-12-17: oturumda bulunan iki ICM-20948 FIFO sürücü kusuru kart dışında düzeltildi (çerçeve hızı ODR'nin
-1,25 katını aşınca ya da zaman çizelgesi saatin 0,5 s ilerisine geçince `rate_faults` + FIFO sıfırlaması +
+1,25 katını aşınca (hız penceresi FIFO sıfırlamalarının üstünden sayılır) ya da zaman çizelgesi saatin 0,5 s
+ilerisine geçince `rate_faults` + FIFO sıfırlaması +
 algılama sonrası veride geçersiz pencereler, 3 ardışıkta ya da 600 s içinde 3 öncü arızasında `SensorError`;
 sıfırlama sonrası saate geri adım, örtüşen çerçeveler geçersiz; 512 bayt üstü açılış sayısı açılış boşaltması;
-[SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §6d). Sınırlar: algılama öncesi ≈ 0,5 s'lik veri geçerli kalır,
+[SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §6d; sürekli 2× simülatörde ≈ 4,6 s'de, sık taşma sıfırlamasıyla
+4,9–12,5 s'de `SensorError`). Sınırlar: algılama öncesi ≈ 0,5–1,8 s'lik veri geçerli kalır,
 ≈ 0,5 s'den kısa 2× algılanmaz, ılımlı kalıcı fazlalıkta etkin eşik ≈ +%6 (boşaltma 8) / ≈ +%4 (boşaltma 12)
-([LIMITATIONS.md](LIMITATIONS.md) md. 33). Nominal ve ≤ +%4 veride çıktı birebir aynı; kartta henüz koşulmadı.
+([LIMITATIONS.md](LIMITATIONS.md) md. 33). Nominal ve ≈ +%5'e (boşaltma 8) / ≈ +%4'e (boşaltma 12) kadar hızlı
+yongalarda çıktı birebir aynı; kartta henüz koşulmadı.
 2026-12-16 kararları değişmez.
 Jüri modeli, ayarlar ve demo videosu değişmedi.
 Video YouTube'a liste dışı yüklendi: https://youtu.be/DUqiuAoEDVY. Teslim son tarihi 20 Aralık 2026 23.59 TSİ.

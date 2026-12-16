@@ -289,6 +289,13 @@ FIFO_RATE_WINDOW_S = 2.0  # delivered frames are counted over at least this much
 FIFO_RATE_FAULT_RATIO = 1.25  # delivered rate above this multiple of the nominal ODR -> rate fault
 FIFO_RATE_FAULT_LEAD_S = 0.5  # timeline ahead of the clock by more than this (or 24 + drain periods) -> rate fault
 FIFO_RATE_FAULT_LIMIT = 3  # rate faults in a row without a clean rate window in between -> SensorError
+# The rate windows count across FIFO resets: every drain adds its frames and the host time since the previous drain
+# (after a FIFO reset: since just before the reset; the first drain after open() / a start-up flush is not counted),
+# so frequent overflow resets (a loaded host and a 2x FIFO) no longer keep the window from filling.
+FIFO_RATE_FAST_WINDOW_S = 0.75  # short window (or 24 periods if longer), only for the first detection outside a
+FIFO_RATE_FAST_RATIO = 1.75  # quarantine: a rate above this multiple of the ODR over it is a fault at once
+# A quarantine without a clean rate window ends only after this much host time without a fault / backwards step:
+FIFO_RATE_QUARANTINE_MAX_S = 4.0
 # The lead trigger is the tighter one for a steady excess: the pull-back absorbs at most FIFO_REANCHOR_STEP periods
 # per drain (about +6 % at drain 8, +4 % at drain 12, less with larger drains under host load); above that the lead
 # grows until it trips. Such a chip passes the clean rate window between faults, so lead faults escalate on their own:
@@ -309,6 +316,38 @@ TEMP_OFFSET_C = 21.0
 
 _RAW_STRUCT = struct.Struct(">7h")
 _FIFO_FRAME_STRUCT = struct.Struct(">6h")
+
+
+class _RateWindow:
+    """Frames per host time over the most recent drains that cover at least ``span_min`` seconds. Each drain adds
+    (host time since the previous drain or FIFO reset, frames read); a FIFO reset does not empty it, so the window
+    also fills when overflow resets come every few hundred ms. ``push`` returns the rate once the window is full."""
+
+    __slots__ = ("span_min", "hist", "span", "frames")
+
+    def __init__(self, span_min: float) -> None:
+        self.span_min = span_min
+        self.hist: Deque[Tuple[float, int]] = deque()
+        self.span = 0.0
+        self.frames = 0
+
+    def clear(self) -> None:
+        self.hist.clear()
+        self.span = 0.0
+        self.frames = 0
+
+    def push(self, dt: float, n: int) -> Optional[float]:
+        hist = self.hist
+        hist.append((dt, n))
+        self.span += dt
+        self.frames += n
+        while len(hist) >= 2 and self.span - hist[0][0] >= self.span_min:
+            old_dt, old_n = hist.popleft()
+            self.span -= old_dt
+            self.frames -= old_n
+        if self.span >= self.span_min:
+            return self.frames / self.span
+        return None
 
 
 class RawBurst:
@@ -516,9 +555,11 @@ class Icm20948Provider(SensorProvider):
         self._gap_reason: Optional[str] = None  # set by a FIFO reset; labels the next sample
         self.startup_flushes = 0  # FIFO full before the first sample was delivered (see _drain_fifo)
         self._startup_flag = False
-        # frame-rate plausibility (see _drain_fifo): (host time of a drain, running frame index after it)
-        self._rate_hist: Deque[Tuple[float, int]] = deque()
-        self._rate_window_s = max(FIFO_RATE_WINDOW_S, 64 * self._period)
+        # frame-rate plausibility (see _drain_fifo): frames per host time over sliding windows
+        self._rate_win = _RateWindow(max(FIFO_RATE_WINDOW_S, 64 * self._period))
+        self._rate_fast = _RateWindow(max(FIFO_RATE_FAST_WINDOW_S, 24 * self._period))
+        self._rate_window_s = self._rate_win.span_min
+        self._rate_seg_t: Optional[float] = None  # host time of the previous drain (or reset); None -> not counted
         self._rate_lead_limit = max(FIFO_RATE_FAULT_LEAD_S,
                                     (2 * FIFO_REANCHOR_PERIODS + self.config.fifo_drain_samples) * self._period)
         self._rate_streak = 0  # rate faults since the last clean rate window
@@ -632,7 +673,7 @@ class Icm20948Provider(SensorProvider):
         self._gap_reason = None
         self.startup_flushes = 0
         self._startup_flag = False
-        self._rate_hist.clear()
+        self._rate_clear()
         self._rate_streak = 0
         self._rate_quarantine = False
         self._rate_evidence_t = -math.inf
@@ -1037,12 +1078,16 @@ class Icm20948Provider(SensorProvider):
         self._gap_reason = reason
         self._t_anchor = None
         self._partial_cycles = 0
-        self._rate_hist.clear()
+        if reason == "rate_fault":
+            self._rate_clear()  # the next rate window is new evidence, not the frames that tripped this fault
+        self._rate_seg_t = None  # stays None (next drain not counted) if the reset fails
         self._last_frame_clock = self._clock()
         self.stats.fifo_resets += 1
         if self.event_log:
             self._log_event("fifo_reset", reason=reason, **ctx)
+        t_r = self._clock()  # before the reset: the frames of the next drain came after it (rate never overstated)
         self.reset_fifo()
+        self._rate_seg_t = t_r
 
     def _drain_fifo(self) -> None:
         """One drain cycle: overflow check, count, read every complete frame, timestamp, queue the samples.
@@ -1066,18 +1111,21 @@ class Icm20948Provider(SensorProvider):
         invalid instead of stitching two time bases together without a visible gap.
 
         Rate plausibility: the frames delivered over the last FIFO_RATE_WINDOW_S of host time must not exceed
-        FIFO_RATE_FAULT_RATIO x ODR, and the timeline must not lead the clock by more than the lead limit. A
-        violation is a sensor fault (``stats.rate_faults``, FIFO event ``rate_fault``): every frame of the burst is
-        flagged invalid (meta ``rate_fault``), the FIFO is reset (reason ``rate_fault``) and re-anchored to the
-        clock, and every frame stays flagged invalid (meta ``rate_suspect``) during a quarantine: until a clean rate
-        window, or until FIFO_RATE_WINDOW_S of host time without a fault or a backwards step (so FIFO resets that
-        keep the rate window from filling cannot hold it forever). In quarantine a timeline ahead of the clock
-        steps back at once (meta ``timestamp_backstep``). FIFO_RATE_FAULT_LIMIT faults in a row without a clean
-        rate window raise SensorError, and so do FIFO_LEAD_FAULT_LIMIT lead faults within
-        FIFO_LEAD_FAULT_HORIZON_S (a chip a few per cent too fast passes the rate window but keeps tripping the
-        lead check). Nominal-rate data never trips it. Not covered: frames delivered before the first detection
-        are not invalidated afterwards, and an excess too short to build the lead limit (about 0.5 s of 2x) is
-        not detected at all.
+        FIFO_RATE_FAULT_RATIO x ODR, and the timeline must not lead the clock by more than the lead limit; outside a
+        quarantine, also not FIFO_RATE_FAST_RATIO x ODR over the last FIFO_RATE_FAST_WINDOW_S. The rate windows
+        continue across FIFO resets (each drain counts its frames over the host time since the previous drain or
+        since just before the reset; see _RateWindow), so overflow resets every few hundred ms - which also step a
+        leading timeline back - cannot hide a persistent excess. A violation is a sensor fault
+        (``stats.rate_faults``, FIFO event ``rate_fault``): every frame of the burst is flagged invalid (meta
+        ``rate_fault``), the rate windows are emptied, the FIFO is reset (reason ``rate_fault``) and re-anchored to
+        the clock, and every frame stays flagged invalid (meta ``rate_suspect``) during a quarantine: until a clean
+        rate window, or until FIFO_RATE_QUARANTINE_MAX_S of host time without a fault or a backwards step. In
+        quarantine a timeline ahead of the clock steps back at once (meta ``timestamp_backstep``).
+        FIFO_RATE_FAULT_LIMIT faults in a row without a clean rate window raise SensorError, and so do
+        FIFO_LEAD_FAULT_LIMIT lead faults within FIFO_LEAD_FAULT_HORIZON_S (a chip a few per cent too fast passes
+        the rate window but keeps tripping the lead check). Nominal-rate data never trips it. Not covered: frames
+        delivered before the first detection are not invalidated afterwards, and an excess too short to build the
+        lead limit or fill the short window (about 0.5 s of 2x) is not detected at all.
         A FIFO count above FIFO_SIZE before the first sample goes through the start-up flush."""
         p = self._period
         if self._bank != 0:
@@ -1113,7 +1161,7 @@ class Icm20948Provider(SensorProvider):
                     self._log_event("startup_flush", since_prev_drain_ms=self._evt_since)
                 self._t_anchor = None
                 self._partial_cycles = 0
-                self._rate_hist.clear()
+                self._rate_clear()
                 self._last_frame_clock = self._clock()
                 self.reset_fifo()
                 return
@@ -1204,26 +1252,27 @@ class Icm20948Provider(SensorProvider):
                 self._t_anchor += max(-bound, min(bound, FIFO_SLEW_GAIN * err))
         self._last_target = target
 
-        # frame-rate plausibility over a sliding host-time window (state restarts at every FIFO reset)
-        hist = self._rate_hist
-        total = self._fifo_index + n
-        hist.append((t_b, total))
-        win = self._rate_window_s
-        while len(hist) >= 2 and t_b - hist[1][0] >= win:
-            hist.popleft()
-        span = t_b - hist[0][0]
-        if span >= win:
-            rate = (total - hist[0][1]) / span
-            if rate > FIFO_RATE_FAULT_RATIO * self.config.odr_hz:
-                if fault is None:
-                    fault = {"cause": "rate"}
-                fault["rate_hz"] = round(rate, 3)
-            elif fault is None:
-                self._rate_streak = 0  # a clean rate window: the fault (if any) is over
-                self._rate_quarantine = False
-        if fault is None and self._rate_quarantine and t_b - self._rate_evidence_t >= win:
-            # no fault and no backwards step for a whole rate window, even if FIFO resets kept the rate window
-            # itself from filling: the quarantine ends (the streak does not: only a clean rate window clears it)
+        # frame-rate plausibility over sliding windows of host time that continue across FIFO resets (see
+        # _RateWindow; without resets the long window is the frame count between its oldest and newest drain)
+        if self._rate_seg_t is not None:
+            dt = t_b - self._rate_seg_t
+            odr = self.config.odr_hz
+            rate = self._rate_win.push(dt, n)
+            fast_rate = self._rate_fast.push(dt, n)
+            if rate is not None:
+                if rate > FIFO_RATE_FAULT_RATIO * odr:
+                    if fault is None:
+                        fault = {"cause": "rate"}
+                    fault["rate_hz"] = round(rate, 3)
+                elif fault is None:
+                    self._rate_streak = 0  # a clean rate window: the fault (if any) is over
+                    self._rate_quarantine = False
+            if fault is None and fast_rate is not None and not self._rate_quarantine and fast_rate > FIFO_RATE_FAST_RATIO * odr:
+                fault = {"cause": "rate", "rate_hz": round(fast_rate, 3), "window_s": self._rate_fast.span_min}
+        self._rate_seg_t = t_b
+        if fault is None and self._rate_quarantine and t_b - self._rate_evidence_t >= FIFO_RATE_QUARANTINE_MAX_S:
+            # no fault and no backwards step for FIFO_RATE_QUARANTINE_MAX_S although no clean rate window came
+            # (only if nearly every drain starts a new reset segment): the quarantine ends (the streak does not)
             self._rate_quarantine = False
         # markers for every frame of this burst (see the docstring); empty for a normal burst
         meta_all: Dict[str, object] = {}
@@ -1279,6 +1328,12 @@ class Icm20948Provider(SensorProvider):
         if fault is not None:
             self._rate_fault(fault, n)
 
+    def _rate_clear(self) -> None:
+        """Empty the rate windows; the next drain is not counted."""
+        self._rate_win.clear()
+        self._rate_fast.clear()
+        self._rate_seg_t = None
+
     def _mark_backstep(self, t_b: float) -> None:
         """A backwards time step: frames up to the old newest timestamp (and the burst that passes it) get the
         ``backstep_overlap`` marker; in quarantine it is also evidence that the excess rate persists."""
@@ -1317,7 +1372,15 @@ class Icm20948Provider(SensorProvider):
                 f"ICM-20948: {len(leads)} FIFO lead faults within {FIFO_LEAD_FAULT_HORIZON_S:.0f} s ({fault}): the "
                 f"chip delivers frames persistently faster than its configured ODR ({self.config.odr_hz:.1f} Hz)"
             )
-        self._fifo_resync("rate_fault")
+        try:
+            self._fifo_resync("rate_fault")
+        except OSError as exc:
+            # the FIFO reset itself failed: the reason stays rate_fault (no second resync, fifo_resets counted once);
+            # the next drain anchors to the clock again and sees a misaligned count or an overflow if needed
+            self.stats.read_errors += 1
+            self._bank = None
+            if self.event_log:
+                self._log_event("read_error", error=str(exc))
 
     # ------------------------------------------------------------------ ADR-0027 fast drain I/O
     _TX_STATUS = bytes([REG_INT_STATUS_2 | READ_FLAG, 0])
