@@ -2,8 +2,8 @@
 # Board gate on the T3-GEM-O1 in one go (PERSEMBE §1-§5 + latency + optional hall calibration). Run as ROOT.
 # Normally started by the PC script staging/_wsl/kart_hazirla.sh, which copies everything into $GELEN first:
 #   sudo bash kart_kontrol.sh --gelen ~/kn_kurulum [--repo /root/challenge-01] [--kayit ~/kn_kurulum/kayit]
-# $GELEN holds: kn.bundle (git bundle) and/or kn_repo.tar.gz (git archive), referans_tahminler.csv (PC host-emulation
-# predictions of the same commit), beklenen_baslik.txt (net.bin header hex from the compile summary).
+# $GELEN holds: kn.bundle (git bundle) and/or kn_repo.tar.gz (git archive), referans_tahminler.csv + referans_sonuc.json
+# (PC host-emulation predictions/result of the same model), beklenen_baslik.txt (net.bin header hex from the compile summary).
 # Results: $GELEN/sonuc/ (kart_kontrol.log, ozet.txt, kart_gecikme.json, jury outputs, prediction comparison).
 # Never deletes: an existing repo folder is moved to <repo>.onceki-<timestamp>.
 set -uo pipefail
@@ -104,8 +104,32 @@ if [ -n "$SD" ]; then
     cp -r "$SD" "$SON/jury_sonuclar"
     cat "$SD"/ozet.csv; cat "$SD"/kulaknobet/durum.json 2>/dev/null; cat "$SD"/kulaknobet/cikti/sonuc.json 2>/dev/null
     grep -E "provider in use|TIDL session|WARNING|MISMATCH|configuration|\[sonuc\]|bitti" "$SD"/kulaknobet/calistirma.log
-    grep -q '"basarili"' "$SD"/kulaknobet/durum.json 2>/dev/null && sonuc "jury run (calistir.py)" "basarili" || sonuc "jury run (calistir.py)" "FAIL (durum.json)"
-    python3 -c "import json,sys; e=json.load(open(sys.argv[1]))['ek_metrikler']; print('tidl_aktif', e.get('tidl_aktif'), 'yapilandirma_uyumu', e.get('yapilandirma_uyumu'), 'tidl_hizlanma_x', e.get('tidl_hizlanma_x'))" "$SD"/kulaknobet/cikti/sonuc.json | tee -a "$OZET"
+    # "basarili" only means a schema-valid sonuc.json was written (it is, even when evaluation crashed with metric 0):
+    # PASS needs samples, TIDL active, consistent config and the same metric as the PC reference
+    python3 - "$SD/kulaknobet/durum.json" "$GELEN/referans_sonuc.json" <<'EOF' | tee -a "$OZET"
+import json, sys
+d = json.load(open(sys.argv[1]))
+s = d.get("sonuc") or {}
+e = s.get("ek_metrikler") or {}
+try:
+    ref = json.load(open(sys.argv[2]))["metrik_degeri"]
+except OSError:
+    ref = None
+sorun = []
+if d.get("durum") != "basarili":
+    sorun.append(f"durum {d.get('durum')}: {d.get('hata')}")
+if not s.get("ornek_sayisi"):
+    sorun.append("0 samples (evaluation crashed? read calistirma.log)")
+if e.get("tidl_aktif") != 1:
+    sorun.append("tidl_aktif != 1 (ran on CPU)")
+if e.get("yapilandirma_uyumu") != 1:
+    sorun.append("yapilandirma_uyumu != 1 (model/esik/normalizasyon ids differ)")
+if ref is not None and abs(s.get("metrik_degeri", 0) - ref) > 0.005:
+    sorun.append(f"metric {s.get('metrik_degeri')} != PC reference {ref}")
+print(f"{'jury run (calistir.py)':34s} {'OK' if not sorun else 'FAIL ' + '; '.join(sorun)}")
+print(f"{'  jury numbers':34s} F1 {s.get('metrik_degeri')} n {s.get('ornek_sayisi')} calistirma_sn {d.get('calistirma_sn')} "
+      f"gecikme {s.get('gecikme_ort_ms')}/{s.get('gecikme_p95_ms')} ms tidl_hizlanma_x {e.get('tidl_hizlanma_x')}")
+EOF
 else
     sonuc "jury run (calistir.py)" "FAIL no sonuclar/ folder"
 fi

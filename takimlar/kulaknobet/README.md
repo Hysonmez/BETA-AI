@@ -5,7 +5,7 @@ bir CNN ile "drone / arka plan" olarak sınıflandıran ve drone duyduğunda ala
 
 > **Durum (17 Aralık):** model eğitildi, TIDL'ye derlendi ve PC'de TIDL emülasyonuyla doğrulandı. Kart üzerindeki
 > ölçümler (gecikme, FPS, TIDL hızlanması), kendi salon kayıtlarımız, düzenek fotoğrafı ve demo videosu kart
-> geldiğinde eklenecek.
+> geldiğinde eklenecek. Kısa teknik rapor: [docs/teknik_rapor.md](docs/teknik_rapor.md).
 
 ## Problem ve kullanım senaryosu
 
@@ -125,6 +125,7 @@ ayarlanmadı.
 Dürüst değerlendirme: jüri test seti şu an yalnızca en kolay kaynaktan (ITU ARIS) geliyor; asıl zorluk başka bir
 mekân ve mikrofona genellemedir. DJI Flip'te hedefimiz pencere başına en fazla %2 yanlış pozitifti; gerçekleşen
 %15,5. Eşik yalnızca 4 DJI doğrulama arka plan kaydında belirlendi ve yeni kayıtlara genellenmedi (doğrulamada %1,9).
+Yanlış pozitifler kayıtlara eşit dağılmıyor: kampüs kapısı kaydı 5/120 (%4), iki tarihsiz oturum 18/40 ve 8/40.
 Bir önceki modelde (full_01) DJI arka planındaki yanlış pozitif %50 idi; spektrogramlarda pervane harmoniği
 olmayan trafik/rüzgâr sesleri "drone" sayılıyordu (mekân kısayolu). Kaynak dengeli örnekleme ve kaynağa duyarlı eşik
 ile %15,5'e indi; tamamen çözülmedi. Sonraki adım: kendi salonumuzda uçuş öncesi drone kapalı kayıtla eşik
