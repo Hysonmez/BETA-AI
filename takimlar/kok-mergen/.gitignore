@@ -1,0 +1,12 @@
+# Ham ve işlenmiş eğitim verisi (repoyu şişirmemek için)
+data/
+training/data/
+training/runs/
+training/*.pt
+*.pt
+*.pth
+
+# Python önbellekleri
+__pycache__/
+*.pyc
+.pytest_cache/

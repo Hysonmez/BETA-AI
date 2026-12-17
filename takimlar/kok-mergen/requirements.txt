@@ -1,0 +1,4 @@
+# T3 Gemstone OS (t3-gem-o1-edgeai 11.0) içinde hazır gelen t3-onnxruntime (TIDLExecutionProvider)
+# ve sistem paketlerini ezmemek için yalnızca gerekli çıkarım bağımlılığı sabitlenmiştir.
+# Eğitim bağımlılıkları (torch, torchvision, albumentations, scikit-learn) yalnızca geliştirme/Colab ortamındadır.
+opencv-python-headless==4.10.0.84
