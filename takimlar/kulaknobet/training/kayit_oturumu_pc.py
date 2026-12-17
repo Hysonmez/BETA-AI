@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import csv
 import datetime as dt
+import json
 import queue
 import re
 import sys
@@ -35,6 +36,9 @@ import numpy as np
 BURASI = Path(__file__).resolve().parent
 sys.path.insert(0, str(BURASI.parent / "src"))
 import mic_test  # noqa: E402
+import ozellik  # noqa: E402
+
+sys.path.insert(0, str(BURASI))
 
 SR = 48000
 KOLONLAR = ("id,date,venue,type,distance,file,device,sample_rate,gain,start_time,duration_s,peak_dbfs,clip_ratio,"
@@ -66,11 +70,25 @@ def cihaz_bul(sd, ad: str | None) -> tuple[int, str, str]:
     return i, n, api
 
 
+def cikis_bul(sd, ad: str | None) -> tuple[int, str, int]:
+    """(index, name, default rate) of an OUTPUT device for playback; WASAPI preferred."""
+    apiler = sd.query_hostapis()
+    adaylar = []
+    for i, d in enumerate(sd.query_devices()):
+        if d["max_output_channels"] < 1 or (ad and ad.lower() not in d["name"].lower()):
+            continue
+        adaylar.append((0 if "WASAPI" in apiler[d["hostapi"]]["name"] else 1, i, d["name"], int(d["default_samplerate"])))
+    if not adaylar:
+        raise SystemExit(f"no output device matching {ad!r}; see --listele")
+    _, i, n, sr = sorted(adaylar)[0]
+    return i, n, sr
+
+
 def listele(sd) -> None:
     apiler = sd.query_hostapis()
     for i, d in enumerate(sd.query_devices()):
-        if d["max_input_channels"] > 0:
-            print(f"{i:3d}  {d['name'][:60]:60s} {apiler[d['hostapi']]['name']:22s} default {d['default_samplerate']:.0f} Hz")
+        tur = ("in " if d["max_input_channels"] > 0 else "") + ("out" if d["max_output_channels"] > 0 else "")
+        print(f"{i:3d}  {tur:6s} {d['name'][:56]:56s} {apiler[d['hostapi']]['name']:22s} default {d['default_samplerate']:.0f} Hz")
 
 
 def akis_ac(sd, idx: int, api: str, geri):
@@ -109,6 +127,25 @@ def kaydet(a, sd) -> int:
         dosya, i = dizin / f"{taban}_{i:02d}.wav", i + 1
     olay = dosya.with_name(dosya.stem + ".olaylar.csv")
 
+    oynat, hop_adi = None, ""
+    if a.liste or a.sessiz_oynat:
+        hop_idx, hop_adi, hop_sr = cikis_bul(sd, a.hoparlor)
+        if a.liste:
+            import yeniden_kayit
+            liste = Path(a.liste).expanduser()
+            meta = json.loads((liste / "liste.json").read_text(encoding="utf-8"))
+            if yeniden_kayit.sha256(liste / "liste.wav") != meta["sha256"]:
+                raise SystemExit("liste.wav sha256 does not match liste.json: copy the whole playlist folder again")
+            x16, sr16 = ozellik.wav_oku(liste / "liste.wav")
+            sinyal = ozellik.yeniden_ornekle(x16, sr16, hop_sr) if sr16 != hop_sr else x16
+            a.sure = int(np.ceil(len(x16) / sr16 + 2 * a.bekleme_s + 5))
+            print(f"== re-recording: playlist {len(x16) / sr16 / 60:.1f} min on '{hop_adi}' at {hop_sr} Hz; "
+                  f"recording {a.sure} s")
+        else:
+            sinyal = np.zeros(int(hop_sr * (a.sure + 2 * a.bekleme_s)), dtype=np.float32)
+            print(f"== speaker ON playing digital silence on '{hop_adi}' (room tone)")
+        oynat = (hop_idx, hop_sr, np.ascontiguousarray(sinyal, dtype=np.float32))
+
     kuyruk: queue.Queue = queue.Queue()
     sayac = {"n": 0}
     durum = {"hata": None}
@@ -137,6 +174,9 @@ def kaydet(a, sd) -> int:
     bas_iso = dt.datetime.now().astimezone().isoformat(timespec="seconds")
     akis, mod = akis_ac(sd, idx, api, geri)
     threading.Thread(target=klavye, daemon=True).start()
+    if oynat:
+        time.sleep(a.bekleme_s if a.liste else 0)       # a few seconds of room before the start chirp
+        sd.play(oynat[2], samplerate=oynat[1], device=oynat[0])
     hedef, son_rapor = a.sure * SR, time.monotonic()
     tepe_sn = 0
     try:
@@ -158,6 +198,8 @@ def kaydet(a, sd) -> int:
     finally:
         akis.stop()
         akis.close()
+        if oynat:
+            sd.stop()
     if durum["hata"]:
         print(f"[uyari] audio driver reported: {durum['hata']} (overflow = samples lost; check the WAV)")
     with open(olay, "w", encoding="utf-8", newline="") as fo:
@@ -171,9 +213,21 @@ def kaydet(a, sd) -> int:
           f"{'|'.join(r['bayraklar'])}, audio path {mod}")
     if r["tepe_dbfs"] > -3:
         print("!! peak above -3 dBFS: lower the gain BEFORE the next session of this hall (then keep it fixed)")
-    if a.tur != "hall-bg" and not olaylar:
+    if a.mekan.startswith("hall") and a.tur != "hall-bg" and not a.liste and not olaylar:
         print("!! flight-type recording without ENTER presses: salon_kalibrasyon.py will refuse it "
               "(add the toggles to the .olaylar.csv by hand if you noted the times)")
+    olay_adi, plan, notlar = olay.name, a.split_plan, f"recorder=pc-{mod}"
+    if a.liste:
+        import yeniden_kayit
+        h = yeniden_kayit.hizala(dosya, Path(a.liste).expanduser(), dosya.with_suffix(""))
+        olay.unlink(missing_ok=True)                     # labels come from the aligned playlist, not ENTER presses
+        olay_adi, plan = dosya.stem + ".etiketler.csv", "train"
+        notlar += f";speaker={hop_adi.replace(',', ' ')};aligned={h['guvenilir']}"
+        if not h["guvenilir"]:
+            print("!! alignment NOT reliable: kendi_veri_hazirla.py will skip this recording (raise the volume, "
+                  "make sure both chirps are recorded) - redo the run")
+    elif a.sessiz_oynat:
+        notlar += f";speaker-silence={hop_adi.replace(',', ' ')}"
     csv_yol = dizin / "sessions.csv"
     yeni = not csv_yol.exists()
     with open(csv_yol, "a", encoding="utf-8", newline="") as fo:
@@ -182,8 +236,8 @@ def kaydet(a, sd) -> int:
             wr.writerow(KOLONLAR)
         wr.writerow([dosya.stem, dt.date.today().isoformat(), a.mekan, a.tur, a.mesafe, dosya.name,
                      f"{cihaz_adi} ({api})", r["ornekleme_hz"], a.kazanc or "unknown", bas_iso, r["sure_s"],
-                     r["tepe_dbfs"], r["kirpilma_orani"], olay.name, "",
-                     f"recorder=pc-{mod};{(a.not_ or '').replace(',', ';')}"])
+                     r["tepe_dbfs"], r["kirpilma_orani"], olay_adi, plan,
+                     f"{notlar};{(a.not_ or '').replace(',', ';')}"])
     print(f"row appended to {csv_yol}")
     return 0
 
@@ -224,6 +278,13 @@ def main() -> int:
     ap.add_argument("--kazanc", default="", help="the fixed mic level you set, e.g. win-60")
     ap.add_argument("--dizin", default=str(Path.home() / "kulaknobet_kayit"))
     ap.add_argument("--not", dest="not_", default="")
+    ap.add_argument("--split-plan", default="", choices=("", "train", "val", "test", "ayri"),
+                    help="sessions.csv split_plan: test = FA/h set; ayri = held out of training (hall-A a02)")
+    ap.add_argument("--liste", help="re-recording mode: playlist folder (liste.wav/.csv/.json); plays it on "
+                    "--hoparlor while recording, then aligns labels (type rerecord, train only)")
+    ap.add_argument("--hoparlor", help="part of the OUTPUT device name for --liste / --sessiz-oynat")
+    ap.add_argument("--sessiz-oynat", action="store_true", help="speaker ON playing digital silence (room tone)")
+    ap.add_argument("--bekleme-s", type=float, default=3.0, help="silence before/after the playlist")
     a = ap.parse_args()
     sd = sd_yukle()
     if a.listele:
@@ -232,6 +293,8 @@ def main() -> int:
     if a.sinama:
         a.sure = a.sure or 20
         return sinama(a, sd)
+    if a.liste:
+        a.tur, a.sure = "rerecord", a.sure or 1      # duration comes from the playlist
     eksik = [k for k in ("oturum", "tur", "mekan", "sure") if not getattr(a, k)]
     if eksik:
         ap.error("missing " + ", ".join("--" + k for k in eksik))

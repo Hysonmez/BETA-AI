@@ -43,6 +43,25 @@ PROV=$(python3 -c "import onnxruntime as o; print(o.__file__, o.__version__, o.g
 echo "$PROV"; python3 -c "import numpy; print('numpy', numpy.__version__)"
 echo "$PROV" | grep -q TIDLExecutionProvider && sonuc "TIDL provider available" "OK" || sonuc "TIDL provider available" "FAIL"
 which git arecord amixer gpioinfo unshare ip 2>&1 | sed 's/^/  /'
+# the jury venv (calistir.py: python3 -m venv --system-site-packages --without-pip) must see numpy, or
+# degerlendir.py crashes and still writes a "valid" sonuc.json with metric 0 (seen in the 17 Dec WSL rehearsal)
+JV=$(mktemp -d)
+if python3 -m venv --system-site-packages --without-pip "$JV/v" 2>/dev/null; then
+    if "$JV/v/bin/python3" -c "import numpy; print('jury-venv numpy', numpy.__version__, numpy.__file__)"; then
+        sonuc "numpy in a jury-style venv" "OK"
+    else
+        NV=$(python3 -c "import numpy; print(numpy.__version__)" 2>/dev/null || echo "?")
+        sonuc "numpy in a jury-style venv" "FAIL -> add 'numpy==$NV' to requirements.txt, commit, rerun kart_hazirla.sh"
+    fi
+    if "$JV/v/bin/python3" -c "import onnxruntime as o; print('jury-venv onnxruntime', o.__file__, o.get_available_providers())"; then
+        sonuc "TI onnxruntime in jury venv" "OK"
+    else
+        sonuc "TI onnxruntime in jury venv" "FAIL (system t3-onnxruntime not visible; NEVER pip-install onnxruntime)"
+    fi
+else
+    sonuc "jury-style venv" "FAIL python3 -m venv (python3-venv missing?)"
+fi
+rm -rf "$JV"
 
 adim "1. fresh repo from the PC (jury-like)"
 if [ -e "$REPO" ]; then
@@ -128,6 +147,7 @@ if ref is not None and abs(s.get("metrik_degeri", 0) - ref) > 0.005:
     sorun.append(f"metric {s.get('metrik_degeri')} != PC reference {ref}")
 print(f"{'jury run (calistir.py)':34s} {'OK' if not sorun else 'FAIL ' + '; '.join(sorun)}")
 print(f"{'  jury numbers':34s} F1 {s.get('metrik_degeri')} n {s.get('ornek_sayisi')} calistirma_sn {d.get('calistirma_sn')} "
+      f"(PC TIDL emulation 287-362 s; limit 1800 s) "
       f"gecikme {s.get('gecikme_ort_ms')}/{s.get('gecikme_p95_ms')} ms tidl_hizlanma_x {e.get('tidl_hizlanma_x')}")
 EOF
 else

@@ -148,3 +148,21 @@ def test_gercek_onnx_cpu(monkeypatch, ortam):
     _calistir(monkeypatch, ["--test-seti", str(test_seti), "--cikti", str(cikti), "--takim", str(takim)])
     veri = _dogrula(cikti)
     assert veri["ornek_sayisi"] == 16 and veri["ek_metrikler"]["model_gecikme_ort_ms"] > 0
+
+
+def test_kaynak_metrikleri(monkeypatch, ortam):
+    """kaynaklar.csv -> per-source numeric ek_metrikler; schema stays valid; headline = pooled."""
+    test_seti, takim, cikti = ortam
+    (takim / "model" / "model.onnx").write_bytes(b"sahte")
+    dosyalar = sorted(p.relative_to(test_seti).as_posix() for p in (test_seti / "ornekler").rglob("*.wav"))
+    satir = ["dosya,sinif,kaynak,lisans,grup,kaynak_dosya,baslangic_ornek"]
+    for i, d in enumerate(dosyalar):
+        satir.append(f"{d},{d.split('/')[1]},{'itu_aris' if i % 2 else 'dji_flip'},CC BY 4.0,g,x.wav,0")
+    (test_seti / "kaynaklar.csv").write_text("\n".join(satir) + "\n")
+    import cikarim
+    monkeypatch.setattr(cikarim, "Cikarici", SahteCikarici)
+    _calistir(monkeypatch, ["--test-seti", str(test_seti), "--cikti", str(cikti), "--takim", str(takim)])
+    ek = _dogrula(cikti)["ek_metrikler"]
+    assert ek["pencere_itu_aris"] + ek["pencere_dji_flip"] == 16
+    for k in ("itu_aris", "dji_flip"):
+        assert 0.0 <= ek[f"f1_{k}"] <= 1.0 and 0.0 <= ek[f"yanlis_pozitif_orani_{k}"] <= 1.0

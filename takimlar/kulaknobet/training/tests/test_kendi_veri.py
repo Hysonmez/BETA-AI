@@ -106,3 +106,21 @@ def test_sessions_device_comma(tmp_path):
     (tmp_path / "bozuk.csv").write_text(kol + "a,b,c\n")
     with pytest.raises(SystemExit):
         kv.sessions_oku(tmp_path / "bozuk.csv")
+
+
+def test_ayri_disarida(tmp_path):
+    """split_plan=ayri (held-out hall-A drone-off recording) never reaches the manifest."""
+    k = tmp_path / "kayit"; k.mkdir()
+    x = (0.05 * np.random.default_rng(1).standard_normal(48000 * 20)).astype(np.float32)
+    for ad in ("a00_hall-bg_na", "a02_hall-bg_na"):
+        o.wav_yaz(k / f"{ad}.wav", x, 48000)
+        (k / f"{ad}.olaylar.csv").write_text("zaman_s,olay\n")
+    kol = ("id,date,venue,type,distance,file,device,sample_rate,gain,start_time,duration_s,peak_dbfs,clip_ratio,"
+           "events_file,split_plan,notes\n")
+    (k / "sessions.csv").write_text(kol
+        + 'a00_hall-bg_na,2026-12-17,hall-a,hall-bg,na,a00_hall-bg_na.wav,"hw:1,0",48000,60%,t,20,-20,0,a00_hall-bg_na.olaylar.csv,,\n'
+        + 'a02_hall-bg_na,2026-12-17,hall-a,hall-bg,na,a02_hall-bg_na.wav,"hw:1,0",48000,60%,t,20,-20,0,a02_hall-bg_na.olaylar.csv,ayri,\n')
+    subprocess.run([sys.executable, str(KOK / "training" / "kendi_veri_hazirla.py"), "--kayit", str(k),
+                    "--cikis", str(tmp_path / "own")], check=True)
+    rows = list(csv.DictReader(open(tmp_path / "own" / "manifest.csv")))
+    assert rows and all("a02" not in r["group"] for r in rows) and any("a00" in r["group"] for r in rows)

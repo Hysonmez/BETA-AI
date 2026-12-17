@@ -31,6 +31,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ozellik  # noqa: E402
 
 W = ozellik.PENCERE
@@ -114,6 +115,43 @@ def dji_ekle(y: Yazici, dji: Path, n_drone: int, n_arka: int) -> None:
             y.pencere(etiket, ad, dji / r["file"], bas, {"kaynak": "dji_flip", "lisans": "CC BY 4.0", "grup": r["group"]})
 
 
+def own_ekle(y: Yazici, kayit: Path, n_drone: int, n_arka: int, mekan: str = "hall-b") -> list[list]:
+    """Our own HALL B recordings (raw kayit_oturumu*.py folder; never training). type 'continuous' takes with drone
+    events become real continuous clips (surekli/, true labels); every other take of that venue gives 0.96 s windows
+    (drone: fully inside an edge-trimmed interval; background: >= 2 s away from any interval). The two never share a
+    recording (group), so the surekli/ leak guard holds."""
+    from kendi_veri_hazirla import drone_araliklari, sessions_oku
+    satirlar = [r for r in sessions_oku(kayit / "sessions.csv") if r.get("venue", "").lower().startswith(mekan)]
+    if not satirlar:
+        raise SystemExit(f"no {mekan}* recordings in {kayit / 'sessions.csv'}")
+    kenar, guvenlik = 0.5, 2.0
+    adaylar = {"drone": [], "arka_plan": []}
+    etiketler = []
+    for r in sorted(satirlar, key=lambda r: r["id"]):
+        yol = kayit / r["file"]
+        x = y.ses(yol)
+        sure = len(x) / ozellik.SR
+        ar = drone_araliklari(r, kayit, sure) or []
+        meta = {"kaynak": "hall_b", "lisans": "MIT", "grup": f"hall_b_{guvenli(r['id'])}"}
+        if r.get("type") == "continuous" and ar:
+            ad = f"hallb_{guvenli(r['id'])}.wav"
+            ozellik.wav_yaz(y.kok / "surekli" / ad, x)
+            etiketler += [[ad, round(a, 3), round(b, 3), "drone"] for a, b in ar]
+            y.kayit.append({"dosya": f"surekli/{ad}", "sinif": "surekli", "kaynak_dosya": yol.name,
+                            "baslangic_ornek": 0, **meta})
+            continue
+        for k in range(len(x) // W):
+            bas, bit = k * W / ozellik.SR, (k + 1) * W / ozellik.SR
+            if any(a + kenar <= bas and bit <= b - kenar for a, b in ar):
+                adaylar["drone"].append((yol, k * W, meta))
+            elif all(bit <= a - guvenlik or bas >= b + guvenlik for a, b in ar):
+                adaylar["arka_plan"].append((yol, k * W, meta))
+    for etiket, n in (("drone", n_drone), ("arka_plan", n_arka)):
+        for yol, bas, meta in esit_aralikli(adaylar[etiket], n):
+            y.pencere(etiket, f"hallb_{guvenli(yol.stem)}_{bas:08d}", yol, bas, meta)
+    return etiketler
+
+
 def surekli_olustur(y: Yazici, itu: Path, s_d: list, s_a: list, gruplar: dict, on_arka_s: float = 8.0) -> list[list]:
     """Constructed continuous clips: bg snippets + full drone interval + bg snippets (20 ms crossfades)."""
     arka = [itu / r["file"] for g in s_a for r in sorted(gruplar[("arka_plan", g)], key=lambda r: r["file"])]
@@ -164,7 +202,8 @@ KulakNöbet test verisi (ses; resmî biçimlerden "Diğer" kapsamında, biçim b
 - `kaynaklar.csv`: her dosyanın kaynağı, lisansı ve özgün dosyadaki konumu. `atif.md`: atıflar.
 
 Bütün veri eğitimde ve doğrulamada KULLANILMAYAN bölümlerden gelir (ITU ARIS `split_interval_disjoint.json`
-test bölümü; DJI Flip kayıt bazında ayrılmış test kayıtları). Konuşma/insan sesi içermez. FSD50K kullanılmaz.
+test bölümü; DJI Flip kayıt bazında ayrılmış test kayıtları, kayıt başına tek mikrofon kanalı; varsa kendi salon B
+oturumumuz, eğitimde hiç kullanılmayan mekân). Konuşma/insan sesi içermez. FSD50K kullanılmaz.
 {gecici}
 """
 
@@ -186,6 +225,7 @@ ATIF_SATIR = {
                  "Ground-Based Monitoring of Small Drones* (v1.1.0). Zenodo. https://doi.org/10.5281/zenodo.23613504",
                  "CC BY 4.0"),
     "own": ("KulakNöbet takımı kayıtları", "MIT"),
+    "hall_b": ("KulakNöbet takımı kayıtları: eğitimde hiç kullanılmayan salon B oturumu (Boya BY-LM40)", "MIT"),
 }
 
 
@@ -200,6 +240,9 @@ def main() -> int:
     ap.add_argument("--dji-arka", type=int, default=80)
     ap.add_argument("--surekli-drone-grup", type=int, default=3, help="ITU test drone intervals reserved for surekli/")
     ap.add_argument("--surekli-arka-grup", type=int, default=1, help="ITU test background blocks reserved for surekli/")
+    ap.add_argument("--own-kayit", type=Path, help="raw recordings folder (sessions.csv) holding HALL B takes")
+    ap.add_argument("--own-drone", type=int, default=60)
+    ap.add_argument("--own-arka", type=int, default=60)
     ap.add_argument("--sil", action="store_true", help="replace an existing generated test-seti (asks nothing)")
     args = ap.parse_args()
 
@@ -217,6 +260,8 @@ def main() -> int:
     if args.dji and (args.dji / "manifest.csv").is_file():
         dji_ekle(y, args.dji, args.dji_drone, args.dji_arka)
     etiketler = surekli_olustur(y, args.itu, s_d, s_a, gruplar) if s_d and s_a else []
+    if args.own_kayit:
+        etiketler += own_ekle(y, args.own_kayit, args.own_drone, args.own_arka)
     if etiketler:
         with open(kok / "surekli" / "etiketler.csv", "w", encoding="utf-8", newline="\n") as f:
             w = csv.writer(f, lineterminator="\n")
@@ -227,6 +272,8 @@ def main() -> int:
     assert not {r["kaynak"] for r in y.kayit} & YASAK_KAYNAK
     ornek_gr = {r["grup"] for r in y.kayit if r["sinif"] != "surekli"}
     assert not ornek_gr & (set(s_d) | set(s_a)), "surekli/ groups leaked into ornekler/"
+    surekli_gr = {r["grup"] for r in y.kayit if r["sinif"] == "surekli"}
+    assert not ornek_gr & surekli_gr, "a recording is in both surekli/ and ornekler/"
 
     alanlar = ["dosya", "sinif", "kaynak", "lisans", "grup", "kaynak_dosya", "baslangic_ornek"]
     with open(kok / "kaynaklar.csv", "w", encoding="utf-8", newline="\n") as f:
@@ -244,7 +291,7 @@ def main() -> int:
                     "20 ms geçişlerle birleştirilmesi (kurgulanmış sürekli klip)") if etiketler else ""
     (kok / "atif.md").write_text(ATIF.format(satirlar=satirlar, surekli_notu=surekli_notu), encoding="utf-8", newline="\n")
     gecici = ("\n**Geçici sürüm:** kendi kayıtlarımız eklenene kadar yalnızca kamuya açık veriler; `surekli/` klipleri "
-              "kurgulanmıştır (bkz. `atif.md`).\n") if "own" not in kaynaklar else ""
+              "kurgulanmıştır (bkz. `atif.md`).\n") if "hall_b" not in kaynaklar else ""
     (kok / "README.md").write_text(README_TR.format(gecici=gecici), encoding="utf-8", newline="\n")
 
     n_d = sum(1 for r in y.kayit if r["sinif"] == "drone")

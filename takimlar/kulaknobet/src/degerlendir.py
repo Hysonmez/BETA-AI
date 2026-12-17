@@ -110,6 +110,35 @@ def test_dosyalari(test_seti: Path) -> tuple[list[str], list[tuple[Path, int]]]:
     return siniflar, dosyalar
 
 
+def kaynak_metrikleri(test_seti: Path, satirlar: list, esik: float) -> dict:
+    """Per-source window metrics from test-seti/kaynaklar.csv (dosya -> kaynak), as numeric ek_metrikler keys:
+    pencere_<k>, and where the source has drones f1_/duyarlilik_<k>, where it has background yanlis_pozitif_orani_<k>,
+    with both dengeli_dogruluk_<k>. Empty dict when there is no kaynaklar.csv (the headline metric is unaffected)."""
+    yol = test_seti / "kaynaklar.csv"
+    if not yol.is_file():
+        return {}
+    with open(yol, encoding="utf-8", newline="") as f:
+        harita = {r["dosya"].strip(): r.get("kaynak", "").strip() for r in csv.DictReader(f)}
+    gruplar: dict[str, list] = {}
+    for dosya, etiket, pd, *_ in satirlar:
+        k = "".join(c if c.isalnum() else "_" for c in harita.get(dosya, "bilinmiyor").lower()) or "bilinmiyor"
+        gruplar.setdefault(k, []).append((etiket, pd))
+    ek = {}
+    for k, v in sorted(gruplar.items()):
+        y = np.array([e for e, _ in v])
+        m = ozet_metrikler(y, np.array([p for _, p in v]), esik)
+        ek[f"pencere_{k}"] = float(len(v))
+        if y.sum():
+            ek[f"f1_{k}"], ek[f"duyarlilik_{k}"] = m["f1"], m["duyarlilik"]
+        if (y == 0).sum():
+            ek[f"yanlis_pozitif_orani_{k}"] = m["yanlis_pozitif_orani"]
+        if y.sum() and (y == 0).sum():
+            ek[f"dengeli_dogruluk_{k}"] = m["dengeli_dogruluk"]
+        log(f"[kaynak] {k}: n={len(v)} drone={int(y.sum())} F1={m['f1']:.4f} R={m['duyarlilik']:.4f} "
+            f"FPR={m['yanlis_pozitif_orani']:.4f} tp={m['tp']} fp={m['fp']} tn={m['tn']} fn={m['fn']}")
+    return ek
+
+
 def kimlik_kontrol(norm_yolu: Path, esik_yolu: Path, onnx_meta: dict) -> int:
     """1 if model.onnx, normalizasyon.json and esik.json come from the same training run, else 0 (loud log)."""
     n = json.loads(norm_yolu.read_text(encoding="utf-8"))
@@ -278,6 +307,10 @@ def main() -> int:
                 wr.writerows(satirlar)
             log(f"[sonuc] F1={m['f1']:.4f} P={m['kesinlik']:.4f} R={m['duyarlilik']:.4f} "
                 f"BA={m['dengeli_dogruluk']:.4f} tp={m['tp']} fp={m['fp']} tn={m['tn']} fn={m['fn']}")
+            try:            # per-source breakdown (headline = all sources pooled); never fatal
+                ek.update(kaynak_metrikleri(args.test_seti, satirlar, esik))
+            except Exception:  # noqa: BLE001
+                log("[uyari] per-source metrics failed:\n" + traceback.format_exc())
         sonuc_yaz(args.cikti, sonuc)   # checkpoint: the main metric is safe from here on
 
         try:

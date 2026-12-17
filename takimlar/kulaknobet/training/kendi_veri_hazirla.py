@@ -11,6 +11,7 @@ Sources and split rules (decision 16 Dec 2026), enforced here and again in egit.
   venue hall-a*            -> source hall_a,       split train (stage-2 fine-tuning) or val if split_plan=val
   venue hall-b*            -> source hall_b,       split test  (test-seti/ + demo only, NEVER training)
   anything else            -> source own_bg,       split from split_plan (train/val/test), default train
+  split_plan=ayri          -> skipped entirely (held-out hall-A a02 for the threshold check, 17 Dec)
 Drone intervals are trimmed by --kenar-s at both ends (label uncertainty at ENTER presses); background is taken only
 from parts at least --guvenlik-s away from any drone interval. One group per recording session (leakage guard).
 Recordings with "aligned=False" in notes (unreliable chirp alignment) are skipped.
@@ -130,6 +131,9 @@ def main() -> int:
     for r in rows:
         if "aligned=False" in (r.get("notes") or ""):
             atlanan.append((r["id"], "unreliable alignment"))
+            continue
+        if (r.get("split_plan") or "").strip().lower() == "ayri":
+            atlanan.append((r["id"], "held out (split_plan=ayri): threshold-check data, never trained on"))
             continue
         kaynak, split = kaynak_ve_split(r)
         if kaynak in EGITIM_DISI and split != "test" or kaynak in TEST_DISI and split == "test":
