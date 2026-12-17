@@ -48,6 +48,7 @@ def test_no_board_hostname_in_tracked_files():
 
 @pytest.mark.parametrize("rel", ["benchmarks/o1_2026-12-11/resmi_calistir/ozet.json",
                                  "benchmarks/o1_2026-12-11/oturum_olcumleri_r2/calistir/ozet.json",
-                                 "benchmarks/o1_2026-12-14/resmi_calistir_temiz/ozet.json"])
+                                 "benchmarks/o1_2026-12-14/resmi_calistir_temiz/ozet.json",
+                                 "benchmarks/o1_2026-12-17/resmi_calistir/ozet.json"])
 def test_archived_official_run_has_redacted_machine(rel):
     assert json.loads((ROOT / rel).read_text(encoding="utf-8"))["ortam"]["makine"] == "<kaldirildi>"

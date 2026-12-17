@@ -16,7 +16,10 @@
    enjeksiyonu (ADR-0029, md. 10) ve dinlenme tutarlılık izleyicisi (ADR-0030, md. 14) yalnızca kart dışında
    değerlendirildi (2026-12-16 oturumunda kart adımları süre nedeniyle atlandı). Sensör zinciri v2 (ADR-0027, md. 8)
    ve yük altında uçtan uca gerçek zamanlılık (ADR-0031, md. 33) 2026-12-16'da O1'de birer kez koşuldu
-   (`benchmarks/o1_2026-12-16/`): v2 geçmedi, ADR-0031 kararı EKSİK.
+   (`benchmarks/o1_2026-12-16/`): v2 geçmedi, ADR-0031 kararı EKSİK. 2026-12-17'de (beşinci oturum,
+   [`benchmarks/o1_2026-12-17/`](../benchmarks/o1_2026-12-17/OZET.md)) resmî koşu yine AYNI çıktı, ADR-0031 yeniden
+   koşusu GEÇTİ (md. 33), ADR-0029 kart kapısı KALDI (md. 10), ADR-0030 kart betiği bilgi amaçlı 0 bayrak verdi
+   (md. 14) ve hareketsiz kartta 45,9 dk'lık yanlış alarm ölçümü yapıldı (md. 10, md. 28); hepsi tek koşudur.
 2. **Darbe sınıfı yarı sentetik.** Gerçek pencerelere modellenmiş şok eklenerek üretildi; ayırt edilmesi kolay
    (F1 ≈ 1,0) ve 3 sınıflı macro F1'i yukarı çeker. Bu yüzden `gercek_veri_macro_f1` ayrıca raporlanır. Stres testi
    (ADR-0020 (d), doğrulama pencereleri) sınıfın eğitimde görülmeyen kısa darbe biçimlerine genelleştiğini gösterdi
@@ -92,6 +95,13 @@
     (`scripts/board_sensor_fault_check.sh`, yoklama kipi) yapılmadı. Kartta temiz bir 120 s'lik yoklama kipi dinlenmesi,
     dolayısıyla kartta K3'ün geçmesi beklenmez: md. 28'deki 15 dakikalık yoklama kipi dinlenme testinde 54
     SENSOR_INVALID bölümü vardı (aralar 2,7–55 s) (`benchmarks/dogrulama_2026-12-16/sensor_ariza/`).
+    **Kart koşusu 2026-12-17: KALDI** (`benchmarks/o1_2026-12-17/sensor_ariza/`): dört simüle arızanın dördü gerçek
+    IMU akışında beklenen nedenle yakalandı (K1, K2, K4), ama beklendiği gibi K3 kaldı: arızalardan önceki 120 s'de 141
+    geçersiz pencere / 36 `SENSOR_INVALID` olayı, sonraki 120 s'de 27 / 7 (`timestamp_gap`; örnek kaybı, FIFO
+    sıfırlama 0; kesin neden incelenmedi). Aynı gün 45,9 dk'lık öğren-izle koşusunda anomali olayı 0, ama 318
+    `SENSOR_INVALID` olayı ve pencerelerin %4,0'ı geçersizdi (sürücü: 20.246 kayıp, 20.019 geç, 66.431 yinelenen
+    örnek; [`o1_2026-12-17/OZET.md`](../benchmarks/o1_2026-12-17/OZET.md)). Bunlar anomali alarmı değil sensör
+    geçerlilik bayraklarıdır, ama sahada kullanıcıya görünür; sensör okuma yolu hâlâ zayıf halkadır.
 11. **Sağlık uyarısı öncü süre sağlamıyor.** Elimizdeki veride gerçek kademeli bozulma yok. Sentetik vekilde
     sınıflandırıcı arızayı %26,7 karışımda yakalıyor (92,07 s); sağlık uyarısı (kademeli düşüş) 94,89 s'de, yani
     alarmdan sonra geliyor. Sağlık indeksi şiddet/eğilim göstergesi olarak sunulur; "erken uyarı" iddiası yoktur.
@@ -108,8 +118,9 @@
     ölçülebildiği yerde yanlış bayrak yok ve 40 enjeksiyonun 40'ı yakalandı, ama doğrulama uçuşunun üç IMU'sundan
     birinde dinlenme penceresi olmadığından kapsama koşulu sağlanmadı. Bias ↔ sıcaklık dalı gerçek veride hiç
     çalışmadı (kart kaydında sıcaklık yok); taban yalnızca ilk 3 s'de öğrenilir, uzun dinlenmede ısınma kayması
-    ölçülmedi; kart betiği (`scripts/board_consistency_check.sh`) koşulmadı
-    (`benchmarks/dogrulama_2026-12-16/tutarlilik/`).
+    ölçülmedi; kart betiği (`scripts/board_consistency_check.sh`) 2026-12-16'ya kadar koşulmadı
+    (`benchmarks/dogrulama_2026-12-16/tutarlilik/`). 2026-12-17'de kartta 480 s dinlenmede 0 bayrak verdi (bilgi,
+    karara girmez; tek koşu, hareketsiz kart; `benchmarks/o1_2026-12-17/tutarlilik/`).
 15. **Kapsam dışı bırakılanlar.** Barometre/pusula füzyonu ve ArduPilot/JSBSim dijital ikizi bu teslimde yok:
     etiketli veri ve kart doğrulaması olmadan eklemek doğrulanamaz iddia olurdu.
 16. **Kaynak izlenebilirliği.** `run.json` dosyalarında ve `manifest.extra` içinde `git_sha` "unknown"dır;
@@ -216,12 +227,15 @@
    ([SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §3b).
 29. **Bu küçük modelde TIDL CPU'dan hızlı değil ve canlı hatta CPU'yu boşaltmıyor.** Gerçek O1'de model tek başına TIDL ile
    1,37 ms, Cortex-A53 CPU ile 1,06 ms (2000 tekrar); 30 s canlı izlemede süreç TIDL ile tek çekirdeğin %44,1'ini, CPU
-   arka ucuyla %40,9'unu kullandı. TIDL'e veri aktarma ve çağrı maliyeti ≈24 bin parametrelik (ONNX) modelin hesabından
+   arka ucuyla %40,9'unu kullandı (model yükleme ve başlangıç dahil). TIDL'e veri aktarma ve çağrı maliyeti ≈24 bin parametrelik (ONNX) modelin hesabından
    büyük; yükün çoğu sensör okuma ve izleme katmanlarından geliyor (tüm hat pencere başına 13,3 ms, çıkarım 1,7 ms).
-   2026-12-14'teki tek oturumluk `tidl_perf.py` ölçümünde (model tek başına) boşta p50 TIDL 1,201 ↔ CPU 0,887 ms;
+   2026-12-14'teki `tidl_perf.py` ölçümünde (model tek başına) boşta p50 TIDL 1,201 ↔ CPU 0,887 ms;
    çekirdekler meşgulken p99 TIDL 1,564 ↔ CPU 6,242 ms ve çağrı başına süreç CPU'su 0,728 ↔ 1,111 ms (boşta 0,856 ↔
-   0,911 ms) TIDL'de düşük (`benchmarks/o1_2026-12-14/OZET.md`). Bu, model çağrısı düzeyinde ve tek oturumdur; yukarıdaki
-   canlı hat ölçümünde süreç CPU'su TIDL ile düşmedi.
+   0,911 ms) TIDL'de düşük (`benchmarks/o1_2026-12-14/OZET.md`). Bu, model çağrısı düzeyindedir (yalıtılmış ölçüm); yukarıdaki
+   canlı hat ölçümünde süreç CPU'su TIDL ile düşmedi. Yük altındaki yalıtılmış üstünlük 2026-12-15 ölçekleme
+   oturumunun jüri modeli satırında da görüldü (yani iki oturum; p99 1,5430 ↔ 5,5973 ms; `benchmarks/o1_2026-12-15/tidl_olcekleme/OZET.md`),
+   ama 2026-12-17 canlı hat ölçümünde (ADR-0031, yük altında varsayılan hücre) çıkarım p99 TIDL 3,61 ↔ CPU 2,44 ms ve
+   toplam süreç CPU payı %29,5 ↔ %29,6 çıktı (`benchmarks/o1_2026-12-17/rt_yuk/OZET.md`).
    TIDL, yarışmanın hızlandırıcı kullanımı koşulu için kullanılır; genel hız ya da CPU kazancı iddia edilmez
    (`benchmarks/o1_2026-12-11/oturum_olcumleri/benchmark_*.txt`, `cpu_kullanimi.json`). Daha büyük modellerde TIDL'in
    kazancı yalnızca eğitilmemiş gecikme sondalarıyla ölçüldü; daha büyük, eğitilmiş bir model için ölçeklenebilirlik
@@ -284,7 +298,7 @@
    kümesini, kare ve yineleme sayısını birlikte değiştirdiği için düşüşün nedeni ayrılamadı. Jüri modelinin kendi
    uyumu aynı emülasyonda S1'de 0,9922, ayrık S2'de 0,9882'dir; 0,99 eşiği jüri modelinin düzeyindedir ve S2 S1'den
    yalnızca indeks düzeyinde ayrıktır.
-33. **Yük altında uçtan uca gerçek zamanlılık için kart kararı yok (EKSİK); RT isteğe bağlıdır (ADR-0031).** Bunun için `live`'a isteğe bağlı çekirdek sabitleme ve
+33. **Yük altında uçtan uca gerçek zamanlılık: 2026-12-16 kararı EKSİK, 2026-12-17 yeniden koşusu GEÇTİ; tek koşu; RT isteğe bağlıdır (ADR-0031).** Bunun için `live`'a isteğe bağlı çekirdek sabitleme ve
    `SCHED_FIFO` (`--cpu-affinity`, `--rt-priority`), pencere gecikmesi istatistikleri (`--latency-stats`) ve kaynak
    kaydı (`--resource-interval`) eklendi; ön kayıtlı kart matrisi ({boşta, yük} × {tidl, cpu} × {varsayılan, sabit +
    RT 50}, FIFO kipi, hücre başına 120 s; R1–R4 kuralı, karar GEÇTİ / KALDI / EKSİK) 2026-12-16'da O1'de koşuldu
@@ -297,7 +311,7 @@
    algılamadan sonraki veri karantinada geçersiz, 3 ardışık arızada ya da 600 s içinde 3 öncü arızasında
    `SensorError`; sürekli 2× hızda koşu sıfırlamasız simülatörde ≈ 4,6 s'de, 60–150 ms'lik duraklamalarla
    ~0,2–1 s'de bir taşma sıfırlaması gelen simülatörde 4,9–12,5 s'de durur; [SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §6d);
-   yalnızca simülatörde doğrulandı, kartta yeniden koşu gerekir. Denetimin sınırları: (i) ilk algılamadan önceki
+   yalnızca simülatörde doğrulandı, kartta yeniden koşu gerekir (2026-12-18 ek: düzeltme 2026-12-17 yeniden koşusunda kartta çalıştı (`52240e5`); sekiz hücrenin hepsinde `rate_faults` 0, yani algılama kartta tetiklenmedi ve kartta doğrulanmadı; `benchmarks/o1_2026-12-17/rt_yuk/karar.json`). Denetimin sınırları: (i) ilk algılamadan önceki
    veri (sıfırlamasız ≈ 0,5 s'lik öncü, 375 Hz'de ≈ 11 pencere; sık sıfırlamada 0,55–1,8 s, 4–13 pencere) sonradan
    geçersiz sayılmaz; (ii) ≈ 0,5 s'den kısa bir 2× geçici
    hiç algılanmaz; (iii) kalıcı ılımlı fazlalıkta etkin eşik 1,25 oranı değil öncü sınırıdır: boşaltma 8'de
@@ -318,4 +332,9 @@
    (do-no-harm), kazancını değil; yükün tüm çekirdekleri kapsadığı ağır senaryo bu matriste yoktur. (c) Tek koşu, tek
    kart, sabit hücre sırası (ısınma / frekans etkisi karışabilir); p99 hücre başına ≈ 1400 pencereden hesaplanır.
    (d) PREEMPT_RT çekirdekte SPI dahil kesme iş parçacıkları da `SCHED_FIFO 50`'dedir; yorum çekirdeğin kesme modeline
-   bağlıdır (`ortam.txt` bunu kaydeder).
+   bağlıdır (`ortam.txt` bunu kaydeder). **Yeniden koşu (2026-12-17, `benchmarks/o1_2026-12-17/rt_yuk/`): GEÇTİ.**
+   Aynı betik, matris ve kural, kod `52240e5` (çerçeve hızı denetimi dahil): 8/8 hücre geçerli, iki arka uçta R1–R4
+   geçti; yükte pencere p99 tidl 16,78 → 11,66 ms, cpu 14,64 → 11,14 ms; bütün hücrelerde geçersiz pencere, FIFO
+   sıfırlaması ve `rate_faults` 0. Bu yeni bir koşudur; 2026-12-16 kararı (EKSİK) değişmez. Yukarıdaki (a)–(d) sınırları
+   aynen geçerlidir; özellikle R4 kazancı değil zarar vermemeyi sınar, sonuç tek koşu ve tek karttır ve 2026-12-16'daki
+   ≈ 2 kat çerçeve hızının nedeni bilinmiyor (bu koşuda görülmedi).

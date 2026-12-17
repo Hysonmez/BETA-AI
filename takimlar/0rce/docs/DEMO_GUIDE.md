@@ -354,7 +354,7 @@ değildir ve kaynak adı "+inject" olarak görünür.]
 İlgili belgeler: [`GEMSTONE_DEPLOYMENT.md`](GEMSTONE_DEPLOYMENT.md) (komutlar),
 [`SENSOR_INTEGRATION.md`](SENSOR_INTEGRATION.md), [`SUBMISSION_CHECKLIST.md`](SUBMISSION_CHECKLIST.md).
 
-### 0.6 Sensör arızası enjeksiyonu (ADR-0029; simülasyon verisi, isteğe bağlı, kartta henüz koşulmadı)
+### 0.6 Sensör arızası enjeksiyonu (ADR-0029; simülasyon verisi, isteğe bağlı, kartta 2026-12-17'de koşuldu: KALDI)
 
 Gerçek IMU örneklerine okunduktan sonra yazılımda arıza eklenir; **fiziksel sensör arızası değildir** ve videoda ya
 da raporda her zaman "simüle" diye yazılır (kaynak `+inject`, günlükte `simule`; panoda "YAZILIM ENJEKSİYONU AÇIK"
@@ -374,6 +374,8 @@ Beklenen (benzeticide gösterildi, kartta değil): donma `frozen_*`, kesinti `ti
 nedeniyle 1–2 pencerede; jiroskop sapmasında `gyro_bias_drift` bayrağı 1 °/s eşiğinin geçilmesinden (açılıştan
 5 s sonra) 4,395 s sonra açıldı (sınır 5,43 s); bu yüzden `gyro-drift` ön kayıtlı çizelgedeki gibi 15 s açık tutulur. ARM64 kuru çalıştırma ön
 kayıtlı kapıdan kaldı (ana makine zamanlama boşlukları); kart sonucu ne çıkarsa çıksın olduğu gibi yazılır.
+Kart sonucu (2026-12-17): **KALDI**; dört simüle arızanın dördü yakalandı (K1, K2, K4 geçti), dinlenmede yanlış
+sensör alarmı koşulu K3 `timestamp_gap` yüzünden kaldı ([`benchmarks/o1_2026-12-17/OZET.md`](../benchmarks/o1_2026-12-17/OZET.md)).
 Ayrıntı: [`adr/0029-live-sensor-fault-injection.md`](adr/0029-live-sensor-fault-injection.md).
 
 ### 0.7 Bekleyen kart denetimleri tek komutla (ADR-0027, ADR-0029, ADR-0030, ADR-0031)
@@ -381,6 +383,11 @@ Ayrıntı: [`adr/0029-live-sensor-fault-injection.md`](adr/0029-live-sensor-faul
 **Durum (2026-12-16):** ilk koşu yapıldı ([`benchmarks/o1_2026-12-16/`](../benchmarks/o1_2026-12-16/OZET.md)):
 ADR-0027 geçmedi (tek deneme; yeniden koşulmaz: betik `chain_v2` adımını artık varsayılan olarak atlar ve kart koşusunda `--include-chain-v2`'yi reddeder; komutlarda yine de `--skip-chain-v2` yazılır), ADR-0031 EKSİK (yeniden
 koşulur), ADR-0029 ve ADR-0030 süre nedeniyle atlandı (hâlâ bekliyor).
+
+**Durum (2026-12-17):** ikinci koşu yapıldı ([`benchmarks/o1_2026-12-17/`](../benchmarks/o1_2026-12-17/OZET.md)):
+ADR-0031 yeniden koşusu **GEÇTİ** (8/8 hücre geçerli; 2026-12-16 EKSİK kararı değişmez), ADR-0029 **KALDI** (K1, K2,
+K4 geçti; K3 dinlenmede `timestamp_gap` yüzünden kaldı), ADR-0030 kart koşusu 480 s'de 0 bayrak (yalnız bilgi; ön
+kayıtlı sonuç olumsuz kalır). Bekleyen ön kayıtlı kart adımı kalmadı; aşağıdaki komutlar yeniden üretim içindir.
 
 `scripts/board_pending.sh` bekleyen üç kart denetimini (ADR-0029, ADR-0030, ADR-0031) sırayla çalıştırır; biri kalsa da sonrakine geçer. Her adımın
 kendi çıktı klasörü ve `karar.json` / `OZET.md`'si vardır; birleşik özet `benchmarks/o1_<tarih>/bekleyen/OZET.md`.

@@ -3,34 +3,78 @@
 T3 Gemstone O1'in kart üstü IMU'sundan gelen titreşimi tamamen kart üzerinde inceleyip mekanik arıza belirtisini
 internetsiz bildiren bir sistem sağlığı izleme uygulaması.
 
+## Jüri için tek ekran
+
+**Ne yapıyor?** Kartın kendi ICM-20948 IMU'sundan 375 Hz'de gelen 6 eksenli titreşimi her 85 ms'de bir, sıfırdan
+eğittiğimiz küçük bir CNN ile C7x hızlandırıcıda **normal / anormal titreşim / darbe** ve **hasar şiddeti** olarak
+sınıflar. Kural tabanlı katmanlar sensör arızasını ayırır, cihazın kendi normalini etiketsiz öğrenip sapmayı
+işaretler ve internetsiz, açıklamalı uyarı üretir; sistem pasiftir, kontrol komutu vermez.
+
+```text
+ICM-20948 (SPI, 375 Hz) → doğrulayıcı + sensör sağlığı [A53] → TinyMotionNet-W INT8, 14/14 düğüm [C7x]
+  → durum makinesi + öğren-izle + şiddet + açıklama [A53] → alarm / olay günlüğü · MAVLink · çevrimdışı pano
+```
+
+**Kanıtlanan beş şey** (her biri commit'li bir dosyadan; ayrıntı aşağıdaki kanıt kutusunda):
+
+1. Resmî `olcum/calistir.py` gerçek O1'de 4 günde 5 kez `basarili`, macro F1 **0,949904**, 480/480 **AYNI** ([12-17 karşılaştırma](benchmarks/o1_2026-12-17/resmi_calistir/karsilastirma.txt)).
+2. Sıfırdan eğitilmiş 24.254 parametrelik CNN, INT8 TIDL, **14/14 düğüm** C7x/MMA'da ([`calistirma.log`](benchmarks/o1_2026-12-17/resmi_calistir/0rce/calistirma.log)).
+3. Üç çekirdek meşgulken (FIFO kipi) son tarih kaçırma 0; ön kayıtlı ADR-0031 yeniden koşusu **GEÇTİ** ([`rt_yuk/OZET.md`](benchmarks/o1_2026-12-17/rt_yuk/OZET.md)).
+4. Hareketsiz kartta 45,9 dakikada (31.640 pencere) anomali alarmı **0** ([O1 2026-12-17](benchmarks/o1_2026-12-17/OZET.md)).
+5. Canlı demo gerçek O1'de: 64 s tek çekim, 609 pencerede geçersiz 0 ([video](https://youtu.be/DUqiuAoEDVY), [çekim özeti](benchmarks/o1_2026-12-14/OZET.md)).
+
+**Üç dürüst sınır** (hepsi: [docs/LIMITATIONS.md](docs/LIMITATIONS.md)):
+
+1. Doğruluk başlığı iyimser: gerçek veri F1 0,925 tek motora ait; test verisine dokunmayan LOMO resmî tanımda 0,58.
+2. Kart fiziksel titreşim görmedi: demodaki uyarım sensör öz-testidir (simüle); hareketsiz kart en kolay durumdur.
+3. Sensör okuma zayıf halka ve C7x hız kazancı değil: varsayılan `poll` kipli ADR-0029 kart koşusu örnek kaybından **KALDI** (aşağıda).
+
+## Hızlandırıcı neden önemli?
+
+Dürüst cevap: **bu kadar küçük modelde (24.254 parametre, 0,94 M MAC) C7x tek çağrıda Cortex-A53 CPU'dan hızlı
+değildir;** veri aktarma ve çağrı maliyeti hesabın kendisinden büyüktür. C7x'in yararı başka yerlerde görülür ve
+aşağıda yalnızca kartta ölçülmüş, commit'li sayılarla gösterilir. Sınıflandırma TIDL'de yarışmanın hızlandırıcı
+koşulu için çalışır; genel hız ya da CPU kazancı iddia edilmez.
+
+| Ölçü (gerçek O1, batch 1) | TIDL (C7x) | CPU (A53) | Ne gösteriyor | Kanıt |
+|---|---|---|---|---|
+| Tek çağrı gecikmesi, boşta, p50 | 1,201 ms | **0,887 ms** | CPU daha hızlı | [tidl_perf.json](benchmarks/o1_2026-12-14/tidl_perf/tidl_perf.json) |
+| Tek çağrı gecikmesi, boşta, ortalama (2000 tekrar) | 1,37 ms | **1,06 ms** | aynı sonuç, başka gün | [O1 README](benchmarks/o1_2026-12-11/README.md) §2 |
+| Süreç CPU zamanı / çağrı, 3 çekirdek meşgul | **0,728 ms** | 1,111 ms | hesap C7x'te: çağrı başına daha az A53 zamanı | [tidl_perf.json](benchmarks/o1_2026-12-14/tidl_perf/tidl_perf.json) |
+| Tek çağrı p99, 3 çekirdek meşgul | **1,564 ms** | 6,242 ms | C7x yükten az etkilenir (boşta p99 tersine: 3,23 ↔ 1,15 ms) | [tidl_perf.json](benchmarks/o1_2026-12-14/tidl_perf/tidl_perf.json) |
+| Aynı iki ölçü, ertesi gün (jüri modeli satırı) | **0,7402 / 1,5430 ms** | 1,0317 / 5,5973 ms | yalıtılmış ölçümde yük altındaki üstünlük tekrarlandı | [ölçekleme OZET.md](benchmarks/o1_2026-12-15/tidl_olcekleme/OZET.md) |
+| Canlı hatta çıkarım p99, yük altında, varsayılan (2026-12-17) | 3,61 ms | **2,44 ms** | yalıtılmış p99 üstünlüğü canlı hatta görülmedi | [rt_yuk/OZET.md](benchmarks/o1_2026-12-17/rt_yuk/OZET.md) |
+| Canlı hat pencere işleme p99 / max, yük altında: varsayılan → sabitleme + RT | 16,78 → 11,66 / 40,72 → 14,59 ms | 14,64 → 11,14 / 37,05 → 12,14 ms | ikisi de sınırın (42,67 ms) altında; kuyruğu RT kısalttı, arka uç değil | [rt_yuk/OZET.md](benchmarks/o1_2026-12-17/rt_yuk/OZET.md) |
+| Canlı hat toplam süreç CPU payı, yük altında, varsayılan | %29,5 | %29,6 | canlı hatta toplam süreç CPU payı arka uca göre değişmedi | [rt_yuk/OZET.md](benchmarks/o1_2026-12-17/rt_yuk/OZET.md) |
+| Aynısı, 30 s canlı izleme, yük yok, model yükleme ve başlangıç dahil (2026-12-11) | %44,1 | %40,9 | TIDL'de düşmedi (TIDL başlatması daha ağır, bu sayıya dahil) | [cpu_kullanimi.json](benchmarks/o1_2026-12-11/cpu_kullanimi.json) |
+| Eğitilmemiş ölçekleme sondaları, boşta p50 / pencere: ×2 genişlik (1,61 M MAC) · ×8 genişlik | **0,9415 · 0,9833 ms** | 1,3156 · 15,1673 ms | C7x model büyüdükçe ~1 ms'de kalır, CPU MAC ile büyür; jüri modeli kesişimin altında | [ölçekleme OZET.md](benchmarks/o1_2026-12-15/tidl_olcekleme/OZET.md), [ADR-0025](docs/adr/0025-tidl-scaling.md) |
+
+Özetle: C7x bugün (i) çağrı başına A53 zamanını azaltır ve yük altında tek çağrının gecikme kuyruğunu (p99)
+kısaltır (yalıtılmış ölçüm, iki oturum: 2026-12-14 ve 2026-12-15), (ii) daha büyük bir model için neredeyse sabit
+maliyetli yer açar. Canlı hatta ise toplam CPU payı ve pencere gecikmesi arka uca göre belirgin değişmedi. Yük altında
+varsayılan çalıştırma da gerçek zamanlı kaldı (R1–R3, kaçırma 0); çekirdek sabitleme + RT pencere gecikmesinin
+kuyruğunu kısalttı (p99 16,78 → 11,66 / 14,64 → 11,14 ms, max 40,72 → 14,59 / 37,05 → 12,14 ms); arka uç belirleyici
+değil. Eğitilmiş ×2 / ×4 genişlikli adaylar INT8 uyum kuralını geçmediği için daha büyük model eklenmedi
+([ADR-0026](docs/adr/0026-wide-model-accelerator.md), [ADR-0028](docs/adr/0028-int8-calibration-grid.md)).
+
 ### Kanıt kutusu
 
 Her satırın kanıtı repoda commit'li bir dosyadır; sayılar o dosyalardaki değerlerdir.
 
 | Ne | Doğrulanan | Kanıt |
 |---|---|---|
-| Resmî jüri betiği, gerçek O1 | `olcum/calistir.py` → `basarili`, macro F1 **0,949904**, TIDL etkin (`tidl_aktif=1`), 480 örnek, `commit_disi_degisiklik: false` | [2026-12-16 `ozet.json`](benchmarks/o1_2026-12-16/resmi_calistir/ozet.json) |
-| Aynı sonuç, tekrar tekrar | 3 ayrı günde 4 resmî O1 koşusu (2026-12-11 ×2, 12-14, 12-16) aynı tahminleri verdi: diğer üçü 2026-12-14 referansıyla **AYNI**, 480/480 aynı tahmin, güven farkı 0 (`scripts/sonuc_karsilastir.py`). Temiz commit koşuları 12-14 ve 12-16'dır; 2026-12-11 koşularında commit dışı değişiklik vardı (yalnız uyarı, tahminler aynı) | [12-16](benchmarks/o1_2026-12-16/resmi_calistir/karsilastirma.txt), [12-11](benchmarks/dogrulama_2026-12-16/sonuc_karsilastir/o1_1211_vs_o1_1214.txt), [12-11 r2](benchmarks/dogrulama_2026-12-16/sonuc_karsilastir/o1_1211r2_vs_o1_1214.txt) |
+| Resmî jüri betiği, gerçek O1 | `olcum/calistir.py` → `basarili`, macro F1 **0,949904**, TIDL etkin (`tidl_aktif=1`), 480 örnek, `commit_disi_degisiklik: false` | [2026-12-17 `ozet.json`](benchmarks/o1_2026-12-17/resmi_calistir/ozet.json), [2026-12-16 `ozet.json`](benchmarks/o1_2026-12-16/resmi_calistir/ozet.json) |
+| Aynı sonuç, tekrar tekrar | 4 ayrı günde 5 resmî O1 koşusu (2026-12-11 ×2, 12-14, 12-16, 12-17): diğer dördü 2026-12-14 referansıyla **AYNI**, 480/480 aynı tahmin, güven farkı 0 (`scripts/sonuc_karsilastir.py`). 2026-12-11 koşularında commit dışı değişiklik vardı (yalnız uyarı, tahminler aynı) | [12-17](benchmarks/o1_2026-12-17/resmi_calistir/karsilastirma.txt), [12-16](benchmarks/o1_2026-12-16/resmi_calistir/karsilastirma.txt), [12-11](benchmarks/dogrulama_2026-12-16/sonuc_karsilastir/o1_1211_vs_o1_1214.txt), [12-11 r2](benchmarks/dogrulama_2026-12-16/sonuc_karsilastir/o1_1211r2_vs_o1_1214.txt) |
 | Model | Sıfırdan bizim eğittiğimiz küçük CNN (TinyMotionNet-W), 24.254 parametre, 98 KB ONNX; hazır model yok | [Model kartı](docs/MODEL_CARD.md), [`training/`](training/) |
 | Hızlandırıcı | INT8 TIDL, 1 alt-graf, **14/14 düğüm** C7x/MMA'da ("Offloaded Nodes - 14, Total Nodes - 14") | [`calistirma.log`](benchmarks/o1_2026-12-16/resmi_calistir/0rce/calistirma.log), [`allowedNode.txt`](model/tidl/allowedNode.txt) |
 | Sensör | Kartın kendi ICM-20948 IMU'su (SPI), kartta 375,0 Hz ölçüldü; ek donanım yok | [`imu_ilk_okuma.txt`](benchmarks/o1_2026-12-11/imu_ilk_okuma.txt) |
-| Demo videosu | Gerçek O1'de tek çekim, 64 s: <https://youtu.be/DUqiuAoEDVY>. Uzaktan erişim oturumunun ekran kaydıdır, kart görüntüde görünmez; anlatım sesi sonradan eklendi. Karta dokunulamadığı için uyarım IMU'nun öz-testidir ve ekranda "simüle" diye belirtilir | [Çekim özeti](benchmarks/o1_2026-12-14/OZET.md) |
-| Yük altında gerçek zamanlılık (ADR-0031) | TIDL'de R1–R4 geçti: CPU yükü altında pencere gecikmesi p99 **11,62 ms** (çekirdek sabitleme + RT) ↔ 28,60 ms (varsayılan). Genel karar **EKSİK**: CPU'nun bir hücresi geçersiz, yeniden koşulmalı | [`rt_yuk/OZET.md`](benchmarks/o1_2026-12-16/rt_yuk/OZET.md) |
-| Test ve ön kayıt | 914 otomatik test geçiyor; 33 ADR (kararlar ve sonuç görülmeden yazılmış deney kuralları; olumsuz sonuçlar da yazılı) | [TESTING.md](docs/TESTING.md), [docs/adr/](docs/adr/README.md) |
+| Demo videosu | Gerçek O1'de tek çekim, 64 s: <https://youtu.be/DUqiuAoEDVY>. Uzaktan erişim oturumunun ekran kaydı; kart görüntüde görünmez; uyarım IMU öz-testidir ve ekranda "simüle" diye yazılıdır; cihaz anomalisi uyarım açılınca 0,29 s sonra | [Çekim özeti](benchmarks/o1_2026-12-14/OZET.md) |
+| Yük altında gerçek zamanlılık (ADR-0031) | 2026-12-17 yeniden koşusu **GEÇTİ** (FIFO kipi): 8/8 hücre geçerli, TIDL ve CPU'da R1–R4 geçti; örnek kaybı, geçersiz pencere, son tarih kaçırma 0; yükte pencere p99 TIDL 16,78 → **11,66 ms**, CPU 14,64 → 11,14 ms (varsayılan → sabitleme + RT; sınır 42,67 ms). 2026-12-16 koşusu **EKSİK**'ti (bir CPU hücresi geçersiz); o karar değişmez | [12-17 `rt_yuk/OZET.md`](benchmarks/o1_2026-12-17/rt_yuk/OZET.md), [12-16 `rt_yuk/OZET.md`](benchmarks/o1_2026-12-16/rt_yuk/OZET.md) |
+| Kart oturumu 2026-12-17 (diğer adımlar) | Öğren-izle 45,9 dk: anomali olayı **0**, ama 318 `SENSOR_INVALID` olayı / %4,0 geçersiz pencere (örnek kaybı / zaman boşluğu; bu koşunun okuma kipi kanıt dosyalarında kayıtlı değil). Sensör arızası kapısı (ADR-0029, varsayılan `poll` kipi) **KALDI**: dört simüle arızanın dördü yakalandı, dinlenmede yanlış sensör alarmı koşulu (K3, `timestamp_gap`) kaldı. Dinlenme tutarlılığı (ADR-0030; ön kayıtlı sonuç olumsuz, kart dışı; bu kart koşusu yalnız bilgi) 480 s'de 0 bayrak | [O1 2026-12-17 özeti](benchmarks/o1_2026-12-17/OZET.md) |
+| Test ve ön kayıt | 915 otomatik test geçiyor; 33 ADR (kararlar ve sonuç görülmeden yazılmış deney kuralları; olumsuz sonuçlar da yazılı) | [TESTING.md](docs/TESTING.md), [docs/adr/](docs/adr/README.md) |
 
-**Sınır:** eğitim tek bir kamuya açık veri setine (UAV-FD, tek drone) dayanır; görülmemiş motorda çapraz doğrulama
-(LOMO) gerçek veri F1'i resmî tanımda 0,58 (test 0,925), şiddet başlığı 0,55 (test 0,802) verir; test başlıkları iyimser; sensör
-zinciri v2 (ADR-0027) kart denetimini geçmedi. Hepsi: [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
-
-![Gerçek O1 üzerinde canlı pano: CİHAZ ANOMALİSİ](docs/img/o1_canli_pano_cihaz_anomalisi.jpg)
-
-*Gerçek T3 Gemstone O1 (organizatörün uzaktan erişim kartı), 2026-12-14 ilk kesintisiz demo çekiminden (`poll` kipi) bir kare. Kart
-hareket etmiyor; titreşim yerine sensörün 8 Hz öz-test uyarımı açık (benzetim, ekranda mavi şeritle yazılı) ve
-öğren-izle katmanı bunu CİHAZ ANOMALİSİ olarak işaretliyor. Sağdaki CNN paneli masadaki kart için teşhis değildir.
-Durum makinesindeki SENSÖR GEÇERSİZ, yoklamalı okumadaki zaman boşluğundan (validator: timestamp_gap) gelir; yayımlanan
-video aynı günün FIFO kipindeki son çekimidir ve orada geçersiz pencere yoktur. Makine
-kimliği karede gizlendi. Kanıt: [take_183342.txt](benchmarks/o1_2026-12-14/demo_cekim/take_183342.txt) (18:34:00,
-skor 156.9/10.1).*
+Ön kayıtlı ek çalışmaların (ADR-0023 – ADR-0031) uzun özeti ve README'nin önceki "Bir bakışta" tablosu:
+[docs/EK_CALISMALAR_OZET.md](docs/EK_CALISMALAR_OZET.md).
 
 ## Problem ve kullanım senaryosu
 
@@ -48,64 +92,7 @@ kontrol komutu üretmez, yalnızca olay kaydı ve uyarı verir.
 yoksa hiç çalışmaz. Ham veri dışarı gönderilmez, yalnızca olaylar kaydedilir. Model 98 KB'lık bir ONNX dosyasıdır ve
 kurulumdan sonra her şey çevrimdışı çalışır.
 
-## Bir bakışta
-
-- **Gerçek kartta çalıştı:** yukarıdaki kanıt kutusu; 2026-12-14 koşusu `main`'in temiz klonundandır, 2026-12-16
-  koşusunda model SHA'ları da eşleşti ([O1 2026-12-16 özeti](benchmarks/o1_2026-12-16/OZET.md)).
-- **Gerçek veride iyi, ama iyimser:** yalnız gerçek uçuş verisinde macro F1 **0,925**; test verisine dokunmadan
-  yapılan çapraz doğrulama (LOMO) daha temkinli bir beklenti veriyor (aşağıda "Güvenilirlik").
-- **Dürüst donanım bulgusu:** bu küçük modelde (24 bin parametre) TIDL ortalamada CPU'dan hızlı değil (1,37 ↔ 1,06 ms; ortanca 1,20 ↔ 0,89 ms);
-  ikisi de 85 ms bütçenin altında. Tek bir oturumda, çekirdekler meşgulken TIDL p99'u CPU'dan düşük çıktı
-  (1,56 ↔ 6,24 ms; boşta tersine 3,23 ↔ 1,15 ms) ve çağrı başına daha az süreç CPU'su harcadı (0,73 ↔ 1,11 ms);
-  hız kazancı iddiası değildir.
-- **Sınırlar açık:** darbe sınıfı yarı sentetik, başka bir drone'a eğitimsiz aktarım başarısız, demo videosu
-  uzaktan erişim kartının ekran kaydıdır ([YouTube](https://youtu.be/DUqiuAoEDVY)); hepsi aşağıda ve [docs/LIMITATIONS.md](docs/LIMITATIONS.md) içinde yazılı.
-- **Sekiz ön kayıtlı ek çalışma (2026-12-15):** eğitim süzgecini yazılımda kopyalayan sensör zinciri öykünmede gerçek
-  veri F1'ini (2 sınıf) 0,79'dan 0,90'a çıkardı (tutarlılık denetimi), ama O1'deki kart denetimini geçmedi
-  (600 s'de 3 FIFO sıfırlaması + 1 okuma hatası; süreç CPU'su %68,2 ↔ `dlpf` %31,6); varsayılan `dlpf` kaldı
-  ([ADR-0023](docs/adr/0023-ardupilot-sensor-chain.md), olumsuz kart sonucu). Kanıt biriktiren EWMA / CUSUM alarmı
-  üç tohumda yanlış alarm bütçesine uymadı, varsayılan alarm kuralı kaldı (kart dışı;
-  [ADR-0024](docs/adr/0024-evidence-accumulating-alarm.md), olumsuz sonuç). TIDL ↔ CPU ölçekleme sondaları O1'de
-  ölçüldü: batch 1'de TIDL pencere başına ~1,6 MMAC'tan itibaren (×2 genişlik) ya da batch 8/32 ile CPU'yu geçiyor;
-  jüri modeli (~0,94 MMAC) bu noktanın altında, batch 1'de CPU çağrı başına daha hızlı (TIDL 1,16 ↔ CPU 0,87 ms). Batch 32
-  çıktıları CPU ile tutmadığı için batch 32 yalnızca hız sondasıdır; sondalar eğitilmemiştir
-  ([ADR-0025](docs/adr/0025-tidl-scaling.md)).
-  Bunun devamında aynı tarifle eğitilen ×2 / ×4 genişlikli modeller doğrulamada jüri tarifinden daha doğru çıktı
-  (val macro F1 3 tohum ort. 0,9293 / 0,9314 ↔ 0,9186), ama INT8 TIDL emülasyonunda FP32 kararlarını ön kayıtlı
-  0,99 eşiği kadar korumadı (argmax uyumu 0,9574 / 0,9767; jüri modeli 0,9922); isteğe bağlı model eklenmedi, jüri
-  modeli değişmedi ([ADR-0026](docs/adr/0026-wide-model-accelerator.md), olumsuz sonuç, kart dışı). Bu sonuç
-  görüldükten sonra tasarlanan sabit 6 hücreli TIDL kalibrasyon ızgarası (daha çok kalibrasyon karesi ve yinelemesi,
-  kanal başına ağırlık, karma ve tam 16 bit) iki adayda da hiçbir hücrede 0,99'a ulaşmadı (en iyisi yine ADR-0026
-  ayarı); model eklenmedi ([ADR-0028](docs/adr/0028-int8-calibration-grid.md), olumsuz sonuç, kart dışı). ADR-0023'ün
-  kart denetimindeki sorunlara yönelik sensör zinciri v2 (boşaltma başına 4 yerine 2 `ioctl`, FIFO olay günlüğü)
-  simülatörde v1 ile birebir aynı çıkışı veriyor, ama 2026-12-16 kart denetimini geçmedi: 600 s dinlenmede 6 FIFO
-  sıfırlaması (`misaligned`, 146 düşen örnek), süreç CPU'su %46,65 ↔ `dlpf` %30,83 (+15,82 puan; sınır +10; v1'de
-  +36,6) ve öz-test çıkış 3; varsayılan `dlpf` kalır ([ADR-0027](docs/adr/0027-sensor-chain-v2.md), olumsuz kart
-  sonucu).
-  Canlı IMU akışına yazılımda simüle sensör arızası (donma, kesinti, doyma, jiroskop sapması; enjekte her örnek
-  `simule` etiketli) ekleyen yol benzetilmiş ICM-20948 ile (gerçek IMU verisi kullanılmadı) benzeticide ön kayıtlı kapıyı geçti, ama ARM64 konteynerdeki gerçek zamanlı kuru
-  çalıştırmada ana makine zamanlamasından gelen zaman damgası boşlukları yüzünden kaldı; kart koşusu yapılmadı
-  ([ADR-0029](docs/adr/0029-live-sensor-fault-injection.md), kart dışı, kuru çalıştırma olumsuz). İsteğe bağlı
-  dinlenme tutarlılık izleyicisi (`TINY_AERO_CONSISTENCY=1`, varsayılan kapalı) kartta kaydedilmiş ham dinlenmenin
-  700 penceresinde ve iki doğrulama IMU'sunda yanlış bayrak vermedi, 40 enjeksiyonun 40'ını 1–2 dinlenme penceresinde
-  yakaladı; ama üçüncü IMU'da hiç dinlenme penceresi olmadığından ön kayıtlı kapsama koşulu sağlanmadı ve sonuç
-  olumsuzdur ([ADR-0030](docs/adr/0030-rest-cross-sensor-consistency.md), kart dışı). Yük altında uçtan uca gerçek
-  zamanlılık için `live`'a isteğe bağlı çekirdek sabitleme ve `SCHED_FIFO` (`--cpu-affinity`, `--rt-priority`),
-  pencere işleme gecikmesi (`--latency-stats`) ve kaynak kaydı (`--resource-interval`) eklendi; bayrak verilmezse
-  davranış ve özet kaydı aynıdır. Bunu kartta CPU yükü altında ölçen ön kayıtlı matris 2026-12-16'da koşuldu ve
-  karar **EKSİK** çıktı: TIDL'de dört kural da geçti (yük altında sabitleme + RT ile pencere gecikmesi p99 11,62 ↔
-  varsayılan 28,60 ms; uçtan uca p99 33,58 ↔ 49,43 ms), ama CPU'nun yük altındaki varsayılan hücresi geçersizdi
-  (IMU o hücrede ≈ 2 kat çerçeve hızı verdi, yük erken durdu), yani sonuç yoktur, hücre yeniden koşulmalı
-  ([ADR-0031](docs/adr/0031-realtime-under-load.md)). Sensör arızası (ADR-0029) ve tutarlılık (ADR-0030) kart
-  adımları aynı oturumda süre nedeniyle atlandı.
-
-| Ne | Sonuç | Kaynak |
-|---|---|---|
-| Resmî değerlendirme, gerçek O1, TIDL INT8 (2026-12-14, `main`'in temiz klonu) | `basarili`, macro F1 **0,9499** (480 pencere), `commit_disi_degisiklik: false` | [O1 özeti](benchmarks/o1_2026-12-14/resmi_calistir_temiz/ozet.json) |
-| Gerçek veri macro F1 (normal ↔ titreşim, 320 gerçek pencere) | **0,925** (O1 TIDL ve kart dışı CPU'da aynı) | [O1 README](benchmarks/o1_2026-12-11/README.md) |
-| Aynı ölçü, motor-dışarıda çapraz doğrulama (LOMO, 5 kat, 3 tohum) | tohum ortalamalarının ortancası 2 sınıf **0,73** (0,51–0,86), resmî tanım **0,58** (0,51–0,74); tohum 1 tek başına 0,74 / 0,56 | [`lomo_cnn_tohum_1_3.json`](benchmarks/dogrulama_2026-12-14/lomo_cnn_tohum_1_3.json), [`lomo_cv.json`](benchmarks/dogrulama_2026-12-12/lomo_cv.json) |
-| INT8 / TIDL derleme | 1 alt-graf, **14/14 düğüm** C7x/MMA'da; TIDL ↔ CPU karar uyumu 0,983 | [O1 README](benchmarks/o1_2026-12-11/README.md) |
-| Model gecikmesi, O1 (2000 tekrar, ort.) | TIDL **1,37 ms** ↔ CPU **1,06 ms**; tüm işlem hattı 13,3 / 13,0 ms | [O1 README](benchmarks/o1_2026-12-11/README.md) §2–§3 |
+## Jüri komutları ve güvenilirlik
 
 ### Jüri için 4 komut
 
@@ -158,10 +145,10 @@ sınırı anlatan [docs/LIMITATIONS.md](docs/LIMITATIONS.md) maddesini gösterir
 
 | Resmî ölçüt (aynen) | En güçlü kanıt | Sayı | Kaynak | Sınır |
 |---|---|---|---|---|
-| "tekrar çalıştırılabilir ve aynı sonuçları verebilir" | Resmî `calistir.py` gerçek O1'de, TIDL ile, `main`'in temiz klonundan: ilk koşuyla aynı skor, commit dışı değişiklik yok | `basarili`; macro F1 `0.949904` (iki koşuda da); `480` örnek; dosya dosya `480`/`480` aynı tahmin, güven farkı `0` (dört O1 koşusu, `scripts/sonuc_karsilastir.py`) | [temiz klon, 2026-12-14](benchmarks/o1_2026-12-14/resmi_calistir_temiz/ozet.json), [ilk koşu, 2026-12-11](benchmarks/o1_2026-12-11/resmi_calistir/ozet.json), [dosya dosya karşılaştırma](benchmarks/dogrulama_2026-12-16/sonuc_karsilastir/o1_1211_vs_o1_1214.json), [r2](benchmarks/dogrulama_2026-12-16/sonuc_karsilastir/o1_1211r2_vs_o1_1214.json), [2026-12-16 karşılaştırması](benchmarks/o1_2026-12-16/resmi_calistir/karsilastirma.txt) | Dört koşu da organizatörün uzaktan erişim kartında; Edge AI paketi oturumda kuruldu ([md. 1](docs/LIMITATIONS.md)) |
+| "tekrar çalıştırılabilir ve aynı sonuçları verebilir" | Resmî `calistir.py` gerçek O1'de, TIDL ile, `main`'in temiz klonundan: ilk koşuyla aynı skor, commit dışı değişiklik yok | `basarili`; macro F1 `0.949904` (iki koşuda da); `480` örnek; dosya dosya `480`/`480` aynı tahmin, güven farkı `0` (beş O1 koşusu, `scripts/sonuc_karsilastir.py`) | [temiz klon, 2026-12-14](benchmarks/o1_2026-12-14/resmi_calistir_temiz/ozet.json), [ilk koşu, 2026-12-11](benchmarks/o1_2026-12-11/resmi_calistir/ozet.json), [dosya dosya karşılaştırma](benchmarks/dogrulama_2026-12-16/sonuc_karsilastir/o1_1211_vs_o1_1214.json), [r2](benchmarks/dogrulama_2026-12-16/sonuc_karsilastir/o1_1211r2_vs_o1_1214.json), [2026-12-16 karşılaştırması](benchmarks/o1_2026-12-16/resmi_calistir/karsilastirma.txt), [2026-12-17 karşılaştırması](benchmarks/o1_2026-12-17/resmi_calistir/karsilastirma.txt) | Beş koşu da organizatörün uzaktan erişim kartında; Edge AI paketi oturumda kuruldu ([md. 1](docs/LIMITATIONS.md)) |
 | "test verisi, reponun içinde ilgili dizine takım tarafından yüklenmiş olmalıdır" | `test-seti/`: yalnızca test uçuşlarından pencereler, dosya başına SHA256; eğitimden önce seçildi, model donduruldu | `480` örnek, sınıf başına `160` | [test-seti/README.md](test-seti/README.md) | Darbe sınıfı yarı sentetik; `160` darbe örneğinin `66`'sının taban penceresi sette gerçek örnek olarak da var ([md. 2](docs/LIMITATIONS.md)) |
 | "hangi metrikle ölçtüğünü ve bu metriğin neden uygun olduğunu bildirir" | Macro F1, sonuçlardan önce seçildi (gerekçe "Model" başlığında); gerçek veri macro F1 hep yanında; test verisine dokunmayan LOMO çapraz doğrulaması (üç tohum) daha temkinli beklentiyi verir | O1 gerçek veri macro F1 `0.924856`; LOMO tohum ortalamalarının ortancası, 2 sınıf `0.7327`, resmî tanım `0.5765` | [O1 özeti](benchmarks/o1_2026-12-14/resmi_calistir_temiz/ozet.json), [lomo_cnn_tohum_1_3.json](benchmarks/dogrulama_2026-12-14/lomo_cnn_tohum_1_3.json) | Test başlığı tek görülmemiş motora (M4) dayanıyor ve iyimser ([md. 27](docs/LIMITATIONS.md)) |
-| "hız gibi yan metrikler, Jüri Heyeti'nin değerlendirmesinde ikincil referans olarak alınır" | Resmî koşuda TIDL INT8 çıkarımı. Ayrı, tek oturumluk `tidl_perf.py` ölçümünde boşta TIDL CPU'dan hızlı değil; yalnızca çekirdekler meşgulken p99 ve çağrı başına süreç CPU'su TIDL'de düşük. Bu, canlı hatta CPU kazancı demek değil | FPS `533.798`, ort. / p95 `1.4827` / `1.5694` ms; boşta p50 TIDL `1.201` ↔ CPU `0.887` ms; meşgulken p99 `1.564` ↔ `6.242` ms, süreç CPU / çağrı `0.728` ↔ `1.111` ms | [O1 özeti](benchmarks/o1_2026-12-14/resmi_calistir_temiz/ozet.json), [OZET.md](benchmarks/o1_2026-12-14/OZET.md) | Tek oturum; genel hız ya da CPU kazancı iddia edilmez: ilk oturumdaki canlı izlemede süreç CPU'su TIDL ile düşmedi ([md. 29](docs/LIMITATIONS.md)); kartta ölçülen eğitilmemiş ölçekleme sondalarına göre jüri modeli, TIDL'in batch 1'de CPU'yu geçtiği model büyüklüğünün altında ([ADR-0025](docs/adr/0025-tidl-scaling.md)) |
+| "hız gibi yan metrikler, Jüri Heyeti'nin değerlendirmesinde ikincil referans olarak alınır" | Resmî koşuda TIDL INT8 çıkarımı. Ayrı `tidl_perf.py` ölçümünde (2026-12-14; yük altı üstünlük 2026-12-15 ölçekleme oturumunun jüri modeli satırında tekrarlandı) boşta TIDL CPU'dan hızlı değil; yalnızca çekirdekler meşgulken p99 ve çağrı başına süreç CPU'su TIDL'de düşük. Bu, canlı hatta CPU kazancı demek değil | FPS `533.798`, ort. / p95 `1.4827` / `1.5694` ms; boşta p50 TIDL `1.201` ↔ CPU `0.887` ms; meşgulken p99 `1.564` ↔ `6.242` ms, süreç CPU / çağrı `0.728` ↔ `1.111` ms | [O1 özeti](benchmarks/o1_2026-12-14/resmi_calistir_temiz/ozet.json), [OZET.md](benchmarks/o1_2026-12-14/OZET.md) | Yalıtılmış ölçüm (iki oturum); genel hız ya da CPU kazancı iddia edilmez: canlı izlemede süreç CPU'su TIDL ile düşmedi ([md. 29](docs/LIMITATIONS.md)); kartta ölçülen eğitilmemiş ölçekleme sondalarına göre jüri modeli, TIDL'in batch 1'de CPU'yu geçtiği model büyüklüğünün altında ([ADR-0025](docs/adr/0025-tidl-scaling.md)) |
 | "Açık kaynaklı GitHub reposu" | Kaynak kod, model (ONNX + TIDL artefaktları `model/` içinde, dış indirme yok), kurulum ve çalıştırma adımları bu README'de; fork herkese açık, "Takım klasörü kontrolü" `main` ve `tiny-aero/dev` üzerinde yeşil | TIDL alt-graf `1`, düğüm `14` / `14` hızlandırıcıda | [calistirma.log](benchmarks/o1_2026-12-14/resmi_calistir_temiz/0rce/calistirma.log), [uyumluluk No 12, 23](docs/COMPETITION_COMPLIANCE.md) | Jüri kartında Edge AI paketi hazır olmalı; bizim oturumda kurulması gerekti ([md. 1](docs/LIMITATIONS.md)) |
 | "Demo videosu" … "Kart, düzenek ve canlı çalışma anlaşılır bir biçimde gösterilmelidir" … "en az 30, en çok 90 saniye" | Gerçek O1'de tek çekim, kurgusuz; TIDL, canlı ICM-20948, FIFO kipi; uyarım ekranda "simüle" diye yazılı; [YouTube](https://youtu.be/DUqiuAoEDVY) | `64 s`; geçersiz pencere `0 / 609`; cihaz anomalisi 8 Hz'de `0.29 s`, 3 Hz'de `0.28 s` sonra | [OZET.md](benchmarks/o1_2026-12-14/OZET.md) | Uzaktan erişim oturumunun ekran kaydı, kart görüntüde görünmez; uyarım mekanik değil, sensör öz-testi ([md. 24](docs/LIMITATIONS.md)) |
 | "Demo videosu" … "Yapay zekâ modelinin gerçek zamanlı olarak gerçek bir ortamda test edilişini gösterir" | Videoda: gerçek O1'de kartın canlı ICM-20948 akışıyla TIDL çıkarımı, FIFO kipi, tek çekim (`take_193452`). Videonun dışında destekleyici kanıt (videoda yok): FIFO kipli dayanıklılık testi, 15 dakikalık `poll` testi, servis + MAVLink çıkışı | Video: geçersiz pencere `0 / 609`. Videonun dışında: FIFO `2812` pencere, geçersiz `0`; `poll`: yanlış alarm `0`, tepe bellek `59.8` MB; MAVLink: `1195` çerçeve, gönderim hatası `0` | [OZET.md](benchmarks/o1_2026-12-14/OZET.md), [take_193452.jsonl.gz](benchmarks/o1_2026-12-14/demo_cekim/take_193452.jsonl.gz), [O1 README §7, §9](benchmarks/o1_2026-12-11/README.md) | Kart masada hareketsiz, fiziksel titreşim yok; `poll` kipinde pencerelerin %2,4'ü geçersiz ([md. 1](docs/LIMITATIONS.md), [md. 28](docs/LIMITATIONS.md)); canlı süzgeç zinciri eğitimdekinden farklı, eğitim süzgecini kopyalayan zincir öykünmede tutarlı, ama kart denetimini geçmedi (FIFO sıfırlamaları, CPU payı) ([md. 8](docs/LIMITATIONS.md), [ADR-0023](docs/adr/0023-ardupilot-sensor-chain.md)) |
@@ -184,14 +171,11 @@ sınırı anlatan [docs/LIMITATIONS.md](docs/LIMITATIONS.md) maddesini gösterir
   Daha ucuz G/Ç'li v2 uygulaması (`TINY_AERO_CHAIN_IMPL=v2`) simülatörde v1 ile bit düzeyinde aynı, ama 2026-12-16
   kart denetimini de geçmedi (6 FIFO sıfırlaması; süreç CPU'su `dlpf`'den 15,82 puan fazla)
   ([ADR-0027](docs/adr/0027-sensor-chain-v2.md), [O1 2026-12-16](benchmarks/o1_2026-12-16/OZET.md)).
-- **Kart denetimleri (2026-12-16):** `sudo bash scripts/board_pending.sh --randevu-2saat` ile ADR-0027 (geçmedi) ve
-  ADR-0031 (EKSİK) koşuldu; ADR-0029 ve ADR-0030 süre nedeniyle atlandı. Kalanlar aynı betikle
-  (`sudo bash scripts/board_pending.sh --randevu-2saat --skip-chain-v2`; ADR-0027 tek deneme kuralı gereği yeniden
-  koşulmaz, betik onu varsayılan olarak atlar) ya da tek tek koşulur:
-  `sudo bash scripts/board_rt_load_check.sh` (~20 dk; ADR-0031 yeniden koşusu),
-  `scripts/board_sensor_fault_check.sh`, `scripts/board_consistency_check.sh`; önce
-  `sudo bash scripts/remote_session.sh --setup`. Bilgisayardan bitiş
-  `bash scripts/wait_board_done.sh <ssh-hedefi>` ile beklenir ([docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md) §0.7).
+- **Kart denetimleri:** bekleyen ön kayıtlı kart adımları 2026-12-16 ve 2026-12-17 oturumlarında koşuldu
+  (`scripts/board_pending.sh`): ADR-0027 geçmedi (2026-12-16; tek deneme kuralı gereği yeniden koşulmaz), ADR-0031
+  2026-12-16'da EKSİK, 2026-12-17 yeniden koşusunda GEÇTİ, ADR-0029 2026-12-17'de KALDI, ADR-0030 (bilgi) 0 bayrak
+  ([O1 2026-12-17](benchmarks/o1_2026-12-17/OZET.md)). Komutlar ve randevu planı:
+  [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md) §0.7.
 - **Demo düzeneği:** takımın kendi kartı yok; organizatörün uzaktan erişim kartı kullanılır. Karta dokunulamadığı
   için uyarım sensörün kendi öz-testiyle verilir ([ADR-0013](docs/adr/0013-remote-board-demo.md)).
 
@@ -233,7 +217,7 @@ Kart dışı değerlendirme, pano ve diğer komutlar: [docs/SONUCLAR_AYRINTI.md 
 - **Görev türü:** çok değişkenli zaman serisi sınıflandırma: `normal`, `abnormal_vibration`, `impact_or_shock`.
   Sensör arızaları (donma, doyma, zaman boşluğu) modelden ayrı, kural tabanlı bir doğrulayıcıyla yakalanır.
   Bu hattı sınamak için gerçek akışa etiketli, simüle arıza ekleyen bir araç (`live --stimulus inject-freeze`,
-  `inject-dropout`, `inject-saturate`, `inject-gyro-drift`; ADR-0029, kartta denenmedi) ve dinlenmede ivme ↔ jiroskop
+  `inject-dropout`, `inject-saturate`, `inject-gyro-drift`; ADR-0029, kartta 2026-12-17'de koşuldu: KALDI) ve dinlenmede ivme ↔ jiroskop
   tutarlılığına bakan isteğe bağlı bir izleyici (`TINY_AERO_CONSISTENCY=1`, varsayılan kapalı; ADR-0030) vardır;
   ikisi de jüri yolunu ve varsayılanları değiştirmez.
 - **Başarım metriği ve gerekçesi:** **macro F1**, sonuçlar görülmeden önce seçildi. Her sınıfın F1'i eşit ağırlıkla
@@ -283,22 +267,11 @@ koşusu [aynı F1'i](benchmarks/o1_2026-12-11/resmi_calistir/ozet.json) verdi: F
 ARM64 sunucu çekirdeği Cortex-A53'ten güçlüdür; o sütun kart sonucu değildir.
 
 **Hızlandırıcı ↔ CPU:** INT8 kuantalama doğruluğu korudu (FP32 ↔ INT8 macro F1 farkı ≈0,00005; aynı O1'de karar
-uyumu 0,983). Hız kazancı yok: model tek başına TIDL 1,37 ms ↔ CPU 1,06 ms, süreç CPU kullanımı %44,1 ↔ %40,9. Bu kadar
-küçük bir modelde hızlandırıcıya veri aktarma ve çağrı maliyeti hesaplamanın kendisinden büyüktür; TIDL yarışmanın
-hızlandırıcı kullanımı koşulu için kullanılır, genel hız ya da CPU kazancı iddia edilmez. 2026-12-14'teki tek ölçümde 3 yük
-süreciyle çekirdekler meşgulken TIDL p99 1,56 ↔ CPU 6,24 ms, süreç CPU'su / çağrı 0,73 ↔ 1,11 ms çıktı; ortanca yine
-CPU lehine (1,27 ↔ 1,05 ms) (tek oturum; boşta p99 tersine 3,23 ↔ 1,15 ms; 30 s canlı izlemede toplam süreç CPU
-payında kazanç yok, bu yüzden kazanç iddiası değildir;
-[tidl_perf.json](benchmarks/o1_2026-12-14/tidl_perf/tidl_perf.json)). Daha büyük modellerde ya da batch'te TIDL'in
-CPU'yu geçip geçmediğini ölçen ön kayıtlı, eğitilmemiş sondalar (genişlik ×1–×8 × batch 1/8/32) 2026-12-15'te
-O1'de ölçüldü: TIDL çağrı başına ~1 ms'de neredeyse sabit, CPU MAC ile büyüyor. Batch 1'de kesişim ×2'de
-(1,61 MMAC/pencere: TIDL 0,94 ↔ CPU 1,32 ms; ×8'de 0,98 ↔ 15,17 ms); jüri modeli (0,94 MMAC) altında kalıyor
-(TIDL 1,16 ↔ CPU 0,87 ms). Batch 8/32'de TIDL her genişlikte pencere başına kazanıyor, ama batch 32 çıktıları CPU ile tutmuyor
-(argmax uyumu 0,50–0,75), bu yüzden batch 32 yalnızca hız sondasıdır. Doğruluk iddiası yoktur
-([ADR-0025](docs/adr/0025-tidl-scaling.md), [benchmarks/o1_2026-12-15/tidl_olcekleme/](benchmarks/o1_2026-12-15/tidl_olcekleme/OZET.md)). Eğitilmiş
-×2 / ×4 genişlikli adaylar ön kayıtlı INT8 emülasyon uyumu kuralını (≥ 0,99) geçmedi (0,9574 / 0,9767), bu yüzden
-hızlandırıcıyı haklı çıkaran bir model eklenmedi ([ADR-0026](docs/adr/0026-wide-model-accelerator.md)); sonradan
-denenen 6 hücreli kalibrasyon ızgarası da bunu değiştirmedi ([ADR-0028](docs/adr/0028-int8-calibration-grid.md)).
+uyumu 0,983). Hız kazancı yok: model tek başına TIDL 1,37 ms ↔ CPU 1,06 ms, canlı izlemede süreç CPU kullanımı %44,1 ↔ %40,9 (model yükleme dahil). C7x'in
+nerede yardımcı olduğu ve olmadığı, kartta ölçülmüş sayılarla: yukarıdaki "Hızlandırıcı neden önemli?" tablosu.
+Ölçekleme sondalarının (ADR-0025) ve geniş model denemelerinin (ADR-0026, ADR-0028) uzun anlatımı:
+[docs/EK_CALISMALAR_OZET.md](docs/EK_CALISMALAR_OZET.md), [docs/BENCHMARKS.md](docs/BENCHMARKS.md),
+[benchmarks/o1_2026-12-15/tidl_olcekleme/](benchmarks/o1_2026-12-15/tidl_olcekleme/OZET.md).
 
 **O1'de 15 dakikalık dayanıklılık testi** (TIDL, kart hareketsiz): yanlış anomali alarmı 0, bellek sabit, ama
 yoklamalı okumada pencerelerin %2,4'ü zaman boşluğu yüzünden geçersiz sayıldı. 2026-12-14'te isteğe bağlı FIFO
@@ -327,6 +300,16 @@ sınıflandırıcısının satırı "darbe" gösterir: masadaki kartın öz-test
 dışındadır, bu yüzden oradaki sınıf etiketi anlamlı değildir ve gerçek darbe tespiti değildir.
 Test verisinin avantaj sağlamadığı: bölme uçuş bazlıdır ve videodaki canlı akış modelin hiç görmediği veridir.
 Ayrıntı: [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md), [docs/SONUCLAR_AYRINTI.md §12](docs/SONUCLAR_AYRINTI.md).
+
+![Gerçek O1 üzerinde canlı pano: CİHAZ ANOMALİSİ](docs/img/o1_canli_pano_cihaz_anomalisi.jpg)
+
+*Gerçek T3 Gemstone O1 (organizatörün uzaktan erişim kartı), 2026-12-14 ilk kesintisiz demo çekiminden (`poll` kipi) bir kare. Kart
+hareket etmiyor; titreşim yerine sensörün 8 Hz öz-test uyarımı açık (benzetim, ekranda mavi şeritle yazılı) ve
+öğren-izle katmanı bunu CİHAZ ANOMALİSİ olarak işaretliyor. Sağdaki CNN paneli masadaki kart için teşhis değildir.
+Durum makinesindeki SENSÖR GEÇERSİZ, yoklamalı okumadaki zaman boşluğundan (validator: timestamp_gap) gelir; yayımlanan
+video aynı günün FIFO kipindeki son çekimidir ve orada geçersiz pencere yoktur. Makine
+kimliği karede gizlendi. Kanıt: [take_183342.txt](benchmarks/o1_2026-12-14/demo_cekim/take_183342.txt) (18:34:00,
+skor 156.9/10.1).*
 
 ## Bu yarışmadaki katkı
 
@@ -382,4 +365,4 @@ deneylerin düzenlenmesi ve koşturulması, kod incelemesi ve dokümantasyon. Ra
 
 **Belgeler:** [Ayrıntılı sonuçlar](docs/SONUCLAR_AYRINTI.md) · [**Teknik rapor (PDF)**](docs/TEKNIK_RAPOR.pdf) ·
 [Sınırlamalar](docs/LIMITATIONS.md) · [Mimari](docs/ARCHITECTURE.md) · [Uyumluluk](docs/COMPETITION_COMPLIANCE.md) ·
-[Model kartı](docs/MODEL_CARD.md) · [Deneyler](docs/EXPERIMENTS.md) · [Engeller](docs/BLOCKERS.md) · [ADR](docs/adr/README.md).
+[Model kartı](docs/MODEL_CARD.md) · [Deneyler](docs/EXPERIMENTS.md) · [Ek çalışmalar özeti](docs/EK_CALISMALAR_OZET.md) · [Engeller](docs/BLOCKERS.md) · [ADR](docs/adr/README.md).

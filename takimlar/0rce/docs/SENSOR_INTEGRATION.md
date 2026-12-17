@@ -449,17 +449,23 @@ Sensör arızaları modelde değil, kural tabanlı doğrulayıcıda (`preprocess
   `on <arıza>` (`bash scripts/stimulus.sh on freeze`) ile tek koşuda dört arıza uygulanabilir. Enjekte edilen her
   örnek **simülasyon verisidir**: kaynak `<sensör>+inject`, `meta["simule"]=True`, günlükte `simule` ve `fault`.
   Benzetilmiş ICM-20948 ile (gerçek IMU verisi kullanılmadı) benzeticide ön kayıtlı kapı geçti; ARM64 konteynerdeki gerçek zamanlı kuru çalıştırmada ana makine zamanlama
-  boşlukları yüzünden kaldı; kartta koşulmadı (`scripts/board_sensor_fault_check.sh`, yoklama kipi).
+  boşlukları yüzünden kaldı; kartta koşulmadı (`scripts/board_sensor_fault_check.sh`, yoklama kipi). 2026-12-17 ek:
+  kart koşusu O1'de yapıldı ve **KALDI**: K1, K2, K4 geçti (dört simüle arızanın dördü yakalandı, her birinden sonra
+  normale dönüldü), K3 (dinlenmede yanlış sensör alarmı yok) `timestamp_gap` yüzünden kaldı (arızalardan önceki
+  120 s'de 141 geçersiz pencere / 36 `SENSOR_INVALID` olayı, sonraki 120 s'de 27 / 7)
+  ([`benchmarks/o1_2026-12-17/OZET.md`](../benchmarks/o1_2026-12-17/OZET.md), `sensor_ariza/`).
 - **Dinlenme tutarlılık izleyicisi (ADR-0030).** `ConsistencyMonitor` (`health.py`), yalnızca geçerli ve dinlenme
   pencerelerinde yerçekimi normu, ivme ↔ jiroskop tutarsızlığı ve takılı eksen bayraklarını, kalıp sıcaklığı
   (`meta["temp_c"]`) varsa bias ↔ sıcaklık etiketini (yalnızca bilgi) üretir. `TINY_AERO_CONSISTENCY=1` ile açılır,
   **varsayılan kapalı**dır; açıkken `health` kaydına `consistency` bloğu ve `health_event` (`category: "consistency"`)
   eklenir. Ön kayıtlı sonucu olumsuzdur (kapsama koşulu); kart betiği `scripts/board_consistency_check.sh` koşulmadı.
+  2026-12-17 ek: kart betiği O1'de koşuldu: 480 s dinlenme, 0 bayrak; yalnızca bilgi, karara girmez, ön kayıtlı
+  olumsuz sonuç değişmez ([`benchmarks/o1_2026-12-17/OZET.md`](../benchmarks/o1_2026-12-17/OZET.md), `tutarlilik/`).
 
 Sonuçlar ve sınırlar: [`BENCHMARKS.md`](BENCHMARKS.md) "Ön kayıtlı ek çalışmalar", [`LIMITATIONS.md`](LIMITATIONS.md)
 md. 10 ve 14.
 
-## 6d. Yük altında okuma: çekirdek sabitleme ve SCHED_FIFO (ADR-0031; ön kayıt, kart kararı EKSİK)
+## 6d. Yük altında okuma: çekirdek sabitleme ve SCHED_FIFO (ADR-0031; ön kayıt, kart kararı 2026-12-16 EKSİK, 2026-12-17 yeniden koşu GEÇTİ)
 
 Yük altında okuyucu iş parçacığı geç uyanırsa FIFO kipinde donanım FIFO'su taşar (FIFO sıfırlaması, kayıp örnek),
 örnek çizelgesinde boşluk oluşur (`timestamp_gap`) ya da tüketici geride kalır. `live` bunun için isteğe bağlı
@@ -495,7 +501,7 @@ Gerçek eşik: kalıcı ve ılımlı bir hız fazlalığında belirleyici olan 1
 
 Bilinen boşluklar: (a) ilk algılamadan önce teslim edilen veri (sıfırlamasız ≈ 0,5 s'lik öncü, simülatörde 375 Hz'de ≈ 11 pencere; sık sıfırlamada 0,55–1,8 s, 4–13 pencere) sonradan geçersiz sayılmaz, o pencereler geçerli kalır; (b) ≈ 0,5 s'den kısa bir 2× geçici hiç algılanmaz (0,3 s'lik 2×: `rate_faults` = 0, bu veriyi içeren pencereler geçerli); (c) geri adımla örtüşen örnekler tüketicide düşürülür (`StreamWindower.dropped`).
 
-FIFO sıfırlamasından sonra zaman çizelgesi saatin 8 örnek aralığından fazla ilerisindeyse tek bir geri adımla saate döner (`timestamp_backstep`, saniye; `backstep_overlap` ile) ve kayıp örnekler saatten sayılır (eski `max()` sınırlaması 0 sayıyordu). Davranışın eskisiyle birebir aynı kaldığı aralık: nominal ve nominale yakın yongalar (≈ +%5'e (boşaltma 8) / ≈ +%4'e (boşaltma 12) kadar: sıfırlama anında öncü 8 aralığın altındadır; boşaltma 12'de +%5 öncü arızası verir). Sıfırlamalar arası hız sayımı da bu aralıkta çıktıyı değiştirmez: düzeltme öncesi sürücüyle 78 senaryoda (356–394 Hz ve 1080–1181 Hz, titreşim, duraklama, ~0,2–0,3 s'de bir taşma sıfırlaması, SPI içi gecikme, okuma hatası, yarım çerçeve, v1 / v2 zincir) özetler aynı, `rate_faults` 0. Daha hızlı bir yongada (simülatörde 400 Hz, +%6,7) sıradan bir taşma ya da okuma hatası sıfırlaması da geri adım atar; dikiş pencereleri geçersiz olur (eskiden zaman damgaları sıkıştırılıp sıfırlamanın üstünden birleştiriliyordu). İlk örnekten önce 512 baytı aşan FIFO sayısı artık okuma hatası değil, açılış boşaltmasıdır (`startup_flushes`). Nominal ve ≤ +%4 (371–390 Hz) akışlarda zaman damgaları, işaretler ve sayaçlar değişmedi (düzeltme öncesi sürücüden alınan 8 özetle birebir; `tests/test_fifo_rate_fault.py`). 2026-12-16 kararları ve dosyaları değişmez; düzeltme kartta henüz koşulmadı (yeniden koşu gerekir).
+FIFO sıfırlamasından sonra zaman çizelgesi saatin 8 örnek aralığından fazla ilerisindeyse tek bir geri adımla saate döner (`timestamp_backstep`, saniye; `backstep_overlap` ile) ve kayıp örnekler saatten sayılır (eski `max()` sınırlaması 0 sayıyordu). Davranışın eskisiyle birebir aynı kaldığı aralık: nominal ve nominale yakın yongalar (≈ +%5'e (boşaltma 8) / ≈ +%4'e (boşaltma 12) kadar: sıfırlama anında öncü 8 aralığın altındadır; boşaltma 12'de +%5 öncü arızası verir). Sıfırlamalar arası hız sayımı da bu aralıkta çıktıyı değiştirmez: düzeltme öncesi sürücüyle 78 senaryoda (356–394 Hz ve 1080–1181 Hz, titreşim, duraklama, ~0,2–0,3 s'de bir taşma sıfırlaması, SPI içi gecikme, okuma hatası, yarım çerçeve, v1 / v2 zincir) özetler aynı, `rate_faults` 0. Daha hızlı bir yongada (simülatörde 400 Hz, +%6,7) sıradan bir taşma ya da okuma hatası sıfırlaması da geri adım atar; dikiş pencereleri geçersiz olur (eskiden zaman damgaları sıkıştırılıp sıfırlamanın üstünden birleştiriliyordu). İlk örnekten önce 512 baytı aşan FIFO sayısı artık okuma hatası değil, açılış boşaltmasıdır (`startup_flushes`). Nominal ve ≤ +%4 (371–390 Hz) akışlarda zaman damgaları, işaretler ve sayaçlar değişmedi (düzeltme öncesi sürücüden alınan 8 özetle birebir; `tests/test_fifo_rate_fault.py`). 2026-12-16 kararları ve dosyaları değişmez; düzeltme kartta henüz koşulmadı (yeniden koşu gerekir) (2026-12-18 ek: düzeltme 2026-12-17 yeniden koşusunda kartta çalıştı (`52240e5`); sekiz hücrenin hepsinde `rate_faults` 0, yani algılama kartta tetiklenmedi ve kartta doğrulanmadı; `benchmarks/o1_2026-12-17/rt_yuk/karar.json`).
 
 ## 7. Testler
 
