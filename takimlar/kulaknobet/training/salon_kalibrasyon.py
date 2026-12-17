@@ -37,6 +37,7 @@ import csv
 import datetime as dt
 import json
 import math
+import platform
 import sys
 import time
 from pathlib import Path
@@ -139,6 +140,8 @@ def skorla(a) -> int:
         cik.kapat()
     Path(str(a.cikti) + ".json").write_text(json.dumps(
         {"model_kimligi": kimlikler["onnx"], "saglayici": cik.saglayici, "pencere": n_top, "kayit": str(kayit),
+         "platform": platform.machine(), "dugum": platform.node(),
+         "kaydedici": sorted({(r.get("notes") or "").split(";")[0] or "board" for r in satirlar}),
          "mekan": a.mekan, "kenar_s": a.kenar_s, "guvenlik_s": a.guvenlik_s,
          "zaman": dt.datetime.now().isoformat(timespec="seconds")}, indent=1) + "\n", encoding="utf-8")
     print(f"[skorla] {n_top} windows -> {a.cikti}  (provider {cik.saglayici}, {kimlikler['onnx']})")
@@ -196,6 +199,16 @@ def analiz(a) -> int:
     if meta.get("saglayici") != "TIDLExecutionProvider":
         print("!" * 70 + f"\n[uyari] scores were NOT made with TIDL INT8 ({meta.get('saglayici')}): test only, "
               "not for the decision\n" + "!" * 70)
+    # FINAL only when scored on the O1 itself (aarch64 + TIDL) from board recordings; anything else is provisional
+    gecici_neden = []
+    if meta.get("platform") != "aarch64" or meta.get("saglayici") != "TIDLExecutionProvider":
+        gecici_neden.append(f"scored on {meta.get('platform', '?')} / {meta.get('saglayici', '?')}"
+                            + (" (PC host emulation of the INT8 model)" if meta.get("saglayici") ==
+                               "TIDLExecutionProvider" else " (FP32, not even INT8)") + ", not on the board")
+    if any(k.startswith("recorder=pc") for k in meta.get("kaydedici", [])):
+        gecici_neden.append("recorded on a laptop (Windows audio path), not through the board's ALSA input")
+    if gecici_neden:
+        print("#" * 70 + "\n# PROVISIONAL RESULT - redo on the board: " + "; ".join(gecici_neden) + "\n" + "#" * 70)
     kayitlar: dict[str, dict] = {}
     for r in rows:
         k = kayitlar.setdefault(r["kayit"], {"tur": r["tur"], "mesafe": r["mesafe"], "baslangic": r["baslangic"],
@@ -304,7 +317,8 @@ def analiz(a) -> int:
                 "olay": olay, "tespit": tespit, "gecikme_ort_s": float(np.mean(gec)) if gec else None}
 
     tut_adlar = sonra if bolme == "oturum" else bglar
-    rapor = {"skorlar": str(a.skorlar), "esik_dosyasi": str(a.esik), "model_kimligi": ayar.get("model_kimligi", ""),
+    rapor = {"gecici": bool(gecici_neden), "gecici_neden": gecici_neden, "skor_meta": meta,
+             "skorlar": str(a.skorlar), "esik_dosyasi": str(a.esik), "model_kimligi": ayar.get("model_kimligi", ""),
              "bolme": bolme, "kalibrasyon_kayitlari": once if bolme == "oturum" else bglar,
              "tutulan_kayitlar": tut_adlar, "ucus_kayitlari": ucuslar, "butce": a.butce, "hedef": a.hedef,
              "esikler": esikler, "pencere_sayilari": {"kalibrasyon": len(p_kal), "tutulan": len(p_tut),
@@ -337,7 +351,9 @@ def analiz(a) -> int:
                        "p99": float(np.percentile(v, 99)), "max": float(v.max())}
         rapor["gecikme_ms"] = {"n": int(gecerli.sum()), "ozellik": q(oz[gecerli]), "model": q(mo[gecerli]),
                                "uc_uca": q(uu), "akis_hop_ms": HOP_S * 1e3,
-                               "gercek_zaman_payi_p99": HOP_S * 1e3 / float(np.percentile(uu, 99))}
+                               "gercek_zaman_payi_p99": HOP_S * 1e3 / float(np.percentile(uu, 99)),
+                               "cihaz": "O1 board" if meta.get("platform") == "aarch64" else
+                               f"NOT the board ({meta.get('platform', '?')}, {meta.get('saglayici', '?')})"}
 
     Path(a.rapor).parent.mkdir(parents=True, exist_ok=True)
     Path(a.rapor).write_text(json.dumps(rapor, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -362,12 +378,12 @@ def analiz(a) -> int:
             al = e["alarm_ucuslar"]
             print(f"      flights: events {al['tespit']}/{al['olay']}, latency {al['gecikme_ort_s']}, "
                   f"false alarms {al['yanlis_alarm']}")
-    print(f"  DECISION: held-out FPR {100 * rapor['karar']['tutulan_fpr']:.2f} % (upper 95 % "
+    print(f"  {'PROVISIONAL ' if gecici_neden else ''}DECISION: held-out FPR {100 * rapor['karar']['tutulan_fpr']:.2f} % (upper 95 % "
           f"{100 * rapor['karar']['tutulan_fpr_ci95_ust']:.2f} %) vs budget {100 * a.butce:.0f} % -> "
           f"{'WITHIN BUDGET' if rapor['karar']['butce_tamam'] else 'OVER BUDGET'}")
     if "gecikme_ms" in rapor:
         g = rapor["gecikme_ms"]
-        print(f"  latency per window (n={g['n']}): feature {g['ozellik']['ort']:.2f} ms, model {g['model']['ort']:.2f} ms,"
+        print(f"  latency per window on {g['cihaz']} (n={g['n']}): feature {g['ozellik']['ort']:.2f} ms, model {g['model']['ort']:.2f} ms,"
               f" end-to-end mean {g['uc_uca']['ort']:.2f} / p95 {g['uc_uca']['p95']:.2f} / p99 {g['uc_uca']['p99']:.2f}"
               f" / max {g['uc_uca']['max']:.2f} ms (stream hop {HOP_S * 1e3:.0f} ms)")
 
@@ -375,6 +391,7 @@ def analiz(a) -> int:
         d = json.loads(Path(a.esik).read_text(encoding="utf-8"))
         d.update({"esik": t_yeni, "t_on": t_yeni, "t_off": round(T_OFF_ORAN * t_yeni, 5),
                   "esik_modu": "kaynak+salon",
+                  "gecici": bool(gecici_neden), "gecici_neden": gecici_neden,
                   "salon_kalibrasyon": {"tarih": dt.date.today().isoformat(), "skorlar": Path(a.skorlar).name,
                                         "bolme": bolme, "hedef": a.hedef, "t_val": t_eski, "t_salon": t_kal,
                                         "tutulan_fpr": rapor["karar"]["tutulan_fpr"],
