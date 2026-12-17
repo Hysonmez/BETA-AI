@@ -87,7 +87,7 @@ sudo python3 olcum/calistir.py --takim gemdenetim
 
 ## Sonuçlar
 
-**Kart öncesi referans** (PC, ONNX Runtime FP32, aynı `src/degerlendir.py`, 117 test görüntüsü): AUROC **0,992**, AP 0,998; eşikte (0,710) F1 **0,977**, precision 1,00, recall 0,955 (89 kusurdan 85'i), yanlış alarm oranı 0 (28 sağlamdan 0). İlk eşikle (0,319) aynı model: F1 0,931, recall 0,989, yanlış alarm oranı 0,43. Kart sonuçları aşağıya, ölçüldükçe yazılacaktır.
+**Kart öncesi referans** (PC, ONNX Runtime FP32, aynı `src/degerlendir.py`, 117 test görüntüsü): AUROC **0,992**, AP 0,998; eşikte (0,710) F1 **0,977**, precision 1,00, recall 0,955 (89 kusurdan 85'i), yanlış alarm oranı 0 (28 sağlamdan 0). İlk eşikle (0,319) aynı model: F1 0,931, recall 0,989, yanlış alarm oranı 0,43. Gerçek donanım sonuçları aşağıdadır.
 
 `olcum/calistir.py` ile `test-seti/` üzerinde (gerçek `T3 Gemstone O1 Obsidian`, iki ayrı fiziksel kartta `o1-08` ve `o1-02` doğrulandı; temiz git `commit_disi_degisiklik: false`, internetsiz, TIDL INT8, 22/22 düğüm C7x+MMA):
 
@@ -130,7 +130,9 @@ Model boyutu: 5,39 M parametre, 61,2 GFLOPs (30,6 GMAC), ONNX 20,6 MB; TIDL'e uy
 
 ## Demo videosu
 
-⏳ YouTube bağlantısı (liste dışı). Tek çekim, kesintisiz ekran kaydı: uzak kartın terminali (kart modeli, `aarch64`, TIDLExecutionProvider), demo görüntülerinin yalnızca MVTec **test** kısmından geldiğinin `veri/bolme.csv` üzerinde gösterilmesi ve `src/demo.py` ile gerçek zamanlı çıkarım (ısı haritası, NORMAL/ANORMAL kararı, FPS, gecikme, CPU, RAM). Kamera girdisi **simülasyon verisidir** (MVTec AD carpet test görüntüleri, kamera akışı gibi sırayla).
+- **YouTube (Liste dışı, 85 sn, tek çekim / kesintisiz):** https://youtu.be/0MZu7HyFWCw
+
+Kayıt, gerçek T3 Vakfı uzaktan erişim kartı (`T3 Gemstone O1`, `o1-02`, `aarch64`) terminalinde `src/demo.py --kaynak veri/demo --kare-hizi 0.5 --dongu --web-port 8765 --gosterme` komutunun çalıştırılmasını (`TIDLExecutionProvider`, 22/22 düğüm) ve eşzamanlı olarak yerel web panelinde canlı çıkarımı (ısı haritası, sınırlayıcı kutu, NORMAL/ANORMAL kararı, anomali skoru, FPS, gecikme, CPU, RAM) tek ekranda gösterir. Kamera girdisi **simülasyon verisidir** (eğitimde hiç kullanılmamış MVTec AD carpet test görüntüleri; kaynak eşlemesi `veri/bolme.csv` içindedir).
 
 ## Bu yarışmadaki katkı
 
