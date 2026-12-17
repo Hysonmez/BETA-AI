@@ -1,0 +1,33 @@
+{"veri": "kart, gerçek sensör, hareketsiz", "simulated": false, "source": "icm20948-spi", "backend": "tidl", "seconds_requested": 480.0, "windows": 5625, "samples_raw": 180395, "temp_c_range": [21.0, 40.93590319585468], "flag_onsets": {}, "n_flag_onsets_total": 0, "consistency_final": {"enabled": true, "baseline_ready": true, "n_idle_windows": 5055, "last_idle_t": 1917.109424133, "gravity_norm_g": 1.016343160316367, "norm_rel_baseline": -0.0016481349336314732, "tilt_deg": 0.028935997523908838, "rot_perp_deg": 6.402528252408643, "gyro_residual_dps": 0.024410885261481222, "stuck_channels": [], "flags": [], "reasons": {}, "temp_c": 40.217060532542604, "bias_temp": {"tag": "kararli", "bias_change_dps": 0.022541117566064084, "slope_dps_per_c": null, "r": null, "temp_span_c": 1.1501482612993073}}, "adr": "docs/adr/0030-rest-cross-sensor-consistency.md"}
+libtidl_onnxrt_EP loaded 0xaaaae9595720 
+Final number of subgraphs created are : 1, - Offloaded Nodes - 14, Total Nodes - 14 
+APP: Init ... !!!
+ 82390.514624 s: MEM: Init ... !!!
+ 82390.514682 s: MEM: Initialized DMA HEAP (fd=5) !!!
+ 82390.515126 s: MEM: Init ... Done !!!
+ 82390.515152 s: IPC: Init ... !!!
+ 82390.521980 s: IPC: Init ... Done !!!
+REMOTE_SERVICE: Init ... !!!
+REMOTE_SERVICE: Init ... Done !!!
+ 82390.530164 s: GTC Frequency = 200 MHz
+APP: Init ... Done !!!
+ 82390.530326 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_ERROR
+ 82390.530333 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_WARNING
+ 82390.530338 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_INFO
+ 82390.531474 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-0 
+ 82390.531704 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-1 
+ 82390.531850 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-2 
+ 82390.531983 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-3 
+ 82390.531990 s:  VX_ZONE_INFO: [tivxInitLocal:202] Initialization Done !!!
+ 82390.532003 s:  VX_ZONE_INFO: Globally Disabled VX_ZONE_INFO
+APP: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... Done !!!
+ 82886.075063 s: IPC: Deinit ... !!!
+ 82886.076092 s: IPC: DeInit ... Done !!!
+ 82886.076119 s: MEM: Deinit ... !!!
+ 82886.076129 s: DDR_SHARED_MEM: Alloc's: 9 alloc's of 1781072 bytes 
+ 82886.076134 s: DDR_SHARED_MEM: Free's : 9 free's  of 1781072 bytes 
+ 82886.076138 s: DDR_SHARED_MEM: Open's : 0 allocs  of 0 bytes 
+ 82886.076152 s: MEM: Deinit ... Done !!!
+APP: Deinit ... Done !!!

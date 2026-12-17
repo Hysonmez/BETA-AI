@@ -1,0 +1,633 @@
+{
+ "arac": "scripts/rt_load_score.py",
+ "adr": "0031",
+ "kural": "ADR-0031 (pre-registered): per backend B in {tidl, cpu}, Y = yuk_B_rt, D = yuk_B_varsayilan. R1: Y sensor_stats fifo_resets = read_errors = dropped = 0 and queue_overflow = 0; R2: Y invalid_windows = 0; R3: Y win_p99_ms <= 0.5 x hop_ms and deadline_misses = 0; R4: win_p99(Y) <= win_p99(D) + max(1.0 ms, 0.10 x win_p99(D)). KALDI if any rule fails on a valid cell, else EKSİK if a required cell is missing/invalid (missing numbers included), else GEÇTİ. Cell validity G1-G6 (docs/adr/0031).",
+ "matris": {
+  "cekirdek_sayisi": 4,
+  "cikarim_cekirdegi": 3,
+  "yuk_cekirdekleri": [
+   0,
+   1,
+   2
+  ],
+  "yuk_surec": 3,
+  "sure_s": 120.0,
+  "rt_oncelik": 50,
+  "okuma_kipi": "fifo",
+  "adim": 32,
+  "kuru_calistirma": false,
+  "arka_uclar": [
+   "tidl",
+   "cpu"
+  ]
+ },
+ "sira": [
+  "bosta_tidl_varsayilan",
+  "bosta_tidl_rt",
+  "yuk_tidl_varsayilan",
+  "yuk_tidl_rt",
+  "bosta_cpu_varsayilan",
+  "bosta_cpu_rt",
+  "yuk_cpu_varsayilan",
+  "yuk_cpu_rt"
+ ],
+ "hucreler": {
+  "bosta_tidl_varsayilan": {
+   "var": true,
+   "gecerli": true,
+   "gecersizlik": [],
+   "olculer": {
+    "kaynak": "icm20948-spi",
+    "kart_modeli": "T3 Gemstone O1 Obsidian",
+    "identity_var": true,
+    "summary_sayisi": 1,
+    "hata": null,
+    "okunamayan_satir": 0,
+    "arka_uc": "tidl",
+    "okuma_kipi": "fifo",
+    "rt": {
+     "cpu_affinity": null,
+     "rt_priority": null,
+     "latency_stats": true,
+     "resource_interval_s": 5.0,
+     "imu_read_mode": "fifo",
+     "sensor_chain": "dlpf",
+     "stride": 32,
+     "hop_ms": 85.33333333333333
+    },
+    "pencere": 1406.0,
+    "gecersiz_pencere": 0.0,
+    "gecersiz_nedenleri": {},
+    "timestamp_gap": 0,
+    "fifo_resets": 0,
+    "read_errors": 0,
+    "dropped": 0,
+    "queue_overflow": 0,
+    "window_resets": 0,
+    "rate_faults": 0,
+    "timestamp_reanchors": 0,
+    "hop_ms": 85.33333333333333,
+    "deadline_misses": 0.0,
+    "win_p50_ms": 10.107592000053955,
+    "win_p99_ms": 13.018414350153765,
+    "win_max_ms": 22.315781000088464,
+    "e2e_p50_ms": 23.547598701611605,
+    "e2e_p99_ms": 34.486635675318674,
+    "e2e_max_ms": 43.952181903250676,
+    "infer_p99_ms": 2.00142525,
+    "queue_depth_max": 15.0,
+    "surec_cpu_ort_yuzde": 29.59,
+    "sistem_cpu_ort_yuzde": 9.33,
+    "resource_kayit": 23
+   },
+   "yuk": null
+  },
+  "bosta_tidl_rt": {
+   "var": true,
+   "gecerli": true,
+   "gecersizlik": [],
+   "olculer": {
+    "kaynak": "icm20948-spi",
+    "kart_modeli": "T3 Gemstone O1 Obsidian",
+    "identity_var": true,
+    "summary_sayisi": 1,
+    "hata": null,
+    "okunamayan_satir": 0,
+    "arka_uc": "tidl",
+    "okuma_kipi": "fifo",
+    "rt": {
+     "cpu_affinity": {
+      "requested": [
+       3
+      ],
+      "applied": true,
+      "effective": [
+       3
+      ],
+      "error": null,
+      "other_threads": 3,
+      "other_threads_applied": 3,
+      "other_thread_errors": []
+     },
+     "rt_priority": {
+      "requested": 50,
+      "policy": "SCHED_FIFO",
+      "applied": true,
+      "effective_policy": "SCHED_FIFO",
+      "effective_priority": 50,
+      "error": null,
+      "other_threads": 3,
+      "other_threads_applied": 3,
+      "other_thread_errors": []
+     },
+     "latency_stats": true,
+     "resource_interval_s": 5.0,
+     "imu_read_mode": "fifo",
+     "sensor_chain": "dlpf",
+     "stride": 32,
+     "hop_ms": 85.33333333333333
+    },
+    "pencere": 1406.0,
+    "gecersiz_pencere": 0.0,
+    "gecersiz_nedenleri": {},
+    "timestamp_gap": 0,
+    "fifo_resets": 0,
+    "read_errors": 0,
+    "dropped": 0,
+    "queue_overflow": 0,
+    "window_resets": 0,
+    "rate_faults": 0,
+    "timestamp_reanchors": 0,
+    "hop_ms": 85.33333333333333,
+    "deadline_misses": 0.0,
+    "win_p50_ms": 9.98818449988903,
+    "win_p99_ms": 12.14844245018867,
+    "win_max_ms": 13.70650300032139,
+    "e2e_p50_ms": 23.253787568592088,
+    "e2e_p99_ms": 34.20791232870216,
+    "e2e_max_ms": 51.410707187187654,
+    "infer_p99_ms": 1.8900067,
+    "queue_depth_max": 13.0,
+    "surec_cpu_ort_yuzde": 28.96,
+    "sistem_cpu_ort_yuzde": 8.33,
+    "resource_kayit": 23
+   },
+   "yuk": null
+  },
+  "yuk_tidl_varsayilan": {
+   "var": true,
+   "gecerli": true,
+   "gecersizlik": [],
+   "olculer": {
+    "kaynak": "icm20948-spi",
+    "kart_modeli": "T3 Gemstone O1 Obsidian",
+    "identity_var": true,
+    "summary_sayisi": 1,
+    "hata": null,
+    "okunamayan_satir": 0,
+    "arka_uc": "tidl",
+    "okuma_kipi": "fifo",
+    "rt": {
+     "cpu_affinity": null,
+     "rt_priority": null,
+     "latency_stats": true,
+     "resource_interval_s": 5.0,
+     "imu_read_mode": "fifo",
+     "sensor_chain": "dlpf",
+     "stride": 32,
+     "hop_ms": 85.33333333333333
+    },
+    "pencere": 1406.0,
+    "gecersiz_pencere": 0.0,
+    "gecersiz_nedenleri": {},
+    "timestamp_gap": 0,
+    "fifo_resets": 0,
+    "read_errors": 0,
+    "dropped": 0,
+    "queue_overflow": 0,
+    "window_resets": 0,
+    "rate_faults": 0,
+    "timestamp_reanchors": 0,
+    "hop_ms": 85.33333333333333,
+    "deadline_misses": 0.0,
+    "win_p50_ms": 10.243104999972275,
+    "win_p99_ms": 16.78065420014719,
+    "win_max_ms": 40.72204800013424,
+    "e2e_p50_ms": 23.987732837667863,
+    "e2e_p99_ms": 36.40869033549735,
+    "e2e_max_ms": 64.61600208876916,
+    "infer_p99_ms": 3.607216000000007,
+    "queue_depth_max": 20.0,
+    "surec_cpu_ort_yuzde": 29.49,
+    "sistem_cpu_ort_yuzde": 83.38,
+    "resource_kayit": 23
+   },
+   "yuk": {
+    "procs": 3,
+    "cpus_requested": [
+     0,
+     1,
+     2
+    ],
+    "pinned": true,
+    "elapsed_s": 126.675
+   }
+  },
+  "yuk_tidl_rt": {
+   "var": true,
+   "gecerli": true,
+   "gecersizlik": [],
+   "olculer": {
+    "kaynak": "icm20948-spi",
+    "kart_modeli": "T3 Gemstone O1 Obsidian",
+    "identity_var": true,
+    "summary_sayisi": 1,
+    "hata": null,
+    "okunamayan_satir": 0,
+    "arka_uc": "tidl",
+    "okuma_kipi": "fifo",
+    "rt": {
+     "cpu_affinity": {
+      "requested": [
+       3
+      ],
+      "applied": true,
+      "effective": [
+       3
+      ],
+      "error": null,
+      "other_threads": 3,
+      "other_threads_applied": 3,
+      "other_thread_errors": []
+     },
+     "rt_priority": {
+      "requested": 50,
+      "policy": "SCHED_FIFO",
+      "applied": true,
+      "effective_policy": "SCHED_FIFO",
+      "effective_priority": 50,
+      "error": null,
+      "other_threads": 3,
+      "other_threads_applied": 3,
+      "other_thread_errors": []
+     },
+     "latency_stats": true,
+     "resource_interval_s": 5.0,
+     "imu_read_mode": "fifo",
+     "sensor_chain": "dlpf",
+     "stride": 32,
+     "hop_ms": 85.33333333333333
+    },
+    "pencere": 1406.0,
+    "gecersiz_pencere": 0.0,
+    "gecersiz_nedenleri": {},
+    "timestamp_gap": 0,
+    "fifo_resets": 0,
+    "read_errors": 0,
+    "dropped": 0,
+    "queue_overflow": 0,
+    "window_resets": 0,
+    "rate_faults": 0,
+    "timestamp_reanchors": 0,
+    "hop_ms": 85.33333333333333,
+    "deadline_misses": 0.0,
+    "win_p50_ms": 9.916084500218858,
+    "win_p99_ms": 11.663345749798282,
+    "win_max_ms": 14.592802000152005,
+    "e2e_p50_ms": 23.06631800024661,
+    "e2e_p99_ms": 34.034208184471034,
+    "e2e_max_ms": 52.356989078816696,
+    "infer_p99_ms": 1.8336457,
+    "queue_depth_max": 15.0,
+    "surec_cpu_ort_yuzde": 28.93,
+    "sistem_cpu_ort_yuzde": 83.17,
+    "resource_kayit": 23
+   },
+   "yuk": {
+    "procs": 3,
+    "cpus_requested": [
+     0,
+     1,
+     2
+    ],
+    "pinned": true,
+    "elapsed_s": 126.548
+   }
+  },
+  "bosta_cpu_varsayilan": {
+   "var": true,
+   "gecerli": true,
+   "gecersizlik": [],
+   "olculer": {
+    "kaynak": "icm20948-spi",
+    "kart_modeli": "T3 Gemstone O1 Obsidian",
+    "identity_var": true,
+    "summary_sayisi": 1,
+    "hata": null,
+    "okunamayan_satir": 0,
+    "arka_uc": "cpu",
+    "okuma_kipi": "fifo",
+    "rt": {
+     "cpu_affinity": null,
+     "rt_priority": null,
+     "latency_stats": true,
+     "resource_interval_s": 5.0,
+     "imu_read_mode": "fifo",
+     "sensor_chain": "dlpf",
+     "stride": 32,
+     "hop_ms": 85.33333333333333
+    },
+    "pencere": 1406.0,
+    "gecersiz_pencere": 0.0,
+    "gecersiz_nedenleri": {},
+    "timestamp_gap": 0,
+    "fifo_resets": 0,
+    "read_errors": 0,
+    "dropped": 0,
+    "queue_overflow": 0,
+    "window_resets": 0,
+    "rate_faults": 0,
+    "timestamp_reanchors": 0,
+    "hop_ms": 85.33333333333333,
+    "deadline_misses": 0.0,
+    "win_p50_ms": 9.76109000021097,
+    "win_p99_ms": 13.093826249610183,
+    "win_max_ms": 17.500905000360945,
+    "e2e_p50_ms": 22.961900948985203,
+    "e2e_p99_ms": 34.254330772955655,
+    "e2e_max_ms": 55.79706731487022,
+    "infer_p99_ms": 1.6786877000000004,
+    "queue_depth_max": 15.0,
+    "surec_cpu_ort_yuzde": 29.74,
+    "sistem_cpu_ort_yuzde": 8.69,
+    "resource_kayit": 23
+   },
+   "yuk": null
+  },
+  "bosta_cpu_rt": {
+   "var": true,
+   "gecerli": true,
+   "gecersizlik": [],
+   "olculer": {
+    "kaynak": "icm20948-spi",
+    "kart_modeli": "T3 Gemstone O1 Obsidian",
+    "identity_var": true,
+    "summary_sayisi": 1,
+    "hata": null,
+    "okunamayan_satir": 0,
+    "arka_uc": "cpu",
+    "okuma_kipi": "fifo",
+    "rt": {
+     "cpu_affinity": {
+      "requested": [
+       3
+      ],
+      "applied": true,
+      "effective": [
+       3
+      ],
+      "error": null,
+      "other_threads": 3,
+      "other_threads_applied": 3,
+      "other_thread_errors": []
+     },
+     "rt_priority": {
+      "requested": 50,
+      "policy": "SCHED_FIFO",
+      "applied": true,
+      "effective_policy": "SCHED_FIFO",
+      "effective_priority": 50,
+      "error": null,
+      "other_threads": 3,
+      "other_threads_applied": 3,
+      "other_thread_errors": []
+     },
+     "latency_stats": true,
+     "resource_interval_s": 5.0,
+     "imu_read_mode": "fifo",
+     "sensor_chain": "dlpf",
+     "stride": 32,
+     "hop_ms": 85.33333333333333
+    },
+    "pencere": 1406.0,
+    "gecersiz_pencere": 0.0,
+    "gecersiz_nedenleri": {},
+    "timestamp_gap": 0,
+    "fifo_resets": 0,
+    "read_errors": 0,
+    "dropped": 0,
+    "queue_overflow": 0,
+    "window_resets": 0,
+    "rate_faults": 0,
+    "timestamp_reanchors": 0,
+    "hop_ms": 85.33333333333333,
+    "deadline_misses": 0.0,
+    "win_p50_ms": 9.56748300018262,
+    "win_p99_ms": 11.812127300004256,
+    "win_max_ms": 13.227077999999892,
+    "e2e_p50_ms": 22.67588408994925,
+    "e2e_p99_ms": 33.70877736779221,
+    "e2e_max_ms": 34.15557040761996,
+    "infer_p99_ms": 1.5790676500000005,
+    "queue_depth_max": 8.0,
+    "surec_cpu_ort_yuzde": 28.96,
+    "sistem_cpu_ort_yuzde": 7.97,
+    "resource_kayit": 23
+   },
+   "yuk": null
+  },
+  "yuk_cpu_varsayilan": {
+   "var": true,
+   "gecerli": true,
+   "gecersizlik": [],
+   "olculer": {
+    "kaynak": "icm20948-spi",
+    "kart_modeli": "T3 Gemstone O1 Obsidian",
+    "identity_var": true,
+    "summary_sayisi": 1,
+    "hata": null,
+    "okunamayan_satir": 0,
+    "arka_uc": "cpu",
+    "okuma_kipi": "fifo",
+    "rt": {
+     "cpu_affinity": null,
+     "rt_priority": null,
+     "latency_stats": true,
+     "resource_interval_s": 5.0,
+     "imu_read_mode": "fifo",
+     "sensor_chain": "dlpf",
+     "stride": 32,
+     "hop_ms": 85.33333333333333
+    },
+    "pencere": 1406.0,
+    "gecersiz_pencere": 0.0,
+    "gecersiz_nedenleri": {},
+    "timestamp_gap": 0,
+    "fifo_resets": 0,
+    "read_errors": 0,
+    "dropped": 0,
+    "queue_overflow": 0,
+    "window_resets": 0,
+    "rate_faults": 0,
+    "timestamp_reanchors": 0,
+    "hop_ms": 85.33333333333333,
+    "deadline_misses": 0.0,
+    "win_p50_ms": 9.747489999881509,
+    "win_p99_ms": 14.640239450341152,
+    "win_max_ms": 37.050283000098716,
+    "e2e_p50_ms": 23.525049495447092,
+    "e2e_p99_ms": 35.36064906913908,
+    "e2e_max_ms": 51.104836391459685,
+    "infer_p99_ms": 2.4407538500000063,
+    "queue_depth_max": 21.0,
+    "surec_cpu_ort_yuzde": 29.56,
+    "sistem_cpu_ort_yuzde": 83.42,
+    "resource_kayit": 23
+   },
+   "yuk": {
+    "procs": 3,
+    "cpus_requested": [
+     0,
+     1,
+     2
+    ],
+    "pinned": true,
+    "elapsed_s": 125.157
+   }
+  },
+  "yuk_cpu_rt": {
+   "var": true,
+   "gecerli": true,
+   "gecersizlik": [],
+   "olculer": {
+    "kaynak": "icm20948-spi",
+    "kart_modeli": "T3 Gemstone O1 Obsidian",
+    "identity_var": true,
+    "summary_sayisi": 1,
+    "hata": null,
+    "okunamayan_satir": 0,
+    "arka_uc": "cpu",
+    "okuma_kipi": "fifo",
+    "rt": {
+     "cpu_affinity": {
+      "requested": [
+       3
+      ],
+      "applied": true,
+      "effective": [
+       3
+      ],
+      "error": null,
+      "other_threads": 3,
+      "other_threads_applied": 3,
+      "other_thread_errors": []
+     },
+     "rt_priority": {
+      "requested": 50,
+      "policy": "SCHED_FIFO",
+      "applied": true,
+      "effective_policy": "SCHED_FIFO",
+      "effective_priority": 50,
+      "error": null,
+      "other_threads": 3,
+      "other_threads_applied": 3,
+      "other_thread_errors": []
+     },
+     "latency_stats": true,
+     "resource_interval_s": 5.0,
+     "imu_read_mode": "fifo",
+     "sensor_chain": "dlpf",
+     "stride": 32,
+     "hop_ms": 85.33333333333333
+    },
+    "pencere": 1406.0,
+    "gecersiz_pencere": 0.0,
+    "gecersiz_nedenleri": {},
+    "timestamp_gap": 0,
+    "fifo_resets": 0,
+    "read_errors": 0,
+    "dropped": 0,
+    "queue_overflow": 0,
+    "window_resets": 0,
+    "rate_faults": 0,
+    "timestamp_reanchors": 0,
+    "hop_ms": 85.33333333333333,
+    "deadline_misses": 0.0,
+    "win_p50_ms": 9.518788499917719,
+    "win_p99_ms": 11.13852605003558,
+    "win_max_ms": 12.13712700018732,
+    "e2e_p50_ms": 22.72729291280484,
+    "e2e_p99_ms": 33.62170260006678,
+    "e2e_max_ms": 50.19154750561938,
+    "infer_p99_ms": 1.4896720000000003,
+    "queue_depth_max": 13.0,
+    "surec_cpu_ort_yuzde": 29.05,
+    "sistem_cpu_ort_yuzde": 83.03,
+    "resource_kayit": 23
+   },
+   "yuk": {
+    "procs": 3,
+    "cpus_requested": [
+     0,
+     1,
+     2
+    ],
+    "pinned": true,
+    "elapsed_s": 125.124
+   }
+  }
+ },
+ "kurallar": {
+  "tidl": {
+   "R1": {
+    "gecti": true,
+    "fifo_resets": 0,
+    "read_errors": 0,
+    "dropped": 0,
+    "queue_overflow": 0
+   },
+   "R2": {
+    "gecti": true,
+    "gecersiz_pencere": 0.0,
+    "timestamp_gap": 0
+   },
+   "R3": {
+    "gecti": true,
+    "win_p99_ms": 11.663345749798282,
+    "sinir_ms": 42.666666666666664,
+    "deadline_misses": 0.0
+   },
+   "R4": {
+    "gecti": true,
+    "win_p99_rt_ms": 11.663345749798282,
+    "win_p99_varsayilan_ms": 16.78065420014719,
+    "sinir_ms": 18.458719620161908
+   }
+  },
+  "cpu": {
+   "R1": {
+    "gecti": true,
+    "fifo_resets": 0,
+    "read_errors": 0,
+    "dropped": 0,
+    "queue_overflow": 0
+   },
+   "R2": {
+    "gecti": true,
+    "gecersiz_pencere": 0.0,
+    "timestamp_gap": 0
+   },
+   "R3": {
+    "gecti": true,
+    "win_p99_ms": 11.13852605003558,
+    "sinir_ms": 42.666666666666664,
+    "deadline_misses": 0.0
+   },
+   "R4": {
+    "gecti": true,
+    "win_p99_rt_ms": 11.13852605003558,
+    "win_p99_varsayilan_ms": 14.640239450341152,
+    "sinir_ms": 16.104263395375266
+   }
+  }
+ },
+ "kalan_kurallar": [],
+ "eksik_hucreler": [],
+ "karar": "GEÇTİ",
+ "kart_olcumu": true,
+ "kaynak": "kart",
+ "on_kayitli_ayarlar": true,
+ "gecerli_karar": true,
+ "bilgi": {
+  "yuk_tidl_varsayilan_R1_R3": {
+   "R1": true,
+   "R2": true,
+   "R3": true
+  },
+  "yuk_cpu_varsayilan_R1_R3": {
+   "R1": true,
+   "R2": true,
+   "R3": true
+  }
+ }
+}

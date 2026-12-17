@@ -1,0 +1,36 @@
+[tiny-aero] model=tmn-w-375hz-dcyf-sev-v2 backend=tidl providers=['TIDLExecutionProvider', 'CPUExecutionProvider']
+[tiny-aero] IMU read mode: fifo (hardware FIFO; verified on the O1 2026-12-14, 240 s soak)
+[tiny-aero] LIVE sensor: icm20948-spi @ 375.0 Hz
+{"samples": 45088.0, "windows": 1406.0, "invalid_windows": 0.0, "peak_rss_mb": 59.77734375, "elapsed_s": 120.04485764299989, "infer_mean_ms": 1.8692433605974395, "infer_p95_ms": 2.043014, "infer_p99_ms": 3.607216000000007, "e2e_mean_ms": 24.178482795934563, "e2e_p95_ms": 34.001818109913984, "e2e_p99_ms": 36.40869033549735, "hop_ms": 85.33333333333333, "deadline_misses": 0.0, "win_max_ms": 40.72204800013424, "queue_depth_max": 20.0, "win_mean_ms": 10.257987433854513, "win_p50_ms": 10.243104999972275, "win_p99_ms": 16.78065420014719, "e2e_p50_ms": 23.987732837667863, "e2e_max_ms": 64.61600208876916}
+libtidl_onnxrt_EP loaded 0xaaaad8970450 
+Final number of subgraphs created are : 1, - Offloaded Nodes - 14, Total Nodes - 14 
+APP: Init ... !!!
+ 83140.990593 s: MEM: Init ... !!!
+ 83140.990649 s: MEM: Initialized DMA HEAP (fd=5) !!!
+ 83140.990870 s: MEM: Init ... Done !!!
+ 83140.990887 s: IPC: Init ... !!!
+ 83141.002577 s: IPC: Init ... Done !!!
+REMOTE_SERVICE: Init ... !!!
+REMOTE_SERVICE: Init ... Done !!!
+ 83141.017643 s: GTC Frequency = 200 MHz
+APP: Init ... Done !!!
+ 83141.017861 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_ERROR
+ 83141.017869 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_WARNING
+ 83141.017873 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_INFO
+ 83141.018800 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-0 
+ 83141.019040 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-1 
+ 83141.019215 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-2 
+ 83141.019387 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-3 
+ 83141.019394 s:  VX_ZONE_INFO: [tivxInitLocal:202] Initialization Done !!!
+ 83141.019415 s:  VX_ZONE_INFO: Globally Disabled VX_ZONE_INFO
+APP: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... Done !!!
+ 83261.392947 s: IPC: Deinit ... !!!
+ 83261.397374 s: IPC: DeInit ... Done !!!
+ 83261.397404 s: MEM: Deinit ... !!!
+ 83261.397413 s: DDR_SHARED_MEM: Alloc's: 9 alloc's of 1781072 bytes 
+ 83261.397418 s: DDR_SHARED_MEM: Free's : 9 free's  of 1781072 bytes 
+ 83261.397422 s: DDR_SHARED_MEM: Open's : 0 allocs  of 0 bytes 
+ 83261.397438 s: MEM: Deinit ... Done !!!
+APP: Deinit ... Done !!!

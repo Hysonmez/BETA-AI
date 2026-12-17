@@ -1,0 +1,6 @@
+[tiny-aero] CPU affinity: [3] (requested [3]); also 3 already running thread(s)
+[tiny-aero] scheduling: SCHED_FIFO priority 50; also 3 already running thread(s)
+[tiny-aero] model=tmn-w-375hz-dcyf-sev-v2 backend=cpu providers=['CPUExecutionProvider']
+[tiny-aero] IMU read mode: fifo (hardware FIFO; verified on the O1 2026-12-14, 240 s soak)
+[tiny-aero] LIVE sensor: icm20948-spi @ 375.0 Hz
+{"samples": 45088.0, "windows": 1406.0, "invalid_windows": 0.0, "peak_rss_mb": 52.3671875, "elapsed_s": 120.06253982699991, "infer_mean_ms": 1.4034473684210524, "infer_p95_ms": 1.4894335, "infer_p99_ms": 1.5790676500000005, "e2e_mean_ms": 22.835216586978667, "e2e_p95_ms": 32.259905603609695, "e2e_p99_ms": 33.70877736779221, "hop_ms": 85.33333333333333, "deadline_misses": 0.0, "win_max_ms": 13.227077999999892, "queue_depth_max": 8.0, "win_mean_ms": 9.385880938829628, "win_p50_ms": 9.56748300018262, "win_p99_ms": 11.812127300004256, "e2e_p50_ms": 22.67588408994925, "e2e_max_ms": 34.15557040761996}
