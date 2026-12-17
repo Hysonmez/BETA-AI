@@ -3,7 +3,9 @@
 USB mikrofonla sürekli dinleyen, 0,96 saniyelik ses pencerelerini kart üzerindeki C7x/MMA hızlandırıcısında çalışan
 bir CNN ile "drone / arka plan" olarak sınıflandıran ve drone duyduğunda alarm veren, tamamen çevrimdışı bir sistem.
 
-> **Taslak (16 Aralık):** sonuçlar, düzenek fotoğrafı ve demo videosu eğitim ve kart testlerinden sonra eklenecek.
+> **Durum (17 Aralık):** model eğitildi, TIDL'ye derlendi ve PC'de TIDL emülasyonuyla doğrulandı. Kart üzerindeki
+> ölçümler (gecikme, FPS, TIDL hızlanması), kendi salon kayıtlarımız, düzenek fotoğrafı ve demo videosu kart
+> geldiğinde eklenecek.
 
 ## Problem ve kullanım senaryosu
 
@@ -21,8 +23,8 @@ Kapsam (dürüst): sistem radarın yerini almaz; ucuz, dağıtılabilir bir erke
 ## Donanım düzeneği
 
 - **Kart:** T3-GEM-O1 (TI AM67A; 4× Cortex-A53, 2× C7x DSP + MMA).
-- **Mikrofon:** tek, çok yönlü (omni) USB mikrofon; USB Audio Class (ALSA ile tak-çalıştır), AGC/gürültü bastırma kapalı.
-  Model adı kart testlerinden sonra yazılacak.
+- **Mikrofon:** Boya BY-LM40, tek, çok yönlü (omni) USB mikrofon; USB Audio Class (ALSA ile tak-çalıştır),
+  AGC/gürültü bastırma kapalı, kazanç bütün kayıtlarda sabit.
 - **Alarm çıkışı:** 40 pinli başlıktaki GPIO'ya bağlı LED/buzzer (pin numarası kart testlerinden sonra yazılacak) ve
   ekranda canlı gösterge.
 
@@ -67,10 +69,21 @@ Not: elle yapılan denemelerde `sudo python3 ...` kullanmayın; ortam değişken
 - **Eğitim verisi:** ITU ARIS Lab. Acoustic Drone Dataset (CC BY 4.0; 35 drone aralığı + 1.000 arka plan parçası,
   resmî `split_interval_disjoint` bölümlemesi), 16 kanallı DJI Flip veri seti (CC BY 4.0; kayıt bazında bölümleme,
   kayıt başına 2 kanal), FSD50K'nın yalnızca CC0/CC-BY lisanslı, konuşma ve müzik içermeyen zor negatifleri
-  (yalnızca eğitim) ve kendi kayıtlarımız (İstanbul arka plan sesleri, kapalı salonda DJI Mini 5 Pro uçuşları).
-  Tüm ses 16 kHz monoya çevrilir; her örnek tam 15.360 örnektir ve hiçbir sınıf tek taraflı sıfırla doldurulmaz.
-  Saat/klip sayıları eğitimden sonra tabloya eklenecek.
-- **Test verisi:** `test-seti/` — eğitim ve doğrulamada kullanılmayan bölümlerden 0,96 s pencereler
+  (yalnızca eğitim). Kendi kayıtlarımız (kapalı salonda DJI Mini 5 Pro uçuşları, uçuş öncesi/sonrası drone kapalı
+  salon sesi) şu anki modelin eğitiminde **kullanılmadı**; yalnızca eşik kalibrasyonu ve ayrı tutulan test için
+  planlanmıştır. Tüm ses 16 kHz monoya çevrilir; her örnek tam 15.360 örnektir ve hiçbir sınıf tek taraflı sıfırla
+  doldurulmaz. Bölümleme kayıt/grup bazındadır (aynı kayıt iki bölüme düşmez).
+
+  | Kaynak | Eğitim drone / arka plan | Doğrulama drone / arka plan | Test drone / arka plan |
+  |---|---|---|---|
+  | ITU ARIS | 16 aralık 0,44 sa / 700 parça 0,19 sa | 9 aralık 0,10 sa / 150 parça | 10 aralık 0,10 sa / 150 parça |
+  | DJI Flip (2 kanal) | 280 klip 7,45 sa / 128 klip 2,74 sa | 60 klip 1,60 sa / 8 klip 0,37 sa | 60 klip 1,62 sa / 10 klip 0,66 sa |
+  | FSD50K (CC0/CC-BY) | — / 5.776 klip 18,7 sa | — / 674 klip 2,5 sa | — |
+
+  Etiketleme biçimi: klip düzeyinde `drone` / `arka_plan` (ITU ARIS: elle işaretlenmiş drone aralıkları; DJI Flip:
+  veri setinin `design_scope` üst verisi; FSD50K: etiket listesinde drone/uçak/motor olmayan klipler).
+- **Test verisi:** `test-seti/` — şu an **yalnızca ITU ARIS** test bölümünden (eğitim ve doğrulamada kullanılmayan
+  aralıklar) 0,96 s pencereler
   (`ornekler/<sinif>/*.wav`, 16 kHz mono 16 bit) ve olay düzeyi değerlendirme için sürekli klipler (`surekli/`).
   Biçim `test-seti/README.md`, kaynak ve lisanslar `test-seti/atif.md` ve `test-seti/kaynaklar.csv` içinde.
 - **Eğitim süreci:** Google Colab (GPU), PyTorch; AdamW, kosinüs öğrenme oranı, sınıf dengeli örnekleme; SNR
@@ -80,25 +93,53 @@ Not: elle yapılan denemelerde `sudo python3 ...` kullanmayın; ortam değişken
 - **Hızlandırıcıya derleme:** TI **edgeai-tidl-tools 11_00_06_00** (`SOC=am67a`,
   `c7x_firmware_version 11_00_00_00`), INT8, 200 gerçek kalibrasyon penceresi; betik `training/derle.py`.
   FP32 ile INT8 karşılaştırması `training/tidl_karsilastir.py` (F1 farkı ≤ 2 puan, logit kosinüs ≥ 0,99).
-- **Hızlandırıcıda / CPU'da çalışan kısım:** hedef, CNN'in tamamının (tüm Conv, ReLU, MaxPool, GlobalAveragePool
-  ve Gemm düğümleri) tek bir TIDL alt grafiği olarak C7x/MMA üzerinde çalışmasıdır (derleme günlüğüyle
-  doğrulanacak; `Offloaded Nodes - N, Total Nodes - N` satırı buraya eklenecek). CPU'da (Cortex-A53) kalanlar: ses
+- **Hızlandırıcıda / CPU'da çalışan kısım:** CNN'in tamamı (tüm Conv, BatchNorm (katlanmış), ReLU, MaxPool,
+  GlobalAveragePool ve Gemm düğümleri) tek bir TIDL alt grafiği olarak C7x/MMA üzerinde çalışır. Derleme günlüğü:
+  `Final number of subgraphs created are : 1, - Offloaded Nodes - 23, Total Nodes - 23`. CPU'da (Cortex-A53) kalanlar: ses
   yakalama, 16 kHz'e yeniden örnekleme, log-mel öznitelikleri (NumPy), softmax ve alarm mantığı.
 - **Hazır model kullanıldıysa:** kart üzerinde hazır model kullanılmaz; model sıfırdan eğitilmiştir.
 
 ## Sonuçlar
 
-`olcum/calistir.py` ile `test-seti/` üzerinde elde edilen sonuçlar (`sonuc.json`) kart testlerinden sonra eklenecek.
+Model `kn-20261216203751-s1234-a1`. Kart henüz elimizde olmadığı için aşağıdaki doğruluk sayıları PC'de ölçüldü
+(INT8 için TI'nin TIDL host emülasyonu); kart üzerindeki gecikme/FPS/TIDL hızlanması `training/kart_kontrol.sh` ile
+ölçülüp buraya yazılacak. Eşik doğrulama kümesinde sabitlendi (`src/esik.json`, t_on 0,659); test kümelerinde
+ayarlanmadı.
+
+**Jüri test seti** (`test-seti/`: 190 pencere + 3 sürekli klip, yalnızca ITU ARIS; INT8, TIDL emülasyonu):
 
 | | Değer |
 |---|---|
-| f1_drone_0p96s_pencere | (kart testinden sonra) |
-| FPS | (kart testinden sonra) |
-| Gecikme ortalama / p95 (ms) | (kart testinden sonra) |
+| f1_drone_0p96s_pencere | **0,989** |
+| Kesinlik / duyarlılık / dengeli doğruluk | 1,000 / 0,978 / 0,989 |
+| Olay tespiti (sürekli klipler) | 3/3, yanlış alarm 0, ortalama tespit gecikmesi 1,36 s |
+| FPS, gecikme ortalama / p95 (kart) | kart gelince ölçülecek |
 
-Planlanan karşılaştırmalar: TIDL ve yalnız CPU gecikmesi; FP32 ve INT8 doğruluk farkı; yerel veri olmadan
-(zero-shot) ve yerel veriyle eğitim; başka drone modellerine (ITU ARIS / DJI Flip test bölümleri) aktarım;
-mesafeye göre tespit oranı; sınırlılıklar.
+**Kaynağa göre test sonuçları** (eğitim betiğinin test bölümü, kayıt bazında ayrılmış, FP32):
+
+| Kaynak | Pencere (drone / arka plan) | F1 | Duyarlılık | Dengeli doğruluk | Arka planda yanlış pozitif |
+|---|---|---|---|---|---|
+| ITU ARIS | 177 / 150 | 0,991 | 0,983 (174/177) | 0,992 | %0 (0/150) |
+| DJI Flip | 1.200 / 200 | 0,878 | 0,803 (964/1.200) | 0,824 | **%15,5 (31/200; %95 GA %11–21)** |
+
+Dürüst değerlendirme: jüri test seti şu an yalnızca en kolay kaynaktan (ITU ARIS) geliyor; asıl zorluk başka bir
+mekân ve mikrofona genellemedir. DJI Flip'te hedefimiz pencere başına en fazla %2 yanlış pozitifti; gerçekleşen
+%15,5. Eşik yalnızca 4 DJI doğrulama arka plan kaydında belirlendi ve yeni kayıtlara genellenmedi (doğrulamada %1,9).
+Bir önceki modelde (full_01) DJI arka planındaki yanlış pozitif %50 idi; spektrogramlarda pervane harmoniği
+olmayan trafik/rüzgâr sesleri "drone" sayılıyordu (mekân kısayolu). Kaynak dengeli örnekleme ve kaynağa duyarlı eşik
+ile %15,5'e indi; tamamen çözülmedi. Sonraki adım: kendi salonumuzda uçuş öncesi drone kapalı kayıtla eşik
+kalibrasyonu, uçuş sonrası kayıtla ayrı tutulmuş yanlış alarm ölçümü (yeniden eğitim yok; ölçüt %2).
+Makalelerin bildirdiği dengeli doğruluk (ITU ARIS %99,2, DJI Flip 0,917) farklı değerlendirme kurulumlarıyla
+elde edildi; doğrudan karşılaştırılamaz, ancak DJI Flip'te bu referansın altındayız.
+
+**FP32 ↔ INT8** (ITU ARIS test bölümü, 501 pencere): F1 0,9957 / 0,9943 (fark 0,14 puan), logit kosinüs ortalama
+0,9965 (en düşük 0,989), karar uyumu %99,8.
+
+**Henüz ölçülmeyenler:** kart üzerinde TIDL ve yalnız CPU gecikmesi; kendi salon kayıtlarımızda yanlış alarm ve
+mesafeye göre tespit oranı; farklı bir mekânda (eğitimde kullanılmayan salon) sıfır atış başarımı.
+
+**Sınırlılıklar:** tek drone modeliyle kendi uçuşlarımız (DJI Mini 5 Pro, kapalı salon); kentsel gürültüde menzil
+sınırlı; trafik/rüzgâr gibi geniş bantlı seslerde yanlış alarm riski (DJI Flip sonucu).
 
 ## Demo videosu
 

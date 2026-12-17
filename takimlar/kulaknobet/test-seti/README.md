@@ -8,8 +8,9 @@ KulakNöbet test verisi (ses; resmî biçimlerden "Diğer" kapsamında, biçim b
   (alarm mantığı, saat başı yanlış alarm, tespit gecikmesi). `ornekler/` ile aynı kaynak grubunu paylaşmaz.
 - `kaynaklar.csv`: her dosyanın kaynağı, lisansı ve özgün dosyadaki konumu. `atif.md`: atıflar.
 
-Bütün veri eğitimde ve doğrulamada KULLANILMAYAN bölümlerden gelir (ITU ARIS `split_interval_disjoint.json`
-test bölümü; DJI Flip kayıt bazında ayrılmış test kayıtları). Konuşma/insan sesi içermez. FSD50K kullanılmaz.
+Bütün veri eğitimde ve doğrulamada KULLANILMAYAN bölümlerden gelir: şu anki sürümde yalnızca ITU ARIS
+`split_interval_disjoint.json` test bölümü (190 pencere: 90 drone, 100 arka plan). DJI Flip test kayıtları ve kendi
+salon kayıtlarımız henüz eklenmedi. Konuşma/insan sesi içermez. FSD50K kullanılmaz.
 
 **Geçici sürüm:** kendi kayıtlarımız eklenene kadar yalnızca kamuya açık veriler; `surekli/` klipleri kurgulanmıştır (bkz. `atif.md`).
 
