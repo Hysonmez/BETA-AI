@@ -80,10 +80,11 @@ Her bileşenin sisteme kattığı ölçülebilir etki aşağıdaki ablasyon tabl
 
 Gerçek kamera optiği (`OV5647` CSI0 `1920×1080 RAW10` + yazılımsal Bayer Gamma / AE / AWB ISP) ve gerçek siyah pist maketi üzerindeki alan farkını (domain gap) ölçmek ve kapatmak amacıyla Web FOD Radar'a `/calibrate` **Otomatik Etiketleme ve Hizalama Stüdyosu** eklenmiştir.
 
-- **İlk Fiziksel Pist Paketi (`saha_dataset_v3`):**
-  - Çözünürlük: `1920×1080` gerçek O1 CSI0 kamera kareleri (sıfır sentetik kırpma).
-  - İçerik: `15` tam etiketli YOLO karesi (`EMPTY: 4`, `Screw: 3`, `Nut: 4`, `Bolt: 4`).
-  - Kullanım Kuralı: Fiziksel saha görüntüleri `test-seti/` (300 resmi değerlendirme görüntüsü) ile tamamen ayrık tutulur; yalnızca model ince ayarı (`v3`) veya ayrı fiziksel doğrulama deneyleri için kullanılır.
+- **Genişletilmiş 24-Sınıflı Fiziksel Pist Veri Seti (`saha_dataset_v5` + Bağımsız Holdout `saha_test_v5`):**
+  - Çözünürlük: `1920×1080` gerçek O1 CSI0 `OV5647` kamera kareleri (`106` toplam kare: `24` fiziksel FOD sınıfı + `11` boş pist karesi).
+  - Sızıntısız Bölme: `79` kare `v5` eğitiminde (`20×` dengeli oversampling), **`27` taze kare (`23` farklı sınıf + `4` boş pist)** ise eğitimde **hiç kullanılmadan** bağımsız fiziksel test seti (`saha_test_v5`) olarak ayrılmıştır.
+  - **Bağımsız Fiziksel Test Sonucu (`conf >= 0.30`):** `v4` (`%26.1`, `6/23`) → **`v5` (`%82.6`, `19/23` — `3.16×` artış!)**, boş pist yanlış alarmı **`0/4` (`%0`)**.
+  - **Gerçek O1 Silikon Doğrulaması (`v5`, Çift C7x+MMA):** `31-sınıf mAP@0.5 = 0.6689`, `1-sınıf FOD AP@0.5 = 0.9533` (`%95.33`), `102.5 FPS`, `C7x: 15.67 ms`, `270/270` C7x, `0` CPU fallback, `0` DMA sızıntısı.
 
 ---
 
