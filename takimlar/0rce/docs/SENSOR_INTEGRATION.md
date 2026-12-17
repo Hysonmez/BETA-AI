@@ -6,8 +6,8 @@ Son güncelleme: 2026-12-15.
 > Gerekçe: 2026-12-17'de yoklama kipi 45,9 dk dinlenmede pencerelerin %4,0'ını geçersiz kıldı (31.640 pencerede
 > 1.269, 318 `SENSOR_INVALID` olayı) ve ADR-0029 kapısını K3'te kaldırdı; aynı oturumda FIFO kipindeki 8 × 120 s
 > ADR-0031 hücresinde geçersiz pencere 0 (`benchmarks/o1_2026-12-17/OZET.md`). FIFO varsayılanı kartta **yalnızca
-> ADR-0034'teki tabloda listelenen koşularla** doğrulanmıştır (2026-12-14…17 FIFO dinlenme koşuları, toplam
-> ≈ 3.356 s, geçersiz pencere 0; ara sıra FIFO sıfırlaması); ön kayıtlı kart kabul protokolü
+> ADR-0034'teki tabloda listelenen koşularla** doğrulanmıştır (2026-12-14…17 FIFO koşuları: dinlenme ve ADR-0031
+> yük hücreleri, toplam ≈ 3.356 s, geçersiz pencere 0; ara sıra FIFO sıfırlaması); ön kayıtlı kart kabul protokolü
 > (`scripts/board_fifo_default_check.sh`) **henüz koşulmadı**. `poll` isteğe bağlı kalır:
 > `--imu-read-mode poll` / `TINY_AERO_IMU_READ_MODE=poll` / servis yapılandırmasında `"imu_read_mode": "poll"`.
 > Aşağıdaki tarihli durum notu ADR-0034'ten öncedir.

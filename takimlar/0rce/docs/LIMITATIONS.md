@@ -49,13 +49,15 @@
    ([ADR-0034](adr/0034-fifo-default-read-mode.md)); yoklama kipi (`poll`, 375 Hz'de zamanlayıcıyla okuma) isteğe
    bağlı kalır (`--imu-read-mode poll` / `TINY_AERO_IMU_READ_MODE=poll`). Okuma ayrı iş parçacığında, sınırlı kuyrukla
    yapılır. Yoklama kipinin gerçek O1'deki etkisi: md. 28. FIFO varsayılanı kartta **yalnızca ADR-0034'te listelenen
-   koşularla** doğrulandı (2026-12-14…17 FIFO dinlenme koşuları, toplam ≈ 3.356 s, geçersiz pencere 0; FIFO + öz-test
-   tek oturum); ön kayıtlı kabul protokolü (ADR-0029 kapısı FIFO ile yeni koşu + 30 dk dinlenme öğren-izle,
+   koşularla** doğrulandı (2026-12-14…17 FIFO koşuları: dinlenme ve ADR-0031 yük hücreleri, toplam ≈ 3.356 s,
+   geçersiz pencere 0; FIFO + öz-test çekimi tek oturum); ön kayıtlı kabul protokolü (ADR-0029 kapısı FIFO ile yeni koşu + 30 dk dinlenme öğren-izle,
    `scripts/board_fifo_default_check.sh`) **henüz koşulmadı**. Bilinen FIFO riskleri: koşu ortası FIFO
-   sıfırlamaları (375 Hz'de 100 s'de ≈ 0,27, oturumlar arası 0–0,67; nedeni belirlenmedi, md. 8)
+   sıfırlamaları (375 Hz'de 100 s'de ≈ 0,24–0,30, okuma hatası sıfırlamaları hariç/dahil; koşu başına 0–0,83;
+   nedeni belirlenmedi, md. 8)
    ve kartta yalnızca 8 × 120 s denenmiş hız arızası işleme. ADR-0029 K3 her `window_reset`'i alarm saydığından tek
-   bir FIFO sıfırlaması o kapıyı FIFO ile de kaldırabilir (ADR-0034 "Bağlam"). Protokol KALDI verirse varsayılan
-   önceden yazıldığı gibi `poll`'a geri alınır ([SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §3b).
+   bir FIFO sıfırlaması o kapıyı FIFO ile de kaldırabilir (kabaca %44–%51, ADR-0034 "Bağlam"). Protokol KALDI
+   verirse varsayılan önceden yazıldığı gibi `poll`'a geri alınır ([SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md)
+   §3b); kayıtlı kanıtla `poll` aynı protokolü daha geniş farkla geçemez (ADR-0034 "Ek notlar" 3).
 8. **Sensör zinciri farkı.** Eğitim verisi ArduPilot'un filtrelediği IMU loglarından geliyor (ivme 20 Hz, jiro
    46 Hz); kartta ICM-20948 DLPF'si (ivme 23,9 Hz, jiro 51,2 Hz) yakın bant genişliğine ayarlandı ama filtre
    türleri farklıdır. Modelin en çok dayandığı ~100 Hz bileşeni her iki zincirde de durdurma bandındadır, yani

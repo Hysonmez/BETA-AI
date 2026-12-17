@@ -15,7 +15,7 @@ python -m pytest tests/test_core.py -q -k evaluate_end_to_end
 `tests/conftest.py`, `src/` ve takım kökünü `sys.path`'e ekler; kurulum gerekmez. `torch`/`onnxruntime`
 yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`pytest.importorskip`).
 
-2026-12-18 çıktısı (geliştirme iş istasyonunda, `python -m pytest -q tests`: 953 passed, ADR-0034 FIFO varsayılan okuma kipinden sonra; önceki 2026-12-17: 914; dosya başına sayılar `--collect-only` ile; tek komutluk tüm denetimler: `bash scripts/quality_gate.sh`):
+2026-12-18 çıktısı (geliştirme iş istasyonunda, `python -m pytest -q tests`: 972 passed, ADR-0034 FIFO varsayılan okuma kipi ve inceleme düzeltmelerinden sonra; ondan önce 953, önceki 2026-12-17: 914; dosya başına sayılar `--collect-only` ile; tek komutluk tüm denetimler: `bash scripts/quality_gate.sh`):
 
 | Dosya | Sonuç |
 |---|---|
@@ -32,13 +32,13 @@ yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`
 | `tests/test_core.py` | 28 passed |
 | `tests/test_dashboard.py` | 29 passed |
 | `tests/test_data_pipeline.py` | 6 passed |
-| `tests/test_demo_remote.py` | 38 passed |
+| `tests/test_demo_remote.py` | 39 passed |
 | `tests/test_device_update.py` | 7 passed |
 | `tests/test_event_eval.py` | 5 passed |
 | `tests/test_evidence_map.py` | 13 passed |
 | `tests/test_explain.py` | 10 passed |
 | `tests/test_external_v2.py` | 17 passed |
-| `tests/test_fifo_default.py` | 39 passed |
+| `tests/test_fifo_default.py` | 57 passed |
 | `tests/test_fault_isolation.py` | 9 passed |
 | `tests/test_fetch_dronepropa_inflate.py` | 3 passed |
 | `tests/test_fifo_rate_fault.py` | 39 passed |
@@ -68,7 +68,7 @@ yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`
 | `tests/test_stimulus_faults.py` | 17 passed |
 | `tests/test_tidl_scaling.py` | 25 passed |
 | `tests/test_wide_model.py` | 36 passed |
-| **Toplam** (`pytest tests -q`) | **953 passed** |
+| **Toplam** (`pytest tests -q`) | **972 passed** |
 
 ## 2. Envanter
 
@@ -210,7 +210,7 @@ olması, numpy AUROC hesabı.
 | `tests/test_rt_load.py` | (2026-12-16, ADR-0031) Yük altında gerçek zamanlılık: çekirdek listesi ayrıştırma; `live` bayraklarının varsayılanda kapalı olması ve yalnızca `live`'a eklenmesi; `sched_*` desteklenmiyorsa, izin yoksa ya da çekirdek geçersizse koşunun durmadan nedenini kaydetmesi; başarıda uygulanan ayarların kaydı ve o anda çalışan iş parçacıklarına uygulanması (çağıran hariç; ana iş parçacığında hata olursa diğerlerine dokunulmaması); öncelik > 50 uyarısı; kaynak örnekleyici alanları; **bayrak yokken özet anahtarlarının değişmemesi** (`RuntimeStats` ve `run_stream`), yeni anahtarların yalnızca izleme açıkken eklenmesi; tüm e2e değerleri negatifken (örnek zaman damgaları saatin ilerisinde, O1 2026-12-16 `yuk_cpu_varsayilan`) `e2e_max_ms`'in başlangıç değeri 0,00 değil ölçülen en büyük değer olması ve negatiflerin `e2e_negative` olarak sayılması (`RuntimeStats` ve `run_stream`); simüle IMU ile `live` kuru çalıştırması (`rt_settings` kaydı; varsayılanda RT kaydı yok); `cpu_load.py` başlatma / SIGTERM ile durma / süre dolunca durma / hatalı argüman; puanlayıcı (`rt_load_score.py`) sentetik günlüklerle GEÇTİ, R1–R4 kalma durumları, büyük p99'da göreli R4 payı, `yuk_*_varsayilan`'ın yalnızca bilgi olması, geçersiz ya da eksik hücrede EKSİK, ayarın her iş parçacığına ulaşması şartı, eksik sayıların KALDI değil EKSİK sayılması, simülasyonun asla kart sonucu sayılmaması, kısaltılmış provanın geçerli karar vermemesi, `.gz` okuma; betiklerin sözdizimi ve `--help`'i, yeniden başlatma / paket kurma / sistem ayarı değiştirme içermemesi, kartta root istemesi; `board_pending.sh` (taklit adımlarla: hepsini çalıştırma, kalan adıma rağmen devam, bitiş işareti, `chain_v2` (ADR-0027) adımının varsayılan olarak atlanması ve kart koşusunda `--include-chain-v2`'nin reddedilmesi (yalnızca `--dry-run` ile kabul), varsayılan üç adımın bayraksız başlaması, durdurma sinyalinin çalışan adıma hemen iletilmesi, ikinci koşuyu reddetme) ve `wait_board_done.sh` (taklit ssh ile: başarı / kalma, zaman aşımı, işaretsiz kaybolan süreç, hedef şartı). Kart, root ya da ağ gerektirmez; test kümesini okumaz; kart ölçümü değildir |
 | `tests/test_sonuc_karsilastir.py` | (2026-12-16, ADR-0032) Sonuç karşılaştırıcı, yalnız commit'li dosyaların geçici kopyalarıyla: 2026-12-11 resmî ve r2 koşusu → AYNI; ARM64 CPU çıktısı → BEKLENEN SAPMA (CPU yedeği) ve TIDL'e karşı tam 8 sınır dosyası; değiştirilmiş satır + aynı `sonuc.json` → FARKLI (K2 tutarsız); tutarlı değişiklik sınır dışı dosyada → FARKLI; sınır dosyası CPU cevabına çevrilmiş ya da yalnız güven değişmiş → BEKLENEN SAPMA (TIDL, küçük); değişmiş `gercek` → FARKLI (test seti); 1 baytı değişmiş TIDL dosyası → FARKLI (artefakt, tabloda adıyla), CPU koşusunda ise karara girmemesi; değişmiş ONNX'in CPU koşusunda da FARKLI vermesi; eksik `sonuc_meta.json`, değişmiş referans özeti, bozuk başlık, eksik satır, tanınmayan arka uç, sonlu olmayan güven (`nan`, `inf`) → EKSİK; beklenmeyen bir hata (ör. okunamayan model dosyası) iz dökümü ve çıkış 1 yerine EKSİK, çıkış 3; `$CIKTI_DIZINI` ve en yeni `sonuclar/*/0rce/cikti` seçimi, en yeni koşuda çıktı yoksa eskisine geçilmemesi; JSON'da mutlak yol / ev dizini olmaması; sabitlerin manifest, `FROZEN_ONNX_SHA` ve ADR ile aynılığı; F1'in `metrics.py` ile aynılığı; yalnız standart kütüphane içe aktarımı; alt süreç olarak çıkış kodu. Test kümesini okumaz, çıkarım yapmaz |
 | `tests/test_severity_lomo3.py` | (2026-12-16, ADR-0033) Şiddet LOMO: kontrol noktası yolu tohuma göre çözülür (tohum 1 → `lomo_runs`, tohum 2–3 → `lomo_runs_adr0022`; eski hata tohum 2–3'ü tohum 1 klasöründe arayıp sessizce atlıyordu); eksik kontrol noktası tüm eksikleri listeleyen hata verir ve veri yüklenmeden önce durur; tohum 1 paritesi BİREBİR / TOLERANS_ICINDE / TUTMADI (F1 farkı, `k` farkı, `n` farkı, eksik kat); üç tohum özeti (kat ortalaması ± SS, aralık, şansa yakınlık, tohum ortancaları, birincil M) ve K1 / K2 / K3 sınırları; commit'li referansın yalnızca tohum 1 içerdiği. Sahte klasörlerle; model ya da test verisi yüklemez |
-| `tests/test_fifo_default.py` | (2026-12-18, ADR-0034) FIFO varsayılan okuma kipi: CLI / servis varsayılanı `fifo`, öncelik bayrak > `TINY_AERO_IMU_READ_MODE` > `fifo`, `poll` seçilebilir; yazılım zincirleri her zaman FIFO; `evaluate`'in okuma kipi seçeneği yok (jüri yolu); kuru çalıştırma `live` günlüğünün `identity` kaydında `imu_read_mode` / `sensor_chain`; `scripts/fifo_default_score.py` A (ADR-0029 kararı, FIFO geçerliliği) ve B (D1 hata, D2 geçersiz ≤ %0,5 sınırı dahil, D3 anomali / cihaz anomalisi) kuralları, EKSİK durumları (poll, taban yok, özet yok, kısa süre, simüle kaynak), KALDI'nın EKSİK'e üstünlüğü, `--allow-sim` / `--rest-s` ve çıkış kodları; ön kayıt sabitlerinin ADR metniyle eşleşmesi; kart betiğinin `--plan` süre tahmini, kuru olmayan koşuda `--rest-s` / `--skip-sensor-fault` reddi ve okuma kipini zorlamaması; `board_sensor_fault_check.sh`'ın okuma kipini kaydetmesi |
+| `tests/test_fifo_default.py` | (2026-12-18, ADR-0034) FIFO varsayılan okuma kipi: CLI / servis varsayılanı `fifo`, öncelik bayrak > `TINY_AERO_IMU_READ_MODE` > `fifo`, `poll` seçilebilir; yazılım zincirleri her zaman FIFO; `evaluate`'in okuma kipi seçeneği yok (jüri yolu); kuru çalıştırma `live` günlüğünün `identity` kaydında `imu_read_mode` / `sensor_chain`; `scripts/fifo_default_score.py` A (ADR-0029 kararı, FIFO geçerliliği) ve B (D1 hata, D2 geçersiz ≤ %0,5 sınırı dahil, D3 anomali / cihaz anomalisi) kuralları, EKSİK durumları (poll, taban yok, özet yok, kısa süre, simüle kaynak), KALDI'nın EKSİK'e üstünlüğü, `--allow-sim` / `--rest-s` ve çıkış kodları; ön kayıt sabitlerinin ADR metniyle eşleşmesi; kart betiğinin `--plan` süre tahmini, kuru olmayan koşuda `--rest-s` / `--skip-sensor-fault` reddi ve okuma kipini zorlamaması; `board_sensor_fault_check.sh`'ın okuma kipini kaydetmesi. İnceleme düzeltmeleri (2026-12-18): kesik gzip günlüğü ve nesne olmayan satır / `karar.json` çökme değil EKSİK ya da okunamaz satır; puanlayıcının her çökmesi çıkış 2 (asla 1 = KALDI); kart betiğinin `verdict` adımı 0/1/3 kodunu yalnızca aynı kararı taşıyan `karar.json` ile kabul etmesi; gerçek sensörlü ama A'sı eksik koşunun "SİMÜLASYON" diye etiketlenmemesi; D1'de hata türü ve `SensorError` raporu, öğrenme adımı `SensorError` raporu |
 
 ## 3. Ek doğrulamalar (pytest dışı)
 
