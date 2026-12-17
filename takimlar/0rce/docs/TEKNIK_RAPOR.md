@@ -2,7 +2,7 @@
 
 # Tiny-Aero Edge AI: Teknik Rapor
 
-<div class="alt">T3 Gemstone Challenge 2026, Edge AI — Takım 0rce. Belge sürümü: kaynak bölümleri değiştiren son commit 0e397d0; derleme tarihi 2026-12-18.</div>
+<div class="alt">T3 Gemstone Challenge 2026, Edge AI — Takım 0rce. Belge sürümü: kaynak bölümleri değiştiren son commit 6532ae5; derleme tarihi 2026-12-18.</div>
 
 </div>
 
@@ -625,7 +625,7 @@ bulundu ve düzeltildi; düzeltilmiş betik aynı oturumda `basarili` verdi.
 | `main`'in temiz klonundan resmî `kontrol.py` + `calistir.py` (TIDL) | `basarili`, macro F1 0,9499 (0,949904), gerçek veri macro F1 0,9249, `tidl_aktif=1`, `commit_disi_degisiklik: false`; FPS 533,8, ort. / p95 1,48 / 1,57 ms, tepe RSS 60,9 MB | `resmi_calistir_temiz/ozet.json` |
 | FIFO okuma kipi, 240 s hareketsiz | 2812 pencere, geçersiz 0, etkin 376,6 Hz, yanlış alarm 0, çıkarım ort. / p99 1,83 / 2,99 ms, RSS 59,4 MB | `dayaniklilik_fifo/` |
 | Model tek başına, p50 / p99, boşta (`tidl_perf.py`) | TIDL 1,20 / 3,23 ms; CPU 0,89 / 1,15 ms | `tidl_perf/tidl_perf.json` |
-| Aynısı, 3 yük süreciyle çekirdekler meşgul | TIDL 1,27 / 1,56 ms; CPU 1,05 / 6,24 ms; süreç CPU'su / çağrı 0,73 ↔ 1,11 ms (tek oturum, kazanç iddiası değildir) | aynı |
+| Aynısı, 3 yük süreciyle çekirdekler meşgul | TIDL 1,27 / 1,56 ms; CPU 1,05 / 6,24 ms; süreç CPU'su / çağrı 0,73 ↔ 1,11 ms (bu oturum; ertesi gün tekrarlandı, aşağıda; kazanç iddiası değildir) | aynı |
 | Demo çekimi, FIFO + öz-test (`take_193452`, 64 s) | Geçersiz pencere 0 / 609; cihaz anomalisi 8 Hz'de 0,29 s, 3 Hz'de 0,28 s sonra; dinlenmede cihaz alarmı yok | `demo_cekim/` |
 
 Yük altındaki yalıtılmış üstünlük (p99 ve çağrı başına süreç CPU'su) ertesi gün ADR-0025 oturumunun jüri modeli
@@ -1084,8 +1084,9 @@ kaçırma 0. Bu yeni bir koşudur; 2026-12-16 kararı (EKSİK) değişmez.
 *Kaynak: `benchmarks/o1_2026-12-17/rt_yuk/karar.json`, `OZET.md`.*
 
 R4: TIDL 11,66 ≤ 16,78 + 1,68 = 18,46 ms; CPU 11,14 ≤ 14,64 + 1,46 = 16,10 ms. Canlı hatta yük altında çıkarım p99
-TIDL'de CPU'dan yüksek (3,61 ↔ 2,44 ms), süreç CPU payı hücrelerde %28,9–29,7; yani gerçek zamanlılığı koruyan
-arka uç değil sabitleme + RT'dir. Sınırlar aynıdır: tek koşu, tek kart; R4 kazancı değil zarar vermemeyi sınar.
+TIDL'de CPU'dan yüksek (3,61 ↔ 2,44 ms), süreç CPU payı hücrelerde %28,9–29,7. Yük altında varsayılan çalıştırma
+da gerçek zamanlı kaldı (R1–R3, kaçırma 0); çekirdek sabitleme + RT pencere gecikmesinin kuyruğunu kısalttı (p99
+16,78 → 11,66 / 14,64 → 11,14 ms, max 40,72 → 14,59 / 37,05 → 12,14 ms); arka uç belirleyici değil. Sınırlar aynıdır: tek koşu, tek kart; R4 kazancı değil zarar vermemeyi sınar.
 
 
 ## 5. İzleme sistemi, ürün modu ve uzaktan demo
