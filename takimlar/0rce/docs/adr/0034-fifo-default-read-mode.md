@@ -26,7 +26,7 @@ hareketsiz):
 | 2026-12-14 demo çekimi (öz-test uyarımı) | fifo | — | 0 / 609 | — | `benchmarks/o1_2026-12-14/OZET.md` |
 | 2026-12-15 `dlpf` dinlenme | fifo | 598 s | 0 / 7.031 | FIFO sıfırlama 2, kayıp 33 | `benchmarks/o1_2026-12-15/sensor_chain/rest_dlpf_ozet.json` |
 | 2026-12-16 `dlpf` referansı (ADR-0027) | fifo | 599 s | 0 / 7.031 | FIFO sıfırlama 5 (4 `misaligned` + 1 açılış okuma hatası), kayıp 64 | `benchmarks/o1_2026-12-16/zincir_v2/karar.json` |
-| 2026-12-16 ADR-0031, 8 × 120 s | fifo | 960 s | 0 / 11.248 | FIFO sıfırlama 3 (2 boşta RT, 1 geçersiz hücrede) | `benchmarks/o1_2026-12-16/rt_yuk/OZET.md` |
+| 2026-12-16 ADR-0031, 8 × 120 s | fifo | 960 s | 0 / 11.248 | FIFO sıfırlama 3 (2 boşta RT, 1 geçersiz `yuk_cpu_varsayilan` hücresinde; o hücrede 1 okuma hatası da var, düzeltme 2026-12-18) | `benchmarks/o1_2026-12-16/rt_yuk/OZET.md` |
 | 2026-12-17 ADR-0031, 8 × 120 s | fifo | 960 s | 0 / 11.248 | FIFO sıfırlama 0, okuma hatası 0, kayıp 0 | `benchmarks/o1_2026-12-17/rt_yuk/OZET.md` |
 | 2026-12-17 ADR-0029 sensör arızası kapısı | poll (varsayılan) | ~425 s | önce 141 / sonra 27 (dinlenme fazları) | kayıp 4.751, geç 4.518, yinelenen 10.859, FIFO sıfırlama 0 | `benchmarks/o1_2026-12-17/sensor_ariza/karar.json`, `OZET.md` |
 | 2026-12-17 öğren-izle dinlenme | poll (varsayılan) | 2.754 s (45,9 dk) | 1.269 / 31.640 (%4,0); 318 `SENSOR_INVALID` olayı | kayıp 20.246, geç 20.019, yinelenen 66.431, FIFO sıfırlama 0 | `benchmarks/o1_2026-12-17/yanlis_alarm/izle.jsonl.gz` (`summary`), `benchmarks/o1_2026-12-17/OZET.md` |
@@ -39,18 +39,22 @@ kullanıcıya görünen bir sorundur (45,9 dk'da 318 `SENSOR_INVALID` olayı) ve
 
 Bilinen FIFO riskleri (bu ADR bunları gizlemez):
 
-1. **Koşu ortası FIFO sıfırlamaları.** 375 Hz `dlpf` zincirinde yukarıdaki FIFO koşularında koşu ortası
-   sıfırlamaları: 2026-12-14 0 / 239 s, 2026-12-15 2 / 598 s, 2026-12-16 4 `misaligned` / 599 s (açılış okuma
-   hatası hariç) ve 3 / 960 s, 2026-12-17 0 / 960 s; toplam 9 sıfırlama / ≈ 3.356 s ≈ **100 s'de 0,27**
-   (oturumlar arası 0 ile 0,67 arası). 1.125 Hz zincirinde (ADR-0027 adayı) 6 / 600 s (100 s'de 1,0). Neden (SPI,
+1. **Koşu ortası FIFO sıfırlamaları.** 375 Hz `dlpf` zincirinde yukarıdaki FIFO koşularında (dinlenme ve
+   ADR-0031 yük hücreleri; kart hareketsiz) sıfırlamalar: 2026-12-14 0 / 239 s, 2026-12-15 2 / 598 s, 2026-12-16
+   5 / 599 s (4 `misaligned` + 1 açılış okuma hatası) ve 3 / 960 s (biri okuma hatası olan hücrede), 2026-12-17
+   0 / 960 s; toplam ≈ 3.356 s. Okuma hatasıyla gelen sıfırlamalar **ikisinde de hariç** tutulursa 8 sıfırlama
+   (100 s'de ≈ 0,24), **ikisinde de dahil** edilirse 10 sıfırlama (100 s'de ≈ 0,30) (düzeltme 2026-12-18: ilk
+   yazımda yalnızca biri hariç tutulmuş, 9 / 100 s'de 0,27 verilmişti; koşu başına 0 ile 0,67 (hariç) ya da
+   0,83 (dahil) arası). 1.125 Hz zincirinde (ADR-0027 adayı) 6 / 600 s (100 s'de 1,0). Neden (SPI,
    kart, sürücü) belirlenmedi (`docs/LIMITATIONS.md`). Bu koşuların hiçbirinde sıfırlama geçersiz pencere
    üretmedi; ama her sıfırlama örnek kaybettirir ve akış pencereleyicisinin tamponunu sıfırlar (`window_reset`).
 2. **Hız arızası işleme yeni.** 2026-12-17'de birleştirilen çerçeve hızı denetimi (`rate_faults`, arızada FIFO
    sıfırlaması, sürekli arızada `SensorError`) kartta yalnızca 2026-12-17 ADR-0031 koşusunda (8 × 120 s, 0 arıza)
    çalıştı; uzun koşuda kartta denenmedi.
 3. **ADR-0029 K3 ile etkileşim.** ADR-0029 K3, dinlenme fazlarındaki (önce ve sonra, toplam 240 s) her
-   `window_reset` kaydını sensör alarmı sayar. Yukarıdaki birleşik oranla 240 s'de beklenen sıfırlama sayısı
-   ≈ 0,64'tür; sıfırlamalar bağımsız (Poisson) varsayılırsa en az bir sıfırlama olasılığı kabaca **%47**'dir.
+   `window_reset` kaydını sensör alarmı sayar. Yukarıdaki birleşik oranlarla 240 s'de beklenen sıfırlama sayısı
+   ≈ 0,57–0,72'dir; sıfırlamalar bağımsız (Poisson) varsayılırsa en az bir sıfırlama olasılığı kabaca
+   **%44–%51**'dir (düzeltme 2026-12-18; ilk yazımda %47).
    Bu, aşağıdaki A bölümünün FIFO ile de KALDI olabileceği anlamına gelir. Kural yine de değiştirilmez.
 
 ## Karar
@@ -72,7 +76,8 @@ Bilinen FIFO riskleri (bu ADR bunları gizlemez):
 6. **Jüri yolu değişmez.** `olcum/calistir.py` → `degerlendir.sh` → `tiny_aero evaluate` sensör okumaz; `model/`,
    `test-seti/`, `degerlendir.sh`, `olcum/` ve `evaluate` değişmez. Test kümesi kullanılmaz.
 
-Gerekçe: kartta bugüne kadarki tüm FIFO dinlenme koşularında (toplam ≈ 3.356 s + demo) geçersiz pencere 0'dır;
+Gerekçe: kartta bugüne kadarki tüm FIFO koşularında (dinlenme, ADR-0031 yük hücreleri, öz-test çekimi; toplam
+≈ 3.356 s + demo; ifade düzeltmesi 2026-12-18) geçersiz pencere 0'dır;
 yoklama kipinde ise iki uzun koşuda %2,4 ve %4,0 geçersiz pencere vardır. Bilinen FIFO riskleri (sıfırlamalar,
 yeni hız arızası işleme) aşağıdaki protokolle kartta ölçülür. Bu varsayılan, protokol koşulana kadar **yalnızca
 yukarıdaki tabloda listelenen koşularla** kartta doğrulanmış sayılır.
@@ -156,4 +161,40 @@ Henüz yok. Kart koşusu bekliyor (`sudo bash scripts/board_fifo_default_check.s
 
 ## Plandan sapmalar
 
-Henüz yok.
+Henüz yok. Kart koşusundan önce yazılan açıklamalar aşağıdaki "Ek notlar" bölümündedir; hiçbiri eşik, kural ya da
+sonuca göre yapılacak işi değiştirmez.
+
+## Ek notlar (2026-12-18, kart koşusundan önce; kurallar değişmedi)
+
+Bu notlar ön kayıttan sonra, ama protokol kartta hiç koşulmadan, bir kod incelemesi üzerine eklendi. "Karar",
+"Kart kabul protokolü" ve "Sonuca göre ne olur" bölümlerinin kural metni değiştirilmedi.
+
+1. **Doğruluk düzeltmeleri (Bağlam).** 2026-12-16 ADR-0031 satırına geçersiz `yuk_cpu_varsayilan` hücresindeki
+   1 okuma hatası eklendi (`benchmarks/o1_2026-12-16/rt_yuk/OZET.md`, "1 / 1 / 0 / 0"). Sıfırlama oranında
+   okuma hatası sıfırlamalarına tek kural uygulanır; iki sayı birlikte verilir (8 → 100 s'de ≈ 0,24, %44; 10 →
+   100 s'de ≈ 0,30, %51); ilk yazımdaki 9 / 0,27 / %47 iki koşuya farklı kural uyguluyordu. "FIFO dinlenme
+   koşuları" ifadesi yük hücrelerini ve öz-test çekimini de kapsadığı için "FIFO koşuları (dinlenme, yük
+   hücreleri, öz-test çekimi)" olarak düzeltildi.
+2. **D1'in yorumu.** D1'in başlığı "koşu sensör hatasıyla durmadı" der, ama kural metni `summary.error` null'dır.
+   Kural metni geçerlidir: **sensör dışı hatalar dahil her `summary.error`** (ör. TIDL/model hatası, disk dolu)
+   B'yi KALDI yapar; başlık yalnızca beklenen nedeni anlatır. Bu, sonuçlar görülmeden önce yazılan yorumdur;
+   kural daraltılmadı. Okurun nedeni görebilmesi için puanlayıcı hatanın türünü (`hata_turu`) ve bunun bir
+   `SensorError` olup olmadığını (`sensor_hatasi`) `karar.json` ve `OZET.md`'ye yazar (karara girmez). Ters yönde:
+   60 s öğrenme adımı bir `SensorError` ile durursa taban oluşmaz ve B ön kayıt gereği **EKSİK** kalır; puanlayıcı
+   bu durumu `dinlenme/learn.txt`'ten okuyup "öğrenme adımı SensorError ile durdu" diye raporlar. Bir KALDI ya da
+   EKSİK kaydedilirken hatanın türü Sonuç'ta açıkça yazılır.
+3. **KALDI sonucundaki asimetri.** KALDI'da ön kayıtlı iş varsayılanı `poll`'a geri almaktır; bu not onu
+   değiştirmez. Ama kayıtlı kanıtla `poll` aynı protokolü daha geniş farkla geçemez: A'da 2026-12-17 ADR-0029
+   koşusu (poll) K3'te KALDI verdi (dinlenme fazlarında 141 ve 27 geçersiz pencere,
+   `benchmarks/o1_2026-12-17/sensor_ariza/karar.json`), B'nin D2 sınırı %0,5 iken 2026-12-17 poll öğren-izle
+   koşusunda geçersiz pencere %4,0'dı (`benchmarks/o1_2026-12-17/yanlis_alarm/izle.jsonl.gz`, `summary`). Bağlam
+   risk 3'e göre tek bir FIFO sıfırlaması A'yı K3 üzerinden kaldırabilir (%44–%51). Bu yüzden bir KALDI
+   kaydedilirken Sonuç bölümüne şunlar **açıkça** yazılır: hangi bölümün kaldığı (A mı, B mi; A ise K3'ün
+   `window_reset` sayımından mı), ve geri dönülen `poll` kipinin aynı protokolü kayıtlı kanıtla geçmediği. Geri
+   almanın kendisini değiştirmek bu ADR'nin yeniden yazımıyla değil, ayrı ve gerekçeli bir kararla yapılabilir.
+4. **Puanlayıcı sağlamlığı (kod düzeltmesi, kural değil).** Puanlayıcının çökmesi artık her zaman çıkış kodu 2
+   ("puanlanamadı") verir, asla 1 (KALDI) değil; kesik gzip ya da okunamayan günlük ilgili bölümü EKSİK yapar
+   (nedeni yazılır); JSON nesnesi olmayan satırlar okunamaz satır sayılır; nesne olmayan `karar.json` A'yı EKSİK
+   yapar. Kart betiği 0/1/3 kodunu ancak `karar.json` yazılmış ve aynı kararı taşıyorsa kabul eder, değilse 2
+   sayar. "SİMÜLASYON" etiketi yalnızca kaynak `dryrun-sim:` ile başlıyorsa kullanılır; gerçek sensörlü bir kart
+   koşusunda bir bölüm eksikse etiket "kart, eksik bölüm: …" olur.
