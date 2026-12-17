@@ -78,7 +78,7 @@ def main() -> None:
     adaylar = sorted((g for g in gunler if istat[g][0] >= 200), key=lambda g: -istat[g][1])
     test_gunleri = args.test_gunleri or sorted(adaylar[:2])
     n_val = 2 if len(gunler) >= 10 else 1
-    val_gunleri = args.val_gunleri or sorted(g for g in adaylar if g not in test_gunleri)[:n_val]
+    val_gunleri = args.val_gunleri or sorted([g for g in adaylar if g not in test_gunleri][:n_val])
     if set(test_gunleri) & set(val_gunleri):
         sys.exit("HATA: test ve doğrulama günleri çakışıyor.")
     print(f"\nTest günleri: {test_gunleri}\nDoğrulama günleri: {val_gunleri}")

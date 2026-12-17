@@ -95,6 +95,8 @@ def main() -> None:
     p.add_argument("--adim", type=int, default=3, help="her gün için her N. kare (art arda kareler benzer)")
     p.add_argument("--isci", type=int, default=2, help="DataLoader işçi sayısı (Windows'ta 0)")
     p.add_argument("--kalibrasyon", type=int, default=100, help="TIDL kalibrasyonu için görüntü sayısı")
+    p.add_argument("--tum-veri", action="store_true",
+                   help="doğrulama günlerini de eğitime kat; son epoğun modelini kaydet (epok sayısı önceden seçilmiş olmalı)")
     args = p.parse_args()
 
     torch.manual_seed(0)
@@ -109,7 +111,10 @@ def main() -> None:
     with open(args.test_seti / "etiketler.csv", encoding="utf-8", newline="") as f:
         test = [(str(args.test_seti / "ornekler" / r["dosya_adi"]), float(r["deger"]))
                 for r in csv.DictReader(f)]
-    print(f"Eğitim: {len(egitim)}, doğrulama: {len(val)}, test: {len(test)}")
+    if args.tum_veri:
+        egitim += [(r["yol"], float(r["kayip_yuzde"])) for r in satirlar if r["bolum"] == "val"][:: args.adim]
+    print(f"Eğitim: {len(egitim)}, doğrulama: {len(val)}, test: {len(test)}"
+          + ("  (doğrulama günleri eğitime katıldı)" if args.tum_veri else ""))
 
     yuk = lambda o, a, k: DataLoader(Goruntuler(o, a), batch_size=args.batch, shuffle=k,  # noqa: E731
                                      num_workers=args.isci, pin_memory=cihaz == "cuda")
@@ -140,7 +145,7 @@ def main() -> None:
                        "val_mae_10_ustu": val_yuksek})
         print(f"epok {epok}: eğitim kaybı {toplam / len(egitim):.3f}  val MAE {val_mae:.3f}  "
               f"(kayıp>=10: {val_yuksek:.3f})  {time.time() - t0:.0f} sn")
-        if val_mae < en_iyi:
+        if args.tum_veri or val_mae < en_iyi:
             en_iyi = val_mae
             torch.save(model.state_dict(), args.cikti / "en_iyi.pt")
 
@@ -160,8 +165,9 @@ def main() -> None:
         import onnxruntime as ort
         x = np.stack([goruntu_oku(test[i][0]).transpose(2, 0, 1) for i in range(4)]).astype(np.float32)
         oturum = ort.InferenceSession(str(onnx_yolu), providers=["CPUExecutionProvider"])
-        fark = max(abs(float(oturum.run(None, {"giris": x[i:i + 1]})[0].ravel()[0])
-                       - float(model(torch.from_numpy(x[i:i + 1])).ravel()[0])) for i in range(4))
+        with torch.no_grad():
+            fark = max(abs(float(oturum.run(None, {"giris": x[i:i + 1]})[0].ravel()[0])
+                           - float(model(torch.from_numpy(x[i:i + 1])).ravel()[0])) for i in range(4))
         print(f"PyTorch-ONNX en büyük fark: {fark:.5f}")
     except ImportError:
         print("onnxruntime kurulu değil; ONNX doğrulaması atlandı")
