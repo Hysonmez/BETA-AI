@@ -14,6 +14,11 @@ duration >= 0.98 x 1800 s (else EKSİK), D2 invalid windows <= 0.5 %, D3 zero an
 (SUSPECTED_ANOMALY / ANOMALY transitions + DEVICE_ANOMALY records). FIFO resets and the other driver counters are
 reported, never judged. Combined: KALDI if A or B KALDI, else EKSİK if A or B EKSİK, else GEÇTİ.
 
+Robustness: a damaged log (truncated gzip, undecodable bytes) makes its part EKSİK with the reason written out; a
+line that is not a JSON object counts as unreadable; any unexpected exception exits 2 (never 1, which is KALDI).
+The reader-facing cause of a B failure is reported: ``summary.error`` type, whether it is a ``SensorError``, and
+whether the 60 s learn step stopped on a ``SensorError`` (``dinlenme/learn.txt``). These are reported, not judged.
+
 ``--allow-sim`` (dry runs only) scores simulated-sensor logs (``dryrun-sim:`` source) so the script path can be
 rehearsed; ``--rest-s`` (only with ``--allow-sim``) shortens the expected rest duration. Such a result is always
 labelled "not a board measurement". Standard library only; nothing is measured here.
@@ -26,6 +31,8 @@ from __future__ import annotations
 import argparse
 import gzip
 import json
+import re
+import zlib
 from collections import Counter
 from pathlib import Path
 from typing import Dict, List, Optional
@@ -42,19 +49,31 @@ RULE = ("ADR-0034 (pre-registered): A = ADR-0029 K1-K4 unchanged on a FIFO run (
         "KALDI if A or B KALDI, else EKSİK if A or B EKSİK, else GEÇTİ. FIFO resets reported, not judged.")
 
 
+class DamagedLog(Exception):
+    """The log file itself cannot be read to its end (truncated gzip, bad bytes): its part is EKSİK."""
+
+
 def _read_jsonl(path: Path) -> List[dict]:
     opener = gzip.open if path.suffix == ".gz" else open
-    out = []
-    with opener(path, "rt", encoding="utf-8") as f:  # type: ignore[operator]
-        for line in f:
-            line = line.strip()
-            if not line:
-                continue
-            try:
-                out.append(json.loads(line))
-            except json.JSONDecodeError:
-                out.append({"kind": "_unreadable"})
+    out: List[dict] = []
+    try:
+        with opener(path, "rt", encoding="utf-8") as f:  # type: ignore[operator]
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    rec = json.loads(line)
+                except json.JSONDecodeError:
+                    rec = None
+                out.append(rec if isinstance(rec, dict) else {"kind": "_unreadable"})
+    except (EOFError, OSError, UnicodeDecodeError, zlib.error) as exc:
+        raise DamagedLog(f"{path.name} okunamadı ({type(exc).__name__}: {exc})") from exc
     return out
+
+
+def _d(v: object) -> dict:
+    return v if isinstance(v, dict) else {}
 
 
 def _find_log(folder: Path, stem: str) -> Optional[Path]:
@@ -66,6 +85,27 @@ def _find_log(folder: Path, stem: str) -> Optional[Path]:
 
 def _first(recs: List[dict], kind: str) -> Optional[dict]:
     return next((r for r in recs if r.get("kind") == kind), None)
+
+
+def _error_kind(err: object) -> Dict[str, object]:
+    """``summary.error`` is "<ExceptionType>: <message>" (runtime.py); report its type and whether it is a sensor error."""
+    if err is None:
+        return {"hata_turu": None, "sensor_hatasi": False}
+    m = re.match(r"\s*([A-Za-z_][\w.]*)\s*:", str(err))
+    kind = m.group(1).rsplit(".", 1)[-1] if m else None
+    return {"hata_turu": kind, "sensor_hatasi": bool(kind and kind.endswith("SensorError"))}
+
+
+def _learn_failure(d: Path) -> Optional[Dict[str, object]]:
+    """Report only: did the learn step (dinlenme/learn.txt) stop on an exception, and was it a SensorError?"""
+    try:
+        text = (d / "learn.txt").read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+    if "Traceback" not in text and "SensorError" not in text:
+        return {"hata": False}
+    last = next((ln.strip() for ln in reversed(text.splitlines()) if ln.strip()), "")
+    return {"hata": True, "sensor_hatasi": "SensorError" in text, "son_satir": last[:200]}
 
 
 def _real_source(src: str) -> bool:
@@ -82,15 +122,24 @@ def score_a(folder: Path, allow_sim: bool) -> Dict[str, object]:
     except (OSError, ValueError):
         why.append("sensor_ariza/karar.json yok ya da okunamıyor")
         return res
+    if not isinstance(k, dict):
+        why.append(f"sensor_ariza/karar.json bir nesne değil ({type(k).__name__})")
+        return res
     log = _find_log(d, "ariza")
-    ident = _first(_read_jsonl(log), "identity") if log else None
+    try:
+        ident = _first(_read_jsonl(log), "identity") if log else None
+    except DamagedLog as exc:
+        why.append(f"sensor_ariza/{exc}")
+        return res
     if ident is None:
         why.append("ariza.jsonl içinde identity kaydı yok")
         return res
     src = str(ident.get("source") or "")
+    k3 = _d(k.get("K3"))
     res.update(adr0029_karar=k.get("karar"), kaynak=src, okuma_kipi=ident.get("imu_read_mode"),
                sensor_zinciri=ident.get("sensor_chain"),
-               K3=(k.get("K3") or {}), K1_gecti={f: (v or {}).get("gecti") for f, v in (k.get("K1") or {}).items()})
+               K3={ph: _d(v) for ph, v in k3.items()},
+               K1_gecti={f: _d(v).get("gecti") for f, v in _d(k.get("K1")).items()})
     if ident.get("imu_read_mode") != "fifo":
         why.append(f"okuma kipi fifo değil: {ident.get('imu_read_mode')!r}")
     if ident.get("sensor_chain") != "dlpf":
@@ -115,11 +164,19 @@ def score_b(folder: Path, allow_sim: bool, rest_s: float) -> Dict[str, object]:
     res: Dict[str, object] = {"klasor": "dinlenme", "karar": "EKSİK", "gecersizlik": [], "kurallar": {},
                               "kart_olcumu": False, "beklenen_sure_s": rest_s}
     why: List[str] = res["gecersizlik"]  # type: ignore[assignment]
+    lf = _learn_failure(d)
+    if lf is not None:
+        res["ogrenme"] = lf  # report only: a learn-step SensorError still leaves B EKSİK (ADR-0034, pre-registered)
     log = _find_log(d, "izle")
     if log is None:
-        why.append("dinlenme/izle.jsonl yok")
+        why.append("dinlenme/izle.jsonl yok"
+                   + (" (öğrenme adımı SensorError ile durdu)" if (lf or {}).get("sensor_hatasi") else ""))
         return res
-    recs = _read_jsonl(log)
+    try:
+        recs = _read_jsonl(log)
+    except DamagedLog as exc:
+        why.append(f"dinlenme/{exc}")
+        return res
     ident, summ = _first(recs, "identity"), _first(recs, "summary")
     if ident is None:
         why.append("identity kaydı yok")
@@ -152,7 +209,7 @@ def score_b(folder: Path, allow_sim: bool, rest_s: float) -> Dict[str, object]:
     windows = summ.get("windows")
     invalid = summ.get("invalid_windows")
     elapsed = summ.get("elapsed_s")
-    sst = summ.get("sensor_stats") or {}
+    sst = _d(summ.get("sensor_stats"))
     samples = summ.get("samples")
     rate = (float(samples) / float(elapsed)) if isinstance(samples, (int, float)) and elapsed else None
     resets = sst.get("fifo_resets")
@@ -165,14 +222,15 @@ def score_b(folder: Path, allow_sim: bool, rest_s: float) -> Dict[str, object]:
         "fifo_sifirlama_100s": (100.0 * resets / float(elapsed)) if isinstance(resets, (int, float)) and elapsed
         else None,
         "etkin_hiz_hz": rate, "infer_p99_ms": summ.get("infer_p99_ms"), "e2e_p99_ms": summ.get("e2e_p99_ms"),
-        "peak_rss_mb": summ.get("peak_rss_mb"), "summary_error": summ.get("error"),
+        "peak_rss_mb": summ.get("peak_rss_mb"), "summary_error": summ.get("error"), **_error_kind(summ.get("error")),
     }
     if why:
         return res
     kur: Dict[str, Dict[str, object]] = res["kurallar"]  # type: ignore[assignment]
-    kur["D1"] = {"gecti": summ.get("error") is None, "hata": summ.get("error")}
+    kur["D1"] = {"gecti": summ.get("error") is None, "hata": summ.get("error"), **_error_kind(summ.get("error"))}
     if not kur["D1"]["gecti"]:
-        res["karar"] = "KALDI"  # an observed failure (the run stopped on a sensor error), not a measurement gap
+        # pre-registered: any non-null summary.error is KALDI; its type is reported so the reader sees the cause
+        res["karar"] = "KALDI"
         return res
     if not isinstance(elapsed, (int, float)) or elapsed < MIN_DURATION_SHARE * rest_s:
         why.append(f"süre {elapsed!r} s < {MIN_DURATION_SHARE} x {rest_s:g} s (koşu dışarıdan kesildi)")
@@ -195,9 +253,17 @@ def score(folder: Path, allow_sim: bool = False, rest_s: float = PREREG_REST_S) 
     parts = (a["karar"], b["karar"])
     karar = "KALDI" if "KALDI" in parts else ("EKSİK" if "EKSİK" in parts else "GEÇTİ")
     board = bool(a.get("kart_olcumu")) and bool(b.get("kart_olcumu"))
+    sim = any(str(p.get("kaynak") or "").startswith(DRY_PREFIX) for p in (a, b))
+    if sim:
+        label = "SİMÜLASYON / kart sonucu değil"
+    elif board:
+        label = "kart (gerçek sensör)"
+    else:
+        missing = [n for n, p in (("A", a), ("B", b)) if not p.get("kart_olcumu")]
+        label = f"kart, eksik bölüm: {' ve '.join(missing)} (kart ölçümü doğrulanamadı)"
     return {"arac": "scripts/fifo_default_score.py", "adr": "docs/adr/0034-fifo-default-read-mode.md", "kural": RULE,
             "A_adr0029_fifo": a, "B_dinlenme_ogren_izle": b, "karar": karar, "kart_olcumu": board,
-            "kaynak": "kart (gerçek sensör)" if board else "SİMÜLASYON / kart sonucu değil"}
+            "simulasyon": sim, "kaynak": label}
 
 
 def _fmt(v, nd=2) -> str:
@@ -210,14 +276,25 @@ def _fmt(v, nd=2) -> str:
     return str(v)
 
 
+def _learn_text(lf: object) -> str:
+    lf = _d(lf)
+    if not lf:
+        return "kayıt yok"
+    if not lf.get("hata"):
+        return "hatasız"
+    return f"HATA ({'SensorError' if lf.get('sensor_hatasi') else 'sensör dışı'}: {lf.get('son_satir')})"
+
+
 def ozet_md(k: Dict[str, object]) -> str:
     a: Dict = k["A_adr0029_fifo"]  # type: ignore[assignment]
     b: Dict = k["B_dinlenme_ogren_izle"]  # type: ignore[assignment]
-    rp: Dict = b.get("rapor") or {}
-    sst: Dict = rp.get("sensor_stats") or {}
+    rp: Dict = _d(b.get("rapor"))
+    sst: Dict = _d(rp.get("sensor_stats"))
     lines = ["# ADR-0034 FIFO varsayılan okuma kipi: kart kabul protokolü", ""]
-    if not k["kart_olcumu"]:
+    if k.get("simulasyon"):
         lines += ["**SİMÜLASYON / KURU ÇALIŞTIRMA: bu klasör O1 ölçümü DEĞİLDİR.**", ""]
+    elif not k["kart_olcumu"]:
+        lines += [f"**Kart koşusu, tam değil: {k['kaynak']}.**", ""]
     lines += [f"**Karar: {k['karar']}** (A: {a['karar']}, B: {b['karar']}). Kaynak: {k['kaynak']}.", "",
               "| Bölüm | Karar | Ayrıntı |", "|---|---|---|"]
     k3 = a.get("K3") or {}
@@ -244,7 +321,10 @@ def ozet_md(k: Dict[str, object]) -> str:
               f"{sst.get('dropped')}, geç {sst.get('late')}, yinelenen {sst.get('duplicates')}, zaman damgası "
               f"yeniden bağlama {sst.get('timestamp_reanchors')}.",
               f"- `NOVEL_PATTERN` {rp.get('novel_pattern')}; çıkarım p99 {_fmt(rp.get('infer_p99_ms'))} ms, uçtan uca "
-              f"p99 {_fmt(rp.get('e2e_p99_ms'))} ms, en yüksek RSS {_fmt(rp.get('peak_rss_mb'), 1)} MB.", "",
+              f"p99 {_fmt(rp.get('e2e_p99_ms'))} ms, en yüksek RSS {_fmt(rp.get('peak_rss_mb'), 1)} MB.",
+              f"- `summary.error`: {rp.get('summary_error') or 'yok'} (tür {rp.get('hata_turu') or '–'}, "
+              f"SensorError: {'evet' if rp.get('sensor_hatasi') else 'hayır'}); öğrenme adımı: "
+              f"{_learn_text(b.get('ogrenme'))}.", "",
               "Kural: docs/adr/0034-fifo-default-read-mode.md. Ayrıntı: karar.json; A'nın kendi kararı "
               "sensor_ariza/karar.json (ADR-0029).", ""]
     return "\n".join(lines)
@@ -267,12 +347,13 @@ def main(argv=None) -> int:
     folder = Path(a.folder)
     try:
         k = score(folder, allow_sim=a.allow_sim, rest_s=a.rest_s)
-    except (OSError, ValueError, KeyError, TypeError) as exc:
-        print(f"[fifo_default_score] HATA: {exc}")
+        out_json = json.dumps(k, indent=1, ensure_ascii=False) + "\n"
+        out_md = ozet_md(k)
+        Path(a.out or folder / "karar.json").write_text(out_json, encoding="utf-8")
+        Path(a.ozet or folder / "OZET.md").write_text(out_md, encoding="utf-8")
+    except Exception as exc:  # noqa: BLE001 - a scorer crash must never look like KALDI (exit 1)
+        print(f"[fifo_default_score] HATA (puanlanamadı): {type(exc).__name__}: {exc}")
         return 2
-    Path(a.out or folder / "karar.json").write_text(json.dumps(k, indent=1, ensure_ascii=False) + "\n",
-                                                    encoding="utf-8")
-    Path(a.ozet or folder / "OZET.md").write_text(ozet_md(k), encoding="utf-8")
     ka: Dict = k["A_adr0029_fifo"]  # type: ignore[assignment]
     kb: Dict = k["B_dinlenme_ogren_izle"]  # type: ignore[assignment]
     print(f"[fifo_default_score] karar {k['karar']} (A {ka['karar']}, B {kb['karar']}; {k['kaynak']})")

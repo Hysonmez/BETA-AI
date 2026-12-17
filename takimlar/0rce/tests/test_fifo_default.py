@@ -237,3 +237,124 @@ def test_sensor_fault_script_accepts_and_records_the_read_mode():
     r = subprocess.run(["bash", str(SCRIPTS / "board_sensor_fault_check.sh"), "--imu-read-mode", "dma"],
                        capture_output=True, text=True, timeout=60)
     assert r.returncode == 2
+
+
+# ------------------------------------------------------------------------------------------------ review fixes
+def test_truncated_gzip_log_is_incomplete_not_a_failure(tmp_path):
+    _make(tmp_path)
+    p = tmp_path / "dinlenme" / "izle.jsonl.gz"
+    p.write_bytes(p.read_bytes()[:-12])  # cut the gzip trailer: EOFError on read
+    k = fs.score(tmp_path)
+    b = k["B_dinlenme_ogren_izle"]
+    assert b["karar"] == "EKSİK" and any("okunamadı" in w for w in b["gecersizlik"])
+    assert fs.main([str(tmp_path)]) == 3
+
+
+def test_truncated_gzip_in_part_a_is_incomplete(tmp_path):
+    _make(tmp_path)
+    p = tmp_path / "sensor_ariza" / "ariza.jsonl.gz"
+    p.write_bytes(p.read_bytes()[:-12])
+    assert fs.score(tmp_path)["A_adr0029_fifo"]["karar"] == "EKSİK"
+    assert fs.main([str(tmp_path)]) == 3
+
+
+def test_non_object_log_lines_are_unreadable_not_a_crash(tmp_path):
+    _make(tmp_path)
+    p = tmp_path / "dinlenme" / "izle.jsonl.gz"
+    lines = gzip.open(p, "rt").read().splitlines()
+    _write(p, [])
+    with gzip.open(p, "wt", encoding="utf-8") as f:
+        f.write("42\n[1, 2]\n\"x\"\nnull\n" + "\n".join(lines) + "\n")
+    k = fs.score(tmp_path)
+    assert k["karar"] == "GEÇTİ" and k["B_dinlenme_ogren_izle"]["bozuk_satir"] == 4
+
+
+@pytest.mark.parametrize("payload", ("[]", "[1, 2]", "42", "\"GEÇTİ\"", '{"karar": "GEÇTİ", "K1": [1], "K3": 5}'))
+def test_part_a_karar_json_of_the_wrong_shape(tmp_path, payload):
+    _make(tmp_path)
+    (tmp_path / "sensor_ariza" / "karar.json").write_text(payload)
+    k = fs.score(tmp_path)
+    if payload.startswith("{"):
+        assert k["A_adr0029_fifo"]["karar"] == "GEÇTİ"  # odd sub-fields are reported as empty, not crashed on
+    else:
+        assert k["A_adr0029_fifo"]["karar"] == "EKSİK"
+    assert fs.main([str(tmp_path)]) in (0, 3)
+
+
+def test_any_scorer_crash_exits_2_never_1(tmp_path, monkeypatch):
+    _make(tmp_path)
+
+    def boom(*_a, **_k):
+        raise AttributeError("scorer bug")
+
+    monkeypatch.setattr(fs, "score", boom)
+    assert fs.main([str(tmp_path)]) == 2
+    assert not (tmp_path / "karar.json").exists()
+
+
+def test_real_board_run_with_part_a_missing_is_not_labelled_simulation(tmp_path):
+    k = fs.score(_make(tmp_path, a=False))
+    assert k["karar"] == "EKSİK" and k["kart_olcumu"] is False and k["simulasyon"] is False
+    assert "SİMÜLASYON" not in k["kaynak"] and "kart" in k["kaynak"] and "A" in k["kaynak"]
+    assert fs.main([str(tmp_path)]) == 3
+    ozet = (tmp_path / "OZET.md").read_text()
+    assert "DEĞİLDİR" not in ozet and "Kart koşusu, tam değil" in ozet
+
+
+def test_dry_run_is_still_labelled_simulation(tmp_path):
+    _make(tmp_path, source="dryrun-sim:" + REAL, elapsed=60.2, board=None, a=False)
+    k = fs.score(tmp_path, allow_sim=True, rest_s=60.0)
+    assert k["simulasyon"] is True and "SİMÜLASYON" in k["kaynak"]
+
+
+@pytest.mark.parametrize("err,kind,sensor", [
+    ("SensorError: FIFO rate fault", "SensorError", True),
+    ("tiny_aero.sensors.base.SensorError: x", "SensorError", True),
+    ("RuntimeError: TIDL subgraph failed", "RuntimeError", False),
+    ("OSError: [Errno 28] No space left on device", "OSError", False),
+])
+def test_d1_reports_the_error_type(tmp_path, err, kind, sensor):
+    k = fs.score(_make(tmp_path, error=err, elapsed=300.0))
+    b = k["B_dinlenme_ogren_izle"]
+    # pre-registered: any non-null summary.error is KALDI; the type is reported so the cause is visible
+    assert b["karar"] == "KALDI" and b["kurallar"]["D1"]["hata_turu"] == kind
+    assert b["kurallar"]["D1"]["sensor_hatasi"] is sensor and b["rapor"]["sensor_hatasi"] is sensor
+    fs.main([str(tmp_path)])
+    assert f"tür {kind}" in (tmp_path / "OZET.md").read_text()
+
+
+def test_learn_step_sensor_error_is_reported(tmp_path):
+    (tmp_path / "dinlenme").mkdir(parents=True)
+    (tmp_path / "dinlenme" / "learn.txt").write_text(
+        "Traceback (most recent call last):\n  ...\ntiny_aero.sensors.base.SensorError: FIFO rate fault\n")
+    _make(tmp_path)
+    (tmp_path / "dinlenme" / "izle.jsonl.gz").unlink()
+    b = fs.score(tmp_path)["B_dinlenme_ogren_izle"]
+    assert b["karar"] == "EKSİK"  # pre-registered: no baseline -> EKSİK; the cause is reported
+    assert b["ogrenme"]["sensor_hatasi"] is True and "SensorError" in " ".join(b["gecersizlik"])
+
+
+def test_board_script_rejects_a_verdict_code_without_karar_json():
+    text = BOARD.read_text(encoding="utf-8")
+    body = text.split("verdict() {", 1)[1].split("\n}\n", 1)[0]
+    assert 'rm -f "$OUT/karar.json"' in body and "0|1|3)" in body and "*) SCORE_RC=2" in body
+
+
+def test_board_script_verdict_guard_behaviour(tmp_path):
+    """Run the verdict() function alone with a fake scorer: code 1 without karar.json becomes 2 (puanlanamadı)."""
+    text = BOARD.read_text(encoding="utf-8")
+    fn = "verdict() {" + text.split("verdict() {", 1)[1].split("\n}\n", 1)[0] + "\n}\n"
+    fake = tmp_path / "scripts"
+    fake.mkdir()
+    for rc, write, want in ((1, False, 2), (1, True, 1), (0, True, 0), (3, True, 3), (139, False, 2), (0, "bad", 2)):
+        out = tmp_path / f"o{rc}{write}"
+        (out / "dinlenme").mkdir(parents=True)
+        k = {0: "GEÇTİ", 1: "KALDI", 3: "EKSİK"}.get(rc, "?")
+        body = ("import json,sys\n"
+                + (f"open(sys.argv[1]+'/karar.json','w').write(json.dumps({{'karar': {k!r}}}))\n" if write is True
+                   else "open(sys.argv[1]+'/karar.json','w').write('[]')\n" if write == "bad" else "")
+                + f"sys.exit({rc})\n")
+        (fake / "fifo_default_score.py").write_text(body)
+        script = f'DRY=0; REST_S=1800; HERE="{tmp_path}"; OUT="{out}"\n{fn}verdict; echo "RC=$SCORE_RC"\n'
+        r = subprocess.run(["bash", "-c", script], capture_output=True, text=True, timeout=60)
+        assert f"RC={want}" in r.stdout, (rc, write, r.stdout, r.stderr)

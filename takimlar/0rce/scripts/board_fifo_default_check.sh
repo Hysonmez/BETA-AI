@@ -192,8 +192,25 @@ verdict() {
     local sim=()
     [ "$DRY" -eq 1 ] && sim=(--allow-sim --rest-s "$REST_S")
     for f in "$OUT"/dinlenme/*.jsonl; do [ -f "$f" ] && gzip -f "$f"; done
+    rm -f "$OUT/karar.json"
     python3 "$HERE/scripts/fifo_default_score.py" "$OUT" ${sim[@]+"${sim[@]}"}
     SCORE_RC=$?
+    # a verdict code counts only if karar.json was written and says the same verdict: a scorer crash or a
+    # foreign exit code is "puanlanamadı" (2), never a protocol KALDI (1)
+    case "$SCORE_RC" in
+        0|1|3)
+            if ! python3 - "$OUT/karar.json" "$SCORE_RC" <<'PY'
+import json, sys
+k = json.load(open(sys.argv[1], encoding="utf-8"))
+want = {"0": "GEÇTİ", "1": "KALDI", "3": "EKSİK"}[sys.argv[2]]
+sys.exit(0 if isinstance(k, dict) and k.get("karar") == want else 1)
+PY
+            then
+                echo "HATA: puanlayıcı kod $SCORE_RC döndü ama karar.json yok ya da kararla uyuşmuyor; puanlanamadı (2)"
+                SCORE_RC=2
+            fi ;;
+        *) SCORE_RC=2 ;;
+    esac
     [ "$SCORE_RC" -ne 2 ]
 }
 
