@@ -1,41 +1,20 @@
-<!--
-README şablonu. Köşeli parantezli alanları doldurun ve bu açıklamayı silin.
-README Türkçe yazılır (şartname md. 3: yarışmanın resmî dili Türkçedir).
+# Güneş Paneli Kirlenme Kaybı Tahmini
 
-Aşağıdaki başlıklar, şartnamenin repoda belirtilmesini istediği bilgileri kapsar: kurulum ve çalıştırma adımları,
-başarım metriği ve gerekçesi, veri setinin niteliği, hızlandırıcıda ve CPU'da çalışan kısımlar, kullanılan üçüncü
-taraf model, veri seti ve kütüphanelerin lisansları. Jüri Heyeti'nin aradığı bilgiyi her repoda aynı yerde
-bulabilmesi için başlıkları silmeyin.
-
-Repoda ad soyad gibi kişiyi tanımlayabilecek bilgi bulunmamalıdır (şartname md. 8).
-
-Bu klasörü takimlar/<takim-adi>/ olarak kopyalayın. Klasör yapısı:
-  README.md          bu dosya
-  LICENSE            referans repodaki lisans; lisans türünü değiştirmeyin
-  degerlendir.sh     modeli test-seti/ ile çalıştırıp sonuc.json yazan betik (olcum/README.md)
-  kurulum.sh         isteğe bağlı: requirements.txt ve apt.txt dışındaki kurulum adımları (ör. model derleme)
-  src/               kart üzerinde çalışan uygulama ve çıkarım kodu
-  model/             model dosyaları (repo dışında barındırılacaksa HuggingFace/Kaggle bağlantıları indir.txt'de)
-  training/          eğitim, ince ayar ve dönüştürme betikleri
-  test-seti/         Jüri Heyeti'nin modeli test etmesi için gereken test verisi
-  requirements.txt   Python bağımlılıkları, sürümleriyle
-  apt.txt            varsa sistem paketleri, sürümleriyle
-  docs/              düzenek fotoğrafları, şemalar
--->
-
-# [Proje adı]
-
-[Bir cümlelik özet.]
+Güneş panelinin kamera görüntüsünden toz ve kirin yol açtığı güç kaybını (yüzde) T3-GEM-O1'in yapay zekâ hızlandırıcısında, internetsiz ve gerçek zamanlı tahmin eden bir sistem.
 
 ## Problem ve kullanım senaryosu
 
-[Çözülen problem ve uygulamanın bulut ya da bilgisayar yerine kart üzerinde (uçta) çalışmasının gerekçesi.]
+Panellerde biriken toz, toprak ve kuş pisliği üretimi fark edilmeden düşürür; temizlik zamanı çoğunlukla göz kararıyla belirlenir. Sistem, panele bakan bir kameranın görüntüsünden anlık güç kaybını tahmin eder ve kayıp %10'u aştığında temizlik önerir.
+
+Kirli alanın oranı tek başına yeterli değildir: seri bağlı hücrelerde tek bir hücreyi kapatan küçük bir leke bile akımı orantısız düşürebilir. Model, kirin miktarını, rengini ve dağılımını birlikte değerlendirir. Bunun klasik bir görüntü işleme yöntemine katkısı "Sonuçlar" bölümünde karşılaştırılır.
+
+Uçta çalışmanın gerekçesi: güneş santralleri çoğunlukla kırsal alanlarda, kısıtlı ya da ücretli bağlantıyla çalışır. Görüntüleri buluta göndermek yerine panel başındaki düşük güçlü bir kartta çıkarım yapmak bant genişliği ve gecikme sorununu ortadan kaldırır.
 
 ## Donanım düzeneği
 
-[Kullanılan kamera, mikrofon ya da sensör, model adı, bağlantı şekli (MIPI CSI, USB, I2C, kart üstü sensör vb.).]
-
-![Düzenek](docs/duzenek.jpg)
+- **Kart:** T3-GEM-O1 (TI AM67A, C7x/MMA derin öğrenme hızlandırıcısı)
+- **Görüntü kaynağı:** Panele bakan sabit RGB kamera. Geliştirme ve değerlendirme, DeepSolarEye veri setindeki gerçek panel kamerası kayıtlarıyla yapılmıştır (bkz. Model → Eğitim verisi).
+- **Bağlantı:** Uzaktan erişim kartlarında çevre birimi bulunmadığından demo, eğitimde kullanılmayan bir günün kayıtlı kareleri gerçek zamanlı akış olarak verilerek çalıştırılmıştır (bkz. Demo videosu).
 
 ## Kurulum ve çalıştırma
 
@@ -44,59 +23,63 @@ Referans ortam: T3 Gemstone OS Minimal v2026.1 (Ubuntu 22.04) + t3-gem-o1-edgeai
 Kurulum tamamlandıktan sonra uygulama internet bağlantısı olmadan çalışmalıdır.
 
 ```bash
-# Kurulum (requirements.txt, apt.txt, varsa model dosyalarının indirilmesi ve kurulum.sh)
-[komutlar]
+# Kurulum (takım klasöründe)
+pip install -r requirements.txt
 
-# Uygulamayı çalıştırma
-[komut]
+# Uygulamayı çalıştırma (canlı demo; kareler: zaman sırasıyla panel görüntüleri)
+sudo su
+source /opt/t3-edgeai-env
+python3 src/canli_demo.py --kareler ~/demo --model model
 
 # test-seti/ ile değerlendirme (repo kök dizininden; degerlendir.sh'ı çalıştırır)
-sudo python3 olcum/calistir.py --takim [takim-adi]
+sudo python3 olcum/calistir.py --takim haven
 ```
+
+Model derlenmiş halde (`model/model.onnx` ve `model/artifacts/`) repoda bulunur; kartta derleme yapılmaz.
 
 ## Model
 
-- **Mimari:** [ör. YOLOX-nano-lite, giriş boyutu 416×416]
-- **Model biçimi:** [ör. ONNX, TFLite]
-- **Model dosyaları:** [`model/` altında ya da HuggingFace/Kaggle bağlantısı]
-- **Görev türü:** [ör. nesne tespiti]
-- **Başarım metriği ve gerekçesi:** [ör. mAP@0.5; bu metriğin problem için neden uygun olduğu]
-- **Eğitim verisi:** [kaynağı, boyutu, içeriği, etiketleme biçimi, lisansı; kendi topladığınız veriyse nasıl toplandığı. Veri setini paylaşmak zorunlu değildir.]
-- **Test verisi:** [`test-seti/` klasöründeki verinin kaynağı, boyutu, biçimi ([Test Seti Biçimleri](https://docs.t3gemstone.org/tr/competitions/t3-gemstone-challenge/edge-ai/test-set-formats)) ve eğitim verisinden nasıl ayrıldığı]
-- **Eğitim süreci:** [ortam, süre, önemli ayarlar; betikler `training/` altında. Model eğitilmediyse ya da yalnızca ince ayar yapıldıysa belirtin.]
-- **Hızlandırıcıya derleme:** [kullanılan araç ve adımlar]
-- **Hızlandırıcıda / CPU'da çalışan kısım:** [hızlandırıcıda çalışan katmanlar ve CPU'da kalan katmanlar]
-- **Hazır model kullanıldıysa:** [kaynağı ve lisansı]
+- **Mimari:** MobileNetV2 (ImageNet ön eğitimli) + tek çıktılı regresyon başı; giriş 192×192 RGB. Normalizasyon modelin içinde 1×1 konvolüsyon olarak bulunur, çıktı sigmoid × 100.
+- **Model biçimi:** ONNX (opset 11), TIDL ile 8 bit derlenmiş.
+- **Model dosyaları:** `model/model.onnx`, `model/artifacts/`
+- **Görev türü:** Görüntüden regresyon (güç kaybı, yüzde)
+- **Başarım metriği ve gerekçesi:** Ortalama mutlak hata (MAE, yüzde puan). Tahminin gerçek güç kaybını ortalama kaç puan ıskaladığını doğrudan söyler ve temizlik kararına çevrilebilir. Ek olarak RMSE, R², kaybın %10'un üstünde olduğu kritik örneklerde MAE ve "temizlik önerilir" kararının doğruluğu raporlanır.
+- **Eğitim verisi:** DeepSolarEye / Solar Panel Soiling Image Dataset (45.754 görüntü, 192×192). Etiketler fiziksel ölçümdür: kirletilen panelin gücü, yan yana duran temiz referans panelin gücüyle karşılaştırılarak yüzde kayıp hesaplanmıştır. Işınımı 0,1'in altındaki karanlık kareler atılmıştır. Veri günlere göre bölünmüştür; eğitim, doğrulama ve test farklı günlerden oluşur.
+- **Test verisi:** `test-seti/` eğitimde ve doğrulamada hiç kullanılmamış iki günden, kayıp aralığına göre katmanlı örneklenmiş en fazla 480 görüntüdür (`ornekler/`, `etiketler.csv`: `dosya_adi,deger`; değer yüzde güç kaybıdır). Her örneğin kaynak dosyası ve zamanı `meta.csv` dosyasındadır. Art arda kareler birbirine çok benzediği için rastgele değil, güne göre bölme yapılmıştır.
+- **Eğitim süreci:** `training/veri_hazirla.py` (güne göre bölme, test seti), `training/baseline.py` (klasik yöntem), `training/egit.py` (eğitim, test, ONNX). Huber kaybı, AdamW, OneCycle öğrenme oranı; her günden her 3. kare kullanılır. Ortam ve süre: sonuçlar kesinleşince eklenecek.
+- **Hızlandırıcıya derleme:** TI edgeai-tidl-tools 11_00_06_00, `c7x_firmware_version` 11_00_00_00, 8 bit, eğitim setinden kalibrasyon görüntüleriyle (`training/tidl_derle.py`).
+- **Hızlandırıcıda / CPU'da çalışan kısım:** Normalizasyon dahil tüm ağ TIDL'de çalışacak şekilde tasarlanmıştır; CPU'da yalnızca JPEG okuma ve eksen düzenleme kalır. Derleme günlüğüne göre kesin dağılım sonuçlarla birlikte eklenecek.
+- **Hazır model kullanıldıysa:** torchvision MobileNetV2 ImageNet ağırlıkları (BSD-3-Clause) başlangıç noktası olarak kullanılmış, model bu veri setiyle yeniden eğitilmiştir.
 
 ## Sonuçlar
 
-[`olcum/calistir.py` ile `test-seti/` üzerinde elde edilen sonuçlar (`sonuc.json`).]
+`olcum/calistir.py` ile `test-seti/` üzerinde elde edilen sonuçlar, kart üzerinde ölçüldükten sonra eklenecek.
 
 | | Değer |
 |---|---|
-| [Başarım metriği] | |
-| FPS | |
-| Gecikme ortalama / p95 (ms) | |
+| MAE (yüzde puan) | Ölçülecek |
+| FPS | Ölçülecek |
+| Gecikme ortalama / p95 (ms) | Ölçülecek |
 
-[Varsa hızlandırıcılı ve yalnız CPU çalışmanın karşılaştırması: hız kazanımı, doğruluk farkı ve nedenleri.]
+Karşılaştırmalar (eklenecek): klasik yöntem ile sinir ağı; TIDL (8 bit) ile yalnız CPU (float) çalışmanın hız ve doğruluk farkı.
 
 ## Demo videosu
 
-[YouTube bağlantısı (liste dışı ya da herkese açık); aynı bağlantı başvuru formunda da paylaşılır. 30–90 saniye uzunluğunda, kesintisiz ve kurgusuz canlı çalışma çekimi olmalıdır. Kart, düzenek ve modelin gerçek bir ortamda gerçek zamanlı çalışması anlaşılır biçimde gösterilmeli; test verisi olarak sunulan içeriğin modelin başarımında avantaj yaratmadığı gösterilmelidir. Anlatım ya da altyazı eklenebilir.]
+Bağlantı eklenecek. Fiziksel kartımız bulunmadığından demo, T3 uzaktan erişim kartının masaüstünde çekilmiştir. Girdi olarak eğitimde kullanılmayan bir güne ait gerçek panel kamerası kareleri zaman sırasıyla gerçek zamanlı akış olarak verilmiş; tahmin edilen ve ölçülen güç kaybı aynı ekranda birlikte gösterilmiştir.
 
 ## Bu yarışmadaki katkı
 
-[Proje önceki bir çalışmadan (TEKNOFEST vb.) türetildiyse: önceki çalışma neydi ve bu yarışma süresinde ne yapıldı (O1'e taşıma, hızlandırıcıya uyarlama, yeni model vb.). Yeni bir projeyse "Proje bu yarışma için geliştirilmiştir." yazın.]
+Proje bu yarışma için geliştirilmiştir.
 
 ## Kullanılan yapay zekâ araçları
 
-[Geliştirmede kullanılan yapay zekâ asistanları ve ne için kullanıldıkları. Kullanılmadıysa "Kullanılmadı." yazın.]
+Claude (Anthropic): proje fikrinin değerlendirilmesi, kod iskeletinin (veri hazırlama, eğitim, TIDL derleme, değerlendirme ve demo betikleri) hazırlanması ve dokümantasyon.
 
 ## Takım ve lisans
 
-- **Takım:** [takım adı]
-- **Takım Kaptanı:** [GitHub kullanıcı adı]
-- **Üyeler:** [GitHub kullanıcı adları]
-- **Danışman:** [var / yok; lise takımları için zorunludur]
+- **Takım:** haven
+- **Takım Kaptanı:** furkanmetin0
+- **Üyeler:** GitHub kullanıcı adları eklenecek
+- **Danışman:** yok
 - **Lisans:** Bu repodaki çalışmalar referans repodaki lisans koşullarına tabidir; [LICENSE](LICENSE) dosyasına bakın.
-- **Üçüncü taraf model, veri seti ve kütüphaneler:** [adı, kaynağı, lisansı]
+- **Üçüncü taraf model, veri seti ve kütüphaneler:** DeepSolarEye / Solar Panel Soiling Image Dataset, Creative Commons Attribution-NonCommercial-ShareAlike 2.0 (test setindeki görüntüler bu lisansla paylaşılır). Kaynak: S. Mehta, A. P. Azad, S. A. Chemmengath, V. Raykar, S. Kalyanaraman, "DeepSolarEye: Power Loss Prediction and Weakly Supervised Soiling Localization via Fully Convolutional Networks for Solar Panels", IEEE WACV 2018. MobileNetV2 ağırlıkları: torchvision (BSD-3-Clause). PyTorch, ONNX Runtime, Pillow, NumPy, OpenCV.
