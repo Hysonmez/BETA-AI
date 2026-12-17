@@ -41,8 +41,10 @@ except ImportError:
     sys.exit("demo.py OpenCV gerektirir (pip install opencv-python==4.10.0.84)")
 
 GORUNTU_UZANTILARI = {".jpg", ".jpeg", ".png", ".bmp"}
-PANEL = 480       # incelenen karenin ekrandaki boyutu
-YAN = 380         # bilgi paneli genişliği
+PANEL = 420       # ham görüntü ve ısı haritası panellerinin boyutu
+ARA = 8           # iki görüntü paneli arasındaki boşluk
+ALT_BASLIK = 24   # panel alt başlık şeridi yüksekliği
+YAN = 390         # bilgi paneli genişliği
 UST = 44          # başlık çubuğu yüksekliği
 ASCII_IPUCU = ("\nOpenCV, Windows'ta Türkçe karakterli (ş, İ, ı …) yollardaki videoları açamaz; dosyayı "
                "C:\\gemdenetim\\ gibi ASCII bir klasöre koyun. (Kartta/Linux'ta bu sorun yoktur.)")
@@ -126,38 +128,56 @@ def yazi(tuval, metin, xy, olcek=0.6, renk=(255, 255, 255), kalinlik=1):
 
 def ciz(kare_bgr, harita, skor, esik, anormal, bilgi: dict, simulasyon: bool, etiket: str = VARSAYILAN_ETIKET,
         baslik: str = VARSAYILAN_BASLIK, ozet: dict | None = None) -> np.ndarray:
-    tuval = np.full((UST + PANEL, PANEL + YAN, 3), 24, np.uint8)
-    # Başlık
+    y0_img = UST + ALT_BASLIK
+    x_isi = PANEL + ARA
+    x_bilgi = PANEL + ARA + PANEL
+    tuval = np.full((y0_img + PANEL, x_bilgi + YAN, 3), 24, np.uint8)
+    # Üst başlık ve panel etiketleri
     yazi(tuval, ascii_yap(baslik), (10, 29), 0.65, (255, 255, 255), 1)
-    # İncelenen kare + ısı haritası (yalnızca eşiğe yaklaşan bölgeler renklenir)
+    yazi(tuval, "HAM GORUNTU", (8, UST + 17), 0.52, (200, 210, 220), 1)
+    yazi(tuval, "ANOMALI ISI HARITASI", (x_isi + 8, UST + 17), 0.52, (200, 210, 220), 1)
+
+    # 1) Sol panel: Ham görüntü (hasarın kendisi renk kaplaması olmadan net görünür)
     kare = cv2.resize(kare_kirp(kare_bgr), (PANEL, PANEL), interpolation=cv2.INTER_AREA)
+    tuval[y0_img:, :PANEL] = kare
+
+    # 2) Orta panel: Isı haritası bindirmesi (yalnızca eşiğe yaklaşan bölgeler renklenir)
     buyuk = tam_boy_harita(harita, PANEL)
     oran = np.clip(buyuk / max(esik, 1e-6), 0, 1.5) / 1.5
     renkli = cv2.applyColorMap((oran * 255).astype(np.uint8), cv2.COLORMAP_JET)
     alfa = (np.clip((oran - 0.35) / 0.4, 0, 1) * 0.6)[..., None]
-    tuval[UST:, :PANEL] = (kare * (1 - alfa) + renkli * alfa).astype(np.uint8)
-    if anormal and ozet and ozet.get("kutu") is not None:
-        x0, y0, x1, y1 = ozet["kutu"]
-        p0 = (int(x0 * PANEL), UST + int(y0 * PANEL))
-        p1 = (int(x1 * PANEL), UST + int(y1 * PANEL))
-        cv2.rectangle(tuval, p0, p1, (0, 255, 255), 2)
-        tx, ty = ozet["tepe_xy"]
-        cx, cy = int(tx * PANEL), UST + int(ty * PANEL)
-        cv2.drawMarker(tuval, (cx, cy), (0, 255, 255), cv2.MARKER_CROSS, 12, 2)
-    cv2.rectangle(tuval, (0, UST), (PANEL - 1, UST + PANEL - 1), (0, 0, 255) if anormal else (0, 200, 0), 4)
+    tuval[y0_img:, x_isi:x_isi + PANEL] = (kare * (1 - alfa) + renkli * alfa).astype(np.uint8)
 
-    x = PANEL + 16
-    y = UST + 50
-    yazi(tuval, "ANORMAL" if anormal else "NORMAL", (x, y), 1.3, (0, 0, 255) if anormal else (0, 220, 0), 3)
+    cerceve = (0, 0, 255) if anormal else (0, 200, 0)
+    if anormal and ozet and ozet.get("kutu") is not None:
+        kx0, ky0, kx1, ky1 = ozet["kutu"]
+        pad = 4  # ham görüntüde kutu çizgisi hasarın kenarını kapatmasın
+        lx0 = max(2, int(kx0 * PANEL) - pad)
+        ly0 = max(2, int(ky0 * PANEL) - pad)
+        lx1 = min(PANEL - 3, int(kx1 * PANEL) + pad)
+        ly1 = min(PANEL - 3, int(ky1 * PANEL) + pad)
+        # Ham görüntüde yalnızca ince çerçeve
+        cv2.rectangle(tuval, (lx0, y0_img + ly0), (lx1, y0_img + ly1), (0, 255, 255), 2)
+        # Isı haritasında çerçeve + tepe noktası artı işareti
+        cv2.rectangle(tuval, (x_isi + lx0, y0_img + ly0), (x_isi + lx1, y0_img + ly1), (0, 255, 255), 2)
+        tx, ty = ozet["tepe_xy"]
+        cx, cy = x_isi + int(tx * PANEL), y0_img + int(ty * PANEL)
+        cv2.drawMarker(tuval, (cx, cy), (0, 255, 255), cv2.MARKER_CROSS, 12, 2)
+    cv2.rectangle(tuval, (0, y0_img), (PANEL - 1, y0_img + PANEL - 1), cerceve, 3)
+    cv2.rectangle(tuval, (x_isi, y0_img), (x_isi + PANEL - 1, y0_img + PANEL - 1), cerceve, 3)
+
+    x = x_bilgi + 16
+    y = y0_img + 42
+    yazi(tuval, "ANORMAL" if anormal else "NORMAL", (x, y), 1.25, (0, 0, 255) if anormal else (0, 220, 0), 3)
     # Skor çubuğu (eşik = çubuğun ortası)
-    y += 30
-    genislik = YAN - 40
+    y += 26
+    genislik = YAN - 36
     dolu = int(np.clip(skor / max(2 * esik, 1e-6), 0, 1) * genislik)
     cv2.rectangle(tuval, (x, y), (x + genislik, y + 16), (70, 70, 70), -1)
-    cv2.rectangle(tuval, (x, y), (x + dolu, y + 16), (0, 0, 255) if anormal else (0, 200, 0), -1)
+    cv2.rectangle(tuval, (x, y), (x + dolu, y + 16), cerceve, -1)
     cv2.line(tuval, (x + genislik // 2, y - 4), (x + genislik // 2, y + 20), (255, 255, 255), 2)
-    y += 40
-    yazi(tuval, f"skor {skor:.3f}  esik {esik:.3f}", (x, y))
+    y += 38
+    yazi(tuval, f"skor {skor:.3f}  esik {esik:.3f}", (x, y), 0.56)
     alan_str = f"Kusur alani: %{ozet['alan_yuzde']:.1f}" if (anormal and ozet) else "Kusur alani: %0.0"
     satirlar = [
         alan_str,
@@ -170,13 +190,13 @@ def ciz(kare_bgr, harita, skor, esik, anormal, bilgi: dict, simulasyon: bool, et
         f"Hizlandirici: {bilgi['saglayici']}",
     ]
     for satir in satirlar:
-        y += 28
-        yazi(tuval, satir, (x, y))
+        y += 26
+        yazi(tuval, satir, (x, y), 0.52)
     if simulasyon:
-        y = UST + PANEL - 46
-        cv2.rectangle(tuval, (x - 6, y - 22), (x + genislik + 6, y + 30), (0, 140, 255), -1)
-        yazi(tuval, "SIMULASYON VERISI", (x, y), 0.65, (255, 255, 255), 2)
-        yazi(tuval, ascii_yap(etiket), (x, y + 22), 0.45, (255, 255, 255), 1)
+        y = y0_img + PANEL - 44
+        cv2.rectangle(tuval, (x - 6, y - 22), (x + genislik + 6, y + 28), (0, 140, 255), -1)
+        yazi(tuval, "SIMULASYON VERISI", (x, y), 0.62, (255, 255, 255), 2)
+        yazi(tuval, ascii_yap(etiket), (x, y + 20), 0.40, (255, 255, 255), 1)
     return tuval
 
 
@@ -184,10 +204,10 @@ _WEB_HTML = """<!doctype html><html lang="tr"><head><meta charset="utf-8">
 <title>GemDenetim · T3-GEM-O1 Canlı Denetim</title>
 <style>
 body{margin:0;background:#111317;color:#eef2f6;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:18px;gap:14px}
-.ust{width:100%;max-width:920px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #2a303c;padding-bottom:10px}
+.ust{width:100%;max-width:1250px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #2a303c;padding-bottom:10px}
 .rozet{padding:4px 10px;border-radius:999px;font-size:13px;font-weight:600;background:#1d4ed8}
-img{width:100%;max-width:920px;border-radius:10px;border:1px solid #2a303c;background:#000}
-.kartlar{width:100%;max-width:920px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+img{width:100%;max-width:1250px;border-radius:10px;border:1px solid #2a303c;background:#000}
+.kartlar{width:100%;max-width:1250px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .kart{background:#1a1f27;border:1px solid #2a303c;border-radius:8px;padding:12px}
 .etiket{font-size:12px;color:#94a3b8}.deger{font-size:20px;font-weight:700;margin-top:4px}
 .ok{color:#22c55e}.err{color:#ef4444}
