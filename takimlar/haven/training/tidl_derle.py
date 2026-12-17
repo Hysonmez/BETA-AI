@@ -30,7 +30,9 @@ BEKLENEN_BASLIK = 0x20250429  # karttaki firmware ile uyumlu tidl_net.bin başl�
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--onnx", type=Path, default=KLASOR / "model" / "model.onnx")
-    p.add_argument("--kalibrasyon", type=Path, required=True)
+    p.add_argument("--kalibrasyon", type=Path, default=None, help="kalibrasyon görüntüleri klasörü")
+    p.add_argument("--bolumler", type=Path, default=None,
+                   help="klasör yerine: bolumler.csv'deki eğitim görüntülerinden rastgele seç")
     p.add_argument("--cikti", type=Path, default=KLASOR / "model" / "artifacts")
     p.add_argument("--kare", type=int, default=50, help="kalibrasyon karesi sayısı")
     p.add_argument("--bit", type=int, default=8, choices=[8, 16])
@@ -45,7 +47,23 @@ def main() -> None:
     if args.cikti.exists():
         shutil.rmtree(args.cikti)
     args.cikti.mkdir(parents=True)
-    goruntuler = sorted(q for q in args.kalibrasyon.iterdir() if q.suffix.lower() in {".jpg", ".png"})
+    if args.kalibrasyon:
+        goruntuler = sorted(q for q in args.kalibrasyon.iterdir() if q.suffix.lower() in {".jpg", ".png"})
+    elif args.bolumler:
+        import csv
+        import random
+
+        with open(args.bolumler, encoding="utf-8", newline="") as f:
+            yollar = [r["yol"] for r in csv.DictReader(f) if r["bolum"] == "egitim"]
+        def linux_yolu(y: str) -> str:  # WSL'de çalışırken C:\... yollarını /mnt/c/... yap
+            if os.name != "nt" and len(y) > 2 and y[1] == ":":
+                return f"/mnt/{y[0].lower()}/" + y[3:].replace("\\", "/")
+            return y
+
+        secim = random.Random(1).sample(yollar, min(args.kare, len(yollar)))
+        goruntuler = [Path(linux_yolu(y)) for y in secim]
+    else:
+        sys.exit("HATA: --kalibrasyon ya da --bolumler verin.")
     goruntuler = goruntuler[: args.kare]
 
     secenekler = {

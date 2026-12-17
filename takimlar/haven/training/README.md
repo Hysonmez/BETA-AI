@@ -38,6 +38,15 @@ python training/egit.py --bolumler "C:/veri/haven-calisma/bolumler.csv" --cikti 
 - Çıktı: `egitim/model.onnx`, `egitim/kalibrasyon/`, `egitim/egitim_ozeti.json`.
 - `model.onnx` dosyasını `model/` klasörüne kopyalayın.
 
+## 3b. Dağılım dışı tespit (desteklenmeyen görüntüler)
+
+```bash
+python training/dagilim_disi.py --bolumler "C:/veri/haven-calisma/bolumler.csv"
+```
+
+`model/model.onnx` (iki çıktılı) ile benzerlik bankasını ve eşiği üretir (`model/dagilim.npz`).
+Eğitimden sonra ilk kez çalıştırılıyorsa `--agirlik <egitim>/en_iyi.pt` ekleyin.
+
 ## 4. TIDL derlemesi (x86 Ubuntu 22.04: WSL2 veya Docker)
 
 Kart kendi modelini derleyemez. Windows'ta WSL2 + Ubuntu 22.04 içinde:
@@ -52,7 +61,7 @@ export LD_LIBRARY_PATH=$TIDL_TOOLS_PATH:$LD_LIBRARY_PATH
 
 cd <repo>/takimlar/haven
 python3 training/tidl_derle.py --onnx model/model.onnx \
-    --kalibrasyon /mnt/c/veri/haven-calisma/egitim/kalibrasyon --cikti model/artifacts
+    --bolumler /mnt/c/veri/haven-calisma/bolumler.csv --cikti model/artifacts
 ```
 
 Betik, `tidl_net.bin` başlığının karttaki firmware ile uyumlu olduğunu (`0x20250429`) kontrol eder.

@@ -39,6 +39,7 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cikarim import Tahminci  # noqa: E402
 from onisleme import GIRIS_BOYUTU, tensore_cevir  # noqa: E402
+from panel_bolme import analiz as genis_analiz  # noqa: E402
 from veri_adi import coz  # noqa: E402
 
 ESIK = 10.0
@@ -53,10 +54,10 @@ def kart_adi() -> str:
         return socket.gethostname()
 
 
-def goruntu_baytlardan(veri: bytes) -> np.ndarray:
+def goruntu_baytlardan(veri: bytes, boyutlandir: bool = True) -> np.ndarray:
     with Image.open(io.BytesIO(veri)) as img:
         img = img.convert("RGB")
-        if img.size != (GIRIS_BOYUTU, GIRIS_BOYUTU):
+        if boyutlandir and img.size != (GIRIS_BOYUTU, GIRIS_BOYUTU):
             img = img.resize((GIRIS_BOYUTU, GIRIS_BOYUTU), Image.BILINEAR)
         return np.asarray(img, dtype=np.uint8)
 
@@ -136,11 +137,16 @@ class Isleyici(BaseHTTPRequestHandler):
             self._json({"hata": "görüntü boş ya da 10 MB'tan büyük"}, 400)
             return
         try:
-            goruntu = goruntu_baytlardan(self.rfile.read(uzunluk))
+            veri = self.rfile.read(uzunluk)
+            goruntu = goruntu_baytlardan(veri)
         except Exception:
             self._json({"hata": "görüntü okunamadı (jpg/png yükleyin)"}, 400)
             return
-        self._json(yanit(*self.uyg.tahmin(goruntu), self.uyg))
+        sonuc = yanit(*self.uyg.tahmin(goruntu), self.uyg)
+        if not sonuc["desteklenir"]:
+            # Yakın çekim tek panel değil: iki aşamalı deneysel analiz (panel bölme + kir ölçümü)
+            sonuc["genis"] = genis_analiz(goruntu_baytlardan(veri, boyutlandir=False))
+        self._json(sonuc)
 
     def log_message(self, *args) -> None:
         pass
@@ -159,7 +165,7 @@ h1{font-size:20px;margin:0}#durum{font-size:13px;color:var(--soluk)}#durum b{col
 main{padding:16px 24px;display:grid;grid-template-columns:minmax(260px,400px) 1fr;gap:16px}
 @media(max-width:800px){main{grid-template-columns:1fr}}
 .kutu{background:var(--kart);border:1px solid var(--cizgi);border-radius:12px;padding:16px}
-img#panel{width:100%;aspect-ratio:1;image-rendering:pixelated;border-radius:8px;background:#000;display:block}
+img#panel{width:100%;aspect-ratio:1;object-fit:contain;image-rendering:pixelated;border-radius:8px;background:#000;display:block}
 .degerler{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
 .deger{background:var(--bg);border-radius:8px;padding:12px}.deger small{color:var(--soluk);font-size:12px}.deger div{font-size:28px;font-weight:600;margin-top:4px}
 #karar{margin-top:12px;padding:10px;border-radius:8px;text-align:center;font-weight:600}
@@ -177,7 +183,7 @@ canvas{width:100%;height:340px;display:block}.efsane{font-size:13px;color:var(--
  <section class="kutu">
   <img id="panel" alt="Panel görüntüsü">
   <div class="degerler">
-   <div class="deger"><small>Tahmin (T3-GEM-O1)</small><div id="tahmin">–</div></div>
+   <div class="deger"><small id="etiket">Tahmin (T3-GEM-O1)</small><div id="tahmin">–</div></div>
    <div class="deger" id="olculenKutu"><small>Ölçülen</small><div id="olculen">–</div></div>
   </div>
   <div id="karar" class="ok">–</div>
@@ -196,8 +202,13 @@ async function bilgiAl(){bilgi=await (await fetch('/api/bilgi')).json();
  $('durum').innerHTML=`Kart: <b>${bilgi.kart}</b> · Sağlayıcı: <b>${bilgi.saglayici}</b>${bilgi.tidl?'':' (CPU)'} · <span id="hiz"></span>`;
  $('bilgiNotu').textContent=`Çıkarımın tamamı kartta yapılır. Canlı akış modunda eğitimde kullanılmamış bir güne ait ${bilgi.kare_sayisi} panel karesi zaman sırasıyla kartta işlenir; "Ölçülen" değer veri setindeki fiziksel güç ölçümüdür.`}
 function goster(r){
- if(!r.desteklenir){$('tahmin').textContent='–';$('karar').className='notr';
-  $('karar').textContent='Desteklenmeyen görüntü: model, sabit kameradan yakın çekilmiş tek panel görüntüleriyle eğitildi. Bu görüntü için öneri verilmez.'}
+ $('etiket').textContent='Tahmin (T3-GEM-O1)';
+ if(!r.desteklenir&&r.genis&&r.genis.panel_bulundu){const g=r.genis;$('panel').src='data:image/jpeg;base64,'+g.gorsel;
+  $('etiket').textContent='Görsel kirlilik indeksi';$('tahmin').textContent='%'+g.kirlilik_indeksi.toFixed(1);
+  $('karar').className=g.karar?'uyari':'ok';
+  $('karar').innerHTML=(g.karar?'TEMİZLİK ÖNERİLİR':'Paneller temiz görünüyor')+`<div style="font-weight:400;font-size:12px;margin-top:6px">Geniş çekim algılandı (deneysel): paneller ayrıldı (görüntünün %${g.panel_orani.toFixed(0)}'i), kir yalnızca panel yüzeyinde ölçüldü. Bu bir güç kaybı tahmini değildir.</div>`}
+ else if(!r.desteklenir){$('tahmin').textContent='–';$('karar').className='notr';
+  $('karar').textContent='Desteklenmeyen görüntü: panel bulunamadı ya da görüntü eğitim koşullarına uymuyor. Öneri verilmez.'}
  else{$('tahmin').textContent='%'+r.tahmin.toFixed(1);
  $('karar').className=r.karar?'uyari':'ok';$('karar').textContent=r.karar?'TEMİZLİK ÖNERİLİR':'Panel temiz kabul edilir'}
  const h=$('hiz');if(h)h.textContent=`çıkarım ${r.ms.toFixed(1)} ms (${(1000/Math.max(r.ms,.001)).toFixed(0)} FPS)`}
