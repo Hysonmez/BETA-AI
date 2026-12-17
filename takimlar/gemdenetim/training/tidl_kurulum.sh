@@ -8,10 +8,11 @@
 # setup.sh'in yalnızca gerekli adımlarını uygular: onnxruntime_tidl tekerleği + AM67A tidl_tools.
 #
 # [Doğrula] Etiket kartın SDK'sıyla aynı olmalı. Kartta kontrol:  dpkg -l | grep -E "tidl|onnxruntime|edgeai"
-# master dalı SDK 11.2 içindir, KULLANMAYIN.
+# T3-GEM-O1 (t3-gem-o1-edgeai 11.0 / arm-tidl-j722s 11.0.0-2) C7x firmware'i netVersion 0x20250429
+# bekler → 11_00_06_00 kullanın. 11_00_08_00 (0x20250630) ve master (11.2) kartta reddedilir.
 set -euo pipefail
 
-ETIKET="${1:-11_00_08_00}"
+ETIKET="${1:-11_00_06_00}"
 KOK="${TIDL_KOK:-$HOME/edgeai-tidl-tools}"
 VENV="${TIDL_VENV:-$HOME/tidl-venv}"
 SOC_UST=AM67A

@@ -4,7 +4,7 @@
   "esik": 0.7096247673034668,
   "cikis": "harita",
   "onnx": "gemdenetim_s.onnx",
-  "artifacts": "artifacts/b16",
+  "artifacts": "artifacts/int8",
   "esik_ilk": 0.3194010555744171,
   "esik_kurali": "280 sağlam eğitim+doğrulama görüntüsünün en yüksek skoru",
   "onnx_tidl": "gemdenetim_s_tidl.onnx"

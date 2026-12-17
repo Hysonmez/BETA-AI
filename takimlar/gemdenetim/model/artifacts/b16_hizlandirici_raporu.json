@@ -1,9 +1,9 @@
 {
-  "onnx_dugum": 21,
+  "onnx_dugum": 22,
   "alt_grafik_dosyalari": [
     "subgraph_0_tidl_net.bin"
   ],
-  "tidl_dugum": 21,
+  "tidl_dugum": 22,
   "cpu_dugum": 0,
   "cpu_dugumleri": [],
   "ad": "b16",
@@ -11,7 +11,7 @@
   "karma16_son_dugum": 0,
   "kalibrasyon_kare": 6,
   "sentetik_oran": 0.25,
-  "derleme_sn": 1594.1,
+  "derleme_sn": 893.6,
   "secenekler": {
     "tensor_bits": 16,
     "accuracy_level": 0,

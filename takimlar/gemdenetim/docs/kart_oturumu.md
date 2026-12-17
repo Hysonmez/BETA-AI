@@ -1,19 +1,48 @@
 # Kart oturumu kontrol listesi (T3-GEM-O1 uzak erişim)
 
 Randevu gününde bu sırayla ilerleyin. Her adımın çıktısını (metin olarak) saklayın; README'deki
-sonuç tabloları bunlardan doldurulur. Kartın imajına, overlay ayarlarına ve sistem paketlerine
-**dokunulmaz**; uzak erişim bilgileri repoya ya da başka bir yere yazılmaz.
+sonuç tabloları bunlardan doldurulur. Uzak erişim bilgileri repoya ya da başka bir yere **yazılmaz**.
 
-## 0. Hazırlık (≈2 dk)
+> **Randevu ve forum kuralları:**
+> - **Edge AI kurulumu (resmî forum yanıtı):** Uzaktan erişim kartlarında `t3-gem-o1-edgeai` paketi ve TIDL overlay'i **kurulu gelmez**; oturum başında sizin kurup `sudo reboot` ile kartı yeniden başlatmanız gerekir (yeniden başlatmada sakınca yoktur).
+> - **Son 5 dakika:** Erişim, yedekleme ve kart sıfırlaması için randevu bitiminden 5 dk önce otomatik kesilir. Uzun testleri (`profil.py` ≈10 dk, `calistir.py` ≈3–5 dk) son 15 dakikaya bırakmayın; çıktıları son 10 dakikadan önce kaydedin.
+> - **Yedekleme ve kota (2048 MB):** Oturum sonunda yalnızca normal kullanıcının home dizini (`/home/<kullanici>`) yedeklenir ve sonraki randevuda geri yüklenir; `/root` ve sistem paketleri sıfırlanır. Bu yüzden repoyu ve çıktıları mutlaka `/home/<kullanici>` altında tutun, `pip install` için `--no-cache-dir` kullanın ve büyük veri/video dosyalarını home dizininde biriktirmeyin.
+> - **Slot önerisi:** Edge AI kurulumu + yeniden başlatma + testler için ilk oturumda en az 2–3 ardışık slot ayırtın.
+
+## 0A. Edge AI paketi ve overlay kurulumu (≈5–8 dk, ilk bağlantı)
+
+Kartta `/opt/t3-edgeai-env` yoksa (uzaktan erişimde sıfırdan başlar), şartname s.4 adımlarını çalıştırın:
 
 ```bash
-sudo su
-source /opt/t3-edgeai-env
-cd ~ && git clone https://github.com/ahmettarikturkmen/challenge-01.git
-cd challenge-01
+# 1) Edge AI paketini ve git'i kur
+sudo apt update
+sudo apt install -y t3-gem-o1-edgeai git
+
+# 2) Overlay'i ekle (/boot/uEnv.txt içindeki overlays= satırına bir kez ekler)
+grep -q "k3-am67a-t3-gem-o1-edgeai-apps.dtbo" /boot/uEnv.txt || \
+  sudo sed -i '/^overlays=/ s/$/ k3-am67a-t3-gem-o1-edgeai-apps.dtbo/' /boot/uEnv.txt
+grep "^overlays=" /boot/uEnv.txt
+
+# 3) Kartı yeniden başlat (≈30–60 sn sonra SSH ile tekrar bağlanın)
+sudo reboot
 ```
 
-Kartta internet yoksa repo, düzenleyicilerin önerdiği yolla (USB / scp) kopyalanır.
+## 0B. Repo ve ortam hazırlığı (≈2 dk, reboot sonrası)
+
+```bash
+# 1) Normal kullanıcı olarak repoyu yedeklenen home dizinine al (sonraki oturumda sadece git pull yapar)
+cd ~
+[ -d challenge-01 ] && (cd challenge-01 && git pull) || git clone https://github.com/ahmettarikturkmen/challenge-01.git
+cd challenge-01
+
+# 2) Bulunduğun dizini koruyarak root + EdgeAI ortamına geç (cd ~ yapma; /root yedeklenmez)
+sudo -s
+source /opt/t3-edgeai-env
+pwd   # /home/<kullanici>/challenge-01 olmalı
+```
+
+Ek Python paketi kurmak gerekirse home kotasını (2048 MB) korumak için `pip install --no-cache-dir -r takimlar/gemdenetim/requirements.txt` kullanın.
+Kartta internet yoksa repo, düzenleyicilerin önerdiği yolla (USB / scp) `/home/<kullanici>/challenge-01` altına kopyalanır.
 
 ## 1. Kart ve yazılım sürümleri (≈1 dk) — çıktıyı kopyalayın
 
@@ -59,6 +88,8 @@ Pencerede NORMAL/ANORMAL kararı, ısı haritası, FPS ve gecikme görünür; bi
 kare geçince kaydı durdurun. Ekranda "SİMÜLASYON VERİSİ" etiketi sürekli durur. Video YouTube'a
 **liste dışı** yüklenir.
 
+> **SSH notu:** Yalnızca terminal (ekransız SSH) üzerinden bağlıysanız canlı pencere için `ssh -X` veya web uzak masaüstü (VNC) kullanın; ekransız test/video kaydı için `--kaydet /tmp/demo_cikti.mp4 --gosterme` bayrakları da desteklenir (kotayı korumak için `/tmp`'ye yazıp `scp` ile bilgisayarınıza çekin).
+
 ## 5. Geri getirilecekler
 
 - Adım 1'in çıktısı (sürümler)
@@ -66,3 +97,4 @@ kare geçince kaydı durdurun. Ekranda "SİMÜLASYON VERİSİ" etiketi sürekli 
 - `profil.json` (adım 3)
 - Demo videosunun YouTube bağlantısı
 - Uzak oturumun bir ekran görüntüsü (README'deki düzenek görseli için; erişim bilgisi görünmesin)
+- Son 5 dakika kesintisinden önce home dizini kullanımını kontrol edin: `du -sh /home/*` (< 2048 MB olmalı)

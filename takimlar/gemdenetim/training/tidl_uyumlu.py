@@ -101,6 +101,30 @@ def _kanal_sayisi(model: onnx.ModelProto, tensor: str) -> int:
     raise KeyError(tensor)
 
 
+def oz_carpimi_ayir(model: onnx.ModelProto) -> int:
+    """Mul(x, x) ⇒ Mul(x, AveragePool_1x1(x))  (birebir aynı, sıfır ek parametre).
+
+    edgeai-tidl-tools 11_00_06_00 içe aktarıcısındaki topolojik sıralama (tidl_onnxRtImport_EP.cpp),
+    iki girişi aynı tensör olan Mul(x, x) düğümünde çöküyor ("Could not open sort onnx graph in
+    topological order"). 1×1 AveragePool matematiksel olarak birim işlemdir, ek ağırlık eklemez ve
+    TIDL tarafından tamamen C7x+MMA'ya aktarılır.
+    """
+    sayac = 0
+    for dugum in list(model.graph.node):
+        if dugum.op_type != "Mul" or len(dugum.input) != 2 or dugum.input[0] != dugum.input[1]:
+            continue
+        x = dugum.input[0]
+        kopya = f"{x}_kopya"
+        ad = dugum.name or dugum.output[0]
+        ap = helper.make_node("AveragePool", [x], [kopya], name=f"{ad}_kopya_ap1x1",
+                              kernel_shape=[1, 1], strides=[1, 1])
+        dugum.input[1] = kopya
+        sira = list(model.graph.node).index(dugum)
+        model.graph.node.insert(sira, ap)
+        sayac += 1
+    return sayac
+
+
 def donustur(model: onnx.ModelProto) -> tuple[onnx.ModelProto, int]:
     baslaticilar = {b.name: b for b in model.graph.initializer}
     sayac = 0
@@ -118,10 +142,12 @@ def donustur(model: onnx.ModelProto) -> tuple[onnx.ModelProto, int]:
             if a.name == "kernel_shape":
                 a.ints[:] = [5, 5]
         sayac += 1
-    sayac += birlesik_farki_ayir(model)
     boyutlar = model.graph.input[0].type.tensor_type.shape.dim
     for d in boyutlar[2:]:
         d.dim_value = d.dim_value + GIRIS_EK
+    del model.graph.value_info[:]
+    sayac += birlesik_farki_ayir(model)
+    sayac += oz_carpimi_ayir(model)
     del model.graph.value_info[:]
     model = onnx.shape_inference.infer_shapes(model)
     onnx.checker.check_model(model)
