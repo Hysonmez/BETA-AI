@@ -26,10 +26,12 @@ Kurulum tamamlandıktan sonra uygulama internet bağlantısı olmadan çalışma
 # Kurulum (takım klasöründe)
 pip install -r requirements.txt
 
-# Uygulamayı çalıştırma (canlı demo; kareler: zaman sırasıyla panel görüntüleri)
+# Uygulamayı çalıştırma: kart üzerinde web arayüzü (canlı akış ve görsel yükleme)
 sudo su
 source /opt/t3-edgeai-env
-python3 src/canli_demo.py --kareler ~/demo --model model
+python3 src/web_demo.py --kareler ~/demo --model model
+# Tarayıcıda http://localhost:8080 (uzaktan: ssh -p 2222 -L 8080:localhost:8080 <kullanici>@<sunucu>)
+# Masaüstü penceresiyle alternatif: python3 src/canli_demo.py --kareler ~/demo --model model
 
 # test-seti/ ile değerlendirme (repo kök dizininden; degerlendir.sh'ı çalıştırır)
 sudo python3 olcum/calistir.py --takim haven
