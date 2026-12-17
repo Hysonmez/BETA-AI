@@ -227,13 +227,13 @@
    ([SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §3b).
 29. **Bu küçük modelde TIDL CPU'dan hızlı değil ve canlı hatta CPU'yu boşaltmıyor.** Gerçek O1'de model tek başına TIDL ile
    1,37 ms, Cortex-A53 CPU ile 1,06 ms (2000 tekrar); 30 s canlı izlemede süreç TIDL ile tek çekirdeğin %44,1'ini, CPU
-   arka ucuyla %40,9'unu kullandı. TIDL'e veri aktarma ve çağrı maliyeti ≈24 bin parametrelik (ONNX) modelin hesabından
+   arka ucuyla %40,9'unu kullandı (model yükleme ve başlangıç dahil). TIDL'e veri aktarma ve çağrı maliyeti ≈24 bin parametrelik (ONNX) modelin hesabından
    büyük; yükün çoğu sensör okuma ve izleme katmanlarından geliyor (tüm hat pencere başına 13,3 ms, çıkarım 1,7 ms).
-   2026-12-14'teki tek oturumluk `tidl_perf.py` ölçümünde (model tek başına) boşta p50 TIDL 1,201 ↔ CPU 0,887 ms;
+   2026-12-14'teki `tidl_perf.py` ölçümünde (model tek başına) boşta p50 TIDL 1,201 ↔ CPU 0,887 ms;
    çekirdekler meşgulken p99 TIDL 1,564 ↔ CPU 6,242 ms ve çağrı başına süreç CPU'su 0,728 ↔ 1,111 ms (boşta 0,856 ↔
-   0,911 ms) TIDL'de düşük (`benchmarks/o1_2026-12-14/OZET.md`). Bu, model çağrısı düzeyinde ve tek oturumdur; yukarıdaki
+   0,911 ms) TIDL'de düşük (`benchmarks/o1_2026-12-14/OZET.md`). Bu, model çağrısı düzeyindedir (yalıtılmış ölçüm); yukarıdaki
    canlı hat ölçümünde süreç CPU'su TIDL ile düşmedi. Yük altındaki yalıtılmış üstünlük 2026-12-15 ölçekleme
-   oturumunun jüri modeli satırında da görüldü (p99 1,5430 ↔ 5,5973 ms; `benchmarks/o1_2026-12-15/tidl_olcekleme/OZET.md`),
+   oturumunun jüri modeli satırında da görüldü (yani iki oturum; p99 1,5430 ↔ 5,5973 ms; `benchmarks/o1_2026-12-15/tidl_olcekleme/OZET.md`),
    ama 2026-12-17 canlı hat ölçümünde (ADR-0031, yük altında varsayılan hücre) çıkarım p99 TIDL 3,61 ↔ CPU 2,44 ms ve
    toplam süreç CPU payı %29,5 ↔ %29,6 çıktı (`benchmarks/o1_2026-12-17/rt_yuk/OZET.md`).
    TIDL, yarışmanın hızlandırıcı kullanımı koşulu için kullanılır; genel hız ya da CPU kazancı iddia edilmez
@@ -311,7 +311,7 @@
    algılamadan sonraki veri karantinada geçersiz, 3 ardışık arızada ya da 600 s içinde 3 öncü arızasında
    `SensorError`; sürekli 2× hızda koşu sıfırlamasız simülatörde ≈ 4,6 s'de, 60–150 ms'lik duraklamalarla
    ~0,2–1 s'de bir taşma sıfırlaması gelen simülatörde 4,9–12,5 s'de durur; [SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §6d);
-   yalnızca simülatörde doğrulandı, kartta yeniden koşu gerekir. Denetimin sınırları: (i) ilk algılamadan önceki
+   yalnızca simülatörde doğrulandı, kartta yeniden koşu gerekir (2026-12-18 ek: düzeltme 2026-12-17 yeniden koşusunda kartta çalıştı (`52240e5`); sekiz hücrenin hepsinde `rate_faults` 0, yani algılama kartta tetiklenmedi ve kartta doğrulanmadı; `benchmarks/o1_2026-12-17/rt_yuk/karar.json`). Denetimin sınırları: (i) ilk algılamadan önceki
    veri (sıfırlamasız ≈ 0,5 s'lik öncü, 375 Hz'de ≈ 11 pencere; sık sıfırlamada 0,55–1,8 s, 4–13 pencere) sonradan
    geçersiz sayılmaz; (ii) ≈ 0,5 s'den kısa bir 2× geçici
    hiç algılanmaz; (iii) kalıcı ılımlı fazlalıkta etkin eşik 1,25 oranı değil öncü sınırıdır: boşaltma 8'de

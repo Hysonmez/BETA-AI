@@ -36,7 +36,7 @@ sıfırlama sonrası saate geri adım, örtüşen çerçeveler geçersiz; 512 ba
 4,9–12,5 s'de `SensorError`). Sınırlar: algılama öncesi ≈ 0,5–1,8 s'lik veri geçerli kalır,
 ≈ 0,5 s'den kısa 2× algılanmaz, ılımlı kalıcı fazlalıkta etkin eşik ≈ +%6 (boşaltma 8) / ≈ +%4 (boşaltma 12; sık FIFO taşma sıfırlamasında geri adım öncüyü sildiği için etkin eşik 1,25 oranıdır)
 ([LIMITATIONS.md](LIMITATIONS.md) md. 33). Nominal ve ≈ +%5'e (boşaltma 8) / ≈ +%4'e (boşaltma 12) kadar hızlı
-yongalarda çıktı birebir aynı; kartta henüz koşulmadı.
+yongalarda çıktı birebir aynı; kartta henüz koşulmadı (2026-12-18 ek: düzeltme 2026-12-17 yeniden koşusunda kartta çalıştı (`52240e5`); sekiz hücrenin hepsinde `rate_faults` 0, yani algılama kartta tetiklenmedi ve kartta doğrulanmadı; `benchmarks/o1_2026-12-17/rt_yuk/karar.json`).
 2026-12-16 kararları değişmez.
 Beşinci O1 oturumunda (2026-12-17; [`benchmarks/o1_2026-12-17/`](../benchmarks/o1_2026-12-17/OZET.md); repo `main`
 `52240e5`, sürücü düzeltmesi dahil) resmî `calistir.py` `basarili` (macro F1 0,949904) ve 2026-12-14 referansıyla

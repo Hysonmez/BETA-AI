@@ -492,7 +492,7 @@ kümesi ↔ etkinlik aralıkları) ayrılamaz. Bilgi: jüri modelinin gönderile
 0,9882 (504/510). S2 yalnızca indeks düzeyinde ayrıktır (örtüşen pencereler); derlemelerin ön kayıt commit'inden
 sonra koşulduğunun zamanlama kanıtı zayıftır (ADR-0028 "Plandan sapmalar").
 
-## Yük altında gerçek zamanlılık (ADR-0031; ön kayıt 2026-12-16, kart koşusu 2026-12-16: EKSİK)
+## Yük altında gerçek zamanlılık (ADR-0031; ön kayıt 2026-12-16, kart koşusu 2026-12-16: EKSİK; yeniden koşu 2026-12-17: GEÇTİ)
 
 Protokol, kod ve betikler herhangi bir koşudan önce commit edildi. Etiketli veri ve test kümesi kullanılmaz; sonuç
 yalnızca gerçek O1'den gelir (`benchmarks/o1_<tarih>/rt_yuk/`: ham JSONL, `karar.json`, `OZET.md`).
@@ -506,9 +506,25 @@ yalnızca gerçek O1'den gelir (`benchmarks/o1_<tarih>/rt_yuk/`: ham JSONL, `kar
 | Kart dışı kuru çalıştırma | ARM64 Ubuntu 22.04 konteyneri, simüle IMU (O1 değil): sabitleme ve `SCHED_FIFO` uygulandı, CPU hücreleri geçerli, TIDL hücreleri koşamadığı için karar EKSİK (beklenen; SİMÜLASYON, sayıları sonuç değildir) |
 | Jüri yolu | Değişmedi: bayraksız özet anahtarları aynı (testle); `tiny-aero/dev` temiz klonundan ARM64 konteynerinde (O1 değil) ağsız resmî değerlendirme `basarili`, macro F1 0,949951 |
 | Kart koşusu (2026-12-16, `benchmarks/o1_2026-12-16/rt_yuk/`) | **EKSİK** (geçerli karar, kalan kural yok). TIDL: R1–R4 geçti (yük altında win p99 RT 11,62 ↔ varsayılan 28,60 ms, sınır 31,46; e2e p99 33,58 ↔ 49,43 ms). CPU: R1–R3 geçti (win p99 11,20 ms, kaçırma 0); R4 değerlendirilemedi: `yuk_cpu_varsayilan` geçersiz (G6, yük 65,007 s < 120 s). O hücrede IMU baştan ≈ 2 kat çerçeve verdi (752,4 Hz, `timestamp_reanchors` 2790), e2e negatif çıktı (p99 −679,88 ms; "max 0,00" sayacın başlangıç değeriydi, oturumdan sonra düzeltildi). Sonuç yok; hücre yeniden koşulmalı |
+| Yeniden kart koşusu (2026-12-17, `benchmarks/o1_2026-12-17/rt_yuk/`) | **GEÇTİ** (geçerli karar, kalan kural yok; kod `52240e5`, sürücü düzeltmesi dahil). 8/8 hücre geçerli; TIDL ve CPU'da R1–R4 geçti; tüm hücrelerde FIFO sıfırlama / okuma hatası / kayıp 0, kaçırma 0, `rate_faults` 0. Yük altında win p99 varsayılan → RT: TIDL 16,78 → 11,66 ms, CPU 14,64 → 11,14 ms (max 40,72 → 14,59 / 37,05 → 12,14 ms; sınır 42,67). Varsayılan hücreler de R1–R3'ü geçti (bilgi). 2026-12-16 kararı (EKSİK) değişmez |
 
 Bilinen sınır (ön kayıtta yazıldı): yük çıkarım çekirdeğini boş bırakır, bu yüzden R4 RT'nin zarar vermediğini sınar;
 yükün tüm çekirdekleri kapsadığı ağır senaryo bu matriste yoktur.
+
+## Gerçek O1 oturumu (2026-12-17; beşinci oturum, kart hareketsiz)
+
+Kaynak: [`benchmarks/o1_2026-12-17/OZET.md`](../benchmarks/o1_2026-12-17/OZET.md). Kod `52240e5` (ICM-20948 FIFO hız
+arızası düzeltmesi dahil); kurulum yeniden başlatmasız. Model değiştirilmedi; kart verisiyle eğitim ya da eşik ayarı
+yapılmadı.
+
+| Ölçüm | Sonuç |
+|---|---|
+| Resmî `calistir.py` (TIDL) | `basarili`, macro F1 0,949904; `sonuc_karsilastir.py`: AYNI (480/480, model SHA'ları eşleşiyor) |
+| ADR-0031 yük altında gerçek zamanlılık (yeniden koşu) | **GEÇTİ** (yukarıda) |
+| ADR-0029 sensör arızası kapısı (`benchmarks/o1_2026-12-17/sensor_ariza/`, varsayılan `poll` kipi) | **KALDI**: K1, K2, K4 geçti (dört simüle arızanın dördü zamanında yakalandı, her birinden sonra 1 pencerede normale dönüldü); K3 kaldı: arızalardan önceki 120 s'de 141 geçersiz pencere / 36 `SENSOR_INVALID` olayı, sonraki 120 s'de 27 / 7, neden `timestamp_gap` (sürücü: 4.751 kayıp, 4.518 geç, 10.859 yinelenen örnek, FIFO sıfırlama 0). Ön kayıtlı kural gevşetilmez |
+| ADR-0030 dinlenme tutarlılığı (`benchmarks/o1_2026-12-17/tutarlilik/`; yalnız bilgi, karara girmez) | 480 s, 0 bayrak; yerçekimi normu 1,016 g, eğim 0,03°. Ön kayıtlı sonuç (kart dışı, kapsama koşulu) olumsuz kalır |
+| Öğren-izle yanlış alarm (`benchmarks/o1_2026-12-17/yanlis_alarm/`) | 45,9 dk, 31.640 pencere: anomali olayı 0; 318 `SENSOR_INVALID` olayı, 1.269 geçersiz pencere (%4,0), örnek kaybı / zaman boşluğu; okuma kipi kanıt dosyalarında kayıtlı değil |
+| ADR-0027 sensör zinciri v2 | Atlandı (tek deneme kuralı; 2026-12-16'da kaldı) |
 
 ## Gerçek O1 oturumu (2026-12-16; dördüncü oturum, kart hareketsiz)
 
