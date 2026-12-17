@@ -6,7 +6,7 @@ dışında (ARM64 / x86 sunucu, geliştirme makinesi, simülasyon) üretilmişti
 Test verisine her erişim [`../docs/EXPERIMENTS.md`](../docs/EXPERIMENTS.md) erişim kaydındadır.
 Gizlilik: O1 arşivlerinde kartın ana makine adı (`ortam.makine`) `<kaldirildi>` yapılır; 2026-12-14 arşivinde
 bunu `scripts/board_session.sh` yaptı, 2026-12-16 arşivinde arşivlenmeden önce elle yapıldı (mutlak kart yolları da depo
-göreli yapıldı), 2026-12-11 arşivinde 2026-12-15'te elle yapıldı (iki `ozet.json`; ayrıntı
+göreli yapıldı), 2026-12-17 arşivinde (`resmi_calistir/ozet.json`) 2026-12-18'de elle yapıldı, 2026-12-11 arşivinde 2026-12-15'te elle yapıldı (iki `ozet.json`; ayrıntı
 [`o1_2026-12-11/README.md`](o1_2026-12-11/README.md) "Gizlilik"). Ölçüm değerleri değişmedi.
 
 | Yol | İddia | README / rapor bölümü | Bölme / veri |
