@@ -47,8 +47,10 @@ pip install -r requirements.txt               # yalnızca Pillow (sürümü sabi
 
 # Uygulamayı çalıştırma
 python3 src/demo.py --kaynak veri/demo --kare-hizi 0.5 --dongu   # simüle kamera (MVTec test görüntüleri), ısı haritası + FPS
+python3 src/demo.py --kaynak veri/demo --kare-hizi 0.5 --dongu --web-port 8765 --gosterme  # ekransız yerel ağ / SSH web paneli (MJPEG + /durum JSON)
 python3 src/demo.py --kaynak /dev/video2       # gerçek kamera
-python3 src/profil.py --yapilandirma b16=tidl:model/artifacts/b16 int8=tidl:model/artifacts/int8 cpu=cpu   # performans profili
+python3 src/profil.py --yapilandirma int8=tidl:model/artifacts/int8 cpu=cpu   # performans profili
+python3 src/saglik_kontrol.py                  # kartsız otomatik doğrulama (AUROC, TIDL ABI 0x20250429, sızıntı)
 
 # test-seti/ ile değerlendirme (repo kök dizininden; degerlendir.sh'ı çalıştırır)
 sudo python3 olcum/calistir.py --takim gemdenetim
@@ -112,6 +114,13 @@ sudo python3 olcum/calistir.py --takim gemdenetim
 
 *(Not: Tam 16-bit `artifacts/b16` derlemesi gerçek AM67A C7x_1 DSP üzerinde donanım istisnası verdiği için tablodan çıkarılmıştır; 280 sağlam eğitim+doğrulama görüntüsünün INT8 dağılımı `docs/esik_skorlari_int8.csv`, tüm donanım kök neden analizleri `docs/oturum_ve_forum_notlari.md` içindedir.)*
 
+![T3-GEM-O1 Donanım ve Kusur Analizi](docs/grafikler.svg)
+
+**Kusur türü bazında gerçek T3-GEM-O1 INT8 başarımı** (ayrıntılı hata analizi: [docs/kusur_analizi.md](docs/kusur_analizi.md), yeniden üretim: `python3 training/analiz_grafik.py`):
+- **Kesik (17/17), Delik (17/17), Metal kirlenme (17/17):** **%100,0 yakalama · AUROC `1,0000`**
+- **İplik (17/19):** **%89,5 yakalama · AUROC `0,9925`**
+- **Renk lekesi (14/19):** **%73,7 yakalama · AUROC `0,9727`** (kaçan 7 sınır örneğin 5'i düşük kontrastlı renk lekesi, 2'si ince iplik; sağlamda yanlış alarm **0/28 = %0,0**).
+
 Model boyutu: 5,39 M parametre, 61,2 GFLOPs (30,6 GMAC), ONNX 20,6 MB; TIDL'e uygun eşdeğeri 46,1 GMAC; derleme çıktıları 16-bit 17 MB, INT8 9 MB (`model/model_bilgisi.json`). Ölçümler T3 Vakfı uzaktan erişim kartında yapılmıştır; kart başka takımlarla ortak kullanıldığı için ölçümden önce boşta olduğu kontrol edilmiştir. Güç tüketimi ölçülememiştir (kartta güç ölçer yok).
 
 ## Demo videosu
@@ -125,6 +134,7 @@ Proje bu yarışma için geliştirilmiştir. Katkılar:
 - EfficientAD-S'nin TI TIDL 11.0 (`11_00_06_00`, `0x20250429`) hızlandırıcısında **tamamen** (22/22 düğüm) çalışan, CPU ile birebir eşdeğer biçimi: normalizasyonların ağırlıklara gömülmesi, 4×4 konvolüsyonların dolgusuz 5×5 + 260 piksel girdiyle yeniden yazılması, öğretmen–öğrenci farkının ayrık tutulması ve C7x donanım döngü profiliyle 227,2 ms'lik `AveragePool(1×1)` darboğazının 0,177 ms'lik vektörize `Add(b, a)` ile giderilerek **3,31 → 13,25 FPS** (**ARM CPU'ya göre 82,5×**) hızına çıkarılması (`training/tidl_uyumlu.py`).
 - EfficientAD-S'nin MVTec AD carpet üzerindeki başarımının 4 TOPS'luk uç kartta **INT8** ile sıfır doğruluk kaybıyla (**0,9926 AUROC**) korunduğunun gerçek donanım üzerinde ölçülmesi.
 - Kendi verisiyle yeniden eğitime hazır zincir: `training/veri_bol.py` (parça bazlı, sızıntı denetimli bölme), `training/mvtec_hazirla.py`, Colab defteri.
+- **Üretim hattına hazır uç (edge) entegrasyon özellikleri:** Yalnızca Python standart kütüphanesiyle çalışan internetsiz canlı web paneli (`src/demo.py --web-port 8765`, MJPEG akışı + PLC/SCADA uyumlu `/durum` JSON telemetrisi), otomatik kusur sınırlayıcı kutusu / alan yüzdesi (`kusur_ozeti`), kusur türü hata analizi (`training/analiz_grafik.py` → `docs/kusur_analizi.md`, `docs/grafikler.svg`) ve TIDL `0x20250429` ABI gerileme denetimi (`src/saglik_kontrol.py`).
 - T3-GEM-O1 için açık **performans profili ve topluluk sorun giderme rehberi**: aşama bazlı gecikme, C7x katman döngüleri, CPU, RAM, sıcaklık, TIDL INT8 / CPU karşılaştırması (`src/profil.py`, `docs/profil.json`, `docs/oturum_ve_forum_notlari.md`).
 
 ## Kullanılan yapay zekâ araçları

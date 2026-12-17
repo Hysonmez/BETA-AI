@@ -88,7 +88,9 @@ Pencerede NORMAL/ANORMAL kararı, ısı haritası, FPS ve gecikme görünür; bi
 kare geçince kaydı durdurun. Ekranda "SİMÜLASYON VERİSİ" etiketi sürekli durur. Video YouTube'a
 **liste dışı** yüklenir.
 
-> **SSH notu:** Yalnızca terminal (ekransız SSH) üzerinden bağlıysanız canlı pencere için `ssh -X` veya web uzak masaüstü (VNC) kullanın; ekransız test/video kaydı için `--kaydet /tmp/demo_cikti.mp4 --gosterme` bayrakları da desteklenir (kotayı korumak için `/tmp`'ye yazıp `scp` ile bilgisayarınıza çekin).
+> **SSH notu:** Yalnızca terminal (ekransız SSH) üzerinden bağlıysanız port yönlendirme (`ssh -L 8765:127.0.0.1:8765 ...`) ile yerleşik internetsiz web panelini açabilirsiniz:
+> `python3 src/demo.py --kaynak veri/demo --kare-hizi 0.5 --dongu --web-port 8765 --gosterme`
+> Ardından tarayıcıda `http://127.0.0.1:8765` canlı MJPEG akışını ve `/durum` JSON telemetrisini gösterir. Ekransız video kaydı için `--kaydet /tmp/demo_cikti.mp4 --gosterme` de desteklenir.
 
 ## 5. Geri getirilecekler
 

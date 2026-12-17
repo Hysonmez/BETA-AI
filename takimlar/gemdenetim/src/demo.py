@@ -12,6 +12,7 @@ CPU ve RAM kullanımı, hızlandırıcı bilgisi ve (video kaynağında) SIMÜLA
     python3 src/demo.py --kaynak demo.mp4                 # simüle kamera (video dosyası)
     python3 src/demo.py --kaynak /dev/video2              # gerçek USB kamera
     python3 src/demo.py --kaynak veri/demo --kare-hizi 0.5 --dongu  # görüntü klasörü (MVTec test görüntüleri)
+    python3 src/demo.py --kaynak veri/demo --kare-hizi 0.5 --dongu --web-port 8765 --gosterme  # ekransız web paneli
     python3 src/demo.py --kaynak demo.mp4 --kaydet demo_cikti.mp4 --gosterme
 """
 
@@ -19,7 +20,11 @@ from __future__ import annotations
 
 import argparse
 import collections
+import http.server
+import json
+import socketserver
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -27,7 +32,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from model import MODEL_DIZINI, GemDenetim, bgr_oku, kare_kirp, tam_boy_harita  # noqa: E402
+from model import MODEL_DIZINI, GemDenetim, bgr_oku, kare_kirp, kusur_ozeti, tam_boy_harita  # noqa: E402
 from sistem import IslemCpuOlcer, islem_bellegi_mb  # noqa: E402
 
 try:
@@ -120,7 +125,7 @@ def yazi(tuval, metin, xy, olcek=0.6, renk=(255, 255, 255), kalinlik=1):
 
 
 def ciz(kare_bgr, harita, skor, esik, anormal, bilgi: dict, simulasyon: bool, etiket: str = VARSAYILAN_ETIKET,
-        baslik: str = VARSAYILAN_BASLIK) -> np.ndarray:
+        baslik: str = VARSAYILAN_BASLIK, ozet: dict | None = None) -> np.ndarray:
     tuval = np.full((UST + PANEL, PANEL + YAN, 3), 24, np.uint8)
     # Başlık
     yazi(tuval, ascii_yap(baslik), (10, 29), 0.65, (255, 255, 255), 1)
@@ -131,6 +136,14 @@ def ciz(kare_bgr, harita, skor, esik, anormal, bilgi: dict, simulasyon: bool, et
     renkli = cv2.applyColorMap((oran * 255).astype(np.uint8), cv2.COLORMAP_JET)
     alfa = (np.clip((oran - 0.35) / 0.4, 0, 1) * 0.6)[..., None]
     tuval[UST:, :PANEL] = (kare * (1 - alfa) + renkli * alfa).astype(np.uint8)
+    if anormal and ozet and ozet.get("kutu") is not None:
+        x0, y0, x1, y1 = ozet["kutu"]
+        p0 = (int(x0 * PANEL), UST + int(y0 * PANEL))
+        p1 = (int(x1 * PANEL), UST + int(y1 * PANEL))
+        cv2.rectangle(tuval, p0, p1, (0, 255, 255), 2)
+        tx, ty = ozet["tepe_xy"]
+        cx, cy = int(tx * PANEL), UST + int(ty * PANEL)
+        cv2.drawMarker(tuval, (cx, cy), (0, 255, 255), cv2.MARKER_CROSS, 12, 2)
     cv2.rectangle(tuval, (0, UST), (PANEL - 1, UST + PANEL - 1), (0, 0, 255) if anormal else (0, 200, 0), 4)
 
     x = PANEL + 16
@@ -145,7 +158,9 @@ def ciz(kare_bgr, harita, skor, esik, anormal, bilgi: dict, simulasyon: bool, et
     cv2.line(tuval, (x + genislik // 2, y - 4), (x + genislik // 2, y + 20), (255, 255, 255), 2)
     y += 40
     yazi(tuval, f"skor {skor:.3f}  esik {esik:.3f}", (x, y))
+    alan_str = f"Kusur alani: %{ozet['alan_yuzde']:.1f}" if (anormal and ozet) else "Kusur alani: %0.0"
     satirlar = [
+        alan_str,
         f"Islenen FPS: {bilgi['fps']:.1f}" if bilgi["fps"] is not None else "Islenen FPS: -",
         f"Kapasite FPS: {1000.0 / max(bilgi['toplam_ms'], 1e-3):.0f}" if bilgi["toplam_ms"] else "Kapasite FPS: -",
         f"Gecikme model: {bilgi['model_ms']:.1f} ms",
@@ -155,7 +170,7 @@ def ciz(kare_bgr, harita, skor, esik, anormal, bilgi: dict, simulasyon: bool, et
         f"Hizlandirici: {bilgi['saglayici']}",
     ]
     for satir in satirlar:
-        y += 30
+        y += 28
         yazi(tuval, satir, (x, y))
     if simulasyon:
         y = UST + PANEL - 46
@@ -163,6 +178,106 @@ def ciz(kare_bgr, harita, skor, esik, anormal, bilgi: dict, simulasyon: bool, et
         yazi(tuval, "SIMULASYON VERISI", (x, y), 0.65, (255, 255, 255), 2)
         yazi(tuval, ascii_yap(etiket), (x, y + 22), 0.45, (255, 255, 255), 1)
     return tuval
+
+
+_WEB_HTML = """<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<title>GemDenetim · T3-GEM-O1 Canlı Denetim</title>
+<style>
+body{margin:0;background:#111317;color:#eef2f6;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:18px;gap:14px}
+.ust{width:100%;max-width:920px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #2a303c;padding-bottom:10px}
+.rozet{padding:4px 10px;border-radius:999px;font-size:13px;font-weight:600;background:#1d4ed8}
+img{width:100%;max-width:920px;border-radius:10px;border:1px solid #2a303c;background:#000}
+.kartlar{width:100%;max-width:920px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.kart{background:#1a1f27;border:1px solid #2a303c;border-radius:8px;padding:12px}
+.etiket{font-size:12px;color:#94a3b8}.deger{font-size:20px;font-weight:700;margin-top:4px}
+.ok{color:#22c55e}.err{color:#ef4444}
+</style></head><body>
+<div class="ust"><strong>GemDenetim · T3-GEM-O1 (C7x+MMA, İnternetsiz)</strong><span class="rozet" id="sag">TIDL</span></div>
+<img src="/stream" alt="Canli Akis">
+<div class="kartlar">
+  <div class="kart"><div class="etiket">Karar</div><div class="deger" id="karar">-</div></div>
+  <div class="kart"><div class="etiket">Skor / Eşik</div><div class="deger" id="skor">-</div></div>
+  <div class="kart"><div class="etiket">Model / Kapasite</div><div class="deger" id="hiz">-</div></div>
+  <div class="kart"><div class="etiket">Denetlenen / Kusur</div><div class="deger" id="sayac">-</div></div>
+</div>
+<script>
+async function guncelle(){try{const d=await (await fetch('/durum')).json();
+const k=document.getElementById('karar');k.textContent=d.anormal?'ANORMAL':'NORMAL';k.className='deger '+(d.anormal?'err':'ok');
+document.getElementById('skor').textContent=d.skor.toFixed(3)+' / '+d.esik.toFixed(3);
+document.getElementById('hiz').textContent=d.model_ms.toFixed(1)+' ms ('+d.kapasite_fps.toFixed(1)+' FPS)';
+document.getElementById('sayac').textContent=d.toplam_kare+' / '+d.kusurlu_kare+' (%'+d.kusur_orani_yuzde.toFixed(1)+')';
+document.getElementById('sag').textContent=d.saglayici;}catch(e){}}
+setInterval(guncelle,500);guncelle();
+</script></body></html>""".encode("utf-8")
+
+
+class WebYayin:
+    """Ekransız T3-GEM-O1 için internetsiz MJPEG + JSON telemetri sunucusu (yalnız standart kütüphane)."""
+
+    def __init__(self, host: str, port: int):
+        self._kilit = threading.Condition()
+        self._jpeg: bytes | None = None
+        self._kare_no = 0
+        self._durum: dict = {"anormal": False, "skor": 0.0, "esik": 0.0, "model_ms": 0.0, "kapasite_fps": 0.0,
+                             "toplam_kare": 0, "kusurlu_kare": 0, "kusur_orani_yuzde": 0.0, "saglayici": "-"}
+        yayin = self
+
+        class Isleyici(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                return
+
+            def do_GET(self):
+                if self.path in ("/", "/index.html"):
+                    self.send_response(200)
+                    self.send_header("Content-Type", "text/html; charset=utf-8")
+                    self.end_headers()
+                    self.wfile.write(_WEB_HTML)
+                elif self.path == "/durum":
+                    with yayin._kilit:
+                        govde = json.dumps(yayin._durum, ensure_ascii=False).encode("utf-8")
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json; charset=utf-8")
+                    self.end_headers()
+                    self.wfile.write(govde)
+                elif self.path == "/stream":
+                    self.send_response(200)
+                    self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=frame")
+                    self.end_headers()
+                    son = -1
+                    while True:
+                        with yayin._kilit:
+                            yayin._kilit.wait_for(lambda: yayin._kare_no != son, timeout=2.0)
+                            if yayin._jpeg is None or yayin._kare_no == son:
+                                continue
+                            veri, son = yayin._jpeg, yayin._kare_no
+                        try:
+                            self.wfile.write(b"--frame\r\nContent-Type: image/jpeg\r\n\r\n" + veri + b"\r\n")
+                        except OSError:
+                            break
+                else:
+                    self.send_error(404)
+
+        class Sunucu(socketserver.ThreadingMixIn, http.server.HTTPServer):
+            allow_reuse_address = True
+            daemon_threads = True
+
+        self._sunucu = Sunucu((host, port), Isleyici)
+        self._ip = threading.Thread(target=self._sunucu.serve_forever, daemon=True)
+        self._ip.start()
+
+    def guncelle(self, tuval: np.ndarray, durum: dict) -> None:
+        ok, buf = cv2.imencode(".jpg", tuval, [int(cv2.IMWRITE_JPEG_QUALITY), 88])
+        if not ok:
+            return
+        with self._kilit:
+            self._jpeg = buf.tobytes()
+            self._durum = durum
+            self._kare_no += 1
+            self._kilit.notify_all()
+
+    def kapat(self) -> None:
+        self._sunucu.shutdown()
+        self._sunucu.server_close()
 
 
 def main() -> int:
@@ -177,14 +292,19 @@ def main() -> int:
     ayristirici.add_argument("--baslik", default=VARSAYILAN_BASLIK, help="pencerenin üst başlığı")
     ayristirici.add_argument("--dongu", action="store_true", help="kaynak bitince başa sar")
     ayristirici.add_argument("--kaydet", type=Path, help="çıktıyı video olarak kaydet (.mp4)")
-    ayristirici.add_argument("--gosterme", action="store_true", help="pencere açma (yalnızca kaydet)")
+    ayristirici.add_argument("--gosterme", action="store_true", help="pencere açma (yalnızca kaydet / web yayını)")
+    ayristirici.add_argument("--web-port", type=int, default=0,
+                             help="ekransız yerel ağ / SSH port yönlendirme canlı MJPEG + JSON paneli (ör. 8765)")
+    ayristirici.add_argument("--web-host", default="127.0.0.1", help="web paneli dinleme adresi")
     ayristirici.add_argument("--tam-ekran", action="store_true")
     a = ayristirici.parse_args()
 
     model = GemDenetim(a.model_dizini, mod=a.mod)
     kaynak = Kaynak(a.kaynak, a.kare_hizi, a.dongu)
+    web = WebYayin(a.web_host, a.web_port) if a.web_port > 0 else None
     print(f"Sağlayıcı: {model.saglayici} | kaynak: {a.kaynak} ({kaynak.fps:.1f} FPS) | "
-          f"{'SIMÜLASYON' if kaynak.simulasyon else 'CANLI'}", flush=True)
+          f"{'SIMÜLASYON' if kaynak.simulasyon else 'CANLI'}"
+          + (f" | Web: http://{a.web_host}:{a.web_port}" if web else ""), flush=True)
 
     pencere = "GemDenetim"
     if not a.gosterme:
@@ -199,40 +319,58 @@ def main() -> int:
     cpu = IslemCpuOlcer()
     bilgi = {"fps": None, "model_ms": 0.0, "toplam_ms": 0.0, "cpu": 0.0, "ram": None, "saglayici": model.saglayici}
     onceki, sayac = time.perf_counter(), 0
-    toplam_kare = 0
+    toplam_kare, kusurlu_kare = 0, 0
 
-    while True:
-        kare = kaynak.oku()
-        if kare is None:
-            break
-        skor, harita, sure = model.skorla(cv2.cvtColor(kare, cv2.COLOR_BGR2RGB))
-        toplam_kare += 1
-        son_skorlar.append(skor)
-        son_sureler.append(sure)
-        karar_skoru = float(np.median(son_skorlar))
-        sayac += 1
-        simdi = time.perf_counter()
-        if len(son_sureler) == 1:  # ilk kareden itibaren anlamlı değer göster
-            bilgi.update(model_ms=sure["model"], toplam_ms=sure["toplam"])
-        if simdi - onceki >= 1.0:  # ekrandaki ölçümler saniyede bir güncellenir
-            bilgi.update(fps=sayac / (simdi - onceki), cpu=cpu.yuzde(), ram=islem_bellegi_mb()["rss_mb"],
-                         model_ms=float(np.mean([s["model"] for s in son_sureler])),
-                         toplam_ms=float(np.mean([s["toplam"] for s in son_sureler])))
-            cpu.sifirla()
-            onceki, sayac = simdi, 0
-        tuval = ciz(kare, harita, karar_skoru, model.esik, model.karar(karar_skoru), bilgi, kaynak.simulasyon,
-                    a.etiket, a.baslik)
-        if a.kaydet:
-            if yazici is None:
-                yazici = cv2.VideoWriter(str(a.kaydet), cv2.VideoWriter_fourcc(*"mp4v"), kaynak.fps,
-                                         (tuval.shape[1], tuval.shape[0]))
-                if not yazici.isOpened():
-                    raise SystemExit(f"video yazılamadı: {a.kaydet}" + ASCII_IPUCU * (not str(a.kaydet).isascii()))
-            yazici.write(tuval)
-        if not a.gosterme:
-            cv2.imshow(pencere, tuval)
-            if cv2.waitKey(1) & 0xFF in (ord("q"), 27):
+    try:
+        while True:
+            kare = kaynak.oku()
+            if kare is None:
                 break
+            skor, harita, sure = model.skorla(cv2.cvtColor(kare, cv2.COLOR_BGR2RGB))
+            toplam_kare += 1
+            son_skorlar.append(skor)
+            son_sureler.append(sure)
+            karar_skoru = float(np.median(son_skorlar))
+            anormal = model.karar(karar_skoru)
+            if anormal:
+                kusurlu_kare += 1
+            ozet = kusur_ozeti(harita, model.esik)
+            sayac += 1
+            simdi = time.perf_counter()
+            if len(son_sureler) == 1:  # ilk kareden itibaren anlamlı değer göster
+                bilgi.update(model_ms=sure["model"], toplam_ms=sure["toplam"])
+            if simdi - onceki >= 1.0:  # ekrandaki ölçümler saniyede bir güncellenir
+                bilgi.update(fps=sayac / (simdi - onceki), cpu=cpu.yuzde(), ram=islem_bellegi_mb()["rss_mb"],
+                             model_ms=float(np.mean([s["model"] for s in son_sureler])),
+                             toplam_ms=float(np.mean([s["toplam"] for s in son_sureler])))
+                cpu.sifirla()
+                onceki, sayac = simdi, 0
+            tuval = ciz(kare, harita, karar_skoru, model.esik, anormal, bilgi, kaynak.simulasyon,
+                        a.etiket, a.baslik, ozet=ozet)
+            if web is not None:
+                web.guncelle(tuval, {
+                    "anormal": anormal, "skor": round(karar_skoru, 4), "esik": round(model.esik, 4),
+                    "kusur_alan_yuzde": ozet["alan_yuzde"], "kusur_kutu": ozet["kutu"],
+                    "kusur_merkez": ozet["tepe_xy"], "model_ms": round(sure["model"], 2),
+                    "toplam_ms": round(sure["toplam"], 2), "kapasite_fps": round(1000.0 / max(sure["toplam"], 1e-3), 2),
+                    "saglayici": model.saglayici, "toplam_kare": toplam_kare, "kusurlu_kare": kusurlu_kare,
+                    "kusur_orani_yuzde": round(100.0 * kusurlu_kare / max(toplam_kare, 1), 2),
+                })
+            if a.kaydet:
+                if yazici is None:
+                    yazici = cv2.VideoWriter(str(a.kaydet), cv2.VideoWriter_fourcc(*"mp4v"), kaynak.fps,
+                                             (tuval.shape[1], tuval.shape[0]))
+                    if not yazici.isOpened():
+                        raise SystemExit(f"video yazılamadı: {a.kaydet}" + ASCII_IPUCU * (not str(a.kaydet).isascii()))
+                yazici.write(tuval)
+            if not a.gosterme:
+                cv2.imshow(pencere, tuval)
+                if cv2.waitKey(1) & 0xFF in (ord("q"), 27):
+                    break
+    except KeyboardInterrupt:
+        pass
+    if web is not None:
+        web.kapat()
     if yazici is not None:
         yazici.release()
     if toplam_kare == 0:

@@ -110,6 +110,32 @@ def tam_boy_harita(harita: np.ndarray, boyut: int) -> np.ndarray:
     raise RuntimeError("Büyütme için Pillow ya da OpenCV gerekli")
 
 
+def kusur_ozeti(harita: np.ndarray, esik: float) -> dict:
+    """56×56 normalize anomali haritasından endüstriyel kusur konumu, kutusu ve alan oranı çıkarır.
+
+    Koordinatlar [0, 1] aralığında normalize edilir ve `tam_boy_harita` ile aynı 64×64 kenar
+    dolgulu uzayına hizalanır (PLC / kesim / işaretleme entegrasyonu ve demo kutusu için).
+    """
+    h, w = harita.shape
+    tam_h, tam_w = h + 2 * HARITA_KENAR, w + 2 * HARITA_KENAR
+    tepe_y, tepe_x = np.unravel_index(int(np.argmax(harita)), harita.shape)
+    tepe_xy = (round((tepe_x + HARITA_KENAR + 0.5) / tam_w, 4),
+               round((tepe_y + HARITA_KENAR + 0.5) / tam_h, 4))
+    maske = harita > esik
+    piksel = int(maske.sum())
+    alan_yuzde = round(100.0 * piksel / max(harita.size, 1), 2)
+    if piksel == 0:
+        return {"kusur_pikseli": 0, "alan_yuzde": 0.0, "tepe_xy": tepe_xy, "kutu": None}
+    ys, xs = np.where(maske)
+    kutu = (
+        round((int(xs.min()) + HARITA_KENAR) / tam_w, 4),
+        round((int(ys.min()) + HARITA_KENAR) / tam_h, 4),
+        round((int(xs.max()) + 1 + HARITA_KENAR) / tam_w, 4),
+        round((int(ys.max()) + 1 + HARITA_KENAR) / tam_h, 4),
+    )
+    return {"kusur_pikseli": piksel, "alan_yuzde": alan_yuzde, "tepe_xy": tepe_xy, "kutu": kutu}
+
+
 # --------------------------------------------------------------------------- model
 
 class GemDenetim:
