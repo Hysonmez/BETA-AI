@@ -1,0 +1,13 @@
+*.sh text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.csv text eol=lf
+*.json text eol=lf
+*.ipynb text eol=lf
+*.npy binary
+*.wav binary
+*.onnx binary
+*.bin binary
+*.tar.gz binary
+LICENSE text eol=lf

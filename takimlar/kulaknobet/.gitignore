@@ -1,0 +1,5 @@
+# model/ files ARE committed (decision 17 Dec 2026) - only via training/model_kur.py after both gates pass.
+model/_tidl_artifacts/
+cikti/
+__pycache__/
+*.pyc
