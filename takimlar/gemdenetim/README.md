@@ -71,13 +71,13 @@ sudo python3 olcum/calistir.py --takim gemdenetim
   2. `training/tidl_uyumlu.py` (TIDL 11.0 sorunları için, **birebir eşdeğer** dönüşümler; CPU ile en büyük göreli fark `3,91·10⁻⁷`):
      - PDN'nin dolgusuz **4×4** konvolüsyonları TIDL'in bellek planlamasını bozuyordu (`ERR_HIGHER_INSTANCEMEM`, tek sayılı çözünürlükler). 4×4 çekirdekler son satır/sütunu sıfır **5×5** çekirdeğe çevrildi ve girdi 256'dan **260**'a (sağ/alt 4 sıfır piksel) büyütüldü: tüm ara çözünürlükler çift oldu (260→256→128→124→62→60→56), çıktı değişmedi. Bedeli hesapta artış: 30,6 → 46,1 GMAC.
      - İlk tasarımdaki **birleşik fark konvolüsyonu** (`Conv([W_t | −W_s])(Concat(h_t, h_s))`) TIDL'de çalışmadı: öğretmen ağırlıkları (normalizasyon gömülü, |w| ≤ 5,5) öğrencininkilerden ~12 kat büyük olduğu için tek ölçekle nicemlemede öğrenci kısmı kayboluyor, harita her yerde ~5 kat büyüyordu. Katman tekrar **öğretmen + öğrenci konvolüsyonu ve toplama** olarak ayrıldı; kanal başına nicemlemeyle düzeldi.
-     - `edgeai-tidl-tools 11_00_06_00` ONNX içe aktarıcısı, iki girişi aynı tensör olan `Mul(x, x)` düğümünde topolojik sıralama hatasıyla çöküyordu. Sıfır parametreli, matematiksel olarak birim işlem olan `AveragePool(1×1, stride=1)` eklenerek (`oz_carpimi_ayir`) `Mul(x, AvgPool1x1(x))` biçimine çevrildi.
-  - **Gerçek donanım doğrulaması (T3-GEM-O1):** `artifacts/b16` (tam 16-bit) PC emülasyonunu geçmesine karşın gerçek AM67A C7x_1 DSP üzerinde ilk çıkarımda donanım istisnası verdi. **`artifacts/int8`** ise gerçek kartta **22/22 düğümle** tek alt grafikte hatasız çalıştı ve 117 test görüntüsünün tamamında **AUROC 0,9926** (FP32 referansı 0,9920 ile birebir aynı, **sıfır doğruluk kaybı**) verdi; varsayılan bu nedenle **INT8**'dir.
+     - `edgeai-tidl-tools 11_00_06_00` ONNX içe aktarıcısı, iki girişi aynı tensör olan `Mul(x, x)` düğümünde topolojik sıralama hatasıyla çöküyordu. İlk sürümde eklenen `AveragePool(1×1, stride=1)` işlevsel olarak doğruysa da gerçek AM67A C7x donanım döngü profilinde (`debug_level=1`) tek başına **227,2 ms** (toplam 294,4 ms sürenin %77,2'si) tükettiği tespit edildi. Bunun yerine önündeki `Add(a, b)` düğümünün vektörize C7x çekirdeğinde yalnızca **0,177 ms** süren eşdeğer `Add(b, a)` kopyası (`oz_carpimi_ayir`) kullanılarak katman **1.286×**, tüm ağ **4,18×** hızlandırıldı (`298,3 ms` → **`71,3 ms`**, CPU ile göreli fark `3,88·10⁻⁷`).
+  - **Gerçek donanım doğrulaması (T3-GEM-O1):** `artifacts/b16` (tam 16-bit) PC emülasyonunu geçmesine karşın gerçek AM67A C7x_1 DSP üzerinde ilk çıkarımda donanım istisnası verdi. **`artifacts/int8`** ise gerçek kartta **22/22 düğümle** tek alt grafikte hatasız çalıştı ve 117 test görüntüsünün tamamında **AUROC 0,9926** (FP32 referansı 0,9920 ile aynı, **sıfır doğruluk kaybı**) ve **13,25 FPS** (`14,02 FPS` yalnız model) verdi; varsayılan bu nedenle **INT8**'dir.
 - **Hızlandırıcıda / CPU'da çalışan kısım:**
 
   | Kısım | Nerede |
   |---|---|
-  | Öğretmen PDN-S, öğrenci PDN-S (Conv, ReLU, AvgPool), son konvolüsyonlar ve toplama (fark), AvgPool 1×1, Mul (kare), 1×1 Conv (ortalama) | **C7x + MMA (TIDL)** — 22/22 ONNX düğümü, tek alt grafik (`model/artifacts/int8_hizlandirici_raporu.json`) |
+  | Öğretmen PDN-S, öğrenci PDN-S (Conv, ReLU, AvgPool), son konvolüsyonlar ve toplama (fark + `Add(b, a)`), Mul (kare), 1×1 Conv (ortalama) | **C7x + MMA (TIDL)** — 22/22 ONNX düğümü, tek alt grafik (`model/artifacts/int8_hizlandirici_raporu.json`) |
   | Ortadan kare kırpma, 256×256 boyutlandırma, 260'a sıfır dolgu (kamera görüntüsü için) | CPU (ARM A53) |
   | Kantil normalizasyonu, maksimum → skor, eşik kararı; demoda ısı haritası büyütme ve çizim | CPU (ARM A53) |
 
@@ -93,23 +93,24 @@ sudo python3 olcum/calistir.py --takim gemdenetim
 |---|---|
 | AUROC (görüntü düzeyi) | **0,9926** *(AP 0,9973)* |
 | F1 / precision / recall (doğrulama eşiği 0,710) | **0,959 / 1,000 / 0,921** *(0/28 yanlış alarm, 82/89 kusur)* |
-| FPS (uçtan uca / yalnız model) | **3,31 / 3,35** |
-| Gecikme ortalama / p95 (ms) | **302,35 / 302,66** *(model 298,25 / 298,41 ms)* |
+| FPS (uçtan uca / yalnız model) | **13,25 / 14,02** |
+| Gecikme ortalama / p95 (ms) | **75,47 / 75,80** *(model 71,34 / 71,48 ms; ön işleme 3,83 ms; son işleme 0,30 ms)* |
+| RAM tepe / SoC sıcaklığı | **286,8 MB / 43,2 °C** *(soğuk başlangıç 853,9 ms)* |
 | Karşılaştırma: EfficientAD-S makalesi (Batzner vd., WACV 2024, GPU FP32, MVTec AD ort.) | **0,988** AUROC (2,2 ms, RTX A6000) |
 
-**Hızlandırıcı – CPU karşılaştırması ve kart performans profili** (`src/profil.py`, 117 test görüntüsü, ayrıntı `docs/profil.json` ve `docs/profil.md`):
+**Donanım hızlandırma ve katman optimizasyonu karşılaştırması** (aynı `T3 Gemstone O1 Obsidian` kartı, 117 test görüntüsü; taban profil `docs/profil.json` / `docs/profil.md`, optimize INT8 `olcum/calistir.py` + `src/profil.py` INT8 koşusu):
 
-| Ölçüm | TIDL INT8 (C7x+MMA) | Yalnız CPU (ARM A53 FP32) | Hızlanma / Fark |
-|---|---:|---:|---:|
-| AUROC | **0,9926** | 0,9916 | **+0,0010** (kayıpsız) |
-| F1 (doğrulama eşiğinde) | **0,959** | 0,977 | −0,018 |
-| Model gecikmesi ort / p95 (ms) | **298,20 / 298,40** | 5886,39 / 6066,67 | **19,7× daha hızlı** |
-| Uçtan uca FPS | **3,3** | 0,2 | **19,5× daha hızlı** |
-| İşlem CPU kullanımı (% · 400 = 4 çekirdek) | **%3** | %397 | **132× daha az CPU yükü** |
-| RAM tepe (MB) | **382** | 460 | −78 MB |
-| Soğuk başlangıç (ms) | 799 | 78 | — |
+| Ölçüm | Yalnız CPU (ARM A53 FP32) | TIDL INT8 v1 (`AvgPool 1×1`) | **TIDL INT8 v2 (`Add(b, a)`, varsayılan)** | CPU'ya göre hızlanma |
+|---|---:|---:|---:|---:|
+| AUROC | 0,9916 | 0,9926 | **0,9926** | **+0,0010** (kayıpsız) |
+| F1 (doğrulama eşiğinde) | 0,977 | 0,959 | **0,959** | %0 yanlış alarm |
+| Model gecikmesi ort / p95 (ms) | 5886,39 / 6066,67 | 298,20 / 298,40 | **71,34 / 71,48** *(profil: 71,66)* | **82,5× daha hızlı** |
+| Uçtan uca FPS | 0,2 | 3,3 | **13,25** *(yalnız model 14,02)* | **~66× daha hızlı** |
+| İşlem CPU kullanımı (% · 400 = 4 çekirdek) | %397 | %3 | **%11** *(calistir: %26,6)* | **~36× daha az CPU yükü** |
+| RAM tepe (MB) | 460 | 382 | **286,8** | −173 MB |
+| Soğuk başlangıç (ms) | 78 | 799 | **854** | — |
 
-*(Not: Tam 16-bit `artifacts/b16` derlemesi gerçek AM67A C7x_1 DSP üzerinde donanım istisnası verdiği için tablodan çıkarılmıştır; teknik ayrıntı `docs/oturum_ve_forum_notlari.md` içindedir.)*
+*(Not: Tam 16-bit `artifacts/b16` derlemesi gerçek AM67A C7x_1 DSP üzerinde donanım istisnası verdiği için tablodan çıkarılmıştır; 280 sağlam eğitim+doğrulama görüntüsünün INT8 dağılımı `docs/esik_skorlari_int8.csv`, tüm donanım kök neden analizleri `docs/oturum_ve_forum_notlari.md` içindedir.)*
 
 Model boyutu: 5,39 M parametre, 61,2 GFLOPs (30,6 GMAC), ONNX 20,6 MB; TIDL'e uygun eşdeğeri 46,1 GMAC; derleme çıktıları 16-bit 17 MB, INT8 9 MB (`model/model_bilgisi.json`). Ölçümler T3 Vakfı uzaktan erişim kartında yapılmıştır; kart başka takımlarla ortak kullanıldığı için ölçümden önce boşta olduğu kontrol edilmiştir. Güç tüketimi ölçülememiştir (kartta güç ölçer yok).
 
@@ -121,14 +122,14 @@ Model boyutu: 5,39 M parametre, 61,2 GFLOPs (30,6 GMAC), ONNX 20,6 MB; TIDL'e uy
 
 Proje bu yarışma için geliştirilmiştir. Katkılar:
 
-- EfficientAD-S'nin TI TIDL 11.0 hızlandırıcısında **tamamen** (21/21 düğüm) çalışan, CPU ile birebir eşdeğer biçimi: normalizasyonların ağırlıklara gömülmesi, 4×4 konvolüsyonların dolgusuz 5×5 + 260 piksel girdiyle yeniden yazılması ve öğretmen–öğrenci farkının nicemlemede neden ayrık tutulması gerektiğinin PC emülasyonuyla katman katman gösterilmesi (`training/tidl_uyumlu.py`).
-- EfficientAD-S'nin MVTec AD carpet üzerindeki başarımının 4 TOPS'luk uç kartta 16-bit ve **INT8** ile korunup korunmadığının ölçülmesi (yayımlanmış GPU sonucuyla karşılaştırma).
+- EfficientAD-S'nin TI TIDL 11.0 (`11_00_06_00`, `0x20250429`) hızlandırıcısında **tamamen** (22/22 düğüm) çalışan, CPU ile birebir eşdeğer biçimi: normalizasyonların ağırlıklara gömülmesi, 4×4 konvolüsyonların dolgusuz 5×5 + 260 piksel girdiyle yeniden yazılması, öğretmen–öğrenci farkının ayrık tutulması ve C7x donanım döngü profiliyle 227,2 ms'lik `AveragePool(1×1)` darboğazının 0,177 ms'lik vektörize `Add(b, a)` ile giderilerek **3,31 → 13,25 FPS** (**ARM CPU'ya göre 82,5×**) hızına çıkarılması (`training/tidl_uyumlu.py`).
+- EfficientAD-S'nin MVTec AD carpet üzerindeki başarımının 4 TOPS'luk uç kartta **INT8** ile sıfır doğruluk kaybıyla (**0,9926 AUROC**) korunduğunun gerçek donanım üzerinde ölçülmesi.
 - Kendi verisiyle yeniden eğitime hazır zincir: `training/veri_bol.py` (parça bazlı, sızıntı denetimli bölme), `training/mvtec_hazirla.py`, Colab defteri.
-- T3-GEM-O1 için ilk açık **performans profili**: aşama bazlı gecikme, CPU, RAM, sıcaklık, TIDL 16-bit / INT8 / CPU karşılaştırması (`src/profil.py`, `docs/profil.json`).
+- T3-GEM-O1 için açık **performans profili ve topluluk sorun giderme rehberi**: aşama bazlı gecikme, C7x katman döngüleri, CPU, RAM, sıcaklık, TIDL INT8 / CPU karşılaştırması (`src/profil.py`, `docs/profil.json`, `docs/oturum_ve_forum_notlari.md`).
 
 ## Kullanılan yapay zekâ araçları
 
-- **Claude (Anthropic):** yarışma şartnamesinin ve literatürün incelenmesi, uygulama planı, kod iskeletinin (çıkarım, değerlendirme, profil, eğitim, ONNX dışa aktarma, TIDL derleme betikleri) ve bu README'nin taslağının hazırlanması. Tüm kod takım tarafından okunmuş, kartta ve Colab'da çalıştırılarak doğrulanmıştır.
+- **Claude (Anthropic) ve Gemini (Google / Antigravity):** yarışma şartnamesinin ve literatürün incelenmesi, uygulama planı, kod iskeleti, T3-GEM-O1 uzaktan kart oturumunda C7x/TIDL hata ayıklama (`netVersion`, topolojik sıralama, katman döngü profili) ve dokümantasyonun hazırlanması. Tüm kod ve ölçümler takım tarafından incelenmiş, gerçek T3-GEM-O1 donanımında çalıştırılarak doğrulanmıştır.
 
 ## Takım ve lisans
 

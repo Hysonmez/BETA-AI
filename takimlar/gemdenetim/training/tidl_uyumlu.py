@@ -102,13 +102,18 @@ def _kanal_sayisi(model: onnx.ModelProto, tensor: str) -> int:
 
 
 def oz_carpimi_ayir(model: onnx.ModelProto) -> int:
-    """Mul(x, x) ⇒ Mul(x, AveragePool_1x1(x))  (birebir aynı, sıfır ek parametre).
+    """Mul(x, x) ⇒ iki ayrı girişli Mul(x, x_kopya) (birebir aynı, sıfır ek parametre).
 
     edgeai-tidl-tools 11_00_06_00 içe aktarıcısındaki topolojik sıralama (tidl_onnxRtImport_EP.cpp),
     iki girişi aynı tensör olan Mul(x, x) düğümünde çöküyor ("Could not open sort onnx graph in
-    topological order"). 1×1 AveragePool matematiksel olarak birim işlemdir, ek ağırlık eklemez ve
-    TIDL tarafından tamamen C7x+MMA'ya aktarılır.
+    topological order").
+
+    İlk denemede kullanılan AveragePool(1×1, stride=1) doğruluk açısından eşdeğer olsa da gerçek
+    AM67A C7x donanımında katman profiliyle ölçüldüğünde 227,2 ms (toplam 294,4 ms sürenin %77,2'si)
+    tükettiği görüldü. Üretici düğüm Add(a, b) ise bunu vektörize C7x çekirdeğinde yalnızca 0,18 ms
+    süren eşdeğer Add(b, a) kopyasıyla ayırmak aynı çıktıyı ~4,4× hızlanmayla verir.
     """
+    uretici = {o: d for d in model.graph.node for o in d.output}
     sayac = 0
     for dugum in list(model.graph.node):
         if dugum.op_type != "Mul" or len(dugum.input) != 2 or dugum.input[0] != dugum.input[1]:
@@ -116,11 +121,15 @@ def oz_carpimi_ayir(model: onnx.ModelProto) -> int:
         x = dugum.input[0]
         kopya = f"{x}_kopya"
         ad = dugum.name or dugum.output[0]
-        ap = helper.make_node("AveragePool", [x], [kopya], name=f"{ad}_kopya_ap1x1",
-                              kernel_shape=[1, 1], strides=[1, 1])
+        kaynak = uretici.get(x)
+        if kaynak is not None and kaynak.op_type == "Add" and len(kaynak.input) == 2:
+            ek = helper.make_node("Add", [kaynak.input[1], kaynak.input[0]], [kopya], name=f"{ad}_kopya_add")
+        else:
+            ek = helper.make_node("AveragePool", [x], [kopya], name=f"{ad}_kopya_ap1x1",
+                                  kernel_shape=[1, 1], strides=[1, 1])
         dugum.input[1] = kopya
         sira = list(model.graph.node).index(dugum)
-        model.graph.node.insert(sira, ap)
+        model.graph.node.insert(sira, ek)
         sayac += 1
     return sayac
 

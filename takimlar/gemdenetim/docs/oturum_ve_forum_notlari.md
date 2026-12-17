@@ -44,3 +44,19 @@ Bu belge, T3 Gemstone O1 (`T3-GEM-O1`) uzaktan erişim kartında gerçek ölçü
   - Resmî değerlendirme (`olcum/calistir.py`, 117 test görüntüsü, internetsiz): **AUROC 0,9926**, AP **0,9973**, F1 **0,9591**, precision **1,000** (0/28 yanlış alarm), recall **0,9213**, **3,31 FPS** (`302,35 ms` ort / `302,66 ms` p95), ARM CPU **%7,7**, RAM tepe **286,9 MB**, SoC sıcaklığı **40,6 °C**.
   - Performans profili (`src/profil.py`, `docs/profil.md`): TIDL INT8 (`298,20 ms`, CPU %3) vs ARM A53 CPU FP32 (`5886,39 ms`, CPU %397) → **19,7× hızlanma**, **132× daha az CPU yükü**, sıfır AUROC kaybı (`0,9926` vs `0,9916`).
 - **Oturum kota kontrolü:** Tüm kurulum, test ve profil sonrası `du -sh ~` = **166 MB / 2048 MB** (kota fazlasıyla güvende).
+
+## 5. C7x katman döngü profili ile 4,2× ek hızlanma (`3,31 FPS → 13,25 FPS`)
+
+- **Teşhis (`debug_level=1` C7x donanım döngü sayaçları):**
+  - Toplam C7x döngüsü: `294.362.734` (`294,4 ms`)
+  - **Katman 23 (`AveragePool 1×1, stride=1`):** **`227.191.599` döngü (`227,2 ms` — toplam sürenin %77,2'si!)**
+  - Geri kalan 25 katmanın tamamı (Öğretmen + Öğrenci PDN-S + Fark + Mul + Ortalama): yalnızca **`67.171.135` döngü (`67,2 ms`)**.
+  - Nedeni: TIDL'in `AveragePool` çekirdeği `1×1` boyutu için `384×56×56` tensörde vektörize olmayan skaler yola düşmektedir.
+- **Mimari çözüm (`training/tidl_uyumlu.py`):** `AveragePool(1×1)` yerine, hemen önündeki `Add(parca0, parca1)` düğümünün vektörize C7x çekirdeğinde çalışan eşdeğer `Add(parca1, parca0)` kopyası kullanıldı (sıfır ek ağırlık, birebir aynı matematiksel çıktı, CPU ile en büyük göreli fark `3,88e-07`, **22/22 düğüm** C7x+MMA'da).
+- **Gerçek T3-GEM-O1 ölçümü (iyileştirme sonrası):**
+  - Katman 23: `227,2 ms` → **`0,177 ms`** (**1.286× katman hızlanması**).
+  - Toplam C7x döngüsü: `294,4 ms` → **`67,56 ms`**.
+  - Resmî `olcum/calistir.py` (117 test görüntüsü, internetsiz): **AUROC `0,9926`**, AP `0,9973`, F1 `0,9591` (precision `1,000`, 0/28 yanlış alarm), **uçtan uca `13,25 FPS`** (`75,47 ms` ort / `75,80 ms` p95), **yalnız model `14,02 FPS`** (`71,34 ms` ort / `71,48 ms` p95), RAM tepe `286,8 MB`, SoC `43,2 °C`.
+  - Aynı karttaki ARM A53 CPU FP32 tabanına (`5886,39 ms`, `0,2 FPS`) kıyasla **82,5× model hızlanması**.
+- **Sızıntısız INT8 eşik doğrulaması:** 280 sağlam eğitim+doğrulama görüntüsü INT8 modeliyle kartta 25,4 saniyede ölçüldü (`docs/esik_skorlari_int8.csv`: `p99 = 0,343`, `maks = 0,760`). Test setine göre kural değiştirmemek için FP32 doğrulama eşiği (`0,710`) korundu.
+- **Topluluk önerisi:** T3-GEM-O1'de beklenenden düşük FPS alan takımlar, `TIDLExecutionProvider` seçeneğine `"debug_level": 1` ekleyerek tek kare çalıştırıp C7x `Layer Cycles` tablosunu okumalıdır; tek bir vektörize olmayan operatör (ör. `AvgPool 1×1`) toplam sürenin >%75'ini tüketebilir.
