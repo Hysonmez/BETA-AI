@@ -72,20 +72,22 @@ class Uygulama:
             self.kareler = sorted(adaylar, key=lambda q: coz(q.name).zaman)[::adim]
         print(f"Akış için {len(self.kareler)} kare hazır.", file=sys.stderr)
 
-    def tahmin(self, goruntu: np.ndarray) -> tuple[float, float]:
+    def tahmin(self, goruntu: np.ndarray) -> tuple[float, float, float | None, bool]:
         tensor = tensore_cevir(goruntu)
         with self.kilit:
             t0 = time.perf_counter()
-            y = self.tahminci.tahmin(tensor)
-            return y, (time.perf_counter() - t0) * 1000
+            y, benzerlik, destek = self.tahminci.ayrintili(tensor)
+            return y, (time.perf_counter() - t0) * 1000, benzerlik, destek
 
     def bilgi(self) -> dict:
         return {"kart": self.kart, "saglayici": self.tahminci.saglayici,
                 "tidl": self.tahminci.tidl, "kare_sayisi": len(self.kareler), "esik": ESIK}
 
 
-def yanit(y: float, ms: float, uyg: Uygulama) -> dict:
-    return {"tahmin": round(y, 2), "ms": round(ms, 2), "karar": y >= ESIK,
+def yanit(y: float, ms: float, benzerlik: float | None, destek: bool, uyg: Uygulama) -> dict:
+    return {"tahmin": round(y, 2), "ms": round(ms, 2), "karar": bool(destek and y >= ESIK),
+            "desteklenir": bool(destek),
+            "benzerlik": None if benzerlik is None else round(benzerlik, 3),
             "saglayici": uyg.tahminci.saglayici}
 
 
@@ -118,9 +120,8 @@ class Isleyici(BaseHTTPRequestHandler):
                 self._json({"hata": "akış için kare yok"}, 404)
                 return
             veri = kare.read_bytes()
-            y, ms = self.uyg.tahmin(goruntu_baytlardan(veri))
             kayit = coz(kare.name)
-            self._json({**yanit(y, ms, self.uyg), "olculen": round(kayit.kayip_yuzde, 2),
+            self._json({**yanit(*self.uyg.tahmin(goruntu_baytlardan(veri)), self.uyg), "olculen": round(kayit.kayip_yuzde, 2),
                         "zaman": kayit.zaman.strftime("%Y-%m-%d %H:%M:%S"),
                         "goruntu": base64.b64encode(veri).decode()})
         else:
@@ -162,7 +163,7 @@ img#panel{width:100%;aspect-ratio:1;image-rendering:pixelated;border-radius:8px;
 .degerler{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
 .deger{background:var(--bg);border-radius:8px;padding:12px}.deger small{color:var(--soluk);font-size:12px}.deger div{font-size:28px;font-weight:600;margin-top:4px}
 #karar{margin-top:12px;padding:10px;border-radius:8px;text-align:center;font-weight:600}
-.ok{background:rgba(95,192,107,.15);color:var(--yesil)}.uyari{background:rgba(229,83,75,.15);color:var(--kirmizi)}
+.ok{background:rgba(95,192,107,.15);color:var(--yesil)}.notr{background:rgba(154,160,166,.15);color:var(--soluk);font-weight:500;font-size:14px}.uyari{background:rgba(229,83,75,.15);color:var(--kirmizi)}
 canvas{width:100%;height:340px;display:block}.efsane{font-size:13px;color:var(--soluk);margin-bottom:8px}
 .efsane span{display:inline-block;width:12px;height:3px;margin:0 6px 3px 12px;vertical-align:middle}
 .kontroller{display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap}.kontroller button{background:var(--turuncu);color:#000;border:0;padding:8px 16px;border-radius:8px;font-weight:600;cursor:pointer}
@@ -194,8 +195,11 @@ const $=id=>document.getElementById(id);let bilgi={},calisiyor=false,sira=0,olc=
 async function bilgiAl(){bilgi=await (await fetch('/api/bilgi')).json();
  $('durum').innerHTML=`Kart: <b>${bilgi.kart}</b> · Sağlayıcı: <b>${bilgi.saglayici}</b>${bilgi.tidl?'':' (CPU)'} · <span id="hiz"></span>`;
  $('bilgiNotu').textContent=`Çıkarımın tamamı kartta yapılır. Canlı akış modunda eğitimde kullanılmamış bir güne ait ${bilgi.kare_sayisi} panel karesi zaman sırasıyla kartta işlenir; "Ölçülen" değer veri setindeki fiziksel güç ölçümüdür.`}
-function goster(r){ $('tahmin').textContent='%'+r.tahmin.toFixed(1);
- $('karar').className=r.karar?'uyari':'ok';$('karar').textContent=r.karar?'TEMİZLİK ÖNERİLİR':'Panel temiz kabul edilir';
+function goster(r){
+ if(!r.desteklenir){$('tahmin').textContent='–';$('karar').className='notr';
+  $('karar').textContent='Desteklenmeyen görüntü: model, sabit kameradan yakın çekilmiş tek panel görüntüleriyle eğitildi. Bu görüntü için öneri verilmez.'}
+ else{$('tahmin').textContent='%'+r.tahmin.toFixed(1);
+ $('karar').className=r.karar?'uyari':'ok';$('karar').textContent=r.karar?'TEMİZLİK ÖNERİLİR':'Panel temiz kabul edilir'}
  const h=$('hiz');if(h)h.textContent=`çıkarım ${r.ms.toFixed(1)} ms (${(1000/Math.max(r.ms,.001)).toFixed(0)} FPS)`}
 function ciz(){const c=$('grafik'),o=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;c.width=w*o;c.height=h*o;const g=c.getContext('2d');g.scale(o,o);
  const sol=44,ust=10,alt=24,sag=10,W=w-sol-sag,H=h-ust-alt,ymax=Math.max(30,...olc,...tah)*1.1,Y=v=>ust+H-H*Math.min(v,ymax)/ymax,X=i=>sol+W*i/(MAKS-1);

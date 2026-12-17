@@ -1,0 +1,12 @@
+{
+  "esik": 0.9702902436256409,
+  "ayri_egitim_benzerlik_min_medyan": [
+    0.8868097066879272,
+    0.9976986646652222
+  ],
+  "test_benzerlik_min_medyan": [
+    0.7139400243759155,
+    0.9318522214889526
+  ],
+  "test_reddedilen_orani": 0.66875
+}
