@@ -16,7 +16,7 @@ Her satırın kanıtı repoda commit'li bir dosyadır; sayılar o dosyalardaki d
 | Sensör | Kartın kendi ICM-20948 IMU'su (SPI), kartta 375,0 Hz ölçüldü; ek donanım yok | [`imu_ilk_okuma.txt`](benchmarks/o1_2026-12-11/imu_ilk_okuma.txt) |
 | Demo videosu | Gerçek O1'de tek çekim, 64 s: <https://youtu.be/DUqiuAoEDVY>. Uzaktan erişim oturumunun ekran kaydıdır, kart görüntüde görünmez; anlatım sesi sonradan eklendi. Karta dokunulamadığı için uyarım IMU'nun öz-testidir ve ekranda "simüle" diye belirtilir | [Çekim özeti](benchmarks/o1_2026-12-14/OZET.md) |
 | Yük altında gerçek zamanlılık (ADR-0031) | TIDL'de R1–R4 geçti: CPU yükü altında pencere gecikmesi p99 **11,62 ms** (çekirdek sabitleme + RT) ↔ 28,60 ms (varsayılan). Genel karar **EKSİK**: CPU'nun bir hücresi geçersiz, yeniden koşulmalı | [`rt_yuk/OZET.md`](benchmarks/o1_2026-12-16/rt_yuk/OZET.md) |
-| Test ve ön kayıt | 914 otomatik test geçiyor; 33 ADR (kararlar ve sonuç görülmeden yazılmış deney kuralları; olumsuz sonuçlar da yazılı) | [TESTING.md](docs/TESTING.md), [docs/adr/](docs/adr/README.md) |
+| Test ve ön kayıt | 953 otomatik test geçiyor; 34 ADR (kararlar ve sonuç görülmeden yazılmış deney kuralları; olumsuz sonuçlar da yazılı) | [TESTING.md](docs/TESTING.md), [docs/adr/](docs/adr/README.md) |
 
 **Sınır:** eğitim tek bir kamuya açık veri setine (UAV-FD, tek drone) dayanır; görülmemiş motorda çapraz doğrulama
 (LOMO) gerçek veri F1'i resmî tanımda 0,58 (test 0,925), şiddet başlığı 0,55 (test 0,802) verir; test başlıkları iyimser; sensör
@@ -172,11 +172,12 @@ sınırı anlatan [docs/LIMITATIONS.md](docs/LIMITATIONS.md) maddesini gösterir
 - **Kart:** T3 Gemstone O1 (TI AM67A / J722S), harici çevre birimi yok. Kart düz durur; düzlem içi açı serbest, ters olabilir (ADR-0007).
 - **Sensör:** kart üstü **InvenSense ICM-20948** IMU (ivmeölçer + jiroskop), SPI üzerinden `/dev/spidev0.3`.
   Ayar: ±8 g, ±2000 °/s, **375 Hz**; kartta 375,0 Hz örnekleme ölçüldü.
-- **Okuma kipi:** varsayılan `poll` (zamanlayıcıyla yoklama). Donanım FIFO'lu okuma kipi isteğe bağlıdır
-  (`--imu-read-mode fifo` ya da `TINY_AERO_IMU_READ_MODE=fifo`) ve O1'de doğrulandı: 240 s testte geçersiz pencere 0
-  (`poll`: %2,4). FIFO + öz-test uyarımı da 2026-12-14'te kartta çalıştı (tek oturum; demo çekiminde 609 pencerede
-  geçersiz 0). FIFO isteğe bağlı kalır, varsayılan `poll`'dur; demo `TINY_AERO_IMU_READ_MODE=fifo` ile çekildi
-  ([docs/SENSOR_INTEGRATION.md](docs/SENSOR_INTEGRATION.md) §3b).
+- **Okuma kipi:** 2026-12-18'den beri varsayılan **donanım FIFO'su** (`fifo`,
+  [ADR-0034](docs/adr/0034-fifo-default-read-mode.md)); zamanlayıcıyla yoklama (`poll`) isteğe bağlıdır
+  (`--imu-read-mode poll` ya da `TINY_AERO_IMU_READ_MODE=poll`). O1'de FIFO dinlenme koşularında geçersiz pencere 0
+  (2026-12-14…17, ör. 240 s testte 0; demo çekiminde 609 pencerede 0), yoklama kipinde uzun koşularda %2,4 ve %4,0
+  (2026-12-11, 2026-12-17). FIFO varsayılanı kartta yalnızca bu koşularla doğrulandı; ön kayıtlı kabul protokolü
+  (`scripts/board_fifo_default_check.sh`) bekliyor ([docs/SENSOR_INTEGRATION.md](docs/SENSOR_INTEGRATION.md) §3b).
 - **Sensör zinciri:** varsayılan `dlpf` (yonga DLPF'si 23,9 / 51,2 Hz). İsteğe bağlı `--sensor-chain ardupilot-1125`
   eğitim verisinin ArduPilot süzgecini (20 / 46 Hz) yazılımda kopyalar; öykünmede 0,79 → 0,90, ama 2026-12-15 kart
   denetimini geçmedi (FIFO sıfırlamaları ve okuma hatası; süreç CPU'su `dlpf`'den 36,6 puan fazla), bu yüzden

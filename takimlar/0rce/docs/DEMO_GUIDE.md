@@ -285,16 +285,23 @@ yüzden darbe içermez. `--show --auto-stimulus` akışı önce kart dışında 
 ### 0.4 FIFO okuma kipi dayanıklılık testi (2026-12-14'te 240 s yapıldı)
 
 15 dakikalık TIDL dayanıklılık testinde pencerelerin %2,4'ü (255/10 546) `timestamp_gap` yüzünden geçersiz
-sayıldı ve etkin hız 372,0 Hz oldu (beklenen 375). Neden: varsayılan `poll` kipinde sürücü sensörü
+sayıldı ve etkin hız 372,0 Hz oldu (beklenen 375). Neden: o zamanki varsayılan `poll` kipinde sürücü sensörü
 zamanlayıcıyla tek tek örnekliyor, donanım FIFO'su kullanılmıyor; süreç kısa süre beklediğinde örnek kaçıyor. Yanlış alarm 0'dı
 ([`benchmarks/o1_2026-12-11/README.md`](../benchmarks/o1_2026-12-11/README.md) §9).
 
-ICM-20948 donanım FIFO okuma kipi isteğe bağlıdır (`--imu-read-mode fifo` / `TINY_AERO_IMU_READ_MODE`).
+ICM-20948 donanım FIFO okuma kipi **2026-12-18'den beri varsayılandır** ([ADR-0034](adr/0034-fifo-default-read-mode.md));
+`demo_remote.sh`, `remote_session.sh` ve kart betikleri okuma kipini kendileri seçmedikçe onu kullanır. Eski yoklama
+kipi `--imu-read-mode poll` / `TINY_AERO_IMU_READ_MODE=poll` ile seçilir (ör. `sudo TINY_AERO_IMU_READ_MODE=poll bash
+scripts/demo_remote.sh --prepare`). FIFO varsayılanı kartta yalnızca ADR-0034'te listelenen koşularla doğrulandı;
+ön kayıtlı kabul protokolü `sudo bash scripts/board_fifo_default_check.sh` (~42 dk; kurulum ve payla ~52 dk) bir
+sonraki oturumda koşulacak.
 **2026-12-14 sonucu:** 240 s TIDL testinde geçersiz pencere 0, etkin hız 376,6 Hz, yanlış alarm 0
 ([`benchmarks/o1_2026-12-14/dayaniklilik_fifo/`](../benchmarks/o1_2026-12-14/OZET.md), [`SENSOR_INTEGRATION.md`](SENSOR_INTEGRATION.md) §3b, S6).
 FIFO + öz-test uyarımı da aynı gün kartta çalıştı: yayımlanan demo çekimi `TINY_AERO_IMU_READ_MODE=fifo` ile yapıldı
 ve 609 pencerede geçersiz 0 verdi (`poll` kipli ilk çekimde 236; tek oturum,
-[`OZET.md`](../benchmarks/o1_2026-12-14/OZET.md)). Varsayılan yine `poll`'dur. Testi tekrarlamak için:
+[`OZET.md`](../benchmarks/o1_2026-12-14/OZET.md)). O gün varsayılan `poll` kaldı; 2026-12-17'de yoklama kipi 45,9 dk
+dinlenmede pencerelerin %4,0'ını geçersiz kıldı ([`benchmarks/o1_2026-12-17/OZET.md`](../benchmarks/o1_2026-12-17/OZET.md)),
+bu yüzden varsayılan `fifo` yapıldı. Testi tekrarlamak için (`--imu-read-mode fifo` artık varsayılanla aynıdır):
 ```bash
 # takım klasöründen; çift tırnak: $PWD ve $HOME sudo'dan önce, kullanıcının değerleriyle açılır
 sudo bash -c "set +u; source /opt/t3-edgeai-env; export PYTHONPATH=$PWD/src;

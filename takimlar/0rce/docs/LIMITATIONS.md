@@ -45,11 +45,17 @@
    yaklaşık −3,25'te doyuyor. Bu durum INT16'da ve kırpma ayarı kapatıldığında da sürüyor. Sınıf kararını nadiren
    etkiliyor (test argmax uyumu 0,983, F1 farkı ≈0,00005, yani 0,005 yüzde puanı). Gerçek O1'de de aynı kartta TIDL
    ↔ CPU argmax uyumu 0,9833, en büyük logit farkı 3,03 (`benchmarks/o1_2026-12-11/resmi_calistir/ozet.json`).
-7. **Sensör okuma.** Varsayılan kipte (`poll`) sürücü veri-hazır kesmesi ya da FIFO yerine 375 Hz'de yoklama
-   yapar. Okuma ayrı iş parçacığında, sınırlı kuyrukla yapılır. Gerçek O1'deki etkisi ölçüldü: md. 28. Donanım
-   FIFO okuma kipi isteğe bağlıdır (`--imu-read-mode fifo` / `TINY_AERO_IMU_READ_MODE`) ve kartta 240 s'lik testle
-   doğrulandı; FIFO + öz-test uyarımı da 2026-12-14 demo çekiminde kartta çalıştı (tek oturum). FIFO isteğe bağlı kalır,
-   varsayılan `poll`'dur ([SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §3b).
+7. **Sensör okuma.** 2026-12-18'den beri varsayılan okuma kipi ICM-20948 donanım FIFO'sudur
+   ([ADR-0034](adr/0034-fifo-default-read-mode.md)); yoklama kipi (`poll`, 375 Hz'de zamanlayıcıyla okuma) isteğe
+   bağlı kalır (`--imu-read-mode poll` / `TINY_AERO_IMU_READ_MODE=poll`). Okuma ayrı iş parçacığında, sınırlı kuyrukla
+   yapılır. Yoklama kipinin gerçek O1'deki etkisi: md. 28. FIFO varsayılanı kartta **yalnızca ADR-0034'te listelenen
+   koşularla** doğrulandı (2026-12-14…17 FIFO dinlenme koşuları, toplam ≈ 3.356 s, geçersiz pencere 0; FIFO + öz-test
+   tek oturum); ön kayıtlı kabul protokolü (ADR-0029 kapısı FIFO ile yeni koşu + 30 dk dinlenme öğren-izle,
+   `scripts/board_fifo_default_check.sh`) **henüz koşulmadı**. Bilinen FIFO riskleri: koşu ortası FIFO
+   sıfırlamaları (375 Hz'de 100 s'de ≈ 0,27, oturumlar arası 0–0,67; nedeni belirlenmedi, md. 8)
+   ve kartta yalnızca 8 × 120 s denenmiş hız arızası işleme. ADR-0029 K3 her `window_reset`'i alarm saydığından tek
+   bir FIFO sıfırlaması o kapıyı FIFO ile de kaldırabilir (ADR-0034 "Bağlam"). Protokol KALDI verirse varsayılan
+   önceden yazıldığı gibi `poll`'a geri alınır ([SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §3b).
 8. **Sensör zinciri farkı.** Eğitim verisi ArduPilot'un filtrelediği IMU loglarından geliyor (ivme 20 Hz, jiro
    46 Hz); kartta ICM-20948 DLPF'si (ivme 23,9 Hz, jiro 51,2 Hz) yakın bant genişliğine ayarlandı ama filtre
    türleri farklıdır. Modelin en çok dayandığı ~100 Hz bileşeni her iki zincirde de durdurma bandındadır, yani
@@ -209,11 +215,14 @@
    görülemezdi (`benchmarks/o1_2026-12-11/dayaniklilik_15dk/`). Düzeltme olan ICM-20948 donanım FIFO okuma kipi
    (`--imu-read-mode fifo` / `TINY_AERO_IMU_READ_MODE`) 2026-12-14'te aynı koşulda kartta denendi: 240 s'de 2812
    pencere, geçersiz pencere 0, etkin hız 376,6 Hz, yanlış alarm 0 (`benchmarks/o1_2026-12-14/dayaniklilik_fifo/`).
-   Sınırlar: FIFO testi 15 dk değil 240 s sürdü; FIFO isteğe bağlı kalır, varsayılan `poll`'dur; FIFO + öz-test
+   Sınırlar: FIFO testi 15 dk değil 240 s sürdü; o tarihte FIFO isteğe bağlı kaldı (2026-12-18'den beri varsayılan,
+   ADR-0034); FIFO + öz-test
    uyarımı kartta yalnızca bir oturumda (2026-12-14 demo çekimi) çalıştırıldı: 609 pencerede geçersiz 0 (aynı gün `poll`
    kipli ilk çekimde 236; `benchmarks/o1_2026-12-14/demo_cekim/take_193452.txt`, `take_183342.txt`). Yayımlanan demo
-   videosu bu FIFO çekimidir; `src/tiny_aero/cli.py` açıkça `fifo` istenmedikçe yine `poll` kullanır
-   ([SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §3b).
+   videosu bu FIFO çekimidir ([SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §3b). 2026-12-17'de yoklama kipi bir
+   kez daha uzun koşuldu: 45,9 dk dinlenme öğren-izle koşusunda 31.640 pencerenin 1.269'u (%4,0) geçersiz, 318
+   `SENSOR_INVALID` olayı (sürücü: kayıp 20.246, geç 20.019, yinelenen 66.431) ve ADR-0029 kapısı aynı nedenle K3'te
+   KALDI (`benchmarks/o1_2026-12-17/OZET.md`). Bunun üzerine 2026-12-18'de varsayılan `fifo` yapıldı (ADR-0034, md. 7).
 29. **Bu küçük modelde TIDL CPU'dan hızlı değil ve canlı hatta CPU'yu boşaltmıyor.** Gerçek O1'de model tek başına TIDL ile
    1,37 ms, Cortex-A53 CPU ile 1,06 ms (2000 tekrar); 30 s canlı izlemede süreç TIDL ile tek çekirdeğin %44,1'ini, CPU
    arka ucuyla %40,9'unu kullandı. TIDL'e veri aktarma ve çağrı maliyeti ≈24 bin parametrelik (ONNX) modelin hesabından

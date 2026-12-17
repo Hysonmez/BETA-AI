@@ -85,8 +85,8 @@ jüri modeli (~0,94 MMAC) bunun altında (aşağıda "Ön kayıtlı ek çalışm
 **15 dakikalık O1 dayanıklılık testi.** 907,5 s, 337.568 örnek, etkin örnekleme hızı 372,0 Hz (beklenen 375; ~%0,8
 örnek kaçtı). Dakika başına çıkarım ortalaması 1,73–1,75 ms (ısınma ya da kayma yok), uçtan uca p95 15,5 ms, RSS
 sabit 59,8 MB, yanlış anomali alarmı 0. **255 pencere (%2,4) `timestamp_gap` ile geçersiz**; 54 kısa SENSOR_INVALID
-bölümü. Neden: varsayılan `poll` kipinde sürücü sensörü donanım FIFO'su olmadan zamanlayıcıyla yokluyor. İsteğe
-bağlı donanım FIFO okuma kipi (`--imu-read-mode fifo` / `TINY_AERO_IMU_READ_MODE`) 2026-12-14'te kartta denendi:
+bölümü. Neden: o zamanki varsayılan `poll` kipinde sürücü sensörü donanım FIFO'su olmadan zamanlayıcıyla yokluyor.
+Donanım FIFO okuma kipi (o tarihte isteğe bağlı; 2026-12-18'den beri varsayılan, ADR-0034) 2026-12-14'te kartta denendi:
 240 s'de geçersiz pencere 0 (aşağıda "O1 oturumu 2026-12-14"; [LIMITATIONS.md](LIMITATIONS.md) md. 28,
 [SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §3b).
 

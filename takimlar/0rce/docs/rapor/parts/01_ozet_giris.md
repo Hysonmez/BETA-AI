@@ -189,4 +189,4 @@ EKSİK karar verdi (`benchmarks/o1_2026-12-16/`). Hâlâ doğrulanmayanlar (`doc
 - rakip CPU yükü altında uçtan uca canlı zincirin (sensör okuma → pencere → çıkarım → karar) davranışı ve isteğe
   bağlı çekirdek sabitleme + `SCHED_FIFO`'nun etkisi: ön kayıtlı matris (ADR-0031) 2026-12-16'da kartta koşulmuş,
   ama bir CPU hücresi geçersiz olduğu için karar EKSİK'tir; TIDL sonuçları tek koşudur (Bölüm 4.12 (I));
-- donanım FIFO'lu okumanın 15 dakikalık testi (isteğe bağlı FIFO kipi 2026-12-14'te kartta 240 s'de geçersiz pencere 0 verdi; varsayılan `poll`; FIFO + öz-test uyarımı da 2026-12-14 demo çekiminde kartta çalıştı, 609 pencerede geçersiz 0, tek oturum);
+- donanım FIFO'lu okumanın 15 dakikalık testi (FIFO kipi 2026-12-14'te kartta 240 s'de geçersiz pencere 0 verdi; 2026-12-18'den beri varsayılan okuma kipi `fifo`, ADR-0034, ön kayıtlı kart kabul protokolü henüz koşulmadı; FIFO + öz-test uyarımı da 2026-12-14 demo çekiminde kartta çalıştı, 609 pencerede geçersiz 0, tek oturum);
