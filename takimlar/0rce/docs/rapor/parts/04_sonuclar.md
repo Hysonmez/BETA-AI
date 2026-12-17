@@ -261,6 +261,12 @@ bulundu ve düzeltildi; düzeltilmiş betik aynı oturumda `basarili` verdi.
 | Aynısı, 3 yük süreciyle çekirdekler meşgul | TIDL 1,27 / 1,56 ms; CPU 1,05 / 6,24 ms; süreç CPU'su / çağrı 0,73 ↔ 1,11 ms (tek oturum, kazanç iddiası değildir) | aynı |
 | Demo çekimi, FIFO + öz-test (`take_193452`, 64 s) | Geçersiz pencere 0 / 609; cihaz anomalisi 8 Hz'de 0,29 s, 3 Hz'de 0,28 s sonra; dinlenmede cihaz alarmı yok | `demo_cekim/` |
 
+Yük altındaki yalıtılmış üstünlük (p99 ve çağrı başına süreç CPU'su) ertesi gün ADR-0025 oturumunun jüri modeli
+satırında da görüldü (p99 1,54 ↔ 5,60 ms; süreç CPU'su / pencere 0,74 ↔ 1,03 ms;
+`benchmarks/o1_2026-12-15/tidl_olcekleme/OZET.md`). Canlı hatta (2026-12-17, ADR-0031, yük altında varsayılan hücre)
+ise çıkarım p99 TIDL 3,61 ↔ CPU 2,44 ms ve toplam süreç CPU payı %29,5 ↔ %29,6 ölçüldü
+(`benchmarks/o1_2026-12-17/rt_yuk/OZET.md`); yani C7x canlı hatta ne gecikme ne CPU payı kazancı göstermedi.
+
 ### 4.9 Alan içi istatistiksel sağlamlık (ADR-0020; test verisine dokunulmadı)
 
 Protokol sonuçlardan önce yazıldı (`docs/adr/0020-in-domain-statistical-rigour.md`); test uçuşları ve `test-seti/`
@@ -386,6 +392,8 @@ jüri modeli, `degerlendir.sh` ve çalışma zamanı varsayılanları değişmed
 erişim kartı, kart hareketsiz, tek oturum) kart ölçümü yapıldı (`benchmarks/o1_2026-12-15/`); (B), (D), (F), (G) ve (H) yalnızca
 kart dışındadır. (E) ve 2026-12-16'da eklenen (I) için 2026-12-16'da O1'de (dördüncü oturum, kart hareketsiz) kart
 ölçümü yapıldı (`benchmarks/o1_2026-12-16/`); (G) ve (H)'nin kart adımları o oturumda süre nedeniyle atlandı.
+2026-12-17'de (beşinci oturum, `benchmarks/o1_2026-12-17/`) (G) ve (H) kartta koşuldu, (I) yeniden koşuldu; (E)
+tek deneme kuralı gereği yeniden koşulmadı.
 
 **(A) Eğitim süzgecini kopyalayan sensör zinciri (ADR-0023).** Eğitim verisi ArduPilot'un 2. derece Butterworth
 süzgecinden (ivme 20 Hz, jiroskop 46 Hz) geçmiştir; canlı zincir ise yonganın DLPF'sini kullanır (Bölüm 4.9). İsteğe
@@ -612,7 +620,14 @@ boşluğu durum makinesini zaten `SENSOR_INVALID`'e almıştı. Donma, doyma, ji
 değiştirilmedi; ADR'nin "kart dışı kapı geçmeli" koşulu sağlanmadı. Sınırlar: kesintinin puanlamadaki başlangıcı
 boşluktan sonra teslim edilen ilk örnektir (gerçek etkinleşme ≈ 32 ms öncedir ve arşiv günlüklerinde yoktur); arşiv
 dosyaları koşuların commit'ini kaydetmez; kartta 600 s'lik temiz dinlenme kanıtı FIFO kipindedir, kart betiği ise
-yoklama kipini kullanır. Kart koşusu (`scripts/board_sensor_fault_check.sh`, ~8 dk) **yapılmadı** (2026-12-16 oturumunda süre nedeniyle atlandı).
+yoklama kipini kullanır. Kart koşusu (`scripts/board_sensor_fault_check.sh`, ~8 dk) 2026-12-16 oturumunda süre nedeniyle atlandı.
+
+**Kart koşusu (O1, 2026-12-17): KALDI.** K1 4/4, K2 4/4, K4 geçti: dört simüle arızanın dördü gerçek IMU akışında
+beklenen nedenle yakalandı (jiroskop bayrağı eşik geçişinden 4,509 s sonra), her birinden sonra 1 pencerede dönüş.
+K3 önce / sonra kaldı: 141 / 27 geçersiz pencere, 36 / 7 `SENSOR_INVALID` olayı (`timestamp_gap`; koşu boyunca
+sürücü 4.751 örnek kaybı saydı, FIFO sıfırlama 0). Ön değerlendirme: betiğin okuma kipi (FIFO değil) örnek kaçırıyor;
+kesin neden incelenmedi. Kural gevşetilmedi.
+*Kaynak: `benchmarks/o1_2026-12-17/sensor_ariza/karar.json`, `benchmarks/o1_2026-12-17/OZET.md`.*
 
 **(H) Dinlenmede sensörler arası tutarlılık (ADR-0030; kart dışı, olumsuz sonuç).** İsteğe bağlı `ConsistencyMonitor`
 (`TINY_AERO_CONSISTENCY=1`, varsayılan kapalı; yalnızca ek `health` çıktısı ve pano kartı; sınıflandırıcı, durum
@@ -642,10 +657,11 @@ dinlenme saymadığı için ön kayıtlı kapsama koşulu sağlanmadı. Kapı de
 Sınırlar: kart kaydında sıcaklık yoktur, doğrulama verisinde sıcaklık aralığı < 1 °C'dir; bu yüzden sıcaklıkla ilişkili
 bias dalı gerçek veride hiç çalışmadı. Kart ham dinlenmesi yalnızca 60 s'dir; taban bir kez öğrenilir, uzun dinlenmede
 ısınma kayması ölçülmedi. Kart betiği (`scripts/board_consistency_check.sh`, ~9 dk, en çok 10, isteğe bağlı; ADR-0030 kararına
-girmez) koşulmadı; ARM64 kuru çalıştırması SİMÜLASYON etiketlidir. Yalnızca doğrulama bölmesi ve önceden kaydedilmiş
+girmez) 2026-12-16'ya kadar koşulmadı; ARM64 kuru çalıştırması SİMÜLASYON etiketlidir. 2026-12-17'de kartta koşuldu
+(bilgi): 480 s dinlenmede 0 bayrak, yerçekimi normu 1,016 g, eğim 0,03° (`benchmarks/o1_2026-12-17/tutarlilik/ozet.json`). Yalnızca doğrulama bölmesi ve önceden kaydedilmiş
 kart dinlenme dosyaları kullanıldı, test verisi okunmadı.
 
-**(I) Yük altında uçtan uca gerçek zamanlılık (ADR-0031; ön kayıt; kart kararı EKSİK).** Kartta bugüne kadar
+**(I) Yük altında uçtan uca gerçek zamanlılık (ADR-0031; ön kayıt; kart kararı 2026-12-16 EKSİK, 2026-12-17 yeniden koşu GEÇTİ).** Kartta bugüne kadar
 yalıtılmış çıkarım boşta ve yük altında (Bölüm 4.8) ve canlı akış rakip CPU yükü olmadan ölçüldü. Gerçek bir İHA
 bilgisayarında izleme süreci tek başına çalışmaz; yük altında okuyucu geç uyanırsa donanım FIFO'su taşar, örnek
 çizelgesinde boşluk oluşur ya da karar gecikir. `live`'a isteğe bağlı bayraklar eklendi: `--cpu-affinity` (çekirdek
@@ -686,3 +702,20 @@ denetimi dolaylı yakalar; ekleme yeni ön kayıt ister. Oturumdan sonra (2026-1
 (16 / 17 düşen örnek; R1 yalnızca yük + RT hücrelerine uygulanır). Bilinen sınır (ön kayıtta yazıldı): yük çıkarım
 çekirdeğini boş bıraktığından R4 RT'nin zarar vermediğini sınar, kazancını değil; yükün tüm çekirdekleri kapsadığı ağır
 senaryo bu matriste yoktur. Sonuç ne olursa olsun RT varsayılan olmaz (root ya da `CAP_SYS_NICE` ister).
+
+**Yeniden koşu (O1, 2026-12-17): GEÇTİ.** Aynı betik, matris ve kural; kod `52240e5` (çerçeve hızı denetimi dahil).
+8/8 hücre geçerli; iki arka uçta R1–R4 geçti; bütün hücrelerde geçersiz pencere, FIFO sıfırlaması ve son tarih
+kaçırma 0. Bu yeni bir koşudur; 2026-12-16 kararı (EKSİK) değişmez.
+
+| Hücre (yük altında) | Pencere gecikmesi p50 / p99 / max (ms) | Uçtan uca p99 (ms) | Çıkarım p99 (ms) |
+|---|---|---|---|
+| TIDL, varsayılan | 10,24 / 16,78 / 40,72 | 36,41 | 3,61 |
+| TIDL, sabit + RT 50 | 9,92 / 11,66 / 14,59 | 34,03 | 1,83 |
+| CPU, varsayılan | 9,75 / 14,64 / 37,05 | 35,36 | 2,44 |
+| CPU, sabit + RT 50 | 9,52 / 11,14 / 12,14 | 33,62 | 1,49 |
+
+*Kaynak: `benchmarks/o1_2026-12-17/rt_yuk/karar.json`, `OZET.md`.*
+
+R4: TIDL 11,66 ≤ 16,78 + 1,68 = 18,46 ms; CPU 11,14 ≤ 14,64 + 1,46 = 16,10 ms. Canlı hatta yük altında çıkarım p99
+TIDL'de CPU'dan yüksek (3,61 ↔ 2,44 ms), süreç CPU payı hücrelerde %28,9–29,7; yani gerçek zamanlılığı koruyan
+arka uç değil sabitleme + RT'dir. Sınırlar aynıdır: tek koşu, tek kart; R4 kazancı değil zarar vermemeyi sınar.

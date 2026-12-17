@@ -176,6 +176,14 @@ aşıp aşmadığı bilinmiyor (B2 vekili 10 dk'da en çok 0,13 °/s gösteriyor
 açılabilir; kart koşusu için `scripts/board_consistency_check.sh` hazır (ARM64 kapsayıcısında `--dry-run` geçti,
 çıktısı SİMÜLASYON olarak etiketli).
 
+### Kart koşusu (2026-12-17; bilgi, karara girmez)
+
+Gerçek O1, kart hareketsiz, enjeksiyon yok, `scripts/board_consistency_check.sh` (`scripts/board_pending.sh`
+içinden); kanıt [`benchmarks/o1_2026-12-17/tutarlilik/`](../../benchmarks/o1_2026-12-17/tutarlilik/OZET.md)
+(`ozet.json`, `simulated: false`). 480 s dinlenmede bayrak açılışı 0; son görüntüde yerçekimi normu 1,016 g, eğim
+0,03°, jiroskop artığı 0,024 °/s; son pencerede kalıp sıcaklığı 40,2 °C, bias ↔ sıcaklık etiketi
+`kararli` (izleyicinin sıcaklık aralığı 1,15 °C; sıcaklık dalı yine anlamlı bir aralık görmedi). Ön kayıt gereği bu koşu yukarıdaki olumsuz kararı değiştirmez.
+
 ### Bilinen tasarım sınırları (değerlendirmeden sonra yazıldı; davranış ve eşikler değiştirilmedi)
 
 - **Taban bir kez öğrenilir.** `n0` ve `b0` açılıştan sonraki ilk 3 s dinlenmeden alınır ve bir daha yenilenmez.

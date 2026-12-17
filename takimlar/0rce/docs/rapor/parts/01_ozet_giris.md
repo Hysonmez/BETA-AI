@@ -36,14 +36,17 @@ Kart denetimindeki sorunlara yönelik sensör
 zinciri v2 simülatörde v1 ile birebir aynı çıkışı verir, ama 2026-12-16 kart denetimini de geçememiştir: 600 s'de
 6 FIFO sıfırlaması ve `dlpf`'ye göre +15,82 puan süreç CPU'su (sınır +10); varsayılan `dlpf` kalmıştır (ADR-0027). Canlı IMU akışına yazılımda simüle sensör arızası ekleyen yol benzetilmiş ICM-20948 ile (gerçek IMU verisi kullanılmadan) benzeticide ön kayıtlı kapıyı
 geçmiş, ARM64 konteynerdeki gerçek zamanlı kuru çalıştırmada ana makine zamanlamasından gelen zaman damgası boşlukları
-yüzünden kalmıştır; kart adımı 2026-12-16 oturumunda süre nedeniyle atlanmıştır (ADR-0029). İsteğe bağlı dinlenme tutarlılık izleyicisi ölçülebildiği yerde
+yüzünden kalmıştır; 2026-12-17'de kartta da kalmıştır: dört simüle arızanın dördü doğru nedenle yakalanmış, ama dinlenmede örnek kaybından gelen zaman damgası boşlukları yanlış sensör alarmı vermiştir (ADR-0029). İsteğe bağlı dinlenme tutarlılık izleyicisi ölçülebildiği yerde
 yanlış bayrak vermemiş ve 40 enjeksiyonun 40'ını yakalamıştır, ama ön kayıtlı üç IMU kapsama koşulu sağlanmadığı için
 sonuç olumsuzdur; izleyici varsayılan olarak kapalıdır (ADR-0030). Yük altında uçtan uca gerçek zamanlılık için
 isteğe bağlı çekirdek sabitleme ve `SCHED_FIFO` eklenmiş, bunu kartta CPU yükü altında ölçen matris ön kayda
 alınmış ve 2026-12-16'da koşulmuştur: TIDL'de dört kural da geçmiştir (yük altında pencere gecikmesi p99 RT ile
 11,62 ms, varsayılanda 28,60 ms), ama CPU'nun bir gerekli hücresi geçersiz olduğu için ön kayıtlı karar EKSİK'tir,
 yani sonuç yoktur (ADR-0031). Aynı oturumda resmî koşu yine `basarili` olmuş ve önceki O1 koşusuyla dosya dosya
-aynı çıkmıştır (480/480; ADR-0032).
+aynı çıkmıştır (480/480; ADR-0032). 2026-12-17'deki yeniden koşu ise aynı kurallarla GEÇTİ kararı vermiştir (8/8 hücre
+geçerli; yük altında pencere gecikmesi p99 TIDL 16,78 → 11,66 ms, CPU 14,64 → 11,14 ms, varsayılan → sabitleme + RT);
+2026-12-16 kararı değişmez. Aynı gün resmî koşu beşinci kez aynı sonucu vermiş, hareketsiz kartta 45,9 dakikalık
+öğren-izle koşusunda anomali olayı görülmemiştir (pencerelerin %4,0'ı ise örnek kaybı yüzünden `SENSOR_INVALID`).
 
 ### 1.1 Problem ve motivasyon
 
@@ -174,7 +177,9 @@ klonundan yeniden `basarili` verdi (`commit_disi_degisiklik: false`), FIFO okuma
 kural 2 geçmedi) ve TIDL ölçekleme sondaları (ADR-0025) ölçüldü (`benchmarks/o1_2026-12-15/`). 2026-12-16
 oturumunda resmî betik yine `basarili` verdi ve sonuç karşılaştırıcısına göre 2026-12-14 koşusuyla AYNI çıktı
 (480/480); sensör zinciri v2 kart denetimi (ADR-0027) geçmedi ve yük altında gerçek zamanlılık matrisi (ADR-0031)
-EKSİK karar verdi (`benchmarks/o1_2026-12-16/`). Hâlâ doğrulanmayanlar (`docs/LIMITATIONS.md`, madde 1, 3,
+EKSİK karar verdi (`benchmarks/o1_2026-12-16/`). 2026-12-17 oturumunda resmî betik yine AYNI çıktı, ADR-0031 yeniden
+koşusu GEÇTİ, ADR-0029 kart kapısı KALDI, ADR-0030 kart betiği (bilgi) 0 bayrak verdi ve 45,9 dakikalık yanlış alarm
+ölçümünde anomali olayı 0 oldu (`benchmarks/o1_2026-12-17/`). Hâlâ doğrulanmayanlar (`docs/LIMITATIONS.md`, madde 1, 3,
 8, 10, 14, 28, 32 ve 33):
 
 - sensör filtrelerinin titreşim altındaki gerçek davranışı (kart hareketsizdi; yalnızca öykünme, Bölüm 4.9; eğitim
@@ -184,9 +189,11 @@ EKSİK karar verdi (`benchmarks/o1_2026-12-16/`). Hâlâ doğrulanmayanlar (`doc
   CPU ile tutmamaktadır; eğitilmiş ×2 / ×4 adaylar (ADR-0026, ADR-0028) yalnızca x86 emülasyonunda denetlenmiş ve INT8 uyum
   kuralını geçememiştir, Bölüm 4.12) ve EWMA / CUSUM alarm kiplerinin kartta çalıştırılması (ADR-0024);
 - fiziksel titreşim ya da darbe, gerçek bir İHA üzerinde çalışma;
-- sensör sağlığı katmanının gerçek kart akışında sınanması: simüle arıza enjeksiyonu (ADR-0029) ve dinlenme
-  tutarlılık izleyicisi (ADR-0030) yalnızca kart dışında değerlendirilmiştir, kart betikleri koşulmamıştır (2026-12-16'da süre nedeniyle atlandı; Bölüm 4.12);
+- sensör sağlığı katmanının dinlenmede yanlış sensör alarmı vermemesi: simüle arıza enjeksiyonu (ADR-0029) kartta
+  arızaları doğru nedenle yakaladı ama dinlenme koşulu (K3) kaldı; dinlenme tutarlılık izleyicisi (ADR-0030) kartta
+  yalnızca bilgi amaçlı koşuldu (Bölüm 4.12);
 - rakip CPU yükü altında uçtan uca canlı zincirin (sensör okuma → pencere → çıkarım → karar) davranışı ve isteğe
-  bağlı çekirdek sabitleme + `SCHED_FIFO`'nun etkisi: ön kayıtlı matris (ADR-0031) 2026-12-16'da kartta koşulmuş,
-  ama bir CPU hücresi geçersiz olduğu için karar EKSİK'tir; TIDL sonuçları tek koşudur (Bölüm 4.12 (I));
+  bağlı çekirdek sabitleme + `SCHED_FIFO`'nun etkisi: ön kayıtlı matris (ADR-0031) 2026-12-16'da EKSİK, 2026-12-17
+  yeniden koşusunda GEÇTİ; ama yük çıkarım çekirdeğini boş bıraktığından RT'nin kazancı değil zarar vermediği sınandı
+  ve sonuç tek koşudur (Bölüm 4.12 (I));
 - donanım FIFO'lu okumanın 15 dakikalık testi (isteğe bağlı FIFO kipi 2026-12-14'te kartta 240 s'de geçersiz pencere 0 verdi; varsayılan `poll`; FIFO + öz-test uyarımı da 2026-12-14 demo çekiminde kartta çalıştı, 609 pencerede geçersiz 0, tek oturum);

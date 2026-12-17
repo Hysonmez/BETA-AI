@@ -1,7 +1,8 @@
 # ADR-0029: Canlı sensör arızası enjeksiyonu (ön kayıt)
 
 - Durum: Kabul; sonuç **kısmen olumsuz**: benzeticide (adım 1) GEÇTİ, ARM64 kuru çalıştırmada (adım 2) KALDI
-  (ana makine zamanlamasından gelen dinlenme boşlukları; ayrıntı "Sonuç"). Kart koşusu yapılmadı. Ön kayıt
+  (ana makine zamanlamasından gelen dinlenme boşlukları; ayrıntı "Sonuç"). Kart koşusu 2026-12-17: **KALDI** (K1, K2, K4
+  geçti; K3 dinlenmede `timestamp_gap` yüzünden kaldı; "Sonuç (2026-12-17 kart)"). Ön kayıt
   (2026-12-15): bu belge, kuralı yargılayacak hiçbir koşu (benzetici, kuru çalıştırma, kart)
   yapılmadan önce commit edildi. "Karar" bölümü sonuçlar görüldükten sonra değiştirilmez; sapma olursa "Sonuç"
   bölümündeki "Plandan sapmalar"da gerekçesiyle yazılır.
@@ -152,6 +153,30 @@ Kart dışı, 2026-12-15; dosyalar `benchmarks/dogrulama_2026-12-16/sensor_ariza
 - Kart: yapılmadı (kart yok). Komut hazır: `sudo bash scripts/board_sensor_fault_check.sh`. Kartta yoklama kipinde
   dinlenme yalnızca 20 s'lik koşulardan biliniyor; 120 s'lik fazlarda boşluk olup olmayacağını kart gösterir.
   Adım 2 geçmediği için kart sonucu, geçse bile, "kart dışı kapıdan geçmiş" bir sonuç olarak sunulmaz.
+
+### Sonuç (2026-12-17 kart)
+
+**KALDI** (çıkış 1). Gerçek O1, kart hareketsiz, kod `52240e5`, `scripts/board_sensor_fault_check.sh`
+(`scripts/board_pending.sh` içinden, 7 dk); kanıt [`benchmarks/o1_2026-12-17/sensor_ariza/`](../../benchmarks/o1_2026-12-17/sensor_ariza/OZET.md)
+(`karar.json`), özet [`benchmarks/o1_2026-12-17/OZET.md`](../../benchmarks/o1_2026-12-17/OZET.md). Enjekte arızalar
+yine **simülasyon verisidir** (gerçek IMU örneklerine okunduktan sonra yazılımda eklendi; kaynak `+inject`, günlükte
+`simule`). Kural ve eşikler değiştirilmedi.
+
+| K1 | K2 | K3 önce / sonra | K4 | Karar |
+|---|---|---|---|---|
+| 4/4 | 4/4 | KALDI / KALDI | geçti | **KALDI** |
+
+- K1, K2, K4: dört arızanın dördü zamanında `SENSOR_INVALID` / bayrakla yakalandı (`karar.json`: donma başlangıçtan 0,20 s,
+  kesinti 0,47 s sonra `SENSOR_INVALID`, kesintide ilk pencerede `timestamp_gap`, doyma ilk pencerede `saturation`,
+  jiroskop bayrağı eşik geçişinden 4,509 s sonra, sınır 5,43 s);
+  her arızadan sonra 1 pencerede dönüş.
+- K3: arızalardan önceki 120 s'de 141 geçersiz pencere / 36 `SENSOR_INVALID` olayı, sonraki 120 s'de 27 / 7; neden
+  `timestamp_gap`. Koşu boyunca sürücü 4.751 örnek kaybı, 4.518 geç ve 10.859 yinelenen örnek saydı, FIFO sıfırlama 0.
+  Bu, betiğin kullandığı okuma kipinin (FIFO değil) örnek kaçırmasıyla uyumlu bir ön değerlendirmedir; kesin neden
+  incelenmedi. "Plandan sapmalar"daki inceleme notunun öngördüğü gibi kartta K3 geçmedi.
+- Adım 2 (kuru çalıştırma) geçmediği için bu kart koşusu, K3 geçseydi bile, "kart dışı kapıdan geçmiş" bir sonuç
+  olarak sunulmayacaktı. Kart sonucu enjeksiyon yolunun gerçek IMU akışında doğru nedeni bulduğunu (K1, K2) gösterir;
+  dinlenmede yanlış sensör alarmı olmadığını göstermez.
 
 ### Öğrenilen (sonraki ADR için, bu kararı değiştirmez)
 

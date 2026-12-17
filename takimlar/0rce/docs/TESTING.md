@@ -15,7 +15,7 @@ python -m pytest tests/test_core.py -q -k evaluate_end_to_end
 `tests/conftest.py`, `src/` ve takım kökünü `sys.path`'e ekler; kurulum gerekmez. `torch`/`onnxruntime`
 yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`pytest.importorskip`).
 
-2026-12-17 çıktısı (geliştirme iş istasyonunda, `python -m pytest -q tests`: 914 passed, ICM-20948 FIFO hız arızası düzeltmesi, iki inceleme turu ve README kanıt kutusundan sonra; dosya başına sayılar `--collect-only` ile; tek komutluk tüm denetimler: `bash scripts/quality_gate.sh`):
+2026-12-18 çıktısı (geliştirme iş istasyonunda, `python -m pytest -q tests`: 915 passed, ICM-20948 FIFO hız arızası düzeltmesi, iki inceleme turu, README kanıt kutusu ve 2026-12-17 arşivinde ana makine adının gizlenmesinden sonra; dosya başına sayılar `--collect-only` ile; tek komutluk tüm denetimler: `bash scripts/quality_gate.sh`):
 
 | Dosya | Sonuç |
 |---|---|
@@ -48,7 +48,7 @@ yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`
 | `tests/test_lomo_classical.py` | 8 passed |
 | `tests/test_mavlink.py` | 26 passed |
 | `tests/test_monitor.py` | 6 passed |
-| `tests/test_no_board_hostname.py` | 5 passed |
+| `tests/test_no_board_hostname.py` | 6 passed |
 | `tests/test_ood.py` | 7 passed |
 | `tests/test_profiler.py` | 5 passed |
 | `tests/test_provenance_env.py` | 3 passed |
@@ -67,7 +67,7 @@ yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`
 | `tests/test_stimulus_faults.py` | 17 passed |
 | `tests/test_tidl_scaling.py` | 25 passed |
 | `tests/test_wide_model.py` | 36 passed |
-| **Toplam** (`pytest tests -q`) | **914 passed** |
+| **Toplam** (`pytest tests -q`) | **915 passed** |
 
 ## 2. Envanter
 

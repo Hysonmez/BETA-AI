@@ -1,6 +1,6 @@
 # ADR-0031: Yük altında uçtan uca gerçek zamanlılık: çekirdek sabitleme + SCHED_FIFO (ön kayıt)
 
-- Durum: Ön kayıt; **kart koşusu 2026-12-16: EKSİK** (TIDL R1–R4 geçti, CPU D hücresi geçersiz; "Sonuç"). Bu belge; kod, betikler ve kuralı yargılayacak her koşu
+- Durum: Ön kayıt; **kart koşusu 2026-12-16: EKSİK** (TIDL R1–R4 geçti, CPU D hücresi geçersiz; "Sonuç"); **yeniden koşu 2026-12-17: GEÇTİ** (8/8 hücre geçerli, iki arka uçta R1–R4 geçti; 2026-12-16 kararı değişmez). Bu belge; kod, betikler ve kuralı yargılayacak her koşu
   (kart, ARM64 kapsayıcısı, Mac) yapılmadan **önce** commit edildi. "Karar" bölümü sonuçlar görüldükten sonra
   değiştirilmez; sapma olursa "Sonuç" bölümündeki "Plandan sapmalar"da gerekçesiyle yazılır.
 - İlgili: [ADR-0014](0014-service-mode.md) (canlı akış), [ADR-0025](0025-tidl-scaling.md) ve `scripts/tidl_perf.py`
@@ -195,10 +195,37 @@ sapma olarak "Plandan sapmalar"a yazılır. Varsayılan canlı davranış ve jü
 
 Not (2026-12-17, karar ve kurallar değişmedi): bu oturumda bulunan sürücü kusurları kart dışında düzeltildi ([SENSOR_INTEGRATION.md](../SENSOR_INTEGRATION.md) §6d). Sürücü artık nominalin 1,25 katını aşan FIFO çerçeve hızını ya da 0,5 s'yi aşan zaman çizelgesi öncüsünü sensör arızası sayar (`rate_faults`; FIFO sıfırlaması, `fifo_resets` de artar; algılamadan sonraki veri karantinada geçersiz; 3 ardışık arızada ya da 600 s içinde 3 öncü arızasında `SensorError`, koşu hata ile biter, sürekli 2× hızda simülatörde ≈ 4,6 s'de, sık FIFO taşma sıfırlamasıyla 4,9–12,5 s'de). Yeniden koşuda böyle bir hücre bu yüzden görünür hale gelir (kalıcı arızada koşu hata ile biter ve hücre G kuralıyla geçersiz olur; algılanan geçici arıza `rate_faults`, `fifo_resets` ve geçersiz pencere olarak görünür). Sınırlar (simülatör; [LIMITATIONS.md](../LIMITATIONS.md) md. 33): algılamadan önceki ≈ 0,5–1,8 s'lik veri geçerli kalır, ≈ 0,5 s'den kısa bir 2× geçici hiç algılanmaz, ılımlı kalıcı fazlalıkta etkin eşik 1,25 değil ≈ +%6 (boşaltma 8) / ≈ +%4 (boşaltma 12) öncü sınırıdır. Bunlar ön kayıtlı G1–G6 / R1–R4 metnini değiştirmez ve 2026-12-16 kararı (EKSİK) yeniden puanlanmaz. `rt_load_score.py` `rate_faults` ve `timestamp_reanchors` değerlerini yalnızca bilgi olarak yazar. Düzeltme kartta henüz koşulmadı.
 
+### Sonuç (2026-12-17 kart, yeniden koşu)
+
+**GEÇTİ** (geçerli karar). Gerçek O1, kod `52240e5` (2026-12-17'deki sürücü düzeltmesi dahil),
+`scripts/board_rt_load_check.sh` (`scripts/board_pending.sh` içinden, 16 dk), puanlama `scripts/rt_load_score.py`;
+kanıt [`benchmarks/o1_2026-12-17/rt_yuk/`](../../benchmarks/o1_2026-12-17/rt_yuk/OZET.md), özet
+[`benchmarks/o1_2026-12-17/OZET.md`](../../benchmarks/o1_2026-12-17/OZET.md). Bu, ön kayıtlı G1–G6 / R1–R4 metniyle
+aynen değerlendirilen **yeni bir koşudur**; 2026-12-16 kararı (EKSİK) değiştirilmez ve yeniden puanlanmaz.
+
+| Arka uç | R1 | R2 | R3 (win p99 ≤ 42,67 ms, son tarih kaçırma 0) | R4 |
+|---|---|---|---|---|
+| tidl | geçti | geçti | geçti (11,66 ms) | geçti: Y 11,66 ≤ D 16,78 + 1,68 = 18,46 ms |
+| cpu | geçti | geçti | geçti (11,14 ms) | geçti: Y 11,14 ≤ D 14,64 + 1,46 = 16,10 ms |
+
+- 8/8 hücre geçerli; tüm hücrelerde FIFO sıfırlaması, okuma hatası, düşen örnek, kuyruk taşması ve geçersiz pencere
+  0; son tarih kaçırma 0; `rate_faults` ve `timestamp_reanchors` (bilgi) 0.
+- Yük altında pencere gecikmesi p99 (varsayılan → sabit + RT): tidl 16,78 → 11,66 ms, cpu 14,64 → 11,14 ms; max
+  40,72 → 14,59 / 37,05 → 12,14 ms. Uçtan uca p99: tidl 36,41 → 34,03 ms, cpu 35,36 → 33,62 ms.
+- Bilgi (karara girmez): yük altındaki varsayılan hücreler de R1–R3'ü sağladı; çıkarım p99 yük altında varsayılan
+  hücrede tidl 3,61 ↔ cpu 2,44 ms; süreç CPU payı bütün hücrelerde %28,9–29,7.
+- Yorum sınırları değişmez ("Riskler ve bilinen sınırlar"; [LIMITATIONS.md](../LIMITATIONS.md) md. 33): yük çıkarım çekirdeğini
+  boş bıraktığından R4 RT'nin zarar vermediğini sınar, kazancını değil; tek koşu, tek kart; 2026-12-16'da görülen
+  ≈ 2 kat çerçeve hızı bu koşuda görülmedi, nedeni hâlâ bilinmiyor.
+
 ### Plandan sapmalar
 
-- Yok. Kart koşusu ön kayıttaki betik ve matrisle yapıldı; ADR-0029 ve ADR-0030 adımları aynı oturumda süre
+- 2026-12-16: yok. Kart koşusu ön kayıttaki betik ve matrisle yapıldı; ADR-0029 ve ADR-0030 adımları aynı oturumda süre
   nedeniyle atlandı (bu ADR'yi etkilemez).
+- 2026-12-17 yeniden koşusu: aynı betik, matris ve kural. Ölçüm kodu 2026-12-16'dan farklıdır: araya sürücünün
+  çerçeve hızı denetimi ve yeniden çapalama düzeltmesi girdi (yukarıdaki not; nominal hızda çıktı birebir aynı).
+  Önerilen FIFO olay günlüğü betikte açılmaz ve bu koşuda ayrıca açıldığına dair kayıt yoktur. Kurallar ve eşikler
+  değişmedi.
 
 ### Koşudan önce yapılan ön kayıt düzeltmeleri
 

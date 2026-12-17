@@ -146,6 +146,14 @@ kazancı iddiası değildir. Aynı meşgul koşulda TIDL çağrı başına daha 
 gecikmesi daha az saçıldı (std 0,181 ↔ 1,144 ms): hesap C7x'e (14/14 düğüm) gittiği için CPU'daki yük süreçleriyle
 daha az yarışıyor olabilir. Bu tek oturumluk bir gözlemdir; p99 üstünlüğü boşta kartta geçerli değildir (boşta TIDL
 p99 3,229 ↔ CPU 1,147 ms) ve 30 s canlı izlemedeki toplam süreç CPU payında da TIDL kazancı görülmedi (%44,1 ↔ %40,9, yukarıda).
+Sonradan (2026-12-18) eklenen karşılaştırma, yeni ölçüm değildir: ertesi gün ADR-0025 ölçekleme oturumunun jüri modeli
+satırında (aynı araç ailesi, 3 yük süreci) yük altında p99 TIDL 1,5430 ↔ CPU 5,5973 ms, süreç CPU'su / pencere 0,7402 ↔
+1,0317 ms ölçüldü, yani yalıtılmış ölçümdeki yük altı üstünlük iki oturumda görüldü
+([`o1_2026-12-15/tidl_olcekleme/OZET.md`](../benchmarks/o1_2026-12-15/tidl_olcekleme/OZET.md)). Canlı hatta ise
+(ADR-0031 yeniden koşusu, 2026-12-17, yük altında varsayılan hücre) çıkarım p99 TIDL 3,61 ↔ CPU 2,44 ms ve toplam süreç
+CPU payı %29,5 ↔ %29,6 çıktı; yalıtılmış p99 üstünlüğü canlı hatta görülmedi
+([`o1_2026-12-17/rt_yuk/OZET.md`](../benchmarks/o1_2026-12-17/rt_yuk/OZET.md)). Hepsi bir arada: README "Hızlandırıcı
+neden önemli?".
 
 **Demo videosu çekimleri** (`demo_cekim/`, özet `OZET.md`): arka uç TIDL, kaynak `icm20948-spi+selftest`, uyarım
 öz-testtir (simüle). Yayımlanan video son çekimdir (`take_193452.*`, okuma kipi `fifo`; öz-test oranı ivme 478,5 /
@@ -154,6 +162,24 @@ uyarım kapanınca bitti; dinlenmede cihaz alarmı yok; ortalama çıkarım 1,79
 (`take_183342.*`) `poll` kipindeydi (o sırada öz-test uyarımı yalnızca bu kipte çalışıyordu): 609 pencerenin 236'sı
 "sensör geçersiz", cihaz anomalisi 0,87 / 1,02 s sonra, ortalama çıkarım 1,92 ms. FIFO + öz-test tek oturumda sınandı.
 
+## O1 oturumu 2026-12-17 (`benchmarks/o1_2026-12-17/`)
+
+Beşinci gerçek O1 oturumu (uzaktan erişim, kart masada hareketsiz; repo `main` `52240e5`; özet
+[`OZET.md`](../benchmarks/o1_2026-12-17/OZET.md)). Resmî `olcum/calistir.py` (TIDL) `basarili`, macro F1 0,949904,
+`commit_disi_degisiklik: false`; ADR-0032 karşılaştırıcısı 2026-12-14 referansıyla **AYNI** (480/480, model SHA'ları
+eşleşiyor; `resmi_calistir/karsilastirma.txt`). ADR-0031 yeniden koşusu **GEÇTİ**, ADR-0029 kart kapısı **KALDI**,
+ADR-0030 (bilgi) 0 bayrak (ayrıntılar aşağıda ilgili ADR paragraflarında).
+
+**Yanlış alarm ölçümü (öğren-izle, ADR-0009 katmanı; bu oturumda eklendi, ön kayıtlı bir kural değildir).** 60 s
+öğrenme (`--ignore-idle-gate`; kart tamamen hareketsiz olduğundan ilk deneme taban üretmedi, `learn.txt` ikinci
+denemedir), ardından 2.754 s (45,9 dk) `live --baseline`, TIDL: 31.640 pencere, anomali olayı (SUSPECTED_ANOMALY /
+DEVICE_ANOMALY) **0**, yeni bölüm 0, sağlık indeksi 100; 0 olay için %95 üst sınır ≈ 3,9 / saat. Aynı koşuda 318
+`SENSOR_INVALID` olayı ve 1.269 geçersiz pencere (%4,0): örnek kaybı / zaman damgası boşluğu (sürücü: kayıp 20.246, geç
+20.019, yinelenen 66.431, FIFO sıfırlama 0, hız arızası 0). Bunlar sensör geçerlilik bayraklarıdır, anomali alarmı
+değildir, ama sahada kullanıcıya görünür. Çıkarım p99 2,35 ms, uçtan uca p99 23,8 ms, en yüksek RSS 60,8 MB.
+Hareketsiz kart en kolay durumdur; titreşen gerçek bir makinedeki yanlış alarm oranını göstermez
+(`yanlis_alarm/izle.jsonl.gz`, `izle_konsol.txt`).
+
 ## Ön kayıtlı ek çalışmalar (2026-12-15)
 
 Sekizi de ön kayıtlıdır (ADR-0028, ADR-0026'nın olumsuz sonucundan sonra tasarlanmış bir takiptir), test uçuşlarını
@@ -161,7 +187,9 @@ ve `test-seti/`'ni kullanmaz, jüri modelini ve varsayılanları değiştirmez. 
 O1'de kart ölçümü yapıldı (`benchmarks/o1_2026-12-15/`); ADR-0024, ADR-0026 ve ADR-0028
 yalnızca kart dışındadır; ADR-0029 ve ADR-0030 (şimdilik) yalnızca kart dışındadır. ADR-0027 (sensör zinciri v2)
 ve 2026-12-16'da eklenen ADR-0031 (yük altında gerçek zamanlılık) 2026-12-16'da O1'de koşuldu
-(`benchmarks/o1_2026-12-16/`): ADR-0027 geçmedi, ADR-0031 EKSİK (bölümün sonunda).
+(`benchmarks/o1_2026-12-16/`): ADR-0027 geçmedi, ADR-0031 EKSİK (bölümün sonunda). 2026-12-17'de O1'de
+(`benchmarks/o1_2026-12-17/`) ADR-0031 yeniden koşuldu ve GEÇTİ (2026-12-16 kararı değişmez), ADR-0029 kart kapısı
+KALDI, ADR-0030 kart betiği (bilgi) 0 bayrak verdi; ADR-0027 tek deneme kuralı gereği yeniden koşulmadı.
 
 **Yazılım sensör zinciri (ADR-0023; `benchmarks/dogrulama_2026-12-16/dlpf_zincir.json`).** "Yerine koyma"
 öykünmesinde (doğrulama pencereleri, dondurulmuş jüri ONNX'i, CPU FP32) gerçek veri F1 (2 sınıf); zincirsiz referans
@@ -333,8 +361,15 @@ dinlenmede önce 10 / sonra 27 geçersiz pencere (`timestamp_gap`). Kesinti K1'i
 Notlar: kesinti başlangıcı, boşluktan sonra teslim edilen ilk örnektir (gerçek etkinleşme ≈ 32 ms önce; arşiv
 günlüklerinde yok); 600 s'lik kart dinlenme kanıtı FIFO kipindedir, kart betiği yoklama kipini kullanır; arşiv
 dosyaları koşunun commit'ini kaydetmez. Kart koşusu (`sudo bash scripts/board_sensor_fault_check.sh`, ~8 dk, kart
-hareketsiz, yoklama kipi, TIDL) **yapılmadı**; ARM64 adımı geçmediği için kart sonucu "kart dışı kapıdan geçmiş"
+hareketsiz, yoklama kipi, TIDL) 2026-12-16'da yapılmadı; ARM64 adımı geçmediği için kart sonucu "kart dışı kapıdan geçmiş"
 diye sunulmaz.
+
+**Kart sonucu (2026-12-17, `benchmarks/o1_2026-12-17/sensor_ariza/`): KALDI.** K1 4/4, K2 4/4, K4 geçti: dört
+simüle arızanın dördü gerçek IMU akışında beklenen nedenle yakalandı (jiroskop bayrağı eşik geçişinden 4,509 s sonra),
+her birinden sonra 1 pencerede dönüş. K3 önce / sonra KALDI: 141 / 27 geçersiz pencere, 36 / 7 `SENSOR_INVALID` olayı
+(`timestamp_gap`); koşu boyunca sürücü 4.751 örnek kaybı, 4.518 geç, 10.859 yinelenen örnek saydı, FIFO sıfırlama 0.
+Ön değerlendirme: betiğin okuma kipi (FIFO değil) örnek kaçırıyor; kesin neden incelenmedi. Kural gevşetilmedi
+([`o1_2026-12-17/OZET.md`](../benchmarks/o1_2026-12-17/OZET.md)).
 
 **Dinlenmede sensörler arası tutarlılık (ADR-0030; `benchmarks/dogrulama_2026-12-16/tutarlilik/`, kart dışı). Sonuç
 olumsuz.** İsteğe bağlı `ConsistencyMonitor` (`TINY_AERO_CONSISTENCY=1`; varsayılan kapalı; yalnızca ek çıktı ve pano
@@ -355,9 +390,11 @@ Karar ön kayıtlı kurala göre **olumsuz**: dağıtılmış dinlenme kapısı 
 RMS ≈ 0,08–0,09 m/s², kapı 0,060) dinlenme saymadığı için kapsama koşulu sağlanmadı; kapı değiştirilmedi. Sıcaklık
 dalı (`sicaklik_iliskili`) gerçek veride hiç çalışmadı (kart kaydında sıcaklık yok, doğrulama verisinde aralık
 < 1 °C). Kart betiği (`scripts/board_consistency_check.sh`, ~9 dk, en çok 10, isteğe bağlı; ARM64 kuru çalıştırması
-SİMÜLASYON etiketli) kartta **koşulmadı**. Yalnızca doğrulama bölmesi ve kart dinlenme kayıtları kullanıldı.
+SİMÜLASYON etiketli) 2026-12-16'ya kadar kartta koşulmadı. Yalnızca doğrulama bölmesi ve kart dinlenme kayıtları kullanıldı.
+2026-12-17'de kart betiği koşuldu (bilgi, karara girmez; `benchmarks/o1_2026-12-17/tutarlilik/ozet.json`): 480 s
+dinlenmede 0 bayrak açılışı, yerçekimi normu 1,016 g, eğim 0,03°.
 
-**Yük altında uçtan uca gerçek zamanlılık (ADR-0031; ön kayıt; kart koşusu 2026-12-16: EKSİK).** Soru: başka süreçler CPU'yu meşgul
+**Yük altında uçtan uca gerçek zamanlılık (ADR-0031; ön kayıt; kart koşusu 2026-12-16: EKSİK; yeniden koşu 2026-12-17: GEÇTİ).** Soru: başka süreçler CPU'yu meşgul
 ederken canlı zincir (FIFO kipi okuma → pencere → çıkarım → karar) sensör örneği kaybeder mi, pencere geçersizleşir
 mi, son tarihi kaçırır mı; isteğe bağlı çekirdek sabitleme + `SCHED_FIFO` (`live --cpu-affinity C --rt-priority 50`)
 bunu korur mu. Matris: {`bosta`, `yuk` (çıkarım çekirdeği dışındaki her çekirdekte bir meşgul döngü)} × {`tidl`,
@@ -387,6 +424,22 @@ hücre yeniden koşulmalıdır. ARM64 Ubuntu 22.04 konteynerinde (simüle IMU, O
 çalıştığını ve RT yolunun Linux ARM64'te uygulandığını gösterir; TIDL hücreleri kart dışında koşamadığından kuru karar
 beklendiği gibi EKSİK'tir ve sayıları burada sonuç olarak yazılmaz. Bilinen sınır: yük çıkarım çekirdeğini boş
 bıraktığı için R4 RT'nin zarar vermediğini sınar, kazancını değil ([`LIMITATIONS.md`](LIMITATIONS.md) md. 33).
+
+**Kart sonucu, yeniden koşu (2026-12-17, `benchmarks/o1_2026-12-17/rt_yuk/`): GEÇTİ.** Aynı betik, matris ve kural;
+kod `52240e5` (sürücü çerçeve hızı denetimi dahil). 8/8 hücre geçerli; TIDL ve CPU'da R1–R4 geçti. Bu yeni bir
+koşudur; 2026-12-16 kararı (EKSİK) değişmez.
+
+| Hücre (yük altında) | win p50 / p99 / max (ms) | e2e p99 / max (ms) | çıkarım p99 (ms) | Son tarih kaçırma | FIFO sıf. / okuma hatası / kayıp |
+|---|---|---|---|---|---|
+| `yuk_tidl_varsayilan` | 10,24 / 16,78 / 40,72 | 36,41 / 64,62 | 3,61 | 0 | 0 / 0 / 0 |
+| `yuk_tidl_rt` | 9,92 / **11,66** / 14,59 | 34,03 / 52,36 | 1,83 | 0 | 0 / 0 / 0 |
+| `yuk_cpu_varsayilan` | 9,75 / 14,64 / 37,05 | 35,36 / 51,10 | 2,44 | 0 | 0 / 0 / 0 |
+| `yuk_cpu_rt` | 9,52 / **11,14** / 12,14 | 33,62 / 50,19 | 1,49 | 0 | 0 / 0 / 0 |
+
+R4: tidl 11,66 ≤ 16,78 + 1,68 = 18,46 ms; cpu 11,14 ≤ 14,64 + 1,46 = 16,10 ms. Boşta hücrelerinde win p99 11,81–13,09 ms;
+bütün hücrelerde geçersiz pencere, FIFO sıfırlaması, `rate_faults` ve `timestamp_reanchors` 0; süreç CPU payı
+%28,9–29,7. 2026-12-16'daki ≈ 2 kat çerçeve hızı bu koşuda görülmedi. Sınırlar aynıdır (tek koşu, tek kart; R4
+kazancı değil zarar vermemeyi sınar).
 
 ## Model boyutu
 
