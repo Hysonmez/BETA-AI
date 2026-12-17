@@ -66,7 +66,7 @@ if _SRC_DIR not in sys.path:
 import cv2
 import numpy as np
 
-from camera import LatestCameraReader, _tune_v4l2_uvc, _v4l2_device_index, open_video_source
+from camera import CameraISPController, LatestCameraReader, Ov5647CsiCapture, _tune_v4l2_uvc, _v4l2_device_index, open_video_source
 from engine import (
     HAS_PYCOCO,
     LOWLIGHT_LUT,
@@ -279,9 +279,12 @@ def run_camera_demo(
     in1_name = sess1.get_inputs()[0].name if sess1 is not None else None
     output_names1 = [o.name for o in sess1.get_outputs()] if sess1 is not None else None
 
+    isp_cfg_path = (Path(snapshot_dir) / "camera_isp.json") if snapshot_dir else None
+    camera_isp = CameraISPController(config_path=isp_cfg_path)
     cap, resolved_cam = open_video_source(
-        camera_src, cam_width=cam_width, cam_height=cam_height, cam_fourcc=cam_fourcc
+        camera_src, cam_width=cam_width, cam_height=cam_height, cam_fourcc=cam_fourcc, isp=camera_isp
     )
+    is_csi_cam = isinstance(cap, Ov5647CsiCapture)
     if cap is None:
         in0 = None
         sess1 = None
@@ -407,6 +410,29 @@ def run_camera_demo(
                 cur_fps = runtime_cfg["display_fps"]
             ok, info = video_recorder.start(fps=cur_fps)
             return {"ok": ok, "file": info if ok else None, "error": None if ok else info}
+        if action == "get_camera_isp":
+            return {"ok": True, **camera_isp.snapshot()}
+        if action == "set_camera_isp":
+            patch = body.get("settings") if isinstance(body.get("settings"), dict) else body
+            persist = bool(body.get("save", False))
+            snap = camera_isp.update(patch, persist=persist)
+            return {"ok": True, "saved": persist, **snap}
+        if action == "apply_camera_preset":
+            pname = str(body.get("preset", "siyah_pist"))
+            persist = bool(body.get("save", False))
+            snap = camera_isp.apply_preset(pname, persist=persist)
+            if snap is None:
+                return {"ok": False, "error": f"Bilinmeyen profil: {pname}"}
+            return {"ok": True, "preset": pname, "saved": persist, **snap}
+        if action == "auto_awb":
+            with runtime_lock:
+                rf = runtime_cfg["latest_raw_frame"]
+                rf_copy = rf.copy() if rf is not None else None
+            snap = camera_isp.auto_awb_from_frame(rf_copy, persist=bool(body.get("save", False)))
+            return {"ok": True, **snap}
+        if action == "reset_camera_isp":
+            snap = camera_isp.reset(persist=True)
+            return {"ok": True, **snap}
         if action == "record_stop":
             if video_recorder is None:
                 return {"ok": False, "error": "Video kayit dizini pasif"}
@@ -617,6 +643,9 @@ def run_camera_demo(
                 if not ret:
                     break
 
+            if not is_csi_cam:
+                frame = camera_isp.apply_to_frame(frame, is_raw_csi=False)
+
             frame_idx += 1
             now_mono = time.monotonic()
             if prev_frame_ts is not None:
@@ -821,6 +850,7 @@ def run_camera_demo(
                         "conf_th": round(cur_conf_th, 2),
                         "hybrid_enabled": cur_hybrid,
                         "bg": bg_calibrator.status_snapshot(now_mono),
+                        "camera_isp": camera_isp.snapshot(),
                         "recording": rec_status,
                         "imu": imu_state,
                         "runway_status": runway_status,

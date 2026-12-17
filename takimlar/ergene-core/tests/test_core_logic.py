@@ -95,5 +95,36 @@ class TestHelpers(unittest.TestCase):
         self.assertEqual((code, label, idx), ("A1", "SOL-UZAK", 0))
 
 
+class TestCameraISPController(unittest.TestCase):
+    def test_geometry_color_presets_and_json_persistence(self):
+        import camera as cam_mod
+
+        with tempfile.TemporaryDirectory() as tmp:
+            cfg_p = Path(tmp) / "camera_isp.json"
+            isp = cam_mod.CameraISPController(config_path=cfg_p)
+            snap = isp.update({"flip_h": True, "rotate_deg": 90, "vibrance": 1.8, "brightness": 10}, persist=True)
+            self.assertTrue(snap["settings"]["flip_h"])
+            self.assertEqual(snap["settings"]["rotate_deg"], 90)
+            self.assertTrue(cfg_p.is_file())
+
+            # Reload from JSON and verify persistence
+            isp2 = cam_mod.CameraISPController(config_path=cfg_p)
+            self.assertTrue(isp2.snapshot()["settings"]["flip_h"])
+            self.assertEqual(isp2.snapshot()["settings"]["rotate_deg"], 90)
+
+            # Frame transform + live metrics check
+            frame = np.full((120, 160, 3), (80, 110, 140), dtype=np.uint8)
+            out = isp2.apply_to_frame(frame, is_raw_csi=False)
+            self.assertEqual(out.shape, (160, 120, 3))
+            self.assertGreater(isp2.snapshot()["metrics"]["luma_mean"], 0.0)
+
+            # Preset + reset
+            p_snap = isp2.apply_preset("yuksek_kontrast", persist=True)
+            self.assertAlmostEqual(p_snap["settings"]["vibrance"], 1.65, places=2)
+            r_snap = isp2.reset(persist=True)
+            self.assertFalse(r_snap["settings"]["flip_h"])
+            self.assertEqual(r_snap["settings"]["rotate_deg"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()

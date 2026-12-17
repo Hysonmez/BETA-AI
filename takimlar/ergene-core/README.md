@@ -19,7 +19,9 @@ Bu proje, Texas Instruments AM67A işlemcili T3 Gemstone O1 kartının 4 TOPS g�
 - **Güç:** USB-C PD (5-9V / 3A)
 - **Demo ortamı:** Pist şeridi maketi, gerçek FOD nesneleri (vida, somun, rondela, tel, el aletleri, plastik parçalar) ve Minimal OS üzerinden tarayıcıyla izlenen yerel ATC Mission Control Web FOD Radar paneli (`http://<o1-ip>:8080`)
 
-![Düzenek](docs/duzenek.jpg)
+| T3 Gemstone O1 + CSI0 OV5647 + Pist Maketi | Genel Atölye Kurulumu ve Canlı Web FOD Radar |
+|---|---|
+| ![Düzenek](docs/duzenek.jpg) | ![Genel Düzenek](docs/duzenek_genel.jpg) |
 
 ## Kurulum ve çalıştırma
 

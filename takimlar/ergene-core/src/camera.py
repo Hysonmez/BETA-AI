@@ -1,4 +1,5 @@
 import glob
+import json
 import os
 import platform
 import re
@@ -16,6 +17,382 @@ try:
     import fcntl
 except ImportError:
     fcntl = None
+
+
+CAMERA_ISP_DEFAULTS = {
+    "flip_h": False,
+    "flip_v": False,
+    "rotate_deg": 0,
+    "digital_zoom": 1.0,
+    "roi_x1": 0.0,
+    "roi_y1": 0.0,
+    "roi_x2": 1.0,
+    "roi_y2": 1.0,
+    "brightness": 0.0,
+    "contrast": 1.0,
+    "gamma": 0.52,
+    "vibrance": 1.55,
+    "awb_r": 1.0,
+    "awb_g": 1.0,
+    "awb_b": 1.0,
+    "temp": 0.0,
+    "auto_exposure": True,
+    "exposure": 900,
+    "analogue_gain": 64,
+    "clahe": 0.0,
+    "sharpen": 0.0,
+    "denoise": 0,
+}
+
+CAMERA_ISP_PRESETS = {
+    "siyah_pist": {
+        "label": "Siyah Pist Varsayılan",
+        "brightness": 0.0,
+        "contrast": 1.0,
+        "gamma": 0.52,
+        "vibrance": 1.55,
+        "awb_r": 1.0,
+        "awb_g": 1.0,
+        "awb_b": 1.0,
+        "temp": 0.0,
+        "auto_exposure": True,
+        "clahe": 0.0,
+        "sharpen": 0.0,
+        "denoise": 0,
+    },
+    "dusuk_isik": {
+        "label": "Düşük Işık",
+        "brightness": 14.0,
+        "contrast": 1.15,
+        "gamma": 0.44,
+        "vibrance": 1.45,
+        "awb_r": 1.0,
+        "awb_g": 1.0,
+        "awb_b": 1.0,
+        "temp": 0.0,
+        "auto_exposure": True,
+        "clahe": 2.2,
+        "sharpen": 0.3,
+        "denoise": 0,
+    },
+    "yuksek_kontrast": {
+        "label": "Yüksek Kontrast Metal",
+        "brightness": 4.0,
+        "contrast": 1.28,
+        "gamma": 0.50,
+        "vibrance": 1.65,
+        "awb_r": 1.0,
+        "awb_g": 1.0,
+        "awb_b": 1.0,
+        "temp": 0.0,
+        "auto_exposure": True,
+        "clahe": 1.8,
+        "sharpen": 0.8,
+        "denoise": 0,
+    },
+    "dogal": {
+        "label": "Doğal",
+        "brightness": 0.0,
+        "contrast": 1.0,
+        "gamma": 0.62,
+        "vibrance": 1.15,
+        "awb_r": 1.0,
+        "awb_g": 1.0,
+        "awb_b": 1.0,
+        "temp": 0.0,
+        "auto_exposure": True,
+        "clahe": 0.0,
+        "sharpen": 0.0,
+        "denoise": 0,
+    },
+}
+
+
+class CameraISPController:
+    """Thread-safe real-time camera ISP & geometry controller with JSON persistence and SIMD hot path."""
+
+    def __init__(self, config_path=None):
+        self._lock = threading.Lock()
+        self._config_path = Path(config_path) if config_path else None
+        self._cfg = dict(CAMERA_ISP_DEFAULTS)
+        self._metrics = {
+            "luma_mean": 0.0,
+            "contrast_std": 0.0,
+            "sharpness": 0.0,
+            "exp_cur": 900,
+            "gain_cur": 64,
+        }
+        self._gamma_lut = None
+        self._gamma_val = None
+        self._ccm = None
+        self._ccm_sig = None
+        self._clahe_obj = None
+        self._clahe_val = None
+        self._metric_tick = 0
+        self._load()
+        self._rebuild_caches_locked()
+
+    def _clamp(self, key, val):
+        if key in ("flip_h", "flip_v", "auto_exposure"):
+            return bool(val)
+        if key == "rotate_deg":
+            v = int(val) % 360
+            return v if v in (0, 90, 180, 270) else 0
+        if key == "digital_zoom":
+            return round(max(1.0, min(2.0, float(val))), 2)
+        if key in ("roi_x1", "roi_y1"):
+            return round(max(0.0, min(0.45, float(val))), 3)
+        if key in ("roi_x2", "roi_y2"):
+            return round(max(0.55, min(1.0, float(val))), 3)
+        if key == "brightness":
+            return round(max(-60.0, min(60.0, float(val))), 1)
+        if key == "contrast":
+            return round(max(0.5, min(2.0, float(val))), 2)
+        if key == "gamma":
+            return round(max(0.35, min(1.20, float(val))), 2)
+        if key == "vibrance":
+            return round(max(0.5, min(2.2, float(val))), 2)
+        if key in ("awb_r", "awb_g", "awb_b"):
+            return round(max(0.6, min(1.6, float(val))), 2)
+        if key == "temp":
+            return round(max(-40.0, min(40.0, float(val))), 1)
+        if key == "exposure":
+            return int(max(40, min(1090, round(float(val)))))
+        if key == "analogue_gain":
+            return int(max(16, min(128, round(float(val)))))
+        if key == "clahe":
+            return round(max(0.0, min(4.0, float(val))), 1)
+        if key == "sharpen":
+            return round(max(0.0, min(2.0, float(val))), 2)
+        if key == "denoise":
+            return int(max(0, min(3, round(float(val)))))
+        return val
+
+    def _rebuild_caches_locked(self):
+        g = float(self._cfg["gamma"])
+        if self._gamma_val != g or self._gamma_lut is None:
+            self._gamma_lut = np.array(
+                [min(255, int(round(((i / 255.0) ** g) * 255.0))) for i in range(256)],
+                dtype=np.uint8,
+            )
+            self._gamma_val = g
+
+        sig = (
+            self._cfg["vibrance"],
+            self._cfg["awb_r"],
+            self._cfg["awb_g"],
+            self._cfg["awb_b"],
+            self._cfg["temp"],
+            self._cfg["contrast"],
+        )
+        if self._ccm_sig != sig or self._ccm is None:
+            s = float(self._cfg["vibrance"])
+            c = float(self._cfg["contrast"])
+            t = float(self._cfg["temp"]) / 100.0
+            rb = float(self._cfg["awb_b"]) * max(0.5, 1.0 - t * 0.55)
+            rg = float(self._cfg["awb_g"])
+            rr = float(self._cfg["awb_r"]) * max(0.5, 1.0 + t * 0.55)
+            sat = np.array(
+                [
+                    [0.0722 * (1.0 - s) + s, 0.7152 * (1.0 - s), 0.2126 * (1.0 - s)],
+                    [0.0722 * (1.0 - s), 0.7152 * (1.0 - s) + s, 0.2126 * (1.0 - s)],
+                    [0.0722 * (1.0 - s), 0.7152 * (1.0 - s), 0.2126 * (1.0 - s) + s],
+                ],
+                dtype=np.float32,
+            )
+            gain = np.diag([rb * c, rg * c, rr * c]).astype(np.float32)
+            self._ccm = (gain @ sat).astype(np.float32)
+            self._ccm_sig = sig
+
+        cl = float(self._cfg["clahe"])
+        if cl > 0.05:
+            if self._clahe_val != cl or self._clahe_obj is None:
+                self._clahe_obj = cv2.createCLAHE(clipLimit=cl, tileGridSize=(8, 8))
+                self._clahe_val = cl
+        else:
+            self._clahe_obj = None
+            self._clahe_val = 0.0
+
+    def _load(self):
+        if self._config_path is None or not self._config_path.is_file():
+            return
+        try:
+            data = json.loads(self._config_path.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                for k, v in data.items():
+                    if k in CAMERA_ISP_DEFAULTS:
+                        self._cfg[k] = self._clamp(k, v)
+        except Exception:
+            pass
+
+    def save(self):
+        if self._config_path is None:
+            return False
+        try:
+            with self._lock:
+                payload = dict(self._cfg)
+            self._config_path.parent.mkdir(parents=True, exist_ok=True)
+            self._config_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
+            return True
+        except OSError:
+            return False
+
+    def snapshot(self):
+        with self._lock:
+            return {
+                "settings": dict(self._cfg),
+                "metrics": dict(self._metrics),
+                "presets": {k: v["label"] for k, v in CAMERA_ISP_PRESETS.items()},
+            }
+
+    def update(self, patch, persist=False):
+        with self._lock:
+            for k, v in (patch or {}).items():
+                if k in CAMERA_ISP_DEFAULTS:
+                    self._cfg[k] = self._clamp(k, v)
+            if self._cfg["roi_x2"] - self._cfg["roi_x1"] < 0.2:
+                self._cfg["roi_x1"], self._cfg["roi_x2"] = 0.0, 1.0
+            if self._cfg["roi_y2"] - self._cfg["roi_y1"] < 0.2:
+                self._cfg["roi_y1"], self._cfg["roi_y2"] = 0.0, 1.0
+            self._rebuild_caches_locked()
+        if persist:
+            self.save()
+        return self.snapshot()
+
+    def apply_preset(self, preset_name, persist=False):
+        preset = CAMERA_ISP_PRESETS.get(str(preset_name))
+        if preset is None:
+            return None
+        patch = {k: v for k, v in preset.items() if k in CAMERA_ISP_DEFAULTS}
+        return self.update(patch, persist=persist)
+
+    def reset(self, persist=True):
+        return self.update(CAMERA_ISP_DEFAULTS, persist=persist)
+
+    def auto_awb_from_frame(self, frame_bgr, persist=False):
+        if frame_bgr is None or frame_bgr.size == 0:
+            return self.snapshot()
+        thumb = frame_bgr[::8, ::8] if (frame_bgr.shape[0] >= 16 and frame_bgr.shape[1] >= 16) else frame_bgr
+        mb, mg, mr = [max(8.0, float(thumb[:, :, i].mean())) for i in range(3)]
+        avg = (mb + mg + mr) / 3.0
+        patch = {
+            "awb_b": avg / mb,
+            "awb_g": avg / mg,
+            "awb_r": avg / mr,
+            "temp": 0.0,
+        }
+        return self.update(patch, persist=persist)
+
+    def set_hw_exposure_metrics(self, exp_cur, gain_cur):
+        with self._lock:
+            self._metrics["exp_cur"] = int(exp_cur)
+            self._metrics["gain_cur"] = int(gain_cur)
+
+    def get_gamma_lut(self):
+        with self._lock:
+            return self._gamma_lut
+
+    def get_exposure_cfg(self):
+        with self._lock:
+            return bool(self._cfg["auto_exposure"]), int(self._cfg["exposure"]), int(self._cfg["analogue_gain"])
+
+    def apply_to_frame(self, bgr, is_raw_csi=False):
+        if bgr is None or bgr.size == 0:
+            return bgr
+        with self._lock:
+            cfg = dict(self._cfg)
+            ccm = self._ccm
+            gamma_lut = self._gamma_lut
+            clahe_obj = self._clahe_obj
+
+        out = bgr
+        # 1) Geometry: ROI crop + digital zoom + rotate + flip
+        h, w = out.shape[:2]
+        x1 = int(round(cfg["roi_x1"] * w))
+        y1 = int(round(cfg["roi_y1"] * h))
+        x2 = int(round(cfg["roi_x2"] * w))
+        y2 = int(round(cfg["roi_y2"] * h))
+        if x1 > 0 or y1 > 0 or x2 < w or y2 < h:
+            if (x2 - x1) >= 64 and (y2 - y1) >= 64:
+                out = out[y1:y2, x1:x2]
+
+        dz = float(cfg["digital_zoom"])
+        if dz > 1.01:
+            zh, zw = out.shape[:2]
+            nw = max(64, int(round(zw / dz)))
+            nh = max(64, int(round(zh / dz)))
+            zx1 = (zw - nw) // 2
+            zy1 = (zh - nh) // 2
+            out = cv2.resize(out[zy1 : zy1 + nh, zx1 : zx1 + nw], (zw, zh), interpolation=cv2.INTER_LINEAR)
+
+        rot = int(cfg["rotate_deg"])
+        if rot == 90:
+            out = cv2.rotate(out, cv2.ROTATE_90_CLOCKWISE)
+        elif rot == 180:
+            out = cv2.rotate(out, cv2.ROTATE_180)
+        elif rot == 270:
+            out = cv2.rotate(out, cv2.ROTATE_90_COUNTERCLOCKWISE)
+
+        fh = bool(cfg["flip_h"])
+        fv = bool(cfg["flip_v"])
+        if fh and fv:
+            out = cv2.flip(out, -1)
+        elif fh:
+            out = cv2.flip(out, 1)
+        elif fv:
+            out = cv2.flip(out, 0)
+
+        # 2) Tone & Color (if not raw CSI, apply gamma LUT when non-neutral; CSI already applied 1-ch Bayer LUT)
+        if not is_raw_csi and abs(float(cfg["gamma"]) - 1.0) > 0.02 and gamma_lut is not None:
+            out = cv2.LUT(out, gamma_lut)
+
+        need_ccm = (
+            abs(float(cfg["vibrance"]) - 1.0) > 0.01
+            or abs(float(cfg["contrast"]) - 1.0) > 0.01
+            or abs(float(cfg["awb_r"]) - 1.0) > 0.01
+            or abs(float(cfg["awb_g"]) - 1.0) > 0.01
+            or abs(float(cfg["awb_b"]) - 1.0) > 0.01
+            or abs(float(cfg["temp"])) > 0.5
+        )
+        if need_ccm and ccm is not None:
+            out = cv2.transform(out, ccm)
+
+        br = float(cfg["brightness"])
+        c = float(cfg["contrast"])
+        offset = br + 128.0 * (1.0 - c)
+        if abs(offset) > 0.5:
+            out = cv2.convertScaleAbs(out, alpha=1.0, beta=offset)
+
+        # 3) Optional local contrast (CLAHE), sharpen, denoise (off by default -> 0ms overhead)
+        if clahe_obj is not None:
+            lab = cv2.cvtColor(out, cv2.COLOR_BGR2LAB)
+            lab[:, :, 0] = clahe_obj.apply(lab[:, :, 0])
+            out = cv2.cvtColor(lab, cv2.COLOR_LAB2BGR)
+
+        sh = float(cfg["sharpen"])
+        if sh > 0.05:
+            blur = cv2.GaussianBlur(out, (0, 0), 1.5)
+            out = cv2.addWeighted(out, 1.0 + sh, blur, -sh, 0)
+
+        dn = int(cfg["denoise"])
+        if dn > 0:
+            ksize = 3 if dn == 1 else 5
+            out = cv2.medianBlur(out, ksize)
+
+        # 4) Lightweight live image quality metrics every 8 frames (<0.2ms)
+        self._metric_tick += 1
+        if self._metric_tick % 8 == 1:
+            th = out[::12, ::12] if (out.shape[0] >= 48 and out.shape[1] >= 48) else out
+            gray = cv2.cvtColor(th, cv2.COLOR_BGR2GRAY)
+            luma = float(gray.mean())
+            std = float(gray.std())
+            sharp = float(cv2.Laplacian(gray, cv2.CV_32F).var())
+            with self._lock:
+                self._metrics["luma_mean"] = round(luma, 1)
+                self._metrics["contrast_std"] = round(std, 1)
+                self._metrics["sharpness"] = round(sharp, 1)
+
+        return out
 
 
 def _tune_v4l2_uvc(dev_path):
@@ -128,7 +505,7 @@ class Ov5647CsiCapture:
         dtype=np.uint8,
     )
 
-    def __init__(self, info, width=1920, height=1080):
+    def __init__(self, info, width=1920, height=1080, isp=None):
         self._info = info
         self._w = int(width)
         self._h = int(height)
@@ -138,6 +515,7 @@ class Ov5647CsiCapture:
         self._exp = 900
         self._gain = 64
         self._frame_cnt = 0
+        self._isp = isp
         self._configure_pipeline()
 
     def _configure_pipeline(self):
@@ -235,15 +613,19 @@ class Ov5647CsiCapture:
         f16 = raw_buf.view(np.uint16).reshape(-1)[: self._w * self._h].reshape(self._h, self._w)
         # Fast C++ NEON uint16 -> uint8 BLC (16) + 10-bit scale, then 1-channel Gamma LUT BEFORE demosaic (3x faster on 1080p)
         f8 = cv2.convertScaleAbs(f16, alpha=0.253, beta=-4.0)
-        cv2.LUT(f8, self._GAMMA_1CH, dst=f8)
+        gamma_lut = self._isp.get_gamma_lut() if self._isp is not None else self._GAMMA_1CH
+        cv2.LUT(f8, gamma_lut, dst=f8)
         # OpenCV naming is inverted vs V4L2 SBGGR -> COLOR_BayerRG2BGR gives true BGR (no R/B swap)
         bgr = cv2.cvtColor(f8, cv2.COLOR_BayerRG2BGR)
-        # Boost raw Bayer color vibrancy/saturation via SIMD cv2.transform (~1.5ms at 1080p)
-        cv2.transform(bgr, self._VIBRANCE_CCM, dst=bgr)
         self._frame_cnt += 1
 
-        # Smooth AE every 8 frames on a tiny thumbnail (<0.1ms) + zero-fork ioctl
-        if self._frame_cnt % 8 == 1:
+        # Hardware exposure / gain control (auto-AE or manual from Web ISP panel)
+        auto_ae, man_exp, man_gain = self._isp.get_exposure_cfg() if self._isp is not None else (True, self._exp, self._gain)
+        if not auto_ae:
+            if abs(man_exp - self._exp) >= 2 or abs(man_gain - self._gain) >= 1:
+                self._exp, self._gain = man_exp, man_gain
+                self._apply_exposure(self._exp, self._gain)
+        elif self._frame_cnt % 8 == 1:
             thumb = bgr[::24, ::24]
             luma = float(thumb.mean())
             if luma < 92.0 or luma > 152.0:
@@ -257,6 +639,12 @@ class Ov5647CsiCapture:
                 if abs(new_exp - self._exp) >= 12 or abs(new_gain - self._gain) >= 8:
                     self._exp, self._gain = new_exp, new_gain
                     self._apply_exposure(self._exp, self._gain)
+
+        if self._isp is not None:
+            self._isp.set_hw_exposure_metrics(self._exp, self._gain)
+            bgr = self._isp.apply_to_frame(bgr, is_raw_csi=True)
+        else:
+            cv2.transform(bgr, self._VIBRANCE_CCM, dst=bgr)
 
         return True, bgr
 
@@ -276,7 +664,7 @@ class Ov5647CsiCapture:
             self._subdev_fd = -1
 
 
-def open_video_source(source, cam_width=1280, cam_height=720, cam_fourcc="auto"):
+def open_video_source(source, cam_width=1280, cam_height=720, cam_fourcc="auto", isp=None):
     src_str = str(source).strip()
     video_exts = {".mp4", ".avi", ".mkv", ".mov", ".webm", ".m4v"}
     if src_str.lower().startswith(("http://", "https://", "rtsp://")):
@@ -297,7 +685,7 @@ def open_video_source(source, cam_width=1280, cam_height=720, cam_fourcc="auto")
         info = _detect_ov5647_csi()
         if info is not None:
             csi_w, csi_h = (1920, 1080) if int(cam_width) >= 1600 else (1296, 972)
-            csi_cap = Ov5647CsiCapture(info, width=csi_w, height=csi_h)
+            csi_cap = Ov5647CsiCapture(info, width=csi_w, height=csi_h, isp=isp)
             if csi_cap.isOpened():
                 print(f"CSI OV5647 kamera hazir: {info['video']} ({csi_w}x{csi_h} BG10 + 1ch-LUT AE)")
                 return csi_cap, f"ov5647:{info['video']}"
@@ -315,7 +703,7 @@ def open_video_source(source, cam_width=1280, cam_height=720, cam_fourcc="auto")
     if src_str.lower() == "auto" and not glob.glob("/dev/v4l/by-id/*") and not Path("/dev/video-usb-cam0").exists():
         info = _detect_ov5647_csi()
         if info is not None:
-            csi_cap = Ov5647CsiCapture(info, width=1296, height=972)
+            csi_cap = Ov5647CsiCapture(info, width=1296, height=972, isp=isp)
             if csi_cap.isOpened():
                 print(f"CSI OV5647 kamera hazir: {info['video']} (1296x972 BG10 + AE/AWB/Gamma)")
                 return csi_cap, f"ov5647:{info['video']}"
@@ -325,7 +713,7 @@ def open_video_source(source, cam_width=1280, cam_height=720, cam_fourcc="auto")
         info = _detect_ov5647_csi()
         if info is not None:
             csi_w, csi_h = (1920, 1080) if int(cam_width) >= 1600 else (1296, 972)
-            csi_cap = Ov5647CsiCapture(info, width=csi_w, height=csi_h)
+            csi_cap = Ov5647CsiCapture(info, width=csi_w, height=csi_h, isp=isp)
             if csi_cap.isOpened():
                 print(f"CSI OV5647 kamera hazir: {info['video']} ({csi_w}x{csi_h} BG10 + 1ch-LUT AE)")
                 return csi_cap, f"ov5647:{info['video']}"
@@ -402,7 +790,7 @@ def open_video_source(source, cam_width=1280, cam_height=720, cam_fourcc="auto")
     if src_str.lower() == "auto":
         info = _detect_ov5647_csi()
         if info is not None:
-            csi_cap = Ov5647CsiCapture(info, width=1296, height=972)
+            csi_cap = Ov5647CsiCapture(info, width=1296, height=972, isp=isp)
             if csi_cap.isOpened():
                 print(f"CSI OV5647 kamera hazir: {info['video']} (1296x972 BG10 + AE/AWB/Gamma)")
                 return csi_cap, f"ov5647:{info['video']}"

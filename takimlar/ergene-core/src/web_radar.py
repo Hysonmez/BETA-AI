@@ -382,12 +382,14 @@ canvas#thumbCanvas{width:100%;height:auto;display:block;background:var(--screen)
     <div class="sec-hdr">
       <span class="sec-title">Canlı Kamera</span>
       <div class="tool-row">
+        <button class="ghost-btn" id="btnCamDrawer" aria-pressed="false" onclick="toggleCamDrawer()">Kamera Ayarları</button>
         <button class="ghost-btn" id="btnGridBox" aria-pressed="false" onclick="toggleGridBox()">3×3 ızgara</button>
         <button class="ghost-btn" onclick="calibrateBg(2)">Pist kalibre (2s)</button>
         <button class="ghost-btn" id="btnClrBg" style="display:none;" onclick="clearBg()">Maskeyi sil</button>
         <button class="ghost-btn" onclick="takeSnapshot()">Anlık fotoğraf</button>
         <button class="ghost-btn" id="btn-rec" onclick="toggleRecord()">Video kaydet</button>
         <button class="ghost-btn" id="btn-audio" aria-pressed="false" onclick="toggleAudio()">Sesli alarm</button>
+        <a class="ghost-btn" href="/calibrate" style="text-decoration:none;">Oto-Etiket</a>
         <button class="ghost-btn" onclick="toggleFs()">Tam ekran</button>
       </div>
     </div>
@@ -1047,6 +1049,7 @@ async function poll(){
     lastStatus = d;
     lastEvents = d.recent_events || [];
     renderUi(d, lastEvents);
+    if(d.camera_isp) renderCamIsp(d.camera_isp);
   }catch(_){
     streamDown = true;
     connEl.textContent = "BAĞLANTI KESİLDİ";
@@ -1056,7 +1059,169 @@ async function poll(){
 setInterval(poll, 350);
 poll();
 refreshVideos();
+
+let camDrawerOpen = false;
+let camSyncLock = 0;
+function toggleCamDrawer(){
+  camDrawerOpen = !camDrawerOpen;
+  const dr = document.getElementById("camDrawer");
+  const bt = document.getElementById("btnCamDrawer");
+  if(dr) dr.style.display = camDrawerOpen ? "flex" : "none";
+  if(bt) bt.setAttribute("aria-pressed", camDrawerOpen ? "true" : "false");
+  if(camDrawerOpen){
+    postJson("/api/control", {action:"get_camera_isp"}).then(r => { if(r && r.settings) renderCamIsp(r, true); }).catch(()=>{});
+  }
+}
+function _ispSet(patch, save){
+  camSyncLock = Date.now() + 900;
+  postJson("/api/control", {action:"set_camera_isp", settings:patch, save:!!save}).then(r => {
+    if(r && r.settings) renderCamIsp(r, true);
+    const st = document.getElementById("camSaveMsg");
+    if(st && save){ st.textContent = "Kalıcı olarak kaydedildi!"; setTimeout(()=>{ st.textContent = ""; }, 2000); }
+  }).catch(()=>{});
+}
+function ispNum(key, val, labelId){
+  const el = document.getElementById(labelId);
+  if(el) el.textContent = String(val);
+  const p = {}; p[key] = Number(val);
+  _ispSet(p, false);
+}
+function ispBool(key, checked){
+  const p = {}; p[key] = !!checked;
+  _ispSet(p, false);
+}
+function ispRot(deg){
+  _ispSet({rotate_deg: Number(deg)}, false);
+}
+function ispPreset(name){
+  camSyncLock = Date.now() + 900;
+  postJson("/api/control", {action:"apply_camera_preset", preset:name, save:false}).then(r => {
+    if(r && r.settings) renderCamIsp(r, true);
+  }).catch(()=>{});
+}
+function ispAutoAwb(){
+  camSyncLock = Date.now() + 900;
+  postJson("/api/control", {action:"auto_awb", save:false}).then(r => {
+    if(r && r.settings) renderCamIsp(r, true);
+  }).catch(()=>{});
+}
+function ispSave(){
+  _ispSet({}, true);
+}
+function ispReset(){
+  camSyncLock = Date.now() + 900;
+  postJson("/api/control", {action:"reset_camera_isp"}).then(r => {
+    if(r && r.settings) renderCamIsp(r, true);
+    const st = document.getElementById("camSaveMsg");
+    if(st){ st.textContent = "Varsayılana sıfırlandı."; setTimeout(()=>{ st.textContent = ""; }, 2000); }
+  }).catch(()=>{});
+}
+function renderCamIsp(isp, force){
+  if(!isp) return;
+  const m = isp.metrics || {};
+  const setTxt = (id, v) => { const e = document.getElementById(id); if(e) e.textContent = v; };
+  setTxt("cmLuma", Number(m.luma_mean || 0).toFixed(0));
+  setTxt("cmStd", Number(m.contrast_std || 0).toFixed(0));
+  setTxt("cmSharp", Number(m.sharpness || 0).toFixed(0));
+  setTxt("cmExp", String(m.exp_cur || 0) + " / G" + String(m.gain_cur || 0));
+  if(!force && Date.now() < camSyncLock) return;
+  const s = isp.settings || {};
+  const setVal = (id, vid, v) => {
+    const e = document.getElementById(id); if(e) e.value = v;
+    const ve = document.getElementById(vid); if(ve) ve.textContent = String(v);
+  };
+  const setChk = (id, v) => { const e = document.getElementById(id); if(e) e.checked = !!v; };
+  setChk("ispFlipH", s.flip_h);
+  setChk("ispFlipV", s.flip_v);
+  setChk("ispAutoAE", s.auto_exposure);
+  const rotSel = document.getElementById("ispRot"); if(rotSel) rotSel.value = String(s.rotate_deg || 0);
+  setVal("ispZoom", "ispZoomV", s.digital_zoom ?? 1.0);
+  setVal("ispRoiX1", "ispRoiX1V", s.roi_x1 ?? 0);
+  setVal("ispRoiX2", "ispRoiX2V", s.roi_x2 ?? 1);
+  setVal("ispRoiY1", "ispRoiY1V", s.roi_y1 ?? 0);
+  setVal("ispRoiY2", "ispRoiY2V", s.roi_y2 ?? 1);
+  setVal("ispBright", "ispBrightV", s.brightness ?? 0);
+  setVal("ispCont", "ispContV", s.contrast ?? 1.0);
+  setVal("ispGamma", "ispGammaV", s.gamma ?? 0.52);
+  setVal("ispVib", "ispVibV", s.vibrance ?? 1.55);
+  setVal("ispTemp", "ispTempV", s.temp ?? 0);
+  setVal("ispAwbR", "ispAwbRV", s.awb_r ?? 1.0);
+  setVal("ispAwbG", "ispAwbGV", s.awb_g ?? 1.0);
+  setVal("ispAwbB", "ispAwbBV", s.awb_b ?? 1.0);
+  setVal("ispExp", "ispExpV", s.exposure ?? 900);
+  setVal("ispGain", "ispGainV", s.analogue_gain ?? 64);
+  setVal("ispClahe", "ispClaheV", s.clahe ?? 0);
+  setVal("ispSharp", "ispSharpV", s.sharpen ?? 0);
+  setVal("ispDenoise", "ispDenoiseV", s.denoise ?? 0);
+}
 </script>
+<aside id="camDrawer" style="display:none;position:fixed;top:52px;right:12px;width:360px;max-height:calc(100vh - 68px);overflow-y:auto;flex-direction:column;gap:10px;background:#0d1422;border:1px solid #2b3f63;border-radius:12px;padding:12px 14px;z-index:900;box-shadow:0 16px 40px rgba(0,0,0,.55);color:#e6edf7;font-size:12px;">
+  <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e2d47;padding-bottom:8px;">
+    <b style="font-size:13px;color:#93c5fd;">Kamera ISP &amp; Geometri Stüdyosu</b>
+    <button class="btn" style="padding:2px 8px;font-size:11px;" onclick="toggleCamDrawer()">Kapat</button>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:#111b2e;border:1px solid #1e2d47;border-radius:8px;padding:7px;text-align:center;">
+    <div><div style="font-size:10px;color:#94a3b8;">Parlaklık</div><b class="num" id="cmLuma">-</b></div>
+    <div><div style="font-size:10px;color:#94a3b8;">Kontrast</div><b class="num" id="cmStd">-</b></div>
+    <div><div style="font-size:10px;color:#94a3b8;">Netlik</div><b class="num" id="cmSharp">-</b></div>
+    <div><div style="font-size:10px;color:#94a3b8;">Poz/Gain</div><b class="num" id="cmExp">-</b></div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;">
+    <button class="btn" style="padding:5px 8px;font-size:11px;" onclick="ispPreset('siyah_pist')">Siyah Pist</button>
+    <button class="btn" style="padding:5px 8px;font-size:11px;" onclick="ispPreset('dusuk_isik')">Düşük Işık</button>
+    <button class="btn" style="padding:5px 8px;font-size:11px;" onclick="ispPreset('yuksek_kontrast')">Yüksek Kontrast</button>
+    <button class="btn" style="padding:5px 8px;font-size:11px;" onclick="ispPreset('dogal')">Doğal</button>
+  </div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#111b2e;border-radius:8px;padding:7px 8px;">
+    <label style="display:flex;align-items:center;gap:4px;"><input id="ispFlipH" type="checkbox" onchange="ispBool('flip_h',this.checked)">Flip H</label>
+    <label style="display:flex;align-items:center;gap:4px;"><input id="ispFlipV" type="checkbox" onchange="ispBool('flip_v',this.checked)">Flip V</label>
+    <button class="btn" style="padding:3px 7px;font-size:11px;" onclick="ispRot(180)">180°</button>
+    <select id="ispRot" onchange="ispRot(this.value)" style="background:#0d1422;color:#e6edf7;border:1px solid #2b3f63;border-radius:6px;padding:3px 6px;font-size:11px;">
+      <option value="0">0°</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option>
+    </select>
+    <button class="btn" style="padding:3px 7px;font-size:11px;" onclick="ispAutoAwb()">Oto AWB</button>
+  </div>
+  <div style="display:grid;gap:5px;">
+    <div style="display:flex;justify-content:space-between;"><span>Dijital Zoom</span><b class="num" id="ispZoomV">1.0</b></div>
+    <input id="ispZoom" type="range" min="1.0" max="2.0" step="0.05" value="1.0" oninput="ispNum('digital_zoom',this.value,'ispZoomV')">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+      <div><div style="display:flex;justify-content:space-between;font-size:11px;"><span>ROI Sol</span><b id="ispRoiX1V">0</b></div><input id="ispRoiX1" type="range" min="0" max="0.4" step="0.02" value="0" style="width:100%;" oninput="ispNum('roi_x1',this.value,'ispRoiX1V')"></div>
+      <div><div style="display:flex;justify-content:space-between;font-size:11px;"><span>ROI Sağ</span><b id="ispRoiX2V">1</b></div><input id="ispRoiX2" type="range" min="0.6" max="1" step="0.02" value="1" style="width:100%;" oninput="ispNum('roi_x2',this.value,'ispRoiX2V')"></div>
+      <div><div style="display:flex;justify-content:space-between;font-size:11px;"><span>ROI Üst</span><b id="ispRoiY1V">0</b></div><input id="ispRoiY1" type="range" min="0" max="0.4" step="0.02" value="0" style="width:100%;" oninput="ispNum('roi_y1',this.value,'ispRoiY1V')"></div>
+      <div><div style="display:flex;justify-content:space-between;font-size:11px;"><span>ROI Alt</span><b id="ispRoiY2V">1</b></div><input id="ispRoiY2" type="range" min="0.6" max="1" step="0.02" value="1" style="width:100%;" oninput="ispNum('roi_y2',this.value,'ispRoiY2V')"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;"><span>Parlaklık (Brightness)</span><b class="num" id="ispBrightV">0</b></div>
+    <input id="ispBright" type="range" min="-60" max="60" step="2" value="0" oninput="ispNum('brightness',this.value,'ispBrightV')">
+    <div style="display:flex;justify-content:space-between;"><span>Kontrast (Contrast)</span><b class="num" id="ispContV">1.0</b></div>
+    <input id="ispCont" type="range" min="0.5" max="2.0" step="0.05" value="1.0" oninput="ispNum('contrast',this.value,'ispContV')">
+    <div style="display:flex;justify-content:space-between;"><span>Gamma</span><b class="num" id="ispGammaV">0.52</b></div>
+    <input id="ispGamma" type="range" min="0.35" max="1.20" step="0.02" value="0.52" oninput="ispNum('gamma',this.value,'ispGammaV')">
+    <div style="display:flex;justify-content:space-between;"><span>Renk Canlılığı (Vibrance)</span><b class="num" id="ispVibV">1.55</b></div>
+    <input id="ispVib" type="range" min="0.5" max="2.2" step="0.05" value="1.55" oninput="ispNum('vibrance',this.value,'ispVibV')">
+    <div style="display:flex;justify-content:space-between;"><span>Renk Sıcaklığı (Temp)</span><b class="num" id="ispTempV">0</b></div>
+    <input id="ispTemp" type="range" min="-40" max="40" step="2" value="0" oninput="ispNum('temp',this.value,'ispTempV')">
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+      <div><div style="display:flex;justify-content:space-between;font-size:11px;"><span>R</span><b id="ispAwbRV">1.0</b></div><input id="ispAwbR" type="range" min="0.6" max="1.6" step="0.05" value="1.0" style="width:100%;" oninput="ispNum('awb_r',this.value,'ispAwbRV')"></div>
+      <div><div style="display:flex;justify-content:space-between;font-size:11px;"><span>G</span><b id="ispAwbGV">1.0</b></div><input id="ispAwbG" type="range" min="0.6" max="1.6" step="0.05" value="1.0" style="width:100%;" oninput="ispNum('awb_g',this.value,'ispAwbGV')"></div>
+      <div><div style="display:flex;justify-content:space-between;font-size:11px;"><span>B</span><b id="ispAwbBV">1.0</b></div><input id="ispAwbB" type="range" min="0.6" max="1.6" step="0.05" value="1.0" style="width:100%;" oninput="ispNum('awb_b',this.value,'ispAwbBV')"></div>
+    </div>
+    <label style="display:flex;align-items:center;gap:6px;margin-top:4px;"><input id="ispAutoAE" type="checkbox" checked onchange="ispBool('auto_exposure',this.checked)"><span>OV5647 Oto Pozlama (AE)</span></label>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+      <div><div style="display:flex;justify-content:space-between;font-size:11px;"><span>Exposure</span><b id="ispExpV">900</b></div><input id="ispExp" type="range" min="40" max="1090" step="10" value="900" style="width:100%;" oninput="ispNum('exposure',this.value,'ispExpV')"></div>
+      <div><div style="display:flex;justify-content:space-between;font-size:11px;"><span>Gain</span><b id="ispGainV">64</b></div><input id="ispGain" type="range" min="16" max="128" step="4" value="64" style="width:100%;" oninput="ispNum('analogue_gain',this.value,'ispGainV')"></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+      <div><div style="display:flex;justify-content:space-between;font-size:11px;"><span>CLAHE</span><b id="ispClaheV">0</b></div><input id="ispClahe" type="range" min="0" max="4" step="0.2" value="0" style="width:100%;" oninput="ispNum('clahe',this.value,'ispClaheV')"></div>
+      <div><div style="display:flex;justify-content:space-between;font-size:11px;"><span>Keskinlik</span><b id="ispSharpV">0</b></div><input id="ispSharp" type="range" min="0" max="2" step="0.1" value="0" style="width:100%;" oninput="ispNum('sharpen',this.value,'ispSharpV')"></div>
+      <div><div style="display:flex;justify-content:space-between;font-size:11px;"><span>Denoise</span><b id="ispDenoiseV">0</b></div><input id="ispDenoise" type="range" min="0" max="3" step="1" value="0" style="width:100%;" oninput="ispNum('denoise',this.value,'ispDenoiseV')"></div>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;margin-top:4px;">
+    <button class="btn-primary" style="flex:1;padding:6px;" onclick="ispSave()">Kalıcı Kaydet</button>
+    <button class="btn" style="flex:1;padding:6px;" onclick="ispReset()">Sıfırla</button>
+  </div>
+  <div id="camSaveMsg" style="font-size:11px;color:#86efac;min-height:14px;text-align:center;"></div>
+</aside>
 </body>
 </html>
 """
@@ -1104,6 +1269,11 @@ img{width:100%;border-radius:10px;background:#000;display:block;border:1px solid
       <button id="btn-grid" class="btn btn-primary" onclick="toggleGrid()">Hizalama Izgarasi: ACIK</button>
       <button class="btn" onclick="calibrateBg()">1. Bos Pisti Ogren (2sn)</button>
       <button class="btn" onclick="clearBg()">Kalibrasyonu Sifirla</button>
+      <button class="btn" onclick="calFlip('flip_h')">Flip H</button>
+      <button class="btn" onclick="calFlip('flip_v')">Flip V</button>
+      <button class="btn" onclick="calPreset('siyah_pist')">Siyah Pist</button>
+      <button class="btn" onclick="calPreset('yuksek_kontrast')">Yuksek Kontrast</button>
+      <span id="cal-sharp" class="pill">Netlik: -</span>
     </div>
   </div>
   <div class="card">
@@ -1139,6 +1309,17 @@ async function clearBg(){
   await postCtrl("clear_bg", {});
   setMsg("Kalibrasyon sifirlandi.");
 }
+let calIsp = {flip_h: false, flip_v: false};
+async function calFlip(k){
+  calIsp[k] = !calIsp[k];
+  const p = {}; p[k] = calIsp[k];
+  await postCtrl("set_camera_isp", {settings: p, save: true});
+  setMsg("Kamera ayari guncellendi (" + k + "=" + calIsp[k] + ")");
+}
+async function calPreset(name){
+  await postCtrl("apply_camera_preset", {preset: name, save: true});
+  setMsg("Kamera profili uygulandi: " + name);
+}
 function renderStats(d){
   document.getElementById("tot-cnt").textContent = String(d.total || 0);
   const by = d.by_class || {};
@@ -1173,6 +1354,11 @@ async function poll(){
     if(d.camera_res) document.getElementById("res-st").textContent = "Kamera: " + d.camera_res;
     const bg = d.bg || {};
     document.getElementById("bg-st").textContent = bg.calibrating ? ("BG: Ogreniyor " + bg.remaining_sec + "s") : (bg.has_reference ? "BG: REF AKTIF" : "BG: Pasif");
+    if(d.camera_isp && d.camera_isp.metrics){
+      const m = d.camera_isp.metrics;
+      const el = document.getElementById("cal-sharp");
+      if(el) el.textContent = "Netlik: " + Math.round(m.sharpness || 0) + " | Luma: " + Math.round(m.luma_mean || 0);
+    }
   }catch(_){}
 }
 window.addEventListener("keydown", e => {
