@@ -43,7 +43,7 @@ DEFAULTS: Dict[str, Any] = {
     "probe_timeout_s": 180.0,  # TIDL availability probe (child process); generous: a service may boot cold
     "device": "/dev/spidev0.3",
     "spi_hz": 1_000_000,
-    "imu_read_mode": "poll",  # "fifo": hardware FIFO (docs/SENSOR_INTEGRATION.md), verified on the O1 2026-12-14
+    "imu_read_mode": "fifo",  # ADR-0034 default (hardware FIFO); "poll" = timer-driven polling (opt-in)
     "stride": 32,
     "baseline": None,
     # ADR-0024 (opt-in): classifier alarm rule ("consecutive" | "ewma" | "cusum" | "ewma:LAMBDA,C" | "cusum:KAPPA,H")
@@ -339,7 +339,16 @@ class Service:
             except Exception:  # noqa: BLE001 - identity is informative only
                 manifest = None
         try:
-            self.logger.write("identity", identity_record(model, source=source, manifest=manifest))
+            ident = identity_record(model, source=source, manifest=manifest)
+            try:  # ADR-0034: the read mode / chain this service opens the sensor with
+                import types
+
+                from .cli import sensor_read_settings
+
+                ident.update(sensor_read_settings(types.SimpleNamespace(imu_read_mode=self.cfg["imu_read_mode"])))
+            except (Exception, SystemExit):  # noqa: BLE001 - identity is informative only
+                pass
+            self.logger.write("identity", ident)
         except Exception:  # noqa: BLE001
             pass
 

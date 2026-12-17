@@ -232,8 +232,8 @@ Test değeri 0,9249 hiçbir tohumda aralığın içinde değil ([`benchmarks/dog
   RSS 59,8 MB (sabit), yanlış anomali alarmı 0. **Pencerelerin %2,4'ü (255) `timestamp_gap` ile geçersiz sayıldı:**
   sürücü sensörü donanım FIFO'su olmadan zamanlayıcıyla yokluyor; Linux süreci kısa süre beklettiğinde örnek
   kaçıyor ve sistem tasarlandığı gibi alarm yerine SENSOR_INVALID'e geçiyor. Bu kayıp, sentetik kaynakla yapılan
-  kart dışı testlerde görülemezdi. Düzeltme olarak ICM-20948 donanım FIFO'su ile okuma kipi sonradan eklendi; isteğe bağlıdır
-  (`--imu-read-mode fifo` ya da `TINY_AERO_IMU_READ_MODE=fifo`; varsayılan `poll`; FIFO + öz-test uyarımı da
+  kart dışı testlerde görülemezdi. Düzeltme olarak ICM-20948 donanım FIFO'su ile okuma kipi sonradan eklendi; 2026-12-18'den
+  beri varsayılandır (ADR-0034; `poll` için `--imu-read-mode poll`; kart kabul protokolü bekliyor; FIFO + öz-test uyarımı da
   2026-12-14 demo çekiminde kartta çalıştı). 2026-12-14'te kartta 240 s'lik testte geçersiz pencere 0, etkin hız 376,6 Hz, yanlış alarm 0
   ([`benchmarks/o1_2026-12-14/dayaniklilik_fifo/`](../benchmarks/o1_2026-12-14/OZET.md), [SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md))
   ([`benchmarks/o1_2026-12-11/dayaniklilik_15dk/`](../benchmarks/o1_2026-12-11/README.md)).

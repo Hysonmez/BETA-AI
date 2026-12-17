@@ -247,7 +247,10 @@ boşluğundandır: sürücü sensörü donanım FIFO'su olmadan zamanlayıcıyla
 örnekler kaçar. Doğrulayıcı bu pencereleri doğru biçimde geçersiz sayar ve sistem alarm yerine SENSOR_INVALID'e
 geçer; ancak bu kayıp, sentetik kaynakla yapılan kart dışı uzun süreli testlerde görülemezdi. Düzeltme olarak
 isteğe bağlı donanım FIFO okuma kipi eklendi; 2026-12-14'te kartta 240 s'lik testte geçersiz pencere 0 (2812 pencere,
-376,6 Hz; `benchmarks/o1_2026-12-14/OZET.md`). Varsayılan `poll` kaldı; FIFO ile 15 dakikalık test yapılmadı.
+376,6 Hz; `benchmarks/o1_2026-12-14/OZET.md`). O gün varsayılan `poll` kaldı; FIFO ile 15 dakikalık test yapılmadı.
+2026-12-18'den beri varsayılan okuma kipi `fifo`'dur (ADR-0034; 2026-12-17'de yoklama kipi 45,9 dk dinlenmede
+pencerelerin %4,0'ını geçersiz kıldı, `benchmarks/o1_2026-12-17/OZET.md`); bu varsayılan kartta yalnızca ADR-0034'te
+listelenen FIFO koşularıyla doğrulandı, ön kayıtlı kabul protokolü henüz koşulmadı.
 Oturumda ayrıca oturum betiğinin resmî betik çıktısını takım klasörünün içine yazdığı bir hata
 bulundu ve düzeltildi; düzeltilmiş betik aynı oturumda `basarili` verdi.
 
@@ -620,7 +623,8 @@ boşluğu durum makinesini zaten `SENSOR_INVALID`'e almıştı. Donma, doyma, ji
 değiştirilmedi; ADR'nin "kart dışı kapı geçmeli" koşulu sağlanmadı. Sınırlar: kesintinin puanlamadaki başlangıcı
 boşluktan sonra teslim edilen ilk örnektir (gerçek etkinleşme ≈ 32 ms öncedir ve arşiv günlüklerinde yoktur); arşiv
 dosyaları koşuların commit'ini kaydetmez; kartta 600 s'lik temiz dinlenme kanıtı FIFO kipindedir, kart betiği ise
-yoklama kipini kullanır. Kart koşusu (`scripts/board_sensor_fault_check.sh`, ~8 dk) 2026-12-16 oturumunda süre nedeniyle atlandı.
+o tarihte yoklama kipini kullanıyordu (2026-12-18'den beri varsayılan FIFO kipini kullanır ve kipi çıktısına yazar,
+ADR-0034). Kart koşusu (`scripts/board_sensor_fault_check.sh`, ~8 dk) 2026-12-16 oturumunda süre nedeniyle atlandı.
 
 **Kart koşusu (O1, 2026-12-17): KALDI.** K1 4/4, K2 4/4, K4 geçti: dört simüle arızanın dördü gerçek IMU akışında
 beklenen nedenle yakalandı (jiroskop bayrağı eşik geçişinden 4,509 s sonra), her birinden sonra 1 pencerede dönüş.

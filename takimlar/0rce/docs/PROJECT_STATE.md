@@ -1,6 +1,6 @@
 # Proje durumu
 
-Son güncelleme: 2026-12-18 (README jüri için tek ekrana indirildi, "Hızlandırıcı neden önemli?" tablosu eklendi, uzun ek çalışma metni [EK_CALISMALAR_OZET.md](EK_CALISMALAR_OZET.md)'ye taşındı; beşinci O1 oturumu 2026-12-17: resmî koşu AYNI, ADR-0031 yeniden koşusu GEÇTİ, ADR-0029 kartta KALDI, 45,9 dk'da 0 anomali olayı; önceki: 2026-12-16, dördüncü O1 oturumu: resmî koşu AYNI, ADR-0027 kartta geçmedi, ADR-0031 EKSİK; öncesinde ADR-0033 şiddet LOMO üç tohum; öncesinde aynı gün ADR-0032 sonuç karşılaştırıcı ve aynı gün ADR-0031 ön kaydı ve tek komutluk bekleyen kart denetimleri; önceki: 2026-12-15, ADR-0026 / ADR-0027 / ADR-0028 / ADR-0029 / ADR-0030). Genel durum: **YAZILIM HAZIR / `main` GERÇEK O1'DE TEMİZ KLONDAN YENİDEN DOĞRULANDI (2026-12-14) / DEMO VİDEOSU YAYIMLANDI (LİSTE DIŞI) / RESMÎ REPOYA PR BEKLİYOR**.
+Son güncelleme: 2026-12-18 (ADR-0034 ön kaydı: donanım FIFO'su varsayılan IMU okuma kipi, kart kabul protokolü bekliyor; README jüri için tek ekrana indirildi, "Hızlandırıcı neden önemli?" tablosu eklendi, uzun ek çalışma metni [EK_CALISMALAR_OZET.md](EK_CALISMALAR_OZET.md)'ye taşındı; beşinci O1 oturumu 2026-12-17: resmî koşu AYNI, ADR-0031 yeniden koşusu GEÇTİ, ADR-0029 kartta KALDI, 45,9 dk'da 0 anomali olayı; önceki: 2026-12-16, dördüncü O1 oturumu: resmî koşu AYNI, ADR-0027 kartta geçmedi, ADR-0031 EKSİK; öncesinde ADR-0033 şiddet LOMO üç tohum; öncesinde aynı gün ADR-0032 sonuç karşılaştırıcı ve aynı gün ADR-0031 ön kaydı ve tek komutluk bekleyen kart denetimleri; önceki: 2026-12-15, ADR-0026 / ADR-0027 / ADR-0028 / ADR-0029 / ADR-0030). Genel durum: **YAZILIM HAZIR / `main` GERÇEK O1'DE TEMİZ KLONDAN YENİDEN DOĞRULANDI (2026-12-14) / DEMO VİDEOSU YAYIMLANDI (LİSTE DIŞI) / RESMÎ REPOYA PR BEKLİYOR**.
 
 Kısaca: ilk uzaktan erişim oturumunda resmî `calistir.py` kartta TIDL ile `basarili` döndü
 ([`benchmarks/o1_2026-12-11/README.md`](../benchmarks/o1_2026-12-11/README.md)). İkinci oturumda (2026-12-14)
@@ -45,14 +45,24 @@ tidl 16,78 → RT 11,66 ms, cpu 14,64 → 11,14 ms; sınır 42,67 ms); bu yeni b
 değişmez. ADR-0029 kart kapısı **KALDI** (K1, K2, K4 geçti; K3: dinlenmede `timestamp_gap` ile 141 / 27 geçersiz
 pencere; örnek kaybı, kesin neden incelenmedi). ADR-0030 kart betiği (bilgi) 480 s'de 0 bayrak. Öğren-izle ile
 45,9 dk yanlış alarm ölçümü: anomali olayı 0, ama 318 `SENSOR_INVALID` olayı ve %4,0 geçersiz pencere. ADR-0027
-tek deneme kuralı gereği koşulmadı. Bekleyen ön kayıtlı kart adımı kalmadı.
+tek deneme kuralı gereği koşulmadı. Bekleyen ön kayıtlı kart adımı: ADR-0034 kabul protokolü (aşağıda).
+
+2026-12-18: 2026-12-17 O1 oturumunda ([`benchmarks/o1_2026-12-17/`](../benchmarks/o1_2026-12-17/OZET.md)) yoklama kipi
+45,9 dk dinlenmede pencerelerin %4,0'ını geçersiz kıldı ve ADR-0029 kapısını K3'te kaldırdı; aynı oturumdaki FIFO
+kipli 8 ADR-0031 hücresinde geçersiz pencere 0. Bunun üzerine `live` / `learn` / `record` / `serve` için varsayılan
+okuma kipi **`fifo`** yapıldı ([ADR-0034](adr/0034-fifo-default-read-mode.md), kod değişikliğinden önce ön kayıtla);
+`poll` `--imu-read-mode poll` / `TINY_AERO_IMU_READ_MODE=poll` ile seçilir, günlüğün `identity` kaydı kullanılan kipi
+yazar. FIFO varsayılanı kartta yalnızca ADR-0034'te listelenen koşularla doğrulandı; ön kayıtlı kabul protokolü
+(ADR-0029 kapısı FIFO ile yeni koşu, K1–K4 değişmeden + 30 dk dinlenme öğren-izle: geçersiz pencere ≤ %0,5, anomali
+olayı 0) `sudo bash scripts/board_fifo_default_check.sh` ile bir sonraki oturumda koşulacak (~42 dk); KALDI'da
+varsayılan `poll`'a geri alınır. Jüri yolu (`evaluate`) sensör okumaz, değişmedi.
 Jüri modeli, ayarlar ve demo videosu değişmedi.
 Video YouTube'a liste dışı yüklendi: https://youtu.be/DUqiuAoEDVY. Teslim son tarihi 20 Aralık 2026 23.59 TSİ.
 
 ## Tamamlananlar
 - Resmî şartname, doküman sayfaları, `olcum/` betikleri ve forum Edge AI kategorisi incelendi; uyumluluk matrisi: [COMPETITION_COMPLIANCE.md](COMPETITION_COMPLIANCE.md).
 - Fork ve takım klasörü `takimlar/0rce/`; `olcum/kontrol.py --takim 0rce` hatasız.
-- Runtime: sensör soyutlaması (ICM-20948 SPI, CSV oynatma, sentetik), doğrulayıcı, ONNX/TIDL backend politikası, olay durum makinesi, CLI, çevrimdışı pano; 915 otomatik test (2026-12-18, `python -m pytest -q tests`: 915 passed, FIFO hız arızası düzeltmesi, inceleme düzeltmeleri ve 2026-12-17 arşivinde ana makine adının gizlenmesinden sonra; [TESTING.md](TESTING.md)).
+- Runtime: sensör soyutlaması (ICM-20948 SPI, CSV oynatma, sentetik), doğrulayıcı, ONNX/TIDL backend politikası, olay durum makinesi, CLI, çevrimdışı pano; 973 otomatik test (2026-12-18, `python -m pytest -q tests`: 973 passed, ADR-0034 FIFO varsayılan okuma kipi ve inceleme düzeltmelerinden sonra; [TESTING.md](TESTING.md)).
 - Sağlık katmanı: sağlık skoru ve sağlık uyarısı (kademeli düşüş; öncü süre iddia edilmez), açıklanabilir alarm, bilinmeyen örüntü dedektörü, jiroskop sapma izleme; doğrulama ham çıktıları `benchmarks/dogrulama_2026-12-09/`.
 - Tek komutlu demo başlatıcı `scripts/demo.sh` ([DEMO_GUIDE.md](DEMO_GUIDE.md)).
 - E04 (dar ağ, 2.723 parametre): doğrulama 0,967 ± 0,007 (3 tohum; yeniden çalıştırıldı).
@@ -89,7 +99,7 @@ Video YouTube'a liste dışı yüklendi: https://youtu.be/DUqiuAoEDVY. Teslim so
 
 - **Gerçek O1 oturumu (2026-12-11, uzaktan erişim kartı):** Edge AI paketi oturumda kuruldu (1 yeniden başlatma). Resmî `calistir.py` TIDL ile `basarili` (macro F1 0,9499, `tidl_aktif` 1, TIDL ↔ CPU uyumu 0,9833, 1,47 / 1,54 ms); canlı ICM-20948 375,0 Hz; öz-test tepkisi güçlü (ivme ~437–533 mg); TIDL + öz-test demo provası (cihaz anomalisi 0,60–0,92 s, dinlenmede yanlış bölüm 0); servis + MAVLink 60 s (1195 çerçeve, 0 hata); 15 dk TIDL dayanıklılık testi (yanlış alarm 0, RSS sabit 59,8 MB). Olumsuz bulgular: TIDL bu modelde CPU'dan hızlı değil (1,37 ↔ 1,06 ms) ve CPU yükünü azaltmıyor (%44,1 ↔ %40,9); yoklamalı okuma 15 dakikada pencerelerin %2,4'ünü geçersiz kıldı (`benchmarks/o1_2026-12-11/`). Oturumda bulunan çıktı yolu hatası `board_day.sh`'ta düzeltildi (`055f130`).
 
-- Donanım FIFO okuma kipi (`7c21116`, ilk O1 oturumundan sonra): isteğe bağlı (`--imu-read-mode fifo` / `TINY_AERO_IMU_READ_MODE`); varsayılan `poll` kaldı; FIFO + öz-test uyarımı 2026-12-14 demo çekiminde kartta çalıştı (tek oturum; [SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §3b).
+- Donanım FIFO okuma kipi (`7c21116`, ilk O1 oturumundan sonra): isteğe bağlı (`--imu-read-mode fifo` / `TINY_AERO_IMU_READ_MODE`); o tarihte varsayılan `poll` kaldı (2026-12-18'den beri `fifo`, ADR-0034, kart kabul protokolü bekliyor); FIFO + öz-test uyarımı 2026-12-14 demo çekiminde kartta çalıştı (tek oturum; [SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §3b).
 
 - **İkinci gerçek O1 oturumu (2026-12-14, uzaktan erişim kartı; [`benchmarks/o1_2026-12-14/`](../benchmarks/o1_2026-12-14/OZET.md)):** `main`'in temiz klonundan (`ea64bcf`) resmî `kontrol.py` → `0rce: uygun`, `calistir.py` → `basarili`, macro F1 0,949904, `tidl_aktif` 1, `commit_disi_degisiklik: false`; FIFO kipi 240 s TIDL testinde geçersiz pencere 0 (`poll`: %2,4), etkin hız 376,6 Hz, yanlış alarm 0; `tidl_perf.py`: ortanca gecikmede TIDL hâlâ CPU'dan hızlı değil (boşta p50 1,201 ↔ 0,887 ms); demo videosu çekildi (yayımlanan çekim `take_193452`: 64 s, tek çekim, TIDL, okuma kipi `fifo`, 609 pencerede geçersiz 0; öz-test uyarımı ekranda simüle diye yazılı; cihaz anomalisi 0,29 / 0,28 s sonra, dinlenmede cihaz alarmı yok; aynı gün `poll` kipli ilk çekimde 236 geçersiz pencere).
 
@@ -121,7 +131,7 @@ Video YouTube'a liste dışı yüklendi: https://youtu.be/DUqiuAoEDVY. Teslim so
 ## Bekleyenler
 - ADR-0032: ilk ileriye dönük O1 veri noktası 2026-12-16'da alındı: AYNI (480/480; `benchmarks/o1_2026-12-16/resmi_calistir/karsilastirma.txt`); ikincisi 2026-12-17'de: AYNI (`benchmarks/o1_2026-12-17/resmi_calistir/karsilastirma.txt`). Sonraki her kart randevusunda resmî `calistir.py`'den sonra yeniden koşulur ([DEMO_GUIDE.md](DEMO_GUIDE.md) §0.0 adım 2, §0.7).
 - Demo videosu: 2026-12-14'te çekildi, 2026-12-15'te YouTube'a liste dışı yüklendi (https://youtu.be/DUqiuAoEDVY); bağlantı README'de; PR açıklamasına da yazılacak ([BLOCKERS.md](BLOCKERS.md) B5).
-- FIFO kipi: kartta doğrulandı ama isteğe bağlı (varsayılan `poll`); dayanıklılık testi 240 s sürdü (15 dk değil); FIFO + öz-test yalnızca bir oturumda (demo çekimi, geçersiz pencere 0) sınandı ([LIMITATIONS.md](LIMITATIONS.md) md. 28, [BLOCKERS.md](BLOCKERS.md) B11).
+- FIFO kipi: kartta doğrulandı; 2026-12-18'den beri varsayılan (ADR-0034, ön kayıtlı kart kabul protokolü henüz koşulmadı; öncesinde varsayılan `poll`); dayanıklılık testi 240 s sürdü (15 dk değil); FIFO + öz-test yalnızca bir oturumda (demo çekimi, geçersiz pencere 0) sınandı ([LIMITATIONS.md](LIMITATIONS.md) md. 28, [BLOCKERS.md](BLOCKERS.md) B11).
 - Kart denetimleri: ADR-0023 (`scripts/board_chain_check.sh`) ve ADR-0025 (`scripts/tidl_scaling_session.sh`) 2026-12-15'te, ADR-0027 (geçmedi) ve ADR-0031 (EKSİK) 2026-12-16'da, ADR-0029 (KALDI), ADR-0030 (bilgi, 0 bayrak) ve ADR-0031 yeniden koşusu (GEÇTİ) 2026-12-17'de yapıldı (yukarıda); aşağıdaki liste 2026-12-16 itibarıyla bekleyenlerdi, isteğe bağlı olanlar dışında hepsi koşuldu. **Bekleyen kart koşuları (2026-12-16 itibarıyla)** (her biri kart masada hareketsiz, ayrı ayrı; aynı IMU'yu kullandıkları için aynı anda koşulmaz). Kalan üçü tek komutla sırayla: önce `sudo bash scripts/remote_session.sh --setup`, sonra `sudo bash scripts/board_pending.sh --randevu-2saat --skip-chain-v2` (~35 dk, en çok ~45 dk; kurulum ve 5 dk sıfırlama payıyla 1 saatlik randevuya ancak dar payla sığar, mümkünse 2 saatlik randevu; betik ADR-0027 adımını varsayılan olarak atlar ve kart koşusunda `--include-chain-v2`'yi reddeder; biri kalsa da devam eder; `--detach` ile arka planda; birleşik özet `benchmarks/o1_<tarih>/bekleyen/OZET.md`); bilgisayardan `bash scripts/wait_board_done.sh <ssh-hedefi>` bitiş işaretini bekler. 1 saatlik randevuda yalnızca ADR-0031 betiği çalıştırılır ([DEMO_GUIDE.md](DEMO_GUIDE.md) §0.7):
   - ~~ADR-0027 kart denetimi~~: 2026-12-16'da yapıldı, geçmedi; tek deneme kuralı gereği yeniden koşulmaz (yeni bir deneme yeni ön kayıt ister).
   - ~~ADR-0029 kart koşusu~~: 2026-12-17'de yapıldı, KALDI (`benchmarks/o1_2026-12-17/sensor_ariza/`). Önceki plan: ADR-0029 sensör arızası enjeksiyonu (`sudo bash scripts/board_sensor_fault_check.sh`, ~8 dk, yoklama kipi, TIDL; enjekte arızalar simülasyon verisi). ARM64 kuru çalıştırma adımı geçmediği için sonuç, geçse bile, "kart dışı kapıdan geçmiş" diye sunulmaz.

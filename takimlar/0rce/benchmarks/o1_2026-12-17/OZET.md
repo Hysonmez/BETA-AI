@@ -42,3 +42,7 @@ aynen değerlendirildi; 2026-12-16 kararı (EKSİK) değiştirilmez, bu yeni bir
   geçerlilik bayraklarıdır, anomali alarmı değildir; ancak sahada kullanıcıya görünür ve ayrıca raporlanmalıdır.
 - Çıkarım p99 2,35 ms (TIDL), uçtan uca p99 23,8 ms, en yüksek RSS 60,8 MB.
 - Sınır: hareketsiz bir kart en kolay durumdur; titreşen gerçek bir makinedeki yanlış alarm oranını göstermez.
+
+Gizlilik (2026-12-18): önceki arşivlerle aynı kurala uyması için `resmi_calistir/ozet.json` içindeki
+`ortam.makine` alanı (kartın ana makine adı) `<kaldirildi>` yapıldı. Başka değişiklik yapılmadı; ölçüm değerleri,
+skorlar ve öteki alanlar olduğu gibidir.

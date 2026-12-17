@@ -19,8 +19,9 @@
 #   TINY_AERO_DASH_PORT (8765), TINY_AERO_STIMULUS_CONTROL (/tmp/tiny-aero-uyarim), TINY_AERO_MODEL_DIR,
 #   TINY_AERO_PROBE_S (TIDL denemesi üst süresi, 30), TINY_AERO_AUTO_TIMELINE, TINY_AERO_IMU_DEV,
 #   TINY_AERO_SELFTEST_S (1), TINY_AERO_BOARD_OUT, TINY_AERO_DRY_RUN=1 (kart yok: simüle IMU, CPU),
-#   TINY_AERO_IMU_READ_MODE=poll|fifo (öğrenme ve canlı izlemeye --imu-read-mode olarak geçer; boşsa poll.
-#   fifo + öz-test kartta ilk kez 2026-12-14 demo çekiminde çalıştı (0 geçersiz pencere). sudo ile: sudo TINY_AERO_IMU_READ_MODE=fifo bash ...).
+#   TINY_AERO_IMU_READ_MODE=poll|fifo (öğrenme ve canlı izlemeye --imu-read-mode olarak geçer; boşsa CLI varsayılanı
+#   fifo, ADR-0034. fifo + öz-test kartta 2026-12-14 demo çekiminde çalıştı (0 geçersiz pencere). Eski yoklama kipi:
+#   sudo TINY_AERO_IMU_READ_MODE=poll bash ...).
 # Elle uyarım (ikinci SSH terminali):  bash scripts/stimulus.sh square 8   ...   bash scripts/stimulus.sh off
 # Pano: bilgisayarda  ssh -L 8765:127.0.0.1:8765 <kullanici>@<kart>  ve tarayıcıda http://127.0.0.1:8765/?view=demo
 set -euo pipefail
@@ -61,8 +62,15 @@ PROBE_S="${TINY_AERO_PROBE_S:-30}"
 IMU_DEV="${TINY_AERO_IMU_DEV:-/dev/spidev0.3}"
 DEV_ARG=()
 [ -n "${TINY_AERO_IMU_DEV:-}" ] && DEV_ARG=(--device "$TINY_AERO_IMU_DEV")
-READ_MODE="${TINY_AERO_IMU_READ_MODE:-}"  # empty: the CLI default (poll); --show falls back to the --prepare value
+READ_MODE="${TINY_AERO_IMU_READ_MODE:-}"  # empty: the CLI default (fifo, ADR-0034); --show falls back to the --prepare value
 case "$READ_MODE" in ""|poll|fifo) ;; *) echo "HATA: TINY_AERO_IMU_READ_MODE poll ya da fifo olmalı: $READ_MODE"; exit 2 ;; esac
+PREP_READ_MODE=""  # the mode the baseline was learned with: --prepare writes it to the state file (never empty)
+cli_default_read_mode() {  # the CLI's own default (ADR-0034), so the state file never depends on this script's guess
+    local m
+    m="$(PYTHONPATH="$HERE/src${PYTHONPATH:+:$PYTHONPATH}" python3 -c \
+        'from tiny_aero.cli import DEFAULT_IMU_READ_MODE as m; print(m)' 2>/dev/null)" || m=""
+    case "$m" in poll|fifo) echo "$m" ;; *) echo fifo ;; esac
+}
 STATE="$HERE/.demo_remote_state"  # git-ignored; written by --prepare, read by --show/--stop
 BOOT_ID_FILE="${TINY_AERO_BOOT_ID_FILE:-/proc/sys/kernel/random/boot_id}"
 THERMAL_DIR="${TINY_AERO_THERMAL_DIR:-/sys/class/thermal}"
@@ -315,6 +323,8 @@ run_take() {  # run_take <compact 0|1> <backend> <baseline> <seconds>: live moni
     if [ -n "$READ_MODE" ]; then
         live+=(--imu-read-mode "$READ_MODE")
         echo "imu okuma   : $READ_MODE (TINY_AERO_IMU_READ_MODE)$([ "$READ_MODE" = fifo ] && [ "${KIND#selftest}" != "$KIND" ] && echo '; fifo + öz-test (kartta 2026-12-14 çekiminde 0 geçersiz pencere)')"
+    else
+        echo "imu okuma   : fifo (varsayılan, ADR-0034)$([ "${KIND#selftest}" != "$KIND" ] && echo '; fifo + öz-test (kartta 2026-12-14 çekiminde 0 geçersiz pencere)')"
     fi
     if [ "$compact" -eq 1 ]; then
         "${live[@]}" --quiet 2> "$errf" &   # stderr is echoed by the ticker (start-up lines and errors)
@@ -359,7 +369,7 @@ write_state() {
     {
         echo "BE=$BE"; echo "KIND=$KIND"; echo "BASELINE=$BASELINE"; echo "LOG=$LOG"; echo "DIR=$DIR"
         echo "PORT=$PORT"; echo "DASH_PID=${DASH:-}"; echo "BOOT=$(boot_id)"; echo "DRY=$DRY"
-        echo "LEARN_S=$LEARN_S"; echo "CPU=$CPU"; echo "PREPARED_AT=$(date +%s)"; echo "READ_MODE=$READ_MODE"
+        echo "LEARN_S=$LEARN_S"; echo "CPU=$CPU"; echo "PREPARED_AT=$(date +%s)"; echo "READ_MODE=$PREP_READ_MODE"
         if [ "$BE" = tidl ]; then echo "TIDL_RUNTIME=$TIDL_RUNTIME"; fi
     } > "$STATE"
 }
@@ -443,6 +453,7 @@ do_prepare() {
     is_kind "${KIND:-}" || KIND=inject-vibration
     sed 's/^/kural       : /' "$DIR/gate.txt"
     echo "uyarım türü : $KIND"
+    PREP_READ_MODE="${READ_MODE:-$(cli_default_read_mode)}"   # the actual mode learn uses (flag or CLI default)
     learn_baseline "$BE" "$BASELINE" || { echo "HATA: öğrenme başarısız"; exit 1; }
     cp "$BASELINE" "$TAKES/baseline_$(date +%H%M%S).json" 2>/dev/null || true
     : > "$LOG"; chmod 644 "$LOG"
@@ -451,7 +462,7 @@ do_prepare() {
     write_state
     fix_owner
     echo
-    echo "READY backend=$BE stimulus=$KIND baseline=$(basename "$BASELINE") dashboard=$(dashboard_up "$DASH" "$DIR/pano.log" && echo "127.0.0.1:$PORT" || echo YOK) imu=${READ_MODE:-poll} ($(( $(date +%s) - t0 )) s)"
+    echo "READY backend=$BE stimulus=$KIND baseline=$(basename "$BASELINE") dashboard=$(dashboard_up "$DASH" "$DIR/pano.log" && echo "127.0.0.1:$PORT" || echo YOK) imu=$PREP_READ_MODE ($(( $(date +%s) - t0 )) s)"
     echo "Sıradaki (kamerada): sudo bash scripts/demo_remote.sh --show --auto-stimulus"
 }
 
@@ -478,9 +489,14 @@ do_show() {
     fi
     KIND="$S_KIND"; LOG="$S_LOG"; PORT="${S_PORT:-$PORT}"; DIR="$S_DIR"; BASELINE="$S_BASELINE"
     case "${S_READ_MODE:-}" in poll|fifo) ;; *) S_READ_MODE="" ;; esac
-    if [ -z "$READ_MODE" ]; then READ_MODE="$S_READ_MODE"
-    elif [ "$READ_MODE" != "${S_READ_MODE:-poll}" ]; then
-        echo "UYARI: IMU okuma kipi hazırlıkta '${S_READ_MODE:-poll}' idi, şimdi '$READ_MODE' (taban o kiple öğrenildi)"
+    PREP_READ_MODE="$S_READ_MODE"
+    if [ -z "$S_READ_MODE" ]; then
+        # a state file from before ADR-0034 left this empty, which then meant poll: the mode is unknown here
+        echo "UYARI: hazırlıkta kullanılan IMU okuma kipi bilinmiyor (eski hazırlık; o sürümde boş = poll). Taban başka"
+        echo "       kiple öğrenilmiş olabilir; önerilen: sudo bash scripts/demo_remote.sh --prepare (yeniden hazırlık)."
+    elif [ -z "$READ_MODE" ]; then READ_MODE="$S_READ_MODE"
+    elif [ "$READ_MODE" != "$S_READ_MODE" ]; then
+        echo "UYARI: IMU okuma kipi hazırlıkta '$S_READ_MODE' idi, şimdi '$READ_MODE' (taban o kiple öğrenildi)"
     fi
     [ -d "$DIR" ] || { DIR="$(mktemp -d "${TMPDIR:-/tmp}/tiny-aero-demo.XXXXXX")"; chmod 755 "$DIR"; LOG="$DIR/canli.jsonl"; }
     DASH="$S_DASH"

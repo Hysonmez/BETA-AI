@@ -1,16 +1,17 @@
 """ICM-20948 6-axis provider over Linux userspace spidev, in pure Python.
 
-STATUS: the default polled read mode (``read_mode="poll"``) has been run on a real O1 board
-(benchmarks/o1_2026-12-11/README.md): 375 Hz in short runs, but over a 15 min soak the timer-driven
-polling missed samples (372.0 Hz effective, 2.4 % of windows flagged ``timestamp_gap``). The hardware
-FIFO read mode (``read_mode="fifo"``) addresses that, but it has ONLY been exercised against the
-register-map simulators at first and was verified on the O1 on 2026-12-14 (240 s TIDL soak, 0 invalid
-windows: benchmarks/o1_2026-12-14/dayaniklilik_fifo/). It stays opt-in (``--imu-read-mode fifo``).
+STATUS: the polled read mode (``read_mode="poll"``, still this class's default) has been run on a real O1 board
+(benchmarks/o1_2026-12-11/README.md): 375 Hz in short runs, but over long rest runs the timer-driven polling missed
+samples (2026-12-11 15 min: 2.4 % of windows flagged ``timestamp_gap``; 2026-12-17 45.9 min: 4.0 %,
+benchmarks/o1_2026-12-17/). The hardware FIFO read mode (``read_mode="fifo"``) addresses that: O1 rest runs
+2026-12-14..17 had 0 invalid windows (benchmarks/o1_2026-12-14/dayaniklilik_fifo/, o1_2026-12-17/rt_yuk/), with
+occasional mid-run FIFO resets (docs/LIMITATIONS.md). Since ADR-0034 the CLI and the service choose "fifo" by
+default (``tiny_aero.cli.imu_read_mode``); the board acceptance protocol of ADR-0034 is still pending. The
+``selftest`` subcommand keeps this class's default (polled) configuration.
 
-Self-test stimulus (ADR-0013) in FIFO mode: implemented and tested against the simulator only; NOT yet run on the
-board. The self-test bits are written between FIFO drains (never inside one) and every frame is labelled with the
-self-test state in force at its own timestamp (see ``_fifo_stimulus_step``). Callers keep the polled mode as the
-default for a self-test run until this is verified on the board.
+Self-test stimulus (ADR-0013) in FIFO mode: the self-test bits are written between FIFO drains (never inside one) and
+every frame is labelled with the self-test state in force at its own timestamp (see ``_fifo_stimulus_step``). Run on
+the O1 once (2026-12-14 demo take, 0/609 invalid windows).
 
 Hardware context: on the T3 Gemstone O1 (TI AM67A / J722S) the ICM-20948 is exposed to
 userspace as ``/dev/spidev0.3`` (compatible "invensense,icm20948-spidev" in the base
