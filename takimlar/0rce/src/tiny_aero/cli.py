@@ -224,6 +224,7 @@ def cmd_live(a) -> int:
         # identity first (it may run slow system queries), THEN open the sensor: in FIFO mode the reader thread
         # must start within the FIFO depth after open (37 ms at 1125 Hz for the ardupilot-1125 chain)
         ident = identity_record(model, source=inner.source_id)
+        ident.update(sensor_read_settings(a))  # ADR-0034: which read mode / chain produced this log
         extra = {}
         if rt is not None:  # ADR-0031 (opt-in): the run's real-time settings in the header and the summary
             rt.update(imu_read_mode=imu_read_mode(a), sensor_chain=sensor_chain(a), stride=a.stride,
@@ -264,10 +265,11 @@ def make_live_source(rate_hz: float, a, **kw):
     Chooses the sample-rate divider for ``rate_hz`` (warns if the chip cannot hit it within 1 %), applies
     ``--device``/``--spi-hz`` from ``a`` and honours the dry-run switch (:func:`_icm_provider`). Not opened.
 
-    IMU read mode (:func:`imu_read_mode`): "poll" (default) or "fifo" (hardware FIFO, opt-in; verified on the O1
-    2026-12-14, benchmarks/o1_2026-12-14/dayaniklilik_fifo/). A self-test stimulus run also stays on "poll" unless
-    "fifo" is asked for explicitly (flag or $TINY_AERO_IMU_READ_MODE); FIFO + self-test ran on the O1 2026-12-14
-    (one session, final demo take, 0/609 invalid windows) and that combination prints a console line saying so.
+    IMU read mode (:func:`imu_read_mode`): "fifo" (default since ADR-0034; hardware FIFO, O1 rest runs 2026-12-14..17
+    with 0 invalid windows, board acceptance protocol pending) or "poll" (opt-in; timer-driven polling, which missed
+    samples in long O1 runs: 2.4 % / 4.0 % invalid windows). A self-test stimulus run uses the same mode; FIFO +
+    self-test ran on the O1 2026-12-14 (one session, final demo take, 0/609 invalid windows) and that combination
+    prints a console line saying so.
 
     Sensor chain (:func:`sensor_chain`, ADR-0023): "dlpf" (default) is the path above; "ardupilot-375" /
     "ardupilot-1125" go through :func:`_chain_source` (wide on-chip DLPF + software training filter, FIFO only)."""
@@ -282,12 +284,15 @@ def make_live_source(rate_hz: float, a, **kw):
         return _chain_source(chain, rate_hz, a, **kw)
     mode = imu_read_mode(a)
     if mode == "fifo":
-        print("[tiny-aero] IMU read mode: fifo (hardware FIFO; verified on the O1 2026-12-14, 240 s soak)",
-              file=sys.stderr)
+        print("[tiny-aero] IMU read mode: fifo (hardware FIFO, default since ADR-0034; O1 rest runs 2026-12-14..17 "
+              "with 0 invalid windows; board acceptance protocol pending)", file=sys.stderr)
         if kw.get("stimulus") is not None:
             print("[tiny-aero] self-test stimulus in FIFO mode (bits switched between FIFO drains, labels aligned to "
                   "frame timestamps; first run on the O1 2026-12-14: 0 invalid windows in the demo take)",
                   file=sys.stderr)
+    else:
+        print("[tiny-aero] IMU read mode: poll (timer-driven polling; misses samples in long runs, "
+              "docs/LIMITATIONS.md; the default is fifo, ADR-0034)", file=sys.stderr)
     return _icm_provider(Icm20948Config(sample_rate_div=div, read_mode=mode), a, **kw)
 
 
@@ -380,18 +385,30 @@ def chain_settings():
     return impl, drain, sw
 
 
-def imu_read_mode(a) -> str:
-    """``--imu-read-mode`` if given, else $TINY_AERO_IMU_READ_MODE, else "poll" (the mode run on the O1).
+DEFAULT_IMU_READ_MODE = "fifo"  # ADR-0034 (was "poll" until 2026-12-18); "poll" stays available
 
-    The environment variable lets an unchanged board-session script try the FIFO mode."""
+
+def imu_read_mode(a) -> str:
+    """``--imu-read-mode`` if given, else $TINY_AERO_IMU_READ_MODE, else :data:`DEFAULT_IMU_READ_MODE` ("fifo").
+
+    ADR-0034: the hardware FIFO is the default of live / learn / record / serve; "poll" is chosen with the flag or
+    the environment variable (the variable also reaches unchanged board scripts). The jury path (``evaluate``)
+    reads no sensor and is not affected."""
     import os
 
     from .sensors.icm20948_spi import READ_MODES
 
-    mode = getattr(a, "imu_read_mode", None) or os.environ.get(IMU_READ_MODE_ENV) or "poll"
+    mode = getattr(a, "imu_read_mode", None) or os.environ.get(IMU_READ_MODE_ENV) or DEFAULT_IMU_READ_MODE
     if mode not in READ_MODES:
         raise SystemExit(f"[tiny-aero] invalid IMU read mode {mode!r} (expected one of {', '.join(READ_MODES)})")
     return mode
+
+
+def sensor_read_settings(a) -> dict:
+    """The live log's read settings (ADR-0034, ``identity`` record): ``imu_read_mode`` actually used (the software
+    chains always read the hardware FIFO) and ``sensor_chain``."""
+    chain = sensor_chain(a)
+    return {"imu_read_mode": "fifo" if chain != "dlpf" else imu_read_mode(a), "sensor_chain": chain}
 
 
 def _icm_provider(cfg, a, **kw):
@@ -765,9 +782,9 @@ def cmd_info(a) -> int:
 
 def _add_read_mode_arg(p: argparse.ArgumentParser) -> None:
     p.add_argument("--imu-read-mode", choices=("poll", "fifo"), default=None,
-                   help="ICM-20948 read mode: poll (default) or fifo (hardware FIFO, verified on the O1 "
-                        "2026-12-14; with a self-test stimulus also run on the O1 2026-12-14, one session); default from "
-                        "$TINY_AERO_IMU_READ_MODE, else poll")
+                   help="ICM-20948 read mode: fifo (default, ADR-0034: hardware FIFO, O1 rest runs 2026-12-14..17 "
+                        "with 0 invalid windows; board acceptance protocol pending) or poll (timer-driven polling, "
+                        "misses samples in long runs); default from $TINY_AERO_IMU_READ_MODE, else fifo")
 
 
 def _add_sensor_chain_arg(p: argparse.ArgumentParser) -> None:

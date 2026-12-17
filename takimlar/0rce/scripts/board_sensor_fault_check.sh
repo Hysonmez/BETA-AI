@@ -5,6 +5,8 @@
 #   sudo bash scripts/board_sensor_fault_check.sh            # kart masada HAREKETSİZ durmalı
 #   bash scripts/board_sensor_fault_check.sh --dry-run       # kart olmadan: simüle IMU + CPU; kart sonucu DEĞİLDİR
 #   ... --base64                                             # sonuç paketini ekrana da yaz (yalnızca web terminali varsa)
+#   ... --imu-read-mode poll|fifo                            # okuma kipini açıkça seç (verilmezse CLI varsayılanı:
+#                                                            # fifo, ADR-0034); kullanılan kip ortam.txt ve OZET.md'ye yazılır
 #
 # SİMÜLASYON VERİSİ: arızalar gerçek IMU örneklerine okunduktan SONRA yazılımda eklenir (live --stimulus
 # inject-freeze, kontrol komutları "on freeze|dropout|saturate|gyro-drift"). Kaynak kimliği "+inject", günlükte
@@ -12,7 +14,8 @@
 #
 # Adımlar (ön kayıt: docs/adr/0029-live-sensor-fault-injection.md):
 #   1. ortam
-#   2. tek canlı koşu (varsayılan zincir dlpf, varsayılan okuma kipi, arka uç $TINY_AERO_BACKEND ya da tidl):
+#   2. tek canlı koşu (varsayılan zincir dlpf, varsayılan okuma kipi (ADR-0034'ten beri fifo; 2026-12-17 koşusu
+#      poll ile yapıldı) ya da --imu-read-mode, arka uç $TINY_AERO_BACKEND ya da tidl):
 #      125 s dinlenme, sonra donma 3 s / 10 s, kesinti 3 s / 10 s, doyma 3 s / 10 s, jiroskop sapması 15 s,
 #      sonra 246 s dinlenme (sapma geçmişinin temizlenmesi + 120 s "sonra" fazı); çizelge:
 #      scripts/sensor_fault_gate.py timeline -> ariza.jsonl, ariza_konsol.txt
@@ -30,11 +33,14 @@ REPO="$(cd "$HERE/../.." && pwd)"
 SELF="$HERE/scripts/$(basename "${BASH_SOURCE[0]}")"
 cd "$HERE"
 usage() { awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' "$SELF"; }
-DRY=0; B64=0
+DRY=0; B64=0; RM_ARG=()
 while [ $# -gt 0 ]; do
     case "$1" in
         --dry-run) DRY=1 ;;
         --base64) B64=1 ;;
+        --imu-read-mode)
+            shift
+            case "${1:-}" in poll|fifo) RM_ARG=(--imu-read-mode "$1") ;; *) usage; exit 2 ;; esac ;;
         -h|--help) usage; exit 0 ;;
         *) usage; exit 2 ;;
     esac
@@ -61,9 +67,16 @@ if [ -f /opt/t3-edgeai-env ] && [ "$DRY" -eq 0 ]; then
     set -u
 fi
 export PYTHONPATH="$HERE/src${PYTHONPATH:+:$PYTHONPATH}"
-# default chain and read mode on purpose (the path the jury runs); nothing inherited from the shell
+# default chain and read mode on purpose (the default live path); nothing inherited from the shell. The read mode
+# is the CLI default (fifo since ADR-0034) unless --imu-read-mode names one; it is written to ortam.txt / OZET.md.
 unset TINY_AERO_SENSOR_CHAIN TINY_AERO_IMU_READ_MODE TINY_AERO_CHAIN_IMPL TINY_AERO_FIFO_DRAIN_SAMPLES \
       TINY_AERO_SWITCH_INTERVAL_MS TINY_AERO_ALARM_MODE TINY_AERO_DEVICE_ALARM
+if [ "${#RM_ARG[@]}" -gt 0 ]; then
+    READ_MODE="${RM_ARG[1]}"; READ_MODE_FROM="--imu-read-mode"
+else
+    READ_MODE="$(python3 -c 'from tiny_aero.cli import DEFAULT_IMU_READ_MODE as m; print(m)' 2>/dev/null || echo bilinmiyor)"
+    READ_MODE_FROM="CLI varsayılanı, ADR-0034"
+fi
 
 CTL="$(mktemp "${TMPDIR:-/tmp}/tiny-aero-ariza.XXXXXX")"; rm -f "$CTL"   # created by live --stimulus
 BG=()
@@ -97,6 +110,7 @@ ortam() {
         echo "spidev0.3: $([ -e /dev/spidev0.3 ] && echo var || echo YOK)"
         echo "git: ${TINY_AERO_GIT_SHA:-$(git -C "$REPO" rev-parse --short HEAD 2>/dev/null || echo bilinmiyor)}"
         echo "kip: $([ "$DRY" -eq 1 ] && echo 'KURU ÇALIŞTIRMA (simüle IMU, CPU)' || echo kart); arka uç: $BE"
+        echo "okuma kipi: $READ_MODE ($READ_MODE_FROM)"
         echo "veri: enjekte arızalar SİMÜLASYON VERİSİDİR (kaynak +inject, günlükte simule)"
         python3 -c "import onnxruntime as o; print('onnxruntime', o.__version__, o.get_available_providers())"
     } > "$OUT/ortam.txt" 2>&1
@@ -125,8 +139,8 @@ fault_run() {
     total=$(awk '{ s += $1 } END { printf "%d", s + 10 }' "$OUT/zaman_cizelgesi.txt")
     echo "   zaman çizelgesi: $(tr '\n' ';' < "$OUT/zaman_cizelgesi.txt") toplam $total s"
     rm -f "$CTL"
-    python3 -m tiny_aero live --backend "$BE" --stimulus inject-freeze --stimulus-control "$CTL" \
-        --seconds "$total" --quiet --log "$log" > "$OUT/ariza_konsol.txt" 2>&1 &
+    python3 -m tiny_aero live --backend "$BE" ${RM_ARG[@]+"${RM_ARG[@]}"} --stimulus inject-freeze \
+        --stimulus-control "$CTL" --seconds "$total" --quiet --log "$log" > "$OUT/ariza_konsol.txt" 2>&1 &
     pid=$!; BG+=("$pid")
     play_timeline "$log" "$pid" & tl=$!; BG+=("$tl")
     wait "$pid"; rc=$?
@@ -174,6 +188,8 @@ step "karar (ADR-0029 K1-K4)" verdict
     echo
     echo "**Enjekte edilen arızalar simülasyon verisidir:** gerçek IMU örneklerine okunduktan sonra yazılımda eklendi"
     echo "(kaynak \`+inject\`, günlükte \`simule\`). Fiziksel sensör arızası değildir."
+    echo
+    echo "Okuma kipi: \`$READ_MODE\` ($READ_MODE_FROM; günlükte \`identity.imu_read_mode\`)."
     echo
     echo "Süre: $(( ($(date +%s) - T0) / 60 )) dk. Kural: docs/adr/0029-live-sensor-fault-injection.md."
     echo

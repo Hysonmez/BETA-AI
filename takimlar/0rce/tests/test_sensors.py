@@ -607,7 +607,9 @@ def test_cli_record_with_fake_bus(tmp_path, monkeypatch):
 
     monkeypatch.setattr(icm.Icm20948Provider, "__init__", fake_init)
     out = tmp_path / "rec.csv"
-    assert cli.main(["record", "--out", str(out), "--seconds", "0.2", "--label", "normal"]) == 0
+    # the fake bus models the data registers only (no FIFO): poll explicitly (the default is fifo, ADR-0034)
+    assert cli.main(["record", "--out", str(out), "--seconds", "0.2", "--label", "normal",
+                     "--imu-read-mode", "poll"]) == 0
     t, x = read_imu_csv(out)
     assert x.shape[1] == 6 and len(t) >= 10 and t[0] == 0.0
     meta = _json.loads(out.with_suffix(".json").read_text())
@@ -989,9 +991,11 @@ def test_cli_read_mode_resolution(monkeypatch, capsys):
     from tiny_aero import cli
 
     monkeypatch.delenv(cli.IMU_READ_MODE_ENV, raising=False)
-    assert cli.imu_read_mode(types.SimpleNamespace()) == "poll"
+    assert cli.imu_read_mode(types.SimpleNamespace()) == "fifo"  # ADR-0034 default
+    monkeypatch.setenv(cli.IMU_READ_MODE_ENV, "poll")
+    assert cli.imu_read_mode(types.SimpleNamespace(imu_read_mode=None)) == "poll"  # env beats the default
+    assert cli.imu_read_mode(types.SimpleNamespace(imu_read_mode="fifo")) == "fifo"  # flag beats env
     monkeypatch.setenv(cli.IMU_READ_MODE_ENV, "fifo")
-    assert cli.imu_read_mode(types.SimpleNamespace(imu_read_mode=None)) == "fifo"
     assert cli.imu_read_mode(types.SimpleNamespace(imu_read_mode="poll")) == "poll"  # flag beats env
     monkeypatch.setenv(cli.IMU_READ_MODE_ENV, "dma")
     with pytest.raises(SystemExit):
@@ -1008,11 +1012,16 @@ def test_cli_read_mode_resolution(monkeypatch, capsys):
     prov = cli.make_live_source(375.0, a, stimulus=types.SimpleNamespace())
     assert prov.config.read_mode == "fifo"
     assert "first run on the O1 2026-12-14" in capsys.readouterr().err
-    # ...but nothing asked for -> the self-test run stays on poll (the default read mode)
+    # nothing asked for -> the self-test run uses the default read mode, fifo (ADR-0034), and says so
     monkeypatch.delenv(cli.IMU_READ_MODE_ENV, raising=False)
     prov = cli.make_live_source(375.0, types.SimpleNamespace(device="/dev/null", spi_hz=1_000_000, imu_read_mode=None),
                                 stimulus=types.SimpleNamespace())
-    assert prov.config.read_mode == "poll" and "fifo" not in capsys.readouterr().err
+    err = capsys.readouterr().err
+    assert prov.config.read_mode == "fifo" and "IMU read mode: fifo" in err and "ADR-0034" in err
+    # poll stays available and is named on the console
+    prov = cli.make_live_source(375.0, types.SimpleNamespace(device="/dev/null", spi_hz=1_000_000,
+                                                             imu_read_mode="poll"), stimulus=types.SimpleNamespace())
+    assert prov.config.read_mode == "poll" and "IMU read mode: poll" in capsys.readouterr().err
 
 
 def test_cli_parsers_accept_read_mode():
@@ -1032,10 +1041,10 @@ def test_service_config_read_mode(tmp_path):
 
     from tiny_aero.service import ConfigError, load_config
 
-    assert load_config(None)["imu_read_mode"] == "poll"
+    assert load_config(None)["imu_read_mode"] == "fifo"  # ADR-0034 default
     f = tmp_path / "c.json"
-    f.write_text(_json.dumps({"imu_read_mode": "fifo"}))
-    assert load_config(str(f))["imu_read_mode"] == "fifo"
+    f.write_text(_json.dumps({"imu_read_mode": "poll"}))
+    assert load_config(str(f))["imu_read_mode"] == "poll"
     f.write_text(_json.dumps({"imu_read_mode": "dma"}))
     with pytest.raises(ConfigError, match="imu_read_mode"):
         load_config(str(f))
