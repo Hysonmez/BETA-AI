@@ -185,6 +185,78 @@ def oturum_kur(a):
     return o
 
 
+def ti_olcum(oturum):
+    """
+    TI'nin onnxruntime'ındaki get_TI_benchmark_data() ile son çıkarımın dökümü.
+    Anahtarlar ve hesap TI'nin kendi sarmalayıcısıyla aynı
+    (edgeai-tidl-tools runtimes/tidl_wrapper/python/onnxrt/onnxrt_wrapper.py):
+    zaman damgaları ns, DDR sayaçları bayt.
+    """
+    try:
+        b = oturum.get_TI_benchmark_data()
+    except Exception:  # noqa: BLE001  (CPU kipi ya da TI dışı ORT)
+        return None
+    on, son = "ts:subgraph_", "_proc_start"
+    ids = [k[len(on):-len(son)] for k in b if k.startswith(on) and k.endswith(son)]
+    if not ids:
+        return None
+
+    def sure(ad):
+        return sum(b[f"{on}{i}_{ad}_end"] - b[f"{on}{i}_{ad}_start"] for i in ids) / 1e6
+
+    o = {"subgraph": len(ids), "islem_ms": sure("proc"),
+         "kopya_ms": sure("copy_in") + sure("copy_out"),
+         "toplam_ms": (b["ts:run_end"] - b["ts:run_start"]) / 1e6}
+    ddr = (b.get("ddr:read_end", 0) - b.get("ddr:read_start", 0) +
+           b.get("ddr:write_end", 0) - b.get("ddr:write_start", 0))
+    o["ddr_mb"] = ddr / 1e6 if ddr > 0 else None
+    return o
+
+
+def tidl_gunlugunu_yakala(fn):
+    """
+    Oturum açılırken TIDL C katmanından şunu yazar:
+      'Final number of subgraphs created are : 1, - Offloaded Nodes - 128, Total Nodes - 128'
+    Bu satırı stdout/stderr'den yakalayıp sayıları panelde gösteriyoruz; böylece
+    'her düğüm C7x'te' bilgisi elle yazılmıyor, TIDL'in kendi çıktısından geliyor.
+    Yakalanan metin olduğu gibi terminale de basılır.
+    """
+    import ctypes
+    import tempfile
+    libc = ctypes.CDLL(None)
+    sys.stdout.flush()
+    sys.stderr.flush()
+    eski1, eski2 = os.dup(1), os.dup(2)
+    t = tempfile.TemporaryFile()
+    os.dup2(t.fileno(), 1)
+    os.dup2(t.fileno(), 2)
+    try:
+        sonuc = fn()
+    finally:
+        try:
+            libc.fflush(None)
+        except Exception:  # noqa: BLE001
+            pass
+        sys.stdout.flush()
+        sys.stderr.flush()
+        os.dup2(eski1, 1)
+        os.dup2(eski2, 2)
+        os.close(eski1)
+        os.close(eski2)
+        t.seek(0)
+        metin = t.read().decode("utf-8", "replace")
+        t.close()
+        sys.stdout.write(metin)
+        sys.stdout.flush()
+    m = re.search(r"subgraphs created are\s*:\s*(\d+).*?Offloaded Nodes\s*-\s*(\d+).*?"
+                  r"Total Nodes\s*-\s*(\d+)", metin, re.S)
+    dugum = None
+    if m:
+        sg, c7x, top = map(int, m.groups())
+        dugum = {"subgraph": sg, "c7x": c7x, "toplam": top}
+    return sonuc, dugum
+
+
 # --------------------------------------------------------------------------- paylaşılan durum
 
 
@@ -353,10 +425,14 @@ class Cikarim(threading.Thread):
         self.hazir = threading.Event()
         self.hata = None
         self.saglayicilar = []
+        self.dugum = None
 
     def run(self):
         try:
-            oturum = oturum_kur(self.a)
+            if self.a.cpu:
+                oturum = oturum_kur(self.a)
+            else:
+                oturum, self.dugum = tidl_gunlugunu_yakala(lambda: oturum_kur(self.a))
             self.saglayicilar = oturum.get_providers()
         except Exception as e:  # noqa: BLE001
             self.hata = e
@@ -378,11 +454,12 @@ class Cikarim(threading.Thread):
                 t1 = time.perf_counter()
                 y = oturum.run(None, {ad: x})[0]
                 t2 = time.perf_counter()
+                ti = None if self.a.cpu else ti_olcum(oturum)
                 if y.shape[1] == 2:
                     d = y[0, BORU] - y[0, 0]
                 else:
                     d = np.where(y[0].argmax(0) == BORU, 1.0, -1.0).astype(np.float32)
-                yayinla(self.p, sonuc=(kare, d, t_kare, (t1 - t0) * 1e3, (t2 - t1) * 1e3),
+                yayinla(self.p, sonuc=(kare, d, t_kare, (t1 - t0) * 1e3, (t2 - t1) * 1e3, ti),
                         sonuc_no=self.p.sonuc_no + 1)
         finally:
             del oturum  # TIDL deinit: açıldığı iş parçacığında, temiz kapanış
@@ -398,14 +475,21 @@ class Sistem(threading.Thread):
         super().__init__(name="sistem", daemon=True)
         self.dur = dur
         self.a53, self.sicaklik, self.c7x = None, None, {}
+        self.a53_cekirdek = []
         self.perf_yolu, self.perf = perf_yolu, None
 
     @staticmethod
     def _cpu():
+        """{'cpu': (boşta, toplam), 'cpu0': ..., ...}"""
+        s = {}
         with open("/proc/stat") as f:
-            s = [int(v) for v in f.readline().split()[1:]]
-        bos = s[3] + (s[4] if len(s) > 4 else 0)
-        return bos, sum(s)
+            for satir in f:
+                if not satir.startswith("cpu"):
+                    break
+                p = satir.split()
+                v = [int(x) for x in p[1:]]
+                s[p[0]] = (v[3] + (v[4] if len(v) > 4 else 0), sum(v))
+        return s
 
     @staticmethod
     def _sicaklik():
@@ -449,8 +533,14 @@ class Sistem(threading.Thread):
             try:
                 simdi = self._cpu()
                 if onceki:
-                    db, dt = simdi[0] - onceki[0], simdi[1] - onceki[1]
-                    self.a53 = max(0.0, 100.0 * (1 - db / dt)) if dt else None
+                    yuk = {}
+                    for ad, (b1, t1) in simdi.items():
+                        if ad in onceki:
+                            db, dt = b1 - onceki[ad][0], t1 - onceki[ad][1]
+                            yuk[ad] = max(0.0, min(100.0, 100.0 * (1 - db / dt))) if dt else 0.0
+                    self.a53 = yuk.get("cpu")
+                    self.a53_cekirdek = [yuk[k] for k in sorted(yuk, key=lambda k: int(k[3:]) if k[3:] else -1)
+                                         if k != "cpu"]
                 onceki = simdi
             except Exception:
                 pass
@@ -676,7 +766,7 @@ class Gosterge:
         c7x = d.get("c7x")
         if c7x:
             ort_c7x = sum(c7x.values()) / len(c7x)
-            self._metin(dr, (x, y), "C7x yükü", "fg4", self.f)
+            self._metin(dr, (x, y), "C7x meşgul", "fg4", self.f)
             self._metin(dr, (x + ex, y), f"{ort_c7x:5.1f} %", "fg", self.f)
             self._cubuk(dr, x + ex + int(90 * s), y + int(5 * s), w - x - ex - int(104 * s), int(8 * s), ort_c7x / 100)
             y += sat
@@ -771,26 +861,109 @@ header{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:
 .alt{color:var(--fg4)}
 .cip{margin-left:auto;padding:2px 10px;border:1px solid var(--yesil);color:var(--yesil)}
 .cip.cpu{border-color:var(--kirmizi);color:var(--kirmizi)}
-main{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:16px;padding:16px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 460px;gap:16px;padding:16px}
 .kutu{border:1px solid var(--bg2);position:relative;padding:16px 12px 10px;margin-bottom:16px}
 .kutu>.b{position:absolute;top:-10px;left:10px;background:var(--bg0h);padding:0 6px;color:var(--fg4)}
 img#akis{width:100%;max-height:calc(100vh - 130px);object-fit:contain;display:block;background:#000}
 .s{display:flex;justify-content:space-between;padding:2px 0}
 .e{color:var(--fg4)} .v{font-variant-numeric:tabular-nums}
-.aqua{color:var(--aqua)} .mavi{color:#7aa7ff} .sari{color:var(--sari)}
-.cubuk{height:6px;background:var(--bg1);margin:2px 0 6px}.cubuk>i{display:block;height:100%;width:0;background:var(--yesil)}
+.aqua{color:var(--aqua)} .mavi{color:#7aa7ff} .sari{color:var(--sari)} .yesil{color:var(--yesil)}
 canvas{width:100%;height:56px;display:block;margin-top:6px}
 footer{color:var(--gri);padding:0 16px 16px;font-size:12px}
 button{background:none;border:1px solid var(--bg2);color:var(--fg4);font:inherit;padding:2px 10px;cursor:pointer}
-@media(max-width:960px){main{grid-template-columns:1fr}}
+/* yonga */
+svg#yonga{width:100%;display:block}
+svg text{font-family:inherit}
+.blok{stroke:#504945;stroke-width:1.2;transition:fill .4s}
+.pasif{fill:#2a2827;stroke:#3c3836}
+.pasif+text,.pt{fill:#665c54}
+.kizgin{animation:titre var(--hiz,.5s) ease-in-out infinite alternate}
+@keyframes titre{from{filter:brightness(1)}to{filter:brightness(1.35) saturate(1.2)}}
+.akim{stroke-dasharray:6 6;animation:ak 0.6s linear infinite}
+@keyframes ak{to{stroke-dashoffset:-12}}
+.dugum{display:flex;align-items:baseline;gap:10px;margin:8px 0 2px}
+.dugum .n{font-size:30px;font-weight:700;color:var(--yesil);font-variant-numeric:tabular-nums}
+.yol{display:flex;height:16px;margin:4px 0 2px;background:var(--bg1)}
+.yol>i{display:block;height:100%;transition:width .4s}
+.lej{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--fg4)}
+.lej b{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
+.kaynak{font-size:11px;color:var(--gri);margin-top:6px}
+@media(max-width:1100px){main{grid-template-columns:1fr}}
 </style></head><body>
 <header><span class="marka">HATGÖZ</span>
 <span class="alt">sualtı boru hattı bölütleme · T3 Gemstone O1 · TI AM67A</span>
-<span id="cip" class="cip">● C7x + MMA · TIDL</span>
+<span id="cip" class="cip">● C7x + MMA · TIDL · INT8</span>
 <button onclick="document.getElementById('akis').requestFullscreen()">tam ekran</button></header>
 <main>
 <div class="kutu"><span class="b">canlı görüntü</span><img id="akis" src="/akis" alt="canlı akış"></div>
 <div>
+ <div class="kutu"><span class="b">yonga: model nerede çalışıyor</span>
+ <svg id="yonga" viewBox="0 0 440 300" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+   <pattern id="izgara" width="10" height="10" patternUnits="userSpaceOnUse">
+    <path d="M10 0H0V10" fill="none" stroke="#2e2c2b" stroke-width="1"/></pattern>
+   <filter id="parilti" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>
+   <marker id="ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+    <path d="M0 0L10 5L0 10z" fill="#8ec07c"/></marker>
+  </defs>
+  <rect x="6" y="6" width="428" height="288" rx="12" fill="#32302f" stroke="#504945"/>
+  <g id="bacak"></g>
+  <rect x="26" y="26" width="388" height="248" rx="4" fill="#1d2021" stroke="#665c54"/>
+  <rect x="26" y="26" width="388" height="248" rx="4" fill="url(#izgara)"/>
+  <text x="38" y="46" fill="#fabd2f" font-size="13" font-weight="700">TI AM67A</text>
+  <text x="112" y="46" fill="#7c6f64" font-size="10">J722S · şematik, ölçekli değil</text>
+
+  <!-- A53 kumesi -->
+  <rect x="36" y="58" width="158" height="110" rx="3" fill="none" stroke="#504945" stroke-dasharray="3 3"/>
+  <text x="42" y="72" fill="#a89984" font-size="10">Arm Cortex-A53 ×4</text>
+  <g id="a53g"></g>
+
+  <!-- C7x #1 -->
+  <rect id="c7x1p" x="206" y="58" width="198" height="110" rx="4" fill="#cc241d" opacity="0" filter="url(#parilti)"/>
+  <rect id="c7x1" class="blok" x="206" y="58" width="198" height="110" rx="4" fill="#3c3836"/>
+  <rect x="330" y="96" width="66" height="62" rx="3" fill="#1d2021" fill-opacity=".35" stroke="#ebdbb2" stroke-opacity=".25"/>
+  <text x="363" y="124" fill="#ebdbb2" font-size="12" text-anchor="middle" font-weight="700">MMA</text>
+  <text x="363" y="140" fill="#ebdbb2" font-size="8" text-anchor="middle" opacity=".8">matris</text>
+  <text x="214" y="74" fill="#ebdbb2" font-size="12" font-weight="700">C7x #1 DSP</text>
+  <text id="c7x1y" x="214" y="120" fill="#ebdbb2" font-size="34" font-weight="700">-</text>
+  <text id="c7x1a" x="214" y="140" fill="#ebdbb2" font-size="10" opacity=".85">meşgul</text>
+  <text id="c7x1m" x="214" y="158" fill="#ebdbb2" font-size="11">-</text>
+
+  <!-- C7x #2 -->
+  <rect id="c7x2" class="blok" x="206" y="178" width="150" height="48" rx="4" fill="#2a2827"/>
+  <text x="214" y="196" fill="#a89984" font-size="11" font-weight="700">C7x #2 DSP + MMA</text>
+  <text id="c7x2t" x="214" y="214" fill="#7c6f64" font-size="10">-</text>
+
+  <!-- kullanilmayan bloklar -->
+  <rect class="blok pasif" x="36" y="178" width="76" height="48" rx="3"/><text class="pt" x="74" y="200" font-size="10" text-anchor="middle">GPU</text>
+  <text class="pt" x="74" y="214" font-size="8" text-anchor="middle">kullanılmıyor</text>
+  <rect class="blok pasif" x="118" y="178" width="76" height="48" rx="3"/><text class="pt" x="156" y="200" font-size="10" text-anchor="middle">VPAC · ISP</text>
+  <text class="pt" x="156" y="214" font-size="8" text-anchor="middle">kullanılmıyor</text>
+
+  <!-- DDR -->
+  <rect class="blok" x="36" y="236" width="368" height="28" rx="3" fill="#282828"/>
+  <text x="44" y="254" fill="#a89984" font-size="10">MSMC · DDR denetleyici · LPDDR4 4 GB</text>
+  <text id="ddrt" x="396" y="254" fill="#83a598" font-size="10" text-anchor="end"></text>
+
+  <!-- veri akisi -->
+  <path id="f1" class="akim" d="M194 113H204" stroke="#8ec07c" stroke-width="2" marker-end="url(#ok)"/>
+  <path id="f2" class="akim" d="M398 236V170" stroke="#83a598" stroke-width="2" marker-end="url(#ok)"/>
+  <path id="f3" class="akim" d="M115 168V234" stroke="#83a598" stroke-width="1.5" marker-end="url(#ok)"/>
+  <text x="362" y="200" fill="#83a598" font-size="8">ağırlık</text>
+  <text x="362" y="211" fill="#83a598" font-size="8">aktiv.</text>
+ </svg>
+ <div class="dugum"><span class="n" id="dn">-</span><span id="dt" class="e">ONNX düğümü C7x'te</span></div>
+ <div class="s"><span class="e">CPU'ya düşen düğüm</span><span class="v yesil" id="dcpu">-</span></div>
+ <div class="s"><span class="e">TIDL subgraph</span><span class="v" id="dsg">-</span></div>
+ <div style="margin-top:8px" class="e">bir karenin yolu</div>
+ <div class="yol"><i id="y1" style="background:#d79921"></i><i id="y2" style="background:#83a598"></i><i id="y3" style="background:#fb4934"></i><i id="y4" style="background:#665c54"></i></div>
+ <div class="lej"><span><b style="background:#d79921"></b>A53 ön işleme <span id="l1" class="v">-</span></span>
+  <span><b style="background:#83a598"></b>DDR kopya <span id="l2" class="v">-</span></span>
+  <span><b style="background:#fb4934"></b>C7x ağ <span id="l3" class="v">-</span></span>
+  <span><b style="background:#665c54"></b>diğer <span id="l4" class="v">-</span></span></div>
+ <div class="kaynak" id="kaynak">-</div>
+ </div>
+
  <div class="kutu"><span class="b" id="hb">hızlandırıcı</span>
   <div class="s"><span class="e" id="ce">çıkarım (C7x)</span><span class="v aqua" id="cik">-</span></div>
   <div class="s"><span class="e">çıkarım p95</span><span class="v" id="p95">-</span></div>
@@ -799,26 +972,36 @@ button{background:none;border:1px solid var(--bg2);color:var(--fg4);font:inherit
   <div class="s"><span class="e">kart içi gecikme</span><span class="v" id="gec">-</span></div>
   <canvas id="g" width="600" height="112"></canvas>
  </div>
- <div class="kutu"><span class="b">sahne</span>
+ <div class="kutu"><span class="b">sahne ve sistem</span>
   <div class="s"><span class="e">boru alanı</span><span class="v mavi" id="alan">-</span></div>
   <div class="s"><span class="e">hat açısı (dikeye göre)</span><span class="v sari" id="aci">-</span></div>
   <div class="s"><span class="e">merkeze uzaklık</span><span class="v sari" id="uz">-</span></div>
- </div>
- <div class="kutu"><span class="b">sistem</span>
-  <div class="s"><span class="e">A53 yükü</span><span class="v" id="a53">-</span></div><div class="cubuk"><i id="a53c"></i></div>
-  <div id="c7xk" style="display:none"><div class="s"><span class="e">C7x yükü</span><span class="v" id="c7x">-</span></div><div class="cubuk"><i id="c7xc"></i></div></div>
   <div class="s"><span class="e">SoC sıcaklığı</span><span class="v" id="sic">-</span></div>
-  <div class="s"><span class="e">işlenen kare</span><span class="v" id="kare">-</span></div>
-  <div class="s"><span class="e">çalışma süresi</span><span class="v" id="sure">-</span></div>
+  <div class="s"><span class="e">işlenen kare · süre</span><span class="v" id="kare">-</span></div>
  </div>
 </div></main>
 <footer>Bütün çıkarım T3 Gemstone O1 üzerinde yapılır; bu bilgisayar yalnızca görüntüler.
-Mavi: modelin boru dediği pikseller · sarı: hattın yönü · turuncu: merkezden hatta dik uzaklık.</footer>
+Mavi: modelin boru dediği pikseller · sarı: hattın yönü · turuncu: merkezden hatta dik uzaklık.
+Yonga çizimi şematiktir; renkler canlı ölçümdür.</footer>
 <script>
 const $=i=>document.getElementById(i);
-const f=(v,n,s)=>v==null?'-':v.toFixed(n)+s;
-function renk(o){return o<.6?'#b8bb26':o<.85?'#fabd2f':'#fb4934'}
-function cubuk(id,v){const e=$(id);e.style.width=Math.min(100,v||0)+'%';e.style.background=renk((v||0)/100)}
+const f=(v,n,s)=>v==null?'-':v.toFixed(n).replace('.',',')+s;
+const NS='http://www.w3.org/2000/svg';
+function el(ad,o,ust){const e=document.createElementNS(NS,ad);for(const k in o)e.setAttribute(k,o[k]);ust.appendChild(e);return e}
+// paket kenarindaki bacaklar
+(function(){const g=$('bacak');for(let i=0;i<26;i++){const x=24+i*15.4;
+ el('rect',{x:x,y:1,width:7,height:8,fill:'#b57614',opacity:.7},g);el('rect',{x:x,y:291,width:7,height:8,fill:'#b57614',opacity:.7},g)}
+ for(let i=0;i<17;i++){const y=24+i*15.6;el('rect',{x:1,y:y,width:8,height:7,fill:'#b57614',opacity:.7},g);el('rect',{x:431,y:y,width:8,height:7,fill:'#b57614',opacity:.7},g)}})();
+// A53 cekirdekleri
+const A53=[];(function(){const g=$('a53g');for(let i=0;i<4;i++){const x=44+(i%2)*74,y=80+Math.floor(i/2)*44;
+ const r=el('rect',{x:x,y:y,width:68,height:38,rx:3,class:'blok',fill:'#3c3836'},g);
+ el('text',{x:x+6,y:y+14,fill:'#ebdbb2','font-size':10},g).textContent='A53 #'+i;
+ const t=el('text',{x:x+6,y:y+31,fill:'#ebdbb2','font-size':13,'font-weight':700},g);t.textContent='-';A53.push([r,t])}})();
+// isi renk olcegi: soguk koyu -> sari -> turuncu -> kirmizi (gruvbox)
+const DUR=[[0,[60,56,54]],[25,[121,116,14]],[50,[215,153,33]],[75,[214,93,14]],[90,[204,36,29]],[100,[251,73,52]]];
+function isi(p){p=Math.max(0,Math.min(100,p||0));for(let i=1;i<DUR.length;i++){if(p<=DUR[i][0]){const[a,ca]=DUR[i-1],[b,cb]=DUR[i],t=(p-a)/(b-a);
+ return 'rgb('+ca.map((c,j)=>Math.round(c+(cb[j]-c)*t)).join(',')+')'}}return 'rgb(251,73,52)'}
+function kizdir(r,p){r.setAttribute('fill',isi(p));if(p>70){r.classList.add('kizgin');r.style.setProperty('--hiz',(0.15+0.6*(100-p)/30)+'s')}else r.classList.remove('kizgin')}
 function cizgi(g){const c=$('g'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
  if(!g||g.length<3)return;const lo=Math.min(...g),hi=Math.max(...g)+1e-6,n=g.length;
  x.strokeStyle='#504945';x.beginPath();x.moveTo(0,c.height-1);x.lineTo(c.width,c.height-1);x.stroke();
@@ -826,19 +1009,44 @@ function cizgi(g){const c=$('g'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.
  const x0=110;g.forEach((v,i)=>{const px=x0+i*(c.width-1-x0)/(n-1),py=c.height-6-(c.height-12)*(v-lo)/(hi-lo);i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();
  x.fillStyle='#a89984';x.font='20px monospace';x.fillText(hi.toFixed(1)+' ms',4,22);x.fillText(lo.toFixed(1)+' ms',4,c.height-10)}
 async function yenile(){try{const d=await (await fetch('/durum',{cache:'no-store'})).json();
+ const perf=d.c7x_perf||{};
  if(d.cpu){$('cip').textContent='● CPU · TEST KİPİ · C7x kullanılmıyor';$('cip').className='cip cpu';$('ce').textContent='çıkarım (CPU)';$('hb').textContent='CPU · TEST'}
+ // C7x #1
+ const y1=perf['1']!=null?perf['1']:(d.cpu?0:d.c7x_doluluk);
+ kizdir($('c7x1'),y1);$('c7x1p').setAttribute('opacity',y1==null?0:Math.max(0,(y1-40)/60)*0.9);
+ $('c7x1y').textContent=y1==null?'-':'%'+Math.round(y1);
+ $('c7x1a').textContent=perf['1']!=null?'yük (perf_stats)':'meşgul';
+ $('c7x1m').textContent=d.c7x_islem_ms==null?(d.cpu?'CPU kipi: C7x boşta':'-'):'ağ '+f(d.c7x_islem_ms,1,' ms/kare');
+ // C7x #2
+ if(perf['2']!=null){kizdir($('c7x2'),perf['2']);$('c7x2t').textContent='yük %'+Math.round(perf['2'])+' (perf_stats)'}
+ else{$('c7x2t').textContent=(d.cekirdek_sayisi||1)>1?'çok çekirdek kipi':'boşta (num_cores 1)'}
+ // A53
+ (d.a53_cekirdek||[]).slice(0,4).forEach((v,i)=>{kizdir(A53[i][0],v);A53[i][1].textContent='%'+Math.round(v)});
+ // akis oklari
+ const akt=y1!=null&&y1>1;['f1','f2','f3'].forEach(i=>$(i).style.animationPlayState=akt?'running':'paused');
+ $('ddrt').textContent=d.ddr_mb==null?'':f(d.ddr_mb,1,' MB / kare');
+ // dugumler: TIDL'in oturum acilirken yazdigi satirdan
+ if(d.dugum){$('dn').textContent=d.dugum.c7x+' / '+d.dugum.toplam;$('dcpu').textContent=String(d.dugum.toplam-d.dugum.c7x);
+  $('dt').textContent="ONNX düğümü C7x'te"}
+ else if(!d.cpu){$('dn').textContent=d.subgraph?'✓':'-';$('dt').textContent='TIDL düğüm sayısı günlükte bulunamadı'}
+ $('dsg').textContent=d.subgraph==null?'-':d.subgraph;
+ // kare yolu
+ const on=d.on_isleme_ms||0,ko=d.c7x_kopya_ms||0,ag=d.c7x_islem_ms||0,top=Math.max(d.cikarim_ms||0,ko+ag)+on;
+ const di=Math.max(0,top-on-ko-ag);
+ if(top>0){[[on,'y1','l1'],[ko,'y2','l2'],[ag,'y3','l3'],[di,'y4','l4']].forEach(([v,b,l])=>{$(b).style.width=(100*v/top)+'%';$(l).textContent=f(v,1,' ms')})}
+ const dz=d.derleme||{};
+ $('kaynak').textContent='ölçüm: TI onnxruntime get_TI_benchmark_data() · /proc/stat'+(d.c7x_perf?' · perf_stats':'')+
+  (dz.tidl?' · derleme: edgeai-tidl-tools '+dz.tidl+', INT8'+(dz.olcek!=null?', ölçek tipi '+dz.olcek:'')+(dz.kare?', '+dz.kare+' kalibrasyon karesi':''):'');
+ // diger kutular
  $('cik').textContent=f(d.cikarim_ms,1,' ms');$('p95').textContent=f(d.cikarim_p95_ms,1,' ms');
  $('fps').textContent=f(d.hat_fps,1,' fps');$('kfps').textContent=f(d.kamera_fps,1,' fps');
  $('gec').textContent=f(d.kart_gecikme_ms,0,' ms');$('alan').textContent=f(d.alan,1,' %');
- $('aci').textContent=d.aci==null?'-':(d.aci>0?'+':'')+d.aci.toFixed(1)+'°';
- $('uz').textContent=d.uzaklik==null?'-':(100*d.uzaklik).toFixed(1)+' %';
- $('a53').textContent=f(d.a53,1,' %');cubuk('a53c',d.a53);
- if(d.c7x){$('c7xk').style.display='';$('c7x').textContent=f(d.c7x,1,' %');cubuk('c7xc',d.c7x)}
- $('sic').textContent=f(d.sicaklik,0,' °C');$('kare').textContent=d.kare;
- $('sure').textContent=d.sure_sn==null?'-':new Date(d.sure_sn*1000).toISOString().substr(11,8);
+ $('aci').textContent=d.aci==null?'-':(d.aci>0?'+':'')+f(d.aci,1,'°');
+ $('uz').textContent=d.uzaklik==null?'-':f(100*d.uzaklik,1,' %');
+ $('sic').textContent=f(d.sicaklik,0,' °C');
+ $('kare').textContent=d.kare+' · '+(d.sure_sn==null?'-':new Date(d.sure_sn*1000).toISOString().substr(11,8));
  cizgi(d.gecmis)}catch(e){}}
 setInterval(yenile,500);yenile();
-// MJPEG gösteremeyen tarayıcı için tek tek çekme yedeği
 $('akis').onerror=function(){const im=this;im.onerror=null;
  (function cek(){im.onload=()=>setTimeout(cek,0);im.onerror=()=>setTimeout(cek,500);im.src='/kare.jpg?t='+Date.now()})()};
 </script></body></html>
@@ -954,7 +1162,8 @@ def arguman_al():
     ap.add_argument("--kaydet", default=None, help="işlenmiş görüntüyü .avi olarak kaydet")
     ap.add_argument("--pencere", action="store_true", help="kartın kendi ekranında da göster")
     ap.add_argument("--c7x-yuk", nargs="?", const="auto", default=None, metavar="PERF_STATS",
-                    help="perf_stats ile C7x yükünü göster (yol ya da otomatik bul)")
+                    help="TI perf_stats ile iki C7x çekirdeğinin yükünü de oku (yol ya da otomatik). "
+                         "Verilmese de C7x meşguliyeti TI ORT zaman damgalarından ölçülür.")
     ap.add_argument("--sure", type=float, default=0, help="saniye sonra dur (0 = sınırsız)")
     ap.add_argument("--zorla", action="store_true", help="rpmsg ön kontrolünü uyarıya çevir")
     return ap.parse_args()
@@ -1008,6 +1217,22 @@ def main():
     yazici = None
     gecmis = deque(maxlen=60)
     tum_cikarim = []
+    c7x_pencere = deque()          # (bitiş zamanı, C7x işlem ms): son 2 saniye
+    ti_son = deque(maxlen=30)
+    derleme = {}
+    try:
+        with open(os.path.join(a.artifacts, "hatgoz_derleme.json"), encoding="utf-8") as f:
+            derleme = json.load(f)
+    except Exception:  # noqa: BLE001
+        pass
+    sec = derleme.get("secenekler") or {}
+    derleme_ozet = {"tidl": derleme.get("edgeai_tidl_tools"),
+                    "olcek": sec.get("advanced_options:quantization_scale_type"),
+                    "kare": len(derleme.get("kalibrasyon_kareleri") or []) or None}
+    cekirdek_sayisi = 1
+    for k, v in (derleme.get("secenekler") or derleme.get("options") or {}).items():
+        if k.endswith("num_cores"):
+            cekirdek_sayisi = int(v)
     cizim_t = deque(maxlen=60)
     son, baslangic = 0, time.monotonic()
     son_gecikme = None
@@ -1024,7 +1249,7 @@ def main():
                         p.hata = p.hata or "bir iş parçacığı durdu"
                         break
                     continue
-                (kare, d, t_kare, on_ms, cik_ms), son = p.sonuc, p.sonuc_no
+                (kare, d, t_kare, on_ms, cik_ms, ti), son = p.sonuc, p.sonuc_no
 
             out, alan, hat = cizici.ciz(kare, d)
             H, W = out.shape[:2]
@@ -1036,6 +1261,20 @@ def main():
             cizim_t.append(simdi)
             hat_fps = (len(cizim_t) - 1) / (cizim_t[-1] - cizim_t[0]) if len(cizim_t) > 2 else None
             c7x_ort = (sum(sistem.c7x.values()) / len(sistem.c7x)) if sistem.c7x else None
+            # C7x meşguliyeti: son 2 sn'de TIDL subgraph'ının C7x'te işlemde geçirdiği süre / 2 sn
+            doluluk = None
+            if ti:
+                ti_son.append(ti)
+                c7x_pencere.append((simdi, ti["islem_ms"]))
+                while c7x_pencere and simdi - c7x_pencere[0][0] > 2.0:
+                    c7x_pencere.popleft()
+                aralik = min(2.0, simdi - baslangic)
+                if aralik > 0.3:
+                    doluluk = min(100.0, 100.0 * sum(v for _, v in c7x_pencere) / 1e3 / aralik)
+
+            def ort(anahtar):
+                v = [t[anahtar] for t in ti_son if t.get(anahtar) is not None]
+                return float(np.mean(v)) if v else None
             durum = {
                 "cpu": a.cpu,
                 "saglayici": cik.saglayicilar[0] if cik.saglayicilar else None,
@@ -1049,13 +1288,25 @@ def main():
                 "uzaklik": hat["uzaklik"] if hat else None,
                 "a53": sistem.a53,
                 "c7x": c7x_ort,
+                "c7x_perf": dict(sistem.c7x) if sistem.c7x else None,
+                "c7x_doluluk": doluluk,
+                "c7x_islem_ms": ort("islem_ms"),
+                "c7x_kopya_ms": ort("kopya_ms"),
+                "tidl_toplam_ms": ort("toplam_ms"),
+                "ddr_mb": ort("ddr_mb"),
+                "dugum": cik.dugum,
+                "subgraph": (cik.dugum or {}).get("subgraph") or (ti_son[-1]["subgraph"] if ti_son else None),
+                "cekirdek_sayisi": cekirdek_sayisi,
+                "a53_cekirdek": [round(v, 1) for v in sistem.a53_cekirdek],
+                "derleme": derleme_ozet,
                 "sicaklik": sistem.sicaklik,
                 "kare": len(tum_cikarim),
                 "sure_sn": simdi - baslangic,
                 "gecmis": [round(v, 2) for v in gecmis],
             }
             durum["kart_gecikme_ms"] = son_gecikme
-            hud.guncelle({**durum, "_gecmis": list(gecmis), "c7x": sistem.c7x})
+            hud.guncelle({**durum, "_gecmis": list(gecmis),
+                          "c7x": sistem.c7x or ({"1": doluluk} if doluluk is not None else {})})
             hud.uygula(out)
             ok, jpg = cv2.imencode(".jpg", out, [cv2.IMWRITE_JPEG_QUALITY, a.kalite])
             # kameradan dönüşten yayına hazır JPEG'e kadar, kartın içinde geçen süre
