@@ -767,8 +767,8 @@ def main() -> int:
                         toplam_ms = ms + (time.perf_counter() - t_f) * 1000.0
                         if dur.kilitli:
                             if dur.yeniden_kilitlendi and iz_parcalari[-1]:
-                                iz_parcalari.append(deque(maxlen=250))
-                                if len(iz_parcalari) > 8:
+                                iz_parcalari.append(deque(maxlen=180))
+                                if len(iz_parcalari) > 2:
                                     iz_parcalari.pop(0)
                             iz_parcalari[-1].append((dur.x, dur.y))
                             filtre_izi.append((dur.x, dur.y))

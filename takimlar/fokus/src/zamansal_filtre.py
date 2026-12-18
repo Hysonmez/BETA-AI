@@ -173,9 +173,9 @@ class CiftHipotezliTakipci:
         maks_adim_px: float = 48.0,
         min_global_z: float = 2.65,
         min_ilk_kilit_z: float = 3.05,
-        min_yerel_z: float = 2.35,
-        min_golge_z: float = 3.25,
-        golge_z_farki: float = 0.55,
+        min_yerel_z: float = 2.25,
+        min_golge_z: float = 3.60,
+        golge_z_farki: float = 0.75,
     ) -> None:
         self.indeks = indeks
         self.yerel_yaricap = float(yerel_yaricap)
@@ -335,7 +335,7 @@ class CiftHipotezliTakipci:
                     self.golge_xy = g_xy.copy()
                     self.golge_agirlik = 1.0
 
-            if self.golge_xy is not None and self.golge_agirlik >= max(self.aktif_agirlik, 8.0):
+            if self.golge_xy is not None and self.golge_agirlik >= max(self.aktif_agirlik, 15.0):
                 self.aktif_xy = self.golge_xy.copy()
                 self.aktif_agirlik = 9.0
                 self.golge_xy = None
