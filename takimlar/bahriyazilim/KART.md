@@ -24,6 +24,17 @@ AQUA_STRICT=1 AQUA_MOTOR=cpu CIKTI_DIZINI="$PWD/sonuclar-cpu" bash degerlendir.s
 sudo bash -c 'source /opt/t3-edgeai-env && AQUA_STRICT=1 AQUA_MOTOR=tidl8 CIKTI_DIZINI="$PWD/sonuclar-tidl8" bash degerlendir.sh'
 ```
 
+## V5.8 tekrarlı CPU ve TIDL8 karşılaştırması
+
+Takım klasöründe, referans ortamı hazır ve yetkili O1 oturumunda çalıştırın. Çıktı dizini yeni olmalıdır.
+
+```bash
+sudo bash -c 'source /opt/t3-edgeai-env && python3 -B training/kart_tekrar.py --motor ikisi --tur 3 --out sonuclar-v58'
+sudo bash -c 'source /opt/t3-edgeai-env && python3 -B training/goruntu_egilim.py --motor tidl8 --out sonuclar-v58/goruntu-tidl8.json'
+```
+
+İlk komut motor sırasını turlar arasında değiştirir. TIDL8 yerine CPU devreye girerse veya 500 hızlandırıcı çağrısı doğrulanamazsa durur. Özet dosyası `sonuclar-v58/ozet.json` içinde her motorun yapay setteki ortalama gecikmelerinin medyanı, gerçek kesitte üç tekrarın iz eşitliği, iki motorun ortak okumaları, seviye ve durum farkları bulunur. [A3 kısa kesiti](docs/a3k/README.md) pakete dahildir. Bu araç resmî çevrimdışı ölçümü tamamlar. Resmî betiği de repo kökünden ayrıca çalıştırın.
+
 ## Web paneli
 
 Aynı klasörde `AQUA_MOTOR=cpu python3 -B src/server.py --port 8765 --uzak` çalıştırın. Sunucu yalnız 127.0.0.1 adresini dinler. Kendi randevunuzda portalın verdiği SSH komutuna hedef adından önce `-L 8765:127.0.0.1:8765` ekleyin. Tarayıcıda http://127.0.0.1:8765 adresini açın. Tünel açık kalmalıdır. Çekim veya dosya okuma ve alan seçimi tarayıcıdadır. Ağ çıkarımı, çizgi kestirimi ve durum hesabı sunucudadır. Kamera iznini yalnız kullanacağınız zaman verin. Deneme bitince kamerayı kapatın ve sunucuyu Ctrl+C ile durdurun.

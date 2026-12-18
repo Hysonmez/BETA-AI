@@ -3,6 +3,8 @@ from collections import deque
 from statistics import median
 import math
 
+from egilim import pulses, swell
+
 
 def fit(q,t,seconds,bins):
     cells=[[] for _ in range(bins)]
@@ -23,6 +25,9 @@ def fit(q,t,seconds,bins):
 
 
 class Tracker:
+    extended = True
+    forecast_cycles = True
+
     def __init__(self,limit):
         if not math.isfinite(limit) or limit<=0:
             raise ValueError('Geçersiz eşik')
@@ -32,11 +37,17 @@ class Tracker:
         self.latch=False
         self.wave_until=0
         self.near=False
+        self.conditional=False
         self.active=None
         self.exit_since=None
 
     def update(self,t,value,score=0.,reason=''):
         r=self._estimate(t,value,score,reason)
+        # Do not hold an expired cycle forecast as a confirmed warning.
+        if self.conditional and r['state'] != 'near':
+            self.active=self.exit_since=None
+            self.near=False
+        self.conditional = r.pop('_cycle', False)
         if r['state'] in ('limit','unseen','wait') or r['note']=='Seviye düşüyor':
             self.active=self.exit_since=None
             self.near=False
@@ -111,6 +122,29 @@ class Tracker:
             return r
         speed,spread,res=f
         r.update(speed=round(speed,4),state='steady',note='Belirgin yükseliş yok')
+        if self.extended and age >= 11.5:
+            trend = swell(q, t)
+            if trend is not None:
+                rate, width, center = trend
+                left = self.limit-center
+                if left > 0:
+                    self.candidate = None
+                    eta = left/rate
+                    self.near = eta <= (17 if self.near else 15)
+                    r.update(state='near' if self.near else 'rising',
+                             speed=round(rate,5), eta=round(eta,1),
+                             lo=round(left/(rate+width),1), hi=round(left/(rate-width),1),
+                             note='Dalga ortalaması yükseliyor')
+                    return r
+            periodic = pulses(q, t, self.limit) if self.forecast_cycles else None
+            if periodic is not None:
+                rate, eta, width = periodic
+                self.candidate = None
+                self.near = True
+                r.update(state='near', _cycle=True, speed=round(rate,5), eta=round(eta,1),
+                         lo=round(max(0,eta-width),1), hi=round(eta+width,1),
+                         note='Koşullu ön uyarı · Bir sonraki dolum gerçekleşirse')
+                return r
         long=fit(q,t,min(age,60),12) if age>=24 else None
         slow=False
         if long and .004<=long[0]<=.085 and long[0]>2*long[1] and long[2]<.24:
@@ -139,6 +173,12 @@ class Tracker:
             self.candidate=None
             r.update(state='steady',note='Yükseliş doğrulanamadı')
             return r
+        # Never start a fresh countdown on a plateau left by a short pour.
+        if self.extended and not slow and not self.near:
+            tail = [z for s,z in reversed(q) if t-s <= .85]
+            if len(tail) >= 3 and max(tail)-min(tail) < .01:
+                self.candidate = None
+                return r
         if self.candidate is None:self.candidate=t
         if t-self.candidate<1.6:
             r.update(note='Yükseliş doğrulanıyor')

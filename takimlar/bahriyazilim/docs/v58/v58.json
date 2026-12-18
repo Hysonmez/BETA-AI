@@ -1,0 +1,6227 @@
+{
+  "tohum": 5819,
+  "sonuc": {
+    "temel_v57": {
+      "ozet": {
+        "dalga_dolum": {
+          "dizi": 24,
+          "uyari": 8,
+          "en_az_5sn": 8,
+          "medyan_sn": 15.582,
+          "sonda_uyari": 0,
+          "esik": 18
+        },
+        "dalga_sabit": {
+          "dizi": 24,
+          "uyari": 0,
+          "en_az_5sn": 0,
+          "medyan_sn": null,
+          "sonda_uyari": 0,
+          "esik": 0
+        },
+        "dalga_azalan": {
+          "dizi": 24,
+          "uyari": 0,
+          "en_az_5sn": 0,
+          "medyan_sn": null,
+          "sonda_uyari": 0,
+          "esik": 0
+        },
+        "aralikli": {
+          "dizi": 24,
+          "uyari": 6,
+          "en_az_5sn": 6,
+          "medyan_sn": 28.623,
+          "sonda_uyari": 0,
+          "esik": 0
+        },
+        "iki_dolum_sonra_dur": {
+          "dizi": 24,
+          "uyari": 4,
+          "en_az_5sn": 0,
+          "medyan_sn": null,
+          "sonda_uyari": 0,
+          "esik": 0
+        },
+        "gurultu": {
+          "dizi": 24,
+          "uyari": 0,
+          "en_az_5sn": 0,
+          "medyan_sn": null,
+          "sonda_uyari": 0,
+          "esik": 0
+        }
+      },
+      "diziler": {
+        "dalga_dolum": [
+          {
+            "son_sn": 29.2,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": 29.0,
+            "hedef_sn": 29.33,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 34.8,
+            "ilk_uyari": 24.0,
+            "son_uyari": 34.2,
+            "ilk_esik": 34.4,
+            "hedef_sn": 34.847,
+            "avans_sn": 10.847
+          },
+          {
+            "son_sn": 42.8,
+            "ilk_uyari": 27.4,
+            "son_uyari": 42.6,
+            "ilk_esik": 42.8,
+            "hedef_sn": 42.916,
+            "avans_sn": 15.516
+          },
+          {
+            "son_sn": 37.2,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 37.324,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 40.2,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": 40.2,
+            "hedef_sn": 40.37,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 32.2,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": 32.2,
+            "hedef_sn": 32.239,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 25.0,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": 25.0,
+            "hedef_sn": 25.095,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 42.4,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": 41.8,
+            "hedef_sn": 42.57,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 30.4,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": 30.4,
+            "hedef_sn": 30.547,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 48.6,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": 48.2,
+            "hedef_sn": 48.711,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 38.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": 38.4,
+            "hedef_sn": 38.812,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 44.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": 43.8,
+            "hedef_sn": 44.836,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 37.4,
+            "ilk_uyari": 21.8,
+            "son_uyari": 34.4,
+            "ilk_esik": 37.4,
+            "hedef_sn": 37.592,
+            "avans_sn": 15.792
+          },
+          {
+            "son_sn": 34.6,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": 34.0,
+            "hedef_sn": 34.732,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 37.0,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 37.092,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 31.4,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 31.511,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 28.2,
+            "ilk_uyari": 12.4,
+            "son_uyari": 28.0,
+            "ilk_esik": 28.2,
+            "hedef_sn": 28.332,
+            "avans_sn": 15.932
+          },
+          {
+            "son_sn": 26.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 26.907,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 25.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 25.972,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 41.4,
+            "ilk_uyari": 36.4,
+            "son_uyari": 39.4,
+            "ilk_esik": 40.8,
+            "hedef_sn": 41.534,
+            "avans_sn": 5.134
+          },
+          {
+            "son_sn": 29.2,
+            "ilk_uyari": 13.6,
+            "son_uyari": 29.2,
+            "ilk_esik": null,
+            "hedef_sn": 29.249,
+            "avans_sn": 15.649
+          },
+          {
+            "son_sn": 34.6,
+            "ilk_uyari": 18.8,
+            "son_uyari": 34.4,
+            "ilk_esik": 34.6,
+            "hedef_sn": 34.785,
+            "avans_sn": 15.985
+          },
+          {
+            "son_sn": 45.6,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": 45.0,
+            "hedef_sn": 45.779,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 43.8,
+            "ilk_uyari": 30.8,
+            "son_uyari": 42.4,
+            "ilk_esik": 42.6,
+            "hedef_sn": 43.956,
+            "avans_sn": 13.156
+          }
+        ],
+        "dalga_sabit": [
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          }
+        ],
+        "dalga_azalan": [
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          }
+        ],
+        "aralikli": [
+          {
+            "son_sn": 55.4,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 55.52,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.2,
+            "ilk_uyari": 32.2,
+            "son_uyari": 54.2,
+            "ilk_esik": null,
+            "hedef_sn": 59.259,
+            "avans_sn": 27.059
+          },
+          {
+            "son_sn": 73.0,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 73.189,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 68.6,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 68.754,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 73.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 73.813,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 52.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 52.956,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 70.6,
+            "ilk_uyari": 38.0,
+            "son_uyari": 63.6,
+            "ilk_esik": null,
+            "hedef_sn": 70.655,
+            "avans_sn": 32.655
+          },
+          {
+            "son_sn": 50.8,
+            "ilk_uyari": 28.0,
+            "son_uyari": 47.0,
+            "ilk_esik": null,
+            "hedef_sn": 50.821,
+            "avans_sn": 22.821
+          },
+          {
+            "son_sn": 68.0,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 68.044,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 80.6,
+            "ilk_uyari": 43.0,
+            "son_uyari": 72.0,
+            "ilk_esik": null,
+            "hedef_sn": 80.615,
+            "avans_sn": 37.615
+          },
+          {
+            "son_sn": 50.6,
+            "ilk_uyari": 28.0,
+            "son_uyari": 47.0,
+            "ilk_esik": null,
+            "hedef_sn": 50.612,
+            "avans_sn": 22.612
+          },
+          {
+            "son_sn": 58.0,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 58.146,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 74.0,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 74.032,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 65.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 65.814,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 48.4,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 48.405,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 58.4,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 58.49,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 58.2,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 58.22,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 75.4,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 75.435,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 57.4,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 57.441,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 49.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 49.891,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 65.6,
+            "ilk_uyari": 35.6,
+            "son_uyari": 59.6,
+            "ilk_esik": null,
+            "hedef_sn": 65.788,
+            "avans_sn": 30.188
+          },
+          {
+            "son_sn": 46.4,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 46.587,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 48.4,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 48.48,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 53.6,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 53.747,
+            "avans_sn": null
+          }
+        ],
+        "iki_dolum_sonra_dur": [
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": 15.6,
+            "son_uyari": 18.8,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": 12.4,
+            "son_uyari": 15.4,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": 17.4,
+            "son_uyari": 20.4,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": 14.8,
+            "son_uyari": 17.8,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          }
+        ],
+        "gurultu": [
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          }
+        ]
+      }
+    },
+    "temel_surekli": {
+      "ozet": {
+        "dalga_dolum": {
+          "dizi": 24,
+          "uyari": 24,
+          "en_az_5sn": 24,
+          "medyan_sn": 14.981,
+          "sonda_uyari": 0,
+          "esik": 18
+        },
+        "dalga_sabit": {
+          "dizi": 24,
+          "uyari": 0,
+          "en_az_5sn": 0,
+          "medyan_sn": null,
+          "sonda_uyari": 0,
+          "esik": 0
+        },
+        "dalga_azalan": {
+          "dizi": 24,
+          "uyari": 0,
+          "en_az_5sn": 0,
+          "medyan_sn": null,
+          "sonda_uyari": 0,
+          "esik": 0
+        },
+        "aralikli": {
+          "dizi": 24,
+          "uyari": 1,
+          "en_az_5sn": 1,
+          "medyan_sn": 10.455,
+          "sonda_uyari": 0,
+          "esik": 0
+        },
+        "iki_dolum_sonra_dur": {
+          "dizi": 24,
+          "uyari": 0,
+          "en_az_5sn": 0,
+          "medyan_sn": null,
+          "sonda_uyari": 0,
+          "esik": 0
+        },
+        "gurultu": {
+          "dizi": 24,
+          "uyari": 0,
+          "en_az_5sn": 0,
+          "medyan_sn": null,
+          "sonda_uyari": 0,
+          "esik": 0
+        }
+      },
+      "diziler": {
+        "dalga_dolum": [
+          {
+            "son_sn": 29.2,
+            "ilk_uyari": 14.4,
+            "son_uyari": 28.8,
+            "ilk_esik": 29.0,
+            "hedef_sn": 29.33,
+            "avans_sn": 14.93
+          },
+          {
+            "son_sn": 34.8,
+            "ilk_uyari": 19.0,
+            "son_uyari": 34.2,
+            "ilk_esik": 34.4,
+            "hedef_sn": 34.847,
+            "avans_sn": 15.847
+          },
+          {
+            "son_sn": 42.8,
+            "ilk_uyari": 28.0,
+            "son_uyari": 42.6,
+            "ilk_esik": 42.8,
+            "hedef_sn": 42.916,
+            "avans_sn": 14.916
+          },
+          {
+            "son_sn": 37.2,
+            "ilk_uyari": 22.4,
+            "son_uyari": 37.2,
+            "ilk_esik": null,
+            "hedef_sn": 37.324,
+            "avans_sn": 14.924
+          },
+          {
+            "son_sn": 40.2,
+            "ilk_uyari": 24.8,
+            "son_uyari": 40.0,
+            "ilk_esik": 40.2,
+            "hedef_sn": 40.37,
+            "avans_sn": 15.57
+          },
+          {
+            "son_sn": 32.2,
+            "ilk_uyari": 17.6,
+            "son_uyari": 32.0,
+            "ilk_esik": 32.2,
+            "hedef_sn": 32.239,
+            "avans_sn": 14.639
+          },
+          {
+            "son_sn": 25.0,
+            "ilk_uyari": 11.6,
+            "son_uyari": 24.8,
+            "ilk_esik": 25.0,
+            "hedef_sn": 25.095,
+            "avans_sn": 13.495
+          },
+          {
+            "son_sn": 42.4,
+            "ilk_uyari": 27.6,
+            "son_uyari": 41.6,
+            "ilk_esik": 41.8,
+            "hedef_sn": 42.57,
+            "avans_sn": 14.97
+          },
+          {
+            "son_sn": 30.4,
+            "ilk_uyari": 15.6,
+            "son_uyari": 30.2,
+            "ilk_esik": 30.4,
+            "hedef_sn": 30.547,
+            "avans_sn": 14.947
+          },
+          {
+            "son_sn": 48.6,
+            "ilk_uyari": 34.0,
+            "son_uyari": 48.0,
+            "ilk_esik": 48.2,
+            "hedef_sn": 48.711,
+            "avans_sn": 14.711
+          },
+          {
+            "son_sn": 38.8,
+            "ilk_uyari": 23.0,
+            "son_uyari": 38.2,
+            "ilk_esik": 38.4,
+            "hedef_sn": 38.812,
+            "avans_sn": 15.812
+          },
+          {
+            "son_sn": 44.8,
+            "ilk_uyari": 29.8,
+            "son_uyari": 43.6,
+            "ilk_esik": 43.8,
+            "hedef_sn": 44.836,
+            "avans_sn": 15.036
+          },
+          {
+            "son_sn": 37.4,
+            "ilk_uyari": 22.6,
+            "son_uyari": 37.2,
+            "ilk_esik": 37.4,
+            "hedef_sn": 37.592,
+            "avans_sn": 14.992
+          },
+          {
+            "son_sn": 34.6,
+            "ilk_uyari": 19.4,
+            "son_uyari": 33.8,
+            "ilk_esik": 34.0,
+            "hedef_sn": 34.732,
+            "avans_sn": 15.332
+          },
+          {
+            "son_sn": 37.0,
+            "ilk_uyari": 22.4,
+            "son_uyari": 37.0,
+            "ilk_esik": null,
+            "hedef_sn": 37.092,
+            "avans_sn": 14.692
+          },
+          {
+            "son_sn": 31.4,
+            "ilk_uyari": 16.2,
+            "son_uyari": 31.4,
+            "ilk_esik": null,
+            "hedef_sn": 31.511,
+            "avans_sn": 15.311
+          },
+          {
+            "son_sn": 28.2,
+            "ilk_uyari": 13.2,
+            "son_uyari": 28.0,
+            "ilk_esik": 28.2,
+            "hedef_sn": 28.332,
+            "avans_sn": 15.132
+          },
+          {
+            "son_sn": 26.8,
+            "ilk_uyari": 12.2,
+            "son_uyari": 26.8,
+            "ilk_esik": null,
+            "hedef_sn": 26.907,
+            "avans_sn": 14.707
+          },
+          {
+            "son_sn": 25.8,
+            "ilk_uyari": 11.6,
+            "son_uyari": 25.8,
+            "ilk_esik": null,
+            "hedef_sn": 25.972,
+            "avans_sn": 14.372
+          },
+          {
+            "son_sn": 41.4,
+            "ilk_uyari": 26.2,
+            "son_uyari": 40.6,
+            "ilk_esik": 40.8,
+            "hedef_sn": 41.534,
+            "avans_sn": 15.334
+          },
+          {
+            "son_sn": 29.2,
+            "ilk_uyari": 14.2,
+            "son_uyari": 29.2,
+            "ilk_esik": null,
+            "hedef_sn": 29.249,
+            "avans_sn": 15.049
+          },
+          {
+            "son_sn": 34.6,
+            "ilk_uyari": 19.2,
+            "son_uyari": 34.4,
+            "ilk_esik": 34.6,
+            "hedef_sn": 34.785,
+            "avans_sn": 15.585
+          },
+          {
+            "son_sn": 45.6,
+            "ilk_uyari": 31.0,
+            "son_uyari": 44.8,
+            "ilk_esik": 45.0,
+            "hedef_sn": 45.779,
+            "avans_sn": 14.779
+          },
+          {
+            "son_sn": 43.8,
+            "ilk_uyari": 28.6,
+            "son_uyari": 42.4,
+            "ilk_esik": 42.6,
+            "hedef_sn": 43.956,
+            "avans_sn": 15.356
+          }
+        ],
+        "dalga_sabit": [
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          }
+        ],
+        "dalga_azalan": [
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          }
+        ],
+        "aralikli": [
+          {
+            "son_sn": 55.4,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 55.52,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.2,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 59.259,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 73.0,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 73.189,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 68.6,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 68.754,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 73.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 73.813,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 52.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 52.956,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 70.6,
+            "ilk_uyari": 60.2,
+            "son_uyari": 63.6,
+            "ilk_esik": null,
+            "hedef_sn": 70.655,
+            "avans_sn": 10.455
+          },
+          {
+            "son_sn": 50.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 50.821,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 68.0,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 68.044,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 80.6,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 80.615,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 50.6,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 50.612,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 58.0,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 58.146,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 74.0,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 74.032,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 65.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 65.814,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 48.4,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 48.405,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 58.4,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 58.49,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 58.2,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 58.22,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 75.4,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 75.435,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 57.4,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 57.441,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 49.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 49.891,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 65.6,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 65.788,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 46.4,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 46.587,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 48.4,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 48.48,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 53.6,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 53.747,
+            "avans_sn": null
+          }
+        ],
+        "iki_dolum_sonra_dur": [
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          }
+        ],
+        "gurultu": [
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          }
+        ]
+      }
+    },
+    "temel_v58": {
+      "ozet": {
+        "dalga_dolum": {
+          "dizi": 24,
+          "uyari": 24,
+          "en_az_5sn": 24,
+          "medyan_sn": 14.981,
+          "sonda_uyari": 0,
+          "esik": 18
+        },
+        "dalga_sabit": {
+          "dizi": 24,
+          "uyari": 0,
+          "en_az_5sn": 0,
+          "medyan_sn": null,
+          "sonda_uyari": 0,
+          "esik": 0
+        },
+        "dalga_azalan": {
+          "dizi": 24,
+          "uyari": 0,
+          "en_az_5sn": 0,
+          "medyan_sn": null,
+          "sonda_uyari": 0,
+          "esik": 0
+        },
+        "aralikli": {
+          "dizi": 24,
+          "uyari": 24,
+          "en_az_5sn": 24,
+          "medyan_sn": 8.183,
+          "sonda_uyari": 0,
+          "esik": 0
+        },
+        "iki_dolum_sonra_dur": {
+          "dizi": 24,
+          "uyari": 0,
+          "en_az_5sn": 0,
+          "medyan_sn": null,
+          "sonda_uyari": 0,
+          "esik": 0
+        },
+        "gurultu": {
+          "dizi": 24,
+          "uyari": 0,
+          "en_az_5sn": 0,
+          "medyan_sn": null,
+          "sonda_uyari": 0,
+          "esik": 0
+        }
+      },
+      "diziler": {
+        "dalga_dolum": [
+          {
+            "son_sn": 29.2,
+            "ilk_uyari": 14.4,
+            "son_uyari": 28.8,
+            "ilk_esik": 29.0,
+            "hedef_sn": 29.33,
+            "avans_sn": 14.93
+          },
+          {
+            "son_sn": 34.8,
+            "ilk_uyari": 19.0,
+            "son_uyari": 34.2,
+            "ilk_esik": 34.4,
+            "hedef_sn": 34.847,
+            "avans_sn": 15.847
+          },
+          {
+            "son_sn": 42.8,
+            "ilk_uyari": 28.0,
+            "son_uyari": 42.6,
+            "ilk_esik": 42.8,
+            "hedef_sn": 42.916,
+            "avans_sn": 14.916
+          },
+          {
+            "son_sn": 37.2,
+            "ilk_uyari": 22.4,
+            "son_uyari": 37.2,
+            "ilk_esik": null,
+            "hedef_sn": 37.324,
+            "avans_sn": 14.924
+          },
+          {
+            "son_sn": 40.2,
+            "ilk_uyari": 24.8,
+            "son_uyari": 40.0,
+            "ilk_esik": 40.2,
+            "hedef_sn": 40.37,
+            "avans_sn": 15.57
+          },
+          {
+            "son_sn": 32.2,
+            "ilk_uyari": 17.6,
+            "son_uyari": 32.0,
+            "ilk_esik": 32.2,
+            "hedef_sn": 32.239,
+            "avans_sn": 14.639
+          },
+          {
+            "son_sn": 25.0,
+            "ilk_uyari": 11.6,
+            "son_uyari": 24.8,
+            "ilk_esik": 25.0,
+            "hedef_sn": 25.095,
+            "avans_sn": 13.495
+          },
+          {
+            "son_sn": 42.4,
+            "ilk_uyari": 27.6,
+            "son_uyari": 41.6,
+            "ilk_esik": 41.8,
+            "hedef_sn": 42.57,
+            "avans_sn": 14.97
+          },
+          {
+            "son_sn": 30.4,
+            "ilk_uyari": 15.6,
+            "son_uyari": 30.2,
+            "ilk_esik": 30.4,
+            "hedef_sn": 30.547,
+            "avans_sn": 14.947
+          },
+          {
+            "son_sn": 48.6,
+            "ilk_uyari": 34.0,
+            "son_uyari": 48.0,
+            "ilk_esik": 48.2,
+            "hedef_sn": 48.711,
+            "avans_sn": 14.711
+          },
+          {
+            "son_sn": 38.8,
+            "ilk_uyari": 23.0,
+            "son_uyari": 38.2,
+            "ilk_esik": 38.4,
+            "hedef_sn": 38.812,
+            "avans_sn": 15.812
+          },
+          {
+            "son_sn": 44.8,
+            "ilk_uyari": 29.8,
+            "son_uyari": 43.6,
+            "ilk_esik": 43.8,
+            "hedef_sn": 44.836,
+            "avans_sn": 15.036
+          },
+          {
+            "son_sn": 37.4,
+            "ilk_uyari": 22.6,
+            "son_uyari": 37.2,
+            "ilk_esik": 37.4,
+            "hedef_sn": 37.592,
+            "avans_sn": 14.992
+          },
+          {
+            "son_sn": 34.6,
+            "ilk_uyari": 19.4,
+            "son_uyari": 33.8,
+            "ilk_esik": 34.0,
+            "hedef_sn": 34.732,
+            "avans_sn": 15.332
+          },
+          {
+            "son_sn": 37.0,
+            "ilk_uyari": 22.4,
+            "son_uyari": 37.0,
+            "ilk_esik": null,
+            "hedef_sn": 37.092,
+            "avans_sn": 14.692
+          },
+          {
+            "son_sn": 31.4,
+            "ilk_uyari": 16.2,
+            "son_uyari": 31.4,
+            "ilk_esik": null,
+            "hedef_sn": 31.511,
+            "avans_sn": 15.311
+          },
+          {
+            "son_sn": 28.2,
+            "ilk_uyari": 13.2,
+            "son_uyari": 28.0,
+            "ilk_esik": 28.2,
+            "hedef_sn": 28.332,
+            "avans_sn": 15.132
+          },
+          {
+            "son_sn": 26.8,
+            "ilk_uyari": 12.2,
+            "son_uyari": 26.8,
+            "ilk_esik": null,
+            "hedef_sn": 26.907,
+            "avans_sn": 14.707
+          },
+          {
+            "son_sn": 25.8,
+            "ilk_uyari": 11.6,
+            "son_uyari": 25.8,
+            "ilk_esik": null,
+            "hedef_sn": 25.972,
+            "avans_sn": 14.372
+          },
+          {
+            "son_sn": 41.4,
+            "ilk_uyari": 26.2,
+            "son_uyari": 40.6,
+            "ilk_esik": 40.8,
+            "hedef_sn": 41.534,
+            "avans_sn": 15.334
+          },
+          {
+            "son_sn": 29.2,
+            "ilk_uyari": 14.2,
+            "son_uyari": 29.2,
+            "ilk_esik": null,
+            "hedef_sn": 29.249,
+            "avans_sn": 15.049
+          },
+          {
+            "son_sn": 34.6,
+            "ilk_uyari": 19.2,
+            "son_uyari": 34.4,
+            "ilk_esik": 34.6,
+            "hedef_sn": 34.785,
+            "avans_sn": 15.585
+          },
+          {
+            "son_sn": 45.6,
+            "ilk_uyari": 31.0,
+            "son_uyari": 44.8,
+            "ilk_esik": 45.0,
+            "hedef_sn": 45.779,
+            "avans_sn": 14.779
+          },
+          {
+            "son_sn": 43.8,
+            "ilk_uyari": 28.6,
+            "son_uyari": 42.4,
+            "ilk_esik": 42.6,
+            "hedef_sn": 43.956,
+            "avans_sn": 15.356
+          }
+        ],
+        "dalga_sabit": [
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          }
+        ],
+        "dalga_azalan": [
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          }
+        ],
+        "aralikli": [
+          {
+            "son_sn": 55.4,
+            "ilk_uyari": 47.8,
+            "son_uyari": 55.4,
+            "ilk_esik": null,
+            "hedef_sn": 55.52,
+            "avans_sn": 7.72
+          },
+          {
+            "son_sn": 59.2,
+            "ilk_uyari": 51.0,
+            "son_uyari": 59.2,
+            "ilk_esik": null,
+            "hedef_sn": 59.259,
+            "avans_sn": 8.259
+          },
+          {
+            "son_sn": 73.0,
+            "ilk_uyari": 62.4,
+            "son_uyari": 73.0,
+            "ilk_esik": null,
+            "hedef_sn": 73.189,
+            "avans_sn": 10.789
+          },
+          {
+            "son_sn": 68.6,
+            "ilk_uyari": 58.8,
+            "son_uyari": 68.6,
+            "ilk_esik": null,
+            "hedef_sn": 68.754,
+            "avans_sn": 9.954
+          },
+          {
+            "son_sn": 73.8,
+            "ilk_uyari": 63.0,
+            "son_uyari": 73.8,
+            "ilk_esik": null,
+            "hedef_sn": 73.813,
+            "avans_sn": 10.813
+          },
+          {
+            "son_sn": 52.8,
+            "ilk_uyari": 45.6,
+            "son_uyari": 52.8,
+            "ilk_esik": null,
+            "hedef_sn": 52.956,
+            "avans_sn": 7.356
+          },
+          {
+            "son_sn": 70.6,
+            "ilk_uyari": 60.2,
+            "son_uyari": 70.6,
+            "ilk_esik": null,
+            "hedef_sn": 70.655,
+            "avans_sn": 10.455
+          },
+          {
+            "son_sn": 50.8,
+            "ilk_uyari": 44.0,
+            "son_uyari": 50.8,
+            "ilk_esik": null,
+            "hedef_sn": 50.821,
+            "avans_sn": 6.821
+          },
+          {
+            "son_sn": 68.0,
+            "ilk_uyari": 58.2,
+            "son_uyari": 68.0,
+            "ilk_esik": null,
+            "hedef_sn": 68.044,
+            "avans_sn": 9.844
+          },
+          {
+            "son_sn": 80.6,
+            "ilk_uyari": 68.8,
+            "son_uyari": 80.6,
+            "ilk_esik": null,
+            "hedef_sn": 80.615,
+            "avans_sn": 11.815
+          },
+          {
+            "son_sn": 50.6,
+            "ilk_uyari": 43.8,
+            "son_uyari": 50.6,
+            "ilk_esik": null,
+            "hedef_sn": 50.612,
+            "avans_sn": 6.812
+          },
+          {
+            "son_sn": 58.0,
+            "ilk_uyari": 50.0,
+            "son_uyari": 58.0,
+            "ilk_esik": null,
+            "hedef_sn": 58.146,
+            "avans_sn": 8.146
+          },
+          {
+            "son_sn": 74.0,
+            "ilk_uyari": 63.2,
+            "son_uyari": 74.0,
+            "ilk_esik": null,
+            "hedef_sn": 74.032,
+            "avans_sn": 10.832
+          },
+          {
+            "son_sn": 65.8,
+            "ilk_uyari": 56.4,
+            "son_uyari": 65.6,
+            "ilk_esik": null,
+            "hedef_sn": 65.814,
+            "avans_sn": 9.414
+          },
+          {
+            "son_sn": 48.4,
+            "ilk_uyari": 41.8,
+            "son_uyari": 48.4,
+            "ilk_esik": null,
+            "hedef_sn": 48.405,
+            "avans_sn": 6.605
+          },
+          {
+            "son_sn": 58.4,
+            "ilk_uyari": 50.4,
+            "son_uyari": 58.4,
+            "ilk_esik": null,
+            "hedef_sn": 58.49,
+            "avans_sn": 8.09
+          },
+          {
+            "son_sn": 58.2,
+            "ilk_uyari": 50.0,
+            "son_uyari": 58.2,
+            "ilk_esik": null,
+            "hedef_sn": 58.22,
+            "avans_sn": 8.22
+          },
+          {
+            "son_sn": 75.4,
+            "ilk_uyari": 64.4,
+            "son_uyari": 75.2,
+            "ilk_esik": null,
+            "hedef_sn": 75.435,
+            "avans_sn": 11.035
+          },
+          {
+            "son_sn": 57.4,
+            "ilk_uyari": 49.4,
+            "son_uyari": 57.4,
+            "ilk_esik": null,
+            "hedef_sn": 57.441,
+            "avans_sn": 8.041
+          },
+          {
+            "son_sn": 49.8,
+            "ilk_uyari": 43.2,
+            "son_uyari": 49.8,
+            "ilk_esik": null,
+            "hedef_sn": 49.891,
+            "avans_sn": 6.691
+          },
+          {
+            "son_sn": 65.6,
+            "ilk_uyari": 56.4,
+            "son_uyari": 65.6,
+            "ilk_esik": null,
+            "hedef_sn": 65.788,
+            "avans_sn": 9.388
+          },
+          {
+            "son_sn": 46.4,
+            "ilk_uyari": 40.4,
+            "son_uyari": 46.4,
+            "ilk_esik": null,
+            "hedef_sn": 46.587,
+            "avans_sn": 6.187
+          },
+          {
+            "son_sn": 48.4,
+            "ilk_uyari": 42.0,
+            "son_uyari": 48.2,
+            "ilk_esik": null,
+            "hedef_sn": 48.48,
+            "avans_sn": 6.48
+          },
+          {
+            "son_sn": 53.6,
+            "ilk_uyari": 46.4,
+            "son_uyari": 53.6,
+            "ilk_esik": null,
+            "hedef_sn": 53.747,
+            "avans_sn": 7.347
+          }
+        ],
+        "iki_dolum_sonra_dur": [
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          }
+        ],
+        "gurultu": [
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 59.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          }
+        ]
+      }
+    },
+    "ek_v57": {
+      "ozet": {
+        "birlesik_dalga": {
+          "dizi": 20,
+          "uyari": 2,
+          "en_az_5sn": 2,
+          "medyan_sn": 12.755,
+          "sonda_uyari": 0,
+          "esik": 12
+        },
+        "yalpa": {
+          "dizi": 20,
+          "uyari": 0,
+          "en_az_5sn": 0,
+          "medyan_sn": null,
+          "sonda_uyari": 0,
+          "esik": 0
+        },
+        "degisken_aralik": {
+          "dizi": 20,
+          "uyari": 0,
+          "en_az_5sn": 0,
+          "medyan_sn": null,
+          "sonda_uyari": 0,
+          "esik": 0
+        },
+        "son_dolum_iptal": {
+          "dizi": 20,
+          "uyari": 0,
+          "en_az_5sn": 0,
+          "medyan_sn": null,
+          "sonda_uyari": 0,
+          "esik": 0
+        },
+        "tek_dolum": {
+          "dizi": 20,
+          "uyari": 0,
+          "en_az_5sn": 0,
+          "medyan_sn": null,
+          "sonda_uyari": 0,
+          "esik": 0
+        }
+      },
+      "diziler": {
+        "birlesik_dalga": [
+          {
+            "son_sn": 57.2,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": 55.0,
+            "hedef_sn": 57.33,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 56.6,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": 56.4,
+            "hedef_sn": 56.737,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 58.2,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": 56.2,
+            "hedef_sn": 58.338,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 26.6,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": 26.0,
+            "hedef_sn": 26.603,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 42.6,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": 42.2,
+            "hedef_sn": 42.74,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 34.0,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": 34.0,
+            "hedef_sn": 34.001,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 50.2,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": 50.2,
+            "hedef_sn": 50.315,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 28.0,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 28.061,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 47.4,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": 47.4,
+            "hedef_sn": 47.594,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 30.2,
+            "ilk_uyari": 17.6,
+            "son_uyari": 20.8,
+            "ilk_esik": 29.8,
+            "hedef_sn": 30.292,
+            "avans_sn": 12.692
+          },
+          {
+            "son_sn": 42.0,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": 42.0,
+            "hedef_sn": 42.134,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 37.0,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": 36.4,
+            "hedef_sn": 37.106,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 35.2,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 35.355,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 43.4,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 43.537,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 27.2,
+            "ilk_uyari": 14.4,
+            "son_uyari": 27.2,
+            "ilk_esik": null,
+            "hedef_sn": 27.218,
+            "avans_sn": 12.818
+          },
+          {
+            "son_sn": 57.0,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 57.159,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 50.2,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 50.223,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 28.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 28.893,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 52.6,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 52.779,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 35.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": 34.6,
+            "hedef_sn": 35.982,
+            "avans_sn": null
+          }
+        ],
+        "yalpa": [
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          }
+        ],
+        "degisken_aralik": [
+          {
+            "son_sn": 67.6,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 67.669,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 66.2,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 66.392,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 46.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 46.806,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 53.4,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 53.409,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 65.2,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 65.274,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 50.2,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 50.308,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 44.6,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 44.672,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 56.6,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 56.629,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 58.6,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 58.624,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 51.6,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 51.794,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 58.2,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 58.338,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 52.2,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 52.227,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 62.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 62.803,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 57.2,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 57.257,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 61.0,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 61.185,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 47.4,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 47.422,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 47.0,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 47.041,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 64.6,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 64.716,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 48.0,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 48.164,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 66.0,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 66.082,
+            "avans_sn": null
+          }
+        ],
+        "son_dolum_iptal": [
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          }
+        ],
+        "tek_dolum": [
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          }
+        ]
+      }
+    },
+    "ek_surekli": {
+      "ozet": {
+        "birlesik_dalga": {
+          "dizi": 20,
+          "uyari": 20,
+          "en_az_5sn": 20,
+          "medyan_sn": 15.627,
+          "sonda_uyari": 0,
+          "esik": 12
+        },
+        "yalpa": {
+          "dizi": 20,
+          "uyari": 0,
+          "en_az_5sn": 0,
+          "medyan_sn": null,
+          "sonda_uyari": 0,
+          "esik": 0
+        },
+        "degisken_aralik": {
+          "dizi": 20,
+          "uyari": 0,
+          "en_az_5sn": 0,
+          "medyan_sn": null,
+          "sonda_uyari": 0,
+          "esik": 0
+        },
+        "son_dolum_iptal": {
+          "dizi": 20,
+          "uyari": 0,
+          "en_az_5sn": 0,
+          "medyan_sn": null,
+          "sonda_uyari": 0,
+          "esik": 0
+        },
+        "tek_dolum": {
+          "dizi": 20,
+          "uyari": 0,
+          "en_az_5sn": 0,
+          "medyan_sn": null,
+          "sonda_uyari": 0,
+          "esik": 0
+        }
+      },
+      "diziler": {
+        "birlesik_dalga": [
+          {
+            "son_sn": 57.2,
+            "ilk_uyari": 41.8,
+            "son_uyari": 54.8,
+            "ilk_esik": 55.0,
+            "hedef_sn": 57.33,
+            "avans_sn": 15.53
+          },
+          {
+            "son_sn": 56.6,
+            "ilk_uyari": 41.4,
+            "son_uyari": 56.2,
+            "ilk_esik": 56.4,
+            "hedef_sn": 56.737,
+            "avans_sn": 15.337
+          },
+          {
+            "son_sn": 58.2,
+            "ilk_uyari": 42.8,
+            "son_uyari": 56.0,
+            "ilk_esik": 56.2,
+            "hedef_sn": 58.338,
+            "avans_sn": 15.538
+          },
+          {
+            "son_sn": 26.6,
+            "ilk_uyari": 12.2,
+            "son_uyari": 25.8,
+            "ilk_esik": 26.0,
+            "hedef_sn": 26.603,
+            "avans_sn": 14.403
+          },
+          {
+            "son_sn": 42.6,
+            "ilk_uyari": 27.8,
+            "son_uyari": 42.0,
+            "ilk_esik": 42.2,
+            "hedef_sn": 42.74,
+            "avans_sn": 14.94
+          },
+          {
+            "son_sn": 34.0,
+            "ilk_uyari": 18.8,
+            "son_uyari": 33.8,
+            "ilk_esik": 34.0,
+            "hedef_sn": 34.001,
+            "avans_sn": 15.201
+          },
+          {
+            "son_sn": 50.2,
+            "ilk_uyari": 34.6,
+            "son_uyari": 50.0,
+            "ilk_esik": 50.2,
+            "hedef_sn": 50.315,
+            "avans_sn": 15.715
+          },
+          {
+            "son_sn": 28.0,
+            "ilk_uyari": 12.2,
+            "son_uyari": 28.0,
+            "ilk_esik": null,
+            "hedef_sn": 28.061,
+            "avans_sn": 15.861
+          },
+          {
+            "son_sn": 47.4,
+            "ilk_uyari": 31.6,
+            "son_uyari": 47.2,
+            "ilk_esik": 47.4,
+            "hedef_sn": 47.594,
+            "avans_sn": 15.994
+          },
+          {
+            "son_sn": 30.2,
+            "ilk_uyari": 15.0,
+            "son_uyari": 29.6,
+            "ilk_esik": 29.8,
+            "hedef_sn": 30.292,
+            "avans_sn": 15.292
+          },
+          {
+            "son_sn": 42.0,
+            "ilk_uyari": 26.4,
+            "son_uyari": 41.8,
+            "ilk_esik": 42.0,
+            "hedef_sn": 42.134,
+            "avans_sn": 15.734
+          },
+          {
+            "son_sn": 37.0,
+            "ilk_uyari": 21.0,
+            "son_uyari": 36.2,
+            "ilk_esik": 36.4,
+            "hedef_sn": 37.106,
+            "avans_sn": 16.106
+          },
+          {
+            "son_sn": 35.2,
+            "ilk_uyari": 19.2,
+            "son_uyari": 35.2,
+            "ilk_esik": null,
+            "hedef_sn": 35.355,
+            "avans_sn": 16.155
+          },
+          {
+            "son_sn": 43.4,
+            "ilk_uyari": 27.4,
+            "son_uyari": 43.4,
+            "ilk_esik": null,
+            "hedef_sn": 43.537,
+            "avans_sn": 16.137
+          },
+          {
+            "son_sn": 27.2,
+            "ilk_uyari": 12.2,
+            "son_uyari": 27.2,
+            "ilk_esik": null,
+            "hedef_sn": 27.218,
+            "avans_sn": 15.018
+          },
+          {
+            "son_sn": 57.0,
+            "ilk_uyari": 40.8,
+            "son_uyari": 57.0,
+            "ilk_esik": null,
+            "hedef_sn": 57.159,
+            "avans_sn": 16.359
+          },
+          {
+            "son_sn": 50.2,
+            "ilk_uyari": 34.8,
+            "son_uyari": 50.2,
+            "ilk_esik": null,
+            "hedef_sn": 50.223,
+            "avans_sn": 15.423
+          },
+          {
+            "son_sn": 28.8,
+            "ilk_uyari": 11.8,
+            "son_uyari": 28.8,
+            "ilk_esik": null,
+            "hedef_sn": 28.893,
+            "avans_sn": 17.093
+          },
+          {
+            "son_sn": 52.6,
+            "ilk_uyari": 34.6,
+            "son_uyari": 52.6,
+            "ilk_esik": null,
+            "hedef_sn": 52.779,
+            "avans_sn": 18.179
+          },
+          {
+            "son_sn": 35.8,
+            "ilk_uyari": 20.6,
+            "son_uyari": 34.4,
+            "ilk_esik": 34.6,
+            "hedef_sn": 35.982,
+            "avans_sn": 15.382
+          }
+        ],
+        "yalpa": [
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          }
+        ],
+        "degisken_aralik": [
+          {
+            "son_sn": 67.6,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 67.669,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 66.2,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 66.392,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 46.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 46.806,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 53.4,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 53.409,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 65.2,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 65.274,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 50.2,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 50.308,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 44.6,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 44.672,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 56.6,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 56.629,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 58.6,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 58.624,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 51.6,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 51.794,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 58.2,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 58.338,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 52.2,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 52.227,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 62.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 62.803,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 57.2,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 57.257,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 61.0,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 61.185,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 47.4,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 47.422,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 47.0,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 47.041,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 64.6,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 64.716,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 48.0,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 48.164,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 66.0,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": 66.082,
+            "avans_sn": null
+          }
+        ],
+        "son_dolum_iptal": [
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          }
+        ],
+        "tek_dolum": [
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          }
+        ]
+      }
+    },
+    "ek_v58": {
+      "ozet": {
+        "birlesik_dalga": {
+          "dizi": 20,
+          "uyari": 20,
+          "en_az_5sn": 20,
+          "medyan_sn": 15.627,
+          "sonda_uyari": 0,
+          "esik": 12
+        },
+        "yalpa": {
+          "dizi": 20,
+          "uyari": 0,
+          "en_az_5sn": 0,
+          "medyan_sn": null,
+          "sonda_uyari": 0,
+          "esik": 0
+        },
+        "degisken_aralik": {
+          "dizi": 20,
+          "uyari": 20,
+          "en_az_5sn": 20,
+          "medyan_sn": 7.826,
+          "sonda_uyari": 0,
+          "esik": 0
+        },
+        "son_dolum_iptal": {
+          "dizi": 20,
+          "uyari": 20,
+          "en_az_5sn": 0,
+          "medyan_sn": null,
+          "sonda_uyari": 0,
+          "esik": 0
+        },
+        "tek_dolum": {
+          "dizi": 20,
+          "uyari": 0,
+          "en_az_5sn": 0,
+          "medyan_sn": null,
+          "sonda_uyari": 0,
+          "esik": 0
+        }
+      },
+      "diziler": {
+        "birlesik_dalga": [
+          {
+            "son_sn": 57.2,
+            "ilk_uyari": 41.8,
+            "son_uyari": 54.8,
+            "ilk_esik": 55.0,
+            "hedef_sn": 57.33,
+            "avans_sn": 15.53
+          },
+          {
+            "son_sn": 56.6,
+            "ilk_uyari": 41.4,
+            "son_uyari": 56.2,
+            "ilk_esik": 56.4,
+            "hedef_sn": 56.737,
+            "avans_sn": 15.337
+          },
+          {
+            "son_sn": 58.2,
+            "ilk_uyari": 42.8,
+            "son_uyari": 56.0,
+            "ilk_esik": 56.2,
+            "hedef_sn": 58.338,
+            "avans_sn": 15.538
+          },
+          {
+            "son_sn": 26.6,
+            "ilk_uyari": 12.2,
+            "son_uyari": 25.8,
+            "ilk_esik": 26.0,
+            "hedef_sn": 26.603,
+            "avans_sn": 14.403
+          },
+          {
+            "son_sn": 42.6,
+            "ilk_uyari": 27.8,
+            "son_uyari": 42.0,
+            "ilk_esik": 42.2,
+            "hedef_sn": 42.74,
+            "avans_sn": 14.94
+          },
+          {
+            "son_sn": 34.0,
+            "ilk_uyari": 18.8,
+            "son_uyari": 33.8,
+            "ilk_esik": 34.0,
+            "hedef_sn": 34.001,
+            "avans_sn": 15.201
+          },
+          {
+            "son_sn": 50.2,
+            "ilk_uyari": 34.6,
+            "son_uyari": 50.0,
+            "ilk_esik": 50.2,
+            "hedef_sn": 50.315,
+            "avans_sn": 15.715
+          },
+          {
+            "son_sn": 28.0,
+            "ilk_uyari": 12.2,
+            "son_uyari": 28.0,
+            "ilk_esik": null,
+            "hedef_sn": 28.061,
+            "avans_sn": 15.861
+          },
+          {
+            "son_sn": 47.4,
+            "ilk_uyari": 31.6,
+            "son_uyari": 47.2,
+            "ilk_esik": 47.4,
+            "hedef_sn": 47.594,
+            "avans_sn": 15.994
+          },
+          {
+            "son_sn": 30.2,
+            "ilk_uyari": 15.0,
+            "son_uyari": 29.6,
+            "ilk_esik": 29.8,
+            "hedef_sn": 30.292,
+            "avans_sn": 15.292
+          },
+          {
+            "son_sn": 42.0,
+            "ilk_uyari": 26.4,
+            "son_uyari": 41.8,
+            "ilk_esik": 42.0,
+            "hedef_sn": 42.134,
+            "avans_sn": 15.734
+          },
+          {
+            "son_sn": 37.0,
+            "ilk_uyari": 21.0,
+            "son_uyari": 36.2,
+            "ilk_esik": 36.4,
+            "hedef_sn": 37.106,
+            "avans_sn": 16.106
+          },
+          {
+            "son_sn": 35.2,
+            "ilk_uyari": 19.2,
+            "son_uyari": 35.2,
+            "ilk_esik": null,
+            "hedef_sn": 35.355,
+            "avans_sn": 16.155
+          },
+          {
+            "son_sn": 43.4,
+            "ilk_uyari": 27.4,
+            "son_uyari": 43.4,
+            "ilk_esik": null,
+            "hedef_sn": 43.537,
+            "avans_sn": 16.137
+          },
+          {
+            "son_sn": 27.2,
+            "ilk_uyari": 12.2,
+            "son_uyari": 27.2,
+            "ilk_esik": null,
+            "hedef_sn": 27.218,
+            "avans_sn": 15.018
+          },
+          {
+            "son_sn": 57.0,
+            "ilk_uyari": 40.8,
+            "son_uyari": 57.0,
+            "ilk_esik": null,
+            "hedef_sn": 57.159,
+            "avans_sn": 16.359
+          },
+          {
+            "son_sn": 50.2,
+            "ilk_uyari": 34.8,
+            "son_uyari": 50.2,
+            "ilk_esik": null,
+            "hedef_sn": 50.223,
+            "avans_sn": 15.423
+          },
+          {
+            "son_sn": 28.8,
+            "ilk_uyari": 11.8,
+            "son_uyari": 28.8,
+            "ilk_esik": null,
+            "hedef_sn": 28.893,
+            "avans_sn": 17.093
+          },
+          {
+            "son_sn": 52.6,
+            "ilk_uyari": 34.6,
+            "son_uyari": 52.6,
+            "ilk_esik": null,
+            "hedef_sn": 52.779,
+            "avans_sn": 18.179
+          },
+          {
+            "son_sn": 35.8,
+            "ilk_uyari": 20.6,
+            "son_uyari": 34.4,
+            "ilk_esik": 34.6,
+            "hedef_sn": 35.982,
+            "avans_sn": 15.382
+          }
+        ],
+        "yalpa": [
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          }
+        ],
+        "degisken_aralik": [
+          {
+            "son_sn": 67.6,
+            "ilk_uyari": 58.0,
+            "son_uyari": 67.6,
+            "ilk_esik": null,
+            "hedef_sn": 67.669,
+            "avans_sn": 9.669
+          },
+          {
+            "son_sn": 66.2,
+            "ilk_uyari": 57.0,
+            "son_uyari": 66.2,
+            "ilk_esik": null,
+            "hedef_sn": 66.392,
+            "avans_sn": 9.392
+          },
+          {
+            "son_sn": 46.8,
+            "ilk_uyari": 40.6,
+            "son_uyari": 46.8,
+            "ilk_esik": null,
+            "hedef_sn": 46.806,
+            "avans_sn": 6.206
+          },
+          {
+            "son_sn": 53.4,
+            "ilk_uyari": 46.4,
+            "son_uyari": 53.4,
+            "ilk_esik": null,
+            "hedef_sn": 53.409,
+            "avans_sn": 7.009
+          },
+          {
+            "son_sn": 65.2,
+            "ilk_uyari": 56.0,
+            "son_uyari": 65.2,
+            "ilk_esik": null,
+            "hedef_sn": 65.274,
+            "avans_sn": 9.274
+          },
+          {
+            "son_sn": 50.2,
+            "ilk_uyari": 44.0,
+            "son_uyari": 50.0,
+            "ilk_esik": null,
+            "hedef_sn": 50.308,
+            "avans_sn": 6.308
+          },
+          {
+            "son_sn": 44.6,
+            "ilk_uyari": 39.0,
+            "son_uyari": 44.0,
+            "ilk_esik": null,
+            "hedef_sn": 44.672,
+            "avans_sn": 5.672
+          },
+          {
+            "son_sn": 56.6,
+            "ilk_uyari": 48.8,
+            "son_uyari": 56.6,
+            "ilk_esik": null,
+            "hedef_sn": 56.629,
+            "avans_sn": 7.829
+          },
+          {
+            "son_sn": 58.6,
+            "ilk_uyari": 50.8,
+            "son_uyari": 58.6,
+            "ilk_esik": null,
+            "hedef_sn": 58.624,
+            "avans_sn": 7.824
+          },
+          {
+            "son_sn": 51.6,
+            "ilk_uyari": 44.4,
+            "son_uyari": 51.6,
+            "ilk_esik": null,
+            "hedef_sn": 51.794,
+            "avans_sn": 7.394
+          },
+          {
+            "son_sn": 58.2,
+            "ilk_uyari": 50.2,
+            "son_uyari": 58.2,
+            "ilk_esik": null,
+            "hedef_sn": 58.338,
+            "avans_sn": 8.138
+          },
+          {
+            "son_sn": 52.2,
+            "ilk_uyari": 45.0,
+            "son_uyari": 52.2,
+            "ilk_esik": null,
+            "hedef_sn": 52.227,
+            "avans_sn": 7.227
+          },
+          {
+            "son_sn": 62.8,
+            "ilk_uyari": 53.4,
+            "son_uyari": 62.8,
+            "ilk_esik": null,
+            "hedef_sn": 62.803,
+            "avans_sn": 9.403
+          },
+          {
+            "son_sn": 57.2,
+            "ilk_uyari": 48.8,
+            "son_uyari": 56.6,
+            "ilk_esik": null,
+            "hedef_sn": 57.257,
+            "avans_sn": 8.457
+          },
+          {
+            "son_sn": 61.0,
+            "ilk_uyari": 52.6,
+            "son_uyari": 61.0,
+            "ilk_esik": null,
+            "hedef_sn": 61.185,
+            "avans_sn": 8.585
+          },
+          {
+            "son_sn": 47.4,
+            "ilk_uyari": 40.8,
+            "son_uyari": 47.0,
+            "ilk_esik": null,
+            "hedef_sn": 47.422,
+            "avans_sn": 6.622
+          },
+          {
+            "son_sn": 47.0,
+            "ilk_uyari": 40.6,
+            "son_uyari": 47.0,
+            "ilk_esik": null,
+            "hedef_sn": 47.041,
+            "avans_sn": 6.441
+          },
+          {
+            "son_sn": 64.6,
+            "ilk_uyari": 55.6,
+            "son_uyari": 64.6,
+            "ilk_esik": null,
+            "hedef_sn": 64.716,
+            "avans_sn": 9.116
+          },
+          {
+            "son_sn": 48.0,
+            "ilk_uyari": 42.0,
+            "son_uyari": 48.0,
+            "ilk_esik": null,
+            "hedef_sn": 48.164,
+            "avans_sn": 6.164
+          },
+          {
+            "son_sn": 66.0,
+            "ilk_uyari": 56.4,
+            "son_uyari": 65.6,
+            "ilk_esik": null,
+            "hedef_sn": 66.082,
+            "avans_sn": 9.682
+          }
+        ],
+        "son_dolum_iptal": [
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": 58.0,
+            "son_uyari": 66.6,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": 57.0,
+            "son_uyari": 65.6,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": 40.6,
+            "son_uyari": 46.0,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": 46.4,
+            "son_uyari": 53.2,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": 56.0,
+            "son_uyari": 64.8,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": 44.0,
+            "son_uyari": 50.0,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": 39.0,
+            "son_uyari": 43.0,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": 48.8,
+            "son_uyari": 55.8,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": 50.8,
+            "son_uyari": 58.4,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": 44.4,
+            "son_uyari": 50.4,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": 50.2,
+            "son_uyari": 57.2,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": 45.0,
+            "son_uyari": 50.8,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": 53.4,
+            "son_uyari": 61.8,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": 48.8,
+            "son_uyari": 55.4,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": 52.6,
+            "son_uyari": 60.4,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": 40.8,
+            "son_uyari": 45.8,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": 40.6,
+            "son_uyari": 45.8,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": 55.6,
+            "son_uyari": 64.4,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": 42.0,
+            "son_uyari": 47.8,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": 56.4,
+            "son_uyari": 64.4,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          }
+        ],
+        "tek_dolum": [
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          },
+          {
+            "son_sn": 89.8,
+            "ilk_uyari": null,
+            "son_uyari": null,
+            "ilk_esik": null,
+            "hedef_sn": null,
+            "avans_sn": null
+          }
+        ]
+      }
+    }
+  }
+}

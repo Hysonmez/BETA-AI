@@ -3,6 +3,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer as HTTPServe
 from pathlib import Path
 from urllib.parse import urlsplit
 import json
+from contextlib import ExitStack
+from telemetri import Feed
 import threading
 import argparse
 import time
@@ -85,7 +87,10 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError('Yöntem ve kalibrasyon uyuşmuyor')
             if method == 'v57' and source != 'file':
                 raise ValueError('Hızlı başlangıç yalnızca video dosyaları içindir')
-            key = (int(cfg['id']),span,limit,source,method)
+            cycles = cfg.get('cycles', False)
+            if not isinstance(cycles, bool):
+                raise ValueError('Döngü seçimi geçersiz')
+            key = (int(cfg['id']),span,limit,source,method,cycles)
             raw = np.frombuffer(self.rfile.read(size),dtype=np.uint8)
             rgb = raw.reshape(192,160,3) if size == SMALL else raw.reshape(288,320,4)[:,:,:3]
             with self.server.lock:
@@ -107,6 +112,7 @@ class Handler(BaseHTTPRequestHandler):
                     else:
                         ref = EmptyReference() if phase=='start' else None
                         tracker = BoundaryTracker(limit) if phase=="off" and isinstance(model,OpticalCNN) else Tracker(limit)
+                    tracker.forecast_cycles = cycles
                     streams[key] = (tracker,Camera(),recorder,ref,LineSupport())
                 elif phase == 'start':
                     raise ReferenceError('Yeni bir ölçüm oturumu aç.')
@@ -143,6 +149,10 @@ class Handler(BaseHTTPRequestHandler):
                 r.update(ms=round((time.perf_counter()-start)*1000,2),
                          cnn_ms=None if problem or collecting else model.ms,motor=model.mode,
                          health=problem,bytes=size)
+                r['conditional'] = track.conditional
+                feed = getattr(self.server, 'feed', None)
+                if feed and not collecting:
+                    feed.write(key[0], source, limit, r, track.conditional)
                 if recorder:
                     recorder.append(rgb,cfg,r)
                     r['kayit']=recorder.path.name
@@ -164,9 +174,13 @@ if __name__ == '__main__':
     parser.add_argument('--open', action='store_true')
     parser.add_argument('--log',action='store_true')
     parser.add_argument('--kaydet',type=Path,metavar='DIZIN',help='Kırpılmış panel görüntülerini ve alarm geçmişini sakla')
+    parser.add_argument('--telemetri', type=Path, metavar='YENI_DOSYA',
+                        help='Görüntüsüz yerel JSONL akışı oluştur')
     args = parser.parse_args()
     if args.kaydet:args.kaydet.mkdir(mode=0o700,parents=True,exist_ok=True)
-    with HTTPServer(('127.0.0.1',args.port),Handler) as app:
+    with ExitStack() as stack, HTTPServer(('127.0.0.1',args.port),Handler) as app:
+        if args.telemetri:
+            app.feed = Feed(stack.enter_context(args.telemetri.open('x', encoding='utf-8')))
         app.record=args.kaydet
         app.remote = args.uzak
         app.verbose = args.log

@@ -109,7 +109,7 @@ class Data(unittest.TestCase):
             self.assertEqual(select('auto')[0],'tidl8')
 
 
-class KnownLimitations(unittest.TestCase):
+class Regression(unittest.TestCase):
     def rim(self,step):
         a=np.full((288,320,3),220,np.uint8)
         a[180:]-=step
@@ -126,8 +126,6 @@ class KnownLimitations(unittest.TestCase):
         warnings=[i/5 for i in range(at*5) if tracker.update(i/5,signal(i/5))['state']=='near']
         self.assertTrue(warnings and at-warnings[0]>=5)
 
-    @unittest.expectedFailure
     def test_t1(self):self.lead(lambda t:3+.3*t+.4*math.sin(2*math.pi*t/1.2),30)
 
-    @unittest.expectedFailure
     def test_t5(self):self.lead(lambda t:3+t//10+min(t%10,2)/2,82)

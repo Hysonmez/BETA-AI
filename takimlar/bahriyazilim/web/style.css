@@ -19,3 +19,5 @@
 
 #dry:not(:disabled){background:#54e5cc;color:#0b2839;font-weight:700}
 #signals:not(:empty){font-size:13px;padding-top:7px;color:#abd0ec}
+
+.cycle{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:#c7dbe5}.cycle input{width:17px;height:17px;margin:0;accent-color:#53ebd1;flex:none}

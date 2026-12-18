@@ -1,10 +1,14 @@
-# Bahrirota AQUA V5.7
+# Bahrirota AQUA V5.8
 
 **bahriyazılım** · T3 Gemstone Challenge 1 · Edge AI
 
 **Sintinedeki su yükselirken ne kadar önce haber verebiliriz?** AQUA, sabit kamera görüntüsündeki su çizgisini izler. Seviye, yükselme hızı ve hız korunursa deney eşiğine kalan süreyi gösterir.
 
 Kontrollü üç dolumda ilk ön uyarı, cetveldeki yaklaşık geçişten **7–15,2 saniye önce** geldi. Bunlar geliştirme gözlemleridir. Açık pakette yedi yapay dizi ve ayrıca tek bir gerçek dolumun anonim kesiti bulunur. Gerçek ortamda güvenilirlik henüz doğrulanmadı.
+
+### Dalga ve kesintili dolum
+
+V5.8, dalga ortalamasının yükselişini ve tekrarlayan dolumları izler. Döngü tahmini açıkken 1.475 yapay RGB karede dalgalı ve aralıklı dolum için sırasıyla **14,8 ve 8,8 saniye** önce uyardı. Aralıklı deneyde tam eşik bildirimi kaçtı. Döngü tahmini panelde varsayılan olarak kapalıdır. Yalnız düzenli aralıklarla dolan kaplarda **Sonraki dolumu tahmin et** seçeneğini açın. Son dolumun iptal edildiği 20 yapay dizinin tümünde koşullu ön uyarı yanlış kaldı. [244 sayısal dizi, görüntü karşılaştırması ve yanlış uyarılar](docs/v58/README.md) · [Yerel telemetri çıktısı](docs/v58/README.md#gerçek-dolum-ve-telemetri)
 
 ### Gerçek dolumu kendi bilgisayarınızda tekrarlayın
 
@@ -24,7 +28,7 @@ Bir insansız deniz aracı (İDA) görevdeyken kıyıdaki operatör sintineyi do
 
 **AQUA’yı hem Bahrirota’nın gelecekteki İDA projelerinde kullanmak hem de başka İDA ekiplerinin kendi araçlarına uyarlayabilmesi için geliştirdik.** Örneğin, AQUA’nın hesapladığı su seviyesi ve yükselme hızı aracın telemetri sistemine aktarılabilir. Böylece operatör, sürekli video bağlantısına ihtiyaç duymadan sintinedeki değişimi kıyıdan izleyebilir.
 
-AQUA bugün görüntüyü kart üzerinde işler. Sabit bir seviyeyi hızlı yükselişten ayırmak için geçmiş ölçümleri kullanır. Yükselme hızı kararsızsa geri sayımı durdurabilir. Su yüzeyi görünmediğinde seviyeyi sıfır kabul etmez.
+AQUA görüntüyü kart üzerinde işler. Panel ölçüm sonuçlarını isteğe bağlı olarak görüntü içermeyen bir JSONL dosyasına yazar. Sabit bir seviyeyi hızlı yükselişten ayırmak için geçmiş ölçümleri kullanır. Yükselme hızı kararsızsa geri sayımı durdurabilir. Su yüzeyi görünmediğinde seviyeyi sıfır kabul etmez.
 
 ### Diğer İDA ekipleri nasıl başlayabilir?
 

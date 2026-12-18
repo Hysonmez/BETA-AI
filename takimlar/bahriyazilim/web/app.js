@@ -199,7 +199,7 @@ async function step(){
   }
   const begin=performance.now();
   const res=await fetch('/frame',{method:'POST',signal:AbortSignal.timeout(3500),
-    headers:{'X-Aqua':JSON.stringify({...s,t,id:key,source:mode,ref:refPhase,method,koseler:warp?.q})},body});
+    headers:{'X-Aqua':JSON.stringify({...s,t,id:key,source:mode,ref:refPhase,method,cycles:!!$('cycles').checked,koseler:warp?.q})},body});
   if(!res.ok){const reason=await res.json();if(id===key)fail(reason.error||'Ölçüm alınamadı.');return}
   const r=await res.json();r.rtt=performance.now()-begin;
   if(id!==key)return;
@@ -363,9 +363,13 @@ for(const k of ['span','limit'])$(k).onchange=()=>{
  else if(selection||k==='span'&&ready)calibrate();
  else $('hint').textContent='Eşik güncellendi. Yeni kayıt için Başlat’a bas.';
 };
+$('cycles').onchange=async()=>{
+ await rewind();
+ $('hint').textContent=$('cycles').checked?'Döngü tahmini açık. Sonraki dolum iptal edilirse yanlış ön uyarı gelebilir. Başlangıç modunu seç.':'Döngü tahmini kapalı. Başlangıç modunu seç.';
+};
 $('save').onclick=()=>{
- const header='kaynak,zaman_sn,seviye_cm,hiz_cm_sn,kalan_sn,durum,cizgi_belirginligi,islem_ms,ust_cm,esik_cm,motor,cnn_ms,gidis_donus_ms,alt_sn,ust_sn,bos_referans,yontem,kayma_x,kayma_y,desen,cnn_destek,yardimci_cm,ret_nedeni';
- const body=data.map(r=>[mode,r.t,r.cm,r.speed,r.eta,r.state,r.score,r.ms,$('span').value,$('limit').value,r.motor,r.cnn_ms,r.rtt,r.lo,r.hi,r.ref,r.method,r.surface?.dx,r.surface?.dy,r.surface?.desen,r.surface?.cnn,r.ek_cm,r.cm==null?'"'+r.note.replaceAll('"','""')+'"':''].join(','));
+ const header='kaynak,kosullu,zaman_sn,seviye_cm,hiz_cm_sn,kalan_sn,durum,cizgi_belirginligi,islem_ms,ust_cm,esik_cm,motor,cnn_ms,gidis_donus_ms,alt_sn,ust_sn,bos_referans,yontem,kayma_x,kayma_y,desen,cnn_destek,yardimci_cm,ret_nedeni';
+ const body=data.map(r=>[mode,r.conditional?1:0,r.t,r.cm,r.speed,r.eta,r.state,r.score,r.ms,$('span').value,$('limit').value,r.motor,r.cnn_ms,r.rtt,r.lo,r.hi,r.ref,r.method,r.surface?.dx,r.surface?.dy,r.surface?.desen,r.surface?.cnn,r.ek_cm,r.cm==null?'"'+r.note.replaceAll('"','""')+'"':''].join(','));
  const a=document.createElement('a');a.download='aqua-'+mode+'.csv';
  a.href=URL.createObjectURL(new Blob([[header,...body].join('\n')],{type:'text/csv'}));
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
