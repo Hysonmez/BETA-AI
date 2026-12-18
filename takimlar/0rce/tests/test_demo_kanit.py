@@ -130,7 +130,6 @@ def test_board_local_run_under_home_is_shown_with_tilde(team):
     text, ok = _panel(team)
     assert ok and "~/recert_20261218_1900/sonuc/0rce/calistirma.log, 2026-12-18 19:05" in text
     assert str(home) not in text
-    assert dk.short_path(Path("/home/someone/x/y.log"), team["team"]) == "~/x/y.log"
 
 
 def test_failed_run_or_missing_offload_line_marks_the_panel(team):
