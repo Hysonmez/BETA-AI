@@ -163,7 +163,7 @@ Proje bu yarışma için geliştirilmiştir. Katkılar:
 
 ## Takım ve lisans
 
-- **Takım:** Synapse (Proje: GemDenetim)
+- **Takım:** Saü Synapse (Proje: GemDenetim)
 - **Takım Kaptanı:** [@can-ozyasar](https://github.com/can-ozyasar)
 - **Üyeler:** [@can-ozyasar](https://github.com/can-ozyasar), [@ahmettarikturkmen](https://github.com/ahmettarikturkmen)
 - **Danışman:** yok
@@ -173,4 +173,5 @@ Proje bu yarışma için geliştirilmiştir. Katkılar:
   - EfficientAD makalesi: K. Batzner, L. Heckler, R. König, "EfficientAD: Accurate Visual Anomaly Detection at Millisecond-Level Latencies", WACV 2024.
   - nelson1425/EfficientAD — eğitim ayarları için referans, Apache-2.0.
   - TI edgeai-tidl-tools — TIDL derleme, BSD-3-Clause; ONNX Runtime — MIT; PyTorch — BSD-3-Clause; NumPy — BSD-3-Clause; Pillow — MIT-CMU; OpenCV — Apache-2.0.
-  - **MVTec AD** (carpet): P. Bergmann, M. Fauser, D. Sattlegger, C. Steger, "MVTec AD — A Comprehensive Real-World Dataset for Unsupervised Anomaly Detection", CVPR 2019. Lisans **CC BY-NC-SA 4.0**; yalnızca ticari olmayan amaçla kullanılmıştır. `test-seti/` ve `veri/demo/` içindeki görüntüler bu lisansa tabidir (MIT değildir).
+  - **MVTec AD** (`carpet` ve genelleme doğrulaması için `tile`): P. Bergmann, M. Fauser, D. Sattlegger, C. Steger, "MVTec AD — A Comprehensive Real-World Dataset for Unsupervised Anomaly Detection", CVPR 2019. Lisans **CC BY-NC-SA 4.0**; yalnızca ticari olmayan amaçla kullanılmıştır. `test-seti/` ve `veri/demo/` içindeki görüntüler bu lisansa tabidir (MIT değildir).
+  - **KolektorSDD2** *(yalnızca çoklu-sektör doğrulama deneyinde kullanıldı; görüntüleri repoda yer almaz)*: J. Božič, D. Tabernik, D. Skočaj, "Mixed supervision for surface-defect detection: from weakly to fully supervised learning", *Computers in Industry*, 2021.
