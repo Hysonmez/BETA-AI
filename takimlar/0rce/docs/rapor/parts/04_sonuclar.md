@@ -724,3 +724,30 @@ R4: TIDL 11,66 ≤ 16,78 + 1,68 = 18,46 ms; CPU 11,14 ≤ 14,64 + 1,46 = 16,10 m
 TIDL'de CPU'dan yüksek (3,61 ↔ 2,44 ms), süreç CPU payı hücrelerde %28,9–29,7. Yük altında varsayılan çalıştırma
 da gerçek zamanlı kaldı (R1–R3, kaçırma 0); çekirdek sabitleme + RT pencere gecikmesinin kuyruğunu kısalttı (p99
 16,78 → 11,66 / 14,64 → 11,14 ms, max 40,72 → 14,59 / 37,05 → 12,14 ms); arka uç belirleyici değil. Sınırlar aynıdır: tek koşu, tek kart; R4 kazancı değil zarar vermemeyi sınar.
+
+### 4.13 Öğren ve izle katmanı görülmemiş motorda (ADR-0035; ön kayıtlı, test verisine dokunulmadı; sonuç olumsuz)
+
+**Soru:** Sınıflandırıcı görülmemiş motorda zayıf genelliyor (LOMO resmî tanım 0,5765). Etiket kullanmayan cihaz
+tabanı (ADR-0009) bu motorlarda arızayı CNN'den iyi ayırır mı? **Yöntem:** her LOMO katında eşli sağlam uçuşun ilk
+20 s'si öğrenildi (ADR-0009 sabit ayarları, `bands`); kalanı ↔ o motorun %5 ve %10 uçuşları. Karşılaştırma: aynı
+motor olmadan eğitilmiş CNN'in dengeli tespiti (TPR + TNR) / 2, üç tohum ortalaması. Kontrol: başka sağlam uçuşlar.
+Kural (önceden): ortalama AUROC ≥ 0,70 **ve** en az 4/5 katta tabanın kendi eşiğindeki dengeli tespiti CNN'den yüksek.
+
+| Kat | AUROC (kalan ↔ arızalı) | AUROC (kalan ↔ başka sağlam) | Tespit (eşikte) | Dengeli tespit, taban | Dengeli tespit, CNN |
+|---|---|---|---|---|---|
+| M1 | 0,9863 | 0,9457 | 0,1032 | 0,5516 | 0,5492 |
+| M2 | 0,9999 | 0,9604 | 0,7639 | 0,8819 | 0,7219 |
+| M3 | 0,9922 | 0,7170 | 0,6790 | 0,8395 | 0,8996 |
+| M5 | 0,9615 | 0,7194 | 0,0305 | 0,5153 | 0,8007 |
+| M6 | 0,9761 | 0,9457 | 0,1492 | 0,5746 | 0,7003 |
+
+*Kaynak: `benchmarks/dogrulama_2026-12-18/ogren_izle_lomo/ogren_izle_lomo.json` (bu Mac, CPU; yeni eğitim yok).*
+
+**Sonuç: DESTEKLENMEDİ.** AUROC koşulu tuttu (ortalama 0,9832), ama taban CNN'i yalnızca 2/5 katta geçti (M1'de fark
+0,0024). Yüksek AUROC'ta uçuş kimliğinin payı kata göre değişir: M1/M6/M2'de taban başka
+sağlam uçuşları da öğrenilen uçuşun kalanından iyi ayırıyor (AUROC_ctrl 0,95–0,96), skor büyük ölçüde uçuş kimliğini
+yansıtıyor; M3/M5'te AUROC_ctrl 0,72, başka sağlam ↔ arızalı AUROC 0,97 / 0,86, yani arızaya özgü bir bileşen var.
+Ön kayıtlı fark koşulu bilgi olarak tuttu (0,1256 ≥ 0,10), ama karar DESTEKLENMEDİ olduğu için uygulanmadı. Sabit eşikte öğrenilen uçuşun kalanında yanlış alarm yok, ama hafif arızalarda yakalama çok
+düşük (M5 %3, M1 %10, M6 %15). M3 katı ADR-0009 doğrulamasıyla aynı sonucu verdi. Sınır: motor başına tek %5 ve tek
+%10 uçuşu; M1 ve M6 aynı sağlam uçuşu paylaşır; taban ve CNN farklı pencere kümelerinde ölçüldü.
+
