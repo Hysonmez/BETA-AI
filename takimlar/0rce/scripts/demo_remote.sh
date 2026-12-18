@@ -14,6 +14,11 @@
 # Eski tek adımlı kullanım (aynen çalışır): öğrenme + canlı izleme + pano, her pencere bir satır:
 #   sudo bash scripts/demo_remote.sh                    # öz-test uyarımıyla (varsayılan)
 #   sudo bash scripts/demo_remote.sh inject-vibration   # yazılım enjeksiyonuyla (yedek)
+# Video v2 (DEMO_GUIDE §0.8): sudo bash scripts/demo_remote.sh --show --auto-stimulus --kanit
+#   --kanit: kimlik bloğu yerine önce kanıt paneli (scripts/demo_kanit.py: kart, Edge AI, model SHA256, TIDL
+#   bölümleme, resmî calistir.py sonucu, eğitim/doğrulama/test ayrımı; ana makine adı/IP yazılmaz), terminalin
+#   altına hizalı; TINY_AERO_KANIT_S (12) saniye ekranda kalır, sonra kısa canlı oturum bloğu ve canlı izleme.
+#   Ekrandaki panel metni aynen <çekim klasörü>/kanit_<saat>.txt olarak da kaydedilir (anlatım denetimi için).
 # Diğer seçenekler: --seconds <s> (--show süresi; 0 = Ctrl+C'ye kadar), -h/--help.
 # Ortam değişkenleri: TINY_AERO_LEARN_S (30), TINY_AERO_LIVE_S, TINY_AERO_DEMO_LOG, TINY_AERO_BASELINE,
 #   TINY_AERO_DASH_PORT (8765), TINY_AERO_STIMULUS_CONTROL (/tmp/tiny-aero-uyarim), TINY_AERO_MODEL_DIR,
@@ -34,6 +39,7 @@ is_kind() { case "$1" in selftest|selftest-accel|selftest-gyro|inject-vibration|
 kind_error() { echo "HATA: uyarım türü $KINDS olmalı"; exit 2; }
 
 MODE=legacy
+KANIT=0
 KIND=""
 CPU=0
 AUTO=0
@@ -45,6 +51,7 @@ while [ $# -gt 0 ]; do
         --stop) MODE=stop ;;
         --cpu) CPU=1 ;;
         --auto-stimulus) AUTO=1 ;;
+        --kanit) KANIT=1 ;;
         --seconds) shift; SHOW_S="${1:-}"
                    [[ "$SHOW_S" =~ ^[0-9]+([.][0-9]+)?$ ]] || { echo "HATA: --seconds bir sayı ister"; exit 2; } ;;
         --stimulus) shift; KIND="${1:-}"; is_kind "$KIND" || kind_error ;;
@@ -56,6 +63,8 @@ while [ $# -gt 0 ]; do
 done
 
 LEARN_S="${TINY_AERO_LEARN_S:-30}"
+KANIT_S="${TINY_AERO_KANIT_S:-12}"
+[[ "$KANIT_S" =~ ^[0-9]+([.][0-9]+)?$ ]] || { echo "HATA: TINY_AERO_KANIT_S bir sayı olmalı: $KANIT_S"; exit 2; }
 PORT="${TINY_AERO_DASH_PORT:-8765}"
 CTL="${TINY_AERO_STIMULUS_CONTROL:-/tmp/tiny-aero-uyarim}"
 PROBE_S="${TINY_AERO_PROBE_S:-30}"
@@ -131,6 +140,38 @@ identity() {  # printed once, on camera (--show and the old single-step form)
     if [ "$DRY" -eq 1 ]; then echo "sensör      : SİMÜLE (kuru çalıştırma)"
     else echo "sensör      : $IMU_DEV (kart üstü ICM-20948)"; fi
     model_lines
+    echo "commit      : $(git_commit)"
+}
+term_rows() {  # rows of the controlling terminal (ssh -t gives one); empty when there is none
+    local r; r="$( (stty size < /dev/tty) 2>/dev/null | awk '{ print $1 }')" || r=""
+    [[ "$r" =~ ^[0-9]+$ ]] && echo "$r" || echo ""
+}
+kanit_block() {  # --kanit: the proof panel, bottom-aligned (no empty band under it), shown for KANIT_S seconds
+    # stderr never reaches the screen (a traceback would show absolute paths); the exact text shown on camera is
+    # also saved as $TAKES/kanit_<HHMMSS>.txt, so the video's narration checks use what the viewer saw
+    local txt rows n rc=0 f
+    txt="$(python3 "$HERE/scripts/demo_kanit.py" 2>/dev/null)" || rc=$?
+    [ "$rc" -le 1 ] || txt="${txt:+$txt
+}UYARI: kanıt paneli hata verdi (kod $rc)"
+    rows="$(term_rows)"; n="$(printf '%s\n' "$txt" | wc -l | tr -d ' ')"
+    if [ -n "$rows" ] && [ "$rows" -gt "$((n + 1))" ]; then
+        printf '\n%.0s' $(seq 1 $((rows - n - 1)))   # newlines, not cursor moves: the text scrolls up naturally
+    fi
+    printf '%s\n' "$txt"
+    if mkdir -p "$TAKES" 2>/dev/null; then
+        f="$TAKES/kanit_$(date +%H%M%S).txt"
+        { printf '%s\n' "$txt" > "$f" && chmod 644 "$f"; } 2>/dev/null || true
+        fix_owner
+    fi
+    sleep "$KANIT_S"
+}
+live_identity() {  # --kanit: what the panel does not show (this session); never the host name or IP
+    echo "== canlı oturum"
+    echo "zaman       : $(date '+%Y-%m-%d %H:%M:%S %Z')   açık kalma: $( (uptime -p) 2>/dev/null || echo '?')"
+    local t; t="$(soc_temp)"; echo "SoC sıcaklık: ${t:-okunamadı}"
+    if [ "$DRY" -eq 1 ]; then echo "sensör      : SİMÜLE (kuru çalıştırma)"
+    else echo "sensör      : $IMU_DEV (kart üstü ICM-20948)"; fi
+    if [ -n "${TIDL_RUNTIME:-}" ]; then echo "tidl kartta : $TIDL_RUNTIME (bu oturumun hazırlığındaki TIDL çalışma zamanı günlüğü)"; fi
     echo "commit      : $(git_commit)"
 }
 # model identity and TIDL partition from model/manifest.json (written by packaging, never edited here)
@@ -509,8 +550,9 @@ do_show() {
     [ "$DRY" -eq 1 ] || [ -e "$IMU_DEV" ] || { echo "HATA: $IMU_DEV yok (kart üstü IMU)."; exit 1; }
     local secs="${SHOW_S:-${TINY_AERO_LIVE_S:-0}}"
     if [ "$AUTO" -eq 1 ] && [ -z "$SHOW_S" ]; then secs="$(awk -v t="$(timeline_total)" 'BEGIN { printf "%g", t + 2 }')"; fi
+    [ -n "$LOG" ] && [ -f "$LOG" ] && { : > "$LOG"; } 2>/dev/null || true   # dashboard: no stale previous take on camera
     clear 2>/dev/null || true
-    identity
+    if [ "$KANIT" -eq 1 ]; then kanit_block; live_identity; else identity; fi
     [ "$DRY" -eq 1 ] && dry_banner
     if [ "$BE" = cpu ] && { [ "$DRY" -eq 0 ] || [ "$CPU" -eq 1 ]; }; then cpu_banner
     elif [ "$BE" = tidl ]; then echo "arka uç     : TIDL (C7x hızlandırıcı; TIDLExecutionProvider)"; fi
@@ -523,7 +565,7 @@ do_show() {
 
 do_legacy() {
     need_root ""
-    identity
+    if [ "$KANIT" -eq 1 ]; then kanit_block; live_identity; else identity; fi
     BE=tidl
     if [ "$DRY" -eq 1 ]; then BE=cpu; dry_banner; [ "$CPU" -eq 1 ] && cpu_banner
     else
