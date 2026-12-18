@@ -1,0 +1,5 @@
+# Değerlendirme (degerlendir.sh) için ek sistem paketi gerekmiyor.
+# Canlı demonun paketleri (python3-opencv, python3-pil, fonts-dejavu-core,
+# kernel-module-uvcvideo-6.12.24-ti) bilerek burada değil: kamera değerlendirmede
+# kullanılmıyor ve buraya yazılan eksik bir paket kurulum aşamasını durdururdu.
+# Kurulumları README'deki "Canlı demo" adımında.

@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 600" width="1280" height="600" role="img" aria-label="HATGÖZ iş akışı: Mac üzerinde eğitim, x86 üzerinde TIDL derleme, T3 Gemstone O1 üzerinde çıkarım">
+<defs><marker id="ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#a89984"/></marker></defs>
+<style>text{font-family:'JetBrains Mono','SF Mono',Menlo,Consolas,'DejaVu Sans Mono',monospace}</style>
+<rect width="1280" height="600" fill="#1d2021"/>
+<rect x=".5" y=".5" width="1279" height="599" fill="none" stroke="#3c3836"/>
+<rect x="24.5" y="24.5" width="384" height="64" fill="#282828" stroke="#8ec07c"/>
+<text x="40" y="51" fill="#8ec07c" font-size="17" font-weight="700">1 · eğitim</text>
+<text x="40" y="74" fill="#a89984" font-size="13">Mac · Apple M2 · PyTorch (MPS)</text>
+<rect x="24.5" y="116.5" width="384" height="64" fill="#282828" stroke="#504945"/>
+<text x="40" y="143" fill="#ebdbb2" font-size="15">SubPipeMini · 647 etiketli kare</text>
+<text x="40" y="165" fill="#a89984" font-size="13">2704×1520 · tek dalış · CC BY 4.0</text>
+<line x1="216" y1="182" x2="216" y2="199" stroke="#a89984" stroke-width="1.5" marker-end="url(#ok)"/>
+<rect x="24.5" y="202.5" width="384" height="64" fill="#282828" stroke="#504945"/>
+<text x="40" y="229" fill="#ebdbb2" font-size="15">zamansal bölme 420 / 77 / 110</text>
+<text x="40" y="251" fill="#a89984" font-size="13">sınırlarda 20'şer kare tampon</text>
+<line x1="216" y1="268" x2="216" y2="285" stroke="#a89984" stroke-width="1.5" marker-end="url(#ok)"/>
+<rect x="24.5" y="288.5" width="384" height="64" fill="#282828" stroke="#504945"/>
+<text x="40" y="315" fill="#ebdbb2" font-size="15">fizik tabanlı sualtı augmentasyonu</text>
+<text x="40" y="337" fill="#a89984" font-size="13">soğurma · saçılma · bulanıklık</text>
+<line x1="216" y1="354" x2="216" y2="371" stroke="#a89984" stroke-width="1.5" marker-end="url(#ok)"/>
+<rect x="24.5" y="374.5" width="384" height="64" fill="#282828" stroke="#504945"/>
+<text x="40" y="401" fill="#ebdbb2" font-size="15">DeepLabV3+ · MobileNetV2</text>
+<text x="40" y="423" fill="#a89984" font-size="13">3,99 M parametre · CE + Dice</text>
+<line x1="216" y1="440" x2="216" y2="457" stroke="#a89984" stroke-width="1.5" marker-end="url(#ok)"/>
+<rect x="24.5" y="460.5" width="384" height="64" fill="#282828" stroke="#504945"/>
+<text x="40" y="487" fill="#ebdbb2" font-size="15">ONNX · opset 17 · IR 9</text>
+<text x="40" y="509" fill="#a89984" font-size="13">512×512 sabit giriş · 15,1 MB</text>
+<rect x="448.5" y="24.5" width="384" height="64" fill="#282828" stroke="#fe8019"/>
+<text x="464" y="51" fill="#fe8019" font-size="17" font-weight="700">2 · derleme ve nicemleme</text>
+<text x="464" y="74" fill="#a89984" font-size="13">x86 Linux · edgeai-tidl-tools 11_00_06_00</text>
+<rect x="448.5" y="116.5" width="384" height="64" fill="#282828" stroke="#504945"/>
+<text x="464" y="143" fill="#ebdbb2" font-size="15">ONNX → TIDL içe aktarma</text>
+<text x="464" y="165" fill="#a89984" font-size="13">128 düğüm · 6 işlem türü</text>
+<line x1="640" y1="182" x2="640" y2="199" stroke="#a89984" stroke-width="1.5" marker-end="url(#ok)"/>
+<rect x="448.5" y="202.5" width="384" height="64" fill="#282828" stroke="#504945"/>
+<text x="464" y="229" fill="#ebdbb2" font-size="15">kalibrasyon kareleri</text>
+<text x="464" y="251" fill="#a89984" font-size="13">yalnız eğitim bölümünden, eşit aralıklı</text>
+<line x1="640" y1="268" x2="640" y2="285" stroke="#a89984" stroke-width="1.5" marker-end="url(#ok)"/>
+<rect x="448.5" y="288.5" width="384" height="64" fill="#282828" stroke="#504945"/>
+<text x="464" y="315" fill="#ebdbb2" font-size="15">INT8 eğitim sonrası nicemleme</text>
+<text x="464" y="337" fill="#a89984" font-size="13">accuracy_level 1 · bias kalibrasyonu</text>
+<line x1="640" y1="354" x2="640" y2="371" stroke="#a89984" stroke-width="1.5" marker-end="url(#ok)"/>
+<rect x="448.5" y="374.5" width="384" height="64" fill="#282828" stroke="#504945"/>
+<text x="464" y="401" fill="#ebdbb2" font-size="15">C7x kodu üretimi</text>
+<text x="464" y="423" fill="#a89984" font-size="13">giriş/çıkış dönüşümü DSP'de</text>
+<line x1="640" y1="440" x2="640" y2="457" stroke="#a89984" stroke-width="1.5" marker-end="url(#ok)"/>
+<rect x="448.5" y="460.5" width="384" height="64" fill="#282828" stroke="#504945"/>
+<text x="464" y="487" fill="#ebdbb2" font-size="15">artifacts · 1 subgraph</text>
+<text x="464" y="509" fill="#a89984" font-size="13">128 / 128 düğüm C7x · 5,3 MB</text>
+<rect x="872.5" y="24.5" width="384" height="64" fill="#282828" stroke="#b8bb26"/>
+<text x="888" y="51" fill="#b8bb26" font-size="17" font-weight="700">3 · çıkarım</text>
+<text x="888" y="74" fill="#a89984" font-size="13">T3 Gemstone O1 · TI AM67A</text>
+<rect x="872.5" y="116.5" width="384" height="64" fill="#282828" stroke="#504945"/>
+<text x="888" y="143" fill="#ebdbb2" font-size="15">SJ4000 · USB UVC</text>
+<text x="888" y="165" fill="#a89984" font-size="13">MJPEG 1280×720 @ 30</text>
+<line x1="1064" y1="182" x2="1064" y2="199" stroke="#a89984" stroke-width="1.5" marker-end="url(#ok)"/>
+<rect x="872.5" y="202.5" width="384" height="64" fill="#282828" stroke="#504945"/>
+<text x="888" y="229" fill="#ebdbb2" font-size="15">A53: çözme, 512², normalizasyon</text>
+<text x="888" y="251" fill="#a89984" font-size="13">OpenCV · INTER_AREA · LUT</text>
+<line x1="1064" y1="268" x2="1064" y2="285" stroke="#a89984" stroke-width="1.5" marker-end="url(#ok)"/>
+<rect x="872.5" y="288.5" width="384" height="64" fill="#32361f" stroke="#b8bb26" stroke-width="2"/>
+<text x="888" y="315" fill="#ebdbb2" font-size="15">C7x + MMA: 128 / 128 düğüm</text>
+<text x="888" y="337" fill="#a89984" font-size="13">TIDL INT8 · tek subgraph</text>
+<line x1="1064" y1="354" x2="1064" y2="371" stroke="#a89984" stroke-width="1.5" marker-end="url(#ok)"/>
+<rect x="872.5" y="374.5" width="384" height="64" fill="#282828" stroke="#504945"/>
+<text x="888" y="401" fill="#ebdbb2" font-size="15">A53: argmax, maske, hat yönü</text>
+<text x="888" y="423" fill="#a89984" font-size="13">mavi bindirme · Huber doğru</text>
+<line x1="1064" y1="440" x2="1064" y2="457" stroke="#a89984" stroke-width="1.5" marker-end="url(#ok)"/>
+<rect x="872.5" y="460.5" width="384" height="64" fill="#282828" stroke="#504945"/>
+<text x="888" y="487" fill="#ebdbb2" font-size="15">tarayıcı: yalnız görüntüler</text>
+<text x="888" y="509" fill="#a89984" font-size="13">MJPEG + canlı ölçüm paneli</text>
+<path d="M409,492 H428 V148 H446" fill="none" stroke="#a89984" stroke-width="1.5" marker-end="url(#ok)"/>
+<path d="M833,492 H852 V320 H870" fill="none" stroke="#a89984" stroke-width="1.5" marker-end="url(#ok)"/>
+<text x="640" y="578" fill="#928374" font-size="13" text-anchor="middle">Eğitim ve derleme kart dışında yapılır; çıkarımın tamamı kartta. Gösterim bilgisayarı yalnızca görüntüler.</text>
+</svg>

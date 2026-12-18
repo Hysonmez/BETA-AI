@@ -1,0 +1,6 @@
+# degerlendir.sh için gereken tek ek paket. Referans ortamda (T3 Gemstone OS Minimal
+# v2026.1) Pillow kurulu gelmiyor; olcum/calistir.py bunu takıma özel sanal ortama kurar.
+# NumPy ve TIDL'li ONNX Runtime referans ortamdan gelir, burada yazılmaz.
+# Canlı demonun paketleri (OpenCV, uvcvideo) değerlendirmeye gerekmediği için burada
+# değil, README'deki "Canlı demo" adımındadır.
+pillow==10.4.0
