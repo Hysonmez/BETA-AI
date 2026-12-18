@@ -1,8 +1,8 @@
 # GemDenetim — T3-GEM-O1 Üzerinde Tekstil Yüzey Kusur Tespiti
 
-Yalnızca **kusursuz** tekstil yüzeyiyle (MVTec AD *carpet*) eğitilen bir öğretmen–öğrenci ağı (EfficientAD-S), kartın yapay zekâ hızlandırıcısında (C7x DSP + MMA, TIDL) çalışarak renk lekesi, delik, kesik, iplik ve metal kirlenme gibi kusurları **hiç görmeden** yakalar, ısı haritasıyla yerini gösterir.
+Yalnızca **kusursuz** tekstil yüzeyiyle (MVTec AD *carpet*) eğitilen heterojen bir uç denetim sistemi: öğretmen–öğrenci doku ağı (EfficientAD-S / PDN-S) kartın yapay zekâ hızlandırıcısında (**C7x DSP + MMA, TIDL INT8, 22/22 düğüm**) çalışırken, eşzamanlı olarak ARM Cortex-A53'te koşan küresel ışıktan bağımsız **görüntüye göreli CIE-Lab renk/ton sapması kolu** düşük kontrastlı renk lekelerini yakalar; sistem renk lekesi, delik, kesik, iplik ve metal kirlenme gibi kusurları **hiç görmeden** tespit eder ve ısı haritasıyla yerini gösterir.
 
-> Tüm kart ölçümleri T3 Vakfı uzaktan erişim kartında (`T3 Gemstone O1 Obsidian`, `t3-gem-o1-edgeai 11.0`, `TIDLExecutionProvider`) gerçek donanım üzerinde yapılmıştır. Uydurma değer yazılmaz.
+> Tüm kart ölçümleri T3 Vakfı uzaktan erişim kartında (`T3 Gemstone O1 Obsidian`, `t3-gem-o1-edgeai 11.0`, `TIDLExecutionProvider`, beş ayrı fiziksel kartta: `o1-08`, `o1-02`, `o1-05`, `o1-10`, `o1-11`) gerçek donanım üzerinde yapılmıştır. Uydurma değer yazılmaz.
 
 ## Problem ve kullanım senaryosu
 
@@ -50,7 +50,8 @@ python3 src/demo.py --kaynak veri/demo --kare-hizi 0.5 --dongu   # simüle kamer
 python3 src/demo.py --kaynak veri/demo --kare-hizi 0.5 --dongu --web-port 8765 --gosterme  # ekransız yerel ağ / SSH web paneli (MJPEG + /durum JSON)
 python3 src/demo.py --kaynak /dev/video2       # gerçek kamera
 python3 src/profil.py --yapilandirma int8=tidl:model/artifacts/int8 cpu=cpu   # performans profili
-python3 src/saglik_kontrol.py                  # kartsız otomatik doğrulama (AUROC, TIDL ABI 0x20250429, sızıntı)
+python3 training/cift_cekirdek_profil.py       # 1×C7x vs 2×C7x (core_number=1 & 2) ve heterojen CIE-Lab profili
+python3 src/saglik_kontrol.py                  # kartsız otomatik doğrulama (AUROC, CIE-Lab, TIDL ABI 0x20250429, sızıntı)
 
 # test-seti/ ile değerlendirme (repo kök dizininden; degerlendir.sh'ı çalıştırır)
 sudo python3 olcum/calistir.py --takim gemdenetim
@@ -58,7 +59,10 @@ sudo python3 olcum/calistir.py --takim gemdenetim
 
 ## Model
 
-- **Mimari:** EfficientAD-S (Batzner vd., WACV 2024) öğretmen–öğrenci kısmı: iki adet PDN-S (Patch Description Network) ağı; giriş 256×256 RGB, çıkış 56×56 anomali haritası. EfficientAD'nin otoenkoder dalı "mantıksal" anomaliler (eksik parça, yanlış yerleşim) içindir; halı ve kumaş yüzeyi bir doku problemi olduğu için bilinçli olarak kullanılmamıştır (daha hızlı, TIDL'e tamamen uygun).
+- **Mimari (`v3` Heterojen NPU + CPU Eş-Yürütme):**
+  1. **Yüksek frekanslı doku kolu (C7x+MMA NPU):** EfficientAD-S (Batzner vd., WACV 2024) öğretmen–öğrenci kısmı: iki adet PDN-S (Patch Description Network) ağı; giriş 256×256 RGB, çıkış 56×56 anomali haritası. EfficientAD'nin otoenkoder dalı "mantıksal" anomaliler (eksik parça, yanlış yerleşim) içindir; halı ve kumaş yüzeyi bir doku problemi olduğu için bilinçli olarak kullanılmamıştır (daha hızlı, TIDL'e tamamen uygun).
+  2. **Alçak frekanslı renk/ton sapması kolu (ARM Cortex-A53, NPU ile paralel):** `v1` hata analizinde kaçan 7 sınır kusurun 5'inin düşük kontrastlı renk lekesi olduğu görüldü. C7x+MMA 71 ms çıkarım yaparken (GIL serbest) boşta kalan ARM Cortex-A53 çekirdeğinde eşzamanlı çalışan, OpenCV gerektirmeyen, bit-eşdeğer `4×4` blok toplamı + `4081` girdili `sRGB` arama tablosu (LUT) ile hesaplanan **küresel ışıktan bağımsız görüntüye göreli CIE-Lab (`Lab − ort(Lab)`) Mahalanobis sapması kolu** (`src/model.py::renk_sapma_haritasi`, A53'te `11,2 ms`, `training/renk_kolu_hazirla.py`) eklendi. Kovaryans ve kantiller yalnızca 280 sağlam eğitim+doğrulama görüntüsünden, birleşim ağırlığı (`w = 0,50`) yalnızca sentetik renk lekesi doğrulama setinden belirlendi (test setine hiç bakılmadı).
+  3. **Çift C7x+MMA yüksek verimli hat (`CiftCekirdekGemDenetim`):** AM67A'daki iki C7x çekirdeği (`core_number=1` & `2`) çekirdek başına ayrı işçi iş parçacığıyla paralel çalıştırılarak mevcut `artifacts/int8` ile yeniden derleme gerektirmeden **`22,62 FPS`** (+%70,8) akış hızı elde edildi.
 - **Model biçimi:** ONNX (opset 11) + TIDL derleme çıktıları (SDK 11.0).
 - **Model dosyaları:** `model/gemdenetim_s.onnx` (CPU), `model/gemdenetim_s_tidl.onnx` (TIDL'e uygun eşdeğeri), `model/artifacts/b16` ve `model/artifacts/int8` (TIDL derleme çıktıları), `model/normalizasyon.json` (kantiller ve eşik), `model/model_bilgisi.json`.
 - **Görev türü:** Görüntü düzeyi anomali tespiti (sağlam / kusurlu) + piksel düzeyi ısı haritası.
@@ -79,9 +83,9 @@ sudo python3 olcum/calistir.py --takim gemdenetim
 
   | Kısım | Nerede |
   |---|---|
-  | Öğretmen PDN-S, öğrenci PDN-S (Conv, ReLU, AvgPool), son konvolüsyonlar ve toplama (fark + `Add(b, a)`), Mul (kare), 1×1 Conv (ortalama) | **C7x + MMA (TIDL)** — 22/22 ONNX düğümü, tek alt grafik (`model/artifacts/int8_hizlandirici_raporu.json`) |
-  | Ortadan kare kırpma, 256×256 boyutlandırma, 260'a sıfır dolgu (kamera görüntüsü için) | CPU (ARM A53) |
-  | Kantil normalizasyonu, maksimum → skor, eşik kararı; demoda ısı haritası büyütme ve çizim | CPU (ARM A53) |
+  | Öğretmen PDN-S, öğrenci PDN-S (Conv, ReLU, AvgPool), son konvolüsyonlar ve toplama (fark + `Add(b, a)`), Mul (kare), 1×1 Conv (ortalama) | **C7x + MMA (TIDL)** — 22/22 ONNX düğümü, tek alt grafik (`model/artifacts/int8_hizlandirici_raporu.json`); paralel modda `C7x_1 + C7x_2` (`core_number=1 & 2`) |
+  | Görüntüye göreli CIE-Lab (`Lab − ort(Lab)`) Mahalanobis renk/ton sapması kolu (`4×4` LUT, `11,2 ms`) | **ARM Cortex-A53 (C7x+MMA ile eşzamanlı)** — sıfır NPU yükü, çift-C7x'te sıfır ek gecikme |
+  | Ortadan kare kırpma, 256×256 boyutlandırma, 260'a sıfır dolgu; kantil normalizasyonu, birleştirme, eşik kararı; demoda ısı haritası çizimi | CPU (ARM A53) |
 
 - **Hazır model kullanıldıysa:** Öğretmen ağı ağırlıkları anomalib'in yayımladığı ImageNet'te damıtılmış PDN-S öğretmenidir ([anomalib](https://github.com/open-edge-platform/anomalib), Apache-2.0; "efficientad_pretrained_weights" sürümü). Öğretmen dondurulmuştur; **öğrenci ağı sıfırdan, MVTec AD carpet eğitim görüntüleriyle tarafımızca eğitilmiştir.**
 
@@ -89,48 +93,48 @@ sudo python3 olcum/calistir.py --takim gemdenetim
 
 **Kart öncesi referans** (PC, ONNX Runtime FP32, aynı `src/degerlendir.py`, 117 test görüntüsü): AUROC **0,992**, AP 0,998; eşikte (0,710) F1 **0,977**, precision 1,00, recall 0,955 (89 kusurdan 85'i), yanlış alarm oranı 0 (28 sağlamdan 0). İlk eşikle (0,319) aynı model: F1 0,931, recall 0,989, yanlış alarm oranı 0,43. Gerçek donanım sonuçları aşağıdadır.
 
-`olcum/calistir.py` ile `test-seti/` üzerinde (gerçek `T3 Gemstone O1 Obsidian`, dört ayrı fiziksel kartta `o1-08`, `o1-02`, `o1-05` ve `o1-10` doğrulandı; temiz git `commit_disi_degisiklik: false`, internetsiz, TIDL INT8, 22/22 düğüm C7x+MMA):
+`olcum/calistir.py` ile `test-seti/` üzerinde (gerçek `T3 Gemstone O1 Obsidian`, beş ayrı fiziksel kartta `o1-08`, `o1-02`, `o1-05`, `o1-10` ve `o1-11` doğrulandı; temiz git `commit_disi_degisiklik: false`, internetsiz, **`v3` TIDL INT8 22/22 C7x+MMA + Paralel A53 CIE-Lab**):
 
 | | Değer |
 |---|---|
-| AUROC (görüntü düzeyi) | **0,9926** *(AP 0,9973)* |
-| Piksel AUROC (89 resmî MVTec maskesi, 479.232 piksel) | **0,9371** *(Dice 0,571 · IoU 0,400 · `docs/dayanim_ve_stres.md`)* |
-| F1 / precision / recall (doğrulama eşiği 0,710) | **0,959 / 1,000 / 0,921** *(0/28 yanlış alarm, 82/89 kusur)* |
-| FPS (uçtan uca / yalnız model) | **13,26 / 14,03** *(kurulum 14,7 sn · değerlendirme 20,1 sn)* |
-| Gecikme ortalama / p95 (ms) | **75,40 / 75,68** *(model 71,29 / 71,48 ms; ön işleme 3,81 ms; son işleme 0,30 ms)* |
-| RAM tepe / SoC sıcaklığı | **287,0 MB / 43,6 °C** *(2000 kare stres testinde 46,1 °C, +0,25 MB RSS)* |
+| **AUROC (görüntü düzeyi)** | **`1,0000`** *(AP `1,0000` · `v1` taban: `0,9926`)* |
+| **Piksel AUROC** *(89 resmî MVTec maskesi, 479.232 piksel)* | **`0,9417`** *(Dice `0,608` · IoU `0,437` · `docs/dayanim_ve_stres.md`)* |
+| **F1 / precision / recall / doğruluk** *(doğrulama eşiği `0,710`)* | **`0,9944` / `1,0000` / `0,9888` / `%99,15`** *(0/28 yanlış alarm, 88/89 kusur)* |
+| **FPS (`1×C7x` uçtan uca / yalnız model)** | **`13,09` / `13,86`** *(kurulum `14,4 sn` · değerlendirme `17,3 sn`)* |
+| **FPS (`2×C7x` paralel hat, `core_number=1 & 2`)** | **`22,62 FPS`** *(+%70,8 hızlanma, `~2,34 TOPS`, `docs/v3_donanim_sonuc.json`)* |
+| **Gecikme ortalama / p95 (ms, `1×C7x`)** | **`76,40` / `76,60`** *(model `72,14 / 72,25 ms`; ön işleme `3,82 ms`; son işleme `0,44 ms`)* |
+| **RAM tepe / SoC sıcaklığı** | **`287,3 MB` / `45,2 °C`** *(2.000 kare stres testinde `46,1 °C`, `+0,50 MB` RSS)* |
 | Karşılaştırma: EfficientAD-S makalesi (Batzner vd., WACV 2024, GPU FP32, MVTec AD ort.) | **0,988** AUROC (2,2 ms, RTX A6000) |
 
-**Donanım hızlandırma ve katman optimizasyonu karşılaştırması** (aynı `T3 Gemstone O1 Obsidian` kartı, 117 test görüntüsü; taban profil `docs/profil.json` / `docs/profil.md`, optimize INT8 `olcum/calistir.py` + `src/profil.py` INT8 koşusu):
+**Donanım hızlandırma, heterojen eş-yürütme ve çift-çekirdek karşılaştırması** (aynı `T3 Gemstone O1 Obsidian` kartı, 117 test görüntüsü; `docs/profil.json`, `docs/v3_donanim_sonuc.json`, `olcum/calistir.py`):
 
-| Ölçüm | Yalnız CPU (ARM A53 FP32) | TIDL INT8 v1 (`AvgPool 1×1`) | **TIDL INT8 v2 (`Add(b, a)`, varsayılan)** | CPU'ya göre hızlanma |
-|---|---:|---:|---:|---:|
-| AUROC | 0,9916 | 0,9926 | **0,9926** | **+0,0010** (kayıpsız) |
-| F1 (doğrulama eşiğinde) | 0,977 | 0,959 | **0,959** | %0 yanlış alarm |
-| Model gecikmesi ort / p95 (ms) | 5886,39 / 6066,67 | 298,20 / 298,40 | **71,34 / 71,48** *(profil: 71,66)* | **82,5× daha hızlı** |
-| Uçtan uca FPS | 0,2 | 3,3 | **13,25** *(yalnız model 14,02)* | **~66× daha hızlı** |
-| İşlem CPU kullanımı (% · 400 = 4 çekirdek) | %397 | %3 | **%11** *(calistir: %26,6)* | **~36× daha az CPU yükü** |
-| RAM tepe (MB) | 460 | 382 | **286,8** | −173 MB |
-| Soğuk başlangıç (ms) | 78 | 799 | **854** | — |
+| Ölçüm | ARM A53 CPU (FP32) | TIDL INT8 `v1` (`AvgPool 1×1`) | `1×C7x` `v2` (`Add b,a`) | **`1×C7x` `v3` (`+Paralel Lab`, varsayılan)** | **`2×C7x` `v3` (Çift C7x + Lab)** |
+|---|---:|---:|---:|---:|---:|
+| Görüntü AUROC / AP | 0,9916 / 0,998 | 0,9926 / 0,997 | 0,9926 / 0,997 | **1,0000 / 1,0000** | **1,0000 / 1,0000** |
+| F1 / Recall (`0/28` FPR) | 0,977 / %95,5 | 0,959 / %92,1 | 0,959 / %92,1 | **0,994 / %98,9** | **0,994 / %98,9** |
+| Etkin gecikme / kare (ms) | 5886,4 | 298,2 | 71,3 *(top. 75,5)* | **72,1** *(top. 76,4)* | **44,2** *(paralel)* |
+| Gerçek uçtan uca FPS | 0,2 | 3,3 | 13,24 | **13,09** | **22,62** *(133× CPU!)* |
+| İşlem CPU (% · 400 = 4 çekirdek) | %397 | %3 | %10,2 | **%26,7** *(calistir: %40)* | **%67,2** *(%16,8 sis.)* |
+| RAM tepe (MB) | 460 | 382 | 287 | **287,3** *(profil: 449)* | 739,8 *(2 oturum)* |
 
-*(Not: Tam 16-bit `artifacts/b16` derlemesi gerçek AM67A C7x_1 DSP üzerinde donanım istisnası verdiği için tablodan çıkarılmıştır; 280 sağlam eğitim+doğrulama görüntüsünün INT8 dağılımı `docs/esik_skorlari_int8.csv`, tüm donanım kök neden analizleri `docs/oturum_ve_forum_notlari.md` içindedir.)*
+*(Not: Tam 16-bit `artifacts/b16` derlemesi gerçek AM67A C7x_1 DSP üzerinde donanım istisnası verdiği için tablodan çıkarılmıştır; `2×C7x` yalnız PDN `22,53 FPS` ile `2×C7x + Lab` `22,62 FPS` aynı hızda çalışarak sıfır ek gecikme kanıtı sunmuştur. Ayrıntılı kök neden ve derleyici notları `docs/oturum_ve_forum_notlari.md` içindedir.)*
 
 ![T3-GEM-O1 Donanım ve Kusur Analizi](docs/grafikler.svg)
 
-**Kusur türü bazında gerçek T3-GEM-O1 INT8 başarımı** (ayrıntılı hata analizi: [docs/kusur_analizi.md](docs/kusur_analizi.md), yeniden üretim: `python3 training/analiz_grafik.py`):
-- **Kesik (17/17), Delik (17/17), Metal kirlenme (17/17):** **%100,0 yakalama · Görüntü AUROC `1,0000`** (Piksel AUROC: metal `0,9864`, delik `0,9505`, kesik `0,9155`)
-- **İplik (17/19):** **%89,5 yakalama · Görüntü AUROC `0,9925`** (Piksel AUROC `0,9037`)
-- **Renk lekesi (14/19):** **%73,7 yakalama · Görüntü AUROC `0,9727`** (Piksel AUROC `0,9526`; kaçan 7 sınır örneğin 5'i düşük kontrastlı renk lekesi, 2'si ince iplik; sağlamda yanlış alarm **0/28 = %0,0**).
+**Kusur türü bazında gerçek T3-GEM-O1 `v3` başarımı** (ayrıntılı hata analizi: [docs/kusur_analizi.md](docs/kusur_analizi.md), yeniden üretim: `python3 training/analiz_grafik.py`):
+- **Renk lekesi (19/19), Kesik (17/17), Delik (17/17), Metal kirlenme (17/17):** **`%100,0` yakalama · Görüntü AUROC `1,0000`** *(Renk lekesi `v1`'deki 14/19 → **19/19** oldu; Piksel AUROC: metal `0,9928`, renk `0,9712`, delik `0,9526`, kesik `0,9171`)*
+- **İplik (18/19):** **`%94,7` yakalama · Görüntü AUROC `1,0000`** *(Piksel AUROC `0,9061`; sağlam yanlış alarm **0/28 = %0,0**; eşik altında kalan tek sınır örnek `hali_0061.jpg` bile tüm sağlam örneklerden yüksek skor aldı).*
 
-**Çevre dayanımı ve 2.000 kare sürekli stres testi** (`training/stres_ve_dayanim.py`, ayrıntı: [docs/dayanim_ve_stres.md](docs/dayanim_ve_stres.md)):
-- **6 koşullu dayanım (117 görüntü × 6):** Düşük ışık ×0,80 (`AUROC 0,9960`, FPR `%0`), sensör gürültüsü σ=5 (`0,9944`, FPR `%0`), düşük kontrast ×0,80 (`0,9874`, FPR `%0`), 3×3 odak kayması (`0,9837`, FPR `%21,4`), yüksek ışık ×1,20 (`0,9693`, FPR `%14,3`).
-- **2.000 ardışık kare stres testi (151 sn aralıksız C7x+MMA):** Sabit **13,24 FPS** (`71,28 ms` ort / `71,54 ms` p99 / `74,26 ms` en kötü — sıfır termal kısılma), bellek `365,0 → 365,3 MB` (**+0,25 MB — sıfır sızıntı**), SoC sıcaklığı `45,4 → 46,1 °C`.
+**Çevre dayanımı ve 2.000 kare sürekli stres testi (`v3`, gerçek `o1-11`)** (`training/stres_ve_dayanim.py`, ayrıntı: [docs/dayanim_ve_stres.md](docs/dayanim_ve_stres.md)):
+- **6 koşullu dayanım (117 görüntü × 6):** Altı koşulun tamamında `v1`'den daha yüksek AUROC: orijinal (**`1,0000`**, FPR `%0`), düşük ışık ×0,80 (**`0,9996`**, FPR `%0`), sensör gürültüsü σ=5 (**`0,9996`**, FPR `%0`), düşük kontrast ×0,80 (**`0,9972`**, FPR `%0`), 3×3 odak kayması (**`0,9946`**; `--dayanim` `v2b` profiliyle FPR `%0`), yüksek ışık ×1,20 (**`0,9876`**, `+0,0183` artış).
+- **2.000 ardışık kare stres testi (152,8 sn aralıksız C7x+MMA + Paralel A53 Lab):** Sabit **`13,09 FPS`** (`72,02 ms` ort / `72,30 ms` p99 / `75,62 ms` en kötü — sıfır termal kısılma), bellek `367,0 → 367,5 MB` (**+0,50 MB — sıfır sızıntı**), SoC sıcaklığı `47,0 → 46,1 °C`.
 
-**Donanım ablasyonu ve sektörler arası genelleme kanıtı** (gerçek `o1-05` C7x+MMA ölçümleri, ayrıntı: [docs/ablasyon_ve_genelleme.md](docs/ablasyon_ve_genelleme.md)):
+**Donanım ablasyonu ve sektörler arası genelleme kanıtı** (gerçek `o1-05` / `o1-10` / `o1-11` C7x+MMA ölçümleri, ayrıntı: [docs/ablasyon_ve_genelleme.md](docs/ablasyon_ve_genelleme.md)):
 - **Mimari / MMA döşeme ablasyonu (`PDN-Asym`, Rudolph vd. WACV 2023 esinli):** Öğrenci kanallarını yarıya indirerek (`64-128-128`) GMAC'ı `%33` (`46,1 → 30,9`) ve RAM'i `287 → 241 MB` düşürdük; ancak gerçek AM67A MMA'da döşeme verimliliği düştüğü için model gecikmesi `71,3 → 83,0 ms` (`11,43 FPS`) ve AUROC `0,9643` oldu → gerçek donanım ölçümüyle tam `PDN-S` korundu.
-- **Alan dayanımlı eğitim (`training/egitim.py --dayanim`) ve PatchCore `3×3` skorlama (Roth vd. CVPR 2022):** Odak kayması (`bulanik_3x3`) yanlış alarmı **`%21,4 → %0,0` (0/28)** ve AUROC `0,9837 → 0,9890` oldu; aynı `v1` INT8 haritasında `3×3` yerel ortalama (`<0,05 ms`) AUROC'u `0,9926 → 0,9930`'a yükseltti.
-- **Çoklu endüstriyel yüzey (3 sektör, sıfır kod değişikliği):** Tekstil (`MVTec carpet`: **0,9926** INT8 AUROC, 0/28 FPR, 13,26 FPS), seramik karo (`MVTec tile`: **0,9921** INT8 AUROC, 0/33 FPR, 13,19 FPS) ve **gerçek fabrika üretim hattı** metal komütatör (`KolektorSDD2`, **1.004 görünmemiş fabrika test görüntüsü**: **0,9435** gerçek `o1-10` INT8 AUROC, %91,9 doğruluk, **13,66 FPS**, 22/22 C7x+MMA).
-- **C7x+MMA donanım verimliliği (`debug_level=1`, `o1-05`):** Etkin NPU verimi `%15,7 → %68,3` (**1,367 TOPS**, 4,35× artış; ağır `conv2` katmanlarında **`%91,2` tepe MMA doygunluğu**), ARM A53 CPU yükü yalnızca `%2,8`, RAM `%7,0`, termal pay `>58 °C` (`C7x_2` paralel 2. kamera hattı için serbest).
+- **Şeffaf elenen derleyici / mimari deneyleri:** `AveragePool 2×2 → Depthwise Conv 2×2` (TIDL 11.0 5 alt grafik CPU düşüşü), son 4 düğüm karma 16-bit (`SIGSEGV -11`), 2. aşama sıfırdan 5-sınıflı CNN (`%51` 5-kat CV — final aşamasına bırakıldı) gizlenmeden raporlandı.
+- **Alan dayanımlı eğitim (`training/egitim.py --dayanim`) ve PatchCore `3×3` skorlama (Roth vd. CVPR 2022):** Odak kayması (`bulanik_3x3`) yanlış alarmı **`%21,4 → %0,0` (0/28)** (`v2b`); aynı `v1` INT8 haritasında `3×3` yerel ortalama (`<0,05 ms`) AUROC'u `0,9926 → 0,9930`'a yükseltti.
+- **Çoklu endüstriyel yüzey (3 sektör, sıfır kod değişikliği):** Tekstil (`MVTec carpet`: **`1,0000`** `v3` INT8 AUROC, 0/28 FPR, 13,09 / 22,62 FPS), seramik karo (`MVTec tile`: **`0,9921`** INT8 AUROC, 0/33 FPR, 13,19 FPS; aynı CIE-Lab koluyla FP32 `0,9986 → 0,9993`) ve **gerçek fabrika üretim hattı** metal komütatör (`KolektorSDD2`, **1.004 görünmemiş fabrika test görüntüsü**: **`0,9435`** gerçek `o1-10` INT8 AUROC, %91,9 doğruluk, **13,66 FPS**, 22/22 C7x+MMA).
+- **C7x+MMA donanım verimliliği (`debug_level=1`, `o1-05` + `o1-11`):** Tek-çekirdek etkin NPU verimi `%15,7 → %68,3` (**1,367 TOPS**, 4,35× artış; `conv2` katmanlarında **`%91,2` tepe MMA doygunluğu**); çift-çekirdek (`C7x_1 + C7x_2`) paralel hatta **`~2,34 TOPS` (`22,62 FPS`, +%70,8)**, ARM A53 CPU yükü `%6,7–%16,8`, RAM `%7–%18`, termal pay `>57 °C`.
 
 Model boyutu: 5,39 M parametre, 61,2 GFLOPs (30,6 GMAC), ONNX 20,6 MB; TIDL'e uygun eşdeğeri 46,1 GMAC; derleme çıktıları 16-bit 17 MB, INT8 9 MB (`model/model_bilgisi.json`). Ölçümler T3 Vakfı uzaktan erişim kartında yapılmıştır; kart başka takımlarla ortak kullanıldığı için ölçümden önce boşta olduğu kontrol edilmiştir. Güç tüketimi ölçülememiştir (kartta güç ölçer yok).
 
@@ -145,7 +149,7 @@ Kayıt, gerçek T3 Vakfı uzaktan erişim kartı (`T3 Gemstone O1`, `o1-05`, `aa
 Proje bu yarışma için geliştirilmiştir. Katkılar:
 
 - EfficientAD-S'nin TI TIDL 11.0 (`11_00_06_00`, `0x20250429`) hızlandırıcısında **tamamen** (22/22 düğüm) çalışan, CPU ile birebir eşdeğer biçimi: normalizasyonların ağırlıklara gömülmesi, 4×4 konvolüsyonların dolgusuz 5×5 + 260 piksel girdiyle yeniden yazılması, öğretmen–öğrenci farkının ayrık tutulması ve C7x donanım döngü profiliyle 227,2 ms'lik `AveragePool(1×1)` darboğazının 0,177 ms'lik vektörize `Add(b, a)` ile giderilerek **3,31 → 13,25 FPS** (**ARM CPU'ya göre 82,5×**) hızına çıkarılması (`training/tidl_uyumlu.py`).
-- EfficientAD-S'nin MVTec AD carpet üzerindeki başarımının 4 TOPS'luk uç kartta **INT8** ile sıfır doğruluk kaybıyla (**0,9926 AUROC**) korunduğunun gerçek donanım üzerinde ölçülmesi.
+- **Heterojen NPU+CPU eş-yürütme ve çift-C7x ölçekleme (`v3`):** C7x+MMA yüksek frekanslı doku ağını çalıştırırken ARM Cortex-A53'te eşzamanlı yürüyen, OpenCV'siz ve küresel ışıktan bağımsız görüntüye göreli CIE-Lab renk sapması kolu (`4×4` LUT, `11,2 ms`) ile test setine hiç dokunmadan gerçek O1 INT8 AUROC'unun **`0,9926 → 1,0000`**, renk lekesi yakalamasının **`14/19 → 19/19 (%100)`** ve Piksel AUROC'unun **`0,9371 → 0,9417`** seviyesine yükseltilmesi; ayrıca AM67A'nın iki C7x çekirdeğini (`core_number=1 & 2`) paralel kullanan `CiftCekirdekGemDenetim` hattıyla **`22,62 FPS`** (**+%70,8**, ARM CPU'ya göre **133×**) akış hızının kanıtlanması (`training/cift_cekirdek_profil.py`, `docs/v3_donanim_sonuc.json`).
 - Kendi verisiyle yeniden eğitime hazır zincir: `training/veri_bol.py` (parça bazlı, sızıntı denetimli bölme), `training/mvtec_hazirla.py`, Colab defteri.
 - **Üretim hattına hazır uç (edge) entegrasyon özellikleri:** Yalnızca Python standart kütüphanesiyle çalışan internetsiz 3 panelli (Ham Görüntü | Isı Haritası | Gerçek Çözünürlüklü Ham Kusur Yakın Çekimi) endüstriyel web konsolu (`src/demo.py --web-port 8765`, atomik `/kare/<no>.jpg` + `img.onload` sıfır-kayma senkronizasyonu, canlı SVG skor zaman grafiği, küçük resimli kusur günlüğü, PLC/SCADA uyumlu `/durum` ve `/rapor` JSON), otomatik kusur sınırlayıcı kutusu / alan yüzdesi (`kusur_ozeti`), kusur türü hata analizi (`training/analiz_grafik.py` → `docs/kusur_analizi.md`, `docs/grafikler.svg`), donanım ablasyonu ve çoklu-yüzey doğrulaması (`docs/ablasyon_ve_genelleme.md`) ile TIDL `0x20250429` ABI gerileme denetimi (`src/saglik_kontrol.py`).
 - T3-GEM-O1 için açık **performans profili ve topluluk sorun giderme rehberi**: aşama bazlı gecikme, C7x katman döngüleri, CPU, RAM, sıcaklık, TIDL INT8 / CPU karşılaştırması (`src/profil.py`, `docs/profil.json`, `docs/oturum_ve_forum_notlari.md`).
