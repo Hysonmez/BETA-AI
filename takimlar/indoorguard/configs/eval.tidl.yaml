@@ -30,8 +30,8 @@ class_names:
   - bag
 
 risk:
-  act_on: [chair, table, potted_plant, box, bag]
-  ignore: [bed, sofa, lamp, tv, laptop, wardrobe, window, door, photo_frame]
+  act_on: [chair, table, potted_plant, box]
+  ignore: [bed, sofa, lamp, tv, laptop, wardrobe, window, door, photo_frame, bag]
   min_hits: 2
 
 zone_polygon:

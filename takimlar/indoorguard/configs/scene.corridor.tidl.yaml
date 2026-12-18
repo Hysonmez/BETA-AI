@@ -45,7 +45,6 @@ risk:
     - table
     - potted_plant
     - box
-    - bag
   # explicitly never acted on -- documented so intent survives refactors
   ignore:
     - bed
@@ -57,6 +56,8 @@ risk:
     - window
     - door
     - photo_frame
+    # bag: canli testte guvenilir algilanmadigi icin kapsam disi
+    - bag
   # relative bbox-height growth per second; 0.08 means "8 % taller each second"
   growth_threshold: 0.08
   # closing with an estimated time to contact under this becomes "stop"

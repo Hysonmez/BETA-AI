@@ -27,8 +27,8 @@ class_names:
   - bag
 
 risk:
-  act_on: [chair, table, potted_plant, box, bag]
-  ignore: [bed, sofa, lamp, tv, laptop, wardrobe, window, door, photo_frame]
+  act_on: [chair, table, potted_plant, box]
+  ignore: [bed, sofa, lamp, tv, laptop, wardrobe, window, door, photo_frame, bag]
   growth_threshold: 0.08
   ttc_warn_s: 3.0
   window_s: 1.0

@@ -4,7 +4,7 @@ T3 Gemstone O1 kartı üzerinde, USB kameradan gelen görüntüyü tamamen çevr
 
 ## Problem ve kullanım senaryosu
 
-İç mekânlarda hareket eden bir araç veya robot için en büyük risk, güzergâh üzerindeki sabit engellerdir (sandalye, masa, kutu, çanta). Bu projede sabit bir USB kamera koridoru izler; model karedeki 14 sınıfı nesneyi tespit eder, takipçi nesneleri kareler arasında eşler ve risk motoru yalnızca güzergâh poligonu içindeki engeller için dört seviyeli bir uyarı üretir: `clear` (yol açık), `obstacle` (yolda engel), `closing` (engel yaklaşıyor) ve `stop` (çarpışma süresi kritik). Engelin görüntüdeki boyutunun büyüme hızından göreli kapanma hızı ve temas süresi tahmini çıkarılır.
+İç mekânlarda hareket eden bir araç veya robot için en büyük risk, güzergâh üzerindeki sabit engellerdir (sandalye, masa, kutu). Bu projede sabit bir USB kamera koridoru izler; model karedeki 14 sınıfı nesneyi tespit eder, takipçi nesneleri kareler arasında eşler ve risk motoru yalnızca güzergâh poligonu içindeki engeller için dört seviyeli bir uyarı üretir: `clear` (yol açık), `obstacle` (yolda engel), `closing` (engel yaklaşıyor) ve `stop` (çarpışma süresi kritik). Engelin görüntüdeki boyutunun büyüme hızından göreli kapanma hızı ve temas süresi tahmini çıkarılır.
 
 Çıkarımın tamamı T3 Gemstone O1 üzerinde yapılır; bulut, uzak sunucu veya harici hızlandırıcı kullanılmaz. Sistem kurulumdan sonra internet bağlantısı olmadan çalışır. Kamera görüntüsü istenirse kart üzerindeki yerel ağ adresi üzerinden bir tarayıcıya MJPEG akışı ve JSON durum bilgisi olarak sunulur; HDMI monitör gerekmez. Çalışma sırasında insan görüntüsü işlenmez; senaryo yalnızca nesnelerle sınırlıdır.
 
@@ -66,7 +66,8 @@ Uygulamadaki uyarı eşiği `configs/scene.corridor.tidl.yaml` içinde `model.co
 - **Görev türü:** Nesne tespiti (bounding box) ve kural tabanlı göreli çarpışma riski uyarısı.
 - **Başarım metriği ve gerekçesi:** mAP@0.5 (IoU 0.50'de sınıf başına ortalama kesinliklerin ortalaması). Nesne tespitinde hem konum hem sınıf doğruluğunu tek bir ölçümde birleştirdiği ve eşik seçiminden bağımsız olduğu için tercih edilmiştir. Ek olarak mAP@0.5:0.95, gecikme ve FPS raporlanır.
 - **Eğitim verisi:** Ultralytics HomeObjects-3K eğitim bölümü (2.283 görüntü, 12 sınıf; lisans AGPL-3.0) + bu proje için koridorda toplanan 176 görüntü (30 boş negatif dahil; `chair`, `box`, `bag` etiketleriyle). Birleşik veri 14 sınıfla eğitilmiştir. Veri setinin tamamı depoda paylaşılmamaktadır; niteliği ve etiketleme biçimi burada belirtilmiştir.
-- **Test verisi:** Eğitim ve TIDL kalibrasyonu tamamlandıktan sonra 18 Aralık 2026'da aynı C920 kamerasıyla koridorda iki oturumda çekilen 58 ham kare; `test-seti/` klasöründe `siniflar.txt`, `goruntuler/` ve `etiketler/` olarak yer alır. Karton kutu ve sırt çantası koridorun ortasına yakın (~1-2 m), orta (~3 m) ve uzak (~6 m) mesafede ayrı ayrı yerleştirildi; sandalye yakın ve uzak mesafede, kutu ayrıca sol kenarda çekildi. Görüntüler YOLO biçiminde elle etiketlendi (toplam 79 nesne: sandalye, kutu, çanta). Kareler eğitim veya kalibrasyon görüntüleriyle çakışmaz; senaryo tablosu ve etiketleme kapsamı `test-seti/README.md` dosyasındadır.
+- **Test verisi:** Eğitim ve TIDL kalibrasyonu tamamlandıktan sonra 18 Aralık 2026'da aynı C920 kamerasıyla koridorda iki oturumda çekilen 32 ham kare; `test-seti/` klasöründe `siniflar.txt`, `goruntuler/` ve `etiketler/` olarak yer alır. Karton kutu koridorun ortasına yakın (~1-2 m), orta (~3 m) ve uzak (~6 m) mesafede ve sol kenarda; sandalye yakın ve uzak mesafede çekildi. Görüntüler YOLO biçiminde elle etiketlendi (sandalye ve kutu). Kareler eğitim veya kalibrasyon görüntüleriyle çakışmaz; senaryo tablosu ve etiketleme kapsamı `test-seti/README.md` dosyasındadır.
+- **Kapsam dışı sınıf:** Model 14 sınıfla eğitildiği için `bag` (sırt çantası) sınıf listesinde durur, ancak canlı testte ve kart üzerinde güvenilir algılanmadığı için (yakın mesafede güven puanı ~0.1, orta ve uzak mesafede tespit yok) uyarı üreten sınıflardan çıkarılmış ve test setine alınmamıştır.
 - **Eğitim süreci:** Önceden HomeObjects-3K üzerinde eğitilmiş YOLOv8n denetim noktasından ince ayar; Colab T4 üzerinde 40 epoch, `imgsz=640`, `batch=16`, `lr0=0.001`, `freeze=10`, `patience=10`; erken durma ~35. epoch'ta gerçekleşti. Eğitim ve dönüştürme betikleri [`training/`](training/finetune-colab.ipynb) altındadır.
 - **Hızlandırıcıya derleme:** TI Edge AI SDK TIDL araçları `11_00_06_00`, `tensor_bits=16`, `accuracy_level=1`, 25 kalibrasyon karesi / 25 iterasyon. Modeldeki tüm SiLU aktivasyonları, TIDL'in 11_00_06_00 sürümündeki çoklu bağımsız aktivasyon hatasını aşmak için 3x3 derinlemesine konvolüsyon + Clip + Mul ile HardSwish benzeri biçime dönüştürülmüştür. Derleme betiği ve dönüştürme betikleri `training/` altındadır (`training/compile_model.py`, `training/make_activation_workarounds.py`, `training/compile_tidl.sh`).
 - **Hızlandırıcıda / CPU'da çalışan kısım:** Ana gövde ve tüm 266 düğüm C7x DSP üzerinde TIDL alt grafiğinde (0 CPU düğümü) çalışır; yalnızca sınıf konvolüsyonu + DFL kuyruğu ve kutuların NMS/çözümlemesi CPU üzerinde `postproc.onnx` ve NumPy ile yapılır. NetLog'da `TIDL_BatchNormLayer` yoktur (117 Convolution, 63 EltWise, 13 Concat, 7 Data, 6 Pooling, 2 Resize, 16 Slice).
@@ -78,12 +79,12 @@ Uygulamadaki uyarı eşiği `configs/scene.corridor.tidl.yaml` içinde `model.co
 
 | | Değer |
 |---|---|
-| mAP@0.5 | 0.4733 |
-| mAP@0.5:0.95 | 0.3210 |
-| Sınıf AP@0.5 (sandalye / kutu / çanta) | 0.3763 / 0.4667 / 0.5769 |
-| Örnek sayısı / etiket sayısı | 58 / 79 |
-| FPS | 14.87 |
-| Gecikme ortalama / p95 (ms) | 67.27 / 76.12 |
+| mAP@0.5 | 0.4329 |
+| mAP@0.5:0.95 | 0.3686 |
+| Sınıf AP@0.5 (sandalye / kutu) | 0.3992 / 0.4667 |
+| Örnek sayısı / etiket sayısı | 32 / 51 |
+| FPS | 12.65 |
+| Gecikme ortalama / p95 (ms) | 79.08 / 116.00 |
 
 Ölçüm: 18 Aralık 2026, kart yeniden başlatıldıktan sonra `sudo python3 olcum/calistir.py --takim indoorguard` (internetsiz mod, durum `basarili`).
 
@@ -91,9 +92,9 @@ Uygulamadaki uyarı eşiği `configs/scene.corridor.tidl.yaml` içinde `model.co
 
 Değerlendirme, tam kesinlik-duyarlılık eğrisini ölçmek için `configs/eval.tidl.yaml` içinde `conf: 0.001` kullanır; canlı uygulama ise `configs/scene.corridor.tidl.yaml` içindeki eşikle çalışır. Düşük eşikte kare başına çok sayıda aday kutu oluştuğu için gecikme, canlı uygulamadaki tipik değerden yüksektir.
 
-Karşılaştırma (aynı 58 kare, nicemlenmemiş `model/merged_best.onnx`, `configs/eval.cpu.yaml`, geliştirme bilgisayarında CPU ile): mAP@0.5 = 0.6640, mAP@0.5:0.95 = 0.3914, sandalye / kutu / çanta AP@0.5 = 0.7483 / 0.6667 / 0.5769. Kart üzerindeki TIDL 16-bit modeli çantada aynı sonucu verirken sandalye ve kutuda düşüş göstermektedir; aradaki fark TIDL dönüşümünden kaynaklanır.
+Karşılaştırma (aynı 32 kare, nicemlenmemiş `model/merged_best.onnx`, `configs/eval.cpu.yaml`, geliştirme bilgisayarında CPU ile): mAP@0.5 = 0.7431, mAP@0.5:0.95 = 0.4786, sandalye / kutu AP@0.5 = 0.8195 / 0.6667. Kart üzerindeki TIDL 16-bit modeli her iki sınıfta da düşüş göstermektedir; aradaki fark TIDL dönüşümünden kaynaklanır.
 
-**Yorum ve sınırlamalar:** Test seti tek bir koridorda, tek kamerayla ve iki oturumda çekilmiştir; aynı senaryodaki kareler birbirine çok benzediği için sonuçlar 58 bağımsız örneğe göre daha az genellenebilir. TIDL 16-bit modeli nicemlenmemiş modele göre mAP@0.5'te yaklaşık 0.19 puan geride kalmaktadır (en çok sandalyede). Daha yüksek doğruluk için bu kamera açısından etiketlenmiş ek veriyle ince ayar ve TIDL kalibrasyonunun bu görüntülerle yenilenmesi gerekir.
+**Yorum ve sınırlamalar:** Test seti tek bir koridorda, tek kamerayla ve iki oturumda çekilmiştir; aynı senaryodaki kareler birbirine çok benzediği için sonuçlar 32 bağımsız örneğe göre daha az genellenebilir. TIDL 16-bit modeli nicemlenmemiş modele göre mAP@0.5'te yaklaşık 0.31 puan geride kalmaktadır (en çok sandalyede). Daha yüksek doğruluk için bu kamera açısından etiketlenmiş ek veriyle ince ayar ve TIDL kalibrasyonunun bu görüntülerle yenilenmesi gerekir.
 
 ## Demo videosu
 
