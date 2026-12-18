@@ -116,6 +116,11 @@ def main() -> int:
     p.add_argument("--bit", type=int, choices=(8, 16), default=8, help="tensor_bits")
     p.add_argument("--karma16-son-dugum", type=int, default=0,
                    help="son N düğümün çıktılarını 16-bit yap (output_feature_16bit_names_list)")
+    p.add_argument("--inference-mode", type=int, default=0, choices=(0, 1, 2),
+                   help="TIDL çok çekirdekli çalışma modu: 0=tek çekirdek, 1=yüksek verim (High Throughput), "
+                        "2=düşük gecikme (Low Latency)")
+    p.add_argument("--num-cores", type=int, default=1, choices=(1, 2),
+                   help="AM67A C7x+MMA çekirdek sayısı (1 veya 2)")
     p.add_argument("--sentetik-oran", type=float, default=0.25)
     p.add_argument("--deny-list", default="", help="CPU'da kalacak operatör türleri, ör. 'Mul,Conv'")
     p.add_argument("--olcek-turu", type=int, default=4, choices=(0, 1, 4),
@@ -166,6 +171,10 @@ def main() -> int:
         "advanced_options:quantization_scale_type": a.olcek_turu,
     }
     secenekler["advanced_options:calibration_iterations"] = a.iterasyon
+    if a.inference_mode > 0 or a.num_cores > 1:
+        secenekler["advanced_options:inference_mode"] = a.inference_mode
+        secenekler["advanced_options:num_cores"] = a.num_cores
+        print(f"Çok çekirdekli TIDL modu: inference_mode={a.inference_mode}, num_cores={a.num_cores}")
     if a.deny_list:
         secenekler["deny_list"] = a.deny_list
     if a.karma16_son_dugum:

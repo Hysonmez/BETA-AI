@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -158,17 +159,72 @@ def kusur_ozeti(harita: np.ndarray, esik: float) -> dict:
     return {"kusur_pikseli": piksel, "alan_yuzde": alan_yuzde, "tepe_xy": tepe_xy, "kutu": kutu}
 
 
+# --------------------------------------------------------------------------- görüntüye göreli CIE-Lab renk kolu
+
+_SRGB_XYZ = np.array([
+    [0.4124564, 0.3575761, 0.1804375],
+    [0.2126729, 0.7151522, 0.0721750],
+    [0.0193339, 0.1191920, 0.9503041],
+], dtype=np.float32)
+
+
+def _rgb_lab_numpy(rgb: np.ndarray) -> np.ndarray:
+    """Saf NumPy IEC 61966-2-1 sRGB → CIE-Lab (OpenCV gerektirmez)."""
+    x = rgb.astype(np.float32) * (1.0 / 255.0)
+    lin = np.where(x <= 0.04045, x * (1.0 / 12.92), np.power((x + 0.055) * (1.0 / 1.055), 2.4))
+    xyz = lin @ _SRGB_XYZ.T
+    xyz[..., 0] *= (1.0 / 0.95047)
+    xyz[..., 2] *= (1.0 / 1.08883)
+    eps = 216.0 / 24389.0
+    kap = 24389.0 / 27.0
+    f = np.where(xyz > eps, np.cbrt(np.maximum(xyz, 0.0)), (kap * xyz + 16.0) * (1.0 / 116.0))
+    return np.stack([116.0 * f[..., 1] - 16.0, 500.0 * (f[..., 0] - f[..., 1]), 200.0 * (f[..., 1] - f[..., 2])],
+                    axis=-1).astype(np.float32)
+
+
+def _kutu_ort_2d(dizi: np.ndarray, k: int) -> np.ndarray:
+    """Saf NumPy integral görüntüyle O(1) k×k kutu ortalaması (H, W, C)."""
+    r = k // 2
+    p = np.pad(dizi, ((r, r), (r, r), (0, 0)), mode="edge")
+    cs = np.pad(p, ((1, 0), (1, 0), (0, 0)), mode="constant").cumsum(axis=0).cumsum(axis=1)
+    return (cs[k:, k:] - cs[:-k, k:] - cs[k:, :-k] + cs[:-k, :-k]) * (1.0 / float(k * k))
+
+
+def renk_ozellik_56(rgb256: np.ndarray, ksize_64: int = 7) -> np.ndarray:
+    """Küresel ışıktan bağımsız görüntüye göreli CIE-Lab (Lab − ort(Lab)) 56×56 özellik haritası.
+
+    256×256 RGB'yi 64×64'e alan ortalamasıyla indirger, CIE-Lab'a çevirir, görüntü ortalamasını
+    çıkarır (küresel parlaklık/renk tonu kaymalarına duyarsız), k×k yerel ortalama ile dokuyu
+    yumuşatır ve PDN-S'in 56×56 iç ızgarasıyla birebir hizalanan [4:60, 4:60] kesitini döndürür.
+    """
+    kucuk = rgb256.reshape(64, 4, 64, 4, 3).mean(axis=(1, 3))
+    lab = _rgb_lab_numpy(kucuk)
+    goreli = lab - lab.mean(axis=(0, 1), keepdims=True)
+    yumusak = _kutu_ort_2d(goreli, ksize_64)
+    return yumusak[4:60, 4:60]
+
+
+def renk_sapma_haritasi(rgb256: np.ndarray, inv_cov: np.ndarray, q_bas: float, q_son: float,
+                        ksize_64: int = 7) -> np.ndarray:
+    """56×56 normalize CIE-Lab Mahalanobis renk/ton sapması haritası (ARM A53'te NPU ile paralel)."""
+    oz = renk_ozellik_56(rgb256, ksize_64)
+    m2 = np.einsum("hwc,cd,hwd->hw", oz, inv_cov, oz).astype(np.float32)
+    return haritayi_normalle(m2, q_bas, q_son)
+
+
 # --------------------------------------------------------------------------- model
 
 class GemDenetim:
     """Anomali tespit modeli. `mod="tidl"` hızlandırıcıyı, `mod="cpu"` yalnızca ARM çekirdeklerini kullanır.
 
-    TIDL oturumu açılamazsa CPU'ya düşer ve bunu `self.tidl_kullaniliyor = False` ile bildirir;
-    değerlendirme bu bilgiyi sonuc.json'a yazar (sonuçlar hızlandırıcıyla elde edilmiş gibi gösterilmez).
+    Heterojen eş-yürütme (v3): `normalizasyon.json` içinde `renk_kolu` tanımlıysa, C7x+MMA NPU'su
+    yüksek frekanslı doku ağını (PDN-S) yürütürken ARM Cortex-A53 eşzamanlı olarak küresel ışıktan
+    bağımsız CIE-Lab renk sapması kolunu hesaplar (sıfır ek NPU yükü, gizli gecikme).
     """
 
     def __init__(self, model_dizini: str | Path = MODEL_DIZINI, mod: str = "tidl",
-                 artifacts: str | Path | None = None, ayrinti: bool = True):
+                 artifacts: str | Path | None = None, ayrinti: bool = True,
+                 core_number: int | None = None, renk_kolu: bool = True):
         import onnxruntime as ort
 
         self.model_dizini = Path(model_dizini)
@@ -178,6 +234,10 @@ class GemDenetim:
         self.esik = float(ayarlar["esik"])
         self.skor_havuz = int(ayarlar.get("skor_havuz", 1))
         self.cikis_turu = ayarlar.get("cikis", "harita")  # "harita" ya da "fark"
+        self.renk_ayari = ayarlar.get("renk_kolu") if renk_kolu else None
+        self._renk_inv_cov = (np.asarray(self.renk_ayari["inv_cov"], dtype=np.float32)
+                              if self.renk_ayari else None)
+        self._renk_havuz = ThreadPoolExecutor(max_workers=1) if self.renk_ayari else None
         self.onnx_yolu = self.model_dizini / ayarlar.get("onnx", "gemdenetim_s.onnx")
         # TIDL, derlediği grafiğin aynısını ister: 4x4 konvolüsyonları 5x5+kırpmaya çevrilmiş eşdeğer model
         # (training/tidl_uyumlu.py). CPU modu özgün modeli kullanır; iki modelin çıktısı birebir aynıdır.
@@ -186,6 +246,7 @@ class GemDenetim:
             self.onnx_tidl_yolu = self.onnx_yolu
         self.artifacts = Path(artifacts) if artifacts else self.model_dizini / ayarlar.get("artifacts", "artifacts/int8")
         self.istenen_mod = mod
+        self.core_number = core_number
         self.uyari = ""
 
         secenekler = ort.SessionOptions()
@@ -202,10 +263,13 @@ class GemDenetim:
                 self.uyari = f"TIDL derleme çıktıları yok ({self.artifacts}); CPU kullanılıyor"
             else:
                 try:
+                    tidl_sec = {"artifacts_folder": str(self.artifacts), "debug_level": 0}
+                    if core_number is not None:
+                        tidl_sec["core_number"] = int(core_number)
                     self.oturum = ort.InferenceSession(
                         str(self.onnx_tidl_yolu),
                         providers=["TIDLExecutionProvider", "CPUExecutionProvider"],
-                        provider_options=[{"artifacts_folder": str(self.artifacts), "debug_level": 0}, {}],
+                        provider_options=[tidl_sec, {}],
                         sess_options=secenekler,
                     )
                 except Exception as hata:  # noqa: BLE001 - TIDL hatası CPU'ya düşmeyi gerektirir
@@ -234,14 +298,26 @@ class GemDenetim:
             cikti = np.mean(np.square(cikti, dtype=np.float32), axis=1, keepdims=True)
         return cikti.reshape(cikti.shape[-2], cikti.shape[-1]).astype(np.float32)
 
+    def _renk_hesapla(self, rgb256: np.ndarray) -> np.ndarray:
+        ra = self.renk_ayari
+        return renk_sapma_haritasi(rgb256, self._renk_inv_cov, float(ra["q_bas"]),
+                                   float(ra["q_son"]), int(ra.get("ksize_64", 7)))
+
     def skorla(self, rgb: np.ndarray) -> tuple[float, np.ndarray, dict]:
         """Ham RGB görüntüyü işler. (skor, normalize harita, aşama süreleri ms) döndürür."""
         t0 = time.perf_counter()
-        tensor = tensore_cevir(hazirla(rgb))
+        rgb256 = hazirla(rgb)
+        tensor = tensore_cevir(rgb256)
         t1 = time.perf_counter()
+        # Heterojen eş-yürütme: C7x+MMA (GIL serbest) çalışırken ARM A53 eşzamanlı CIE-Lab kolunu hesaplar
+        renk_gorev = self._renk_havuz.submit(self._renk_hesapla, rgb256) if self._renk_havuz else None
         ham = self.ham_harita(tensor)
         t2 = time.perf_counter()
         harita = haritayi_normalle(ham, self.q_bas, self.q_son)
+        if renk_gorev is not None:
+            renk_h = renk_gorev.result()
+            w = float(self.renk_ayari.get("w", 0.5))
+            harita = harita + w * np.maximum(renk_h, 0.0)
         skor = harita_skoru(harita, self.skor_havuz)
         t3 = time.perf_counter()
         sureler = {"onisleme": (t1 - t0) * 1000, "model": (t2 - t1) * 1000, "sonisleme": (t3 - t2) * 1000}
@@ -251,3 +327,33 @@ class GemDenetim:
     def karar(self, skor: float) -> bool:
         """True: kusurlu (anomali)."""
         return skor > self.esik
+
+
+class CiftCekirdekGemDenetim:
+    """AM67A çift C7x+MMA çekirdeğini (`core_number=1` ve `2`) eşzamanlı kullanan yüksek verimli hat."""
+
+    def __init__(self, model_dizini: str | Path = MODEL_DIZINI, artifacts: str | Path | None = None,
+                 cekirdekler: tuple[int, ...] = (1, 2), renk_kolu: bool = True):
+        self.modeller = [
+            GemDenetim(model_dizini, mod="tidl", artifacts=artifacts, ayrinti=False,
+                       core_number=c, renk_kolu=renk_kolu)
+            for c in cekirdekler
+        ]
+        self.esik = self.modeller[0].esik
+        self.tidl_kullaniliyor = all(m.tidl_kullaniliyor for m in self.modeller)
+        self.saglayici = self.modeller[0].saglayici
+
+    def toplu_skorla(self, goruntuler: list[np.ndarray]) -> tuple[list[tuple[float, np.ndarray, dict]], float]:
+        """Görüntü listesini çift C7x+MMA çekirdeğine dağıtarak paralel işler; (sonuçlar, toplam_sn) döner."""
+        n = len(self.modeller)
+        sonuclar: list[tuple[float, np.ndarray, dict] | None] = [None] * len(goruntuler)
+
+        def calistir(i: int, rgb: np.ndarray) -> None:
+            sonuclar[i] = self.modeller[i % n].skorla(rgb)
+
+        t0 = time.perf_counter()
+        with ThreadPoolExecutor(max_workers=n) as havuz:
+            gorevler = [havuz.submit(calistir, i, g) for i, g in enumerate(goruntuler)]
+            for gv in gorevler:
+                gv.result()
+        return sonuclar, time.perf_counter() - t0

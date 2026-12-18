@@ -134,7 +134,38 @@ def oz_carpimi_ayir(model: onnx.ModelProto) -> int:
     return sayac
 
 
-def donustur(model: onnx.ModelProto) -> tuple[onnx.ModelProto, int]:
+def havuzlari_dwconv_yap(model: onnx.ModelProto) -> int:
+    """AveragePool(2×2, stride=2) ⇒ sabit 0.25 ağırlıklı depthwise Conv(2×2, stride=2, group=C).
+
+    Matematiksel olarak birebir eşdeğerdir; C7x+MMA üzerinde AveragePool veri taşıma yükünün
+    depthwise konvolüsyonla düşüp düşmediğini ölçmek için ablasyon dönüşümüdür.
+    """
+    sayac = 0
+    for i, dugum in enumerate(list(model.graph.node)):
+        if dugum.op_type != "AveragePool":
+            continue
+        nitelik = {a.name: helper.get_attribute_value(a) for a in dugum.attribute}
+        if list(nitelik.get("kernel_shape", [])) != [2, 2] or list(nitelik.get("strides", [])) != [2, 2]:
+            continue
+        c = _kanal_sayisi(model, dugum.input[0])
+        ad = dugum.name or f"dw_havuz_{sayac}"
+        w = np.full((c, 1, 2, 2), 0.25, dtype=np.float32)
+        b = np.zeros((c,), dtype=np.float32)
+        wi = numpy_helper.from_array(w, f"{ad}_dw_w")
+        bi = numpy_helper.from_array(b, f"{ad}_dw_b")
+        model.graph.initializer.extend([wi, bi])
+        yeni = helper.make_node(
+            "Conv", [dugum.input[0], wi.name, bi.name], list(dugum.output),
+            name=f"{ad}_dwconv", kernel_shape=[2, 2], strides=[2, 2], pads=[0, 0, 0, 0], group=c,
+        )
+        idx = list(model.graph.node).index(dugum)
+        model.graph.node.remove(dugum)
+        model.graph.node.insert(idx, yeni)
+        sayac += 1
+    return sayac
+
+
+def donustur(model: onnx.ModelProto, havuz_dwconv: bool = False) -> tuple[onnx.ModelProto, int]:
     baslaticilar = {b.name: b for b in model.graph.initializer}
     sayac = 0
     for dugum in model.graph.node:
@@ -157,6 +188,9 @@ def donustur(model: onnx.ModelProto) -> tuple[onnx.ModelProto, int]:
     del model.graph.value_info[:]
     sayac += birlesik_farki_ayir(model)
     sayac += oz_carpimi_ayir(model)
+    if havuz_dwconv:
+        del model.graph.value_info[:]
+        sayac += havuzlari_dwconv_yap(model)
     del model.graph.value_info[:]
     model = onnx.shape_inference.infer_shapes(model)
     onnx.checker.check_model(model)
@@ -168,9 +202,11 @@ def main() -> int:
     p.add_argument("--girdi", type=Path, default=TAKIM_DIZINI / "model" / "gemdenetim_s.onnx")
     p.add_argument("--cikti", type=Path, default=TAKIM_DIZINI / "model" / "gemdenetim_s_tidl.onnx")
     p.add_argument("--dogrula", action="store_true")
+    p.add_argument("--havuz-dwconv", action="store_true",
+                   help="AveragePool 2x2 dugumlerini sabit 0.25 depthwise Conv 2x2'ye cevir")
     a = p.parse_args()
 
-    model, sayac = donustur(onnx.load(str(a.girdi)))
+    model, sayac = donustur(onnx.load(str(a.girdi)), havuz_dwconv=a.havuz_dwconv)
     onnx.save(model, str(a.cikti))
     giris = [d.dim_value for d in model.graph.input[0].type.tensor_type.shape.dim]
     cikis = [d.dim_value for d in model.graph.output[0].type.tensor_type.shape.dim]
