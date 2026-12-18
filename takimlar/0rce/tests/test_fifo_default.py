@@ -1,4 +1,7 @@
-"""ADR-0034: the hardware FIFO is the default IMU read mode of the live path; board acceptance scorer and script."""
+"""ADR-0034: hardware FIFO as the default IMU read mode of the live path; board acceptance scorer and script.
+
+The board acceptance protocol gave KALDI on 2026-12-18 (benchmarks/o1_2026-12-18/), so the default went back to
+"poll" as pre-registered; "fifo" stays available. The scorer / script tests below are unchanged."""
 
 from __future__ import annotations
 
@@ -29,37 +32,38 @@ def restore_signals():
 
 
 # ------------------------------------------------------------------------------------------------ CLI default
-def test_default_read_mode_is_fifo(monkeypatch):
+def test_default_read_mode_is_poll_after_kaldi(monkeypatch):
+    """ADR-0034 KALDI (2026-12-18): the default is poll again; fifo stays available by flag and environment."""
     monkeypatch.delenv(cli.IMU_READ_MODE_ENV, raising=False)
     monkeypatch.delenv(cli.SENSOR_CHAIN_ENV, raising=False)
-    assert cli.DEFAULT_IMU_READ_MODE == "fifo"
-    assert cli.imu_read_mode(types.SimpleNamespace()) == "fifo"
-    assert cli.imu_read_mode(types.SimpleNamespace(imu_read_mode=None)) == "fifo"
-    # poll stays available: flag and environment variable
-    assert cli.imu_read_mode(types.SimpleNamespace(imu_read_mode="poll")) == "poll"
-    monkeypatch.setenv(cli.IMU_READ_MODE_ENV, "poll")
+    assert cli.DEFAULT_IMU_READ_MODE == "poll"
     assert cli.imu_read_mode(types.SimpleNamespace()) == "poll"
+    assert cli.imu_read_mode(types.SimpleNamespace(imu_read_mode=None)) == "poll"
+    # fifo stays available: flag and environment variable
+    assert cli.imu_read_mode(types.SimpleNamespace(imu_read_mode="fifo")) == "fifo"
+    monkeypatch.setenv(cli.IMU_READ_MODE_ENV, "fifo")
+    assert cli.imu_read_mode(types.SimpleNamespace()) == "fifo"
 
 
 @pytest.mark.parametrize("cmd", (["live"], ["learn"], ["record", "--out", "x.csv"]))
 def test_parsers_leave_the_default_to_imu_read_mode(cmd):
     ap = cli.build_parser()
-    assert ap.parse_args(cmd).imu_read_mode is None  # None -> env -> fifo
-    assert ap.parse_args([*cmd, "--imu-read-mode", "poll"]).imu_read_mode == "poll"
+    assert ap.parse_args(cmd).imu_read_mode is None  # None -> env -> poll
+    assert ap.parse_args([*cmd, "--imu-read-mode", "fifo"]).imu_read_mode == "fifo"
 
 
-def test_service_default_is_fifo():
+def test_service_default_is_poll_after_kaldi():
     from tiny_aero.service import DEFAULTS, load_config
 
-    assert DEFAULTS["imu_read_mode"] == "fifo" and load_config(None)["imu_read_mode"] == "fifo"
+    assert DEFAULTS["imu_read_mode"] == "poll" and load_config(None)["imu_read_mode"] == "poll"
 
 
 def test_sensor_read_settings(monkeypatch):
     monkeypatch.delenv(cli.IMU_READ_MODE_ENV, raising=False)
     monkeypatch.delenv(cli.SENSOR_CHAIN_ENV, raising=False)
-    assert cli.sensor_read_settings(types.SimpleNamespace()) == {"imu_read_mode": "fifo", "sensor_chain": "dlpf"}
-    assert cli.sensor_read_settings(types.SimpleNamespace(imu_read_mode="poll")) == {
-        "imu_read_mode": "poll", "sensor_chain": "dlpf"}
+    assert cli.sensor_read_settings(types.SimpleNamespace()) == {"imu_read_mode": "poll", "sensor_chain": "dlpf"}
+    assert cli.sensor_read_settings(types.SimpleNamespace(imu_read_mode="fifo")) == {
+        "imu_read_mode": "fifo", "sensor_chain": "dlpf"}
     # the software chains read the FIFO whatever was asked for
     assert cli.sensor_read_settings(types.SimpleNamespace(imu_read_mode="poll", sensor_chain="ardupilot-375")) == {
         "imu_read_mode": "fifo", "sensor_chain": "ardupilot-375"}
@@ -71,7 +75,7 @@ def test_evaluate_parser_has_no_read_mode():
         cli.build_parser().parse_args(["evaluate", "--imu-read-mode", "fifo"])
 
 
-@pytest.mark.parametrize("extra,want", (([], "fifo"), (["--imu-read-mode", "poll"], "poll")))
+@pytest.mark.parametrize("extra,want", (([], "poll"), (["--imu-read-mode", "fifo"], "fifo")))
 def test_live_dry_run_identity_records_the_read_mode(monkeypatch, tmp_path, restore_signals, extra, want):
     pytest.importorskip("onnxruntime")
     monkeypatch.setenv("TINY_AERO_DRY_RUN", "1")

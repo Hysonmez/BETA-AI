@@ -265,11 +265,13 @@ def make_live_source(rate_hz: float, a, **kw):
     Chooses the sample-rate divider for ``rate_hz`` (warns if the chip cannot hit it within 1 %), applies
     ``--device``/``--spi-hz`` from ``a`` and honours the dry-run switch (:func:`_icm_provider`). Not opened.
 
-    IMU read mode (:func:`imu_read_mode`): "fifo" (default since ADR-0034; hardware FIFO, O1 rest runs 2026-12-14..17
-    with 0 invalid windows, board acceptance protocol pending) or "poll" (opt-in; timer-driven polling, which missed
-    samples in long O1 runs: 2.4 % / 4.0 % invalid windows). A self-test stimulus run uses the same mode; FIFO +
-    self-test ran on the O1 2026-12-14 (one session, final demo take, 0/609 invalid windows) and that combination
-    prints a console line saying so.
+    IMU read mode (:func:`imu_read_mode`): "poll" (default; timer-driven polling, which missed samples in long O1 rest
+    runs: 2.4 % / 4.0 % invalid windows) or "fifo" (opt-in hardware FIFO). ADR-0034 made "fifo" the default on
+    2026-12-18 and its pre-registered board acceptance protocol gave KALDI the same day (part A: one FIFO buffer reset
+    in the ADR-0029 K3 "after" rest phase, 0 invalid windows; part B, 30 min rest learn-and-monitor: passed, 0/21,093
+    invalid windows), so the default went back to "poll" as pre-registered. A self-test stimulus run uses the same
+    mode; FIFO + self-test ran on the O1 2026-12-14 (one session, final demo take, 0/609 invalid windows) and that
+    combination prints a console line saying so.
 
     Sensor chain (:func:`sensor_chain`, ADR-0023): "dlpf" (default) is the path above; "ardupilot-375" /
     "ardupilot-1125" go through :func:`_chain_source` (wide on-chip DLPF + software training filter, FIFO only)."""
@@ -284,15 +286,16 @@ def make_live_source(rate_hz: float, a, **kw):
         return _chain_source(chain, rate_hz, a, **kw)
     mode = imu_read_mode(a)
     if mode == "fifo":
-        print("[tiny-aero] IMU read mode: fifo (hardware FIFO, default since ADR-0034; O1 rest runs 2026-12-14..17 "
-              "with 0 invalid windows; board acceptance protocol pending)", file=sys.stderr)
+        print("[tiny-aero] IMU read mode: fifo (hardware FIFO, opt-in; ADR-0034 board acceptance KALDI 2026-12-18 "
+              "on one FIFO buffer reset, so it is not the default; 30 min O1 rest run: 0 invalid windows)",
+              file=sys.stderr)
         if kw.get("stimulus") is not None:
             print("[tiny-aero] self-test stimulus in FIFO mode (bits switched between FIFO drains, labels aligned to "
                   "frame timestamps; first run on the O1 2026-12-14: 0 invalid windows in the demo take)",
                   file=sys.stderr)
     else:
-        print("[tiny-aero] IMU read mode: poll (timer-driven polling; misses samples in long runs, "
-              "docs/LIMITATIONS.md; the default is fifo, ADR-0034)", file=sys.stderr)
+        print("[tiny-aero] IMU read mode: poll (timer-driven polling, the default; hardware FIFO: --imu-read-mode "
+              "fifo, docs/LIMITATIONS.md)", file=sys.stderr)
     return _icm_provider(Icm20948Config(sample_rate_div=div, read_mode=mode), a, **kw)
 
 
@@ -385,15 +388,17 @@ def chain_settings():
     return impl, drain, sw
 
 
-DEFAULT_IMU_READ_MODE = "fifo"  # ADR-0034 (was "poll" until 2026-12-18); "poll" stays available
+# ADR-0034: "fifo" was the default on 2026-12-18 until its board acceptance protocol gave KALDI the same day; back to
+# "poll" as pre-registered. "fifo" stays available (--imu-read-mode fifo / $TINY_AERO_IMU_READ_MODE=fifo).
+DEFAULT_IMU_READ_MODE = "poll"
 
 
 def imu_read_mode(a) -> str:
-    """``--imu-read-mode`` if given, else $TINY_AERO_IMU_READ_MODE, else :data:`DEFAULT_IMU_READ_MODE` ("fifo").
+    """``--imu-read-mode`` if given, else $TINY_AERO_IMU_READ_MODE, else :data:`DEFAULT_IMU_READ_MODE` ("poll").
 
-    ADR-0034: the hardware FIFO is the default of live / learn / record / serve; "poll" is chosen with the flag or
-    the environment variable (the variable also reaches unchanged board scripts). The jury path (``evaluate``)
-    reads no sensor and is not affected."""
+    The default of live / learn / record / serve is the polled mode (ADR-0034: KALDI, default reverted); the hardware
+    FIFO is chosen with the flag or the environment variable (the variable also reaches unchanged board scripts). The
+    jury path (``evaluate``) reads no sensor and is not affected."""
     import os
 
     from .sensors.icm20948_spi import READ_MODES
@@ -782,9 +787,9 @@ def cmd_info(a) -> int:
 
 def _add_read_mode_arg(p: argparse.ArgumentParser) -> None:
     p.add_argument("--imu-read-mode", choices=("poll", "fifo"), default=None,
-                   help="ICM-20948 read mode: fifo (default, ADR-0034: hardware FIFO, O1 rest runs 2026-12-14..17 "
-                        "with 0 invalid windows; board acceptance protocol pending) or poll (timer-driven polling, "
-                        "misses samples in long runs); default from $TINY_AERO_IMU_READ_MODE, else fifo")
+                   help="ICM-20948 read mode: poll (default; timer-driven polling, misses samples in long runs) or "
+                        "fifo (hardware FIFO, opt-in; ADR-0034 board acceptance KALDI 2026-12-18 on one FIFO buffer "
+                        "reset); default from $TINY_AERO_IMU_READ_MODE, else poll")
 
 
 def _add_sensor_chain_arg(p: argparse.ArgumentParser) -> None:

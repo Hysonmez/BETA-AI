@@ -539,16 +539,16 @@ def test_imu_read_mode_is_passed_through_and_kept_from_prepare_to_show(demo):
 
 def test_prepare_records_the_actual_read_mode_and_show_warns_on_an_unknown_one(demo):
     """ADR-0034 review fix: --prepare always writes the mode the baseline was learned with (here the CLI default,
-    fifo); a state file from before ADR-0034 (empty READ_MODE, which then meant poll) makes --show warn."""
+    poll after the ADR-0034 KALDI); an old state file with an empty READ_MODE makes --show warn."""
     pytest.importorskip("onnxruntime")
     r = demo("--prepare", "--cpu")
     assert r.returncode == 0, r.stdout + r.stderr
     ready = [ln for ln in r.stdout.splitlines() if ln.startswith("READY ")]
-    assert ready and "imu=fifo" in ready[0]
+    assert ready and "imu=poll" in ready[0]
     state = demo.team / ".demo_remote_state"
-    assert "READ_MODE=fifo\n" in state.read_text()
-    state.write_text(state.read_text().replace("READ_MODE=fifo\n", "READ_MODE=\n"))
+    assert "READ_MODE=poll\n" in state.read_text()
+    state.write_text(state.read_text().replace("READ_MODE=poll\n", "READ_MODE=\n"))
     r = demo("--show", "--auto-stimulus", TINY_AERO_AUTO_TIMELINE="1 off,1 off")
     assert r.returncode == 0, r.stdout + r.stderr
     assert "UYARI: hazırlıkta kullanılan IMU okuma kipi bilinmiyor" in r.stdout
-    assert "READ_MODE=\n" in state.read_text() or not state.exists()  # never silently turned into fifo
+    assert "READ_MODE=\n" in state.read_text() or not state.exists()  # never silently filled in

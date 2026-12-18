@@ -18,7 +18,8 @@
 #   bash scripts/board_pending.sh --dry-run --include-chain-v2  # yalnızca kuru: chain_v2 adımını da çalıştır
 #
 # ADR-0034 (FIFO varsayılan okuma kipi) kart kabul protokolü bu betiğin adımı değildir; ayrı komut:
-# sudo bash scripts/board_fifo_default_check.sh (~42 dk). Buradaki adımlar da ADR-0034'ten beri varsayılan FIFO kipinde okur.
+# sudo bash scripts/board_fifo_default_check.sh (~42 dk; 2026-12-18'de koşuldu: KALDI). Buradaki adımlar CLI'nin
+# varsayılan okuma kipiyle okur: poll (ADR-0034 KALDI, varsayılan geri alındı), adım kendi kipini seçmedikçe.
 #
 # Durdurma: ön planda Ctrl-C; --detach ile `sudo kill $(cat /tmp/tiny-aero-pending.pid)`. Sinyal o an çalışan adımın
 # süreç grubuna (adım betiği, canlı koşu, yük üreteci) TERM olarak iletilir, adımın kendi temizliği (yükü durdurma)

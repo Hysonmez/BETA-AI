@@ -43,7 +43,7 @@ DEFAULTS: Dict[str, Any] = {
     "probe_timeout_s": 180.0,  # TIDL availability probe (child process); generous: a service may boot cold
     "device": "/dev/spidev0.3",
     "spi_hz": 1_000_000,
-    "imu_read_mode": "fifo",  # ADR-0034 default (hardware FIFO); "poll" = timer-driven polling (opt-in)
+    "imu_read_mode": "poll",  # default (ADR-0034 KALDI, reverted); "fifo" = hardware FIFO (opt-in)
     "stride": 32,
     "baseline": None,
     # ADR-0024 (opt-in): classifier alarm rule ("consecutive" | "ewma" | "cusum" | "ewma:LAMBDA,C" | "cusum:KAPPA,H")

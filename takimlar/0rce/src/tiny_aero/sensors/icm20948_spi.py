@@ -5,9 +5,10 @@ STATUS: the polled read mode (``read_mode="poll"``, still this class's default) 
 samples (2026-12-11 15 min: 2.4 % of windows flagged ``timestamp_gap``; 2026-12-17 45.9 min: 4.0 %,
 benchmarks/o1_2026-12-17/). The hardware FIFO read mode (``read_mode="fifo"``) addresses that: O1 rest runs
 2026-12-14..17 had 0 invalid windows (benchmarks/o1_2026-12-14/dayaniklilik_fifo/, o1_2026-12-17/rt_yuk/), with
-occasional mid-run FIFO resets (docs/LIMITATIONS.md). Since ADR-0034 the CLI and the service choose "fifo" by
-default (``tiny_aero.cli.imu_read_mode``); the board acceptance protocol of ADR-0034 is still pending. The
-``selftest`` subcommand keeps this class's default (polled) configuration.
+occasional mid-run FIFO resets (docs/LIMITATIONS.md); the 2026-12-18 30 min rest run had 0 invalid windows in
+21,093. ADR-0034 made "fifo" the CLI / service default on 2026-12-18, but its board acceptance protocol gave KALDI
+the same day (one FIFO buffer reset in the ADR-0029 K3 "after" phase), so the default (``tiny_aero.cli.imu_read_mode``)
+is "poll" again and "fifo" is opt-in. The ``selftest`` subcommand keeps this class's default (polled) configuration.
 
 Self-test stimulus (ADR-0013) in FIFO mode: the self-test bits are written between FIFO drains (never inside one) and
 every frame is labelled with the self-test state in force at its own timestamp (see ``_fifo_stimulus_step``). Run on

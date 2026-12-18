@@ -6,7 +6,7 @@
 #   sudo bash scripts/board_consistency_check.sh --seconds 300
 #   bash scripts/board_consistency_check.sh --dry-run        # kart olmadan: simüle IMU + CPU, 20 s; SİMÜLASYON
 #
-# Ne yapar: varsayılan sensör zinciri ve okuma kipiyle (dlpf; 2026-12-17 koşusunda poll, ADR-0034'ten beri fifo) canlı koşu; Monitor(consistency=True) ile; enjeksiyon ve uyarım
+# Ne yapar: varsayılan sensör zinciri ve okuma kipiyle (dlpf, poll; ADR-0034 2026-12-18'de KALDI, varsayılan poll kaldı) canlı koşu; Monitor(consistency=True) ile; enjeksiyon ve uyarım
 # YOK. Ham örnekler kalıp sıcaklığıyla birlikte ham_sicaklik.csv.gz'ye yazılır (sonradan kart dışı denetim için).
 # Bu koşu ADR-0030'un kararına girmez (karar kart dışı ön kayıtlı değerlendirmedir); kartta sıcaklıklı ilk kayıttır.
 #

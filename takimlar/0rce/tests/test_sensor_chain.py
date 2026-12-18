@@ -445,10 +445,10 @@ def test_cli_make_live_source_builds_the_chain(monkeypatch, capsys):
     prov = cli.make_live_source(375.0, types.SimpleNamespace(device="/dev/null", spi_hz=1_000_000,
                                                              imu_read_mode="poll"))
     assert prov.source_id.endswith("+chain-ardupilot-375") and prov.inner.config.accel_dlpf == 2
-    # default: the dlpf path (on-chip DLPF), read through the hardware FIFO since ADR-0034
+    # default: the dlpf path (on-chip DLPF), polled (ADR-0034 KALDI kept poll the default)
     monkeypatch.delenv(cli.SENSOR_CHAIN_ENV)
     prov = cli.make_live_source(375.0, types.SimpleNamespace(device="/dev/null", spi_hz=1_000_000, imu_read_mode=None))
-    assert not isinstance(prov, SensorChainProvider) and prov.config.accel_dlpf == 4 and prov.config.read_mode == "fifo"
+    assert not isinstance(prov, SensorChainProvider) and prov.config.accel_dlpf == 4 and prov.config.read_mode == "poll"
 
 
 def test_cli_live_dry_run_with_chain(monkeypatch, tmp_path):

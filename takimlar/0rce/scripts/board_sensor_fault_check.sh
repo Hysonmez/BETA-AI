@@ -6,7 +6,7 @@
 #   bash scripts/board_sensor_fault_check.sh --dry-run       # kart olmadan: simüle IMU + CPU; kart sonucu DEĞİLDİR
 #   ... --base64                                             # sonuç paketini ekrana da yaz (yalnızca web terminali varsa)
 #   ... --imu-read-mode poll|fifo                            # okuma kipini açıkça seç (verilmezse CLI varsayılanı:
-#                                                            # fifo, ADR-0034); kullanılan kip ortam.txt ve OZET.md'ye yazılır
+#                                                            # poll; ADR-0034 KALDI); kullanılan kip ortam.txt ve OZET.md'ye yazılır
 #
 # SİMÜLASYON VERİSİ: arızalar gerçek IMU örneklerine okunduktan SONRA yazılımda eklenir (live --stimulus
 # inject-freeze, kontrol komutları "on freeze|dropout|saturate|gyro-drift"). Kaynak kimliği "+inject", günlükte
@@ -14,8 +14,8 @@
 #
 # Adımlar (ön kayıt: docs/adr/0029-live-sensor-fault-injection.md):
 #   1. ortam
-#   2. tek canlı koşu (varsayılan zincir dlpf, varsayılan okuma kipi (ADR-0034'ten beri fifo; 2026-12-17 koşusu
-#      poll ile yapıldı) ya da --imu-read-mode, arka uç $TINY_AERO_BACKEND ya da tidl):
+#   2. tek canlı koşu (varsayılan zincir dlpf, varsayılan okuma kipi (poll; ADR-0034 FIFO koşusu
+#      2026-12-18, 2026-12-17 koşusu poll) ya da --imu-read-mode, arka uç $TINY_AERO_BACKEND ya da tidl):
 #      125 s dinlenme, sonra donma 3 s / 10 s, kesinti 3 s / 10 s, doyma 3 s / 10 s, jiroskop sapması 15 s,
 #      sonra 246 s dinlenme (sapma geçmişinin temizlenmesi + 120 s "sonra" fazı); çizelge:
 #      scripts/sensor_fault_gate.py timeline -> ariza.jsonl, ariza_konsol.txt
@@ -68,7 +68,8 @@ if [ -f /opt/t3-edgeai-env ] && [ "$DRY" -eq 0 ]; then
 fi
 export PYTHONPATH="$HERE/src${PYTHONPATH:+:$PYTHONPATH}"
 # default chain and read mode on purpose (the default live path); nothing inherited from the shell. The read mode
-# is the CLI default (fifo since ADR-0034) unless --imu-read-mode names one; it is written to ortam.txt / OZET.md.
+# is the CLI default (poll; ADR-0034 KALDI, 2026-12-18) unless --imu-read-mode names one; it is written to
+# ortam.txt / OZET.md.
 unset TINY_AERO_SENSOR_CHAIN TINY_AERO_IMU_READ_MODE TINY_AERO_CHAIN_IMPL TINY_AERO_FIFO_DRAIN_SAMPLES \
       TINY_AERO_SWITCH_INTERVAL_MS TINY_AERO_ALARM_MODE TINY_AERO_DEVICE_ALARM
 if [ "${#RM_ARG[@]}" -gt 0 ]; then

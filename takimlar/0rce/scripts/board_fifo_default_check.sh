@@ -11,6 +11,11 @@
 #   bash scripts/board_fifo_default_check.sh --dry-run       # kart olmadan: simüle IMU + CPU; kart sonucu DEĞİLDİR
 #   bash scripts/board_fifo_default_check.sh --dry-run --rest-s 60 --skip-sensor-fault   # kısa prova (yalnızca kuru)
 #
+# SONUÇ (2026-12-18, gerçek O1): KALDI (A KALDI: ADR-0029 K3 "sonra" fazında 1 tampon sıfırlaması, 0 geçersiz
+# pencere; B GEÇTİ). Varsayılan okuma kipi ön kayıt gereği poll'a geri alındı (benchmarks/o1_2026-12-18/). Betik kayıt
+# için değiştirilmeden tutulur; şimdi koşulursa CLI varsayılanı poll olduğundan ortam denetimi ("varsayılan okuma
+# kipi: fifo") geçmez ve koşu başlatılmaz.
+#
 # Ön kayıt: docs/adr/0034-fifo-default-read-mode.md (kural değiştirilmez). Okuma kipi ile ilgili hiçbir ortam
 # değişkeni geçirilmez ve --imu-read-mode verilmez: VARSAYILAN yol (fifo) ölçülür; kullanılan kip her günlüğün
 # identity kaydına yazılır ve puanlayıcı bunu denetler.

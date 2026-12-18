@@ -25,8 +25,9 @@
 #   TINY_AERO_PROBE_S (TIDL denemesi üst süresi, 30), TINY_AERO_AUTO_TIMELINE, TINY_AERO_IMU_DEV,
 #   TINY_AERO_SELFTEST_S (1), TINY_AERO_BOARD_OUT, TINY_AERO_DRY_RUN=1 (kart yok: simüle IMU, CPU),
 #   TINY_AERO_IMU_READ_MODE=poll|fifo (öğrenme ve canlı izlemeye --imu-read-mode olarak geçer; boşsa CLI varsayılanı
-#   fifo, ADR-0034. fifo + öz-test kartta 2026-12-14 demo çekiminde çalıştı (0 geçersiz pencere). Eski yoklama kipi:
-#   sudo TINY_AERO_IMU_READ_MODE=poll bash ...).
+#   poll: ADR-0034 kart kabulü 2026-12-18'de KALDI, varsayılan geri alındı. Demo çekimi FIFO'yu açıkça seçer:
+#   sudo TINY_AERO_IMU_READ_MODE=fifo bash ... (fifo + öz-test kartta 2026-12-14 demo çekiminde 0 geçersiz pencere;
+#   2026-12-18 30 dk FIFO dinlenme koşusunda 0 / 21.093 geçersiz pencere).
 # Elle uyarım (ikinci SSH terminali):  bash scripts/stimulus.sh square 8   ...   bash scripts/stimulus.sh off
 # Pano: bilgisayarda  ssh -L 8765:127.0.0.1:8765 <kullanici>@<kart>  ve tarayıcıda http://127.0.0.1:8765/?view=demo
 set -euo pipefail
@@ -71,14 +72,14 @@ PROBE_S="${TINY_AERO_PROBE_S:-30}"
 IMU_DEV="${TINY_AERO_IMU_DEV:-/dev/spidev0.3}"
 DEV_ARG=()
 [ -n "${TINY_AERO_IMU_DEV:-}" ] && DEV_ARG=(--device "$TINY_AERO_IMU_DEV")
-READ_MODE="${TINY_AERO_IMU_READ_MODE:-}"  # empty: the CLI default (fifo, ADR-0034); --show falls back to the --prepare value
+READ_MODE="${TINY_AERO_IMU_READ_MODE:-}"  # empty: the CLI default (poll; ADR-0034 KALDI); --show falls back to the --prepare value
 case "$READ_MODE" in ""|poll|fifo) ;; *) echo "HATA: TINY_AERO_IMU_READ_MODE poll ya da fifo olmalı: $READ_MODE"; exit 2 ;; esac
 PREP_READ_MODE=""  # the mode the baseline was learned with: --prepare writes it to the state file (never empty)
-cli_default_read_mode() {  # the CLI's own default (ADR-0034), so the state file never depends on this script's guess
+cli_default_read_mode() {  # the CLI's own default (poll; ADR-0034), so the state file never depends on this script's guess
     local m
     m="$(PYTHONPATH="$HERE/src${PYTHONPATH:+:$PYTHONPATH}" python3 -c \
         'from tiny_aero.cli import DEFAULT_IMU_READ_MODE as m; print(m)' 2>/dev/null)" || m=""
-    case "$m" in poll|fifo) echo "$m" ;; *) echo fifo ;; esac
+    case "$m" in poll|fifo) echo "$m" ;; *) echo poll ;; esac
 }
 STATE="$HERE/.demo_remote_state"  # git-ignored; written by --prepare, read by --show/--stop
 BOOT_ID_FILE="${TINY_AERO_BOOT_ID_FILE:-/proc/sys/kernel/random/boot_id}"
@@ -365,7 +366,7 @@ run_take() {  # run_take <compact 0|1> <backend> <baseline> <seconds>: live moni
         live+=(--imu-read-mode "$READ_MODE")
         echo "imu okuma   : $READ_MODE (TINY_AERO_IMU_READ_MODE)$([ "$READ_MODE" = fifo ] && [ "${KIND#selftest}" != "$KIND" ] && echo '; fifo + öz-test (kartta 2026-12-14 çekiminde 0 geçersiz pencere)')"
     else
-        echo "imu okuma   : fifo (varsayılan, ADR-0034)$([ "${KIND#selftest}" != "$KIND" ] && echo '; fifo + öz-test (kartta 2026-12-14 çekiminde 0 geçersiz pencere)')"
+        echo "imu okuma   : $(cli_default_read_mode) (CLI varsayılanı; FIFO için TINY_AERO_IMU_READ_MODE=fifo)"
     fi
     if [ "$compact" -eq 1 ]; then
         "${live[@]}" --quiet 2> "$errf" &   # stderr is echoed by the ticker (start-up lines and errors)
@@ -532,7 +533,7 @@ do_show() {
     case "${S_READ_MODE:-}" in poll|fifo) ;; *) S_READ_MODE="" ;; esac
     PREP_READ_MODE="$S_READ_MODE"
     if [ -z "$S_READ_MODE" ]; then
-        # a state file from before ADR-0034 left this empty, which then meant poll: the mode is unknown here
+        # a state file from before ADR-0034 left this empty (then the CLI default, poll): the mode is not recorded here
         echo "UYARI: hazırlıkta kullanılan IMU okuma kipi bilinmiyor (eski hazırlık; o sürümde boş = poll). Taban başka"
         echo "       kiple öğrenilmiş olabilir; önerilen: sudo bash scripts/demo_remote.sh --prepare (yeniden hazırlık)."
     elif [ -z "$READ_MODE" ]; then READ_MODE="$S_READ_MODE"

@@ -83,7 +83,7 @@ def main() -> int:
     model = OnnxModel(ROOT / "model", backend=a.backend, allow_cpu_fallback=a.backend == "auto")
     m = model.manifest
     ns = SimpleNamespace(device=a.device, spi_hz=a.spi_hz, imu_read_mode=None, sensor_chain=None)
-    # default chain / read mode (dlpf; fifo since ADR-0034) unless the environment says otherwise
+    # default chain / read mode (dlpf, poll; ADR-0034 KALDI kept poll the default) unless the environment says otherwise
     inner = make_live_source(m.sample_rate_hz, ns)
     mon = Monitor(model, stride=a.stride, consistency=True)
     max_windows = max(1, int(a.seconds * m.sample_rate_hz / a.stride))
