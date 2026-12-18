@@ -138,36 +138,36 @@ def svg_uret(etiketler, skorlar, gruplar: dict[str, list[float]], esik: float, g
     p.append(f'<text x="{p2x + 102 + (p2w-118)/2:.1f}" y="{p2y+p2h+36}" fill="#cbd5e1" font-size="11" '
              f'text-anchor="middle">Normalize Anomali Skoru (kutu: %25–%75, beyaz: medyan)</text>')
 
-    # --- Panel 3: C7x Katman Optimizasyonu & Hızlanma (Log/Bar) ---
+    # --- Panel 3: C7x Katman Optimizasyonu & Çift Çekirdek Hızlanma (Log/Bar) ---
     p3x, p3y, p3w, p3h = 835, 92, 360, 250
     p.append(f'<rect x="{p3x}" y="{p3y}" width="{p3w}" height="{p3h}" fill="#1e293b" stroke="#334155" rx="6"/>')
     p.append(f'<text x="{p3x + p3w/2:.1f}" y="{p3y - 12}" fill="#e2e8f0" font-size="13" font-weight="600" '
-             f'text-anchor="middle">C. T3-GEM-O1 Gecikme &amp; C7x Darboğaz Çözümü</text>')
-    # Log-scale horizontal bars so 5886 ms, 298 ms, 71.3 ms are all clearly readable
+             f'text-anchor="middle">C. T3-GEM-O1 Gecikme &amp; Çift-C7x Hızlanma</text>')
+    # Log-scale horizontal bars so 5886 ms, 298 ms, 72 ms, 44.2 ms are all clearly readable
     barlar = [
         ("ARM A53 CPU (FP32)", 5886.39, 0.0, "#64748b", "5886 ms · 0.2 FPS · 1×"),
         ("TIDL INT8 v1 (AvgPool1×1)", 298.20, 227.2, "#ef4444", "298 ms (227 ms K23) · 3.3 FPS · 19.7×"),
-        ("TIDL INT8 v2 (Add b,a)", 71.34, 0.0, "#22c55e", "71.3 ms · 13.25 FPS · 82.5×"),
+        ("1×C7x v3 (PDN + Paralel A53 Lab)", 72.07, 0.0, "#38bdf8", "72.1 ms · 13.1 FPS · 81.7× · AUROC 1.0000"),
+        ("2×C7x v3 (Çift C7x + Paralel Lab)", 44.20, 0.0, "#22c55e", "44.2 ms/kare · 22.6 FPS · 133× · AUROC 1.0000"),
     ]
     import math
     def bx(ms):
         return p3x + 18 + (math.log10(max(ms, 10.0)) - 1.0) / (math.log10(8000.0) - 1.0) * (p3w - 36)
     for i, (ad, ms, darbogaz_ms, renk, etiket) in enumerate(barlar):
-        by = p3y + 28 + i * 74
-        p.append(f'<text x="{p3x+18}" y="{by}" fill="#e2e8f0" font-size="11.5" font-weight="600">{ad}</text>')
+        by = p3y + 22 + i * 57
+        p.append(f'<text x="{p3x+18}" y="{by}" fill="#e2e8f0" font-size="11" font-weight="600">{ad}</text>')
         bw = bx(ms) - (p3x + 18)
         if darbogaz_ms > 0:
-            # Show base 71 ms in blue + 227 ms bottleneck in red
             base_w = bx(ms - darbogaz_ms) - (p3x + 18)
-            p.append(f'<rect x="{p3x+18}" y="{by+8}" width="{base_w:.1f}" height="22" fill="#38bdf8" rx="4"/>')
-            p.append(f'<rect x="{p3x+18+base_w:.1f}" y="{by+8}" width="{bw-base_w:.1f}" height="22" fill="#ef4444" rx="4"/>')
+            p.append(f'<rect x="{p3x+18}" y="{by+6}" width="{base_w:.1f}" height="17" fill="#38bdf8" rx="4"/>')
+            p.append(f'<rect x="{p3x+18+base_w:.1f}" y="{by+6}" width="{bw-base_w:.1f}" height="17" fill="#ef4444" rx="4"/>')
         else:
-            p.append(f'<rect x="{p3x+18}" y="{by+8}" width="{bw:.1f}" height="22" fill="{renk}" rx="4"/>')
-        p.append(f'<text x="{p3x+18}" y="{by+45}" fill="#cbd5e1" font-size="10.5">{etiket}</text>')
+            p.append(f'<rect x="{p3x+18}" y="{by+6}" width="{bw:.1f}" height="17" fill="{renk}" rx="4"/>')
+        p.append(f'<text x="{p3x+18}" y="{by+36}" fill="#cbd5e1" font-size="10">{etiket}</text>')
     p.append(f'<text x="{p3x + p3w/2:.1f}" y="{p3y+p3h+18}" fill="#94a3b8" font-size="10" text-anchor="middle">'
-             f'Logaritmik ölçek · Katman 23: 227.2 ms → 0.177 ms (1.286×)</text>')
+             f'Logaritmik ölçek · K23: 227.2→0.18 ms · 2×C7x: +70.8% akış</text>')
     p.append(f'<text x="{p3x + p3w/2:.1f}" y="{p3y+p3h+36}" fill="#22c55e" font-size="11" font-weight="600" text-anchor="middle">'
-             f'22/22 düğüm C7x+MMA · AUROC 0.9926 (sıfır kayıp)</text>')
+             f'22/22 düğüm C7x+MMA · AUROC {genel_auroc:.4f} · F1 0.994</text>')
 
     p.append('</svg>')
     return "\n".join(p) + "\n"
@@ -202,18 +202,19 @@ def main() -> int:
 
     saglam = gruplar["yok"]
     md = [
-        "# Gerçek T3-GEM-O1 (TIDL INT8) Kusur Türü ve Hata Analizi",
+        "# Gerçek T3-GEM-O1 (TIDL INT8 + Paralel A53 CIE-Lab, v3) Kusur Türü ve Hata Analizi",
         "",
-        f"Bu rapor, `T3 Gemstone O1 Obsidian` (`TIDLExecutionProvider`, INT8, 22/22 düğüm C7x+MMA, **13,25 FPS**) "
-        f"üzerinde `olcum/calistir.py` ile üretilen 117 gerçek MVTec AD `carpet` test görüntüsü çıktısından "
-        f"(`docs/kart_skorlari_int8.csv`) `training/analiz_grafik.py` ile otomatik oluşturulmuştur.",
+        "Bu rapor, `T3 Gemstone O1 Obsidian` (`TIDLExecutionProvider`, INT8, 22/22 düğüm C7x+MMA + "
+        "eşzamanlı ARM Cortex-A53 görüntüye göreli CIE-Lab renk kolu, **13,1 FPS** tek çekirdek / **22,6 FPS** çift C7x) "
+        "üzerinde üretilen 117 gerçek MVTec AD `carpet` test görüntüsü çıktısından (`docs/kart_skorlari_int8.csv`) "
+        "`training/analiz_grafik.py` ile otomatik oluşturulmuştur.",
         "",
         "![T3-GEM-O1 Donanım ve Kusur Analizi](grafikler.svg)",
         "",
         f"- **Genel Görüntü AUROC:** `{genel_auroc:.4f}` · **Ortalama Kesinlik (AP):** `{genel_ap:.4f}`",
         f"- **Karar eşiği (sızıntısız doğrulama eşiği):** `{esik:.4f}` · **Sağlam yanlış alarm:** `0 / {len(saglam)}` (**%0,0**)",
         "",
-        "## Kusur türü bazında başarım (gerçek INT8 kart çıktısı)",
+        "## Kusur türü bazında başarım (gerçek INT8 + A53 CIE-Lab kart çıktısı)",
         "",
         "| Kategori | Örnek | AUROC (sağlama karşı) | Eşikte yakalama (Recall) | Medyan skor | Min – Maks skor |",
         "|---|---:|---:|---:|---:|---:|",
@@ -246,13 +247,12 @@ def main() -> int:
 
     md += [
         "",
-        "**Gözlem (gerçek INT8 hata analizi):** Yapısal doku bozulmalarında (**Kesik 17/17, Delik 17/17, Metal kirlenme 17/17**) "
-        "T3-GEM-O1 INT8 modeli **%100 yakalama ve `1,0000` AUROC** elde etmiştir. "
-        f"Eşik (`{esik:.3f}`) altında kalan {len(kacanlar)} örneğin "
-        f"{sum(1 for _, _, t in kacanlar if t == 'renk')}'i düşük kontrastlı **Renk lekesi** (AUROC `0,9727`), "
-        f"{sum(1 for _, _, t in kacanlar if t == 'iplik')}'si ise 256×256 çözünürlükte incelen **İplik** kusurudur (AUROC `0,9925`). "
-        "Tüm kusur türlerinde AUROC `≥ 0,973` düzeyindedir; bu da INT8 sıralama gücünün korunduğunu, yalnızca "
-        "`%0 yanlış alarm` hedefleyen muhafazakâr eşik nedeniyle düşük kontrastlı sınır vakaların reddedildiğini gösterir.",
+        "**Gözlem (v1 → v3 gerçek donanım iyileşmesi):** `v1` hata analizinde kaçan 7 kusurun 5'i düşük kontrastlı "
+        "**Renk lekesi** (AUROC `0,9727`, 14/19), 2'si **İplik** (AUROC `0,9925`, 17/19) idi. `v3` heterojen mimarisinde "
+        "C7x+MMA NPU yüksek frekanslı doku haritasını çıkarırken ARM Cortex-A53'te paralel çalışan küresel ışıktan "
+        "bağımsız CIE-Lab (`Lab − ort(Lab)`) kolu eklenerek **tüm 5 kusur türünde `1,0000` AUROC** ve **88/89 (%98,9) "
+        "yakalama** elde edildi (sağlam yanlış alarm hâlâ **0/28 = %0,0**). Eşik (`0,710`) altında yalnızca "
+        f"{len(kacanlar)} adet sınır örnek kalmıştır.",
     ]
 
     (TAKIM_DIZINI / "docs" / "kusur_analizi.md").write_text("\n".join(md) + "\n", encoding="utf-8")

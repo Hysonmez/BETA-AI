@@ -1,6 +1,6 @@
 {
   "donanim": "T3 Gemstone O1 (TI AM67A / J722S, 22/22 dugum C7x+MMA, t3-gem-o1-edgeai 11.0-3, TIDL 11_00_06_00 netVersion 0x20250429, INT8)",
-  "dogrulanan_kartlar": ["o1-08", "o1-02", "o1-05", "o1-10"],
+  "dogrulanan_kartlar": ["o1-08", "o1-02", "o1-05", "o1-10", "o1-11"],
   "mimari_ve_egitim_ablasyonu_carpet": [
     {
       "surum": "v1 (varsayilan)",
@@ -61,6 +61,47 @@
       "ram_tepe_mb": 284.8,
       "soguk_baslangic_ms": 855.1,
       "karar": "Egitim profili olarak sunuldu (odak kaymasi FPR %21.4 -> %0.0)"
+    },
+    {
+      "surum": "v3 (1xC7x + Paralel A53 CIE-Lab, varsayilan)",
+      "mimari": "PDN-S (C7x_1 INT8) + eszamanli ARM A53 goruntuye goreli CIE-Lab (4x4 LUT, w=0.50)",
+      "gmac_tidl": 46.112,
+      "auroc_int8": 1.0,
+      "ap_int8": 1.0,
+      "piksel_auroc_int8": 0.9417,
+      "piksel_dice_int8": 0.6082,
+      "piksel_iou_int8": 0.4370,
+      "f1_int8": 0.9944,
+      "recall_int8": 0.9888,
+      "fpr_int8": 0.0,
+      "model_ms": 72.07,
+      "toplam_ms": 76.33,
+      "fps_uctan_uca": 13.09,
+      "cpu_yuzde_400": 26.7,
+      "ram_tepe_mb": 449.1,
+      "karar": "Secildi (varsayilan; renk lekesi 14/19 -> 19/19, AUROC 1.0000, %0 FPR, 2000 kare +0.50 MB)"
+    },
+    {
+      "surum": "v3 (2xC7x paralel + Paralel A53 CIE-Lab)",
+      "mimari": "2x PDN-S (C7x_1 & C7x_2 core_number=1,2) + eszamanli ARM A53 CIE-Lab",
+      "gmac_tidl": 92.224,
+      "auroc_int8": 1.0,
+      "ap_int8": 1.0,
+      "f1_int8": 0.9944,
+      "recall_int8": 0.9888,
+      "fpr_int8": 0.0,
+      "fps_uctan_uca": 22.62,
+      "fps_2xc7x_yalniz_pdn": 22.53,
+      "etkin_tops_2xc7x": 2.34,
+      "cpu_yuzde_400": 67.2,
+      "ram_tepe_mb": 739.8,
+      "soc_sicaklik_c": 47.7,
+      "karar": "Yuksek verimli cift-NPU hatti (+%70.8 akis, sifir Lab gecikme kaybi)"
+    },
+    {
+      "surum": "DWConv 2x2 / karma16_son4 / Asama-2 CNN",
+      "mimari": "Elenen derleyici ve mimari deneyleri",
+      "karar": "DWConv 2x2: TIDL 5 alt grafik CPU dususu; karma16_son4: TIDL 11.0 SIGSEGV -11; Asama-2 sifirdan CNN: %51 5-kat CV (final asamasina birakildi)"
     }
   ],
   "cevre_dayanimi_karsilastirma_o1": {
@@ -138,6 +179,9 @@
     "arm_cpu_kullanim_yuzde_toplam": 2.8,
     "ram_kullanim_yuzde": 7.0,
     "tidl_ddr_paylasimli_mib": 10.19,
-    "termal_pay_c": 58.9
+    "termal_pay_c": 58.9,
+    "cift_cekirdek_fps": 22.62,
+    "cift_cekirdek_hizlanma_yuzde": 70.8,
+    "cift_cekirdek_etkin_tops": 2.34
   }
 }

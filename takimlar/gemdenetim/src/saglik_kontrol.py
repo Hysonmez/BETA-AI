@@ -62,6 +62,14 @@ def denetle_model_yardimcilari() -> None:
     x0, y0, x1, y1 = ozet1["kutu"]
     assert 0.0 <= x0 < x1 <= 1.0 and 0.0 <= y0 < y1 <= 1.0
 
+    # Heterojen CIE-Lab renk kolu şekil ve tekdüze aydınlatma değişmezliği denetimi
+    duz = np.full((256, 256, 3), 120, dtype=np.uint8)
+    oz_duz = model_mod.renk_ozellik_56(duz, 7)
+    assert oz_duz.shape == (56, 56, 3) and float(np.max(np.abs(oz_duz))) < 1e-2
+    duz_aydin = np.full((256, 256, 3), 180, dtype=np.uint8)
+    oz_aydin = model_mod.renk_ozellik_56(duz_aydin, 7)
+    assert float(np.max(np.abs(oz_aydin))) < 1e-2
+
 
 def denetle_tidl_abi() -> str:
     ayar = json.loads((TAKIM_DIZINI / "model" / "normalizasyon.json").read_text(encoding="utf-8"))

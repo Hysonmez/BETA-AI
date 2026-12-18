@@ -140,6 +140,7 @@ def main() -> int:
 
     olcum = degerlendir(model, ornekler, a.isinma)
     sonuc = metrikleri_hesapla(model, olcum)
+    model.kapat()
 
     a.sonuc.parent.mkdir(parents=True, exist_ok=True)
     a.sonuc.write_text(json.dumps(sonuc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

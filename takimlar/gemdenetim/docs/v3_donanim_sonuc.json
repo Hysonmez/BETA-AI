@@ -1,0 +1,91 @@
+{
+  "kart": {
+    "kart": "T3 Gemstone O1 Obsidian",
+    "isletim_sistemi": "Ubuntu 22.04.5 LTS",
+    "mimari": "aarch64",
+    "cekirdek_sayisi": 4,
+    "python": "3.10.12",
+    "onnxruntime": "1.15.0",
+    "saglayicilar": [
+      "TIDLExecutionProvider",
+      "TIDLCompilationProvider",
+      "CPUExecutionProvider"
+    ],
+    "soc": "j722s",
+    "edgeai_sdk_version": "11_00_00",
+    "edgeai_version": "11.0"
+  },
+  "ornek_sayisi": 117,
+  "deneyler": [
+    {
+      "ad": "1xC7x_v1_yalniz_pdn",
+      "cekirdek": 1,
+      "renk_kolu": false,
+      "tidl": true,
+      "auroc": 0.9926,
+      "ap": 0.9973,
+      "f1": 0.9591,
+      "precision": 1.0,
+      "recall": 0.9213,
+      "fpr": 0.0,
+      "fps_gercek": 13.24,
+      "gecikme_model_ms": 71.34,
+      "gecikme_toplam_ms": 75.51,
+      "cpu_yuzde": 10.2,
+      "ram_tepe_mb": 382.2,
+      "soc_c": 45.0
+    },
+    {
+      "ad": "1xC7x_v3_pdn_ve_lab",
+      "cekirdek": 1,
+      "renk_kolu": true,
+      "tidl": true,
+      "auroc": 1.0,
+      "ap": 1.0,
+      "f1": 0.9944,
+      "precision": 1.0,
+      "recall": 0.9888,
+      "fpr": 0.0,
+      "fps_gercek": 13.09,
+      "gecikme_model_ms": 72.07,
+      "gecikme_toplam_ms": 76.33,
+      "cpu_yuzde": 26.7,
+      "ram_tepe_mb": 449.1,
+      "soc_c": 45.9
+    },
+    {
+      "ad": "2xC7x_v1_yalniz_pdn",
+      "cekirdek": 2,
+      "renk_kolu": false,
+      "tidl": true,
+      "auroc": 0.9926,
+      "ap": 0.9973,
+      "f1": 0.9591,
+      "precision": 1.0,
+      "recall": 0.9213,
+      "fpr": 0.0,
+      "fps_gercek": 22.53,
+      "toplam_sure_sn": 5.19,
+      "cpu_yuzde": 21.1,
+      "ram_tepe_mb": 607.7,
+      "soc_c": 47.5
+    },
+    {
+      "ad": "2xC7x_v3_paralel_hat",
+      "cekirdek": 2,
+      "renk_kolu": true,
+      "tidl": true,
+      "auroc": 1.0,
+      "ap": 1.0,
+      "f1": 0.9944,
+      "precision": 1.0,
+      "recall": 0.9888,
+      "fpr": 0.0,
+      "fps_gercek": 22.62,
+      "toplam_sure_sn": 5.17,
+      "cpu_yuzde": 67.2,
+      "ram_tepe_mb": 739.8,
+      "soc_c": 47.7
+    }
+  ]
+}

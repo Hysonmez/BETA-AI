@@ -60,3 +60,11 @@ Bu belge, T3 Gemstone O1 (`T3-GEM-O1`) uzaktan erişim kartında gerçek ölçü
   - Aynı karttaki ARM A53 CPU FP32 tabanına (`5886,39 ms`, `0,2 FPS`) kıyasla **82,5× model hızlanması**.
 - **Sızıntısız INT8 eşik doğrulaması:** 280 sağlam eğitim+doğrulama görüntüsü INT8 modeliyle kartta 25,4 saniyede ölçüldü (`docs/esik_skorlari_int8.csv`: `p99 = 0,343`, `maks = 0,760`). Test setine göre kural değiştirmemek için FP32 doğrulama eşiği (`0,710`) korundu.
 - **Topluluk önerisi:** T3-GEM-O1'de beklenenden düşük FPS alan takımlar, `TIDLExecutionProvider` seçeneğine `"debug_level": 1` ekleyerek tek kare çalıştırıp C7x `Layer Cycles` tablosunu okumalıdır; tek bir vektörize olmayan operatör (ör. `AvgPool 1×1`) toplam sürenin >%75'ini tüketebilir.
+
+## 6. Çift-Çekirdek C7x+MMA (`core_number=1` & `2`), Heterojen A53 Eş-Yürütme ve Derleyici Sınırları (`o1-11`)
+
+- **Çift C7x+MMA çalıştırma (`C7x_1 + C7x_2`):** `edgeai-tidl-tools 11_00_06_00`'da derleme zamanı `inference_mode=1, num_cores=2` ayarı `batch=1` için desteklenmez. Ancak çalışma zamanında mevcut tek-çekirdek `artifacts/int8` ile iki bağımsız ONNX Runtime oturumunu `"core_number": 1` ve `"core_number": 2` seçenekleriyle açıp çekirdek başına ayrı iş parçacığı atamak (`src/model.py::CiftCekirdekGemDenetim`) gerçek `o1-11` kartında sorunsuz çalışır (`DDR_SHARED_MEM: 14 allocs / 14 frees`) ve akış hızını **`13,24 FPS → 22,62 FPS`** (+%70,8, `~2,34 TOPS` etkin NPU kullanımı) seviyesine çıkarır.
+- **Heterojen NPU+CPU gecikme gizleme:** `TIDLExecutionProvider` C7x+MMA üzerinde çalışırken Python GIL serbest kaldığı için, 71 ms'lik NPU süresinin arkasına ARM Cortex-A53'te `11,2 ms` süren bit-eşdeğer LUT tabanlı CIE-Lab renk sapması kolu (`ThreadPoolExecutor`) gömüldü; `2×C7x` hattında sıfır FPS kaybıyla (`22,53` vs `22,62 FPS`) görüntü AUROC `0,9926 → 1,0000` ve F1 `0,959 → 0,994` oldu.
+- **TIDL `11_00_06_00` derleyici sınırları (topluluk uyarısı):**
+  - Çift boyutlu `2×2` depthwise konvolüsyon C7x'e aktarılmayıp CPU'ya düşer (grafiği çoklu alt grafiğe böler); `AveragePool 2×2` korunmalıdır.
+  - `output_feature_16bit_names_list` ile son düğümleri karma 16-bit yapmak `11_00_06_00` derleyicisinde kalibrasyon bitiminde `SIGSEGV (-11)` üretir; AM67A üzerinde tam `INT8` tek kararlı seçenektir.
