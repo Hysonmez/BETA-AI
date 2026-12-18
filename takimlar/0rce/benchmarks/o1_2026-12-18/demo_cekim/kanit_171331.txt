@@ -1,0 +1,19 @@
+== KANIT PANELİ  Tiny-Aero (takım 0rce) ==================================
+kart          : T3 Gemstone O1 Obsidian  (device-tree)
+çekirdek      : Linux 6.12.24-ti aarch64
+edge ai       : t3-gem-o1-edgeai 11.0-3~ubuntu22.04
+model         : tmn-w-375hz-dcyf-sev-v2  sha256 3f25a9a156d0 = manifest (EŞLEŞTİ)
+tidl dosyası  : 4/4 SHA256 manifest ile eşleşti (model/tidl)
+tidl kartta   : 1 alt-graf; Offloaded Nodes - 14, Total Nodes - 14
+resmî koşu    : calistir.py basarili  macro_f1=0.9499 n=480  tidl_aktif=1  commit acb8039
+  kaynak      : /tmp/tiny-aero-calistir.1218/0rce/calistirma.log, 2026-12-18 16:32
+-- veri ayrımı: eğitim / doğrulama / test (uçuş düzeyinde) ---------------
+test seti     : 480 dosya, 480/480 SHA256 eşleşti; etiketler.csv sha256 8b481d04554f
+test uçuşu    : FAULT_M4_10, FAULT_M4_5, NO_FAULT5, NO_FAULT6 (test-seti/kaynak_bilgisi.json)
+eğitim/doğr.  : 11 eğitim + 3 doğrulama uçuşu (training/configs/dataset_375hz.json)
+kesişim       : test ∩ eğitim = ∅, test ∩ doğrulama = ∅  -> AYRIK (uçuş düzeyinde)
+model seçimi  : doğrulama verisiyle (makro F1 0.928); kalibrasyon ve şiddet başı da (manifest)
+eğitim verisi : özet train b4da6049…, val 1852b970… (ham veri depoda yok; UAV-FD)
+beyan         : test seti eğitimde ve model seçiminde kullanılmadı (test-seti/README.md)
+uyarım        : ICM-20948 öz-testi = SİMÜLE uyarım (kart uzakta; kimse dokunmuyor)
+denetim       : TAMAM

@@ -96,7 +96,7 @@ damgalarına göre öz-test kaydından öğrenilen normalin kaydına iki çekimd
 |---|---|
 | 0–3 | Bağlan, `git pull` |
 | 3–11 | `--setup` → `sudo systemctl reboot` → yeniden bağlan → `--setup` ("HAZIR") (~8 dk) |
-| 11–13 | Kamera dışı hazırlık: `sudo bash scripts/demo_remote.sh --prepare` (TIDL denemesi, öz-test kuralı, 30 s dinlenme öğrenmesi, pano arka planda) → `READY` |
+| 11–13 | Kamera dışı hazırlık: `sudo TINY_AERO_IMU_READ_MODE=fifo bash scripts/demo_remote.sh --prepare` (TIDL denemesi, öz-test kuralı, 30 s dinlenme öğrenmesi, pano arka planda) → `READY` |
 | 13–28 | Demo çekimi: kayıt başlar → `sudo bash scripts/demo_remote.sh --show --auto-stimulus` (~60 s) → kayıt durur; pano `ssh -L 8765:127.0.0.1:8765` tüneliyle. TIDL yoksa yalnızca `--prepare --cpu` (büyük CPU bandı) |
 | 28–34 | Zaman varsa ölçüm paketi: `--stop`, sonra `sudo bash scripts/remote_session.sh` (~4,5 dk): `board_day.sh` + otomatik prova + `.tar.gz` |
 | 34–48 | İsteğe bağlı ölçüm: FIFO okuma modu eklendiyse 15 dk dayanıklılık testi (DEMO_GUIDE §0.4) |

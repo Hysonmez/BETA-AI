@@ -1,0 +1,58 @@
+17:13:55  ~~~ uyarım kapalı
+17:13:55  cihaz normal  skor - | sınıf boşta            (BAŞLIYOR) | TIDL 1.8 ms | uyarım kapalı
+17:13:55  [t+00 s] UYARIM KOMUTU: off        (kapalı, 16 s)
+17:13:56  cihaz normal  skor   6.5/10.3 | sınıf boşta            (NORMAL) | TIDL 1.8 ms | uyarım kapalı
+17:13:57  cihaz normal  skor   6.3/10.3 | sınıf boşta            (NORMAL) | TIDL 1.8 ms | uyarım kapalı
+17:13:58  cihaz normal  skor   5.0/10.3 | sınıf boşta            (NORMAL) | TIDL 1.7 ms | uyarım kapalı
+17:13:59  cihaz normal  skor   6.1/10.3 | sınıf boşta            (NORMAL) | TIDL 1.7 ms | uyarım kapalı
+17:14:00  cihaz normal  skor   5.8/10.3 | sınıf boşta            (NORMAL) | TIDL 1.7 ms | uyarım kapalı
+17:14:01  cihaz normal  skor   5.5/10.3 | sınıf boşta            (NORMAL) | TIDL 1.7 ms | uyarım kapalı
+17:14:02  cihaz normal  skor   6.5/10.3 | sınıf boşta            (NORMAL) | TIDL 1.7 ms | uyarım kapalı
+17:14:03  cihaz normal  skor   5.4/10.3 | sınıf boşta            (NORMAL) | TIDL 1.7 ms | uyarım kapalı
+17:14:04  cihaz normal  skor   5.8/10.3 | sınıf boşta            (NORMAL) | TIDL 1.8 ms | uyarım kapalı
+17:14:05  cihaz normal  skor   4.7/10.3 | sınıf boşta            (NORMAL) | TIDL 1.9 ms | uyarım kapalı
+17:14:06  cihaz normal  skor   6.0/10.3 | sınıf boşta            (NORMAL) | TIDL 1.8 ms | uyarım kapalı
+17:14:07  cihaz normal  skor   7.2/10.3 | sınıf boşta            (NORMAL) | TIDL 1.8 ms | uyarım kapalı
+17:14:08  cihaz normal  skor   5.3/10.3 | sınıf boşta            (NORMAL) | TIDL 1.8 ms | uyarım kapalı
+17:14:09  cihaz normal  skor   5.7/10.3 | sınıf boşta            (NORMAL) | TIDL 1.7 ms | uyarım kapalı
+17:14:10  cihaz normal  skor   6.9/10.3 | sınıf boşta            (NORMAL) | TIDL 1.7 ms | uyarım kapalı
+17:14:11  [t+16 s] UYARIM KOMUTU: square 8   (öz-test, simüle, 12 s)
+17:14:11  cihaz normal  skor   4.5/10.3 | sınıf boşta            (NORMAL) | TIDL 2.0 ms | uyarım kapalı
+17:14:12  ~~~ uyarım AÇIK square:8Hz  (öz-test, simüle; kart hareket etmiyor)
+17:14:12  >>> CİHAZ ANOMALİSİ (öğrenilen normalden sapma) skor 159.6 > eşik 10.3  en çok: gy_band0-25Hz
+17:14:12  cihaz ANOMALİ skor 159.6/10.3 | sınıf darbe            (ANOMALİ) | TIDL 1.7 ms | uyarım square:8Hz
+17:14:13  cihaz ANOMALİ skor 161.1/10.3 | sınıf darbe            (ANOMALİ) | TIDL 1.7 ms | uyarım square:8Hz
+17:14:14  cihaz ANOMALİ skor 159.5/10.3 | sınıf darbe            (ANOMALİ) | TIDL 1.7 ms | uyarım square:8Hz
+17:14:16  cihaz ANOMALİ skor 159.5/10.3 | sınıf darbe            (ANOMALİ) | TIDL 1.7 ms | uyarım square:8Hz
+17:14:17  cihaz ANOMALİ skor 159.4/10.3 | sınıf darbe            (ANOMALİ) | TIDL 1.9 ms | uyarım square:8Hz
+17:14:18  cihaz ANOMALİ skor 160.2/10.3 | sınıf darbe            (ANOMALİ) | TIDL 1.9 ms | uyarım square:8Hz
+17:14:19  cihaz ANOMALİ skor 159.2/10.3 | sınıf darbe            (ANOMALİ) | TIDL 1.8 ms | uyarım square:8Hz
+17:14:20  cihaz ANOMALİ skor 159.9/10.3 | sınıf darbe            (ANOMALİ) | TIDL 1.8 ms | uyarım square:8Hz
+17:14:21  cihaz ANOMALİ skor 157.7/10.3 | sınıf darbe            (ANOMALİ) | TIDL 1.8 ms | uyarım square:8Hz
+17:14:22  cihaz ANOMALİ skor 159.4/10.3 | sınıf darbe            (ANOMALİ) | TIDL 1.9 ms | uyarım square:8Hz
+17:14:23  cihaz ANOMALİ skor 160.9/10.3 | sınıf darbe            (ANOMALİ) | TIDL 1.7 ms | uyarım square:8Hz
+17:14:23  [t+28 s] UYARIM KOMUTU: off        (kapalı, 18 s)
+17:14:24  cihaz ANOMALİ skor 160.3/10.3 | sınıf darbe            (ANOMALİ) | TIDL 1.7 ms | uyarım square:8Hz
+17:14:24  ~~~ uyarım kapalı
+17:14:24  <<< cihaz normale döndü
+17:14:25  cihaz normal  skor - | sınıf boşta            (NORMAL) | TIDL 1.7 ms | uyarım kapalı
+17:14:26  cihaz normal  skor   6.5/10.3 | sınıf boşta            (NORMAL) | TIDL 1.7 ms | uyarım kapalı
+17:14:27  cihaz normal  skor   6.1/10.3 | sınıf boşta            (NORMAL) | TIDL 1.7 ms | uyarım kapalı
+17:14:28  cihaz normal  skor   5.9/10.3 | sınıf boşta            (NORMAL) | TIDL 1.7 ms | uyarım kapalı
+17:14:29  cihaz normal  skor   6.5/10.3 | sınıf boşta            (NORMAL) | TIDL 1.8 ms | uyarım kapalı
+17:14:30  cihaz normal  skor   5.0/10.3 | sınıf boşta            (NORMAL) | TIDL 1.8 ms | uyarım kapalı
+17:14:31  cihaz normal  skor   5.1/10.3 | sınıf boşta            (NORMAL) | TIDL 1.7 ms | uyarım kapalı
+17:14:32  cihaz normal  skor   6.1/10.3 | sınıf boşta            (NORMAL) | TIDL 1.7 ms | uyarım kapalı
+17:14:33  cihaz normal  skor   6.4/10.3 | sınıf boşta            (NORMAL) | TIDL 1.8 ms | uyarım kapalı
+17:14:34  cihaz normal  skor   5.9/10.3 | sınıf boşta            (NORMAL) | TIDL 1.8 ms | uyarım kapalı
+17:14:35  cihaz normal  skor   6.1/10.3 | sınıf boşta            (NORMAL) | TIDL 1.9 ms | uyarım kapalı
+17:14:36  cihaz normal  skor   5.1/10.3 | sınıf boşta            (NORMAL) | TIDL 1.9 ms | uyarım kapalı
+17:14:37  cihaz normal  skor   4.9/10.3 | sınıf boşta            (NORMAL) | TIDL 1.8 ms | uyarım kapalı
+17:14:38  cihaz normal  skor   5.1/10.3 | sınıf boşta            (NORMAL) | TIDL 1.7 ms | uyarım kapalı
+17:14:39  cihaz normal  skor   5.1/10.3 | sınıf boşta            (NORMAL) | TIDL 1.7 ms | uyarım kapalı
+17:14:40  cihaz normal  skor   5.6/10.3 | sınıf boşta            (NORMAL) | TIDL 1.7 ms | uyarım kapalı
+17:14:41  cihaz normal  skor   4.3/10.3 | sınıf boşta            (NORMAL) | TIDL 1.7 ms | uyarım kapalı
+17:14:42  [t+47 s] uyarım takvimi bitti
+17:14:42  cihaz normal  skor   5.8/10.3 | sınıf boşta            (NORMAL) | TIDL 1.8 ms | uyarım kapalı
+17:14:43  cihaz normal  skor   5.6/10.3 | sınıf boşta            (NORMAL) | TIDL 1.9 ms | uyarım kapalı
+özet: 562 pencere, geçersiz 0, cihaz anomalisi bölümü 1, arka uç TIDL, ortalama çıkarım 1.75 ms

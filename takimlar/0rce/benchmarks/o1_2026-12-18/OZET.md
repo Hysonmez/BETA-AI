@@ -66,3 +66,12 @@ Gizlilik: önceki arşivlerle aynı kural uygulandı. `resmi_calistir/ozet.json`
 ana makine adı) `<kaldirildi>` yapıldı; kart üzerindeki mutlak yollar depo köküne göre (`takimlar/0rce/...`) ya da
 `~` ile yazıldı. Ölçüm değerleri, skorlar ve öteki alanlar olduğu gibidir. Günlüklerdeki `host_id` ana makine adının
 kısaltılmış SHA-256 özetidir (adın kendisi değil; önceki arşivlerde de vardır).
+
+## Demo videosu v2 çekimi (2026-12-18)
+
+`demo_cekim/`: yayınlanacak v2 çekiminin kart kayıtları (`take_171352.*`, kanıt paneli `kanit_171331.txt`, öz-test
+`selftest_171226.json`, cihaz tabanı `baseline_171307.json`; kart saati UTC). Çekim `sudo TINY_AERO_IMU_READ_MODE=fifo
+bash scripts/demo_remote.sh --prepare` ve `--show --auto-stimulus --kanit` ile yapıldı (FIFO açıkça seçildi; ADR-0034
+KALDI sonrası varsayılan `poll`). Kanıt paneli `denetim: TAMAM`; dinlenmede geçersiz pencere 0; uyarım ICM-20948
+öz-testi (SİMÜLE, ekranda ve anlatımda belirtildi); öz-test açıldıktan 0,28 s sonra cihaz anomalisi alarmı, kapanınca
+normale dönüş. Prova çekimleri yayınlanmadı ve arşivlenmedi. Video dosyası ve anlatım sesi depoda değildir.

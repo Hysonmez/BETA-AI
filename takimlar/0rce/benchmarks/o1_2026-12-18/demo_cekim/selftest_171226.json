@@ -1,0 +1,50 @@
+{
+  "source": "icm20948-spi",
+  "odr_hz": 375.0,
+  "samples_per_state": 375,
+  "accel_fs_g": 8,
+  "gyro_fs_dps": 2000,
+  "definition": "response = output(ST on) - output(ST off), DS-000189 4.13",
+  "accel": {
+    "unit": "mg",
+    "response_xyz": [
+      465.623,
+      418.053,
+      555.773
+    ],
+    "return_error_xyz": [
+      0.497,
+      0.453,
+      0.892
+    ],
+    "noise_std_xyz": [
+      1.0038,
+      1.1814,
+      1.0575
+    ]
+  },
+  "gyro": {
+    "unit": "dps",
+    "response_xyz": [
+      118.42,
+      137.176,
+      149.211
+    ],
+    "return_error_xyz": [
+      -0.015,
+      -0.002,
+      0.007
+    ],
+    "noise_std_xyz": [
+      0.0831,
+      0.0863,
+      0.0901
+    ]
+  },
+  "snr_max": {
+    "accel": 525.53,
+    "gyro": 1655.5
+  },
+  "verdict": "selftest",
+  "verdict_rule": "pre-registered in ADR-0013 amendment 2026-12-12 (binding implementation: scripts/selftest_gate.py): selftest if max over the accel axes of |response|/noise_std >= 5 OR max over the gyro axes of |response|/noise_std >= 5, else inject (labelled inject-vibration)"
+}
