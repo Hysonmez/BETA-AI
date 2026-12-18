@@ -10,9 +10,19 @@ Kontrollü üç dolumda ilk ön uyarı, cetveldeki yaklaşık geçişten **7–1
 
 ## Problem ve kullanım senaryosu
 
-Amaç, operatörün su artışını eşik aşılmadan inceleyebilmesidir. Sabit bir seviyeyi hızlı yükselişten ayırmak için geçmiş ölçümleri kullanıyoruz. Hız kararsızsa geri sayım durabilir. Görünmeyen bir yüzey sıfır seviye kabul edilmez. Çıkarımı ve karar mantığını kartta çalıştırmak internet olmadan ölçüme ve ham görüntüyü saklamadan sonuç üretmeye imkân verir.
+### Bahrirota ve insansız deniz araçları
 
-Deney şeffaf bir kapta yapıldı. Gerçek sintinede yağ, titreşim, tekne hareketi ve karanlık gibi koşullar ayrıca sınanmalı. Bu prototip pompa kumanda etmez ve güvenlik alarmının yerini alamaz.
+Bir insansız deniz aracı (İDA) görevdeyken kıyıdaki operatör sintineyi doğrudan göremez. Peki, araç su almaya başlarsa operatör bunu ne kadar erken fark edebilir?
+
+**AQUA’yı hem Bahrirota’nın gelecekteki İDA projelerinde kullanmak hem de başka İDA ekiplerinin kendi araçlarına uyarlayabilmesi için geliştirdik.** Örneğin, AQUA’nın hesapladığı su seviyesi ve yükselme hızı aracın telemetri sistemine aktarılabilir. Böylece operatör, sürekli video bağlantısına ihtiyaç duymadan sintinedeki değişimi kıyıdan izleyebilir.
+
+AQUA bugün görüntüyü kart üzerinde işler. Sabit bir seviyeyi hızlı yükselişten ayırmak için geçmiş ölçümleri kullanır. Yükselme hızı kararsızsa geri sayımı durdurabilir. Su yüzeyi görünmediğinde seviyeyi sıfır kabul etmez.
+
+### Diğer İDA ekipleri nasıl başlayabilir?
+
+Kendi düzeneğinizde önce kameranın göreceği ölçüm alanını belirleyin ve görüntüdeki iki cetvel işaretini kullanarak ölçüm alanının yüksekliğini santimetre cinsinden belirleyin. Deney eşiğini kendi kabınıza göre ayarlayın. [Deney kılavuzundaki](docs/v51.md) adımlarla boş kapta ve kontrollü dolumda ölçümleri cetvelle karşılaştırabilirsiniz. Kaynak kodu, model dosyalarını ve [yapay test dizilerini](test-seti/README.md) bu denemeleri tekrarlayabilmeniz için paylaşıyoruz.
+
+İlk deneyleri şeffaf bir kapta yaptık. Henüz bir İDA üzerinde telemetri entegrasyonu veya deniz denemesi yapmadık. Gerçek sintinede yağ, titreşim, tekne hareketi ve düşük ışığın ölçümlere etkisi ayrıca sınanmalı. Bu prototip pompayı kumanda etmez ve güvenlik alarmının yerini alamaz.
 
 ## Donanım düzeneği
 
