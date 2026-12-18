@@ -34,7 +34,7 @@ python3 src/web_demo.py --kareler ~/demo --model model
 # Masaüstü penceresiyle alternatif: python3 src/canli_demo.py --kareler ~/demo --model model
 
 # test-seti/ ile değerlendirme (repo kök dizininden; degerlendir.sh'ı çalıştırır)
-sudo python3 olcum/calistir.py --takim haven
+sudo python3 olcum/calistir.py --takim heaven
 ```
 
 Model derlenmiş halde (`model/model.onnx` ve `model/artifacts/`) repoda bulunur; kartta derleme yapılmaz. `src/cikarim.py`, `TIDLExecutionProvider` mevcutsa ve `model/artifacts/` varsa modeli hızlandırıcıda, değilse CPU'da çalıştırır ve hangi sağlayıcının kullanıldığını her çalıştırmada yazdırır.
@@ -119,9 +119,13 @@ Claude (Anthropic): proje fikrinin değerlendirilmesi, kod iskeletinin (veri haz
 
 ## Takım ve lisans
 
-- **Takım:** haven
+- **Takım:** heaven
 - **Takım Kaptanı:** furkanmetin0
-- **Üyeler:** GitHub kullanıcı adları eklenecek
+- **Üyeler:**
+Alkm-askn
+efe12200
+rabiaocal
+Sadikismail
 - **Danışman:** yok
 - **Lisans:** Bu repodaki çalışmalar referans repodaki lisans koşullarına tabidir; [LICENSE](LICENSE) dosyasına bakın.
 - **Üçüncü taraf model, veri seti ve kütüphaneler:** DeepSolarEye / Solar Panel Soiling Image Dataset, Creative Commons Attribution-NonCommercial-ShareAlike 2.0 (test setindeki görüntüler bu lisansla paylaşılır). Kaynak: S. Mehta, A. P. Azad, S. A. Chemmengath, V. Raykar, S. Kalyanaraman, "DeepSolarEye: Power Loss Prediction and Weakly Supervised Soiling Localization via Fully Convolutional Networks for Solar Panels", IEEE WACV 2018. MobileNetV2 ağırlıkları: torchvision (BSD-3-Clause). PyTorch, ONNX Runtime, Pillow, NumPy, OpenCV.

@@ -1,6 +1,6 @@
 # training/
 
-Eğitim kartta yapılmaz. Adımlar sırasıyla, takım klasöründen (`takimlar/haven/`) çalıştırılır.
+Eğitim kartta yapılmaz. Adımlar sırasıyla, takım klasöründen (`takimlar/heaven/`) çalıştırılır.
 Eğitim verisi bu klasöre ve repoya konmaz; `--cikti` için repo DIŞINDA bir klasör kullanın.
 
 ## 0. Ortam (bilgisayarda)
@@ -66,7 +66,7 @@ source ./setup.sh                      # 20-40 dk; Python paketleri ve TIDL ara�
 export TIDL_TOOLS_PATH=~/edgeai-tidl-tools/tools/AM67A/tidl_tools
 export LD_LIBRARY_PATH=$TIDL_TOOLS_PATH:$LD_LIBRARY_PATH
 
-cd <repo>/takimlar/haven
+cd <repo>/takimlar/heaven
 python3 training/sekil_duzelt.py       # girişi 1x3x192x192 sabitler, ara şekilleri ekler
 python3 training/tidl_derle.py --bolumler /mnt/c/veri/haven-calisma/bolumler.csv --cikti model/artifacts
 rm -rf model/artifacts/tempDir         # kartta gerekmez

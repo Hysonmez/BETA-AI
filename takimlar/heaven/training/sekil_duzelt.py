@@ -3,7 +3,7 @@
 TIDL derleyicisi her katmanın tensör boyutunu önceden bilmek ister ("Unknown input
 dimension" hatası). Bu betik modelin hesabını değiştirmez; yalnızca şekil bilgisini ekler.
 
-Kullanım (takimlar/haven klasöründe):
+Kullanım (takimlar/heaven klasöründe):
     python3 training/sekil_duzelt.py [--model model/model.onnx]
 """
 import argparse
