@@ -14,10 +14,11 @@
 # Eski tek adımlı kullanım (aynen çalışır): öğrenme + canlı izleme + pano, her pencere bir satır:
 #   sudo bash scripts/demo_remote.sh                    # öz-test uyarımıyla (varsayılan)
 #   sudo bash scripts/demo_remote.sh inject-vibration   # yazılım enjeksiyonuyla (yedek)
-# Video v2 (DEMO_GUIDE §0.7): sudo bash scripts/demo_remote.sh --show --auto-stimulus --kanit
+# Video v2 (DEMO_GUIDE §0.8): sudo bash scripts/demo_remote.sh --show --auto-stimulus --kanit
 #   --kanit: kimlik bloğu yerine önce kanıt paneli (scripts/demo_kanit.py: kart, Edge AI, model SHA256, TIDL
 #   bölümleme, resmî calistir.py sonucu, eğitim/doğrulama/test ayrımı; ana makine adı/IP yazılmaz), terminalin
 #   altına hizalı; TINY_AERO_KANIT_S (12) saniye ekranda kalır, sonra kısa canlı oturum bloğu ve canlı izleme.
+#   Ekrandaki panel metni aynen <çekim klasörü>/kanit_<saat>.txt olarak da kaydedilir (anlatım denetimi için).
 # Diğer seçenekler: --seconds <s> (--show süresi; 0 = Ctrl+C'ye kadar), -h/--help.
 # Ortam değişkenleri: TINY_AERO_LEARN_S (30), TINY_AERO_LIVE_S, TINY_AERO_DEMO_LOG, TINY_AERO_BASELINE,
 #   TINY_AERO_DASH_PORT (8765), TINY_AERO_STIMULUS_CONTROL (/tmp/tiny-aero-uyarim), TINY_AERO_MODEL_DIR,
@@ -146,14 +147,22 @@ term_rows() {  # rows of the controlling terminal (ssh -t gives one); empty when
     [[ "$r" =~ ^[0-9]+$ ]] && echo "$r" || echo ""
 }
 kanit_block() {  # --kanit: the proof panel, bottom-aligned (no empty band under it), shown for KANIT_S seconds
-    local txt rows n rc=0
-    txt="$(python3 "$HERE/scripts/demo_kanit.py" 2>&1)" || rc=$?
+    # stderr never reaches the screen (a traceback would show absolute paths); the exact text shown on camera is
+    # also saved as $TAKES/kanit_<HHMMSS>.txt, so the video's narration checks use what the viewer saw
+    local txt rows n rc=0 f
+    txt="$(python3 "$HERE/scripts/demo_kanit.py" 2>/dev/null)" || rc=$?
+    [ "$rc" -le 1 ] || txt="${txt:+$txt
+}UYARI: kanıt paneli hata verdi (kod $rc)"
     rows="$(term_rows)"; n="$(printf '%s\n' "$txt" | wc -l | tr -d ' ')"
     if [ -n "$rows" ] && [ "$rows" -gt "$((n + 1))" ]; then
         printf '\n%.0s' $(seq 1 $((rows - n - 1)))   # newlines, not cursor moves: the text scrolls up naturally
     fi
     printf '%s\n' "$txt"
-    [ "$rc" -le 1 ] || echo "UYARI: kanıt paneli hata verdi (kod $rc)"
+    if mkdir -p "$TAKES" 2>/dev/null; then
+        f="$TAKES/kanit_$(date +%H%M%S).txt"
+        { printf '%s\n' "$txt" > "$f" && chmod 644 "$f"; } 2>/dev/null || true
+        fix_owner
+    fi
     sleep "$KANIT_S"
 }
 live_identity() {  # --kanit: what the panel does not show (this session); never the host name or IP

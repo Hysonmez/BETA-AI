@@ -8,13 +8,17 @@ Ekrana, videoda okunabilecek ~20 satır yazar:
   - model dosyasının SHA256'sı ve TIDL derleme dosyaları, model/manifest.json ile karşılaştırmalı;
   - TIDL bölümleme satırı ("Offloaded Nodes - 14, Total Nodes - 14") ve resmî calistir.py özeti, en yeni
     calistir.py koşusunun kendi günlüğünden (kartta bu oturumda koşulmuşsa o; yoksa depoya işlenmiş arşiv);
-  - eğitim/doğrulama/test ayrımı: test seti dosya sayısı ve SHA256 doğrulaması, test uçuşlarının eğitim ve
-    doğrulama uçuşlarıyla kesişimi (training/configs/dataset_375hz.json ve test-seti/kaynak_bilgisi.json).
+  - eğitim/doğrulama/test ayrımı (uçuş düzeyinde): test seti dosya sayısı ve SHA256 doğrulaması, test uçuşlarının
+    eğitim ve doğrulama uçuşlarıyla kesişimi (training/configs/dataset_375hz.json ve test-seti/kaynak_bilgisi.json);
+    model seçimi satırı yalnızca manifest bunu kaydediyorsa yazılır; "beyan" satırı bir denetim değil, README beyanıdır.
 
 Ana makine adı, IP adresi ve kullanıcı adı hiçbir zaman yazılmaz; ev dizini altındaki yollar "~" ile kısaltılır.
 Ham eğitim verisi depoda yoktur (UAV-FD, CC BY 4.0; training/prepare_data.py ile yeniden üretilir): panel bunu
 açıkça söyler ve depodaki manifestlerle yetinir.
-Çıkış kodu: 0 her denetim tuttu, 1 bir denetim tutmadı (panel yine de tam yazılır), 2 kullanım hatası.
+Kart satırındaki device-tree modelinden ana makine adı ve IPv4 adresleri silinir. sudo altında (HOME=/root)
+SUDO_USER'ın ev dizinindeki ~/recert_* koşuları da aranır.
+Çıkış kodu: 0 her denetim tuttu, 1 bir denetim tutmadı (panel yine de tam yazılır), 2 kullanım hatası ya da
+panel oluşturulamadı (tek satır HATA; iz/yol basılmaz).
 """
 from __future__ import annotations
 
@@ -25,7 +29,9 @@ import hashlib
 import json
 import os
 import platform
+import pwd
 import re
+import socket
 import subprocess
 import sys
 from pathlib import Path
@@ -42,6 +48,25 @@ def line(label: str, value: str) -> str:
     return f"{label:<{W}}: {value}"
 
 
+def user_homes() -> list[str]:
+    """Home folders to search and shorten: the current one and, under sudo, the operator's (SUDO_USER).
+
+    The panel runs under sudo on camera (HOME=/root); a clean recertification run is written to the
+    operator's own $HOME/recert_* before sudo (DEMO_GUIDE §0.0), so both homes are searched."""
+    homes = [os.path.expanduser("~")]
+    su = os.environ.get("SUDO_USER", "")
+    if su and su != "root":
+        try:
+            homes.append(pwd.getpwnam(su).pw_dir)
+        except (KeyError, OSError):
+            pass
+    out = []
+    for h in homes:
+        if h and h != "/" and h.rstrip("/") not in out:
+            out.append(h.rstrip("/"))
+    return out
+
+
 def short_path(p: Path, team: Path) -> str:
     """Takım klasörüne göre ya da ~ ile; /home/<kullanıcı> hiçbir zaman yazılmaz."""
     p = Path(p)
@@ -49,10 +74,10 @@ def short_path(p: Path, team: Path) -> str:
         return str(p.resolve().relative_to(team.resolve()))
     except ValueError:
         pass
-    home = os.path.expanduser("~")
     s = str(p)
-    if home and home != "/" and s.startswith(home.rstrip("/") + "/"):
-        return "~/" + s[len(home.rstrip("/")) + 1:]
+    for home in user_homes():
+        if s.startswith(home + "/"):
+            return "~/" + s[len(home) + 1:]
     s = re.sub(r"^/home/[^/]+/", "~/", s)
     return re.sub(r"^/Users/[^/]+/", "~/", s)
 
@@ -72,6 +97,22 @@ def read_text(p: Path) -> str | None:
         return None
 
 
+IPV4_RE = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
+
+
+def board_model(raw: str | None) -> str:
+    """The device-tree model string, with the host name and any IPv4 address removed (never on camera)."""
+    if not raw:
+        return "bilinmiyor"
+    s = IPV4_RE.sub("", raw)
+    host = socket.gethostname()
+    for h in sorted({host, host.split(".")[0]}, key=len, reverse=True):
+        if h:
+            s = re.sub(re.escape(h), "", s, flags=re.I)
+    s = re.sub(r"\s+", " ", "".join(c for c in s if c.isprintable())).strip()
+    return s or "bilinmiyor"
+
+
 def edgeai_version(dpkg_query: str = "dpkg-query") -> str:
     try:
         out = subprocess.run([dpkg_query, "-W", "-f=${db:Status-Status} ${Version}", PKG], capture_output=True,
@@ -86,20 +127,25 @@ def _run_time(log: Path) -> str:
     """The run's own start time (ozet.json -> ortam.baslangic); file mtime only as a fallback."""
     oz = log.parent.parent / "ozet.json"
     try:
-        t = json.loads(oz.read_text()).get("ortam", {}).get("baslangic")
+        o = json.loads(oz.read_text())
+        ortam = o.get("ortam") if isinstance(o, dict) else None
+        t = ortam.get("baslangic") if isinstance(ortam, dict) else None
         if t:
             return str(t)
-    except (OSError, ValueError):
+    except Exception:  # noqa: BLE001 - any unreadable/odd ozet.json (another tool's, half written) -> mtime
         pass
     import datetime as dt
-    return dt.datetime.fromtimestamp(log.stat().st_mtime).astimezone().isoformat(timespec="seconds")
+    try:
+        return dt.datetime.fromtimestamp(log.stat().st_mtime).astimezone().isoformat(timespec="seconds")
+    except OSError:
+        return ""
 
 
 def calistir_logs(team: Path, extra_globs: list[str] | None = None) -> list[Path]:
     pats = [str(team / "benchmarks" / "o1_*" / "resmi_calistir*" / "*" / "calistirma.log"),
             os.path.join(os.environ.get("TMPDIR", "/tmp"), "tiny-aero-calistir.*", "*", "calistirma.log"),
-            "/tmp/tiny-aero-calistir.*/*/calistirma.log",
-            os.path.expanduser("~/recert_*/sonuc/*/calistirma.log")]
+            "/tmp/tiny-aero-calistir.*/*/calistirma.log"]
+    pats += [os.path.join(h, "recert_*", "sonuc", "*", "calistirma.log") for h in user_homes()]
     pats += extra_globs or []
     seen, out = set(), []
     for pat in pats:
@@ -126,15 +172,16 @@ def calistir_summary(log: Path) -> dict:
     oz = log.parent.parent / "ozet.json"
     try:
         o = json.loads(oz.read_text())
-        t = next((x for x in o.get("takimlar", []) if x.get("takim") == log.parent.name), None) \
-            or (o.get("takimlar") or [None])[0]
+        ts = o.get("takimlar") if isinstance(o, dict) else None
+        ts = [x for x in ts if isinstance(x, dict)] if isinstance(ts, list) else []
+        t = next((x for x in ts if x.get("takim") == log.parent.name), None) or (ts[0] if ts else None)
         if t:
             s = t.get("sonuc") or {}
             out.update(durum=t.get("durum"), metrik=s.get("metrik_adi"), deger=s.get("metrik_degeri"),
                        n=s.get("ornek_sayisi"), tidl=(s.get("ek_metrikler") or {}).get("tidl_aktif"),
                        commit=(t.get("commit") or "")[:7] or None, temiz=t.get("commit_disi_degisiklik") is False)
-    except (OSError, ValueError, AttributeError):
-        pass
+    except Exception:  # noqa: BLE001 - an odd ozet.json leaves only the log lines (no 'resmî koşu' claim)
+        out = {k: out[k] for k in ("offload", "subgraphs", "when")}
     return out
 
 
@@ -219,15 +266,22 @@ def selection_lines(m: dict) -> list[str]:
     cal = (m.get("calibration") or {}).get("fitted_on")
     sev = (e.get("severity") or {}).get("chosen_by")
     vf1 = e.get("val_macro_f1")
-    v = "doğrulama verisiyle" + (f" (makro F1 {vf1:.3f})" if isinstance(vf1, (int, float)) else "")
-    on_val = [n for n, x in (("kalibrasyon", cal == "val"), ("şiddet başı", sev and "val" in sev)) if x]
-    if on_val:
-        v += "; " + " ve ".join(on_val) + " da"
-    out = [line("model seçimi", v)]
+    sev_val = isinstance(sev, str) and "val" in sev
+    out = []
+    # only what the manifest records: a validation score for the chosen model, calibration/severity fitted on val
+    if isinstance(vf1, (int, float)):
+        v = f"doğrulama verisiyle (makro F1 {vf1:.3f})"
+        on_val = [n for n, x in (("kalibrasyon", cal == "val"), ("şiddet başı", sev_val)) if x]
+        if on_val:
+            v += "; " + " ve ".join(on_val) + " da"
+        out.append(line("model seçimi", v + " (manifest)"))
+    elif cal == "val" or sev_val:
+        out.append(line("doğrulamada", " ve ".join(n for n, x in (("kalibrasyon", cal == "val"),
+                                                                    ("şiddet başı", sev_val)) if x) + " (manifest)"))
     if ds:
         out.append(line("eğitim verisi", f"özet train {str(ds.get('train', '?'))[:8]}…, val {str(ds.get('val', '?'))[:8]}… "
                                          "(ham veri depoda yok; UAV-FD)"))
-    out.append(line("test kullanımı", "eğitimde ve model seçiminde kullanılmadı (test-seti/README.md)"))
+    out.append(line("beyan", "test seti eğitimde ve model seçiminde kullanılmadı (test-seti/README.md)"))
     return out
 
 
@@ -235,8 +289,7 @@ def build(team: Path, model_path: Path, calistir_log: Path | None, do_hash: bool
           dpkg_query: str = "dpkg-query") -> tuple[str, bool]:
     ok = True
     out = ["== KANIT PANELİ  Tiny-Aero (takım 0rce) " + "=" * 34]
-    model = read_text(model_path)
-    out.append(line("kart", f"{model or 'bilinmiyor'}  (device-tree)"))
+    out.append(line("kart", f"{board_model(read_text(model_path))}  (device-tree)"))
     out.append(line("çekirdek", f"{platform.system()} {platform.release()} {platform.machine()}"))
     out.append(line("edge ai", f"{PKG} {edgeai_version(dpkg_query)}"))
     ml, mok, m = model_lines(team, do_hash)
@@ -263,7 +316,7 @@ def build(team: Path, model_path: Path, calistir_log: Path | None, do_hash: bool
                                           f"n={s.get('n')}  {tidl}  commit {s.get('commit') or '?'}"))
             ok &= s["durum"] == "basarili"
         out.append(line("  kaynak", src))
-    out.append("-- veri ayrımı: test verisi modele avantaj sağlamadı " + "-" * 21)
+    out.append("-- veri ayrımı: eğitim / doğrulama / test (uçuş düzeyinde) " + "-" * 15)
     sl, sok = split_proof(team, do_hash)
     ok &= sok
     out += sl
@@ -283,7 +336,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--no-hash", action="store_true", help="SHA256 denetimlerini atla (yalnızca hız için)")
     ap.add_argument("--dpkg-query", default="dpkg-query", help=argparse.SUPPRESS)
     a = ap.parse_args(argv)
-    text, ok = build(a.team, a.model_path, a.calistir_log, not a.no_hash, a.dpkg_query)
+    try:
+        text, ok = build(a.team, a.model_path, a.calistir_log, not a.no_hash, a.dpkg_query)
+    except Exception as e:  # noqa: BLE001 - one line on camera, never a traceback (it would show absolute paths)
+        print(f"HATA: kanıt paneli oluşturulamadı ({type(e).__name__})", flush=True)
+        return 2
     print(text, flush=True)
     return 0 if ok else 1
 

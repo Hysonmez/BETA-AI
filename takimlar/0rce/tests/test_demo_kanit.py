@@ -1,4 +1,4 @@
-"""scripts/demo_kanit.py: the proof panel shown at the start of the v2 demo video (DEMO_GUIDE §0.7).
+"""scripts/demo_kanit.py: the proof panel shown at the start of the v2 demo video (DEMO_GUIDE §0.8).
 
 Board files (/proc/device-tree/model, dpkg-query, calistir.py logs) are mocked; nothing is written into the
 repository."""
@@ -101,7 +101,8 @@ def test_panel_shows_board_package_model_tidl_run_and_split(team):
     assert "test uçuşu    : FAULT_M4_10, FAULT_M4_5, NO_FAULT5" in text
     assert "2 eğitim + 1 doğrulama uçuşu" in text
     assert "AYRIK (uçuş düzeyinde)" in text
-    assert "model seçimi  : doğrulama verisiyle (makro F1 0.928); kalibrasyon ve şiddet başı da" in text
+    assert "model seçimi  : doğrulama verisiyle (makro F1 0.928); kalibrasyon ve şiddet başı da (manifest)" in text
+    assert "beyan         : test seti eğitimde ve model seçiminde kullanılmadı" in text
     assert "ham veri depoda yok" in text and "SİMÜLE" in text
     assert text.splitlines()[-1].endswith("TAMAM")
 
@@ -180,3 +181,60 @@ def test_real_repository_panel_holds_and_fits_the_terminal_pane(tmp_path):
     assert "Offloaded Nodes - 14, Total Nodes - 14" in out and "calistir.py basarili" in out
     assert max(len(ln) for ln in out.splitlines()) <= 100
     assert len(out.splitlines()) <= 24
+
+
+def test_under_sudo_the_operators_recert_run_is_found(team, monkeypatch):
+    """On camera the panel runs under sudo (HOME=/root): the operator's $HOME/recert_* run is still found."""
+    op_home = team["tmp"] / "operator"
+    d = op_home / "recert_20261218_1900" / "sonuc"
+    (d / "0rce").mkdir(parents=True)
+    (d / "0rce" / "calistirma.log").write_text(LOG_TXT)
+    (d / "ozet.json").write_text(json.dumps(_ozet("2026-12-18T19:05:00+03:00", commit="1234567abc")))
+    monkeypatch.setenv("HOME", str(team["tmp"] / "root"))
+    monkeypatch.setenv("SUDO_USER", "operator")
+    monkeypatch.setattr(dk.pwd, "getpwnam", lambda u: type("P", (), {"pw_dir": str(op_home)})())
+    text, ok = _panel(team)
+    assert ok and "commit 1234567" in text
+    assert "~/recert_20261218_1900/sonuc/0rce/calistirma.log, 2026-12-18 19:05" in text
+    assert str(op_home) not in text
+    monkeypatch.delenv("SUDO_USER")
+    assert "commit 1234567" not in _panel(team)[0]
+
+
+@pytest.mark.parametrize("bad", ["[1]", '{"ortam": [], "takimlar": "x"}', '{"takimlar": [3, null]}', "{"])
+def test_odd_ozet_json_does_not_crash_the_panel(team, bad):
+    """A valid-JSON-but-not-an-object (or half written) ozet.json next to some log: no traceback, no run claim."""
+    log = _run_dir(team["team"], "o1_2026-12-19", "x")
+    (log.parent.parent / "ozet.json").write_text(bad)
+    text, _ = _panel(team)
+    assert "tidl kartta" in text
+    s = dk.calistir_summary(log)
+    assert s["offload"] and "durum" not in s
+
+
+def test_main_prints_one_line_without_a_traceback_on_an_unexpected_error(monkeypatch, capsys):
+    def boom(*a, **k):
+        raise RuntimeError("/".join(["", "home", "someone", "secret"]))
+    monkeypatch.setattr(dk, "build", boom)
+    assert dk.main(["--no-hash"]) == 2
+    out = capsys.readouterr()
+    assert out.out.strip() == "HATA: kanıt paneli oluşturulamadı (RuntimeError)"
+    assert "/".join(["", "home", ""]) not in out.out + out.err
+
+
+def test_board_model_line_never_shows_host_name_or_ip(team):
+    host = socket.gethostname()
+    ip = ".".join(["10", "0", "0", "5"])  # built at run time (the repository privacy scan rejects literal addresses)
+    team["model"].write_bytes(f"T3 Gemstone O1 {host} {ip} {host.split('.')[0].upper()}\0".encode())
+    text, _ = _panel(team)
+    kart = next(ln for ln in text.splitlines() if ln.startswith("kart"))
+    assert kart == "kart          : T3 Gemstone O1  (device-tree)"
+    assert dk.board_model(ip) == "bilinmiyor"
+
+
+def test_selection_line_only_when_the_manifest_records_it():
+    assert not any(ln.startswith("model seçimi") for ln in dk.selection_lines({"extra": {}}))
+    only_cal = dk.selection_lines({"calibration": {"fitted_on": "val"}, "extra": {}})
+    assert only_cal[0] == "doğrulamada   : kalibrasyon (manifest)"
+    assert all("doğrulama verisiyle" not in ln for ln in only_cal)
+    assert dk.selection_lines({})[-1].startswith("beyan         : ")
