@@ -1,0 +1,4 @@
+arka-plan
+drone
+helikopter
+ucak
