@@ -87,7 +87,7 @@ altyazı sonradan eklendi. Önceki video (2026-12-14, 64 s, yayından kaldırıl
 | Video süresi | 75 s (74.6 s; kural 30–90 s), 2880×1620 |
 | Sıra | kanıt paneli → canlı izleme (FIFO, dinlenme) → öz-test uyarımı (SİMÜLE) → cihaz anomalisi → uyarım kapalı, normale dönüş |
 | Kanıt paneli (`kanit_171331.txt`) | kart T3 Gemstone O1 (device-tree), Edge AI 11.0, model SHA = manifest, TIDL 4/4 dosya, "Offloaded Nodes - 14, Total Nodes - 14", `calistir.py` basarili macro_f1=0.9499 n=480 tidl_aktif=1 (bu kartta, 2026-12-18), test uçuşları eğitim/doğrulama uçuşlarından ayrık, `denetim: TAMAM` |
-| Pencere | 562 pencere, geçersiz 0 (562 / 562 kayıtta kaynak `icm20948-spi+selftest`, okuma kipi `fifo`) |
+| Pencere | 562 pencere, geçersiz 0 (562 pencere kaydının hepsinde kaynak `icm20948-spi+selftest`; okuma kipi `fifo`, günlüğün kimlik kaydı) |
 | Uyarım | tek uyarım: öz-test square 8 Hz, 12 s |
 | Cihaz anomalisi | uyarım açıldıktan 0.28 s sonra; uyarım kapanınca bitti; dinlenmede cihaz alarmı yok |
 | Ortalama çıkarım (TIDL) | 1.75 ms (ekranda çoğunlukla 1,7–1,8 ms) |

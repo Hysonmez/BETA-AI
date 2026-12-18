@@ -22,8 +22,8 @@ Son güncelleme: 2026-12-18 (ADR-0034 KALDI, varsayılan okuma kipi yeniden `pol
 > (`fifo`) 2026-12-14'te kartta doğrulandı**: 240 s TIDL testinde geçersiz pencere 0, etkin hız 376,6 Hz
 > ([`benchmarks/o1_2026-12-14/`](../benchmarks/o1_2026-12-14/OZET.md), §3b). FIFO isteğe bağlıdır
 > (`--imu-read-mode fifo` / `TINY_AERO_IMU_READ_MODE`); o tarihte varsayılan `poll` kaldı (2026-12-18'de bir gün
-> `fifo`, ADR-0034 KALDI ile geri alındı). **Öz-test uyarımı FIFO kipinde de 2026-12-14'te kartta çalıştı** (tek oturum; yayımlanan demo
-> çekimi, 609 pencerede geçersiz 0; §3b "Öz-test"). DLPF seçimi ile eksen dönüşümü (§5, §6) hâlâ kartta
+> `fifo`, ADR-0034 KALDI ile geri alındı). **Öz-test uyarımı FIFO kipinde de 2026-12-14'te kartta çalıştı** (önceki video çekimi 2026-12-14: 609 pencerede geçersiz 0;
+> 2026-12-18 teslim videosu v2 çekimi: 562 pencerede geçersiz 0; §3b "Öz-test"). DLPF seçimi ile eksen dönüşümü (§5, §6) hâlâ kartta
 > doğrulanmadı.
 
 ## 1. Donanım bağlantısı
@@ -144,7 +144,7 @@ KALDI (A: K3 "sonra" 1 tampon sıfırlaması, geçersiz pencere 0; B: GEÇTİ, 0
   `max_consecutive_errors` (10) hatada `SensorError`. Hiç örnek üretmeyen taşma/hiza sıfırlamaları da aynı
   sayaca girer: çerçeve düzeni hiç tutmazsa (ör. çipin FIFO çerçevesi varsayılan 12 bayt değilse) sürücü
   sonsuza dek sıfırlamak yerine `SensorError` verir (`... drains without a sample`).
-- **Öz-test (ADR-0013). Durum: uygulandı, simülatörde sınandı, 2026-12-14'te kartta çalıştı (tek oturum).** `selftest`
+- **Öz-test (ADR-0013). Durum: uygulandı, simülatörde sınandı, kartta 2026-12-14 ve 2026-12-18 demo çekimlerinde çalıştı.** `selftest`
   ölçüm komutu her zaman `poll` kullanır (go/no-go ölçümü O1'de çalıştırıldığı gibi kalır). Canlı öz-test
   uyarımı (`live --stimulus selftest*`) okuma kipini diğer koşular gibi seçer: varsayılan `poll`; FIFO kipi
   `--imu-read-mode fifo` / `TINY_AERO_IMU_READ_MODE=fifo` ile seçilir (konsolda bir satırla bildirilir; demo çekimi böyle yapılır). Kartta sonuç (2026-12-14, `benchmarks/o1_2026-12-14/demo_cekim/take_193452.*`):

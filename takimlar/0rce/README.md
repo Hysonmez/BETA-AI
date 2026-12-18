@@ -3,6 +3,8 @@
 T3 Gemstone O1'in kart üstü IMU'sundan gelen titreşimi tamamen kart üzerinde inceleyip mekanik arıza belirtisini
 internetsiz bildiren bir sistem sağlığı izleme uygulaması.
 
+**Demo videosu (gerçek O1, 75 s):** <https://youtu.be/hIH9HSZU5as> · **Teknik rapor:** [docs/TEKNIK_RAPOR.pdf](docs/TEKNIK_RAPOR.pdf)
+
 ## Jüri için tek ekran
 
 **Ne yapıyor?** Kartın kendi ICM-20948 IMU'sundan 375 Hz'de gelen 6 eksenli titreşimi her 85 ms'de bir, sıfırdan
