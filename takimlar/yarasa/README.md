@@ -161,8 +161,9 @@ arka-plan dışı karar üretmedi; bu kayıtlar repoda yoktur.
 
 ## Demo videosu
 
-Demo kaydı T3 Gemstone O1 üzerinde tek INMP441 ile yapıldı. Video bağlantısı
-eklenecek.
+Demo videosu: https://www.youtube.com/shorts/hgweNcUsDA8
+
+Demo kaydı T3 Gemstone O1 üzerinde tek INMP441 ile yapıldı.
 
 ## Bu yarışmadaki katkı
 
