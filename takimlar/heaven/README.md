@@ -105,7 +105,10 @@ Model TIDL için derlenmiş ve repoya eklenmiştir (tek alt grafik, ağın tamam
 
 ## Demo videosu
 
-Bağlantı: VIDEO_BAGLANTISI
+Video:  https://github.com/user-attachments/assets/85a5750d-e64f-45e7-ad14-1db0f925772f
+
+
+
 
 Fiziksel kartımız bulunmadığından demo, T3 uzaktan erişim kartında çekilmiştir (forumda uzaktan erişimle demo kaydına kısıtlama olmadığı belirtilmiştir). Web arayüzü kartta çalışır ve SSH tüneliyle görüntülenir; videoda kart terminali ve kullanılan çıkarım sağlayıcısı da gösterilir. Girdi olarak eğitimde ve doğrulamada kullanılmayan bir güne (22 Haziran 2017, test günü) ait gerçek panel kamerası kareleri zaman sırasıyla gerçek zamanlı akış olarak verilmiş; her karede tahmin edilen ve fiziksel olarak ölçülen güç kaybı aynı ekranda birlikte gösterilmiştir. Bu gün eğitimde kullanılmadığından modelin test verisinden avantaj sağlamadığı görülebilir. Uzak kartlarda Edge AI paketi bulunmadığından video CPU modunda çekilmiştir.
 
