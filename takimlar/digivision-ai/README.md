@@ -1,0 +1,161 @@
+# DigiVision AI — Uçta Havadan İnsan ve Taşıt Tespiti
+
+Drone kamerasından gelen görüntüde insanları ve taşıtları, tamamen T3 Gemstone O1'in C7x/MMA hızlandırıcısında, internetsiz ve gerçek zamanlı bulan; kareler arasında izleyip benzersiz sayan sistem.
+
+## Problem ve kullanım senaryosu
+
+Arama-kurtarma, afet sonrası hasar tespiti ve trafik gözlemi gibi görevlerde drone'dan bakıldığında insanlar ve taşıtlar karede çok küçük görünür: eğitim verimizdeki kutuların yaklaşık %30'unun kenarı görüntünün %2'sinden küçüktür (4K karede ~40 piksel). Görüntüyü yer istasyonuna ya da buluta göndermek bant genişliği, gecikme ve bağlantı kopması sorunları doğurur; afet bölgesinde çoğu zaman bağlantı yoktur. Bu yüzden çıkarım kartın üzerinde yapılır; dışarıya yalnız sonuç (kutular, sayımlar) çıkar.
+
+## Donanım düzeneği
+
+- T3 Gemstone O1 (TI AM67A: 4× Cortex-A53, 2× C7x/MMA, 4 TOPS)
+- Raspberry Pi Kamera V2 (Sony IMX219), MIPI CSI0; görüntü kartın ISP'sinden (tiovxisp) geçer. USB UVC kamera da desteklenir.
+- Sonuç görüntüsü tarayıcıdan izlenir (MJPEG, `http://<kart-ip>:8080/`).
+
+![Düzenek](docs/duzenek.jpg) *(eklenecek)*
+
+## Sistem düzeni: hızlandırıcıların kullanımı
+
+AM67A'da iki ayrı C7x/MMA çekirdeği vardır (her biri 2 TOPS). Tek bir ONNX oturumu yalnız birini kullanır; bu yüzden her çekirdeğe ayrı bir oturum açılır (`core_number=1/2`) ve iş, kip seçimine göre iki çekirdeğe bölünür. Görüntü işleme de olabildiğince donanımda yapılır.
+
+```
+IMX219 (1920×1080 Bayer) ─CSI─► VPAC ISP (Bayer→NV12, 2A)  ─► VPAC MSC ölçekleyici          [donanım]
+                                                                 │ canlı kip: doğrudan 960×540
+                                                                 ▼
+               A53: en yeni kare (eski kareler atılır) → NV12→BGR → letterbox/kesit kırpma   [CPU]
+                     │                                     │
+            C7x_1 (TIDL, INT8)                    C7x_2 (TIDL, INT8)                            [hızlandırıcı]
+                     │                                     │
+               A53: ızgara kod çözme + sınıf bazlı NMS + kesit birleştirme → takip ve benzersiz sayım → MJPEG
+```
+
+| Kip | Ne yapar | Çekirdek kullanımı |
+|---|---|---|
+| **canlı** | Her kare tam olarak bir kez işlenir | Ardışık kareler sırayla C7x_1 / C7x_2'ye gider (çıkarım hızı ~2 kat) |
+| **hassas** | Kare %15 örtüşmeli 2×2 parçaya bölünür; her parça 960×544'te işlenir (küçük insanlar ~1,7 kat büyük görünür) | 4 parça → her çekirdeğe 2 (gecikme ~yarıya iner) |
+| **hibrit** (canlı demo varsayılanı) | C7x_1 her kareyi tam işler; C7x_2 her karede 2×2 parçalardan birini sırayla tarar; parça sonuçları 0,5 sn tutulup tam kare sonuçlarıyla birleşir | Canlı hız korunur, küçük nesne taraması arka planda sürer |
+
+Jüri değerlendirmesinde (`degerlendir.sh`) ana metrik hassas kipte, ek metrik canlı kipte ölçülür; ikisi de iki çekirdekle çalışır. İkinci çekirdek açılamazsa betik tek çekirdekle devam eder.
+
+## Kurulum ve çalıştırma
+
+Referans ortam: T3 Gemstone OS Minimal v2026.1 (Ubuntu 22.04) + t3-gem-o1-edgeai 11.0.
+
+Kurulum tamamlandıktan sonra uygulama internet bağlantısı olmadan çalışır. Model ve TIDL derleme çıktıları repodadır (`model/`), indirme gerekmez.
+
+```bash
+# Kart üzerinde (root, TI Edge AI ortamı)
+sudo su
+source /opt/t3-edgeai-env
+
+# Canlı demo (IMX219 kamera); tarayıcıda http://<kart-ip>:8080/
+python3 takimlar/digivision-ai/src/canli.py --kaynak imx219 \
+  --model takimlar/digivision-ai/model/yolox_s_lite_960.onnx \
+  --artifacts takimlar/digivision-ai/model/artifacts
+# USB kamera: --kaynak /dev/video2   |   video dosyası: --kaynak deneme.mp4
+
+# test-seti/ ile değerlendirme (repo kök dizininden; degerlendir.sh'ı çalıştırır)
+sudo python3 olcum/calistir.py --takim digivision-ai
+```
+
+## Model
+
+- **Mimari:** YOLOX-s-lite (TIDL uyumlu "lite" yapı: SiLU→ReLU, Focus→3×3 adım-2 evrişim, SPP 5/9/13 → art arda 3×3 max-pool; sonuncusu matematiksel olarak eşdeğerdir). Giriş **960×544** (16:9; drone karesinin en-boy oranı korunur, küçük nesneler için 640×640'tan %27 daha fazla piksel). 8,9 M parametre, 33,4 GFLOPs.
+- **Model biçimi:** ONNX (opset 11), **uint8 giriş** (ilk düğüm Cast; A53'te float dönüşümü ve 4 kat büyük tensör kopyası olmaz, dönüşüm C7x'te yapılır) + TIDL 11_00_06_00 derleme çıktıları (`model/artifacts/`).
+- **Model dosyaları:** `model/yolox_s_lite_960.onnx`, `model/artifacts/`.
+- **Görev türü:** Nesne tespiti, 2 sınıf (`tasit`, `insan`) + IoU tabanlı takip ve benzersiz sayım.
+- **Başarım metriği ve gerekçesi:** **mAP@0.5** (COCO 101 nokta enterpolasyonu; pycocotools ile birebir aynı sonucu verdiği doğrulandı, `training/map_dogrula.py`). Arama-kurtarma ve sayımda önemli olan nesnenin bulunması ve kabaca konumudur; 40 piksellik bir insanda etiket sınırının kendisi ±2–3 piksel belirsizdir ve sıkı IoU eşikleri bu belirsizliği orantısız cezalandırır. Ek olarak sınıf AP'leri, küçük nesne (<32×32 px) mAP'si, 0,25 güvende kesinlik/duyarlılık, uçtan uca ve yalnız hızlandırıcı gecikmesi `sonuc.json`'a yazılır.
+- **Eğitim verisi:** Takımın TEKNOFEST Havacılıkta Yapay Zekâ çalışmasında oluşturduğu, kendisine ait drone görüntü kümesi: 22.912 görüntü (çoğu 3840×2160), 327.067 kutu (taşıt 231.456, insan 95.611), YOLO biçiminde etiketli. Veri seti yayımlanmamıştır.
+- **Test verisi ve sızıntı önlemi:** Eski kümede test karelerinin %95'i eğitimdeki videolardan geliyordu (komşu kareler → şişik skor). Bu yüzden veri **video düzeyinde** yeniden bölündü (`training/veri_hazirla.py`): bir videonun bütün kareleri tek bölmeye girer, kimliği belirsiz numaralı diziler yalnız eğitim/doğrulamaya alınır. Ardından görsel parmak izi denetimiyle kalan kopyalar da ayıklandı (ayrıntı: Sonuçlar). `test-seti/` temiz kalan 133 videodan, her videodan eşit aralıklı kareler alınarak seçildi (`training/test_seti_yap.py`). Kalibrasyon kareleri yalnız eğitim bölmesindendir. Test görüntüleri yüksekten çekilmiş, kişilerin tanınamadığı karelerdir.
+- **Eğitim süreci:** İki aşama, betikler `training/` altında (RTX 5070 Ti, fp16, yığın 32).
+  1. **Ana eğitim (20 epok):** COCO ön-eğitimli YOLOX-s (Megvii, Apache-2.0) ağırlıklarından başlanarak lite yapıya uyarlandı; mozaik + mixup, 16:9 çoklu ölçek. 4K karelerden örtüşmeli 2×2 kesitler eğitime eklenerek küçük nesneler büyük ölçekte de gösterildi (48.748 eğitim görüntüsü).
+  2. **Hassas kip için ince ayar (18 epok):** Hassas kip kareyi 2×2 parçaya bölüp her parçayı ~1,7 kat büyütür; ama 4K olmayan karelerde eğitimde bu ölçekte örnek yoktu. `training/ft_veri.py` bu karelerden hassas kiple aynı geometride (%15 örtüşmeli 2×2) 17.614 kesit üretti (toplam 66.362 görüntü). Mozaik ölçek aralığı yukarı kaydırıldı (0,5–1,8), öğrenme oranı yarıya indirildi. Doğrulama setinin tamamında mAP@0.5 0,748 → **0,760**. Teslim modeli bu aşamanın son epoku; seçim doğrulama setine göre yapıldı. Test setinde iki aşama arasındaki fark istatistiksel olarak anlamlı değildir (aşağıda).
+- **Hızlandırıcıya derleme:** edgeai-tidl-tools 11_00_06_00 (kartın PSDK 11.00.00.06 sürümüyle eşleşir), C7x firmware 11_00_00_00. INT8, asimetrik nicemleme; gövdenin ilk evrişimi ve tüm tahmin (reg/obj/cls) evrişimleri 16 bit (`training/derle.py`). TI'ın kendi ölçümünde YOLOX-s düz 8 bitte 5,8 AP kaybederken karma hassasiyetle kayıp 0,2 AP'ye iner; kendi modelimizdeki etkisi aşağıdaki tabloda.
+- **Hızlandırıcıda / CPU'da çalışan kısım:** ONNX grafiğinin **200 düğümünün 200'ü** tek bir TIDL alt grafiğinde C7x/MMA'da çalışır (uint8→float dönüşümü, gövde, FPN/PAN, başlık, sigmoid). CPU'da (A53) yalnız: görüntü okuma ve letterbox küçültme, ızgara kod çözme (numpy), sınıf bazlı NMS, hassas kipte kesit sonuçlarının birleştirilmesi ve takip.
+- **Hazır model kullanıldıysa:** YOLOX-s COCO ağırlıkları (Megvii-BaseDetection/YOLOX, Apache-2.0), yalnız başlangıç noktası olarak.
+
+## Sonuçlar
+
+**Test seti** (`test-seti/`): 400 görüntü, **133 farklı video**, eğitimde ve doğrulamada hiç kullanılmamış. Video düzeyinde bölme tek başına yetmedi: görsel parmak izi denetimimiz (`training/sizinti_denetle.py`, 256 bitlik dHash) ilk test setimizde 22 görüntünün eğitimde neredeyse aynı kopyası olduğunu buldu. Nedenleri aynı videonun "ad (1)" adlı ikinci kopyası, farklı stok koduyla satılan aynı çekim ve tek tek numaralanmış komşu karelerdi. Test seti bu yüzden yeniden kuruldu (`training/test_seti_yap.py`). Herhangi bir karesi eğitim/doğrulamadaki bir görüntüye 36 bitten yakın olan, adı " (n)" eki atılınca ya da sayıları atılınca eğitimdeki bir adla eşleşen video grubu tümüyle dışlandı. Sonuç: test görüntülerinin eğitim+doğrulamadaki 51.062 görüntüye en yakın uzaklığı **en az 42, ortanca 81 bit**. Karşılaştırma için aynı videonun komşu kareleri tipik olarak 45 bit içindedir. Her test görüntüsünün en yakın uzaklığı `test-seti/kaynak.csv`'de yazılıdır.
+
+Doğruluk (teslim modeli, FP32, bilgisayarda; köşeli parantez: görüntü düzeyinde bootstrap %95 güven aralığı). Karta giden INT8 modelin FP32'ye göre kaybı 0,06 puandır (aşağıda).
+
+| | Canlı kip (tam kare, 1 geçiş) | **Hassas kip (2×2, 4 geçiş)** | Çok ölçekli (2×2 + 3×3, 13 geçiş) |
+|---|---|---|---|
+| **mAP@0.5** | 0,710 [0,678–0,747] | **0,793 [0,757–0,819]** | 0,811 [0,785–0,838] |
+| Taşıt AP@0.5 | 0,942 | 0,950 [0,930–0,963] | 0,950 |
+| İnsan AP@0.5 | 0,478 | 0,637 [0,573–0,687] | 0,673 |
+| Küçük nesne (<32×32 px) mAP@0.5 | | 0,730 | |
+| Kesinlik / duyarlılık (güven 0,25) | | 0,820 / 0,816 | |
+| FPS, gecikme ort. / p95 (ms), kart | (ölçülecek) | (ölçülecek) | |
+
+İki eğitim aşamasının test setinde karşılaştırması (eşleştirilmiş bootstrap, aynı yeniden örneklemler): ince ayar − ana model = hassas kipte −0,3 puan [−1,1, +0,5], canlı kipte +0,5 puan [−0,4, +1,6]; fark anlamlı değil. Doğrulama setinde ince ayar +1,2 puan önde olduğu için teslim modeli odur.
+
+**İnsan sınıfı neden zor? Boyut kırılımı** (test seti, 3.672 insan kutusu; kutu kenarı = √(genişlik×yükseklik), özgün çözünürlükte). İnsanların ortanca kenarı **18,7 piksel**; canlı kipte görüntü yarıya küçüldüğü için model onları ~9 piksel görür. Taşıtların ortanca kenarı 60 pikseldir.
+
+| İnsan kenarı (px) | Adet | AP@0.5 canlı kip | AP@0.5 hassas kip |
+|---|---|---|---|
+| < 8 | 97 | 0,03 | 0,13 |
+| 8–12 | 593 | 0,19 | 0,44 |
+| 12–16 | 796 | 0,34 | 0,55 |
+| 16–24 | 888 | 0,38 | 0,60 |
+| 24–32 | 684 | 0,72 | 0,83 |
+| 32–64 | 476 | 0,82 | 0,85 |
+| ≥ 64 | 138 | 0,78 | 0,78 |
+
+Sınıf karışması yok denecek kadar azdır: insanların %0,4'ü taşıt sanıldı. Asıl sorun piksel azlığıdır. IoU eşiği 0,3'e indirildiğinde hassas kipte insan AP'si 0,64'ten 0,77'ye çıkar; yani bulunan küçük insanların bir kısmında kutu yalnız 1–2 piksel kayıktır. Elle incelemede bazı "yanlış alarmların" etiketlenmemiş gerçek insanlar olduğu görüldü; test etiketleri buna rağmen değiştirilmedi.
+
+**Denenen çıkarım seçenekleri** (ana model üzerinde, test seti, yeniden eğitim yok; `training/analiz/` betikleriyle):
+
+| Seçenek | Geçiş/kare | İnsan AP | mAP@0.5 |
+|---|---|---|---|
+| Tam kare | 1 | 0,469 | 0,705 |
+| Tam kare + 2×2 | 5 | 0,632 | 0,794 |
+| **Yalnız 2×2 (seçilen hassas kip)** | **4** | **0,642** | **0,796** |
+| Tam kare + 3×3 | 10 | 0,635 | 0,795 |
+| 2×2 + 3×3 (çok ölçekli) | 13 | 0,672 | 0,810 |
+| NMS eşiği 0,6 / 0,65 (0,5 yerine), 2×2 + tam kare | 5 | 0,624 / 0,616 | 0,790 / 0,785 |
+| Ağırlıklı kutu birleştirme (WBF), tam + 2×2 + 3×3 | 14 | 0,664 | 0,809 (NMS: 0,809) |
+
+Yalnız 2×2, tam kare eklemekle aynı sonucu verir ve 4 geçiş iki çekirdeğe eşit bölünür; bu yüzden seçildi. Çok ölçekli tarama +1,4 puan daha verir ama 3 kat iş ister; `--kesitler 2,3` ile açılır.
+
+**Denenen ve seçilmeyen: P2 (adım-4) çıkış seviyesi.** Küçük nesneler için başlığa dördüncü, yüksek çözünürlüklü bir seviye ekleyip (33,4 → 74,4 GFLOPs) ana modelden ince ayar yaptık. İlk test setimizde hassas kipte (tam kare + 2×2) 0,773 (ana model 0,777), canlı kipte 0,696 (0,690), küçük nesnede 0,733 (0,732) verdi; çıkarım ise 2,2 kat yavaşladı. Küçük nesne kazancını parçalı tarama zaten sağladığı için teslim modeli P2'siz YOLOX-s-lite'tır (`training/p2_model.py` deney için repodadır).
+
+**INT8 nicemleme etkisi** (TIDL 11_00_06_00 PC emülasyonu, canlı kip, aynı görüntülerde FP32 ile karşılaştırma):
+
+| Model / derleme | Görüntü | FP32 | INT8 (karta giden) | Kayıp |
+|---|---|---|---|---|
+| **Teslim modeli: ince ayar, uint8 giriş, ilk evrişim + tahmin katmanları 16 bit** | test setinden 100 | 0,8535 | **0,8529** | **0,06 puan** |
+| Teslim modeli, **hassas kip** (2×2) | test setinden her 8. görüntü, 50 | 0,7007 (insan 0,451) | 0,6941 (insan 0,438) | 0,7 puan (insan 1,3) |
+| Ana model, float giriş (ilk evrişimin 16 bit ayarı ad uyuşmazlığı yüzünden uygulanmamıştı) | ilk test setinden 100 | 0,8229 | 0,8195 | 0,34 puan |
+| Epok 1 modeli | ilk test setinden 100 | 0,5701 | 0,5719 | yok |
+
+Not: TIDL, evrişimi ardındaki ReLU ile birleştirdiği için 16 bit katman listesinde evrişim yerine ReLU çıkışının adı verilmelidir; `training/derle.py` bunu kendisi yapar.
+
+Eğitim boyunca doğrulama mAP@0.5 (YOLOX değerlendiricisi, 2.314 doğrulama görüntüsü): epok 10: 0,746 · epok 15: 0,747 · **epok 20: 0,748**.
+
+## Demo videosu
+
+*(YouTube bağlantısı eklenecek.)*
+
+## Bu yarışmadaki katkı
+
+Eğitim verisi takımın TEKNOFEST Havacılıkta Yapay Zekâ yarışması için önceden topladığı ve etiketlediği veridir. Bu yarışma süresinde yapılanlar: verinin video düzeyinde sızıntısız yeniden bölünmesi, TIDL uyumlu YOLOX-s-lite modelinin 960×544 girişle sıfırdan eğitilmesi, TIDL derleme ve karma hassasiyet ayarlarının ölçülerek seçilmesi, kart üzerinde çalışan tespit, hassas kip, takip/sayım ve canlı yayın uygulaması, değerlendirme betikleri.
+
+## Kullanılan yapay zekâ araçları
+
+Geliştirmede Anthropic'in Claude yapay zekâ asistanı (Claude Code) kullanıldı: araştırma (TIDL belgeleri, yarışma kuralları), veri hazırlama ve eğitim betiklerinin yazımı, kod incelemesi ve README taslağı. Tüm ölçümler takımın kendi donanımında çalıştırılmıştır.
+
+## Takım ve lisans
+
+- **Takım:** DigiVision AI
+- **Takım Kaptanı:** MEG-1453
+- **Üyeler:** MEG-1453
+- **Danışman:** yok
+- **Lisans:** Bu repodaki çalışmalar referans repodaki lisans koşullarına tabidir; [LICENSE](LICENSE) dosyasına bakın.
+- **Üçüncü taraf model, veri seti ve kütüphaneler:**
+  - YOLOX (Megvii-BaseDetection) — kod ve COCO ön-eğitimli ağırlıklar, Apache-2.0
+  - TI edgeai-tidl-tools 11_00_06_00 — TIDL derleyici ve ONNX Runtime TIDL sağlayıcısı, TI Text File License; derlenmiş TIDL dosyaları bu araçla üretilmiştir
+  - ONNX Runtime (MIT), NumPy (BSD-3-Clause), OpenCV (Apache-2.0), Pillow (HPND), PyTorch (BSD-3-Clause, yalnız eğitimde)
+  - Kamera boru hattı T3 Gemstone `examples/ai` örneğinden uyarlanmıştır (Apache-2.0)
+  - Eğitim ve test verisi: takıma aittir
