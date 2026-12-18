@@ -1,0 +1,46 @@
+libtidl_onnxrt_EP loaded 0xaaaabf6e5a40 
+Final number of subgraphs created are : 1, - Offloaded Nodes - 14, Total Nodes - 14 
+APP: Init ... !!!
+  3932.889503 s: MEM: Init ... !!!
+  3932.889607 s: MEM: Initialized DMA HEAP (fd=5) !!!
+  3932.889857 s: MEM: Init ... Done !!!
+  3932.889901 s: IPC: Init ... !!!
+  3932.896942 s: IPC: Init ... Done !!!
+REMOTE_SERVICE: Init ... !!!
+REMOTE_SERVICE: Init ... Done !!!
+  3932.905255 s: GTC Frequency = 200 MHz
+APP: Init ... Done !!!
+  3932.905578 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_ERROR
+  3932.905633 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_WARNING
+  3932.905662 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_INFO
+  3932.906652 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-0 
+  3932.906975 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-1 
+  3932.907178 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-2 
+  3932.907358 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-3 
+  3932.907399 s:  VX_ZONE_INFO: [tivxInitLocal:202] Initialization Done !!!
+  3932.907439 s:  VX_ZONE_INFO: Globally Disabled VX_ZONE_INFO
+[tiny-aero] model=tmn-w-375hz-dcyf-sev-v2 backend=tidl providers=['TIDLExecutionProvider', 'CPUExecutionProvider']
+[tiny-aero] IMU read mode: fifo (hardware FIFO, default since ADR-0034; O1 rest runs 2026-12-14..17 with 0 invalid windows; board acceptance protocol pending)
+[tiny-aero] learning   0%  windows=1 skipped_idle=0 skipped_invalid=0
+[tiny-aero] learning  10%  windows=68 skipped_idle=0 skipped_invalid=0
+[tiny-aero] learning  20%  windows=138 skipped_idle=0 skipped_invalid=0
+[tiny-aero] learning  30%  windows=209 skipped_idle=0 skipped_invalid=0
+[tiny-aero] learning  40%  windows=279 skipped_idle=0 skipped_invalid=0
+[tiny-aero] learning  50%  windows=350 skipped_idle=0 skipped_invalid=0
+[tiny-aero] learning  60%  windows=420 skipped_idle=0 skipped_invalid=0
+[tiny-aero] learning  70%  windows=491 skipped_idle=0 skipped_invalid=0
+[tiny-aero] learning  80%  windows=561 skipped_idle=0 skipped_invalid=0
+[tiny-aero] learning  90%  windows=631 skipped_idle=0 skipped_invalid=0
+[tiny-aero] learning 100%  windows=0 skipped_idle=0 skipped_invalid=0
+{"saved": "takimlar/0rce/benchmarks/o1_2026-12-18/fifo_varsayilan/dinlenme/taban.json", "feature_kind": "bands", "windows": 702, "learn_seconds": 60.1, "threshold": 10.6}
+APP: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... Done !!!
+  3993.252740 s: IPC: Deinit ... !!!
+  3993.257273 s: IPC: DeInit ... Done !!!
+  3993.257405 s: MEM: Deinit ... !!!
+  3993.257443 s: DDR_SHARED_MEM: Alloc's: 9 alloc's of 1781072 bytes 
+  3993.257470 s: DDR_SHARED_MEM: Free's : 9 free's  of 1781072 bytes 
+  3993.257496 s: DDR_SHARED_MEM: Open's : 0 allocs  of 0 bytes 
+  3993.257532 s: MEM: Deinit ... Done !!!
+APP: Deinit ... Done !!!

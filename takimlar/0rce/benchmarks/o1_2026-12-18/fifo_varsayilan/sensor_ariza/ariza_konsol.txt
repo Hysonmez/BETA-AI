@@ -1,0 +1,37 @@
+libtidl_onnxrt_EP loaded 0xaaaac80387c0 
+Final number of subgraphs created are : 1, - Offloaded Nodes - 14, Total Nodes - 14 
+APP: Init ... !!!
+  3490.320593 s: MEM: Init ... !!!
+  3490.320716 s: MEM: Initialized DMA HEAP (fd=5) !!!
+  3490.320967 s: MEM: Init ... Done !!!
+  3490.321011 s: IPC: Init ... !!!
+  3490.328090 s: IPC: Init ... Done !!!
+REMOTE_SERVICE: Init ... !!!
+REMOTE_SERVICE: Init ... Done !!!
+  3490.336546 s: GTC Frequency = 200 MHz
+APP: Init ... Done !!!
+  3490.336867 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_ERROR
+  3490.336918 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_WARNING
+  3490.336947 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_INFO
+  3490.337917 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-0 
+  3490.338227 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-1 
+  3490.338444 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-2 
+  3490.338637 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-3 
+  3490.338679 s:  VX_ZONE_INFO: [tivxInitLocal:202] Initialization Done !!!
+  3490.338722 s:  VX_ZONE_INFO: Globally Disabled VX_ZONE_INFO
+[tiny-aero] model=tmn-w-375hz-dcyf-sev-v2 backend=tidl providers=['TIDLExecutionProvider', 'CPUExecutionProvider']
+[tiny-aero] IMU read mode: fifo (hardware FIFO, default since ADR-0034; O1 rest runs 2026-12-14..17 with 0 invalid windows; board acceptance protocol pending)
+[tiny-aero] STIMULUS available: inject-freeze = SOFTWARE INJECTION added to real samples (not a physical event); control file /tmp/tiny-aero-ariza.E5LBMv (scripts/stimulus.sh on|off|square <hz>|pulse <ms>|on <fault>)
+[tiny-aero] LIVE sensor: icm20948-spi+inject @ 375.0 Hz
+{"samples": 163436.0, "windows": 5097.0, "invalid_windows": 70.0, "peak_rss_mb": 61.05078125, "elapsed_s": 435.4592567620002, "infer_mean_ms": 1.7333539846968804, "infer_p95_ms": 1.838559, "infer_p99_ms": 1.97859144, "e2e_mean_ms": 25.355390789975246, "e2e_p95_ms": 34.88199482280834, "e2e_p99_ms": 36.17759232474782}
+APP: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... Done !!!
+  3926.190483 s: IPC: Deinit ... !!!
+  3926.191481 s: IPC: DeInit ... Done !!!
+  3926.191591 s: MEM: Deinit ... !!!
+  3926.191626 s: DDR_SHARED_MEM: Alloc's: 9 alloc's of 1781072 bytes 
+  3926.191653 s: DDR_SHARED_MEM: Free's : 9 free's  of 1781072 bytes 
+  3926.191679 s: DDR_SHARED_MEM: Open's : 0 allocs  of 0 bytes 
+  3926.191727 s: MEM: Deinit ... Done !!!
+APP: Deinit ... Done !!!

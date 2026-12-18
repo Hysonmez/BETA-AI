@@ -1,0 +1,74 @@
+[1;32m[INFO] T3 EdgeAI environment successfully loaded![0m
+[1;34mSOC: j722s | DEVICE: AM67A | SDK: 11_00_00[0m
+ADR-0034 kart kabul protokolü (kart)
+  1. ortam
+  2. A: ADR-0029 sensör arızası kapısı, FIFO ile yeni koşu (K1-K4 değişmeden)   ~8 dk
+  3. B1: learn 60 s --ignore-idle-gate                                    ~2 dk
+  4. B2: live --baseline 1800 s (uyarım yok)                                ~31 dk
+  5. karar: scripts/fifo_default_score.py (D1 hata yok, D2 geçersiz <= %0,5, D3 anomali 0)
+  toplam tahmini ~42 dk; + kurulum ~5 dk + sıfırlama payı 5 dk = ~52 dk
+== 15:52:07 ortam
+tarih: 2026-12-18T15:52:07Z
+kernel: Linux 6.12.24-ti aarch64
+PRETTY_NAME="Ubuntu 22.04.5 LTS"
+python: Python 3.10.12
+edgeai paketi: t3-gem-o1-edgeai 11.0-3~ubuntu22.04
+root: evet
+spidev0.3: var
+git: 7898ee5
+kip: kart; arka uç: tidl
+varsayılan okuma kipi: fifo
+protokol: A ADR-0029; B öğrenme 60 s + izleme 1800 s
+onnxruntime 1.15.0 ['TIDLExecutionProvider', 'TIDLCompilationProvider', 'CPUExecutionProvider']
+== 15:52:10 A: ADR-0029 FIFO ile yeni koşu (SİMÜLASYON VERİSİ enjeksiyonu)
+ADR-0029 sensör arızası kapısı: KALDI
+   kaynak icm20948-spi+inject  kart ölçümü True  karar KALDI
+   K1 freeze     geçti  K2 dönüş penceresi 1
+   K1 dropout    geçti  K2 dönüş penceresi 1
+   K1 saturate   geçti  K2 dönüş penceresi 1
+   K1 gyro-drift geçti  K2 dönüş penceresi 1
+   K3 once  geçti  alarmlar {'gecersiz_pencere': 0, 'sensor_invalid_olayi': 0, 'tampon_sifirlama': 0, 'gyro_bias_drift_etkin': False}
+   K3 sonra KALDI  alarmlar {'gecersiz_pencere': 0, 'sensor_invalid_olayi': 0, 'tampon_sifirlama': 1, 'gyro_bias_drift_etkin': False}
+   K4 geçti
+== 15:59:36 B1: öğrenme (60 s)
+{"saved": "takimlar/0rce/benchmarks/o1_2026-12-18/fifo_varsayilan/dinlenme/taban.json", "feature_kind": "bands", "windows": 702, "learn_seconds": 60.1, "threshold": 10.6}
+== 16:00:40 B2: dinlenme izleme (1800 s)
+   1800 s izleme başladı; bitiş ~16:31
+{"samples": 675524.0, "windows": 21093.0, "invalid_windows": 0.0, "peak_rss_mb": 60.76171875, "elapsed_s": 1798.5585595549996, "infer_mean_ms": 1.7349905501, "infer_p95_ms": 1.8163585999999998, "infer_p99_ms": 1.9624678200000003, "e2e_mean_ms": 27.95895549038855, "e2e_p95_ms": 37.302045448063836, "e2e_p99_ms": 38.22210140797324}
+== 16:30:41 karar (ADR-0034)
+[fifo_default_score] karar KALDI (A KALDI, B GEÇTİ; kart (gerçek sensör))
+
+# ADR-0034 FIFO varsayılan okuma kipi: kart kabul protokolü
+
+**Karar: KALDI** (A: KALDI, B: GEÇTİ). Kaynak: kart (gerçek sensör).
+
+| Bölüm | Karar | Ayrıntı |
+|---|---|---|
+| A. ADR-0029 FIFO ile yeni koşu (K1–K4 değişmeden) | KALDI | okuma kipi fifo; ADR-0029 kararı KALDI; K1 {'freeze': True, 'dropout': True, 'saturate': True, 'gyro-drift': True}; K3 once geçti {'gecersiz_pencere': 0, 'sensor_invalid_olayi': 0, 'tampon_sifirlama': 0, 'gyro_bias_drift_etkin': False}; K3 sonra KALDI {'gecersiz_pencere': 0, 'sensor_invalid_olayi': 0, 'tampon_sifirlama': 1, 'gyro_bias_drift_etkin': False} |
+| B. Dinlenme öğren-izle (1800 s, FIFO) | GEÇTİ | D1 geçti; D2 geçti; D3 geçti; geçersiz 0 / 21093; anomali 0 + cihaz 0 |
+
+Rapor (karara girmez, B):
+
+- Süre 1798.5 s, etkin hız 375.60 Hz, `SENSOR_INVALID` olayı 0, tampon sıfırlama 4, geçersizlik nedenleri {}.
+- Sürücü: FIFO sıfırlama 4 (100 s'de 0.22), hız arızası 0, okuma hatası 0, kayıp 64, geç 1, yinelenen 0, zaman damgası yeniden bağlama 0.
+- `NOVEL_PATTERN` 0; çıkarım p99 1.96 ms, uçtan uca p99 38.22 ms, en yüksek RSS 60.4 MB.
+- `summary.error`: yok (tür –, SensorError: hayır); öğrenme adımı: hatasız.
+
+Kural: docs/adr/0034-fifo-default-read-mode.md. Ayrıntı: karar.json; A'nın kendi kararı sensor_ariza/karar.json (ADR-0029).
+
+## Adımlar
+
+T3 Gemstone O1 üzerinde `scripts/board_fifo_default_check.sh` ile üretildi (kart hareketsiz).
+
+Toplam süre: 39 dk (tahmin ~42 dk). Ortam: ortam.txt.
+
+| Adım | Durum |
+|---|---|
+| ortam | tamam |
+| A: ADR-0029 FIFO ile yeni koşu (SİMÜLASYON VERİSİ enjeksiyonu) | tamam |
+| B1: öğrenme (60 s) | tamam |
+| B2: dinlenme izleme (1800 s) | tamam |
+| karar (ADR-0034) | tamam |
+toplam süre: 39 dk
+çıktılar: takimlar/0rce/benchmarks/o1_2026-12-18/fifo_varsayilan
+paket   : takimlar/0rce/benchmarks/o1_2026-12-18/fifo_varsayilan_o1_2026-12-18.tar.gz (3.7M); bilgisayara: scp <kart>:takimlar/0rce/benchmarks/o1_2026-12-18/fifo_varsayilan_o1_2026-12-18.tar.gz .

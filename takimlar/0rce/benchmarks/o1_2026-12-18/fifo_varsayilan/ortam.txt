@@ -1,0 +1,12 @@
+tarih: 2026-12-18T15:52:07Z
+kernel: Linux 6.12.24-ti aarch64
+PRETTY_NAME="Ubuntu 22.04.5 LTS"
+python: Python 3.10.12
+edgeai paketi: t3-gem-o1-edgeai 11.0-3~ubuntu22.04
+root: evet
+spidev0.3: var
+git: 7898ee5
+kip: kart; arka uç: tidl
+varsayılan okuma kipi: fifo
+protokol: A ADR-0029; B öğrenme 60 s + izleme 1800 s
+onnxruntime 1.15.0 ['TIDLExecutionProvider', 'TIDLCompilationProvider', 'CPUExecutionProvider']

@@ -1,0 +1,68 @@
+# O1 kart oturumu (2026-12-18)
+
+Gerçek T3 Gemstone O1, uzaktan erişim; kart masada hareketsiz. Repo `7898ee5` (ADR-0034: varsayılan IMU okuma kipi
+`fifo`). Kurulum `scripts/remote_session.sh --setup` ile yeniden başlatmasız `HAZIR` oldu
+(`bekleyen/kurulum_konsol.txt`). Bu klasör ham sonuçları içerir.
+
+| Adım | Sonuç | Klasör |
+|---|---|---|
+| Resmî jüri betiği (`olcum/calistir.py`, TIDL) | **basarili**, macro F1 0,949904 | `resmi_calistir/` |
+| Sonuç karşılaştırıcı (ADR-0032) | **AYNI** (çıkış 0): 480/480 aynı tahmin, ΔF1 +0,000000, model SHA'ları eşleşiyor | `resmi_calistir/karsilastirma.txt` |
+| ADR-0034 kart kabul protokolü (`scripts/board_fifo_default_check.sh`) | **KALDI** (A KALDI, B GEÇTİ) | `fifo_varsayilan/` |
+| — A: ADR-0029 sensör arızası kapısı, FIFO ile yeni koşu | **KALDI** (yalnızca K3 "sonra": 1 tampon sıfırlaması) | `fifo_varsayilan/sensor_ariza/` |
+| — B: dinlenmede öğren-izle, 60 s + 1800 s, FIFO | **GEÇTİ**: 0 geçersiz / 21.093 pencere, 0 anomali | `fifo_varsayilan/dinlenme/` |
+
+Resmî jüri betiği bu oturumda iki kez koşuldu (`~/jr` ve `/tmp/tiny-aero-calistir.1218` klasörlerinde); operatör
+iki koşuda da karşılaştırıcının AYNI dediğini bildirdi. Arşivde yalnızca birinin çıktısı (`resmi_calistir/`, `~/jr`
+koşusu) ve bir karşılaştırma çıktısı (`karsilastirma.txt`) vardır; ikinci koşunun ham dosyaları alınmadı.
+
+## ADR-0034: KALDI
+
+Kural `docs/adr/0034-fifo-default-read-mode.md` (ön kayıtlı); karar `fifo_default_score.py` ile, değiştirilmeden.
+
+**A (ADR-0029 K1–K4 değişmeden, okuma kipi `fifo`): KALDI.**
+
+- K1, K2, K4 geçti: yazılımda enjekte edilen (SİMÜLASYON) dört arızanın (donma, veri kaybı, doyma, jiroskop
+  kayması) dördü de yakalandı, her birinden sonra 1 pencerede normale dönüldü.
+- K3 "önce" (120 s, 1.408 pencere) geçti: geçersiz pencere 0, `SENSOR_INVALID` 0, tampon sıfırlama 0.
+- K3 "sonra" (120 s, 1.405 pencere) **kaldı**: geçersiz pencere 0, `SENSOR_INVALID` 0, ama **1 tampon sıfırlaması**
+  (`window_reset`, t_mono 2883,36; "sonra" fazının ≈ 10,6. saniyesi). ADR-0029 K3 her `window_reset` kaydını sensör
+  alarmı sayar. Koşunun sürücü sayaçları: FIFO sıfırlama 1, kayıp 16, geç 1, okuma hatası 0, hız arızası 0,
+  yinelenen 0. Koşudaki öteki `window_reset` (t_mono 2711,08) veri kaybı enjeksiyonunun başladığı andır, K3
+  fazlarının dışındadır. Yani K3'ü kaldıran, tek bir FIFO sıfırlamasının pencereleyici tamponunu sıfırlamasıdır;
+  kullanıcıya görünen bir geçersiz pencere ya da sensör alarmı oluşmadı. Kural gevşetilmez, karar KALDI'dır.
+- Bu, ADR-0034 Bağlam risk 3'te önceden yazılan durumdur (240 s'de en az bir sıfırlama olasılığı ≈ %44–%51).
+
+**B (dinlenmede öğren ve izle, FIFO): GEÇTİ.**
+
+- 60 s öğrenme (`--ignore-idle-gate`, 702 pencere), ardından 1.798,5 s `live --baseline`.
+- D1 geçti (`summary.error` null), D2 geçti (geçersiz pencere **0 / 21.093**, sınır %0,5), D3 geçti
+  (`SUSPECTED_ANOMALY`/`ANOMALY` geçişi 0, `DEVICE_ANOMALY` 0).
+- Rapor (karara girmez): etkin hız 375,60 Hz; `SENSOR_INVALID` 0; FIFO sıfırlama 4 (100 s'de 0,22), tampon
+  sıfırlama 4; kayıp 64, geç 1, okuma hatası 0, hız arızası 0, yinelenen 0; `NOVEL_PATTERN` 0; sağlık indeksi 100;
+  çıkarım p99 1,96 ms (TIDL), uçtan uca p99 38,2 ms, en yüksek RSS 60,4 MB.
+- Bu 30 dk'lık FIFO dinlenme koşusu, kartta şimdiye kadarki en güçlü dinlenme kanıtıdır: 0 geçersiz pencere, 0
+  sensör alarmı, 0 anomali alarmı. Karşılaştırma için 2026-12-17'deki 45,9 dk'lık yoklama (`poll`) koşusunda
+  geçersiz pencere %4,0 ve 318 `SENSOR_INVALID` olayı vardı (`benchmarks/o1_2026-12-17/yanlis_alarm/`).
+
+**Ön kayıtlı sonuç (ADR-0034 "Sonuca göre ne olur"):** KALDI olduğu için varsayılan okuma kipi ayrı ve gerekçeli bir
+commit'le `poll`'a geri alındı; `fifo` isteğe bağlı kip olarak kalır (`--imu-read-mode fifo` /
+`TINY_AERO_IMU_READ_MODE=fifo`). ADR-0034 Ek not 3 gereği açıkça: geri dönülen `poll` kipi aynı protokolü kayıtlı
+kanıtla daha geniş farkla geçemez (2026-12-17: ADR-0029 K3'te 141 / 27 geçersiz pencere; dinlenme öğren-izlede %4,0
+geçersiz pencere, D2 sınırı %0,5). Bu sonuç yoklama kipinin daha iyi olduğu anlamına gelmez; yalnızca FIFO için
+ön kayıtlı kabul koşulunun sağlanmadığı anlamına gelir.
+
+## Dosyalar
+
+- `fifo_varsayilan/`: protokolün kendi çıktısı (`OZET.md`, `karar.json`, `ortam.txt`, `sensor_ariza_konsol.txt`,
+  `sensor_ariza/` = A, `dinlenme/` = B). Kartta üretilen `.tar.gz` paketleri aynı içeriğin kopyası olduğundan
+  arşive alınmadı.
+- `resmi_calistir/`: `olcum/calistir.py` çıktısı (`ozet.json`, `ozet.csv`, `0rce/`) ve `karsilastirma.txt`
+  (`scripts/sonuc_karsilastir.py`).
+- `bekleyen/kurulum_konsol.txt`: `remote_session.sh --setup` konsolu; `bekleyen/fifo_default_konsol.txt`: protokol
+  betiğinin konsolu.
+
+Gizlilik: önceki arşivlerle aynı kural uygulandı. `resmi_calistir/ozet.json` içindeki `ortam.makine` alanı (kartın
+ana makine adı) `<kaldirildi>` yapıldı; kart üzerindeki mutlak yollar depo köküne göre (`takimlar/0rce/...`) ya da
+`~` ile yazıldı. Ölçüm değerleri, skorlar ve öteki alanlar olduğu gibidir. Günlüklerdeki `host_id` ana makine adının
+kısaltılmış SHA-256 özetidir (adın kendisi değil; önceki arşivlerde de vardır).

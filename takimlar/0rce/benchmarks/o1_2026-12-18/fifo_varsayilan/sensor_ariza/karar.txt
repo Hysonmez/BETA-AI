@@ -1,0 +1,1 @@
+ADR-0029 sensör arızası kapısı: KALDI

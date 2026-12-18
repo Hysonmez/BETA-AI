@@ -1,0 +1,123 @@
+{
+ "arac": "scripts/fifo_default_score.py",
+ "adr": "docs/adr/0034-fifo-default-read-mode.md",
+ "kural": "ADR-0034 (pre-registered): A = ADR-0029 K1-K4 unchanged on a FIFO run (valid: identity imu_read_mode fifo, sensor_chain dlpf, +inject source); B = rest learn-and-monitor, valid: real sensor, fifo, dlpf, baseline used, summary present; D1 summary.error null (else KALDI); duration >= 0.98 x 1800 s (else EKSİK); D2 invalid windows / windows <= 0.005; D3 SUSPECTED_ANOMALY/ANOMALY transitions + DEVICE_ANOMALY records = 0. KALDI if A or B KALDI, else EKSİK if A or B EKSİK, else GEÇTİ. FIFO resets reported, not judged.",
+ "A_adr0029_fifo": {
+  "klasor": "sensor_ariza",
+  "karar": "KALDI",
+  "gecersizlik": [],
+  "kart_olcumu": true,
+  "adr0029_karar": "KALDI",
+  "kaynak": "icm20948-spi+inject",
+  "okuma_kipi": "fifo",
+  "sensor_zinciri": "dlpf",
+  "K3": {
+   "once": {
+    "aralik": [
+     2577.998495161807,
+     2697.998495161807
+    ],
+    "pencere": 1408,
+    "kaplandi": true,
+    "alarmlar": {
+     "gecersiz_pencere": 0,
+     "sensor_invalid_olayi": 0,
+     "tampon_sifirlama": 0,
+     "gyro_bias_drift_etkin": false
+    },
+    "yumusak_nedenler_bilgi": {},
+    "gecti": true
+   },
+   "sonra": {
+    "aralik": [
+     2872.763920448847,
+     2992.763920448847
+    ],
+    "pencere": 1405,
+    "kaplandi": true,
+    "alarmlar": {
+     "gecersiz_pencere": 0,
+     "sensor_invalid_olayi": 0,
+     "tampon_sifirlama": 1,
+     "gyro_bias_drift_etkin": false
+    },
+    "yumusak_nedenler_bilgi": {},
+    "gecti": false
+   }
+  },
+  "K1_gecti": {
+   "freeze": true,
+   "dropout": true,
+   "saturate": true,
+   "gyro-drift": true
+  }
+ },
+ "B_dinlenme_ogren_izle": {
+  "klasor": "dinlenme",
+  "karar": "GEÇTİ",
+  "gecersizlik": [],
+  "kurallar": {
+   "D1": {
+    "gecti": true,
+    "hata": null,
+    "hata_turu": null,
+    "sensor_hatasi": false
+   },
+   "D2": {
+    "gecti": true,
+    "gecersiz_oran": 0.0,
+    "sinir": 0.005
+   },
+   "D3": {
+    "gecti": true,
+    "suspected_anomaly_anomaly": 0,
+    "device_anomaly": 0
+   }
+  },
+  "kart_olcumu": true,
+  "beklenen_sure_s": 1800.0,
+  "ogrenme": {
+   "hata": false
+  },
+  "kaynak": "icm20948-spi",
+  "okuma_kipi": "fifo",
+  "sensor_zinciri": "dlpf",
+  "arka_uc": "tidl",
+  "bozuk_satir": 0,
+  "rapor": {
+   "sure_s": 1798.5289567260002,
+   "pencere": 21093.0,
+   "gecersiz_pencere": 0.0,
+   "gecersiz_nedenleri": {},
+   "sensor_invalid_olayi": 0,
+   "olay_durumlari": {
+    "NORMAL": 1
+   },
+   "novel_pattern": 0,
+   "window_resets": 4,
+   "sensor_stats": {
+    "samples": 675524,
+    "dropped": 64,
+    "read_errors": 0,
+    "late": 1,
+    "duplicates": 0,
+    "fifo_resets": 4,
+    "timestamp_reanchors": 0,
+    "rate_faults": 0,
+    "queue_overflow": 0
+   },
+   "fifo_sifirlama_100s": 0.22240398104468143,
+   "etkin_hiz_hz": 375.59806722806843,
+   "infer_p99_ms": 1.9624678200000003,
+   "e2e_p99_ms": 38.22210140797324,
+   "peak_rss_mb": 60.38671875,
+   "summary_error": null,
+   "hata_turu": null,
+   "sensor_hatasi": false
+  }
+ },
+ "karar": "KALDI",
+ "kart_olcumu": true,
+ "simulasyon": false,
+ "kaynak": "kart (gerçek sensör)"
+}

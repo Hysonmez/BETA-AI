@@ -1,0 +1,36 @@
+
+$ unshare --net sh -c 'ip link set lo up && exec "$@"' sh bash degerlendir.sh
+[tiny-aero] backend requested=auto active=tidl providers=['TIDLExecutionProvider', 'CPUExecutionProvider']
+[tiny-aero] macro_f1=0.949904 n=480 latency_mean=1.4763ms p95=1.5728ms fps=536.913
+libtidl_onnxrt_EP loaded 0xaaab0ca5b490 
+Final number of subgraphs created are : 1, - Offloaded Nodes - 14, Total Nodes - 14 
+APP: Init ... !!!
+  3473.807831 s: MEM: Init ... !!!
+  3473.807887 s: MEM: Initialized DMA HEAP (fd=5) !!!
+  3473.808111 s: MEM: Init ... Done !!!
+  3473.808129 s: IPC: Init ... !!!
+  3473.815287 s: IPC: Init ... Done !!!
+REMOTE_SERVICE: Init ... !!!
+REMOTE_SERVICE: Init ... Done !!!
+  3473.823276 s: GTC Frequency = 200 MHz
+APP: Init ... Done !!!
+  3473.823439 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_ERROR
+  3473.823445 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_WARNING
+  3473.823449 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_INFO
+  3473.824539 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-0 
+  3473.824832 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-1 
+  3473.824985 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-2 
+  3473.825176 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-3 
+  3473.825182 s:  VX_ZONE_INFO: [tivxInitLocal:202] Initialization Done !!!
+  3473.825199 s:  VX_ZONE_INFO: Globally Disabled VX_ZONE_INFO
+APP: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... Done !!!
+  3479.840003 s: IPC: Deinit ... !!!
+  3479.841045 s: IPC: DeInit ... Done !!!
+  3479.841070 s: MEM: Deinit ... !!!
+  3479.841079 s: DDR_SHARED_MEM: Alloc's: 9 alloc's of 1781072 bytes 
+  3479.841084 s: DDR_SHARED_MEM: Free's : 9 free's  of 1781072 bytes 
+  3479.841088 s: DDR_SHARED_MEM: Open's : 0 allocs  of 0 bytes 
+  3479.841102 s: MEM: Deinit ... Done !!!
+APP: Deinit ... Done !!!
