@@ -25,23 +25,44 @@ OGRETMEN_ADRESI = ("https://github.com/openvinotoolkit/anomalib/releases/downloa
 
 
 class PDNKucuk(nn.Module):
-    def __init__(self, cikis_kanali: int = KANAL):
+    def __init__(self, cikis_kanali: int = KANAL, genislik: tuple[int, int, int] = (128, 256, 256)):
         super().__init__()
-        self.conv1 = nn.Conv2d(3, 128, kernel_size=4)
-        self.conv2 = nn.Conv2d(128, 256, kernel_size=4)
-        self.conv3 = nn.Conv2d(256, 256, kernel_size=3)
-        self.conv4 = nn.Conv2d(256, cikis_kanali, kernel_size=4)
+        c1, c2, c3 = genislik
+        self.genislik = (c1, c2, c3)
+        self.conv1 = nn.Conv2d(3, c1, kernel_size=4)
+        self.conv2 = nn.Conv2d(c1, c2, kernel_size=4)
+        self.conv3 = nn.Conv2d(c2, c3, kernel_size=3)
+        self.conv4 = nn.Conv2d(c3, cikis_kanali, kernel_size=4)
         self.havuz = nn.AvgPool2d(kernel_size=2, stride=2)
         self.relu = nn.ReLU(inplace=False)
 
     def govde(self, x: torch.Tensor) -> torch.Tensor:
-        """Son konvolüsyondan önceki özellikler (256×59×59)."""
+        """Son konvolüsyondan önceki özellikler (c3×59×59)."""
         x = self.havuz(self.relu(self.conv1(x)))
         x = self.havuz(self.relu(self.conv2(x)))
         return self.relu(self.conv3(x))
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         return self.conv4(self.govde(x))
+
+
+OGRENCI_MIMARILERI: dict[str, tuple[int, int, int]] = {
+    "pdn_s": (128, 256, 256),     # EfficientAD-S (Batzner vd., WACV 2024)
+    "pdn_asym": (64, 128, 128),   # Asimetrik edge öğrenci (Rudolph vd., WACV 2023 esinli; -%66 öğrenci MAC)
+}
+
+
+def ogrenci_olustur(mimari: str = "pdn_s", cikis_kanali: int = KANAL) -> PDNKucuk:
+    """Seçilen mimari adına göre öğrenci ağını oluşturur."""
+    if mimari not in OGRENCI_MIMARILERI:
+        raise ValueError(f"bilinmeyen mimari: {mimari} (geçerliler: {list(OGRENCI_MIMARILERI)})")
+    return PDNKucuk(cikis_kanali=cikis_kanali, genislik=OGRENCI_MIMARILERI[mimari])
+
+
+def mimari_algila(durum: dict) -> tuple[int, int, int]:
+    """Kayıtlı öğrenci state_dict'inden (c1, c2, c3) kanal genişliklerini otomatik okur."""
+    sd = durum["state_dict"] if "state_dict" in durum else durum
+    return (int(sd["conv1.weight"].shape[0]), int(sd["conv2.weight"].shape[0]), int(sd["conv3.weight"].shape[0]))
 
 
 def imagenet_normalle(x01: torch.Tensor) -> torch.Tensor:

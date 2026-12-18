@@ -32,8 +32,8 @@ sys.path.insert(0, str(TAKIM_DIZINI / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from egitim import UZANTILAR, haritalar, tensore  # noqa: E402
-from model import goruntu_oku, hazirla  # noqa: E402
-from pdn import PDNKucuk, hazir_ogretmen  # noqa: E402
+from model import goruntu_oku, harita_skoru, hazirla  # noqa: E402
+from pdn import PDNKucuk, hazir_ogretmen, mimari_algila  # noqa: E402
 
 
 def main() -> int:
@@ -45,6 +45,7 @@ def main() -> int:
     p.add_argument("--kural", choices=("max", "yuzdelik"), default="max")
     p.add_argument("--yuzdelik", type=float, default=99.5)
     p.add_argument("--pay", type=float, default=1.0, help="eşik çarpanı (1.0 = pay yok)")
+    p.add_argument("--skor-havuz", type=int, help="yerel k×k komşuluk ortalaması (varsayılan: normalizasyon.json)")
     p.add_argument("--ogretmen-onbellek", type=Path, default=TAKIM_DIZINI / "training" / "onbellek")
     p.add_argument("--skor-csv", type=Path, default=TAKIM_DIZINI / "docs" / "esik_skorlari.csv")
     a = p.parse_args()
@@ -53,10 +54,12 @@ def main() -> int:
     norm_yolu = a.model_dizini / "normalizasyon.json"
     norm = json.loads(norm_yolu.read_text(encoding="utf-8"))
     q_bas, q_son = norm["q_bas"], norm["q_son"]
+    skor_havuz = a.skor_havuz if a.skor_havuz is not None else int(norm.get("skor_havuz", 1))
 
     ogretmen = hazir_ogretmen(a.ogretmen_onbellek).to(cihaz).eval()
-    ogrenci = PDNKucuk().to(cihaz)
-    ogrenci.load_state_dict(torch.load(a.egitim_cikti / "ogrenci.pth", map_location=cihaz))
+    durum = torch.load(a.egitim_cikti / "ogrenci.pth", map_location=cihaz)
+    ogrenci = PDNKucuk(genislik=mimari_algila(durum)).to(cihaz)
+    ogrenci.load_state_dict(durum)
     ogrenci.eval()
     ist = torch.load(a.egitim_cikti / "ogretmen_istatistikleri.pt", map_location=cihaz)
     ort, std = ist["ort"].to(cihaz), ist["std"].to(cihaz)
@@ -68,7 +71,8 @@ def main() -> int:
             raise SystemExit(f"{klasor} içinde görüntü yok")
         x = tensore(np.stack([hazirla(goruntu_oku(y)) for y in yollar]), cihaz)
         h = haritalar(ogretmen, ogrenci, x, ort, std).cpu().numpy()
-        skorlar = (0.1 * (h - q_bas) / (q_son - q_bas)).max(axis=(1, 2))
+        norm_h = 0.1 * (h - q_bas) / (q_son - q_bas)
+        skorlar = np.array([harita_skoru(m, skor_havuz) for m in norm_h], dtype=np.float64)
         satirlar += [{"klasor": klasor.name, "dosya": y.name, "skor": float(s)} for y, s in zip(yollar, skorlar)]
         print(f"{klasor.name}: {len(yollar)} görüntü | skor min {skorlar.min():.3f} medyan {np.median(skorlar):.3f} "
               f"max {skorlar.max():.3f}")
@@ -81,6 +85,7 @@ def main() -> int:
     norm.update({
         "esik": yeni_esik,
         "esik_ilk": eski_esik,
+        "skor_havuz": skor_havuz,
         "esik_kurali": (f"{len(tum)} sağlam eğitim+doğrulama görüntüsünün "
                         + ("en yüksek skoru" if a.kural == "max" else f"%{a.yuzdelik:g} yüzdeliği")
                         + (f" × {a.pay:g}" if a.pay != 1.0 else "")),

@@ -100,6 +100,28 @@ def haritayi_normalle(ham: np.ndarray, q_bas: float, q_son: float) -> np.ndarray
     return 0.1 * (ham - q_bas) / max(q_son - q_bas, 1e-12)
 
 
+def harita_skoru(harita: np.ndarray, havuz: int = 1) -> float:
+    """Anomali haritasından görüntü düzeyi skor üretir.
+
+    havuz=1: tek piksel maksimumu (v1 varsayılanı).
+    havuz>1 (ör. 3): PatchCore (Roth vd., CVPR 2022) esinli yerel k×k komşuluk ortalaması sonrası
+    maksimum; 1 piksellik nicemleme/gürültü sıçramalarını bastırır, bölgesel kusurları korur.
+    """
+    if havuz <= 1:
+        return float(harita.max())
+    h, w = harita.shape
+    if h < havuz or w < havuz:
+        return float(harita.max())
+    # Saf NumPy 2B k×k kayan ortalama (<0,05 ms)
+    satir = np.zeros((h - havuz + 1, w), dtype=np.float32)
+    for dy in range(havuz):
+        satir += harita[dy:dy + h - havuz + 1, :]
+    kutu = np.zeros((h - havuz + 1, w - havuz + 1), dtype=np.float32)
+    for dx in range(havuz):
+        kutu += satir[:, dx:dx + w - havuz + 1]
+    return float(kutu.max() / (havuz * havuz))
+
+
 def tam_boy_harita(harita: np.ndarray, boyut: int) -> np.ndarray:
     """56×56 haritayı kenar dolgusuyla 64×64 yapıp boyut×boyut'a bilineer büyütür (yalnızca görselleştirme)."""
     dolgulu = np.pad(harita.astype(np.float32), HARITA_KENAR, mode="constant", constant_values=float(harita.min()))
@@ -154,6 +176,7 @@ class GemDenetim:
         self.q_bas = float(ayarlar["q_bas"])
         self.q_son = float(ayarlar["q_son"])
         self.esik = float(ayarlar["esik"])
+        self.skor_havuz = int(ayarlar.get("skor_havuz", 1))
         self.cikis_turu = ayarlar.get("cikis", "harita")  # "harita" ya da "fark"
         self.onnx_yolu = self.model_dizini / ayarlar.get("onnx", "gemdenetim_s.onnx")
         # TIDL, derlediği grafiğin aynısını ister: 4x4 konvolüsyonları 5x5+kırpmaya çevrilmiş eşdeğer model
@@ -219,7 +242,7 @@ class GemDenetim:
         ham = self.ham_harita(tensor)
         t2 = time.perf_counter()
         harita = haritayi_normalle(ham, self.q_bas, self.q_son)
-        skor = float(harita.max())
+        skor = harita_skoru(harita, self.skor_havuz)
         t3 = time.perf_counter()
         sureler = {"onisleme": (t1 - t0) * 1000, "model": (t2 - t1) * 1000, "sonisleme": (t3 - t2) * 1000}
         sureler["toplam"] = sureler["onisleme"] + sureler["model"] + sureler["sonisleme"]
