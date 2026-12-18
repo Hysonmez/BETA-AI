@@ -2,7 +2,7 @@
 # İsteğe bağlı kurulum betiği.
 # T3-GEM-O1 üzerinde TIDLCompilationProvider mevcutsa ve önceden derlenmiş
 # model/tidl_artifacts/ yoksa, kalibrasyon yamalarını (test-seti dışı) kullanarak
-# ONNX modelini TIDL INT8 hızlandırıcısı için otomatik derler.
+# ONNX modelini TIDL 16-bit hızlandırıcısı için otomatik derler.
 set -euo pipefail
 
 MODEL_ONNX="model/student_geoloc.onnx"
@@ -22,12 +22,13 @@ fi
 
 # TIDLCompilationProvider yalnızca x86_64 konak ortamında (edgeai-tidl-tools) çalışır
 if [ "$(uname -m)" = "x86_64" ] && python3 -c "import onnxruntime as ort; assert 'TIDLCompilationProvider' in ort.get_available_providers()" 2>/dev/null; then
-    echo "TIDLCompilationProvider algılandı; INT8 TIDL derlemesi başlatılıyor..."
+    echo "TIDLCompilationProvider algılandı; 16-bit TIDL derlemesi başlatılıyor..."
     python3 training/tidl_derle.py \
         --onnx "$MODEL_ONNX" \
         --kalibrasyon-dizini "$KALIBRASYON_DIR" \
         --artefakt-dizini "$ARTIFACTS_DIR" \
-        --tensor-bits 8
+        --tensor-bits 16 \
+        --kalibrasyon-kare 12
 else
     echo "TIDLCompilationProvider bulunamadı; değerlendirme mevcut sağlayıcı ile (TIDL artefaktı varsa TIDLExecutionProvider, yoksa CPU) çalışacaktır."
 fi

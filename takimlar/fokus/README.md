@@ -11,7 +11,7 @@ T3 Gemstone O1 (T3-GEM-O1) üzerinde internet ve GNSS (GPS) sinyali olmadan, aş
 ## Donanım düzeneği
 
 - **İşlem birimi:** T3 Gemstone O1 (`T3-GEM-O1`, TI AM67A SoC, 4 TOPS C7x/MMA TIDL hızlandırıcısı, 4 GB LPDDR4)
-- **Çevre birimi:** Aşağı bakan USB kamera (UVC, 640×480 veya 1280×720, merkez kare kırpımı -> 224×224)
+- **Çevre birimi:** Aşağı bakan USB kamera (Logitech Webcam C270, UVC, 1280×720 MJPG, merkez kare kırpımı -> 224×224)
 - **Canlı test yüzeyi:** Parlamayı önlemek için mat kâğıda büyük boy basılmış açık lisanslı USGS uydu ortofotosu (`docs/uydu_haritasi.jpg` — eğitimde hiç kullanılmamış bölge)
 
 ![Hiç görülmemiş haritada Zero-Shot yörünge takibi, hata analizi ve 14 şehir damıtma eğrisi](docs/prototip_sonuc.png)
@@ -47,24 +47,25 @@ sudo python3 olcum/calistir.py --takim fokus
 - **Eğitim verisi:** Coğrafi aşırı uyumu (tek harita ezberlemesini) tamamen engellemek amacıyla **coğrafi olarak %100 ayrık çok-bölgeli bölünme** kullanılmıştır. Eğitim havuzu, USGS The National Map High-Resolution Orthoimagery (Kamu Malı / Public Domain) servisinden indirilen **14 farklı ABD şehrinin** (Austin, Denver, Seattle, Chicago, Miami, Phoenix, Boston, Portland, Atlanta, Salt Lake, San Diego, Minneapolis, Dallas, Raleigh) 2048×2048 ortofotolarından oluşur. Doğrulama için eğitimde hiç bulunmayan **2 ayrı şehir** (Sacramento, Nashville) kullanılmıştır. Öğretmen ağ (`DINOv2`) temiz ve kuzey-yukarı yamaları alırken, öğrenci ağ aynı konumun geniş tampon bölgeden siyah köşesiz kesilmiş 0–360° döndürülmüş, `0.76–1.26` ölçekli, perspektif eğilmiş, mat baskı doygunluk/gamma kaymalı, el gölgesi aydınlatma eğimli, hareket bulanıklıklı, sensör gürültülü ve yerel tıkanmalı (Random Erasing) iki farklı görünümünü alır.
 - **Test verisi:** `test-seti/` klasörü (`goruntuler/` + `etiketler.csv`), eğitim ve doğrulama havuzlarında **hiç yer almayan 17. bölge** olan San Francisco / Golden Gate Park (`docs/uydu_haritasi.jpg`) üzerinden üretilmiş 160 bağımsız Zero-Shot test görüntüsünden oluşur: galeri ızgarası merkezlerinden en az 18 piksel uzakta rastgele seçilmiş 100 tekil sorgu (0–360° serbest açı, ±%18 ölçek, perspektif, ışık/bulanıklık) ve zamansal filtre doğrulaması için 2×30 karelik sürekli İHA uçuş yörüngesi.
 - **Eğitim süreci:** Google Colab GPU (FP16 karma hassasiyet, 45 epoch, AdamW `weight_decay=1e-2`, erken katmanlarda `0.2x` diferansiyel LR, `Dropout=0.2`, gradient clipping `1.0`) üzerinde `training/colab_egitim.ipynb` / `training/egit_damitma.py` ile eğitilmiştir. Her batch `4 şehir × 16 konum = 64` örnekten oluşan **Aynı-Harita Zor Negatif (Same-Map Hard Negative)** yapısındadır. Kayıp fonksiyonu: temiz DINOv2 (`dinov2_vits14`, dondurulmuş öğretmen) temsillerine yaklaştıran Cosine Distillation Loss (`lambda=1.8`) + görünüm-görünüm ve sorgu-galeri hizalamasını birlikte optimize eden çoklu-harita maskeli Simetrik InfoNCE Loss (`lambda=1.0`, `sicaklik=0.09`). En iyi ağırlık 42. epoch'ta hiç görülmemiş Sacramento + Nashville doğrulama şehirlerinde elde edilmiştir (`Zero-Shot Val Recall@1 = %90.0`).
-- **Hızlandırıcıya derleme:** `training/tidl_derle.py` (`kurulum.sh` üzerinden otomatik tetiklenir) ONNX modelini `TIDLCompilationProvider` ile INT8 (`tensor_bits=8`, `accuracy_level=1`, 24 harita kalibrasyon yaması) olarak `model/tidl_artifacts/` altına derler.
+- **Hızlandırıcıya derleme:** `training/tidl_derle.py` (`x86_64` TI `edgeai-tidl-tools 11_00_06_00` / `TIDLCompilationProvider` ile `kurulum.sh` üzerinden) ONNX modelini **16-bit TIDL** (`tensor_bits=16`, `accuracy_level=1`, 12 harita kalibrasyon yaması, toplam `23.1 MB`) olarak `model/tidl_artifacts/` altına derler ve `model/tidl_derleme_raporu.json` raporunu üretir. INT8 (`tensor_bits=8`) derlemede son `MatMul(512->256)` projeksiyon katmanında `±0.0625` işaret kırpılması saptandığından FP32 ile `0.999999` kosinüs sadakatini koruyan `16-bit` profili seçilmiştir.
 - **Hızlandırıcıda / CPU'da çalışan kısım:** ONNX grafiğinin tamamı (49/49 düğüm: 20 `Conv`, 17 `Relu`, 8 `Add`, 1 `MaxPool`, 1 `GlobalAveragePool`, 1 `Flatten`, 1 `MatMul`, **0 Dropout**) tek alt-graf (%100 offload) olarak TI AM67A TIDL hızlandırıcısında çalışacak şekilde doğrulanmıştır (`docs/onnx_denetim.json`). L2 normalizasyonu, `324×256` kosinüs benzerliği matris çarpımı (`0.15 ms`) ve Bayesci mekânsal-zamansal filtre (`src/zamansal_filtre.py`) bilinçli olarak ONNX grafiğinin dışında, CPU üzerinde tutulmuştur.
 - **Hazır model kullanıldıysa:** Öğrenci omurgası başlangıç ağırlıkları `torchvision` ResNet-18 (BSD-3-Clause); damıtma öğretmeni Meta AI `DINOv2` `dinov2_vits14` (Apache-2.0, yalnızca eğitim aşamasında kullanılır, kartta çalışmaz).
 
 ## Sonuçlar
 
-Eğitimde ve doğrulamada **hiç görülmemiş** San Francisco bölgesindeki 160 örneklik `test-seti/` (0–360° tam dönüş + ölçek + perspektif + ışık/bulanıklık) üzerinde elde edilen **%100 Zero-Shot** sonuçlar (`src/degerlendir.py`, `CPUExecutionProvider`):
+Eğitimde ve doğrulamada **hiç görülmemiş** San Francisco bölgesindeki 160 örneklik `test-seti/` (0–360° tam dönüş + ölçek + perspektif + ışık/bulanıklık) üzerinde gerçek **T3 Gemstone O1 (`T3-GEM-O1`, `edgeai 11_00_00`)** donanımında elde edilen **%100 Zero-Shot** sonuçlar (`olcum/calistir.py --takim fokus` ve `src/degerlendir.py`):
 
-| | Değer (v2.0 Zero-Shot, 14 Şehir) |
-|---|---|
-| `Recall@1 (112px)` (Zero-Shot, tek kare) | **0.8438** (%84.38) |
-| `Recall@5 (112px)` (Zero-Shot, tek kare) | **0.9750** (%97.50) |
-| Medyan / Ortalama Konum Hatası (tek kare) | **48.79 px / 118.18 px** |
-| Yörünge `Recall@1` / Medyan Hata (Bayesci Filtre) | **%88.33 / 36.23 px** |
-| Aşırı Mat-Baskı + Gölge Stres Testi `Recall@1` | **%85.00** (Medyan 55.07 px) |
-| FPS (yerel PC CPU) | **49.00** |
-| Gecikme ortalama / p95 (ms) | **20.41 / 24.76** |
-| Harita kosinüs eşleştirme süresi (ms) | **0.15** |
+| Metrik | T3-GEM-O1 ARM CPU (FP32, `--sadece-cpu`) | T3-GEM-O1 TIDL NPU INT8 (`tensor_bits=8`) | T3-GEM-O1 TIDL NPU 16-bit (`tensor_bits=16`, aktif artefakt) | Yerel PC CPU (FP32) |
+|---|---|---|---|---|
+| `Recall@1 (112px)` (Zero-Shot, tek kare) | **0.8438** (%84.38) | 0.7875 (%78.75) | *`calistir.py` ile ölçülecek* *(FP32 kosinüs sadakati: 0.999999)* | 0.8438 (%84.38) |
+| `Recall@5 (112px)` (Zero-Shot, tek kare) | **0.9750** (%97.50) | 0.9563 (%95.63) | *ölçülecek* | 0.9750 (%97.50) |
+| Medyan / Ortalama Hata (tek kare) | **48.79 / 118.18 px** | 53.52 / 148.47 px | *ölçülecek* | 48.79 / 118.18 px |
+| Yörünge `Recall@1` / Medyan (Bayesci Filtre) | **%88.33 / 36.23 px** | %83.33 / 36.79 px | *ölçülecek* | %88.33 / 36.23 px |
+| **FPS** | **1.32** | **69.10** *(**52.3×** hızlanma)* | *ölçülecek* | 49.00 |
+| **Gecikme ortalama / p95 (ms)** | **760.30 / 976.05** | **14.47 / 14.79** | *ölçülecek* | 20.41 / 24.76 |
+| Kodlama / Harita Eşleştirme (ms) | 753.87 / 6.43 | 14.00 / 0.47 | *ölçülecek* | 20.26 / 0.15 |
+| NPU Offload (TIDL) | 0/49 düğüm (Yalnız CPU) | **49/49 düğüm, 1 alt-graf (%100 NPU)** | **49/49 düğüm, 1 alt-graf (%100 NPU)** | — |
+| Aşırı Mat-Baskı + Gölge Stres Testi `R@1` | **%85.00** (Medyan 55.07 px) | — | — | %85.00 (Medyan 55.07 px) |
 
 ### Ablasyon ve Overfitting (Genelleme) Analizi
 
@@ -76,7 +77,7 @@ Eğitimde ve doğrulamada **hiç görülmemiş** San Francisco bölgesindeki 160
 
 - **Overfitting'in tespiti ve çözümü:** İlk deneyde (v1.0) tek haritada eğitim yapıldığında gördüğü haritada %98.12 elde edilirken hiç görmediği Austin haritasında başarım %72.00'ye düşerek `-26.1` puanlık coğrafi ezberleme açığa çıkmıştır. 14 şehre geçiş, Aynı-Harita Zor Negatif örnekleme, `Dropout(0.2)`, `weight_decay=1e-2`, diferansiyel LR ve mat-baskı artırmalarıyla hiç görülmemiş haritalardaki Zero-Shot `Recall@1` başarımı **%72.0 -> %84.4–90.0** seviyesine taşınmış; ağır mat-baskı/gölge/hareket bulanıklığı stres testinde dahi **%85.0** kararlılığı korunmuştur.
 - **Bayesci Mekânsal-Zamansal Filtre katkısı:** Hiç görülmemiş haritadaki İHA uçuş yörüngelerinde `Recall@1` oranını **%81.7 -> %88.3**'e çıkarıp medyan konum hatasını **46.29 px -> 36.23 px** (%22 azalma) indirmiştir.
-- **T3-GEM-O1 TIDL INT8 / FP16 karşılaştırması:** Kart üzerinde `sudo python3 olcum/calistir.py --takim fokus` çalıştırıldığında donanım hızlandırıcı satırı bu tabloya eklenecektir.
+- **T3-GEM-O1 hızlandırıcı kazanımı ve INT8 → 16-bit yükseltmesi:** Gerçek T3-GEM-O1 üzerinde `CPUExecutionProvider` yalnız **1.32 FPS** (`760.30 ms`) verirken, TIDL NPU tüm grafiği (`49/49` düğüm, tek alt-graf) devralarak hızı **69.10 FPS** (`14.47 ms`, **52.3×** hızlanma) seviyesine çıkarmıştır. Ancak INT8 (`tensor_bits=8`) ölçümünde son doğrusal projeksiyon katmanında (`MatMul`) `±0.0625` nicemleme kırpılması nedeniyle `Recall@1` **0.8438 → 0.7875** (-5.63 puan) gerilemiştir. Bunun üzerine `tidl_derle.py --tensor-bits 16` ile üretilen **16-bit TIDL** artefaktlarında FP32 ile **0.999999** kosinüs sadakati doğrulanmış (`model/tidl_derleme_raporu.json`) olup `sudo python3 olcum/calistir.py --takim fokus` son 16-bit NPU ölçümü tabloya eklenecektir.
 
 ## Demo videosu
 

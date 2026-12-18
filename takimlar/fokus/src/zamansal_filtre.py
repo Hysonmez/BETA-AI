@@ -148,55 +148,115 @@ class CiftHipotezDurumu:
     golge_agirlik: float
     golge_xy: tuple[float, float] | None
     yeniden_kilitlendi: bool
+    z_skor: float = 0.0
+    kilitli: bool = True
 
 
 class CiftHipotezliTakipci:
-    """Canlı kamera için Çift Hipotezli Yerel Kilitli Takipçi (Dual-Hypothesis Tracker).
+    """Canlı kamera için Z-Skorlu, Optik Akış Destekli Çift Hipotezli Yerel Kilitli Takipçi.
 
-    1) Aktif Hipotez (Yerel Kilit): Mevcut konumun yalnızca fiziksel olarak ulaşılabilir
-       yakın çevresinde (`yerel_yaricap`) arama yapar ve kare başına adımı sınırlar; böylece
-       tek karelik bulanıklık, ağaç örtüsü veya baskı çizgisi nedeniyle harita ötesine
-       fiziksel olarak imkânsız sıçramalar oluşmaz.
-    2) Arka Plan Gölge Hipotezi (Ağırlık Birikimli Yeniden Kilitlenme): Global en iyi eşleşme
-       uzak bir bölgede arka arkaya tutarlı bir küme oluşturursa gölge hipotezinin ağırlığı
-       birikir; yalnızca `golge_agirlik >= aktif_agirlik` olduğunda yeni bölgeye geçiş yapılır.
+    1) Z-Skoru ve Boş Kare Reddi: Gallery Whitening sonrası benzerlik dağılımının z-skorunu
+       kullanır; boş duvar/masa veya aşırı bulanık karelerde (`z < min_global_z`) yanlış
+       kilit oluşturmaz ve mevcut konumu bozmaz.
+    2) Optik Akış Hareket Kapısı: `hareket_px` (faz korelasyon) küçükken adım ve sönümlemeyi
+       daraltarak kamera sabitken oluşan harita titremesini yok eder.
+    3) Düzeltilmiş Çift Hipotez Kilit Ağırlığı: Uzak bir aday yerel eşleşmeyi belirgin
+       biçimde geçerken (`g_z > l_z + golge_z_farki`) aktif kilidi kesinlikle artırmaz;
+       yalnızca tutarlı gölge kümesi biriktiğinde temiz yeniden kilitlenme yapar.
     """
 
     def __init__(
         self,
         indeks: HaritaIndeksi,
-        yerel_yaricap: float = 240.0,
-        sigma_px: float = 115.0,
+        yerel_yaricap: float = 260.0,
+        sigma_px: float = 125.0,
         maks_adim_px: float = 48.0,
-        min_yerel_benzerlik: float = 0.45,
-        min_golge_benzerlik: float = 0.52,
-        golge_fark_esigi: float = 0.05,
+        min_global_z: float = 2.65,
+        min_ilk_kilit_z: float = 3.05,
+        min_yerel_z: float = 2.35,
+        min_golge_z: float = 3.25,
+        golge_z_farki: float = 0.55,
     ) -> None:
         self.indeks = indeks
         self.yerel_yaricap = float(yerel_yaricap)
         self.sigma_px = float(sigma_px)
         self.maks_adim_px = float(maks_adim_px)
-        self.min_yerel_benzerlik = float(min_yerel_benzerlik)
-        self.min_golge_benzerlik = float(min_golge_benzerlik)
-        self.golge_fark_esigi = float(golge_fark_esigi)
+        self.min_global_z = float(min_global_z)
+        self.min_ilk_kilit_z = float(min_ilk_kilit_z)
+        self.min_yerel_z = float(min_yerel_z)
+        self.min_golge_z = float(min_golge_z)
+        self.golge_z_farki = float(golge_z_farki)
         self.sifirla()
 
     def sifirla(self) -> None:
         self.aktif_xy: np.ndarray | None = None
-        self.aktif_agirlik: float = 8.0
+        self.aktif_agirlik: float = 0.0
         self.golge_xy: np.ndarray | None = None
         self.golge_agirlik: float = 0.0
 
-    def guncelle(self, sorgu_vektoru: np.ndarray) -> CiftHipotezDurumu:
+    def guncelle(
+        self,
+        sorgu_vektoru: np.ndarray,
+        hareket_px: float | None = None,
+    ) -> CiftHipotezDurumu:
         sims = self.indeks.tum_benzerlikler(sorgu_vektoru)
         koord = self.indeks.koordinatlar
-        g_idx = int(np.argmax(sims))
+        ort = float(np.mean(sims))
+        std = max(float(np.std(sims)), 1e-4)
+        zs = (sims - ort) / std
+
+        g_idx = int(np.argmax(zs))
         g_xy = koord[g_idx].copy()
         g_sim = float(sims[g_idx])
+        g_z = float(zs[g_idx])
+
+        # Boş duvar / aşırı bulanık karede yanlış kilit üretme ve mevcut kilidi bozma
+        if g_z < self.min_global_z:
+            if self.aktif_xy is None:
+                return CiftHipotezDurumu(
+                    x=float(self.indeks.harita_genislik * 0.5),
+                    y=float(self.indeks.harita_yukseklik * 0.5),
+                    ham_x=float(g_xy[0]),
+                    ham_y=float(g_xy[1]),
+                    benzerlik=g_sim,
+                    aktif_agirlik=0.0,
+                    golge_agirlik=0.0,
+                    golge_xy=None,
+                    yeniden_kilitlendi=False,
+                    z_skor=g_z,
+                    kilitli=False,
+                )
+            return CiftHipotezDurumu(
+                x=float(self.aktif_xy[0]),
+                y=float(self.aktif_xy[1]),
+                ham_x=float(g_xy[0]),
+                ham_y=float(g_xy[1]),
+                benzerlik=g_sim,
+                aktif_agirlik=self.aktif_agirlik,
+                golge_agirlik=self.golge_agirlik,
+                golge_xy=(float(self.golge_xy[0]), float(self.golge_xy[1])) if self.golge_xy is not None else None,
+                yeniden_kilitlendi=False,
+                z_skor=g_z,
+                kilitli=True,
+            )
 
         if self.aktif_xy is None:
+            if g_z < self.min_ilk_kilit_z:
+                return CiftHipotezDurumu(
+                    x=float(self.indeks.harita_genislik * 0.5),
+                    y=float(self.indeks.harita_yukseklik * 0.5),
+                    ham_x=float(g_xy[0]),
+                    ham_y=float(g_xy[1]),
+                    benzerlik=g_sim,
+                    aktif_agirlik=0.0,
+                    golge_agirlik=0.0,
+                    golge_xy=None,
+                    yeniden_kilitlendi=False,
+                    z_skor=g_z,
+                    kilitli=False,
+                )
             self.aktif_xy = g_xy.copy()
-            self.aktif_agirlik = 10.0
+            self.aktif_agirlik = 9.0
             return CiftHipotezDurumu(
                 x=float(self.aktif_xy[0]),
                 y=float(self.aktif_xy[1]),
@@ -207,55 +267,77 @@ class CiftHipotezliTakipci:
                 golge_agirlik=0.0,
                 golge_xy=None,
                 yeniden_kilitlendi=True,
+                z_skor=g_z,
+                kilitli=True,
             )
 
-        # 1) Aktif konumun fiziksel yakın çevresinde yerel arama
+        # 1) Aktif konumun fiziksel yakın çevresinde yerel arama (Z-skor + Gauss önceli)
         d_aktif = np.linalg.norm(koord - self.aktif_xy, axis=1)
         maske = d_aktif <= self.yerel_yaricap
         if not np.any(maske):
             maske = np.ones(len(koord), dtype=bool)
         idx_yerel = np.where(maske)[0]
         prior = np.exp(-0.5 * (d_aktif[idx_yerel] / self.sigma_px) ** 2)
-        skor = sims[idx_yerel] + 0.06 * prior
+        skor = zs[idx_yerel] + 0.35 * prior
         l_idx = int(idx_yerel[int(np.argmax(skor))])
         l_sim = float(sims[l_idx])
+        l_z = float(zs[l_idx])
 
         # Alt-karo yumuşak yerel merkez
         l_merkez = koord[l_idx]
         d_lm = np.linalg.norm(koord[idx_yerel] - l_merkez, axis=1)
         komsu = idx_yerel[d_lm <= 145.0]
-        ks = sims[komsu]
-        w = np.exp(12.0 * (ks - float(np.max(ks))))
+        kz = zs[komsu]
+        w = np.exp(2.2 * (kz - float(np.max(kz))))
         l_xy = (w[:, None] * koord[komsu]).sum(axis=0) / max(float(w.sum()), 1e-9)
 
-        if l_sim >= self.min_yerel_benzerlik:
-            delta = 0.45 * (l_xy - self.aktif_xy)
+        # Uzak bir aday yerel eşleşmeyi belirgin şekilde yeniyor mu?
+        g_uzaklik = float(np.linalg.norm(g_xy - self.aktif_xy))
+        uzak_kazaniyor = (
+            g_uzaklik > self.yerel_yaricap
+            and g_z > l_z + self.golge_z_farki
+            and g_z >= self.min_golge_z
+        )
+
+        if l_z >= self.min_yerel_z and not uzak_kazaniyor:
+            # Optik akış hareket büyüklüğüne göre dinamik yumuşatma ve adım sınırı
+            if hareket_px is not None:
+                if hareket_px < 1.2:
+                    alpha, maks_adim = 0.10, 12.0
+                elif hareket_px < 4.5:
+                    alpha, maks_adim = 0.35, 34.0
+                else:
+                    alpha, maks_adim = 0.55, 56.0
+            else:
+                alpha, maks_adim = 0.45, self.maks_adim_px
+
+            delta = alpha * (l_xy - self.aktif_xy)
             nrm = float(np.linalg.norm(delta))
-            if nrm > self.maks_adim_px:
-                delta = delta * (self.maks_adim_px / nrm)
+            if nrm > maks_adim:
+                delta = delta * (maks_adim / nrm)
             self.aktif_xy = self.aktif_xy + delta
-            self.aktif_agirlik = min(20.0, self.aktif_agirlik + 0.5 + max(0.0, l_sim - 0.55) * 1.5)
+            self.aktif_agirlik = min(18.0, self.aktif_agirlik + 0.55)
         else:
-            self.aktif_agirlik = max(5.0, self.aktif_agirlik - 0.35)
+            # Uzak aday kazanıyorsa veya yerel eşleşme zayıfsa aktif kilidi ASLA artırma; zayıflat
+            azalis = 0.55 if uzak_kazaniyor else 0.30
+            self.aktif_agirlik = max(4.5, self.aktif_agirlik - azalis)
 
         # 2) Arka plan gölge hipotezi: uzak bölgede tutarlı küme birikimi
         yeniden = False
-        g_uzaklik = float(np.linalg.norm(g_xy - self.aktif_xy))
-        if g_uzaklik > self.yerel_yaricap and g_sim > l_sim + self.golge_fark_esigi and g_sim >= self.min_golge_benzerlik:
+        if uzak_kazaniyor:
             if self.golge_xy is not None and float(np.linalg.norm(g_xy - self.golge_xy)) <= self.yerel_yaricap:
-                self.golge_xy = 0.7 * self.golge_xy + 0.3 * g_xy
-                self.golge_agirlik += 1.0 + max(0.0, g_sim - l_sim) * 3.5
-                self.aktif_agirlik = max(5.0, self.aktif_agirlik - 0.45)
+                self.golge_xy = 0.72 * self.golge_xy + 0.28 * g_xy
+                self.golge_agirlik += 1.0 + min(2.0, max(0.0, g_z - l_z)) * 0.9
             else:
-                if self.golge_agirlik > 2.0:
+                if self.golge_agirlik > 2.5:
                     self.golge_agirlik *= 0.65
                 else:
                     self.golge_xy = g_xy.copy()
                     self.golge_agirlik = 1.0
 
-            if self.golge_xy is not None and self.golge_agirlik >= self.aktif_agirlik:
+            if self.golge_xy is not None and self.golge_agirlik >= max(self.aktif_agirlik, 8.0):
                 self.aktif_xy = self.golge_xy.copy()
-                self.aktif_agirlik = 10.0
+                self.aktif_agirlik = 9.0
                 self.golge_xy = None
                 self.golge_agirlik = 0.0
                 yeniden = True
@@ -275,4 +357,6 @@ class CiftHipotezliTakipci:
             golge_agirlik=self.golge_agirlik,
             golge_xy=(float(self.golge_xy[0]), float(self.golge_xy[1])) if self.golge_xy is not None else None,
             yeniden_kilitlendi=yeniden,
+            z_skor=l_z if not yeniden else g_z,
+            kilitli=True,
         )

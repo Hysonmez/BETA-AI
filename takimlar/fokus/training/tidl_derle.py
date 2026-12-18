@@ -6,7 +6,7 @@ Kullanım (T3-GEM-O1 üzerinde root ve /opt/t3-edgeai-env yüklüyken):
         --onnx model/student_geoloc.onnx \
         --kalibrasyon-dizini model/kalibrasyon \
         --artefakt-dizini model/tidl_artifacts \
-        --tensor-bits 8"
+        --tensor-bits 16"
 
 Not: Kalibrasyon görüntüleri yalnızca eğitim/harita bölgesinden seçilir; test-seti/
 kesinlikle kalibrasyonda kullanılmaz (sıfır veri sızıntısı).
@@ -74,7 +74,7 @@ def main() -> int:
     ayristirici.add_argument("--onnx", type=Path, required=True)
     ayristirici.add_argument("--kalibrasyon-dizini", type=Path, required=True)
     ayristirici.add_argument("--artefakt-dizini", type=Path, default=Path("model/tidl_artifacts"))
-    ayristirici.add_argument("--tensor-bits", type=int, default=8, choices=[8, 16])
+    ayristirici.add_argument("--tensor-bits", type=int, default=16, choices=[8, 16])
     ayristirici.add_argument("--accuracy-level", type=int, default=1, choices=[0, 1])
     ayristirici.add_argument("--kalibrasyon-kare", type=int, default=24)
     ayristirici.add_argument("--debug-level", type=int, default=1)

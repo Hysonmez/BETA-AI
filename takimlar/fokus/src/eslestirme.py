@@ -34,6 +34,8 @@ class HaritaIndeksi:
         harita_genislik: int,
         harita_yukseklik: int,
         harita_adi: str = "uydu_haritasi",
+        beyazlatma: bool = True,
+        beyazlatma_eps: float = 0.003,
     ) -> None:
         self.vektorler = np.ascontiguousarray(l2_normalize(vektorler), dtype=np.float32)
         self.koordinatlar = np.ascontiguousarray(koordinatlar, dtype=np.float32)
@@ -42,6 +44,25 @@ class HaritaIndeksi:
         self.harita_genislik = int(harita_genislik)
         self.harita_yukseklik = int(harita_yukseklik)
         self.harita_adi = str(harita_adi)
+        self.beyazlatma_aktif = False
+        self._mu: np.ndarray | None = None
+        self._W: np.ndarray | None = None
+        self._arama_vektorleri = self.vektorler
+
+        # Referans harita galerisi üzerinde düzenlileştirilmiş PCA Beyazlatma (Gallery Whitening):
+        # Test/sorgu verisi kullanmadan gömme uzayındaki anizotropiyi (ortak zemin konisini) kaldırır.
+        if beyazlatma and self.vektorler.shape[0] >= 32:
+            mu = self.vektorler.mean(axis=0, keepdims=True).astype(np.float32)
+            merkezli = self.vektorler - mu
+            kov = (merkezli.T @ merkezli) / float(len(merkezli))
+            ozdeger, ozvektor = np.linalg.eigh(kov.astype(np.float64))
+            olcek = 1.0 / np.sqrt(np.maximum(ozdeger, 0.0) + float(beyazlatma_eps))
+            W = ((ozvektor * olcek[None, :]) @ ozvektor.T).astype(np.float32)
+            beyaz = l2_normalize(merkezli @ W)
+            self._mu = np.ascontiguousarray(mu.reshape(-1), dtype=np.float32)
+            self._W = np.ascontiguousarray(W, dtype=np.float32)
+            self._arama_vektorleri = np.ascontiguousarray(beyaz, dtype=np.float32)
+            self.beyazlatma_aktif = True
 
     @property
     def karo_sayisi(self) -> int:
@@ -84,9 +105,11 @@ class HaritaIndeksi:
             )
 
     def tum_benzerlikler(self, sorgu_vektoru: np.ndarray) -> np.ndarray:
-        """Tüm harita karolarıyla kosinüs benzerliğini tek bir matris çarpımıyla hesaplar."""
+        """Tüm harita karolarıyla (varsa PCA beyazlatmalı) kosinüs benzerliğini hesaplar."""
         sorgu = l2_normalize(np.asarray(sorgu_vektoru, dtype=np.float32).reshape(-1))
-        return self.vektorler @ sorgu
+        if self.beyazlatma_aktif and self._mu is not None and self._W is not None:
+            sorgu = l2_normalize((sorgu - self._mu) @ self._W)
+        return self._arama_vektorleri @ sorgu
 
     def eslestir(self, sorgu_vektoru: np.ndarray, top_k: int = 5) -> EslestirmeSonucu:
         """Global en yakın karo ve Top-K adaylarını 1 ms altında döndürür."""

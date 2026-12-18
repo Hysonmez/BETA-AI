@@ -177,9 +177,9 @@ def gorsel_panel_olustur(
     elif "aktif_agirlik" in bilgi:
         satirlar.append(
             (
-                f"Kilit: {bilgi['aktif_agirlik']:.1f}/20 | Aday: {bilgi.get('golge_agirlik', 0.0):.1f}",
+                f"Kilit: {bilgi['aktif_agirlik']:.1f}/18 | Aday: {bilgi.get('golge_agirlik', 0.0):.1f} | Z: {bilgi.get('z_skor', 0.0):.1f}",
                 (255, 210, 120),
-                0.46,
+                0.44,
                 1,
             )
         )
@@ -634,6 +634,8 @@ def main() -> int:
                 raise
 
         rota_gercek_izi: deque[tuple[float, float]] = deque(maxlen=400)
+        onceki_gri128: np.ndarray | None = None
+        hann_pencere = cv2.createHanningWindow((128, 128), cv2.CV_32F)
         try:
             while True:
                 with web_durumu.kilit:
@@ -643,6 +645,7 @@ def main() -> int:
                         iz_parcalari.clear()
                         iz_parcalari.append(deque(maxlen=250))
                         rota_gercek_izi.clear()
+                        onceki_gri128 = None
                         web_durumu.sifirla_istegi = False
                     aktif_mod = web_durumu.mod
                     aktif_zoom = web_durumu.zoom
@@ -744,30 +747,43 @@ def main() -> int:
                         break
                     kare_kirp = kare_ortadan_kirp(kare, zoom=aktif_zoom)
                     kare_model = renk_dengesi_uygula(kare_kirp, harita_ort, harita_std) if renk_aktif else kare_kirp
-                    # Hareket bulanıklığı (el sarsıntısı) kontrolü: aşırı bulanık karede konumu bozma
+                    # Hareket bulanıklığı (Laplacian), boş duvar/masa reddi (merkez kontrast) ve optik akış (<0.5 ms CPU)
                     gri = cv2.cvtColor(cv2.resize(kare_model, (224, 224), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY)
-                    netlik = float(cv2.Laplacian(gri, cv2.CV_64F).var())
+                    merkez_gri = gri[32:192, 32:192]
+                    netlik = float(cv2.Laplacian(merkez_gri, cv2.CV_64F).var())
+                    doku_std = float(merkez_gri.std())
+                    gri128 = cv2.resize(gri, (128, 128), interpolation=cv2.INTER_AREA).astype(np.float32)
+                    hareket_px = 5.0
+                    if onceki_gri128 is not None:
+                        (dx_opt, dy_opt), resp_opt = cv2.phaseCorrelate(onceki_gri128, gri128, hann_pencere)
+                        if resp_opt > 0.12:
+                            hareket_px = float(math.hypot(dx_opt, dy_opt))
+                    onceki_gri128 = gri128
+
                     vektor, ms = kodlayici.kodla(kare_model)
                     t_f = time.perf_counter()
-                    if netlik >= 18.0 or not filtre_izi:
-                        dur = takipci.guncelle(vektor)
+                    if doku_std >= 24.0 and netlik >= 18.0:
+                        dur = takipci.guncelle(vektor, hareket_px=hareket_px)
                         toplam_ms = ms + (time.perf_counter() - t_f) * 1000.0
-                        if dur.yeniden_kilitlendi and iz_parcalari[-1]:
-                            iz_parcalari.append(deque(maxlen=250))
-                            if len(iz_parcalari) > 8:
-                                iz_parcalari.pop(0)
-                        iz_parcalari[-1].append((dur.x, dur.y))
-                        filtre_izi.append((dur.x, dur.y))
+                        if dur.kilitli:
+                            if dur.yeniden_kilitlendi and iz_parcalari[-1]:
+                                iz_parcalari.append(deque(maxlen=250))
+                                if len(iz_parcalari) > 8:
+                                    iz_parcalari.pop(0)
+                            iz_parcalari[-1].append((dur.x, dur.y))
+                            filtre_izi.append((dur.x, dur.y))
                         son_fx, son_fy = dur.x, dur.y
                         son_hx, son_hy = dur.ham_x, dur.ham_y
                         son_benz = dur.benzerlik
                         son_ak, son_ga, son_gxy = dur.aktif_agirlik, dur.golge_agirlik, dur.golge_xy
+                        son_z = dur.z_skor
                     else:
                         toplam_ms = ms
-                        son_fx, son_fy = filtre_izi[-1]
+                        son_fx, son_fy = filtre_izi[-1] if filtre_izi else (harita_w * 0.5, harita_h * 0.5)
                         son_hx, son_hy = son_fx, son_fy
                         son_benz = 0.0
                         son_ak, son_ga, son_gxy = takipci.aktif_agirlik, takipci.golge_agirlik, None
+                        son_z = 0.0
 
                     panel = gorsel_panel_olustur(
                         kamera_karesi=kare_model,
@@ -787,6 +803,7 @@ def main() -> int:
                             "aktif_agirlik": son_ak,
                             "golge_agirlik": son_ga,
                             "golge_xy": son_gxy,
+                            "z_skor": son_z,
                             "iz_parcalari": iz_parcalari,
                             "zoom": aktif_zoom,
                         },
@@ -816,6 +833,7 @@ def main() -> int:
                         filtre_izi.clear()
                         iz_parcalari.clear()
                         iz_parcalari.append(deque(maxlen=250))
+                        onceki_gri128 = None
                     elif tus in (ord("+"), ord("=")):
                         with web_durumu.kilit:
                             web_durumu.zoom = min(3.5, round(web_durumu.zoom + 0.15, 2))
