@@ -58,19 +58,20 @@ Bu rapor, GemDenetim mimarisinin geliştirilme sürecinde **gerçek T3 Gemstone 
 
 ---
 
-## 3. Çoklu Endüstriyel Yüzey Kanıtı (3 Farklı Sektör · Stüdyo + Gerçek Fabrika Hattı)
+## 3. Çoklu Endüstriyel Yüzey Kanıtı (3 Farklı Sektör · `v1 → v3` ve `1×C7x → 2×C7x` Gerçek `o1-11` Ölçümleri)
 
-"Kodda kumaşa özel bir şey yoktur; yalnızca sağlam veri değişerek başka bir üretim hattına geçilir" iddiamızı **hiçbir kod satırı değiştirmeden**, hem ikinci bir laboratuvar yüzeyinde (**seramik karo — MVTec AD *tile***) hem de laboratuvar olmayan **gerçek bir elektrik komütatör fabrikasının canlı üretim hattından çekilmiş 3.335 görüntülük `KolektorSDD2`** (*Božič vd., Computers in Industry 2021*) veri setinde gerçek **`o1-05` / `o1-10`** C7x+MMA donanımında doğruladık:
+Hem "kodda kumaşa özel bir şey yoktur" iddiasını hem de **`v3` (Paralel A53 CIE-Lab + Çift-C7x) kazanımının halıya rastgele denk gelmediğini** kanıtlamak için, **hiçbir kod satırı ve hiçbir hiperparametre (`ksize=7, w=0,50`) değiştirmeden** üç farklı sektörde (toplam **1.238 gerçek test görüntüsü**) gerçek `T3 Gemstone O1` (`o1-11`, `TIDLExecutionProvider`, INT8, 22/22 düğüm C7x+MMA) üzerinde aynı 2×2 matrisi ölçtük. Seramik (*tile*) ve fabrika metal (*KolektorSDD2*) setlerinde CIE-Lab kolu yalnızca **12 sağlam eğitim görüntüsünden** (sıfır test verisi, sıfır ayar) oturtulmuştur:
 
-| Endüstriyel Yüzey / Ortam | Eğitim (Yalnız Sağlam) | Test Örnekleri | FP32 AUROC | **Gerçek O1 INT8 AUROC** | **AP** | **F1 / Doğruluk** | **Yanlış Alarm** | **FPS (Model ms)** | **C7x+MMA** |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **1. Tekstil (*MVTec carpet*, stüdyo)** | 250 + 30 | 117 *(5 kusur türü)* | 0,9920 | **0,9926** | 0,9973 | **0,959** / %94,0 | **0/28 (%0,0)** | **13,26** (71,3 ms) | **22/22** |
-| **2. Seramik Karo (*MVTec tile*, stüdyo)** | 200 + 30 | 117 *(5 kusur türü)* | 0,9986 | **0,9921** | 0,9971 | **0,950** / %93,2 | **0/33 (%0,0)** | **13,19** (71,4 ms) | **22/22** |
-| **3. Metal Komütatör (*KolektorSDD2*, gerçek fabrika hattı)** | 1.935 + 150 | **1.004** *(894 sağlam + 110 kusurlu)* | 0,9564 *(1×1: 0,9617)* | **0,9435** | 0,7651 | 0,672 / **%91,9** | %6,0 *(esik %99)* | **13,66** (71,3 ms) | **22/22** |
+| Endüstriyel Yüzey / Ortam (Test Örneği) | `v1` INT8 AUROC / AP / F1 | **`v3` (`+A53 Lab`) AUROC / AP / F1** | `v1 → v3` Değişim | Yanlış Alarm (`v1` / `v3`) | `1×C7x` FPS (`v3`) | **`2×C7x` FPS (`v1` / `v3`)** |
+|---|---:|---:|---|---:|---:|---:|
+| **1. Tekstil (*MVTec carpet*, 117 test)** | `0,9926` / `0,9973` / `0,959` | **`1,0000` / `1,0000` / `0,994`** | **AUROC +0,0074 · F1 +0,035** *(Renk 14/19→19/19)* | `%0,0` / **`%0,0`** (0/28) | `13,09` | `22,53` / **`22,62`** (+%73) |
+| **2. Seramik Karo (*MVTec tile*, 117 test)** | `0,9921` / `0,9971` / `0,950` | **`0,9968` / `0,9988` / `0,969`** | **AUROC +0,0047 (-%60 hata!) · F1 +0,019** | `%0,0` / **`%0,0`** (0/33) | `13,05` | `22,43` / **`22,34`** (+%71) |
+| **3. Metal Komütatör (*KolektorSDD2*, 1.004 gerçek fabrika)** | `0,9413` / `0,7948` / `0,719` | `0,9397` / **`0,8136`** / **`0,724`** | **AP +0,0188 · F1 +0,005** *(AUROC −0,0016)* | `%3,2` / `%3,5` | `13,44` | `23,42` / **`23,93`** (+%78) |
 
-**Şeffaf mühendislik yorumu:**
-- Laboratuvar ortamındaki tekstil (`0,9926`) ve seramik (`0,9921`) yüzeylerde INT8 nicemleme sıfıra yakın kayıpla çalışırken, gerçek üretim hattı gürültüsü, metal parlamaları ve 2–5 piksellik mikro çizikler içeren **1.004 görüntülük `KolektorSDD2`** setinde hiçbir kusur etiketi kullanmadan **0,9435 gerçek donanım INT8 AUROC** ve **%91,9 doğruluk** elde edilmiştir (`13,66 FPS`, `285 MB` RAM, `45,9 °C`).
-- `KolektorSDD2`'de FP32→INT8 arası `-0,0129` AUROC farkı ve `1×1` (`0,9617`) > `3×3` (`0,9564`) ilişkisi, çok ince metal çiziklerde yüksek dinamik aralıklı (veya 1×1 tepe duyarlı) skorlamanın neden önemli olduğunu gerçek fabrika verisiyle ortaya koymaktadır.
+**Şeffaf ve nesnel mühendislik yorumu:**
+- **Rastgelelik iddiasını çürüten çapraz-sektör kanıtı:** Halı için sentetik doğrulama setinden seçilen aynı `ksize=7, w=0,50` parametreleri **hiç değiştirilmeden** seramik karoya (*MVTec tile*, yalnızca 12 sağlam eğitim görüntüsü) uygulandığında gerçek `o1-11` INT8 donanımında AUROC `0,9921 → 0,9968` (kalan hatada **%59,5 azalma**), F1 `0,950 → 0,969`, yakalama `%90,5 → %94,1` yükselirken yanlış alarm **`0/33 (%0,0)`** olarak kaldı.
+- **Gerçek fabrika hattında fiziksel sınır analizi (*KolektorSDD2*, 1.004 görüntü):** Renkli yüzey lekelerinden ziyade koyu gri metal yüzeydeki 2–5 piksellik parlak mikro çiziklerden ve değişken fabrika yansımalarından oluşan `KolektorSDD2`'de, sınıf dengesizliği (894 sağlam / 110 kusurlu) altında endüstriyel açıdan en anlamlı metrikler olan **Ortalama Kesinlik (AP) `+0,0188`** (`0,7948 → 0,8136`) ve **F1 `+0,0051`** (`0,7189 → 0,7240`, Recall `%70,9 → %72,7`) yükseldi; buna karşılık yalnızca 12 normal görüntüden oturtulan renk kolu metalik parlamalar nedeniyle AUROC'ta `−0,0016` (`0,9413 → 0,9397`) ihmal edilebilir bir fark üretti. Bu sonuç, CIE-Lab kolunun **renk/ton ve yüzey lekesi içeren sektörlerde** (tekstil, seramik, boyalı yüzey) en güçlü kazancı sağladığını, saf gri metal mikro çiziklerinde ise AP'yi artırdığını dürüstçe ortaya koyar.
+- **1.238 görüntüde tekrarlanan çift-C7x ve sıfır gecikme kanıtı:** Üç sektörün tamamında `2×C7x` (`core_number=1 & 2`) paralel hattı **`22,34–23,93 FPS`** (+%71–%78 gerçek hızlanma) üretti; 1.004 fabrika görüntüsünün tamamı yalnızca **`41,95 sn`** içinde (`51,0 °C` SoC, `14/14` DMA temiz) işlendi ve `2×C7x v3` (`23,93 FPS`) ile `2×C7x v1` (`23,42 FPS`) arasında **sıfır CIE-Lab gecikme kaybı** doğrulandı.
 
 ---
 
