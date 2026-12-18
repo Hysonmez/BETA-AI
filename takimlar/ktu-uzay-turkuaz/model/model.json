@@ -1,0 +1,26 @@
+{
+  "version": "teacher-rand-320",
+  "onnx": "feature_net.onnx",
+  "artifacts": "artifacts",
+  "input_size": 320,
+  "emb_dim": 128,
+  "map_size": 40,
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "tidl_tools": "AM67A",
+  "tensor_bits": 8,
+  "calibration_images": 20,
+  "subgraphs": 1,
+  "allowed_nodes": 102,
+  "onnx_nodes": 103,
+  "network": "WideResNet50-2 (ImageNet, no training) stem..layer3, 3x3 avg, layer2 + up(layer3) -> fixed random 1536->128 projection as 1x1 conv; input 320x320 -> 40x40x128",
+  "selection": "input size chosen on held-out VisA (candle, cashew, pcb4), PC float, novelty, bank 4096: AUROC@10 256 0.941, 320 0.952, 384 0.952"
+}
