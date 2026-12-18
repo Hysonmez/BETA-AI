@@ -13,6 +13,7 @@ from saglik import Camera
 from referans import EmptyReference, ReferenceError
 from yuzey import Surface, SurfaceTracker
 from benek import PatternStart
+from serit import BandSurface
 from sureklilik import LineSupport
 from dogrulama import BoundaryTracker
 from optik import OpticalCNN
@@ -80,8 +81,10 @@ class Handler(BaseHTTPRequestHandler):
             if phase not in ('off','start','collect','active') or (phase!='off' and source=='sample'):
                 raise ValueError('Referans modu')
             method = cfg.get('method', 'v42')
-            if method not in ('v42','v5','v51') or (method!='v42' and phase=='off'):
+            if method not in ('v42','v5','v51','v57') or (method!='v42' and phase=='off'):
                 raise ValueError('Yöntem ve kalibrasyon uyuşmuyor')
+            if method == 'v57' and source != 'file':
+                raise ValueError('Hızlı başlangıç yalnızca video dosyaları içindir')
             key = (int(cfg['id']),span,limit,source,method)
             raw = np.frombuffer(self.rfile.read(size),dtype=np.uint8)
             rgb = raw.reshape(192,160,3) if size == SMALL else raw.reshape(288,320,4)[:,:,:3]
@@ -98,8 +101,8 @@ class Handler(BaseHTTPRequestHandler):
                         streams.pop(next(iter(streams)))
                     root = getattr(self.server,'record',None)
                     recorder = Recorder(root,source) if root else None
-                    if method in ('v5','v51'):
-                        ref = PatternStart() if method=='v51' else Surface()
+                    if method in ('v5','v51','v57'):
+                        ref = {'v51': PatternStart, 'v57': BandSurface, 'v5': Surface}[method]()
                         tracker = SurfaceTracker(limit)
                     else:
                         ref = EmptyReference() if phase=='start' else None
@@ -134,7 +137,7 @@ class Handler(BaseHTTPRequestHandler):
                     r = track.update(t,*obs)
                     r.update(ref=phase)
                 r['method'] = method if ref else 'standard'
-                if method in ('v5','v51') and not collecting:
+                if method in ('v5','v51','v57') and not collecting:
                     r['surface'] = ref.info
                     r['ek_cm'] = support.observe(rgb,r,span,t,ref.info)
                 r.update(ms=round((time.perf_counter()-start)*1000,2),

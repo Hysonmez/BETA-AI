@@ -153,6 +153,13 @@ def score(files,output,mode,kind,rehearsal=None):
     for name,obj in [('ortam',env),('sonuc',results)]:
         (output/(name+'.json')).write_text(json.dumps(obj,ensure_ascii=False,indent=2,
                                                       allow_nan=False)+'\n',encoding='utf-8')
+    # A development replay has its own labels, denominator and trace.
+    # Reuse the live session after standard metrics have been finalized.
+    if kind == 'yapay' and files and hasattr(detector, 'infer'):
+        field = files[0].parent.parent/'gercek'
+        if files[0].parent.name in ('yapay', 'ek') and (field/'a3k.npz').exists():
+            from saha import run as run_field
+            run_field(field, output/'gercek', detector)
     print(json.dumps(results,indent=2))
     return results
 

@@ -1,10 +1,18 @@
-# Bahrirota AQUA V5.6
+# Bahrirota AQUA V5.7
 
 **bahriyazılım** · T3 Gemstone Challenge 1 · Edge AI
 
 **Sintinedeki su yükselirken ne kadar önce haber verebiliriz?** AQUA, sabit kamera görüntüsündeki su çizgisini izler. Seviye, yükselme hızı ve hız korunursa deney eşiğine kalan süreyi gösterir.
 
-Kontrollü üç dolumda ilk ön uyarı, cetveldeki yaklaşık geçişten **7–15,2 saniye önce** geldi. Bunlar geliştirme gözlemleridir. Açık test seti yedi yapay diziden oluşur. Gerçek ortamda güvenilirlik henüz doğrulanmadı.
+Kontrollü üç dolumda ilk ön uyarı, cetveldeki yaklaşık geçişten **7–15,2 saniye önce** geldi. Bunlar geliştirme gözlemleridir. Açık pakette yedi yapay dizi ve ayrıca tek bir gerçek dolumun anonim kesiti bulunur. Gerçek ortamda güvenilirlik henüz doğrulanmadı.
+
+### Gerçek dolumu kendi bilgisayarınızda tekrarlayın
+
+![AQUA ile cetvel ölçümlerinin karşılaştırması](docs/a3k/dolum.svg)
+
+Boş kapla başlayan iki aşamalı dolumda **40,0 sn’de ön uyarı** geldi. Cetveldeki 12 cm geçişi yaklaşık 49–51 sn arasındaydı. Eşik bildirimi 53,6 sn’de geldi. Mac CPU’da aynı 42 görsel etikette ±0,5 cm isabeti yeni optik düzeltmeyle 39’dan 42’ye çıktı. Bu kesitte ağ kapalıyken de 42 isabet var. Tek çekimdeki geliştirme ölçümü bağımsız saha başarısını göstermiyor.
+
+Takım klasöründe `python3 -B src/saha.py --motor cpu --out sonuclar-a3k` komutuyla dört yöntemi karşılaştırın. [Cetvel görüntüleri, sonuçlar ve sınırlamalar](docs/a3k/README.md) · [Girdi ve etiketler](test-seti/gercek)
 
 [Gerçek görüntü deneyi](docs/o1-03-v56/README.md) · [V5.5 gölge geçişi](docs/o1-03-v55/README.md) · [V5.4 renkli gölge ve su karşılaştırması](docs/o1-03-v54/README.md) · [V5.3 renkli gölge ölçümleri](docs/o1-03-v53/README.md) · [V5.2 gölge ve yansıma sınamaları](docs/o1-03-v52/README.md) · [V5.1 referanslı deneyler](docs/o1-03/README.md) · [Kartta çalıştırma](KART.md) · [Deney kılavuzu](docs/v51.md) · [Test seti](test-seti/README.md)
 
@@ -58,6 +66,7 @@ Panel için [tünel ve bağlantı](KART.md) adımlarını izleyin. Mac’te ayr�
 | Başlangıç | Koşul | İşlev |
 |---|---|---|
 | Standart | Önceden alınmış referans yok | Optik filtre, CNN ve zamansal takip. Yarışma betiği bu yolu ölçer. |
+| Boş kap · Hızlı başlangıç | Video dosyası, ilk saniye kuru ve sabit | İlk 10 kare 10 Hz, ardından 5 Hz. Benekli fonda sabit parlak şeridin örtülmesini kontrol eder. |
 | Boş kap | İlk 5 saniye kuru ve sabit | Kuru görüntüye göre değişim ve ağ çıktısını birleştirir. |
 | Benekli fon · Kısmen dolu | Su alt yarıda, üst desen sabit | İlk 10 karede desen referansı alır. Hareket başlayana kadar okuma gelmeyebilir. |
 
@@ -81,7 +90,7 @@ Gerçek çekimde düzeneğe uygun **Boş kapla başlat** veya **Benekli fon · K
 - **Eğitim verisi** — Takımın ürettiği 1.500 yapay görüntü. Su çizgisi, eğim, bulanıklık, gölge, örtülme ve çizgisiz örnekler programla oluşturuldu. Satır hedefleri görüntü geometrisinden elde edildi. Hazır model veya haricî veri seti kullanılmadı.
 - **Eğitim süreci** — CPU üzerinde PyTorch ile 18 dönem. Veri tohumu 371, ağırlık tohumu 37. Toplam eğitim süresi kaydedilmedi. [Günlük](docs/cnn-egitim.txt) ve [yeniden üretme adımları](docs/deney.md).
 - **Biçim ve hızlandırıcı** — ONNX ve [TIDL8 çıktıları](model/tidl8/). AM67A için TI 11.0 araçları ve 40 yapay eğitim örneğiyle kalibrasyon yapıldı. [Derleyici](docs/derleme.txt) dokuz düğümün tamamını tek C7x alt grafiğine aktardı. Tensör oluşturma, çizgi uydurma, referans karşılaştırması, takip ve alarm CPU’da kalır. [CPU modeli](model/aquanet.onnx) aynı ağın kayan noktalı sürümüdür.
-- **Test verisi** — [Yedi etiketli NPZ dizisi](test-seti/README.md), 5 Hz, 500 yapay kare. İlk dört dizi geliştirme sırasında görüldü. Üç ek dizi ağ sabitlendikten sonra üretildi. Eğitim ve kalibrasyonda bu set kullanılmadı. Optik filtre geliştirilirken bu yedi dizi incelendi. Beş özel video dosyası GitHub paketinin dışındadır.
+- **Test verisi** — [Yedi etiketli NPZ dizisi](test-seti/README.md), 5 Hz, 500 yapay kare. İlk dört dizi geliştirme sırasında görüldü. Üç ek dizi ağ sabitlendikten sonra üretildi. Eğitim ve kalibrasyonda bu set kullanılmadı. Optik filtre geliştirilirken bu yedi dizi incelendi. Orijinal videolar pakete dahil edilmedi. A3’ün anonim kısa kesiti ayrı bir geliştirme deneyi olarak çalışır ve ana puana katılmaz.
 
 ## Sonuçlar
 

@@ -1,0 +1,346 @@
+{
+  "normal": {
+    "v5": {
+      "olcum": 349,
+      "okuma": 323,
+      "etiket": 42,
+      "etikette_okuma": 42,
+      "isabet_05cm": 39,
+      "isabet_03cm": 35,
+      "mae_cm": 0.1807,
+      "p95_cm": 0.5508,
+      "duraklama_kare": 51,
+      "duraklamada_uyari": 0,
+      "duzeltme_kare": 0,
+      "ilk_on_uyari_sn": 40.0,
+      "ilk_esik_sn": 53.6,
+      "on_uyari_avansi_sn": [
+        9.0,
+        11.0
+      ],
+      "esik_gecikmesi_sn": [
+        2.6,
+        4.6
+      ]
+    },
+    "v57": {
+      "olcum": 349,
+      "okuma": 323,
+      "etiket": 42,
+      "etikette_okuma": 42,
+      "isabet_05cm": 42,
+      "isabet_03cm": 39,
+      "mae_cm": 0.138,
+      "p95_cm": 0.3092,
+      "duraklama_kare": 51,
+      "duraklamada_uyari": 0,
+      "duzeltme_kare": 16,
+      "ilk_on_uyari_sn": 40.0,
+      "ilk_esik_sn": 53.6,
+      "on_uyari_avansi_sn": [
+        9.0,
+        11.0
+      ],
+      "esik_gecikmesi_sn": [
+        2.6,
+        4.6
+      ]
+    }
+  },
+  "isik+": {
+    "v5": {
+      "olcum": 349,
+      "okuma": 323,
+      "etiket": 42,
+      "etikette_okuma": 42,
+      "isabet_05cm": 39,
+      "isabet_03cm": 35,
+      "mae_cm": 0.181,
+      "p95_cm": 0.5508,
+      "duraklama_kare": 51,
+      "duraklamada_uyari": 0,
+      "duzeltme_kare": 0,
+      "ilk_on_uyari_sn": 40.0,
+      "ilk_esik_sn": 53.6,
+      "on_uyari_avansi_sn": [
+        9.0,
+        11.0
+      ],
+      "esik_gecikmesi_sn": [
+        2.6,
+        4.6
+      ]
+    },
+    "v57": {
+      "olcum": 349,
+      "okuma": 323,
+      "etiket": 42,
+      "etikette_okuma": 42,
+      "isabet_05cm": 42,
+      "isabet_03cm": 39,
+      "mae_cm": 0.1383,
+      "p95_cm": 0.3092,
+      "duraklama_kare": 51,
+      "duraklamada_uyari": 0,
+      "duzeltme_kare": 16,
+      "ilk_on_uyari_sn": 40.0,
+      "ilk_esik_sn": 53.6,
+      "on_uyari_avansi_sn": [
+        9.0,
+        11.0
+      ],
+      "esik_gecikmesi_sn": [
+        2.6,
+        4.6
+      ]
+    }
+  },
+  "isik-": {
+    "v5": {
+      "olcum": 349,
+      "okuma": 323,
+      "etiket": 42,
+      "etikette_okuma": 42,
+      "isabet_05cm": 39,
+      "isabet_03cm": 35,
+      "mae_cm": 0.181,
+      "p95_cm": 0.5508,
+      "duraklama_kare": 51,
+      "duraklamada_uyari": 0,
+      "duzeltme_kare": 0,
+      "ilk_on_uyari_sn": 40.0,
+      "ilk_esik_sn": 53.6,
+      "on_uyari_avansi_sn": [
+        9.0,
+        11.0
+      ],
+      "esik_gecikmesi_sn": [
+        2.6,
+        4.6
+      ]
+    },
+    "v57": {
+      "olcum": 349,
+      "okuma": 323,
+      "etiket": 42,
+      "etikette_okuma": 42,
+      "isabet_05cm": 39,
+      "isabet_03cm": 35,
+      "mae_cm": 0.181,
+      "p95_cm": 0.5508,
+      "duraklama_kare": 51,
+      "duraklamada_uyari": 0,
+      "duzeltme_kare": 0,
+      "ilk_on_uyari_sn": 40.0,
+      "ilk_esik_sn": 53.6,
+      "on_uyari_avansi_sn": [
+        9.0,
+        11.0
+      ],
+      "esik_gecikmesi_sn": [
+        2.6,
+        4.6
+      ]
+    }
+  },
+  "y+": {
+    "v5": {
+      "olcum": 349,
+      "okuma": 323,
+      "etiket": 42,
+      "etikette_okuma": 42,
+      "isabet_05cm": 39,
+      "isabet_03cm": 35,
+      "mae_cm": 0.1807,
+      "p95_cm": 0.5508,
+      "duraklama_kare": 51,
+      "duraklamada_uyari": 0,
+      "duzeltme_kare": 0,
+      "ilk_on_uyari_sn": 40.0,
+      "ilk_esik_sn": 53.6,
+      "on_uyari_avansi_sn": [
+        9.0,
+        11.0
+      ],
+      "esik_gecikmesi_sn": [
+        2.6,
+        4.6
+      ]
+    },
+    "v57": {
+      "olcum": 349,
+      "okuma": 323,
+      "etiket": 42,
+      "etikette_okuma": 42,
+      "isabet_05cm": 42,
+      "isabet_03cm": 39,
+      "mae_cm": 0.138,
+      "p95_cm": 0.3092,
+      "duraklama_kare": 51,
+      "duraklamada_uyari": 0,
+      "duzeltme_kare": 16,
+      "ilk_on_uyari_sn": 40.0,
+      "ilk_esik_sn": 53.6,
+      "on_uyari_avansi_sn": [
+        9.0,
+        11.0
+      ],
+      "esik_gecikmesi_sn": [
+        2.6,
+        4.6
+      ]
+    }
+  },
+  "y-": {
+    "v5": {
+      "olcum": 349,
+      "okuma": 323,
+      "etiket": 42,
+      "etikette_okuma": 42,
+      "isabet_05cm": 39,
+      "isabet_03cm": 35,
+      "mae_cm": 0.1807,
+      "p95_cm": 0.5508,
+      "duraklama_kare": 51,
+      "duraklamada_uyari": 0,
+      "duzeltme_kare": 0,
+      "ilk_on_uyari_sn": 40.0,
+      "ilk_esik_sn": 53.6,
+      "on_uyari_avansi_sn": [
+        9.0,
+        11.0
+      ],
+      "esik_gecikmesi_sn": [
+        2.6,
+        4.6
+      ]
+    },
+    "v57": {
+      "olcum": 349,
+      "okuma": 323,
+      "etiket": 42,
+      "etikette_okuma": 42,
+      "isabet_05cm": 42,
+      "isabet_03cm": 39,
+      "mae_cm": 0.138,
+      "p95_cm": 0.3092,
+      "duraklama_kare": 51,
+      "duraklamada_uyari": 0,
+      "duzeltme_kare": 16,
+      "ilk_on_uyari_sn": 40.0,
+      "ilk_esik_sn": 53.6,
+      "on_uyari_avansi_sn": [
+        9.0,
+        11.0
+      ],
+      "esik_gecikmesi_sn": [
+        2.6,
+        4.6
+      ]
+    }
+  },
+  "kayip": {
+    "v5": {
+      "olcum": 279,
+      "okuma": 256,
+      "etiket": 42,
+      "etikette_okuma": 42,
+      "isabet_05cm": 37,
+      "isabet_03cm": 32,
+      "mae_cm": 0.236,
+      "p95_cm": 0.6375,
+      "duraklama_kare": 41,
+      "duraklamada_uyari": 0,
+      "duzeltme_kare": 0,
+      "ilk_on_uyari_sn": 40.0,
+      "ilk_esik_sn": 53.6,
+      "on_uyari_avansi_sn": [
+        9.0,
+        11.0
+      ],
+      "esik_gecikmesi_sn": [
+        2.6,
+        4.6
+      ]
+    },
+    "v57": {
+      "olcum": 279,
+      "okuma": 256,
+      "etiket": 42,
+      "etikette_okuma": 42,
+      "isabet_05cm": 42,
+      "isabet_03cm": 39,
+      "mae_cm": 0.1489,
+      "p95_cm": 0.3087,
+      "duraklama_kare": 41,
+      "duraklamada_uyari": 0,
+      "duzeltme_kare": 13,
+      "ilk_on_uyari_sn": 40.0,
+      "ilk_esik_sn": 53.6,
+      "on_uyari_avansi_sn": [
+        9.0,
+        11.0
+      ],
+      "esik_gecikmesi_sn": [
+        2.6,
+        4.6
+      ]
+    }
+  },
+  "bulanık": {
+    "v5": {
+      "olcum": 349,
+      "okuma": 322,
+      "etiket": 42,
+      "etikette_okuma": 42,
+      "isabet_05cm": 39,
+      "isabet_03cm": 36,
+      "mae_cm": 0.1743,
+      "p95_cm": 0.5643,
+      "duraklama_kare": 51,
+      "duraklamada_uyari": 0,
+      "duzeltme_kare": 0,
+      "ilk_on_uyari_sn": 40.0,
+      "ilk_esik_sn": 50.8,
+      "on_uyari_avansi_sn": [
+        9.0,
+        11.0
+      ],
+      "esik_gecikmesi_sn": [
+        -0.2,
+        1.8
+      ]
+    },
+    "v57": {
+      "olcum": 349,
+      "okuma": 322,
+      "etiket": 42,
+      "etikette_okuma": 42,
+      "isabet_05cm": 42,
+      "isabet_03cm": 39,
+      "mae_cm": 0.1293,
+      "p95_cm": 0.3036,
+      "duraklama_kare": 51,
+      "duraklamada_uyari": 0,
+      "duzeltme_kare": 12,
+      "ilk_on_uyari_sn": 40.0,
+      "ilk_esik_sn": 50.8,
+      "on_uyari_avansi_sn": [
+        9.0,
+        11.0
+      ],
+      "esik_gecikmesi_sn": [
+        -0.2,
+        1.8
+      ]
+    }
+  },
+  "5hz": {
+    "v5": {
+      "hata": "İlk beş saniyede sabit boş kap bulunamadı."
+    },
+    "v57": {
+      "hata": "İlk beş saniyede sabit boş kap bulunamadı."
+    }
+  }
+}

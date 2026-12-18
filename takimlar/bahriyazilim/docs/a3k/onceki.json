@@ -1,0 +1,89 @@
+{
+  "a1": {
+    "v5": {
+      "olcum": 257,
+      "okuma": 0,
+      "duzeltme": 0,
+      "ilk": {
+        "near": null,
+        "limit": null
+      }
+    },
+    "v57": {
+      "olcum": 257,
+      "okuma": 0,
+      "duzeltme": 0,
+      "ilk": {
+        "near": null,
+        "limit": null
+      }
+    },
+    "agsiz": {
+      "olcum": 257,
+      "okuma": 0,
+      "duzeltme": 0,
+      "ilk": {
+        "near": null,
+        "limit": null
+      }
+    }
+  },
+  "a2": {
+    "v5": {
+      "olcum": 501,
+      "okuma": 441,
+      "duzeltme": 0,
+      "ilk": {
+        "near": 62.8,
+        "limit": 78.0
+      }
+    },
+    "v57": {
+      "olcum": 501,
+      "okuma": 441,
+      "duzeltme": 0,
+      "ilk": {
+        "near": 62.8,
+        "limit": 78.0
+      }
+    },
+    "agsiz": {
+      "olcum": 501,
+      "okuma": 441,
+      "duzeltme": 0,
+      "ilk": {
+        "near": 62.8,
+        "limit": 77.6
+      }
+    }
+  },
+  "a3": {
+    "v5": {
+      "olcum": 446,
+      "okuma": 358,
+      "duzeltme": 0,
+      "ilk": {
+        "near": 53.4,
+        "limit": 63.6
+      }
+    },
+    "v57": {
+      "olcum": 446,
+      "okuma": 358,
+      "duzeltme": 42,
+      "ilk": {
+        "near": 53.4,
+        "limit": 63.6
+      }
+    },
+    "agsiz": {
+      "olcum": 446,
+      "okuma": 357,
+      "duzeltme": 42,
+      "ilk": {
+        "near": 53.4,
+        "limit": 66.6
+      }
+    }
+  }
+}

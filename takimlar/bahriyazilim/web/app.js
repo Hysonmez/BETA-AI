@@ -42,6 +42,8 @@ function dryState(phase, message){
  $('dryPanel').dataset.phase=phase;
  $('dry').disabled=!ready||!boxNow||mode==='sample'||phase==='collect'||phase==='start';
  $('classic').disabled=$('partial').disabled=$('dry').disabled;
+ $('quick').hidden=mode!=='file';
+ $('quick').disabled=mode!=='file'||$('dry').disabled;
  $('dryClear').disabled=phase==='off';
  $('dryInfo').textContent=message||'Boş kap için ilk 5 saniye kuru olmalı. Kısmen dolu modunda su alt yarıda, üst benekler sabit ve görünür olmalı.';
 }
@@ -202,7 +204,7 @@ async function step(){
   const r=await res.json();r.rtt=performance.now()-begin;
   if(id!==key)return;
   if(r.calibration){
-   const label=method==='v51'?'Üst desen':method==='v5'?'Boş kap':'V4.2';
+   const label=method==='v57'?'Hızlı başlangıç':method==='v51'?'Üst desen':method==='v5'?'Boş kap':'V4.2';
    dryState(r.ref,label+' · '+(r.ref==='active'?'10/10 kare sabitlendi. Ölçüm başladı.':r.calibration+'/10 kare. Kabı ve kamerayı oynatma.'));
    clock(t);overlay();
   }else{
@@ -216,7 +218,7 @@ async function step(){
   $('save').disabled=false;
   }
   if(seekFile){
-   fileT=Math.round((t+.2)*5)/5;
+   fileT=method==='v57' && t<1 ? Math.round((t+.1)*10)/10 : Math.round((t+.2)*5)/5;
    if(fileT>=video.duration-.0001){if(!data.length)fail('Video çok kısa. Referanstan sonra ölçüm karesi gerekli.');
     else{pause();$('hint').textContent='Oynatma tamamlandı. CSV kaydını indirebilirsin.'}}
   }
@@ -225,7 +227,7 @@ async function step(){
    if(sampleT>24){pause();$('hint').textContent='Yapay deney bitti. Kaydı indirebilir veya baştan oynatabilirsin.'}
   }
  }catch(e){if(id===key)fail('Görüntü veya yerel sunucu bağlantısı kesildi.')}
- finally{busy=false;if(running) {clearTimeout(timer);timer=setTimeout(step,Math.max(0,200-(performance.now()-start)))}}
+ finally{busy=false;if(running) {clearTimeout(timer);timer=setTimeout(step,Math.max(0,(method==='v57' && fileT<=1 ? 100 : 200)-(performance.now()-start)))}}
 }
 async function play(){
  if(running){pause();return}
@@ -332,7 +334,7 @@ $('metadata').onchange=async e=>{
 async function startReference(version){
  if(!ready||!boxNow||mode==='sample'||!settings())return;
  const partial=version==='v51';
- const question=partial?'Su seviyesi alt yarıda ve üstteki benekler görünür mü? İlk 10 karede kamera sabit olmalı. Panel geçmişi temizlenecek.':mode==='file'?'İlk 5 saniye tamamen boş mu? Video başa sarılacak ve panel geçmişi temizlenecek.':'Kap şu anda tamamen boş mu? Panel geçmişi temizlenecek. Onaydan sonra 5 saniye boş tut.';
+ const question=version==='v57'?'İlk saniyede kap boş ve kamera sabit mi? İlk saniyeden 10 kare alınır. Sonraki ölçümler 5 Hz hızındadır. Video başa sarılır ve panel geçmişi temizlenir.':partial?'Su seviyesi alt yarıda ve üstteki benekler görünür mü? İlk 10 karede kamera sabit olmalı. Panel geçmişi temizlenecek.':mode==='file'?'İlk 5 saniye tamamen boş mu? Video başa sarılacak ve panel geçmişi temizlenecek.':'Kap şu anda tamamen boş mu? Panel geçmişi temizlenecek. Onaydan sonra 5 saniye boş tut.';
  if(!confirm(question))return;
  const token=sourceID;
  await rewind();
@@ -343,6 +345,7 @@ async function startReference(version){
  await play();
 };
 $('dry').onclick=()=>startReference('v5');
+$('quick').onclick=()=>startReference('v57');
 $('partial').onclick=()=>startReference('v51');
 $('classic').onclick=()=>startReference('v42');
 $('dryClear').onclick=async()=>{

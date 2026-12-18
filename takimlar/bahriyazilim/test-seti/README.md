@@ -1,8 +1,12 @@
 # Yedi yapay sınama dizisi · 500 kare
 
-İki klasördeki tüm kayıtlar ana puana dahil edilir. Test görüntülerinin hiçbiri gerçek kap deneyinden alınmadı. Öğrenme ağırlıkları ve TI kalibrasyonu için bu diziler kullanılmadı. İlk dört dizi geliştirmede de görüldü. Zorlayıcı üç dizi model sabitlendikten sonra eklendi.
+Ana puan `yapay/` ve `ek/` klasörlerindeki yedi diziden hesaplanır. Test görüntülerinin hiçbiri gerçek kap deneyinden alınmadı. Öğrenme ağırlıkları ve TI kalibrasyonu için bu diziler kullanılmadı. İlk dört dizi geliştirmede de görüldü. Zorlayıcı üç dizi model sabitlendikten sonra eklendi.
 
 Kök dizinde test klibi varsa ana sonuç yalnız bu kliplerden hesaplanır. Yapay sonuçlar çıktı dizininin `yapay/` altına yazılır. Test klibi yoksa ana sonuç yapay provadır. Grubu ortam.json dosyasındaki veri_grubu alanından kontrol edin.
+
+## Ayrı gerçek dolum ölçümü
+
+[Gerçek kayıt deneyi](../docs/a3k/README.md) için `gercek/a3k.npz` yalnızca anonim RGB alanını, zamanı ve iki ölçek değerini içerir. İnsan görüntüsü ve ses yoktur. Etiket dosyası çıkarımlar tamamlandıktan sonra açılır. Ana ölçümün ardından çalışır ve çıktısını `gercek/` altında ayrı tutar. Ekip tarafından çekilen bu kesit proje lisansı kapsamındadır.
 
 ## Yapay prova kayıtları
 

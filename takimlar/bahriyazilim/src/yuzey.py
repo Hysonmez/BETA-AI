@@ -156,6 +156,9 @@ class Surface:
         self.samples.clear()
         return COUNT
 
+    def refine(self, g, row):
+        return row
+
     def measure(self, model, rgb, span, t):
         if not self.ready or not 0<t-self.last<=3 or not 0<span<=200:
             raise ReferenceError('Akış veya ölçek değişti. Referansı yeniden al.')
@@ -185,6 +188,7 @@ class Surface:
         window=slice(i-2,i+3)
         strength=score[window]**2
         row=float((ROWS[window]*strength).sum()/strength.sum())
+        row = self.refine(g, row)
         # Strong dry landmarks above a candidate must survive. A moving
         # sign or a replaced background must not seed a new track.
         if not history and not self.view.dotted:
