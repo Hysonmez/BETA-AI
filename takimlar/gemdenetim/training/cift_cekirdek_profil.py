@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import argparse
+import gc
 import json
 import sys
 import time
@@ -58,8 +59,44 @@ def _tek_cekirdek_olc(goruntuler: list[np.ndarray], y: np.ndarray, renk_kolu: bo
         "soc_c": round(en_yuksek_sicaklik() or 0.0, 1),
     }
     print(f"[{ad}] AUROC={sonuc['auroc']:.4f} F1={sonuc['f1']:.4f} Rec={sonuc['recall']*100:.1f}% "
-          f"FPR={sonuc['fpr']*100:.1f}% | {sonuc['fps_gercek']:.2f} FPS (model {sonuc['gecikme_model_ms']} ms)", flush=True)
+          f"FPR={sonuc['fpr']*100:.1f}% | {sonuc['fps_gercek']:.2f} FPS (model {sonuc['gecikme_model_ms']} ms, "
+          f"CPU {sonuc['cpu_yuzde']}%)", flush=True)
+    m.kapat()
+    del m
+    gc.collect()
     return sonuc
+
+
+def _cift_cekirdek_olc(goruntuler: list[np.ndarray], y: np.ndarray, renk_kolu: bool, ad: str) -> dict:
+    try:
+        cift = CiftCekirdekGemDenetim(TAKIM_DIZINI / "model", cekirdekler=(1, 2), renk_kolu=renk_kolu)
+        cift.toplu_skorla(goruntuler[:2])  # ısınma
+        cpu = IslemCpuOlcer()
+        sonuclar, gecen = cift.toplu_skorla(goruntuler)
+        sc = np.array([r[0] for r in sonuclar])
+        em = esik_metrikleri(y, sc, cift.esik)
+        sonuc = {
+            "ad": ad, "cekirdek": 2, "renk_kolu": renk_kolu,
+            "tidl": cift.tidl_kullaniliyor,
+            "auroc": round(float(auroc(y, sc)), 4), "ap": round(float(ortalama_kesinlik(y, sc)), 4),
+            "f1": round(float(em["f1"]), 4), "precision": round(float(em["precision"]), 4),
+            "recall": round(float(em["recall"]), 4), "fpr": round(float(em["yanlis_alarm_orani"]), 4),
+            "fps_gercek": round(len(goruntuler) / gecen, 2),
+            "toplam_sure_sn": round(gecen, 2),
+            "cpu_yuzde": round(cpu.yuzde(), 1),
+            "ram_tepe_mb": round(islem_bellegi_mb()["tepe_mb"] or 0.0, 1),
+            "soc_c": round(en_yuksek_sicaklik() or 0.0, 1),
+        }
+        print(f"[{ad}] AUROC={sonuc['auroc']:.4f} F1={sonuc['f1']:.4f} | "
+              f"{sonuc['fps_gercek']:.2f} FPS ({gecen:.2f} sn / {len(goruntuler)} kare, "
+              f"CPU {sonuc['cpu_yuzde']}%)", flush=True)
+        cift.kapat()
+        del cift
+        gc.collect()
+        return sonuc
+    except Exception as hata:  # noqa: BLE001
+        print(f"[{ad}] HATA: {hata}", flush=True)
+        return {"ad": ad, "hata": str(hata)}
 
 
 def main() -> int:
@@ -73,33 +110,8 @@ def main() -> int:
 
     rapor["deneyler"].append(_tek_cekirdek_olc(goruntuler, y, renk_kolu=False, ad="1xC7x_v1_yalniz_pdn"))
     rapor["deneyler"].append(_tek_cekirdek_olc(goruntuler, y, renk_kolu=True, ad="1xC7x_v3_pdn_ve_lab"))
-
-    # 2x C7x paralel deneyi (core_number=1 & 2; SDK desteklemezse hata bilgisini dürüstçe kaydet)
-    try:
-        cift = CiftCekirdekGemDenetim(TAKIM_DIZINI / "model", cekirdekler=(1, 2), renk_kolu=True)
-        cift.toplu_skorla(goruntuler[:2])  # ısınma
-        cpu = IslemCpuOlcer()
-        sonuclar, gecen = cift.toplu_skorla(goruntuler)
-        sc = np.array([r[0] for r in sonuclar])
-        em = esik_metrikleri(y, sc, cift.esik)
-        mc_sonuc = {
-            "ad": "2xC7x_v3_paralel_hat", "cekirdek": 2, "renk_kolu": True,
-            "tidl": cift.tidl_kullaniliyor,
-            "auroc": round(float(auroc(y, sc)), 4), "ap": round(float(ortalama_kesinlik(y, sc)), 4),
-            "f1": round(float(em["f1"]), 4), "precision": round(float(em["precision"]), 4),
-            "recall": round(float(em["recall"]), 4), "fpr": round(float(em["yanlis_alarm_orani"]), 4),
-            "fps_gercek": round(len(goruntuler) / gecen, 2),
-            "toplam_sure_sn": round(gecen, 2),
-            "cpu_yuzde": round(cpu.yuzde(), 1),
-            "ram_tepe_mb": round(islem_bellegi_mb()["tepe_mb"] or 0.0, 1),
-            "soc_c": round(en_yuksek_sicaklik() or 0.0, 1),
-        }
-        print(f"[2xC7x_v3_paralel_hat] AUROC={mc_sonuc['auroc']:.4f} F1={mc_sonuc['f1']:.4f} | "
-              f"{mc_sonuc['fps_gercek']:.2f} FPS ({gecen:.2f} sn / {len(goruntuler)} kare)", flush=True)
-        rapor["deneyler"].append(mc_sonuc)
-    except Exception as hata:  # noqa: BLE001
-        print(f"[2xC7x_v3_paralel_hat] HATA: {hata}", flush=True)
-        rapor["deneyler"].append({"ad": "2xC7x_v3_paralel_hat", "hata": str(hata)})
+    rapor["deneyler"].append(_cift_cekirdek_olc(goruntuler, y, renk_kolu=False, ad="2xC7x_v1_yalniz_pdn"))
+    rapor["deneyler"].append(_cift_cekirdek_olc(goruntuler, y, renk_kolu=True, ad="2xC7x_v3_paralel_hat"))
 
     a.cikti_json.parent.mkdir(parents=True, exist_ok=True)
     a.cikti_json.write_text(json.dumps(rapor, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

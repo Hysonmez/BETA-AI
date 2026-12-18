@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import time
+import weakref
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -166,20 +167,15 @@ _SRGB_XYZ = np.array([
     [0.2126729, 0.7151522, 0.0721750],
     [0.0193339, 0.1191920, 0.9503041],
 ], dtype=np.float32)
-
-
-def _rgb_lab_numpy(rgb: np.ndarray) -> np.ndarray:
-    """Saf NumPy IEC 61966-2-1 sRGB → CIE-Lab (OpenCV gerektirmez)."""
-    x = rgb.astype(np.float32) * (1.0 / 255.0)
-    lin = np.where(x <= 0.04045, x * (1.0 / 12.92), np.power((x + 0.055) * (1.0 / 1.055), 2.4))
-    xyz = lin @ _SRGB_XYZ.T
-    xyz[..., 0] *= (1.0 / 0.95047)
-    xyz[..., 2] *= (1.0 / 1.08883)
-    eps = 216.0 / 24389.0
-    kap = 24389.0 / 27.0
-    f = np.where(xyz > eps, np.cbrt(np.maximum(xyz, 0.0)), (kap * xyz + 16.0) * (1.0 / 116.0))
-    return np.stack([116.0 * f[..., 1] - 16.0, 500.0 * (f[..., 0] - f[..., 1]), 200.0 * (f[..., 1] - f[..., 2])],
-                    axis=-1).astype(np.float32)
+# D65 beyaz noktası bölünmüş devrik matris (tek çarpımla normalize XYZ)
+_SRGB_XYZ_D65_T = (_SRGB_XYZ * np.array([[1.0 / 0.95047], [1.0], [1.0 / 1.08883]], dtype=np.float32)).T.copy()
+# 4×4 blok toplamı [0..4080] → doğrusal sRGB arama tablosu (bit-eşdeğer, sıfır np.power yükü)
+_X_LUT = np.arange(4081, dtype=np.float32) * np.float32(1.0 / (16.0 * 255.0))
+_SRGB16_LUT = np.where(
+    _X_LUT <= np.float32(0.04045),
+    _X_LUT * np.float32(1.0 / 12.92),
+    np.power((_X_LUT + np.float32(0.055)) * np.float32(1.0 / 1.055), np.float32(2.4)),
+).astype(np.float32)
 
 
 def _kutu_ort_2d(dizi: np.ndarray, k: int) -> np.ndarray:
@@ -187,28 +183,38 @@ def _kutu_ort_2d(dizi: np.ndarray, k: int) -> np.ndarray:
     r = k // 2
     p = np.pad(dizi, ((r, r), (r, r), (0, 0)), mode="edge")
     cs = np.pad(p, ((1, 0), (1, 0), (0, 0)), mode="constant").cumsum(axis=0).cumsum(axis=1)
-    return (cs[k:, k:] - cs[:-k, k:] - cs[k:, :-k] + cs[:-k, :-k]) * (1.0 / float(k * k))
+    return (cs[k:, k:] - cs[:-k, k:] - cs[k:, :-k] + cs[:-k, :-k]) * np.float32(1.0 / float(k * k))
 
 
 def renk_ozellik_56(rgb256: np.ndarray, ksize_64: int = 7) -> np.ndarray:
     """Küresel ışıktan bağımsız görüntüye göreli CIE-Lab (Lab − ort(Lab)) 56×56 özellik haritası.
 
-    256×256 RGB'yi 64×64'e alan ortalamasıyla indirger, CIE-Lab'a çevirir, görüntü ortalamasını
-    çıkarır (küresel parlaklık/renk tonu kaymalarına duyarsız), k×k yerel ortalama ile dokuyu
-    yumuşatır ve PDN-S'in 56×56 iç ızgarasıyla birebir hizalanan [4:60, 4:60] kesitini döndürür.
+    256×256 RGB'yi 4×4 blok toplamıyla 64×64'e indirger (OpenCV gerektirmez), IEC 61966-2-1
+    arama tablosuyla CIE-Lab'a çevirir, görüntü ortalamasını çıkarır (küresel parlaklık/renk tonu
+    kaymalarına duyarsız), k×k yerel ortalama ile dokuyu yumuşatır ve PDN-S'in 56×56 iç ızgarasıyla
+    birebir hizalanan [4:60, 4:60] kesitini döndürür.
     """
-    kucuk = rgb256.reshape(64, 4, 64, 4, 3).mean(axis=(1, 3))
-    lab = _rgb_lab_numpy(kucuk)
+    a = rgb256.astype(np.uint16)
+    b = a[0::4] + a[1::4] + a[2::4] + a[3::4]
+    s = b[:, 0::4] + b[:, 1::4] + b[:, 2::4] + b[:, 3::4]
+    xyz = _SRGB16_LUT[s] @ _SRGB_XYZ_D65_T
+    eps = np.float32(216.0 / 24389.0)
+    kap = np.float32(24389.0 / 27.0)
+    f = np.where(xyz > eps, np.cbrt(np.maximum(xyz, np.float32(0.0))),
+                 (kap * xyz + np.float32(16.0)) * np.float32(1.0 / 116.0))
+    lab = np.empty_like(f)
+    lab[..., 0] = np.float32(116.0) * f[..., 1] - np.float32(16.0)
+    lab[..., 1] = np.float32(500.0) * (f[..., 0] - f[..., 1])
+    lab[..., 2] = np.float32(200.0) * (f[..., 1] - f[..., 2])
     goreli = lab - lab.mean(axis=(0, 1), keepdims=True)
-    yumusak = _kutu_ort_2d(goreli, ksize_64)
-    return yumusak[4:60, 4:60]
+    return _kutu_ort_2d(goreli, ksize_64)[4:60, 4:60]
 
 
 def renk_sapma_haritasi(rgb256: np.ndarray, inv_cov: np.ndarray, q_bas: float, q_son: float,
                         ksize_64: int = 7) -> np.ndarray:
     """56×56 normalize CIE-Lab Mahalanobis renk/ton sapması haritası (ARM A53'te NPU ile paralel)."""
     oz = renk_ozellik_56(rgb256, ksize_64)
-    m2 = np.einsum("hwc,cd,hwd->hw", oz, inv_cov, oz).astype(np.float32)
+    m2 = np.sum((oz @ inv_cov) * oz, axis=-1, dtype=np.float32)
     return haritayi_normalle(m2, q_bas, q_son)
 
 
@@ -238,6 +244,8 @@ class GemDenetim:
         self._renk_inv_cov = (np.asarray(self.renk_ayari["inv_cov"], dtype=np.float32)
                               if self.renk_ayari else None)
         self._renk_havuz = ThreadPoolExecutor(max_workers=1) if self.renk_ayari else None
+        if self._renk_havuz is not None:
+            weakref.finalize(self, self._renk_havuz.shutdown, wait=False)
         self.onnx_yolu = self.model_dizini / ayarlar.get("onnx", "gemdenetim_s.onnx")
         # TIDL, derlediği grafiğin aynısını ister: 4x4 konvolüsyonları 5x5+kırpmaya çevrilmiş eşdeğer model
         # (training/tidl_uyumlu.py). CPU modu özgün modeli kullanır; iki modelin çıktısı birebir aynıdır.
@@ -328,6 +336,12 @@ class GemDenetim:
         """True: kusurlu (anomali)."""
         return skor > self.esik
 
+    def kapat(self) -> None:
+        """Arka plan renk kolu iş parçacığı havuzunu temiz kapatır."""
+        if self._renk_havuz is not None:
+            self._renk_havuz.shutdown(wait=False)
+            self._renk_havuz = None
+
 
 class CiftCekirdekGemDenetim:
     """AM67A çift C7x+MMA çekirdeğini (`core_number=1` ve `2`) eşzamanlı kullanan yüksek verimli hat."""
@@ -343,17 +357,23 @@ class CiftCekirdekGemDenetim:
         self.tidl_kullaniliyor = all(m.tidl_kullaniliyor for m in self.modeller)
         self.saglayici = self.modeller[0].saglayici
 
+    def kapat(self) -> None:
+        for m in self.modeller:
+            m.kapat()
+
     def toplu_skorla(self, goruntuler: list[np.ndarray]) -> tuple[list[tuple[float, np.ndarray, dict]], float]:
-        """Görüntü listesini çift C7x+MMA çekirdeğine dağıtarak paralel işler; (sonuçlar, toplam_sn) döner."""
+        """Her C7x çekirdeğine atanmış ayrı iş parçacığıyla (sıfır kilit çekişmesi) paralel skorlar."""
         n = len(self.modeller)
         sonuclar: list[tuple[float, np.ndarray, dict] | None] = [None] * len(goruntuler)
 
-        def calistir(i: int, rgb: np.ndarray) -> None:
-            sonuclar[i] = self.modeller[i % n].skorla(rgb)
+        def cekirdek_isci(k: int) -> None:
+            m = self.modeller[k]
+            for i in range(k, len(goruntuler), n):
+                sonuclar[i] = m.skorla(goruntuler[i])
 
         t0 = time.perf_counter()
         with ThreadPoolExecutor(max_workers=n) as havuz:
-            gorevler = [havuz.submit(calistir, i, g) for i, g in enumerate(goruntuler)]
+            gorevler = [havuz.submit(cekirdek_isci, k) for k in range(n)]
             for gv in gorevler:
                 gv.result()
         return sonuclar, time.perf_counter() - t0
