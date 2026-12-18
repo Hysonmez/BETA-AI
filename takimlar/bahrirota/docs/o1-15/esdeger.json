@@ -1,0 +1,43 @@
+{
+  "motor": "tidl8",
+  "mimari": "aarch64",
+  "ort": "1.15.0",
+  "yapay": {
+    "kare": 320,
+    "uyusmayan_varlik": 0,
+    "ortak": 310,
+    "bir_satir_icinde": 310,
+    "en_buyuk_satir_farki": 0.1460583985976882,
+    "en_buyuk_logit_farki": 1.1809053421020508,
+    "son_300_cnn_ms_p50_p95": {
+      "cpu": [
+        13.307500000000001,
+        13.546
+      ],
+      "tidl8": [
+        1.452,
+        1.542
+      ]
+    }
+  },
+  "zorlayici": {
+    "kare": 500,
+    "uyusmayan_varlik": 9,
+    "ortak": 181,
+    "bir_satir_icinde": 181,
+    "en_buyuk_satir_farki": 0.13706611150516324,
+    "en_buyuk_logit_farki": 2.907316207885742,
+    "son_300_cnn_ms_p50_p95": {
+      "cpu": [
+        13.335,
+        13.7574
+      ],
+      "tidl8": [
+        1.4645000000000001,
+        1.5981500000000002
+      ]
+    }
+  },
+  "tidl_dogrulanan_cagri": 820,
+  "uyum_hedefi": true
+}

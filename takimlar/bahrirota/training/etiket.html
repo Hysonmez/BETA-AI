@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><title>AQUA | Cetvel etiketleri</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body{background:#0b1e2d;color:#e3f4f7;font:16px/1.5 system-ui;max-width:960px;margin:auto;padding:24px}button,input,select{font:inherit;padding:7px;color:#f1f8fc;border:1px solid #3a6477;background:#143344;border-radius:8px;margin:5px}button{cursor:pointer}b,output{color:#74e7d6}video{width:100%;display:block}section{max-width:760px;position:relative}svg{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}input[type=number]{width:78px}#pos{width:80%}pre{white-space:pre-wrap}</style>
+<h1>Bahrirota AQUA · Cetvel etiketleri</h1>
+<p>Videoyu seç. İç ölçüm alanının dört köşesini sırayla işaretle. Üst iki nokta aynı cetvel değerinde, alt ikisi 0 cm hizasında olmalı.</p>
+<input type=file id=file accept="video/*"><button id=again>Köşeleri sıfırla</button>
+<p><b id=help>Önce video seç</b></p>
+<section><video id=v muted playsinline preload=auto></video><svg id=layer viewBox="0 0 1000 1000" preserveAspectRatio="none"></svg></section>
+<input id=pos type=range min=0 max=0 value=0 step=.2><output id=clock>0 sn</output>
+<p>Aynı çekimden gelen tüm kliplerde aynı oturum kodunu ve bölümü kullan. Küçük İngilizce harfler, rakamlar, alt çizgi ve tire geçerli.</p>
+<p>Oturum <input id=session maxlength=64 placeholder="cekim-01" size=12 required> Klip <input id=clip value="dolum-01" size=12><select id=part><option>gelistirme</option><option>egitim</option><option>test</option></select>
+Üst cm<input id=span type=number value=16> Eşik cm<input id=limit type=number value=12></p>
+<p>Cetvelde okuduğun seviye (cm)<input id=cm type=number step=.1><button id=add>Kaydet</button><button id=hidden>Görünmüyor</button><button id=dry>Su yok</button><button id=empty>Tüm klip susuz</button><button id=undo>Son işlemi geri al</button></p>
+<p>“Su yok” boş kabı, “Görünmüyor” kapalı görüşü belirtir. Seçim sonraki işarete kadar sürer. İlk ve son anı mutlaka gir. Hız veya yön değiştiğinde yeni değer ekle. Ara seviyeler doğrusal hesaplanacak. Görünmeyen bölümün başında ve tekrar görünür olduğunda ayrı işaret koy.</p>
+<button id=save>Etiketleri JSON indir</button><pre id=list></pre>
+<script>
+const $=id=>document.getElementById(id), v=$('v'),layer=$('layer'),pos=$('pos');
+let corners=[],labels=new Map(),historyStack=[];
+function show(){
+ $('help').textContent=['Sol üst','Sağ üst','Sağ alt','Sol alt','Alan hazır · Zaman çubuğuyla cetvel değerlerini gir'][corners.length];
+ const points=corners.map(([x,y])=>x*1000+','+y*1000).join(' ');
+ layer.innerHTML='<polygon fill="#30e7da22" stroke="#14cdb3" stroke-width="4" points="'+points+'"/>'+corners.map(([x,y])=>'<circle fill="#ff7e3f" r="9" cx="'+x*1000+'" cy="'+y*1000+'"/>').join('');
+ $('list').textContent=JSON.stringify([...labels].sort((a,b)=>a[0]-b[0]));
+}
+$('file').onchange=()=>{const f=$('file').files[0];if(!f)return;if(v.src)URL.revokeObjectURL(v.src);v.src=URL.createObjectURL(f);corners=[];labels.clear();historyStack=[];show()};
+v.onloadedmetadata=()=>{pos.max=Math.ceil(v.duration*5)/5;pos.value=0;$('clock').textContent='0 sn'};
+pos.oninput=()=>{v.currentTime=Math.min(+pos.value,v.duration-.001);$('clock').textContent=pos.value+' sn'};
+layer.onclick=e=>{if(!v.videoWidth||corners.length>=4)return;const b=layer.getBoundingClientRect();corners.push([(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height]);show()};
+$('again').onclick=()=>{corners=[];show()};
+function set(z){historyStack.push(new Map(labels));labels.set(+pos.value,z);show()}
+$('add').onclick=()=>{if($('cm').value&&+$('cm').value>=0&&+$('cm').value<=+$('span').value)set(+$('cm').value)};
+$('hidden').onclick=()=>set(null);
+$('dry').onclick=()=>set('su_yok');
+$('empty').onclick=()=>{
+ if(!v.videoWidth || !(+pos.max>0))return;
+ historyStack.push(new Map(labels));labels=new Map([[0,'su_yok'],[+pos.max,'su_yok']]);show();
+};
+$('undo').onclick=()=>{if(historyStack.length)labels=historyStack.pop();show()};
+$('save').onclick=()=>{
+ const m={oturum:$('session').value.trim(),klip:$('clip').value,bolum:$('part').value,ust_cm:+$('span').value,esik_cm:+$('limit').value,koseler:corners,etiket:[...labels].sort((a,b)=>a[0]-b[0])};
+ if(!/^[a-z0-9_-]{1,64}$/.test(m.oturum)||corners.length!==4||!labels.has(0)||!labels.has(+pos.max)||!(/^[a-z0-9_-]+$/).test(m.klip)||!(m.esik_cm>0&&m.esik_cm<m.ust_cm))return alert('Oturum kodunu, dört köşeyi, klip adını, ölçeği ve başlangıç/bitiş etiketlerini kontrol et.');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(m,null,2)],{type:'application/json'}));a.download=m.klip+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+};
+</script></html>

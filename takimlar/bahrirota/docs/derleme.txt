@@ -1,0 +1,4 @@
+| C7x                     |                       9 |                       1 |
+| CPU                     |                       0 |                       x |
+Final number of subgraphs created are : 1, - Offloaded Nodes - 9, Total Nodes - 9
+Logit MAE 0.39358854 positive strips 369 argmax within 1 1.0

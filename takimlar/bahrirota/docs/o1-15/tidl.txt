@@ -1,0 +1,2 @@
+Final number of subgraphs created are : 1, - Offloaded Nodes - 9, Total Nodes - 9
+TIDL doğrulanan çağrı 1

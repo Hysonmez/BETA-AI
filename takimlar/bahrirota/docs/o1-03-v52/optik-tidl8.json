@@ -1,0 +1,330 @@
+[
+  {
+    "set": "previous",
+    "tol_cm": 0.3,
+    "sha256": "adddac96dd49b28ab8dea1a3b69e0f24df1393e13cba5c7fc1c38f3318aa5e72",
+    "engine": "tidl8",
+    "v51": {
+      "calls": 500,
+      "groups": {
+        "K1a_golge": {
+          "frames": 50,
+          "visible": 0,
+          "read": 0,
+          "hits": 0,
+          "false_read": 0
+        },
+        "K1b_kenar": {
+          "frames": 50,
+          "visible": 0,
+          "read": 47,
+          "hits": 0,
+          "false_read": 47
+        },
+        "K1c_cizgi": {
+          "frames": 50,
+          "visible": 0,
+          "read": 50,
+          "hits": 0,
+          "false_read": 50
+        },
+        "K2_parlak": {
+          "frames": 50,
+          "visible": 50,
+          "read": 0,
+          "hits": 0,
+          "false_read": 0
+        },
+        "K3_los": {
+          "frames": 50,
+          "visible": 50,
+          "read": 49,
+          "hits": 49,
+          "false_read": 0
+        },
+        "K4_kirilma": {
+          "frames": 50,
+          "visible": 50,
+          "read": 1,
+          "hits": 1,
+          "false_read": 0
+        },
+        "K5_iz": {
+          "frames": 50,
+          "visible": 50,
+          "read": 3,
+          "hits": 3,
+          "false_read": 0
+        },
+        "K6_etiket": {
+          "frames": 50,
+          "visible": 0,
+          "read": 0,
+          "hits": 0,
+          "false_read": 0
+        },
+        "K7_kopuk": {
+          "frames": 50,
+          "visible": 50,
+          "read": 0,
+          "hits": 0,
+          "false_read": 0
+        },
+        "K8_ince": {
+          "frames": 50,
+          "visible": 50,
+          "read": 31,
+          "hits": 31,
+          "false_read": 0
+        }
+      }
+    },
+    "v52": {
+      "calls": 500,
+      "groups": {
+        "K1a_golge": {
+          "frames": 50,
+          "visible": 0,
+          "read": 0,
+          "hits": 0,
+          "false_read": 0
+        },
+        "K1b_kenar": {
+          "frames": 50,
+          "visible": 0,
+          "read": 0,
+          "hits": 0,
+          "false_read": 0
+        },
+        "K1c_cizgi": {
+          "frames": 50,
+          "visible": 0,
+          "read": 0,
+          "hits": 0,
+          "false_read": 0
+        },
+        "K2_parlak": {
+          "frames": 50,
+          "visible": 50,
+          "read": 50,
+          "hits": 50,
+          "false_read": 0
+        },
+        "K3_los": {
+          "frames": 50,
+          "visible": 50,
+          "read": 49,
+          "hits": 49,
+          "false_read": 0
+        },
+        "K4_kirilma": {
+          "frames": 50,
+          "visible": 50,
+          "read": 0,
+          "hits": 0,
+          "false_read": 0
+        },
+        "K5_iz": {
+          "frames": 50,
+          "visible": 50,
+          "read": 50,
+          "hits": 0,
+          "false_read": 0
+        },
+        "K6_etiket": {
+          "frames": 50,
+          "visible": 0,
+          "read": 0,
+          "hits": 0,
+          "false_read": 0
+        },
+        "K7_kopuk": {
+          "frames": 50,
+          "visible": 50,
+          "read": 13,
+          "hits": 13,
+          "false_read": 0
+        },
+        "K8_ince": {
+          "frames": 50,
+          "visible": 50,
+          "read": 31,
+          "hits": 31,
+          "false_read": 0
+        }
+      }
+    }
+  },
+  {
+    "set": "varied",
+    "tol_cm": 0.5,
+    "sha256": "7890c737edd03357b1d1e877fd8576963cf3045e92bd6e66d5f4264300e48605",
+    "engine": "tidl8",
+    "v51": {
+      "calls": 384,
+      "groups": {
+        "ince_iz": {
+          "frames": 64,
+          "visible": 0,
+          "read": 61,
+          "hits": 0,
+          "false_read": 61
+        },
+        "golge_kenari": {
+          "frames": 64,
+          "visible": 0,
+          "read": 51,
+          "hits": 0,
+          "false_read": 51
+        },
+        "renkli_golge": {
+          "frames": 64,
+          "visible": 0,
+          "read": 58,
+          "hits": 0,
+          "false_read": 58
+        },
+        "parlama": {
+          "frames": 64,
+          "visible": 64,
+          "read": 49,
+          "hits": 49,
+          "false_read": 0
+        },
+        "parlama_ve_iz": {
+          "frames": 64,
+          "visible": 64,
+          "read": 35,
+          "hits": 23,
+          "false_read": 0
+        },
+        "dusuk_kontrast": {
+          "frames": 64,
+          "visible": 64,
+          "read": 64,
+          "hits": 64,
+          "false_read": 0
+        }
+      }
+    },
+    "v52": {
+      "calls": 384,
+      "groups": {
+        "ince_iz": {
+          "frames": 64,
+          "visible": 0,
+          "read": 2,
+          "hits": 0,
+          "false_read": 2
+        },
+        "golge_kenari": {
+          "frames": 64,
+          "visible": 0,
+          "read": 2,
+          "hits": 0,
+          "false_read": 2
+        },
+        "renkli_golge": {
+          "frames": 64,
+          "visible": 0,
+          "read": 20,
+          "hits": 0,
+          "false_read": 20
+        },
+        "parlama": {
+          "frames": 64,
+          "visible": 64,
+          "read": 61,
+          "hits": 61,
+          "false_read": 0
+        },
+        "parlama_ve_iz": {
+          "frames": 64,
+          "visible": 64,
+          "read": 58,
+          "hits": 57,
+          "false_read": 0
+        },
+        "dusuk_kontrast": {
+          "frames": 64,
+          "visible": 64,
+          "read": 57,
+          "hits": 57,
+          "false_read": 0
+        }
+      }
+    }
+  },
+  {
+    "set": "postfreeze",
+    "tol_cm": 0.5,
+    "sha256": "31893a9441dccebfefd61ee32a5d166be463b5765b6b388055e9d2234685f70b",
+    "engine": "tidl8",
+    "v51": {
+      "calls": 256,
+      "groups": {
+        "golge": {
+          "frames": 64,
+          "visible": 0,
+          "read": 47,
+          "hits": 0,
+          "false_read": 47
+        },
+        "yansima": {
+          "frames": 64,
+          "visible": 64,
+          "read": 33,
+          "hits": 7,
+          "false_read": 0
+        },
+        "normal": {
+          "frames": 64,
+          "visible": 64,
+          "read": 64,
+          "hits": 64,
+          "false_read": 0
+        },
+        "renkli_golge": {
+          "frames": 64,
+          "visible": 0,
+          "read": 56,
+          "hits": 0,
+          "false_read": 56
+        }
+      }
+    },
+    "v52": {
+      "calls": 256,
+      "groups": {
+        "golge": {
+          "frames": 64,
+          "visible": 0,
+          "read": 10,
+          "hits": 0,
+          "false_read": 10
+        },
+        "yansima": {
+          "frames": 64,
+          "visible": 64,
+          "read": 61,
+          "hits": 60,
+          "false_read": 0
+        },
+        "normal": {
+          "frames": 64,
+          "visible": 64,
+          "read": 64,
+          "hits": 64,
+          "false_read": 0
+        },
+        "renkli_golge": {
+          "frames": 64,
+          "visible": 0,
+          "read": 29,
+          "hits": 0,
+          "false_read": 29
+        }
+      }
+    }
+  }
+]

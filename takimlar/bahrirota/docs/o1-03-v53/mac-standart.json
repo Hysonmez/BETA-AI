@@ -1,0 +1,92 @@
+{
+  "a1": {
+    "v52": {
+      "n": 273,
+      "ham": 20,
+      "olcum": 8,
+      "alarm_kare": 0,
+      "on_uyari_kare": 0,
+      "elenen": 0
+    },
+    "v53": {
+      "n": 273,
+      "ham": 16,
+      "olcum": 5,
+      "alarm_kare": 0,
+      "on_uyari_kare": 0,
+      "elenen": 4
+    }
+  },
+  "a2": {
+    "v52": {
+      "n": 511,
+      "ham": 23,
+      "olcum": 19,
+      "alarm_kare": 0,
+      "on_uyari_kare": 0,
+      "elenen": 0
+    },
+    "v53": {
+      "n": 511,
+      "ham": 23,
+      "olcum": 19,
+      "alarm_kare": 0,
+      "on_uyari_kare": 0,
+      "elenen": 0
+    }
+  },
+  "a3": {
+    "v52": {
+      "n": 456,
+      "ham": 0,
+      "olcum": 0,
+      "alarm_kare": 0,
+      "on_uyari_kare": 0,
+      "elenen": 0
+    },
+    "v53": {
+      "n": 456,
+      "ham": 0,
+      "olcum": 0,
+      "alarm_kare": 0,
+      "on_uyari_kare": 0,
+      "elenen": 0
+    }
+  },
+  "b1": {
+    "v52": {
+      "n": 313,
+      "ham": 17,
+      "olcum": 14,
+      "alarm_kare": 8,
+      "on_uyari_kare": 0,
+      "elenen": 0
+    },
+    "v53": {
+      "n": 313,
+      "ham": 17,
+      "olcum": 14,
+      "alarm_kare": 8,
+      "on_uyari_kare": 0,
+      "elenen": 0
+    }
+  },
+  "b2": {
+    "v52": {
+      "n": 198,
+      "ham": 12,
+      "olcum": 9,
+      "alarm_kare": 7,
+      "on_uyari_kare": 0,
+      "elenen": 0
+    },
+    "v53": {
+      "n": 198,
+      "ham": 12,
+      "olcum": 9,
+      "alarm_kare": 7,
+      "on_uyari_kare": 0,
+      "elenen": 0
+    }
+  }
+}

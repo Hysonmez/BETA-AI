@@ -1,0 +1,290 @@
+[
+  {
+    "set": "varied",
+    "tol_cm": 0.5,
+    "sha256": "7890c737edd03357b1d1e877fd8576963cf3045e92bd6e66d5f4264300e48605",
+    "engine": "cpu",
+    "v52": {
+      "calls": 384,
+      "groups": {
+        "ince_iz": {
+          "frames": 64,
+          "visible": 0,
+          "read": 2,
+          "hits": 0,
+          "false_read": 2
+        },
+        "golge_kenari": {
+          "frames": 64,
+          "visible": 0,
+          "read": 2,
+          "hits": 0,
+          "false_read": 2
+        },
+        "renkli_golge": {
+          "frames": 64,
+          "visible": 0,
+          "read": 20,
+          "hits": 0,
+          "false_read": 20
+        },
+        "parlama": {
+          "frames": 64,
+          "visible": 64,
+          "read": 61,
+          "hits": 61,
+          "false_read": 0
+        },
+        "parlama_ve_iz": {
+          "frames": 64,
+          "visible": 64,
+          "read": 58,
+          "hits": 58,
+          "false_read": 0
+        },
+        "dusuk_kontrast": {
+          "frames": 64,
+          "visible": 64,
+          "read": 57,
+          "hits": 57,
+          "false_read": 0
+        }
+      }
+    },
+    "v53": {
+      "calls": 384,
+      "groups": {
+        "ince_iz": {
+          "frames": 64,
+          "visible": 0,
+          "read": 2,
+          "hits": 0,
+          "false_read": 2
+        },
+        "golge_kenari": {
+          "frames": 64,
+          "visible": 0,
+          "read": 0,
+          "hits": 0,
+          "false_read": 0
+        },
+        "renkli_golge": {
+          "frames": 64,
+          "visible": 0,
+          "read": 11,
+          "hits": 0,
+          "false_read": 11
+        },
+        "parlama": {
+          "frames": 64,
+          "visible": 64,
+          "read": 61,
+          "hits": 61,
+          "false_read": 0
+        },
+        "parlama_ve_iz": {
+          "frames": 64,
+          "visible": 64,
+          "read": 58,
+          "hits": 58,
+          "false_read": 0
+        },
+        "dusuk_kontrast": {
+          "frames": 64,
+          "visible": 64,
+          "read": 57,
+          "hits": 57,
+          "false_read": 0
+        }
+      }
+    }
+  },
+  {
+    "set": "postfreeze",
+    "tol_cm": 0.5,
+    "sha256": "31893a9441dccebfefd61ee32a5d166be463b5765b6b388055e9d2234685f70b",
+    "engine": "cpu",
+    "v52": {
+      "calls": 256,
+      "groups": {
+        "golge": {
+          "frames": 64,
+          "visible": 0,
+          "read": 12,
+          "hits": 0,
+          "false_read": 12
+        },
+        "yansima": {
+          "frames": 64,
+          "visible": 64,
+          "read": 61,
+          "hits": 60,
+          "false_read": 0
+        },
+        "normal": {
+          "frames": 64,
+          "visible": 64,
+          "read": 64,
+          "hits": 64,
+          "false_read": 0
+        },
+        "renkli_golge": {
+          "frames": 64,
+          "visible": 0,
+          "read": 32,
+          "hits": 0,
+          "false_read": 32
+        }
+      }
+    },
+    "v53": {
+      "calls": 256,
+      "groups": {
+        "golge": {
+          "frames": 64,
+          "visible": 0,
+          "read": 3,
+          "hits": 0,
+          "false_read": 3
+        },
+        "yansima": {
+          "frames": 64,
+          "visible": 64,
+          "read": 61,
+          "hits": 60,
+          "false_read": 0
+        },
+        "normal": {
+          "frames": 64,
+          "visible": 64,
+          "read": 64,
+          "hits": 64,
+          "false_read": 0
+        },
+        "renkli_golge": {
+          "frames": 64,
+          "visible": 0,
+          "read": 4,
+          "hits": 0,
+          "false_read": 4
+        }
+      }
+    }
+  },
+  {
+    "set": "new53",
+    "tol_cm": 0.5,
+    "sha256": "948524cb6890906eecdf29fb4d29c6b1ac5d36716acbec7510452beca4292b19",
+    "engine": "cpu",
+    "v52": {
+      "calls": 256,
+      "groups": {
+        "sicak_golge": {
+          "frames": 64,
+          "visible": 0,
+          "read": 63,
+          "hits": 0,
+          "false_read": 63
+        },
+        "soguk_golge": {
+          "frames": 64,
+          "visible": 0,
+          "read": 64,
+          "hits": 0,
+          "false_read": 64
+        },
+        "bulanik_su": {
+          "frames": 64,
+          "visible": 64,
+          "read": 48,
+          "hits": 48,
+          "false_read": 0
+        },
+        "parlak_su": {
+          "frames": 64,
+          "visible": 64,
+          "read": 64,
+          "hits": 64,
+          "false_read": 0
+        }
+      }
+    },
+    "v53": {
+      "calls": 256,
+      "groups": {
+        "sicak_golge": {
+          "frames": 64,
+          "visible": 0,
+          "read": 10,
+          "hits": 0,
+          "false_read": 10
+        },
+        "soguk_golge": {
+          "frames": 64,
+          "visible": 0,
+          "read": 12,
+          "hits": 0,
+          "false_read": 12
+        },
+        "bulanik_su": {
+          "frames": 64,
+          "visible": 64,
+          "read": 46,
+          "hits": 46,
+          "false_read": 0
+        },
+        "parlak_su": {
+          "frames": 64,
+          "visible": 64,
+          "read": 63,
+          "hits": 63,
+          "false_read": 0
+        }
+      }
+    }
+  },
+  {
+    "set": "paired",
+    "tol_cm": 0.5,
+    "sha256": "8ac66cf1a0ba4dca16b4d0405916a54de68fc8c14609ea402f994e469e642e85",
+    "engine": "cpu",
+    "v52": {
+      "calls": 192,
+      "groups": {
+        "es_golge": {
+          "frames": 96,
+          "visible": 0,
+          "read": 40,
+          "hits": 0,
+          "false_read": 40
+        },
+        "es_su": {
+          "frames": 96,
+          "visible": 96,
+          "read": 67,
+          "hits": 67,
+          "false_read": 0
+        }
+      }
+    },
+    "v53": {
+      "calls": 192,
+      "groups": {
+        "es_golge": {
+          "frames": 96,
+          "visible": 0,
+          "read": 13,
+          "hits": 0,
+          "false_read": 13
+        },
+        "es_su": {
+          "frames": 96,
+          "visible": 96,
+          "read": 67,
+          "hits": 67,
+          "false_read": 0
+        }
+      }
+    }
+  }
+]

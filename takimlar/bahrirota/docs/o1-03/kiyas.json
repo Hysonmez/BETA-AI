@@ -1,0 +1,489 @@
+{
+  "girdi": {
+    "a1": "345ce1cc6000f7b59c507aa94833e439c31fbbacf897d53fd3663fb1676ad8ac",
+    "a2": "ab7092bebe592f4714432283981fe9f6c5419c6b799e516f789ea3c56b64c4ed",
+    "a3": "bc7c8f6eb7f450b56e24ee022cea81802edfb54f994718a86c31bb90097c0bc2",
+    "b1": "03609b59c9e53ac6ed4ab35da853dab3587aa2c39f81484ba1d3b044bc3fe3e1",
+    "b2": "34279b7d191093b9c4267e0fc000badacc67acf7a4805b80ee7458309d0e4f44"
+  },
+  "karsilastirma": {
+    "a1": {
+      "n": 257,
+      "durum_farki": 0,
+      "tek_motorda_okunan": 0,
+      "ortak": 0,
+      "ort_fark_cm": null,
+      "maks_fark_cm": null
+    },
+    "a2": {
+      "n": 501,
+      "durum_farki": 0,
+      "tek_motorda_okunan": 0,
+      "ortak": 441,
+      "ort_fark_cm": 0.00116,
+      "maks_fark_cm": 0.053
+    },
+    "a3": {
+      "n": 446,
+      "durum_farki": 4,
+      "tek_motorda_okunan": 0,
+      "ortak": 358,
+      "ort_fark_cm": 0.0091,
+      "maks_fark_cm": 0.151
+    },
+    "b1": {
+      "n": 303,
+      "durum_farki": 0,
+      "tek_motorda_okunan": 0,
+      "ortak": 299,
+      "ort_fark_cm": 0.0061,
+      "maks_fark_cm": 0.414
+    },
+    "b2": {
+      "n": 188,
+      "durum_farki": 1,
+      "tek_motorda_okunan": 0,
+      "ortak": 185,
+      "ort_fark_cm": 0.00302,
+      "maks_fark_cm": 0.103
+    }
+  },
+  "turlar": {
+    "cpu": [
+      {
+        "tur": 1,
+        "tidl_dogrulanan": 0,
+        "kayitlar": {
+          "a1": {
+            "olcum_kare": 257,
+            "okunan": 0,
+            "ilk": {
+              "rising": null,
+              "near": null,
+              "limit": null
+            },
+            "iz_sha256": "586150fc071500987492e50a540eb8ccbedd0202b18227da0a05da2ccbaf4293"
+          },
+          "a2": {
+            "olcum_kare": 501,
+            "okunan": 441,
+            "ilk": {
+              "rising": 16.4,
+              "near": 62.8,
+              "limit": 78.0
+            },
+            "iz_sha256": "8fff5134f66295f24ba0f702ebf38efdfe4c408dc5a2e812664c18cca458f9b6"
+          },
+          "a3": {
+            "olcum_kare": 446,
+            "okunan": 358,
+            "ilk": {
+              "rising": 22.6,
+              "near": 53.4,
+              "limit": 63.6
+            },
+            "iz_sha256": "612ec5e19dc9483a3fd46b3d05174866283f09d2025760b1599798c7f2fb97ba"
+          },
+          "b1": {
+            "olcum_kare": 303,
+            "okunan": 299,
+            "ilk": {
+              "rising": 8.4,
+              "near": 50.4,
+              "limit": 58.8
+            },
+            "iz_sha256": "25dd1678302d21c254f36bb5dd2300448239446a57677ec15c1d8336670f44c6"
+          },
+          "b2": {
+            "olcum_kare": 188,
+            "okunan": 185,
+            "ilk": {
+              "rising": 8.4,
+              "near": 28.6,
+              "limit": 36.8
+            },
+            "iz_sha256": "a3789a19f78ff769c444d401b5074eb96bf2e2677074f84c0de9365773182e3e"
+          }
+        },
+        "gercek_ms": {
+          "ortalama": 31.9785,
+          "p50": 30.502,
+          "p95": 40.3436,
+          "maks": 46.6728,
+          "asim": 0
+        },
+        "cnn_ms": {
+          "ortalama": 14.1578,
+          "p50": 13.692,
+          "p95": 16.484,
+          "maks": 21.546,
+          "asim": 0
+        },
+        "yapay_ms": 18.952995352000002,
+        "isabet": 0.8604651162790697
+      },
+      {
+        "tur": 2,
+        "tidl_dogrulanan": 0,
+        "kayitlar": {
+          "a1": {
+            "olcum_kare": 257,
+            "okunan": 0,
+            "ilk": {
+              "rising": null,
+              "near": null,
+              "limit": null
+            },
+            "iz_sha256": "586150fc071500987492e50a540eb8ccbedd0202b18227da0a05da2ccbaf4293"
+          },
+          "a2": {
+            "olcum_kare": 501,
+            "okunan": 441,
+            "ilk": {
+              "rising": 16.4,
+              "near": 62.8,
+              "limit": 78.0
+            },
+            "iz_sha256": "8fff5134f66295f24ba0f702ebf38efdfe4c408dc5a2e812664c18cca458f9b6"
+          },
+          "a3": {
+            "olcum_kare": 446,
+            "okunan": 358,
+            "ilk": {
+              "rising": 22.6,
+              "near": 53.4,
+              "limit": 63.6
+            },
+            "iz_sha256": "612ec5e19dc9483a3fd46b3d05174866283f09d2025760b1599798c7f2fb97ba"
+          },
+          "b1": {
+            "olcum_kare": 303,
+            "okunan": 299,
+            "ilk": {
+              "rising": 8.4,
+              "near": 50.4,
+              "limit": 58.8
+            },
+            "iz_sha256": "25dd1678302d21c254f36bb5dd2300448239446a57677ec15c1d8336670f44c6"
+          },
+          "b2": {
+            "olcum_kare": 188,
+            "okunan": 185,
+            "ilk": {
+              "rising": 8.4,
+              "near": 28.6,
+              "limit": 36.8
+            },
+            "iz_sha256": "a3789a19f78ff769c444d401b5074eb96bf2e2677074f84c0de9365773182e3e"
+          }
+        },
+        "gercek_ms": {
+          "ortalama": 31.1413,
+          "p50": 30.6184,
+          "p95": 36.4078,
+          "maks": 50.9656,
+          "asim": 0
+        },
+        "cnn_ms": {
+          "ortalama": 13.9654,
+          "p50": 13.709,
+          "p95": 15.1653,
+          "maks": 19.744,
+          "asim": 0
+        },
+        "yapay_ms": 19.384260945999998,
+        "isabet": 0.8604651162790697
+      },
+      {
+        "tur": 3,
+        "tidl_dogrulanan": 0,
+        "kayitlar": {
+          "a1": {
+            "olcum_kare": 257,
+            "okunan": 0,
+            "ilk": {
+              "rising": null,
+              "near": null,
+              "limit": null
+            },
+            "iz_sha256": "586150fc071500987492e50a540eb8ccbedd0202b18227da0a05da2ccbaf4293"
+          },
+          "a2": {
+            "olcum_kare": 501,
+            "okunan": 441,
+            "ilk": {
+              "rising": 16.4,
+              "near": 62.8,
+              "limit": 78.0
+            },
+            "iz_sha256": "8fff5134f66295f24ba0f702ebf38efdfe4c408dc5a2e812664c18cca458f9b6"
+          },
+          "a3": {
+            "olcum_kare": 446,
+            "okunan": 358,
+            "ilk": {
+              "rising": 22.6,
+              "near": 53.4,
+              "limit": 63.6
+            },
+            "iz_sha256": "612ec5e19dc9483a3fd46b3d05174866283f09d2025760b1599798c7f2fb97ba"
+          },
+          "b1": {
+            "olcum_kare": 303,
+            "okunan": 299,
+            "ilk": {
+              "rising": 8.4,
+              "near": 50.4,
+              "limit": 58.8
+            },
+            "iz_sha256": "25dd1678302d21c254f36bb5dd2300448239446a57677ec15c1d8336670f44c6"
+          },
+          "b2": {
+            "olcum_kare": 188,
+            "okunan": 185,
+            "ilk": {
+              "rising": 8.4,
+              "near": 28.6,
+              "limit": 36.8
+            },
+            "iz_sha256": "a3789a19f78ff769c444d401b5074eb96bf2e2677074f84c0de9365773182e3e"
+          }
+        },
+        "gercek_ms": {
+          "ortalama": 30.8464,
+          "p50": 30.3726,
+          "p95": 35.8531,
+          "maks": 43.6766,
+          "asim": 0
+        },
+        "cnn_ms": {
+          "ortalama": 13.8386,
+          "p50": 13.701,
+          "p95": 14.8922,
+          "maks": 16.976,
+          "asim": 0
+        },
+        "yapay_ms": 19.157514628,
+        "isabet": 0.8604651162790697
+      }
+    ],
+    "tidl8": [
+      {
+        "tur": 1,
+        "tidl_dogrulanan": 1695,
+        "kayitlar": {
+          "a1": {
+            "olcum_kare": 257,
+            "okunan": 0,
+            "ilk": {
+              "rising": null,
+              "near": null,
+              "limit": null
+            },
+            "iz_sha256": "586150fc071500987492e50a540eb8ccbedd0202b18227da0a05da2ccbaf4293"
+          },
+          "a2": {
+            "olcum_kare": 501,
+            "okunan": 441,
+            "ilk": {
+              "rising": 16.4,
+              "near": 62.8,
+              "limit": 78.0
+            },
+            "iz_sha256": "7deb08bdc337969504241a5c530db35b4965f729a9de8b33f7cbc26791d4799c"
+          },
+          "a3": {
+            "olcum_kare": 446,
+            "okunan": 358,
+            "ilk": {
+              "rising": 22.6,
+              "near": 53.4,
+              "limit": 63.4
+            },
+            "iz_sha256": "e9fa41ddef9d4b85f1d72ca84ce5621719c45f4d7fea3e22d83a8459abd613d0"
+          },
+          "b1": {
+            "olcum_kare": 303,
+            "okunan": 299,
+            "ilk": {
+              "rising": 8.4,
+              "near": 50.4,
+              "limit": 58.8
+            },
+            "iz_sha256": "f58efb4a887e7120742e508953603d6c84b420b685e1f4a2a4910ef1d3302f50"
+          },
+          "b2": {
+            "olcum_kare": 188,
+            "okunan": 185,
+            "ilk": {
+              "rising": 8.4,
+              "near": 28.6,
+              "limit": 36.6
+            },
+            "iz_sha256": "5269ff1dc52ee93e66b2764261fd00d7dc2453f62943cd9766777fecc642a567"
+          }
+        },
+        "gercek_ms": {
+          "ortalama": 18.9216,
+          "p50": 18.4086,
+          "p95": 23.6255,
+          "maks": 27.4052,
+          "asim": 0
+        },
+        "cnn_ms": {
+          "ortalama": 1.5821,
+          "p50": 1.545,
+          "p95": 1.8083,
+          "maks": 3.065,
+          "asim": 0
+        },
+        "yapay_ms": 6.78435179,
+        "isabet": 0.8604651162790697
+      },
+      {
+        "tur": 2,
+        "tidl_dogrulanan": 1695,
+        "kayitlar": {
+          "a1": {
+            "olcum_kare": 257,
+            "okunan": 0,
+            "ilk": {
+              "rising": null,
+              "near": null,
+              "limit": null
+            },
+            "iz_sha256": "586150fc071500987492e50a540eb8ccbedd0202b18227da0a05da2ccbaf4293"
+          },
+          "a2": {
+            "olcum_kare": 501,
+            "okunan": 441,
+            "ilk": {
+              "rising": 16.4,
+              "near": 62.8,
+              "limit": 78.0
+            },
+            "iz_sha256": "7deb08bdc337969504241a5c530db35b4965f729a9de8b33f7cbc26791d4799c"
+          },
+          "a3": {
+            "olcum_kare": 446,
+            "okunan": 358,
+            "ilk": {
+              "rising": 22.6,
+              "near": 53.4,
+              "limit": 63.4
+            },
+            "iz_sha256": "e9fa41ddef9d4b85f1d72ca84ce5621719c45f4d7fea3e22d83a8459abd613d0"
+          },
+          "b1": {
+            "olcum_kare": 303,
+            "okunan": 299,
+            "ilk": {
+              "rising": 8.4,
+              "near": 50.4,
+              "limit": 58.8
+            },
+            "iz_sha256": "f58efb4a887e7120742e508953603d6c84b420b685e1f4a2a4910ef1d3302f50"
+          },
+          "b2": {
+            "olcum_kare": 188,
+            "okunan": 185,
+            "ilk": {
+              "rising": 8.4,
+              "near": 28.6,
+              "limit": 36.6
+            },
+            "iz_sha256": "5269ff1dc52ee93e66b2764261fd00d7dc2453f62943cd9766777fecc642a567"
+          }
+        },
+        "gercek_ms": {
+          "ortalama": 18.9645,
+          "p50": 18.4896,
+          "p95": 23.7756,
+          "maks": 33.093,
+          "asim": 0
+        },
+        "cnn_ms": {
+          "ortalama": 1.5958,
+          "p50": 1.544,
+          "p95": 1.8173,
+          "maks": 6.392,
+          "asim": 0
+        },
+        "yapay_ms": 6.789857234,
+        "isabet": 0.8604651162790697
+      },
+      {
+        "tur": 3,
+        "tidl_dogrulanan": 1695,
+        "kayitlar": {
+          "a1": {
+            "olcum_kare": 257,
+            "okunan": 0,
+            "ilk": {
+              "rising": null,
+              "near": null,
+              "limit": null
+            },
+            "iz_sha256": "586150fc071500987492e50a540eb8ccbedd0202b18227da0a05da2ccbaf4293"
+          },
+          "a2": {
+            "olcum_kare": 501,
+            "okunan": 441,
+            "ilk": {
+              "rising": 16.4,
+              "near": 62.8,
+              "limit": 78.0
+            },
+            "iz_sha256": "7deb08bdc337969504241a5c530db35b4965f729a9de8b33f7cbc26791d4799c"
+          },
+          "a3": {
+            "olcum_kare": 446,
+            "okunan": 358,
+            "ilk": {
+              "rising": 22.6,
+              "near": 53.4,
+              "limit": 63.4
+            },
+            "iz_sha256": "e9fa41ddef9d4b85f1d72ca84ce5621719c45f4d7fea3e22d83a8459abd613d0"
+          },
+          "b1": {
+            "olcum_kare": 303,
+            "okunan": 299,
+            "ilk": {
+              "rising": 8.4,
+              "near": 50.4,
+              "limit": 58.8
+            },
+            "iz_sha256": "f58efb4a887e7120742e508953603d6c84b420b685e1f4a2a4910ef1d3302f50"
+          },
+          "b2": {
+            "olcum_kare": 188,
+            "okunan": 185,
+            "ilk": {
+              "rising": 8.4,
+              "near": 28.6,
+              "limit": 36.6
+            },
+            "iz_sha256": "5269ff1dc52ee93e66b2764261fd00d7dc2453f62943cd9766777fecc642a567"
+          }
+        },
+        "gercek_ms": {
+          "ortalama": 19.1421,
+          "p50": 18.5076,
+          "p95": 23.9523,
+          "maks": 33.8885,
+          "asim": 0
+        },
+        "cnn_ms": {
+          "ortalama": 1.6078,
+          "p50": 1.552,
+          "p95": 1.8193,
+          "maks": 6.824,
+          "asim": 0
+        },
+        "yapay_ms": 6.8291579140000005,
+        "isabet": 0.8604651162790697
+      }
+    ]
+  }
+}

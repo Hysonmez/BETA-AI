@@ -1,0 +1,72 @@
+{
+  "K1a_golge": {
+    "kare": 50,
+    "pozitif": false,
+    "olcum": 0,
+    "isabet_03cm": 0,
+    "yanlis_olcum": 0
+  },
+  "K1b_kenar": {
+    "kare": 50,
+    "pozitif": false,
+    "olcum": 48,
+    "isabet_03cm": 0,
+    "yanlis_olcum": 48
+  },
+  "K1c_cizgi": {
+    "kare": 50,
+    "pozitif": false,
+    "olcum": 50,
+    "isabet_03cm": 0,
+    "yanlis_olcum": 50
+  },
+  "K2_parlak": {
+    "kare": 50,
+    "pozitif": true,
+    "olcum": 0,
+    "isabet_03cm": 0,
+    "yanlis_olcum": 0
+  },
+  "K3_los": {
+    "kare": 50,
+    "pozitif": true,
+    "olcum": 50,
+    "isabet_03cm": 50,
+    "yanlis_olcum": 0
+  },
+  "K4_kirilma": {
+    "kare": 50,
+    "pozitif": true,
+    "olcum": 7,
+    "isabet_03cm": 7,
+    "yanlis_olcum": 0
+  },
+  "K5_iz": {
+    "kare": 50,
+    "pozitif": true,
+    "olcum": 4,
+    "isabet_03cm": 4,
+    "yanlis_olcum": 0
+  },
+  "K6_etiket": {
+    "kare": 50,
+    "pozitif": false,
+    "olcum": 0,
+    "isabet_03cm": 0,
+    "yanlis_olcum": 0
+  },
+  "K7_kopuk": {
+    "kare": 50,
+    "pozitif": true,
+    "olcum": 0,
+    "isabet_03cm": 0,
+    "yanlis_olcum": 0
+  },
+  "K8_ince": {
+    "kare": 50,
+    "pozitif": true,
+    "olcum": 31,
+    "isabet_03cm": 31,
+    "yanlis_olcum": 0
+  }
+}

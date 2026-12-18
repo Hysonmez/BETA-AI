@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="354" viewBox="0 0 1200 354" role="img" aria-labelledby="name desc">
+<title id="name">AQUA deney düzeneği ve işlem hattı</title>
+<desc id="desc">Sabit kamera, cetvelli şeffaf kap ve benekli fon. O1 üzerinde su çizgisi ve yükselme hızı kestirimi.</desc>
+<defs>
+<pattern id="dot" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="5" cy="6" r="3" fill="#8baabe"/><circle cx="17" cy="16" r="2" fill="#8baabe"/></pattern>
+<pattern id="mm" width="20" height="28" patternUnits="userSpaceOnUse"><path d="M0 0H18 M0 14H9" stroke="#abcdda" stroke-width="3"/></pattern>
+</defs>
+<rect width="1200" height="354" fill="#081e2b" rx="18"/>
+<g fill="#f2f8fa" font-family="Arial, sans-serif" font-size="21">
+<text x="36" y="46" fill="#68ead2" font-weight="bold">01   Sabit kamera</text>
+<text x="450" y="46" fill="#68ead2" font-weight="bold">02   T3 Gemstone O1</text>
+<text x="892" y="46" fill="#68ead2" font-weight="bold">03   Operatör</text>
+<g stroke="#375869" stroke-width="2"><path d="M414 30V324 M854 30V324"/></g>
+<rect x="161" y="80" width="203" height="178" fill="url(#dot)"/>
+<path d="M150 82V254Q150 266 162 266H355Q368 266 368 254V82" stroke-width="4" stroke="#f2f8fa" fill="none"/>
+<path d="M153 175Q207 162 256 175T365 175V254Q365 263 355 263H162Q153 263 153 254Z" fill="#47e4cd" fill-opacity=".64"/>
+<rect x="164" y="88" width="20" height="170" fill="url(#mm)"/>
+<path d="M146 120H373" stroke="#ffd079" stroke-dasharray="9 7" stroke-width="3"/>
+<text x="272" y="110" font-weight="bold" fill="#ffd079">12 cm</text>
+<path d="M105 160L145 91 M105 181L145 251" stroke="#77a5bb" stroke-dasharray="4 4" stroke-width="2"/>
+<g fill="none" stroke="#d0e5f0" stroke-width="4"><rect x="33" y="145" width="49" height="48" rx="6"/><path d="M83 160L102 150V188L83 179M58 196V247M38 247H78"/></g>
+<rect x="450" y="81" width="364" height="50" rx="12" fill="#1b3b4c"/>
+<rect x="450" y="150" width="364" height="50" rx="12" fill="#10675f"/>
+<rect x="450" y="219" width="364" height="50" rx="12" fill="#1b3b4c"/>
+<g text-anchor="middle">
+<text x="632" y="113">RGB alanı · 160 × 192 piksel</text>
+<text x="632" y="182">AQUA-Net · TIDL8 / CPU</text>
+<text x="632" y="251">Çizgi ve zaman takibi · CPU</text>
+</g>
+<path stroke="#8bb0c2" stroke-width="3" fill="none" d="M632 131v19 M632 200v19 M893 83v174h260"/>
+<path d="M895 120H1154" fill="none" stroke="#ffd079" stroke-width="3" stroke-dasharray="9 7"/>
+<path d="M896 236L957 191L1003 190L1047 184L1124 94" stroke="#68ead2" fill="none" stroke-width="5"/>
+<circle cx="1070" cy="157" r="8" fill="#ffd079"/>
+<text x="909" y="152" fill="#ffd079">Ön uyarı</text>
+<g fill="#bdd4e0" font-size="19"><text x="36" y="313">Cetvel, şeffaf kap ve benekli fon</text><text x="450" y="313">Ölçüm aralığı 200 ms</text><text x="892" y="313">Şematik seviye eğrisi</text></g>
+</g></svg>

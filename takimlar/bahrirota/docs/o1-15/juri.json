@@ -1,0 +1,68 @@
+{
+  "ortam": {
+    "baslangic": "2026-12-18T10:03:07+00:00",
+    "bitis": "2026-12-18T10:03:14+00:00",
+    "makine": "o1-15",
+    "mimari": "aarch64",
+    "cekirdek": "6.12.24-ti",
+    "isletim_sistemi": "Ubuntu 22.04.5 LTS",
+    "python": "3.10.12",
+    "root": true,
+    "edgeai_paketleri": {
+      "t3-gem-o1-edgeai": "11.0-3~ubuntu22.04",
+      "t3-edgeai-dev": null,
+      "arm-tidl-j722s": "11.0.0-2~ubuntu22.04",
+      "t3-onnxruntime": "1.15.0-3~ubuntu22.04"
+    },
+    "edgeai_ortami": "/opt/t3-edgeai-env",
+    "olcum_commit": "a7681f35ab40c882b1d8b71b9754eae9a0154c5a",
+    "internetsiz": true,
+    "zaman_asimi_sn": 1800,
+    "kurulum_zaman_asimi_sn": 3600
+  },
+  "takimlar": [
+    {
+      "takim": "bahrirota",
+      "durum": "basarili",
+      "hata": null,
+      "commit": null,
+      "commit_disi_degisiklik": null,
+      "baslangic": "2026-12-18T10:03:07+00:00",
+      "kurulum_sn": 0.37,
+      "calistirma_sn": 6.8,
+      "sonuc": {
+        "metrik_adi": "Seviye_05cm_isabet_orani",
+        "metrik_degeri": 1.0,
+        "fps": 87.08555529417582,
+        "gecikme_ort_ms": 11.482960596875,
+        "gecikme_p95_ms": 11.99623475,
+        "ornek_sayisi": 320,
+        "ek_metrikler": {
+          "gorunur": 310,
+          "okunan": 310,
+          "isabet": 310,
+          "kapali": 10,
+          "kapaliyken_olcum": 0,
+          "kapsama": 1.0,
+          "uyari_olayi": 1,
+          "gecis": 1,
+          "kacan": 0,
+          "erken_uyari": 1,
+          "gec_uyari": 0,
+          "uyarisiz": 0,
+          "yanlis": 0,
+          "acik": 0,
+          "tidl_dogrulanan_cagri": 320,
+          "gecikme_p50_ms": 11.531238,
+          "tidl_yedek_cpu": 0,
+          "cnn_ort_ms": 1.505653125,
+          "cnn_p50_ms": 1.4905,
+          "cnn_p95_ms": 1.5883500000000002,
+          "p95_hata_cm": 0.2590000000000001,
+          "mae_cm": 0.1338870967741934
+        }
+      },
+      "bitis": "2026-12-18T10:03:14+00:00"
+    }
+  ]
+}

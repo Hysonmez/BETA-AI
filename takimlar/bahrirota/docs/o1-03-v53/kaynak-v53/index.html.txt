@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bahrirota • AQUA V5.3</title><link rel="stylesheet" href="/style.css"></head>
+<body><main>
+<header><div class="brand"><svg width="43" height="43" viewBox="0 0 42 42" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 22Q13 15 21 22T37 22M5 30Q13 23 21 30T37 30M10 15L21 5l11 10"/></svg><div>BAHRİROTA <b>AQUA</b><small>V5.3 · Su seviyesi takibi</small></div></div><div class="device"><i></i> Yerel işlem <span id="device">Model bekleniyor</span></div></header>
+<section class="bar">
+<div id="tabs"><button id="sample" class="active">Yapay deney</button><button id="file">Video seç</button><button id="camera">Kamera aç</button><input id="pick" type="file" accept="video/*" hidden></div><button id="save" disabled>CSV indir ↓</button></section>
+<div class="grid"><section class="card monitor">
+<div class="row"><h2 id="source">Yapay deney</h2><span id="time">00:00</span></div>
+<video id="video" playsinline muted preload="auto"></video><canvas id="view" width="960" height="540"></canvas>
+<div class="controls"><button id="play">▶ Başlat</button><button id="again">↺ Baştan</button><button id="cal">Alanı seç</button><button id="quad" hidden>Etiket JSON yükle</button><input type="file" id="metadata" accept=".json" hidden></div>
+<div id="dryPanel" hidden>
+<div class="controls"><button id="dry" disabled>Boş kapla başlat</button><button id="partial" disabled>Benekli fon · Kısmen dolu</button><button id="classic" disabled>V4.2 ile karşılaştır</button><button id="dryClear" disabled>Referansı kapat</button></div>
+<div id="dryInfo" role="status"></div><div id="signals"></div></div>
+<p id="hint" role="status"></p>
+</section>
+<aside class="card"><div class="label">SU SEVİYESİ</div><div class="level"><strong id="cm">—</strong> cm</div>
+<div id="status" role="status">Ölçüm bekleniyor</div>
+<div class="duo"><div>Yükselme hızı <b id="speed">—</b></div><div>Eşiğe kalan <b id="eta">—</b></div></div>
+<div id="range"></div><div class="inputs"><label>Üst çizgi (cm)<input id="span" type="number" min="1" max="200" step=".1" value="16"></label><label>Deney eşiği (cm)<input id="limit" type="number" min=".1" step=".1" value="12"></label></div>
+<div class="inputs flow"><label>İç taban (cm²)<input id="area" type="number" min="0" max="100000" placeholder="İsteğe bağlı"></label><div>Net değişim<b id="flow">—</b></div></div>
+<p id="quality" title="Su bulunma olasılığı değildir."></p><p id="timing">Ölçüm bekleniyor</p><p id="how">Süre sabit hız varsayar. Net hacim değişimi yalnız dik kenarlı kap için geçerlidir.</p>
+</aside></div>
+<section class="card plot"><div class="row"><h2>Seviye geçmişi</h2><span id="duration">Son 30 saniye</span></div><canvas id="history" width="1200" height="134"></canvas></section>
+<footer>Deneysel ölçüm · Yapay görüntülerle eğitildi · Videolar bu cihazda işlenir. <span>Referans sensörle doğrulanmadı.</span></footer>
+</main><script src="/geometri.js"></script><script src="/app.js"></script></body></html>

@@ -1,0 +1,105 @@
+{
+  "motor": "cpu",
+  "model_sha256": "f039a2d7380adcee5dae473ceacc777cf51d93397a55e2fa087c8ae94199cba5",
+  "benek_sha256": "7a544e9710d0c962fd28b5bd99003a594d595c532445d024c663170331063655",
+  "yuzey_sha256": "d8ec8e508a8adb9391f5d6185082d28365f2ea73d903cd960618a25581c88096",
+  "kayitlar": {
+    "a1": {
+      "girdi_sha256": "345ce1cc6000f7b59c507aa94833e439c31fbbacf897d53fd3663fb1676ad8ac",
+      "esik": 12.0,
+      "ust": 15.0,
+      "v5": {
+        "olcum_kare": 257,
+        "okunan": 0,
+        "durumlar": {
+          "unseen": 257
+        },
+        "ilk": {
+          "rising": null,
+          "near": null,
+          "limit": null
+        },
+        "ilk_tahmin_sn": null,
+        "on_uyari_kare": 0,
+        "ort_ms": 1.086,
+        "p95_ms": 1.508,
+        "asim_200ms": 0,
+        "iz_sha256": "586150fc071500987492e50a540eb8ccbedd0202b18227da0a05da2ccbaf4293",
+        "kare": 273,
+        "referans_ilk": 1.2,
+        "ilk_olcum": 3.2,
+        "cagrilar": 257,
+        "atlanan": 6
+      }
+    },
+    "a2": {
+      "girdi_sha256": "ab7092bebe592f4714432283981fe9f6c5419c6b799e516f789ea3c56b64c4ed",
+      "esik": 12.0,
+      "ust": 15.0,
+      "v5": {
+        "olcum_kare": 501,
+        "okunan": 441,
+        "durumlar": {
+          "unseen": 60,
+          "wait": 20,
+          "steady": 74,
+          "rising": 168,
+          "near": 63,
+          "irregular": 10,
+          "limit": 106
+        },
+        "ilk": {
+          "rising": 16.4,
+          "near": 62.8,
+          "limit": 78.0
+        },
+        "ilk_tahmin_sn": 14.1,
+        "on_uyari_kare": 63,
+        "ort_ms": 0.951,
+        "p95_ms": 1.096,
+        "asim_200ms": 0,
+        "iz_sha256": "8fff5134f66295f24ba0f702ebf38efdfe4c408dc5a2e812664c18cca458f9b6",
+        "kare": 511,
+        "referans_ilk": 0.0,
+        "ilk_olcum": 2.0,
+        "cagrilar": 501,
+        "atlanan": 0
+      }
+    },
+    "a3": {
+      "girdi_sha256": "bc7c8f6eb7f450b56e24ee022cea81802edfb54f994718a86c31bb90097c0bc2",
+      "esik": 12.0,
+      "ust": 15.0,
+      "v5": {
+        "olcum_kare": 446,
+        "okunan": 358,
+        "durumlar": {
+          "unseen": 88,
+          "wait": 39,
+          "steady": 91,
+          "rising": 39,
+          "near": 51,
+          "limit": 138
+        },
+        "ilk": {
+          "rising": 22.6,
+          "near": 53.4,
+          "limit": 63.6
+        },
+        "ilk_tahmin_sn": 3.8,
+        "on_uyari_kare": 51,
+        "ort_ms": 1.307,
+        "p95_ms": 1.486,
+        "asim_200ms": 0,
+        "iz_sha256": "612ec5e19dc9483a3fd46b3d05174866283f09d2025760b1599798c7f2fb97ba",
+        "kare": 456,
+        "referans_ilk": 0.0,
+        "ilk_olcum": 2.0,
+        "cagrilar": 446,
+        "atlanan": 0
+      }
+    }
+  },
+  "cagrilar": 1204,
+  "tidl_dogrulanan": 0
+}

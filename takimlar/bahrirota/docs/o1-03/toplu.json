@@ -1,0 +1,114 @@
+{
+  "cpu": {
+    "tum_turlar": {
+      "n": 5085,
+      "ort_ms": 31.322098230088496,
+      "p95_ms": 38.23218,
+      "maks_ms": 50.9656,
+      "cnn_ort_ms": 13.987306391347099,
+      "gec": 0
+    },
+    "tek_tur_diziler": {
+      "dalga": {
+        "kare": 80,
+        "gorunur": 80,
+        "isabet": 80,
+        "okunan": 80
+      },
+      "dolum": {
+        "kare": 80,
+        "gorunur": 80,
+        "isabet": 80,
+        "okunan": 80
+      },
+      "durgun": {
+        "kare": 80,
+        "gorunur": 80,
+        "isabet": 80,
+        "okunan": 80
+      },
+      "kesinti": {
+        "kare": 80,
+        "gorunur": 70,
+        "isabet": 70,
+        "okunan": 70
+      },
+      "egik": {
+        "kare": 60,
+        "gorunur": 60,
+        "isabet": 60,
+        "okunan": 60
+      },
+      "golge": {
+        "kare": 60,
+        "gorunur": 0,
+        "isabet": 0,
+        "okunan": 60
+      },
+      "yansima": {
+        "kare": 60,
+        "gorunur": 60,
+        "isabet": 0,
+        "okunan": 40
+      }
+    }
+  },
+  "tidl8": {
+    "tum_turlar": {
+      "n": 5085,
+      "ort_ms": 19.009396696165194,
+      "p95_ms": 23.753800000000002,
+      "maks_ms": 33.8885,
+      "cnn_ort_ms": 1.5952277286135694,
+      "gec": 0
+    },
+    "tek_tur_diziler": {
+      "dalga": {
+        "kare": 80,
+        "gorunur": 80,
+        "isabet": 80,
+        "okunan": 80
+      },
+      "dolum": {
+        "kare": 80,
+        "gorunur": 80,
+        "isabet": 80,
+        "okunan": 80
+      },
+      "durgun": {
+        "kare": 80,
+        "gorunur": 80,
+        "isabet": 80,
+        "okunan": 80
+      },
+      "kesinti": {
+        "kare": 80,
+        "gorunur": 70,
+        "isabet": 70,
+        "okunan": 70
+      },
+      "egik": {
+        "kare": 60,
+        "gorunur": 60,
+        "isabet": 60,
+        "okunan": 60
+      },
+      "golge": {
+        "kare": 60,
+        "gorunur": 0,
+        "isabet": 0,
+        "okunan": 60
+      },
+      "yansima": {
+        "kare": 60,
+        "gorunur": 60,
+        "isabet": 0,
+        "okunan": 30
+      }
+    }
+  },
+  "ortak": {
+    "n": 1283,
+    "ortalama_mutlak_fark": 0.004795791114575199
+  }
+}

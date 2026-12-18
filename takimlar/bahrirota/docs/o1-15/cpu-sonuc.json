@@ -1,0 +1,32 @@
+{
+  "metrik_adi": "Seviye_05cm_isabet_orani",
+  "metrik_degeri": 1.0,
+  "fps": 42.43650853387862,
+  "ornek_sayisi": 320,
+  "gecikme_ort_ms": 23.564615340625,
+  "gecikme_p95_ms": 24.18615095,
+  "ek_metrikler": {
+    "gorunur": 310,
+    "okunan": 310,
+    "isabet": 310,
+    "kapali": 10,
+    "kapaliyken_olcum": 0,
+    "kapsama": 1.0,
+    "uyari_olayi": 1,
+    "gecis": 1,
+    "kacan": 0,
+    "erken_uyari": 1,
+    "gec_uyari": 0,
+    "uyarisiz": 0,
+    "yanlis": 0,
+    "acik": 0,
+    "tidl_dogrulanan_cagri": 0,
+    "gecikme_p50_ms": 23.607219,
+    "tidl_yedek_cpu": 0,
+    "cnn_ort_ms": 13.694271875000002,
+    "cnn_p50_ms": 13.6585,
+    "cnn_p95_ms": 13.90455,
+    "p95_hata_cm": 0.258,
+    "mae_cm": 0.13478387096774172
+  }
+}

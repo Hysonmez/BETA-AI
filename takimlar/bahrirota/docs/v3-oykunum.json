@@ -1,0 +1,23 @@
+{
+  "motor": "simulator",
+  "mimari": "x86_64",
+  "ort": "1.15.0",
+  "yapay": {
+    "kare": 320,
+    "uyusmayan_varlik": 0,
+    "ortak": 310,
+    "bir_satir_icinde": 310,
+    "en_buyuk_satir_farki": 0.14603473851212811,
+    "en_buyuk_logit_farki": 1.180903434753418
+  },
+  "zorlayici": {
+    "kare": 500,
+    "uyusmayan_varlik": 9,
+    "ortak": 181,
+    "bir_satir_icinde": 181,
+    "en_buyuk_satir_farki": 0.13707638476620332,
+    "en_buyuk_logit_farki": 2.907316207885742
+  },
+  "tidl_dogrulanan_cagri": 0,
+  "uyum_hedefi": true
+}

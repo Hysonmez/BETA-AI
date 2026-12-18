@@ -1,0 +1,117 @@
+# Bahrirota AQUA V5.6
+
+**Sintinedeki su yükselirken ne kadar önce haber verebiliriz?** AQUA, sabit kamera görüntüsündeki su çizgisini izler. Seviye, yükselme hızı ve hız korunursa deney eşiğine kalan süreyi gösterir.
+
+Kontrollü üç dolumda ilk ön uyarı, cetveldeki yaklaşık geçişten **7–15,2 saniye önce** geldi. Bunlar geliştirme gözlemleridir. Açık test seti yedi yapay diziden oluşur. Gerçek ortamda güvenilirlik henüz doğrulanmadı.
+
+[Gerçek görüntü deneyi](docs/o1-03-v56/README.md) · [V5.5 gölge geçişi](docs/o1-03-v55/README.md) · [V5.4 renkli gölge ve su karşılaştırması](docs/o1-03-v54/README.md) · [V5.3 renkli gölge ölçümleri](docs/o1-03-v53/README.md) · [V5.2 gölge ve yansıma sınamaları](docs/o1-03-v52/README.md) · [V5.1 referanslı deneyler](docs/o1-03/README.md) · [Kartta çalıştırma](KART.md) · [Deney kılavuzu](docs/v51.md) · [Test seti](test-seti/README.md)
+
+## Problem ve kullanım senaryosu
+
+Amaç, operatörün su artışını eşik aşılmadan inceleyebilmesidir. Sabit bir seviyeyi hızlı yükselişten ayırmak için geçmiş ölçümleri kullanıyoruz. Hız kararsızsa geri sayım durabilir. Görünmeyen bir yüzey sıfır seviye kabul edilmez. Çıkarımı ve karar mantığını kartta çalıştırmak internet olmadan ölçüme ve ham görüntüyü saklamadan sonuç üretmeye imkân verir.
+
+Deney şeffaf bir kapta yapıldı. Gerçek sintinede yağ, titreşim, tekne hareketi ve karanlık gibi koşullar ayrıca sınanmalı. Bu prototip pompa kumanda etmez ve güvenlik alarmının yerini alamaz.
+
+## Donanım düzeneği
+
+![Sabit kamera, şeffaf kap, cetvel ve O1 işlem hattı](docs/duzenek.svg)
+
+- Kart T3 Gemstone O1 Obsidian, TI AM67A. O1-03’e uzaktan erişildi.
+- Sabit telefon kamerası, dıştan cetvel, düz yüzlü kap ve bazı deneylerde benekli arka plan kullanıldı. Cetvelin sıfırı iç tabanla hizalandı. Alan 0–15 cm, deney eşiği 12 cm. B1 dosyasının kamera kaydı Apple iPhone 15 Pro Max modelini gösteriyor.
+- Telefon kayıtlarından bilgisayarda 160 × 192 RGB ölçüm alanı çıkarıldı. O1 önceden hazırlanmış kareleri işledi. Kamera doğrudan karta takılmadı. Panelde tarayıcı görüntü kaynağı ve görüntüleme aracıdır. Ağ, çizgi seçimi ve zaman takibi kartta çalışır.
+
+## Kurulum ve çalıştırma
+
+Referans ortam T3 Gemstone OS Minimal v2026.1, Ubuntu 22.04, Edge AI 11.0. NumPy ve TI ONNX Runtime kartın ortamından gelir. Model ve TIDL dosyaları bu klasördedir. Model indirme gerekmez.
+
+Repo kökünden şablon denetimi ve resmî çevrimdışı değerlendirme çalıştırılır.
+
+```bash
+python3 -B olcum/kontrol.py --takim bahrirota
+sudo python3 -B olcum/calistir.py --takim bahrirota
+```
+
+Yerel paneli veya CPU provasını takım klasöründen çalıştırabilirsiniz.
+
+```bash
+cd takimlar/bahrirota
+source /opt/t3-edgeai-env
+bash kart_kontrol.sh
+AQUA_MOTOR=cpu bash degerlendir.sh
+AQUA_MOTOR=cpu python3 -B src/server.py --port 8765 --uzak
+```
+
+Panel için [tünel ve bağlantı](KART.md) adımlarını izleyin. Mac’te ayrı bir yerel prova için Python 3.11 ile sanal ortam oluşturup `python3 -m pip install -r requirements-mac.txt` ve `python3 -B src/server.py --open` çalıştırın. **Yapay deney** düğmesi uygulamayı su kullanmadan gösterir.
+
+| Başlangıç | Koşul | İşlev |
+|---|---|---|
+| Standart | Önceden alınmış referans yok | Optik filtre, CNN ve zamansal takip. Yarışma betiği bu yolu ölçer. |
+| Boş kap | İlk 5 saniye kuru ve sabit | Kuru görüntüye göre değişim ve ağ çıktısını birleştirir. |
+| Benekli fon · Kısmen dolu | Su alt yarıda, üst desen sabit | İlk 10 karede desen referansı alır. Hareket başlayana kadar okuma gelmeyebilir. |
+
+Panelin varsayılan motoru CPU’dur. Değerlendirmede otomatik seçim, uyumlu kartta TIDL8’i dener. Başarısız olursa tüm seti CPU’da yeniden işler ve nedeni kaydeder. Karşılaştırmada `AQUA_STRICT=1` ile bu dönüş kapatılır. [Komutlar ve çıktı dosyaları](KART.md).
+
+Gerçek çekimde düzeneğe uygun **Boş kapla başlat** veya **Benekli fon · Kısmen dolu** seçeneğini kullanın. Ana ölçüm kesilirse panel güçlü bir görsel eşleşmeyi ≈ simgesiyle ayrıca gösterebilir. Bu değer alarm, hız ve kalan süre hesabına girmez.
+
+## Model
+
+**V5.6 yardımcı okuma** — [Kısa süreli çizgi eşleştirmesi](src/sureklilik.py) son doğrulanmış çizginin çevresindeki deseni yeni karede arar. O1-03’te beyaz fonlu dolumun ölçüme ayrılan 501 karesinin 441’inde ana ölçüm, 16’sında ek görsel okuma var. Görsel kapsama %88,0’dan %91,2’ye çıktı. Ek kareler bağımsız olarak etiketlenmedi. Kuru kayıtta iki yöntem de seviye vermedi. [Gerçek kayıtlar ve sınırlamalar](docs/o1-03-v56/README.md).
+
+**V5.5 gölge kontrolü** — [Yeni yöntem](src/gecis.py) çizginin çevresindeki 47 satırda parlaklık ve renk değişiminin ne kadar hızlı tamamlandığını ölçer. Aynı 96 yapay gölge karesinde hatalı okuma TIDL8’de **20 → 0**, CPU’da **19 → 0** oldu. CPU’nun kaçırdığı 22. bulanık su karesi tekrar doğru ölçüldü. Bu grup geliştirmede kullanıldı. [Diğer testler ve sınırlamalar](docs/o1-03-v55/README.md).
+
+**Önceki denetimler** — [V5.3](src/renk.py) renk değişiminin genişliğini ölçer. [V5.4](src/sinir.py) parlaklık ve yerel kontrastın birlikte zayıflamasını inceler. Sıcak ve soğuk gölgelerle ilgili sonuçlar [önceki raporda](docs/o1-03-v54/README.md) yer alıyor.
+
+**V5.2 değişikliği** — Standart modda [optik filtre](src/optik.py) parlak bir şeridi komşu bölgelerle karşılaştırarak parlamayı azaltır. Ağın aday çizgilerinde iki taraftaki renk ve parlaklığın kalıcı biçimde değişip değişmediğini kontrol eder. Güvenilir bir sınır yoksa seviye vermekten kaçınır. Standart takipçi başlangıçta zayıf ya da yüksek görünen seviyeler için üç tutarlı gözlem ister. 5 Hz’de başlangıç gecikmesi yaklaşık 0,4 sn olabilir. Bu kontroller CPU’da çalışır. Ağın ağırlıkları, TIDL8 çıktıları ve referanslı iki deney modu korunmuştur.
+
+- **Mimari** — [AQUA-Net](model/aquanet.onnx) 7.857 öğrenilebilir parametre içerir. On şeritte yakın ve uzak satırların RGB farkları 1 × 6 × 192 × 10 tensörüne çevrilir. Dört 3 × 3 evrişim ve ReLU ardından 1 × 1 evrişim konum puanları üretir.
+- **Görev** — Su çizgisini konumlandırma, santimetreye dönüştürme ve eşik takibi. [Çizgi seçimi](src/algila.py) en az beş geçerli şerit arar. [Yüzey takibi](src/yuzey.py) ve [benekli referans](src/benek.py) ayrı deney modlarıdır.
+- **Başarım metriği** — Görünür karelerde mutlak seviye hatası en çok 0,5 cm olanların oranı. Bu tolerans masaüstü cetvel deneyinde anlamlı bir farkı temsil eder. Okunamayan görünür kareler başarısız sayılır. Kapalı ve susuz görüntülerde hatalı ölçüm ile yanlış alarm ayrıca verilir.
+- **Eğitim verisi** — Takımın ürettiği 1.500 yapay görüntü. Su çizgisi, eğim, bulanıklık, gölge, örtülme ve çizgisiz örnekler programla oluşturuldu. Satır hedefleri görüntü geometrisinden elde edildi. Hazır model veya haricî veri seti kullanılmadı.
+- **Eğitim süreci** — CPU üzerinde PyTorch ile 18 dönem. Veri tohumu 371, ağırlık tohumu 37. Toplam eğitim süresi kaydedilmedi. [Günlük](docs/cnn-egitim.txt) ve [yeniden üretme adımları](docs/deney.md).
+- **Biçim ve hızlandırıcı** — ONNX ve [TIDL8 çıktıları](model/tidl8/). AM67A için TI 11.0 araçları ve 40 yapay eğitim örneğiyle kalibrasyon yapıldı. [Derleyici](docs/derleme.txt) dokuz düğümün tamamını tek C7x alt grafiğine aktardı. Tensör oluşturma, çizgi uydurma, referans karşılaştırması, takip ve alarm CPU’da kalır. [CPU modeli](model/aquanet.onnx) aynı ağın kayan noktalı sürümüdür.
+- **Test verisi** — [Yedi etiketli NPZ dizisi](test-seti/README.md), 5 Hz, 500 yapay kare. İlk dört dizi geliştirme sırasında görüldü. Üç ek dizi ağ sabitlendikten sonra üretildi. Eğitim ve kalibrasyonda bu set kullanılmadı. Optik filtre geliştirilirken bu yedi dizi incelendi. Beş özel video dosyası GitHub paketinin dışındadır.
+
+## Sonuçlar
+
+V5.6 paneli, V5.5 standart ölçüm kodunu ve ağı değiştirmez. O1-03 üzerinde [yarışma betiği](../../olcum/calistir.py) ağ yalıtımıyla tamamlandı. [Durum](docs/o1-03-v55/durum.json) · [Sonuç](docs/o1-03-v55/sonuc.json) · [Motor kaydı](docs/o1-03-v55/ortam.json) · [CPU tekrarı](docs/o1-03-v55/cpu.json).
+
+| Standart mod · aynı yapay kareler | V5.1 TIDL8 | V5.2 TIDL8 | V5.3 TIDL8 | V5.4 TIDL8 | V5.5 TIDL8 |
+|---|---:|---:|---:| ---: | ---: |
+| ±0,5 cm isabet | 370 / 430 | 430 / 430 | 430 / 430 | 430 / 430 | 430 / 430 |
+| Yansıma dizisi isabeti | 0 / 60 | 60 / 60 | 60 / 60 | 60 / 60 | 60 / 60 |
+| Kuru gölgede sahte ölçüm | 60 / 60 | 0 / 60 | 0 / 60 | 0 / 60 | 0 / 60 |
+| Kapalı görüntüde sahte ölçüm | 0 / 10 | 0 / 10 | 0 / 10 | 0 / 10 | 0 / 10 |
+| Geçiş öncesi uyarı | 2 / 2 | 2 / 2 | 2 / 2 | 2 / 2 | 2 / 2 |
+| Yanlış alarm olayı | 1 | 0 | 0 | 0 | 0 |
+| Donanımda doğrulanan çağrı | 500 / 500 | 500 / 500 | 500 / 500 | 500 / 500 | 500 / 500 |
+| Ortalama / p95 gecikme | 7,55 / 8,58 ms | 10,45 / 11,01 ms | 12,79 / 13,70 ms | 15,08 / 17,52 ms | 28,46 / 60,53 ms |
+| İşlem hızı | 132,45 kare/sn | 95,70 kare/sn | 78,19 kare/sn | 66,32 kare/sn | 35,14 kare/sn |
+
+**Yorum** — 430/430, geliştirmede incelenmiş yedi yapay dizinin sonucudur. V5.5 CPU ortalaması 40,06 ms, TIDL8 ortalaması 28,46 ms. Bu sette iki motor aynı sayıda isabet verdi. TIDL8 ile ortalama işlem süresi CPU’ya göre yaklaşık %29 azaldı. Ağ hızlandırıcıda çalışırken optik hesaplar CPU’da kalır. Kamera, aktarım ve ekran süresi hariçtir.
+
+**Süre sınırı** — 3.008 ek karede 200 ms’yi aşan işlem sayısı TIDL8’de 0, CPU’da 0. Bu süreye aktarım ve takip dahil değildir.
+
+**Sınırlar** — Son ayarlarla aynı dağılımdan üretilen yeni 96 gölge karesinde TIDL8 hata sayısı 16 → 4 oldu. Üretici ve algoritma aynı eğri ailelerini kullanır. İki sınıf için ortak bulanıklık kullanılan farklı deneyde hata 12 → 12, su isabeti 33 → 33 oldu (her grupta 96 kare). Mac CPU’da gerçek kuru kapta 273 karede takip sonrası 5 hatalı seviye kaldı. Alarm oluşmadı. Gerçek dolumlarda standart mod seyrek ölçüm verdi. Düzeneğimiz için referanslı başlangıç öneriyoruz. [Ayrıntılar](docs/o1-03-v55/README.md).
+
+**Referanslı deneyler · V5.1 arşivi.** Üç fiziksel dolum, bir kuru kontrol ve dolumlardan birinin kısa kurgusu kullanıldı. O1-03 üzerinde önceki üç turda 1.695 ölçüm/tur için CPU 31,32 ms, TIDL8 19,01 ms ortalama verdi. 30 dakikalık CPU testi bu önceki sürümde yapıldı. V5.5 kopyasıyla aynı beş kayıt Mac’te tekrar işlendi. 1.695 zaman, seviye, durum ve tahmin satırı önceki kart CPU izleriyle eşleşti. Bu modlar bağımsız referans yöntemlerini kullanır. Yeni optik filtreye ait gerçek ortam ölçümü olarak sayılamaz. [Ayrıntılar](docs/o1-03/README.md).
+
+## Demo videosu
+
+62,5 saniyelik B1 gösteriminde sabit telefonla kaydettiğimiz dolumu O1-03 üzerinde 5 Hz hızında işliyoruz. Kaynak önceden kaydedildi. TIDL8 çağrı sayacı, kart saati ve seviye panelde birlikte görülüyor. V5.1 kısmi başlangıç modu güncel panelde korunuyor. Başlangıçtan 50,4 saniye sonra ön uyarı oluşuyor. Cetveldeki 12 cm geçişi yaklaşık 57,4–58,4 saniye arasında. B1 geliştirme kaydıdır ve açık yapay test setinden ayrıdır.
+
+## Bu yarışmadaki katkı
+
+AQUA bu yarışma için geliştirildi. Takım sentetik veri üreticisini, AQUA-Net modelini, referanslı seviye takibini, paneli ve ölçüm araçlarını hazırladı. ONNX ağı O1’e taşındı ve TIDL8 için derlendi. Önceki sıcaklık çalışmasının ölçümleri kullanılmadı.
+
+## Kullanılan yapay zekâ araçları
+
+OpenAI Codex kod, eğitim, derleme, test, ölçüm, görselleştirme ve dokümantasyon hazırlığında kullanıldı. Claude teknik incelemeleri karşı örneklerin ve deney planının geliştirilmesine katkı sağladı.
+
+## Takım ve lisans
+
+- **Takım** Bahrirota
+- **Takım Kaptanı** [@ysfaymz](https://github.com/ysfaymz)
+- **Üyeler** [@batuhanmuyltlu-prog](https://github.com/batuhanmuyltlu-prog), [@fratyaldiz](https://github.com/fratyaldiz), [@MCD-33](https://github.com/MCD-33), [@nckra](https://github.com/nckra)
+- **Danışman** Yok
+- **Lisans** Takım çalışmaları ve yapay veriler referans deponun [MIT lisansı](LICENSE) kapsamındadır.
+- **Üçüncü taraflar** [NumPy](https://github.com/numpy/numpy) ve [PyTorch](https://github.com/pytorch/pytorch) BSD türü lisanslar, [ONNX](https://github.com/onnx/onnx) Apache-2.0, [ONNX Runtime](https://github.com/microsoft/onnxruntime) MIT. TI Edge AI derleyicisi ve çalışma zamanı TI koşullarına tabidir ve pakette dağıtılmaz. [FFmpeg](https://ffmpeg.org/legal.html) kayıt hazırlamada haricî araçtır. Lisansı derlemeye bağlı olarak LGPL veya GPL’dir.

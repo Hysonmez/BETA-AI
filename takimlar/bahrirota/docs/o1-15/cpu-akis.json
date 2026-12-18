@@ -1,0 +1,20 @@
+{
+  "source": "synthetic camera replay",
+  "motor": [
+    "cpu"
+  ],
+  "frames": 80,
+  "duration": 15.831957152000086,
+  "rtt_p50_p95": [
+    31.356,
+    31.776
+  ],
+  "processing_p50_p95": [
+    24.69,
+    25.07
+  ],
+  "hits": 80,
+  "near": 9.2,
+  "crossing": 13.0,
+  "missing": 0
+}

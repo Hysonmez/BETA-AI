@@ -1,0 +1,194 @@
+{
+  "a1": {
+    "olcum_kare": 257,
+    "okunan": 0,
+    "durumlar": {
+      "unseen": 257
+    },
+    "ilk": {
+      "rising": null,
+      "near": null,
+      "limit": null
+    },
+    "ilk_tahmin_sn": null,
+    "on_uyari_kare": 0,
+    "ort_ms": 1.187,
+    "p95_ms": 1.644,
+    "asim_200ms": 0,
+    "iz_sha256": "586150fc071500987492e50a540eb8ccbedd0202b18227da0a05da2ccbaf4293",
+    "ek": [],
+    "mod": "v5",
+    "motor": "cpu"
+  },
+  "a2": {
+    "olcum_kare": 501,
+    "okunan": 441,
+    "durumlar": {
+      "unseen": 60,
+      "wait": 20,
+      "steady": 74,
+      "rising": 168,
+      "near": 63,
+      "irregular": 10,
+      "limit": 106
+    },
+    "ilk": {
+      "rising": 16.4,
+      "near": 62.8,
+      "limit": 78.0
+    },
+    "ilk_tahmin_sn": 14.1,
+    "on_uyari_kare": 63,
+    "ort_ms": 1.058,
+    "p95_ms": 1.251,
+    "asim_200ms": 0,
+    "iz_sha256": "8fff5134f66295f24ba0f702ebf38efdfe4c408dc5a2e812664c18cca458f9b6",
+    "ek": [
+      [
+        77.8,
+        12.031
+      ],
+      [
+        78.2,
+        12.109
+      ],
+      [
+        79.2,
+        12.188
+      ],
+      [
+        79.6,
+        12.188
+      ],
+      [
+        80.0,
+        12.266
+      ],
+      [
+        80.4,
+        12.266
+      ],
+      [
+        80.6,
+        12.266
+      ],
+      [
+        81.0,
+        12.578
+      ],
+      [
+        81.4,
+        12.656
+      ],
+      [
+        82.0,
+        12.5
+      ],
+      [
+        82.4,
+        12.5
+      ],
+      [
+        82.8,
+        12.5
+      ],
+      [
+        83.0,
+        12.5
+      ],
+      [
+        83.2,
+        12.5
+      ],
+      [
+        84.2,
+        12.5
+      ],
+      [
+        88.0,
+        12.5
+      ]
+    ],
+    "mod": "v5",
+    "motor": "cpu"
+  },
+  "a3": {
+    "olcum_kare": 446,
+    "okunan": 358,
+    "durumlar": {
+      "unseen": 88,
+      "wait": 39,
+      "steady": 91,
+      "rising": 39,
+      "near": 51,
+      "limit": 138
+    },
+    "ilk": {
+      "rising": 22.6,
+      "near": 53.4,
+      "limit": 63.6
+    },
+    "ilk_tahmin_sn": 3.8,
+    "on_uyari_kare": 51,
+    "ort_ms": 1.475,
+    "p95_ms": 1.741,
+    "asim_200ms": 0,
+    "iz_sha256": "612ec5e19dc9483a3fd46b3d05174866283f09d2025760b1599798c7f2fb97ba",
+    "ek": [],
+    "mod": "v5",
+    "motor": "cpu"
+  },
+  "b1": {
+    "olcum_kare": 303,
+    "okunan": 299,
+    "durumlar": {
+      "unseen": 4,
+      "wait": 20,
+      "steady": 93,
+      "rising": 123,
+      "irregular": 2,
+      "near": 42,
+      "limit": 19
+    },
+    "ilk": {
+      "rising": 8.4,
+      "near": 50.4,
+      "limit": 58.8
+    },
+    "ilk_tahmin_sn": 8.8,
+    "on_uyari_kare": 42,
+    "ort_ms": 1.075,
+    "p95_ms": 1.211,
+    "asim_200ms": 0,
+    "iz_sha256": "25dd1678302d21c254f36bb5dd2300448239446a57677ec15c1d8336670f44c6",
+    "ek": [],
+    "mod": "v51",
+    "motor": "cpu"
+  },
+  "b2": {
+    "olcum_kare": 188,
+    "okunan": 185,
+    "durumlar": {
+      "unseen": 3,
+      "wait": 21,
+      "steady": 13,
+      "rising": 96,
+      "near": 41,
+      "limit": 14
+    },
+    "ilk": {
+      "rising": 8.4,
+      "near": 28.6,
+      "limit": 36.8
+    },
+    "ilk_tahmin_sn": 6.9,
+    "on_uyari_kare": 41,
+    "ort_ms": 1.049,
+    "p95_ms": 1.172,
+    "asim_200ms": 0,
+    "iz_sha256": "a3789a19f78ff769c444d401b5074eb96bf2e2677074f84c0de9365773182e3e",
+    "ek": [],
+    "mod": "v51",
+    "motor": "cpu"
+  }
+}

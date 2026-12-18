@@ -1,0 +1,144 @@
+{
+  "motor": "tidl8",
+  "makine": "aarch64",
+  "ort": "1.15.0",
+  "numpy": "1.26.4",
+  "saglayici": [
+    "TIDLExecutionProvider",
+    "CPUExecutionProvider"
+  ],
+  "isinma": 25,
+  "tekrar": [
+    {
+      "tum": {
+        "n": 320,
+        "ms_ort": 11.45167,
+        "p50": 11.5337,
+        "p95": 12.03781
+      },
+      "cnn": {
+        "n": 320,
+        "ms_ort": 1.48997,
+        "p50": 1.478,
+        "p95": 1.58205
+      },
+      "gorunur": 310,
+      "okunan": 310,
+      "isabet": 310,
+      "kapali_hata": 0,
+      "mae": 0.1338870967741934
+    },
+    {
+      "tum": {
+        "n": 320,
+        "ms_ort": 11.52708,
+        "p50": 11.52879,
+        "p95": 12.24447
+      },
+      "cnn": {
+        "n": 320,
+        "ms_ort": 1.50448,
+        "p50": 1.49,
+        "p95": 1.5772
+      },
+      "gorunur": 310,
+      "okunan": 310,
+      "isabet": 310,
+      "kapali_hata": 0,
+      "mae": 0.1338870967741934
+    },
+    {
+      "tum": {
+        "n": 320,
+        "ms_ort": 11.47643,
+        "p50": 11.48367,
+        "p95": 11.97236
+      },
+      "cnn": {
+        "n": 320,
+        "ms_ort": 1.49793,
+        "p50": 1.4795,
+        "p95": 1.55925
+      },
+      "gorunur": 310,
+      "okunan": 310,
+      "isabet": 310,
+      "kapali_hata": 0,
+      "mae": 0.1338870967741934
+    }
+  ],
+  "zorlayici": {
+    "K1a_golge": {
+      "kare": 50,
+      "pozitif": false,
+      "olcum": 0,
+      "isabet_03cm": 0,
+      "yanlis_olcum": 0
+    },
+    "K1b_kenar": {
+      "kare": 50,
+      "pozitif": false,
+      "olcum": 47,
+      "isabet_03cm": 0,
+      "yanlis_olcum": 47
+    },
+    "K1c_cizgi": {
+      "kare": 50,
+      "pozitif": false,
+      "olcum": 50,
+      "isabet_03cm": 0,
+      "yanlis_olcum": 50
+    },
+    "K2_parlak": {
+      "kare": 50,
+      "pozitif": true,
+      "olcum": 0,
+      "isabet_03cm": 0,
+      "yanlis_olcum": 0
+    },
+    "K3_los": {
+      "kare": 50,
+      "pozitif": true,
+      "olcum": 49,
+      "isabet_03cm": 49,
+      "yanlis_olcum": 0
+    },
+    "K4_kirilma": {
+      "kare": 50,
+      "pozitif": true,
+      "olcum": 1,
+      "isabet_03cm": 1,
+      "yanlis_olcum": 0
+    },
+    "K5_iz": {
+      "kare": 50,
+      "pozitif": true,
+      "olcum": 3,
+      "isabet_03cm": 3,
+      "yanlis_olcum": 0
+    },
+    "K6_etiket": {
+      "kare": 50,
+      "pozitif": false,
+      "olcum": 0,
+      "isabet_03cm": 0,
+      "yanlis_olcum": 0
+    },
+    "K7_kopuk": {
+      "kare": 50,
+      "pozitif": true,
+      "olcum": 0,
+      "isabet_03cm": 0,
+      "yanlis_olcum": 0
+    },
+    "K8_ince": {
+      "kare": 50,
+      "pozitif": true,
+      "olcum": 31,
+      "isabet_03cm": 31,
+      "yanlis_olcum": 0
+    }
+  },
+  "cagri": 1485,
+  "tidl_dogrulanan_cagri": 1485
+}

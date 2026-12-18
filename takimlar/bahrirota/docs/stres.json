@@ -1,0 +1,98 @@
+{
+  "edge": {
+    "golge_kare": 61,
+    "olcum": 61,
+    "uyari_karesi": 32,
+    "meniskus_6cm_-8derece": null,
+    "meniskus_6cm_-5derece": null,
+    "meniskus_6cm_0derece": 6.083333333333334,
+    "meniskus_6cm_5derece": null,
+    "meniskus_6cm_8derece": null
+  },
+  "lr": {
+    "golge_kare": 61,
+    "olcum": 61,
+    "uyari_karesi": 32,
+    "meniskus_6cm_-8derece": null,
+    "meniskus_6cm_-5derece": null,
+    "meniskus_6cm_0derece": null,
+    "meniskus_6cm_5derece": null,
+    "meniskus_6cm_8derece": null
+  },
+  "cpu": {
+    "golge_kare": 61,
+    "olcum": 0,
+    "uyari_karesi": 0,
+    "meniskus_6cm_-8derece": 5.926648290696074,
+    "meniskus_6cm_-5derece": 5.928265032473357,
+    "meniskus_6cm_0derece": 5.923089726190367,
+    "meniskus_6cm_5derece": 5.923953503515115,
+    "meniskus_6cm_8derece": 5.932528965500424
+  },
+  "hiz_0.005": {
+    "kare": 600,
+    "sure_verilen": 472,
+    "ilk_sure_sn": 25.6,
+    "durum_degisimleri": 2
+  },
+  "hiz_0.01": {
+    "kare": 600,
+    "sure_verilen": 472,
+    "ilk_sure_sn": 25.6,
+    "durum_degisimleri": 2
+  },
+  "hiz_0.02": {
+    "kare": 600,
+    "sure_verilen": 472,
+    "ilk_sure_sn": 25.6,
+    "durum_degisimleri": 2
+  },
+  "hiz_0.03": {
+    "kare": 600,
+    "sure_verilen": 472,
+    "ilk_sure_sn": 25.6,
+    "durum_degisimleri": 2
+  },
+  "hiz_0.05": {
+    "kare": 600,
+    "sure_verilen": 472,
+    "ilk_sure_sn": 25.6,
+    "durum_degisimleri": 2
+  },
+  "yalpa_3": {
+    "kare": 400,
+    "sure_verilen": 0,
+    "ilk_sure_sn": null,
+    "durum_degisimleri": 1
+  },
+  "yalpa_6": {
+    "kare": 400,
+    "sure_verilen": 0,
+    "ilk_sure_sn": null,
+    "durum_degisimleri": 1
+  },
+  "yalpa_10": {
+    "kare": 400,
+    "sure_verilen": 0,
+    "ilk_sure_sn": null,
+    "durum_degisimleri": 2
+  },
+  "gurultu_hiz_0.0": {
+    "kare": 3000,
+    "sure_verilen": 0,
+    "ilk_sure_sn": null,
+    "durum_degisimleri": 5
+  },
+  "gurultu_hiz_0.2": {
+    "kare": 200,
+    "sure_verilen": 110,
+    "ilk_sure_sn": 5.8,
+    "durum_degisimleri": 13
+  },
+  "kayip": {
+    "kare": 126,
+    "sure_verilen": 86,
+    "ilk_sure_sn": 6.2,
+    "durum_degisimleri": 26
+  }
+}

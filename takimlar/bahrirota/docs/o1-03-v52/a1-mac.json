@@ -1,0 +1,23 @@
+{
+  "v51": {
+    "n": 273,
+    "ham": 19,
+    "olcum": 17,
+    "alarm_kare": 9,
+    "on_uyari_kare": 0
+  },
+  "yalniz_optik": {
+    "n": 273,
+    "ham": 20,
+    "olcum": 18,
+    "alarm_kare": 13,
+    "on_uyari_kare": 0
+  },
+  "v52": {
+    "n": 273,
+    "ham": 20,
+    "olcum": 8,
+    "alarm_kare": 0,
+    "on_uyari_kare": 0
+  }
+}

@@ -1,0 +1,6 @@
+Python 3.10.12 (main, Aug 31 2026, 10:18:17) [GCC 11.4.0] Linux aarch64
+SHA-256 OK 63
+NumPy 1.26.4 ONNX Runtime 1.15.0 ['TIDLExecutionProvider', 'TIDLCompilationProvider', 'CPUExecutionProvider']
+cv2 True
+PIL False
+C7x sürümü doğrulanmadı. --tidl ile TI tanı çıktısında sürüm satırını kontrol edin.

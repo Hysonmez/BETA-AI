@@ -1,0 +1,77 @@
+{
+  "motor": "cpu",
+  "model_sha256": "f039a2d7380adcee5dae473ceacc777cf51d93397a55e2fa087c8ae94199cba5",
+  "benek_sha256": "7a544e9710d0c962fd28b5bd99003a594d595c532445d024c663170331063655",
+  "yuzey_sha256": "d8ec8e508a8adb9391f5d6185082d28365f2ea73d903cd960618a25581c88096",
+  "kayitlar": {
+    "b1": {
+      "girdi_sha256": "03609b59c9e53ac6ed4ab35da853dab3587aa2c39f81484ba1d3b044bc3fe3e1",
+      "esik": 12.0,
+      "ust": 15.0,
+      "v51": {
+        "olcum_kare": 303,
+        "okunan": 299,
+        "durumlar": {
+          "unseen": 4,
+          "wait": 20,
+          "steady": 93,
+          "rising": 123,
+          "irregular": 2,
+          "near": 42,
+          "limit": 19
+        },
+        "ilk": {
+          "rising": 8.4,
+          "near": 50.4,
+          "limit": 58.8
+        },
+        "ilk_tahmin_sn": 8.8,
+        "on_uyari_kare": 42,
+        "ort_ms": 0.962,
+        "p95_ms": 1.079,
+        "asim_200ms": 0,
+        "iz_sha256": "25dd1678302d21c254f36bb5dd2300448239446a57677ec15c1d8336670f44c6",
+        "kare": 313,
+        "referans_ilk": 0.0,
+        "ilk_olcum": 2.0,
+        "cagrilar": 303,
+        "atlanan": 0
+      }
+    },
+    "b2": {
+      "girdi_sha256": "34279b7d191093b9c4267e0fc000badacc67acf7a4805b80ee7458309d0e4f44",
+      "esik": 12.0,
+      "ust": 15.0,
+      "v51": {
+        "olcum_kare": 188,
+        "okunan": 185,
+        "durumlar": {
+          "unseen": 3,
+          "wait": 21,
+          "steady": 13,
+          "rising": 96,
+          "near": 41,
+          "limit": 14
+        },
+        "ilk": {
+          "rising": 8.4,
+          "near": 28.6,
+          "limit": 36.8
+        },
+        "ilk_tahmin_sn": 6.9,
+        "on_uyari_kare": 41,
+        "ort_ms": 0.942,
+        "p95_ms": 1.0,
+        "asim_200ms": 0,
+        "iz_sha256": "a3789a19f78ff769c444d401b5074eb96bf2e2677074f84c0de9365773182e3e",
+        "kare": 198,
+        "referans_ilk": 0.0,
+        "ilk_olcum": 2.0,
+        "cagrilar": 188,
+        "atlanan": 0
+      }
+    }
+  },
+  "cagrilar": 491,
+  "tidl_dogrulanan": 0
+}

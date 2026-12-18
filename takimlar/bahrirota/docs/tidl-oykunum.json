@@ -1,0 +1,30 @@
+{
+    "dalga": {
+        "n": 80,
+        "uyusmayan_varlik": 0,
+        "ortak": 80,
+        "bir_satir_icinde": 80,
+        "mae_cm": 0.08772139418334471
+    },
+    "dolum": {
+        "n": 80,
+        "uyusmayan_varlik": 0,
+        "ortak": 80,
+        "bir_satir_icinde": 80,
+        "mae_cm": 0.08349393543594157
+    },
+    "durgun": {
+        "n": 80,
+        "uyusmayan_varlik": 0,
+        "ortak": 80,
+        "bir_satir_icinde": 80,
+        "mae_cm": 0.10003783699827004
+    },
+    "kesinti": {
+        "n": 80,
+        "uyusmayan_varlik": 0,
+        "ortak": 70,
+        "bir_satir_icinde": 70,
+        "mae_cm": 0.0836598833152971
+    }
+}

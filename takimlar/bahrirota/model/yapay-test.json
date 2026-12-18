@@ -1,0 +1,17 @@
+{
+  "blue": {
+    "frames": 80,
+    "readings": 80,
+    "mae_cm": 0.03646
+  },
+  "clear": {
+    "frames": 80,
+    "readings": 80,
+    "mae_cm": 0.05
+  },
+  "empty": {
+    "frames": 80,
+    "readings": 0,
+    "mae_cm": null
+  }
+}

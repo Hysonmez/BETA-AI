@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><title>AQUA • A4 benekli arka plan</title>
+<style>@page{size:A4 landscape;margin:10mm}body{margin:0;font:16px system-ui}p{padding:12px}canvas{display:block;width:100%;height:auto}@media print{p{display:none}canvas{width:275mm}}</style>
+<p>A4 yatay, gerçek boyutta yazdır. Sayfayı kabın arkasında sabit tut. <button onclick="print()">Yazdır</button></p>
+<canvas width="1650" height="1128"></canvas>
+<script>
+const c=document.querySelector('canvas').getContext('2d');
+let seed=181226;
+function random(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}
+c.fillStyle='white';c.fillRect(0,0,1650,1128);
+for(let j=0;j<2300;j++){c.fillStyle=random()<.55?'#202020':'#707070';c.beginPath();c.arc(random()*1650,random()*1128,4+random()*11,0,2*Math.PI);c.fill()}
+</script></html>

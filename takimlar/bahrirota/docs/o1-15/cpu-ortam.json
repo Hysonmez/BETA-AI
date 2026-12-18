@@ -1,0 +1,102 @@
+{
+  "veri_grubu": "yapay",
+  "motor_secimi": "CPU",
+  "istenen_motor": "cpu",
+  "gerekce": "Elle seçildi",
+  "tidl_hatasi": "",
+  "mimari": "aarch64",
+  "numpy": "1.26.4",
+  "ort": "1.15.0",
+  "motor": "cpu",
+  "saglayici": [
+    "CPUExecutionProvider"
+  ],
+  "klipler": {
+    "dalga": {
+      "uyari_olayi": 0,
+      "gecis": 0,
+      "erken_uyari": 0,
+      "gec_uyari": 0,
+      "kacan": 0,
+      "uyarisiz": 0,
+      "yanlis": 0,
+      "acik": 0,
+      "on_sure_sn": [],
+      "eta_5_n": 0,
+      "eta_15_n": 0,
+      "eta_30_n": 0,
+      "mae_cm": 0.08726249999999999,
+      "kare": 80,
+      "erken_uyari_karesi": 0,
+      "esik_karesi": 0,
+      "okunamayan": 0
+    },
+    "dolum": {
+      "uyari_olayi": 1,
+      "gecis": 1,
+      "erken_uyari": 1,
+      "gec_uyari": 0,
+      "kacan": 0,
+      "uyarisiz": 0,
+      "yanlis": 0,
+      "acik": 0,
+      "on_sure_sn": [
+        3.8
+      ],
+      "eta_5_n": 0,
+      "eta_15_n": 0,
+      "eta_30_n": 0,
+      "mae_cm": 0.20842499999999972,
+      "kare": 80,
+      "erken_uyari_karesi": 20,
+      "esik_karesi": 14,
+      "okunamayan": 0
+    },
+    "durgun": {
+      "uyari_olayi": 0,
+      "gecis": 0,
+      "erken_uyari": 0,
+      "gec_uyari": 0,
+      "kacan": 0,
+      "uyarisiz": 0,
+      "yanlis": 0,
+      "acik": 0,
+      "on_sure_sn": [],
+      "eta_5_n": 0,
+      "eta_15_n": 0,
+      "eta_30_n": 0,
+      "mae_cm": 0.10177499999999999,
+      "kare": 80,
+      "erken_uyari_karesi": 0,
+      "esik_karesi": 0,
+      "okunamayan": 0
+    },
+    "kesinti": {
+      "uyari_olayi": 0,
+      "gecis": 0,
+      "erken_uyari": 0,
+      "gec_uyari": 0,
+      "kacan": 0,
+      "uyarisiz": 0,
+      "yanlis": 0,
+      "acik": 0,
+      "on_sure_sn": [],
+      "eta_5_n": 0,
+      "eta_15_n": 0,
+      "eta_30_n": 0,
+      "mae_cm": 0.14265714285714234,
+      "kare": 80,
+      "erken_uyari_karesi": 0,
+      "esik_karesi": 0,
+      "okunamayan": 0
+    }
+  },
+  "sha256": {
+    "su.onnx": "745dfaa169dc2bc0a77e065b5a30f5913dd2110b367dc4064ce2289ed139793e",
+    "aquanet.onnx": "f039a2d7380adcee5dae473ceacc777cf51d93397a55e2fa087c8ae94199cba5",
+    "dalga.npz": "caac13d281d76df1826d6c502e7245f316b769ce9d81e207bc1cb3996a1c343f",
+    "dolum.npz": "e69d2828de603bd33dfe6d08ed01306cd674344046412b939b2a8aa0b9ad3054",
+    "durgun.npz": "191b08a8210b5661e1ec9f953566bf0b5e20585868c56d6b0070746731e0fe83",
+    "kesinti.npz": "a7d299b7542d6c33735dd50bd10ffc03efa7fa67ff178a9440049f11cc510389"
+  }
+}
