@@ -116,6 +116,19 @@ ya da TIDL'de yalnız bu 8 dosyada / yalnız güvende fark), 2 **FARKLI** (neden
 Commit'li üç O1 koşusu birbirinin aynısıdır; bu karşılaştırmalar aracın doğrulamasıdır
 (`benchmarks/dogrulama_2026-12-16/sonuc_karsilastir/`).
 
+**Kartta koşulan commit.** Gerçek O1'deki son resmî `calistir.py` koşuları `7898ee5` (arşivde:
+`benchmarks/o1_2026-12-18/resmi_calistir/`) ve `acb8039` (demo videosundaki kanıt panelinde gösterildi; ham çıktısı
+arşivde yok) commit'lerindedir. Sonraki commit'lerde `src/` içinde yalnızca `src/tiny_aero/cli.py`, `service.py` ve
+`sensors/icm20948_spi.py` değişti (canlı izlemenin varsayılan okuma kipi `poll`'a geri alındı, açıklama metinleri);
+`model/`, `test-seti/` ve `degerlendir.sh` değişmedi. Denetim:
+```bash
+git diff --stat 7898ee5..HEAD -- takimlar/0rce/src takimlar/0rce/model takimlar/0rce/test-seti takimlar/0rce/degerlendir.sh
+```
+Jüri yolu (`olcum/calistir.py` → `degerlendir.sh` → `tiny_aero evaluate`) bu değişen kodu çalıştırmaz:
+`evaluate.py` ve içe aktardığı modüller `service.py`'yi ve sensör sürücüsünü yüklemez; `cli.py`'de yalnızca
+`evaluate` alt komutu kullanılır. Teslim commit'i 2026-12-18'de temiz bir ARM64 klonunda (kart değil, CPU) resmî
+betikle `basarili` verdi: macro F1 0,949951, CPU yedeğinde beklenen 8 sınır dosyası sapması (ham çıktısı arşivde yok).
+
 ## 6. Testler ve kalite kapısı
 ```bash
 python -m pytest -q tests                       # tümü geçmeli (sayı: docs/TESTING.md)

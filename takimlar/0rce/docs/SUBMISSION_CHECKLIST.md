@@ -70,7 +70,7 @@ bağlıdır; kabul testi oradadır. Sahip: **Kaptan** = Takım Kaptanı (hesap, 
 - [x] (Kaptan) Fork'ta **Actions** etkinleştirildi (2026-12-13: etkin) ve son push'ta "Takım klasörü kontrolü" yeşil: 2026-12-15'te `main` ve `tiny-aero/dev` push'larında `completed success` (commit `c687313`; `gh run list`). Sonraki her push'ta yeniden bakılır — No 23, B8
 - [x] (Kaptan) Fork **public**: `gh repo view --json visibility -q .visibility` → `PUBLIC` (2026-12-13) — No 12
 - [ ] (Kaptan) Değişiklikler yalnızca `takimlar/0rce/` altında — No 11
-- [ ] (Kaptan) Tüm üyeler T3 Gemstone Forum üyesi; profil bağlantıları hazır — No 45
-- [ ] (Kaptan) Takım yapısı, kaptan, gerekiyorsa veli onayı / danışman — No 46, 47
+- [x] (Kaptan) Tüm üyeler T3 Gemstone Forum üyesi; profil bağlantıları hazır: tek üye olan kaptanın profili https://community.t3gemstone.org/u/sametyilmaztemel/ , başvuru formunda verildi (kaptan beyanı) — No 45
+- [x] (Kaptan) Takım yapısı, kaptan, gerekiyorsa veli onayı / danışman: bireysel takım, kaptan ve tek üye sametyilmaztemel; kaptan 18 yaşından büyük, lise takımı değil, veli onayı ve danışman gerekmez (kaptan beyanı) — No 46, 47
 - [x] (Kaptan) **Başvuru formu** (T3 KYS: takım, proje başlığı, kaptan GitHub adresi, onaylar) gönderildi — No 44, B6
 - [ ] (Kaptan) **Fork'tan `t3gemstone/challenge-01` `main`'ine PR** açıldı (yalnızca `takimlar/0rce/`; PR açıklamasında video bağlantısı); PR'daki "Takım klasörü kontrolü" yeşil; **20 Aralık 2026 23.59 TSİ'den önce** — No 44
