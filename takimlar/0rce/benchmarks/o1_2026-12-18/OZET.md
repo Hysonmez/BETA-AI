@@ -79,7 +79,7 @@ normale dönüş. Prova çekimleri yayınlanmadı ve arşivlenmedi. Video dosyas
 Yayımlanan video (teslim videosu, v2): <https://youtu.be/hIH9HSZU5as> (YouTube, liste dışı). Uzaktan erişim
 oturumunun ekran kaydıdır; kart fiziksel olarak görüntüde görünmez. Tek kesintisiz çekim; yalnızca anlatım bittikten
 sonraki sessiz kuyruk sondan kırpıldı, aradaki görüntü kurgulanmadı; Türkçe anlatım sesi ve (açılıp kapatılabilen)
-altyazı sonradan eklendi. Önceki video (2026-12-14, 64 s, <https://youtu.be/DUqiuAoEDVY>) yalnızca tarihçedir
+altyazı sonradan eklendi. Önceki video (2026-12-14, 64 s, yayından kaldırıldı) yalnızca tarihçedir
 (`benchmarks/o1_2026-12-14/OZET.md`).
 
 | Ölçü (v2 çekimi, `take_171352.*`) | Değer |

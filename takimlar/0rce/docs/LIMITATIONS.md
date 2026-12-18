@@ -8,7 +8,7 @@
    teslim videosu v2 2026-12-18'de çekildi ([`benchmarks/o1_2026-12-18/`](../benchmarks/o1_2026-12-18/OZET.md)).
    Kart masada hareketsizdi ve uzaktaydı: **fiziksel titreşim ya da darbe, gerçek bir İHA üzerinde çalışma ve
    15 dakikadan uzun ısınma etkisi kartta doğrulanmadı**; demo videosu uzaktan erişim kartının ekran kaydıdır
-   (https://youtu.be/hIH9HSZU5as; önceki video https://youtu.be/DUqiuAoEDVY tarihçe; [BLOCKERS.md](BLOCKERS.md) B5).
+   (https://youtu.be/hIH9HSZU5as; önceki video (2026-12-14) yayından kaldırıldı; [BLOCKERS.md](BLOCKERS.md) B5).
    Doğruluk ve izleme katmanlarının sayıları (test seti dışındakiler) O1 dışı ortamlardandır. Edge AI paketi
    kartta hazır değildi; oturumda `apt` ile kuruldu ve kart bir kez yeniden başlatıldı. 2026-12-15'te eklenen yazılım
    sensör zinciri (ADR-0023, md. 8) ve TIDL ölçekleme sondaları (ADR-0025, md. 29) aynı gün O1'de birer kez ölçüldü

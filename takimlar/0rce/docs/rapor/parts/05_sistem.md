@@ -112,7 +112,7 @@ Kartın kimliği videonun başındaki kanıt panelinde gösterilir: device-tree'
 2026-12-18'de `basarili` olan resmî `calistir.py` koşusu (macro F1 0,9499, n=480, `tidl_aktif=1`), test uçuşlarının
 eğitim ve doğrulama uçuşlarından ayrık olduğu ve uyarımın simüle olduğu beyanı; panel `denetim: TAMAM` der
 (`benchmarks/o1_2026-12-18/demo_cekim/kanit_171331.txt`). Önceki video (2026-12-14, 64 s,
-<https://youtu.be/DUqiuAoEDVY>) yalnızca tarihçedir; orada kartın kimliği model sürümü, TIDL derleyici raporu ve
+yayından kaldırıldı) yalnızca tarihçedir; orada kartın kimliği model sürümü, TIDL derleyici raporu ve
 commit ile gösteriliyordu. Organizatör, finalist takımlara O1 kartı verileceğini bildirmiştir
 (`docs/DEMO_GUIDE.md`).
 

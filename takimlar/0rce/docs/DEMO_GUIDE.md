@@ -3,7 +3,7 @@
 Son güncelleme: 2026-12-18 (§0.8 v2 planı ve sonucu). Durum: **teslim videosu v2 2026-12-18'de uzaktan erişim kartında
 çekildi (75 s, tek kesintisiz çekim, kanıt paneli `denetim: TAMAM`, okuma kipi `fifo`, 562 pencerede geçersiz 0; çekim
 günlüğü [`benchmarks/o1_2026-12-18/demo_cekim/`](../benchmarks/o1_2026-12-18/OZET.md)); YouTube (liste dışı):
-https://youtu.be/hIH9HSZU5as.** Önceki video (2026-12-14, 64 s, https://youtu.be/DUqiuAoEDVY;
+https://youtu.be/hIH9HSZU5as.** Önceki video (2026-12-14, 64 s, yayından kaldırıldı;
 [`benchmarks/o1_2026-12-14/`](../benchmarks/o1_2026-12-14/OZET.md)) yalnızca tarihçedir. İlk uzaktan erişim
 oturumunda (2026-12-11) otomatik prova ve `demo_remote.sh` + pano gerçek O1'de çalıştı
 ([`benchmarks/o1_2026-12-11/README.md`](../benchmarks/o1_2026-12-11/README.md) §6). Bir sonraki randevu için

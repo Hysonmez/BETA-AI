@@ -156,7 +156,7 @@ CPU payı %29,5 ↔ %29,6 çıktı; yalıtılmış p99 üstünlüğü canlı hat
 neden önemli?".
 
 **Demo videosu çekimleri** (`demo_cekim/`, özet `OZET.md`): arka uç TIDL, kaynak `icm20948-spi+selftest`, uyarım
-öz-testtir (simüle). Önceki video (2026-12-14, https://youtu.be/DUqiuAoEDVY; şimdi tarihçe) bu günün son çekimiydi (`take_193452.*`, okuma kipi `fifo`; öz-test oranı ivme 478,5 /
+öz-testtir (simüle). Önceki video (2026-12-14, yayından kaldırıldı; şimdi tarihçe) bu günün son çekimiydi (`take_193452.*`, okuma kipi `fifo`; öz-test oranı ivme 478,5 /
 jiroskop 1709,9): 609 pencerede geçersiz 0; cihaz anomalisi 8 Hz uyarımda 0,29 s, 3 Hz'de 0,28 s sonra başladı ve her
 uyarım kapanınca bitti; dinlenmede cihaz alarmı yok; ortalama çıkarım 1,79 ms; video 64 s. Aynı gün ilk çekim
 (`take_183342.*`) `poll` kipindeydi (o sırada öz-test uyarımı yalnızca bu kipte çalışıyordu): 609 pencerenin 236'sı

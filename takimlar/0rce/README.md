@@ -320,7 +320,7 @@ dışındadır, bu yüzden oradaki sınıf etiketi anlamlı değildir ve gerçek
 Test verisinin avantaj sağlamadığı: bölme uçuş bazlıdır (kanıt paneli kartta test ∩ eğitim = ∅, test ∩ doğrulama = ∅
 gösterir) ve videodaki canlı akış modelin hiç görmediği, kartın kendi sensöründen gelen veridir.
 
-Önceki video (2026-12-14, 64 s, <https://youtu.be/DUqiuAoEDVY>) yalnızca tarihçe olarak kalır: kanıt paneli yoktu;
+Önceki video (2026-12-14, 64 s, yayından kaldırıldı) yalnızca tarihçe olarak kalır: kanıt paneli yoktu;
 FIFO kipinde 609 pencerede geçersiz 0, cihaz anomalisi 8 Hz'de 0,29 s, 3 Hz'de 0,28 s sonra
 ([2026-12-14 çekim özeti](benchmarks/o1_2026-12-14/OZET.md), `take_193452.*`).
 Ayrıntı: [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md), [docs/SONUCLAR_AYRINTI.md §12](docs/SONUCLAR_AYRINTI.md).

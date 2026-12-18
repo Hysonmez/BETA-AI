@@ -62,7 +62,7 @@ bağlıdır; kabul testi oradadır. Sahip: **Kaptan** = Takım Kaptanı (hesap, 
       öz-test açıldıktan 0,28 s sonra (2026-12-18, `take_171352.*`; `benchmarks/o1_2026-12-18/demo_cekim/`); yalnızca anlatımdan
       sonraki sessiz kuyruk kırpıldı, anlatım ve altyazı sonradan eklendi — No 42, 43
 - [x] (Kaptan) v2 YouTube'a liste dışı yüklendi (https://youtu.be/hIH9HSZU5as); bağlantı README "Demo videosu" başlığında — No 42.
-      Önceki video (2026-12-14, 64 s, https://youtu.be/DUqiuAoEDVY; `take_193452.*`) yalnızca tarihçe
+      Önceki video (2026-12-14, 64 s, yayından kaldırıldı; `take_193452.*`) yalnızca tarihçe
 
 ## F. GitHub ve teslim
 

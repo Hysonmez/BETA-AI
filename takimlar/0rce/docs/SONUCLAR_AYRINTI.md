@@ -342,7 +342,7 @@ fiziksel olarak görünmez. Sıra: kanıt paneli (`kanit_171331.txt`: kart model
 562 pencerenin hiçbiri "sensör geçersiz" değildir; ortalama çıkarım 1,75 ms
 ([`benchmarks/o1_2026-12-18/OZET.md`](../benchmarks/o1_2026-12-18/OZET.md)).
 
-Önceki video (2026-12-14, 64 s, https://youtu.be/DUqiuAoEDVY) yalnızca tarihçedir: `take_193452.*`, FIFO kipi, 609
+Önceki video (2026-12-14, 64 s, yayından kaldırıldı) yalnızca tarihçedir: `take_193452.*`, FIFO kipi, 609
 pencerede geçersiz 0 (aynı gün `poll` kipli ilk çekimde 236), cihaz anomalisi 8 Hz uyarımda 0,29 s, 3 Hz'de 0,28 s
 sonra, dinlenmede cihaz alarmı yok; kanıt paneli yoktu
 ([`benchmarks/o1_2026-12-14/OZET.md`](../benchmarks/o1_2026-12-14/OZET.md)).
