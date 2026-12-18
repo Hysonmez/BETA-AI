@@ -1,0 +1,14 @@
+bed
+sofa
+chair
+table
+lamp
+tv
+laptop
+wardrobe
+window
+door
+potted_plant
+photo_frame
+box
+bag

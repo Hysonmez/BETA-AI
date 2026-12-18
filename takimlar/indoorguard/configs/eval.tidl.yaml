@@ -1,0 +1,47 @@
+# Evaluation config for degerlendir.sh: low confidence threshold so the full
+# precision-recall curve is measured; NMS IoU 0.45 as in the app.
+name: corridor-eval
+
+model:
+  path: model/model_tidl.onnx
+  postproc: model/postproc.onnx
+  artifacts: model/tidl_artifacts
+  imgsz: 320
+  conf: 0.001
+  iou: 0.45
+  providers:
+    - TIDLExecutionProvider
+  debug_level: 0
+
+class_names:
+  - bed
+  - sofa
+  - chair
+  - table
+  - lamp
+  - tv
+  - laptop
+  - wardrobe
+  - window
+  - door
+  - potted_plant
+  - photo_frame
+  - box
+  - bag
+
+risk:
+  act_on: [chair, table, potted_plant, box, bag]
+  ignore: [bed, sofa, lamp, tv, laptop, wardrobe, window, door, photo_frame]
+  min_hits: 2
+
+zone_polygon:
+  - [0.36, 0.99]
+  - [0.64, 0.99]
+  - [0.58, 0.72]
+  - [0.43, 0.72]
+
+camera:
+  index: 2
+  width: 1280
+  height: 720
+  fps: 30

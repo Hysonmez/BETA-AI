@@ -1,0 +1,49 @@
+# IndoorGuard AI -- corridor scene using the original CPU ONNX model
+# (fallback / reference for comparing against the TIDL build).
+name: corridor-cpu
+
+model:
+  path: model/merged_best.onnx
+  imgsz: 320
+  conf: 0.60
+  iou: 0.45
+  providers:
+    - CPUExecutionProvider
+
+class_names:
+  - bed
+  - sofa
+  - chair
+  - table
+  - lamp
+  - tv
+  - laptop
+  - wardrobe
+  - window
+  - door
+  - potted_plant
+  - photo_frame
+  - box
+  - bag
+
+risk:
+  act_on: [chair, table, potted_plant, box, bag]
+  ignore: [bed, sofa, lamp, tv, laptop, wardrobe, window, door, photo_frame]
+  growth_threshold: 0.08
+  ttc_warn_s: 3.0
+  window_s: 1.0
+  confirm_frames: 3
+  clear_frames: 6
+  min_hits: 2
+
+zone_polygon:
+  - [0.36, 0.99]
+  - [0.64, 0.99]
+  - [0.58, 0.72]
+  - [0.43, 0.72]
+
+camera:
+  index: 2
+  width: 1280
+  height: 720
+  fps: 30

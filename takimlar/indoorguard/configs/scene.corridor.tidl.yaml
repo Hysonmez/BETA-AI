@@ -1,0 +1,85 @@
+# IndoorGuard AI -- corridor scene (TIDL 16-bit split model).
+#
+# The zone polygon is in normalised frame coordinates (0-1) and marks the piece
+# of floor the vehicle would drive over. It sits at roughly 2-6 m from the
+# camera.
+#
+#   near edge (2 m):  y ~ 0.99, x 0.36 -> 0.64
+#   far edge  (6 m):  y ~ 0.72, x 0.43 -> 0.58
+
+name: corridor
+
+model:
+  # Split TIDL model: TIDL runs the backbone/head up to the 6 raw branch
+  # outputs, then postproc.onnx finishes the class conv + DFL tail on CPU.
+  path: model/model_tidl.onnx
+  postproc: model/postproc.onnx
+  artifacts: model/tidl_artifacts
+  imgsz: 320
+  conf: 0.60
+  iou: 0.45
+  providers:
+    - TIDLExecutionProvider
+  debug_level: 1
+
+class_names:
+  - bed
+  - sofa
+  - chair
+  - table
+  - lamp
+  - tv
+  - laptop
+  - wardrobe
+  - window
+  - door
+  - potted_plant
+  - photo_frame
+  - box
+  - bag
+
+risk:
+  # only these classes raise a warning; everything else is context
+  act_on:
+    - chair
+    - table
+    - potted_plant
+    - box
+    - bag
+  # explicitly never acted on -- documented so intent survives refactors
+  ignore:
+    - bed
+    - sofa
+    - lamp
+    - tv
+    - laptop
+    - wardrobe
+    - window
+    - door
+    - photo_frame
+  # relative bbox-height growth per second; 0.08 means "8 % taller each second"
+  growth_threshold: 0.08
+  # closing with an estimated time to contact under this becomes "stop"
+  ttc_warn_s: 3.0
+  # window used to measure growth
+  window_s: 1.0
+  # a level must persist this many frames before it is reported
+  confirm_frames: 3
+  # and the all-clear needs more evidence than the warning
+  clear_frames: 6
+  # ignore tracks seen fewer times than this
+  min_hits: 2
+
+zone_polygon:
+  - [0.36, 0.99]
+  - [0.64, 0.99]
+  - [0.58, 0.72]
+  - [0.43, 0.72]
+
+camera:
+  # T3 Gemstone board: /dev/video0 and video1 are the wave5 video codec, the
+  # USB Logitech C920 shows up as /dev/video2 (check: v4l2-ctl --list-devices)
+  index: 2
+  width: 1280
+  height: 720
+  fps: 30
