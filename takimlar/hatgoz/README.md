@@ -18,10 +18,12 @@ Su altındaki boru hattını kamera görüntüsünde piksel piksel bulan ve çı
 |---|---|
 | Görev | Anlamsal bölütleme, iki sınıf: arka plan ve boru |
 | Model | DeepLabV3+ (hafif), MobileNetV2 omurga, 3,99 M parametre, 512×512 giriş |
-| Hızlandırıcı | TI C7x DSP + MMA, TIDL ile INT8. ONNX grafiğinin 128 düğümünün 128'i tek subgraph olarak C7x'te; CPU'ya düşen düğüm yok |
-| Bildirilen metrik | **mIoU <!--O:miou-->⏳<!--/O-->**, boru sınıfı IoU <!--O:boru_iou-->⏳<!--/O--> (kartta, INT8, 110 karelik test seti) |
-| Çıkarım | <!--O:gecikme_ort-->⏳<!--/O--> ms, <!--O:fps-->⏳<!--/O--> fps (C7x + MMA) |
-| Aynı model yalnız CPU'da | <!--O:cpu_ms-->⏳<!--/O--> ms; C7x <!--O:hizlanma-->⏳<!--/O--> kat hızlı |
+| Hızlandırıcı | TI C7x DSP + MMA, TIDL ile INT8, kanal başına asimetrik ölçek. ONNX grafiğinin 128 düğümünün 128'i tek subgraph olarak C7x'te; CPU'ya düşen düğüm yok |
+| Bildirilen metrik | **mIoU <!--O:miou-->0,7868<!--/O-->**, boru sınıfı IoU <!--O:boru_iou-->0,6632<!--/O--> (kartta, INT8, 110 karelik test seti); aynı modelin float32 mIoU'su 0,7876 |
+| Alan dışı test | Eğitimde hiç görülmemiş bir sahnede (kendi küvetimiz, SJ4000, 20 kare, kendi etiketimiz) kartta mIoU <!--O:kuvet_miou-->0,8340<!--/O-->, boru IoU <!--O:kuvet_boru_iou-->0,7323<!--/O-->; ayrıntılar Sonuçlar'da |
+| Nicemleme | TI'nin önerdiği ayarlarla INT8'in float32'ye göre boru IoU kaybı 0,239'dan 0,001'e indi; C7x maskesi CPU'daki float32 maskeyle piksellerin %99,5'inde aynı |
+| Çıkarım | <!--O:gecikme_ort-->49,12<!--/O--> ms, <!--O:fps-->20,4<!--/O--> fps (C7x + MMA) |
+| Aynı model yalnız CPU'da | <!--O:cpu_ms-->2006<!--/O--> ms; C7x <!--O:hizlanma-->40,8<!--/O--> kat hızlı |
 | Eğitim | Fizik tabanlı sualtı augmentasyonu; zamansal bölme, sınırlarda 20'şer kare tampon |
 | Canlı çalışma | SJ4000 USB kamera → C7x → boru mavi, hat yönü sarı; tarayıcıda gerçek zamanlı |
 
@@ -36,7 +38,7 @@ HATGÖZ bu soruyu piksel düzeyinde cevaplar. Her kare için bir boru maskesi ü
 Çıkarımın aracın içindeki kartta yapılması bir tercih değil, zorunluluk:
 
 - **Su altında bulut yok.** Akustik modemler saniyede birkaç ile birkaç on kilobit taşır; canlı video yüzeye çıkamaz, karar araçta verilmek zorunda.
-- **Hat takibi kapalı çevrim bir kontrol problemi.** Karar kamera hızında ve sabit gecikmeyle gelmeli. Kartta ilk ölçümde ortalama 48,56 ms, p95 49,39 ms; p95 ile ortalama arasındaki fark 1 ms'nin altında.
+- **Hat takibi kapalı çevrim bir kontrol problemi.** Karar kamera hızında ve sabit gecikmeyle gelmeli. Kartta çıkarım ortalama <!--O:gecikme_ort-->49,12<!--/O--> ms, p95 <!--O:gecikme_p95-->49,96<!--/O--> ms; p95 ile ortalama arasındaki fark 1 ms'nin altında.
 - **Araç bataryayla çalışır.** Ağ, A53 çekirdeklerinde değil AM67A'nın derin öğrenme hızlandırıcısında koşar; A53'ler kamera çözme, çizim ve kontrol için boş kalır.
 
 ## Donanım düzeneği
@@ -117,7 +119,7 @@ python3 test_seti_olustur.py --veri $V                                       # t
 
 # x86 Linux, edgeai-tidl-tools 11_00_06_00 kurulu ve setup.sh source edilmiş (SOC=am67a)
 python3 kalibrasyon_sec.py --veri $V --kare 20 --cikti kalibrasyon           # yalnız eğitim bölümü
-python3 derle.py --onnx model.onnx --kalibrasyon kalibrasyon --cikti artifacts
+python3 derle.py --onnx model.onnx --kalibrasyon kalibrasyon --kare 20 --dongu 10 --olcek-tipi 4 --cikti artifacts
 ```
 
 Ayrıntılar: [training/README.md](training/README.md).
@@ -125,14 +127,14 @@ Ayrıntılar: [training/README.md](training/README.md).
 ## Model
 
 - **Mimari:** DeepLabV3+ hafif sürüm. MobileNetV2 omurga (ImageNet ön eğitimli), çıkış adımı 16; ASPP, genişletme oranları 6, 12 ve 18 olan derinlik ayrışık evrişimlerle kurulu ve küresel havuzlama dalı yok; kod çözücü 4 adımlı düşük seviye özelliklerle birleşir. 3,99 M parametre. Giriş 1×3×512×512, çıkış ham logit 1×2×512×512.
-- **Model biçimi:** ONNX (opset 17, IR 9, tek dosya, 15,1 MB) ve TIDL artifacts (INT8 C7x kodu, `subgraph_0_tidl_net.bin` 5,3 MB).
+- **Model biçimi:** ONNX (opset 17, IR 9, tek dosya, 15,1 MB) ve TIDL artifacts (INT8, kanal başına asimetrik ölçek, C7x kodu).
 - **Model dosyaları:** repo içinde, [`model/`](model/README.md) altında: `model.onnx` ve `artifacts/`.
 - **Görev türü:** anlamsal bölütleme, 2 sınıf (`arka_plan`, `boru`).
 - **Başarım metriği ve gerekçesi:** test setinde toplu **mIoU**; yanında her zaman boru sınıfının IoU'su ve Dice skoru. Gerekçe aşağıda, [Neden bu metrik](#neden-bu-metrik).
 - **Eğitim verisi:** [SubPipe](https://zenodo.org/records/12666132) veri setinin bölütleme alt kümesi SubPipeMini (Oceanscan-MST, CC BY 4.0). Bir LAUV'nin boru hattı muayene görevinde çektiği tek bir dalış: 647 etiketli kare, 2704×1520 RGB, yaklaşık 7,5 dakika, ardışık kareler arası medyan 0,83 sn. Maskeler paletli PNG; pikselin yüzde 15,8'i boru.
 - **Test verisi:** [`test-seti/`](test-seti/README.md): dalışın **son** yüzde 20'si, 110 kare, maskeler tek kanallı 8 bit PNG (0 arka plan, 1 boru). Eğitimden zamanla ayrılır ve arada 20 karelik bir tampon hiçbir sette kullanılmaz. Kalibrasyon kareleri de yalnızca eğitim bölümünden seçilir.
 - **Eğitim süreci:** PyTorch, Apple M2 (MPS). AdamW (öğrenme hızı 3e-4, ağırlık azaltma 1e-4), kosinüs çizelgesi, batch 8, çapraz entropi + Dice kaybı, fizik tabanlı sualtı augmentasyonu; 40 epoka kadar, doğrulama IoU'suna göre en iyi kontrol noktası saklanır (bizim koşumuzda 19. epok). Betikler [`training/`](training/README.md) altında.
-- **Hızlandırıcıya derleme:** TI edgeai-tidl-tools 11_00_06_00 ile x86 Linux'ta; ONNX Runtime'ın TIDL derleme sağlayıcısı, INT8, `accuracy_level` 1, eğitim bölümünden 20 kalibrasyon karesi. Ayrıntı ve TI belgelerinden dayanaklar: [TI belgelerine göre derleme](#ti-belgelerine-göre-derleme).
+- **Hızlandırıcıya derleme:** TI edgeai-tidl-tools 11_00_06_00 ile x86 Linux'ta; ONNX Runtime'ın TIDL derleme sağlayıcısı, INT8, kanal başına asimetrik ölçek (`quantization_scale_type` 4), `accuracy_level` 1, eğitim bölümünden 20 kalibrasyon karesi, 10 bias kalibrasyon döngüsü. Ayrıntı ve TI belgelerinden dayanaklar: [TI belgelerine göre derleme](#ti-belgelerine-göre-derleme).
 - **Hızlandırıcıda / CPU'da çalışan kısım:** ağın 128 düğümünün tamamı C7x + MMA'da (tek subgraph); float32 ile INT8 arasındaki giriş ve çıkış dönüşümü de DSP'de. CPU'da (A53) yalnızca görüntü okuma ve çözme, 512×512 küçültme, normalizasyon, argmax ve metrik/çizim kalır. Tablo: [Hızlandırıcıda ve CPU'da çalışan kısım](#hızlandırıcıda-ve-cpuda-çalışan-kısım).
 - **Hazır model kullanıldıysa:** yalnızca omurgada torchvision'ın MobileNetV2 ImageNet ağırlıkları başlangıç olarak kullanıldı; ağın tamamı SubPipe üzerinde eğitildi.
 
@@ -167,7 +169,8 @@ Modeli biz eğittik; hızlandırıcıya taşıma adımlarını TI'nin kendi belg
 | Sürüm | 11_00_06_00 etiketi AM67A (J722S) için *"Processor SDK LINUX 11.00.00.08"* ile eşleşir ([sürüm tablosu](https://github.com/TexasInstruments/edgeai-tidl-tools/blob/11_00_06_00/docs/version_compatibility_table.md)); `c7x_firmware_version` varsayılanı *"11_00_00_00"* | Kart paketi t3-gem-o1-edgeai 11.0; derleme günlüğünde C7x firmware 11_00_00_00. Daha yeni yama etiketleri kartta firmware güncellemesi istediği için kullanılmadı |
 | Desteklenen işlemler | Listede olmayan işlem için *"any unsupported operator will execute on cortex-A Core"* ([desteklenen işlemler](https://github.com/TexasInstruments/edgeai-tidl-tools/blob/11_00_06_00/docs/supported_ops_rts_versions.md)) | Grafiği yalnızca listedeki işlemlerle ve kısıtlarına uyarak kurduk; CPU'ya düşen düğüm sıfır (aşağıdaki tablo) |
 | Nicemleme | Eğitim sonrası nicemleme *"requires representative calibration data to determine scales & zero points"* ([nicemleme](https://github.com/TexasInstruments/edgeai-tidl-tools/blob/11_00_06_00/docs/tidl_fsg_quantization.md)) | Kalibrasyon kareleri eğitim bölümüne eşit aralıkla yayıldı; ilk denememizde 20 kare dalışın ilk 16 saniyesinden geliyordu, bu yüzden düzelttik |
-| Doğruluk düzeyi | `accuracy_level` 1: *"higher accuracy (advanced bias calibration)"*; `calibration_frames`: *"min 10 frames recommended"* ([osrt_python](https://github.com/TexasInstruments/edgeai-tidl-tools/blob/11_00_06_00/examples/osrt_python/README.md)) | `accuracy_level` 1, 20 kalibrasyon karesi, `tensor_bits` 8 |
+| Doğruluk düzeyi | `accuracy_level` 1: *"higher accuracy (advanced bias calibration)"*; `calibration_frames`: *"min 10 frames recommended"*; `calibration_iterations`: *"Any - min 10 recommended"* ([osrt_python](https://github.com/TexasInstruments/edgeai-tidl-tools/blob/11_00_06_00/examples/osrt_python/README.md)) | `accuracy_level` 1, `tensor_bits` 8, 20 kalibrasyon karesi, 10 döngü |
+| Ölçek tipi | *"It is recommended to set "advanced_options:quantization_scale_type" to 4 (Asymmetric quantization) for devices which can support it"* ([nicemleme](https://github.com/TexasInstruments/edgeai-tidl-tools/blob/11_00_06_00/docs/tidl_fsg_quantization.md)); 4: *"Asymmetric, Per-channel Quantization"* ([osrt_python](https://github.com/TexasInstruments/edgeai-tidl-tools/blob/11_00_06_00/examples/osrt_python/README.md)) | 4. İlk derlememizde varsayılan 0'dı ve boru IoU'su float32'ye göre 0,239 düşüyordu; 4 ile fark 0,001 ([Nicemleme](#nicemleme-tinin-önerdiği-ayarların-etkisi)) |
 | Veri dönüşümü | `add_data_convert_ops`: giriş ve çıkış dönüşümünü modele gömer ve *"performs the same in DSP instead of ARM"* ([osrt_python](https://github.com/TexasInstruments/edgeai-tidl-tools/blob/11_00_06_00/examples/osrt_python/README.md)) | 3: float32 ↔ INT8 dönüşümü de C7x'te |
 
 ### Hızlandırıcıda ve CPU'da çalışan kısım
@@ -193,7 +196,7 @@ Modeli biz eğittik; hızlandırıcıya taşıma adımlarını TI'nin kendi belg
 
 TIDL derlemesi sırasında Clip ve Relu aktivasyonlarını evrişimlerin içine kaynaştırdı ve ağ C7x'te 84 katman olarak koşuyor.
 
-Kartta ilk doğrulama koşusunun günlüğü (aynı model ve artifacts, test setinin ilk 10 karesi):
+Kartta ilk doğrulama koşusunun günlüğü (ilk derleme, test setinin ilk 10 karesi; tek subgraph ve 128 / 128 düğüm son derlemede de aynı):
 
 ```
 $ sudo -E python3 kartta.py --onnx model.onnx --artifacts artifacts --kare 10 ...
@@ -217,26 +220,43 @@ oturum acildi. bagli saglayicilar: ['TIDLExecutionProvider', 'CPUExecutionProvid
 
 | Metrik | Değer |
 |---|---|
-| **mIoU** (bildirilen) | **<!--O:miou-->⏳<!--/O-->** |
-| Boru IoU | <!--O:boru_iou-->⏳<!--/O--> |
-| Arka plan IoU | <!--O:arka_iou-->⏳<!--/O--> |
-| Boru Dice | <!--O:dice-->⏳<!--/O--> |
-| Piksel doğruluğu | <!--O:piksel-->⏳<!--/O--> |
-| FPS (çıkarım) | <!--O:fps-->⏳<!--/O--> |
-| Gecikme ortalama / p95 (ms) | <!--O:gecikme_ort-->⏳<!--/O--> / <!--O:gecikme_p95-->⏳<!--/O--> |
-| Uçtan uca, diskten 2704×1520 JPEG dahil (ms) | <!--O:uctan_ort-->⏳<!--/O--> |
+| **mIoU** (bildirilen) | **<!--O:miou-->0,7868<!--/O-->** |
+| Boru IoU | <!--O:boru_iou-->0,6632<!--/O--> |
+| Arka plan IoU | <!--O:arka_iou-->0,9105<!--/O--> |
+| Boru Dice | <!--O:dice-->0,7975<!--/O--> |
+| Piksel doğruluğu | <!--O:piksel-->0,9239<!--/O--> |
+| FPS (çıkarım) | <!--O:fps-->20,4<!--/O--> |
+| Gecikme ortalama / p95 (ms) | <!--O:gecikme_ort-->49,12<!--/O--> / <!--O:gecikme_p95-->49,96<!--/O--> |
 
-Gecikme ve FPS, hazır girdi tensöründen çıktıya kadar geçen model çıkarımıdır. Uçtan uca satırı, 4 megapiksellik JPEG'in diskten okunup çözülmesini ve küçültülmesini de içerir; canlı kamerada bu adım 1280×720 MJPEG için çok daha kısa.
+Gecikme ve FPS, hazır girdi tensöründen çıktıya kadar geçen model çıkarımıdır. 4 megapiksellik JPEG'in diskten okunup çözülmesini de içeren uçtan uca süre `sonuc.json` içinde ek metrik olarak yazılır; canlı kamerada bu adım 1280×720 MJPEG için çok daha kısadır.
 
 ### Hızlandırıcı ile yalnız CPU
 
 | | C7x + MMA (TIDL, INT8) | 4× Cortex-A53 (ONNX Runtime, float32) |
 |---|---|---|
-| Çıkarım (ms) | <!--O:gecikme_ort-->⏳<!--/O--> | <!--O:cpu_ms-->⏳<!--/O--> |
-| Hızlanma | <!--O:hizlanma-->⏳<!--/O--> kat | 1 kat |
-| Maske uyumu (C7x INT8 ile CPU float32) | <!--O:uyum-->⏳<!--/O--> | referans |
+| Çıkarım (ms) | <!--O:gecikme_ort-->49,12<!--/O--> | <!--O:cpu_ms-->2006<!--/O--> |
+| Hızlanma | <!--O:hizlanma-->40,8<!--/O--> kat | 1 kat |
+| Maske uyumu (C7x INT8 ile CPU float32) | <!--O:uyum-->%99,5<!--/O--> | referans |
 
 İki taraf aynı ONNX modelini aynı girdi tensörleriyle çalıştırır. `degerlendir.py` bu karşılaştırmayı Jüri Heyeti'nin kartında da yeniden yapar (`HATGOZ_CPU_KARE`, varsayılan 5 kare). Maske uyumu, INT8 nicemlemenin float32'nin piksel kararlarını ne kadar koruduğunu gösterir.
+
+### Nicemleme: TI'nin önerdiği ayarların etkisi
+
+Aynı model, aynı 20 kalibrasyon karesi, aynı test seti; kartta `olcum/calistir.py` ile ölçüldü. Tek fark derleme ayarları.
+
+| | İlk derleme | TI önerisi | Float32 (PyTorch, Mac) |
+|---|---|---|---|
+| `quantization_scale_type` | 0, simetrik | 4, kanal başına asimetrik | |
+| `calibration_iterations` | 5 | 10 | |
+| mIoU | 0,6544 | **0,7868** | 0,7876 |
+| Boru IoU | 0,4254 | **0,6632** | 0,6643 |
+| Arka plan IoU | 0,8833 | **0,9105** | 0,9108 |
+| Boru Dice | 0,5969 | **0,7975** | 0,7983 |
+| Piksel doğruluğu | 0,8926 | **0,9239** | 0,9242 |
+| C7x çıkarım (ms) | 48,58 | 49,12 | |
+| CPU float32 ile maske uyumu | %92,9 | **%99,5** | |
+
+İlk derlemede her katman tek bir ölçekle 8 bite sıkıştırılıyordu. MobileNetV2'nin derinlik evrişimlerinde kanalların değer aralıkları birbirinden çok farklı; tek ölçek dar aralıklı kanalları eziyor ve boru IoU'su 0,239 düşüyordu. TI'nin önerdiği kanal başına asimetrik ölçek ve önerilen en az 10 bias kalibrasyon döngüsüyle kayıp 0,001'e indi. Bedeli çıkarımda 0,5 ms (yüzde 1).
 
 ### Float32 referansı (aynı 110 kare, PyTorch)
 
@@ -259,12 +279,29 @@ Aynı tohum, aynı bölme, aynı mimari; tek fark augmentasyon.
 
 Augmentasyonsuz model eğitim setini ezberliyor: kaybı 0,045'e iniyor, doğrulama IoU'su ise erken zirve yapıp salınıyor. Augmentasyon doğrulamada 0,021 kazandırıyor. Asıl katkısını alan dışında göstermesini bekliyoruz; canlı testi bu yüzden eğitim verisine hiç benzemeyen bir ortamda yapıyoruz.
 
+### Alan dışı test: kendi küvetimiz, SJ4000 ile (20 kare)
+
+Resmi test seti SubPipe'tan geliyor ve eğitimle aynı dalıştan. Modelin hiç görmediği bir ortamda nasıl davrandığını sayıyla göstermek için ikinci, küçük bir set hazırladık: canlı demoda kullandığımız SJ4000 ile, suyla dolu küvete yerleştirilmiş tek bir metal spiral duş hortumunun 26 fotoğrafı. Bu set eğitimde, eşik seçiminde ya da model seçiminde **hiç kullanılmadı**; yalnız burada raporlanıyor.
+
+| | Küvet seti, kartta (INT8) |
+|---|---|
+| mIoU | <!--O:kuvet_miou-->0,8340<!--/O--> |
+| Boru IoU | <!--O:kuvet_boru_iou-->0,7323<!--/O--> |
+| Arka plan IoU | <!--O:kuvet_arka_iou-->0,9357<!--/O--> |
+| Boru Dice | <!--O:kuvet_dice-->0,8455<!--/O--> |
+| Piksel doğruluğu | <!--O:kuvet_piksel-->0,9453<!--/O--> |
+
+- **Etiketler modelden bağımsız.** Maskeler klasik görüntü işlemeyle yarı otomatik üretildi ([`training/kuvet_etiketle.py`](training/kuvet_etiketle.py): halka dokusu ve koyuluk, GrabCut, kenarlara sağlam polinom) ve takım tarafından tek tek gözden geçirildi. Model etiket üretiminde hiç çalıştırılmadı; aksi halde model kendini ölçmüş olurdu.
+- **Dışarıda kalan 6 kare, model çalıştırılmadan önce belirlendi.** Seçim yalnız etiket kalitesine bakılarak yapıldı: 5 karede gider tıpası klasik yöntemin maskesine karıştı ya da maske hiç çıkmadı, 1 kare ise geniş açılı bir küvet görüntüsü. Bu yüzden sette metal tıpanın kadrajda olduğu kareler yok.
+- **Hata dengeli.** Model alanın yüzde 18,2'sini boru diyor, etikette yüzde 17,1; piksellerin yüzde 3,3'ü yanlış pozitif, yüzde 2,2'si yanlış negatif.
+- **Ölçüm resmi değerlendiriciyle aynı.** Aynı `src/degerlendir.py`, aynı 512×512 çözünürlük ve aynı toplu IoU; tek fark `TEST_SETI` ortam değişkeni. Kaynak dosya eşlemesi [`kuvet-seti/kaynak_eslesme.csv`](kuvet-seti/kaynak_eslesme.csv) içinde.
+
 ### Doğrulama ile test arasındaki fark ve sınırlar
 
 - **Fark nicemlemeden değil, verinin kendisinden.** Float32 modelde boru IoU doğrulamada 0,8461, testte 0,6643. Model doğrulamada yüzde 22,7 alan tahmin ediyor (gerçek yüzde 22,1); testte yüzde 21,2 tahmin ediyor ama gerçek yüzde 16,4. Dalışın son bölümünde boru kadrajda küçülüyor, model ise eğitimde gördüğü oranı korumaya devam ediyor. Eşiği doğrulama setinde 0,30 ile 0,90 arasında taradık ve en iyisi zaten 0,50 çıktı; yani sorun eşik değil, dağılım kayması. Eşiği test setinde ayarlamadık.
-- **Tek dalış.** Etiketli verinin tamamı tek bir dalıştan; başka bir sahada genelleme sayısal olarak ölçülmedi. Canlı demoyu bu yüzden bilinçli olarak tamamen farklı bir ortamda yapıyoruz.
+- **Tek dalış, tek alan dışı sahne.** Eğitim verisinin tamamı tek bir dalıştan. Başka bir sahadaki genellemeyi yalnız 20 karelik küvet setinde ölçtük; bu set küçük, gerçek deniz koşullarının yerini tutmuyor.
 - **İki hızlandırıcıdan biri kullanılıyor.** AM67A'da iki C7x + MMA var; model `num_cores` 1 ile derlendi. TI'nin çok çekirdekli düşük gecikme kipi (`inference_mode` 2, [çok çekirdekli çıkarım](https://github.com/TexasInstruments/edgeai-tidl-tools/blob/11_00_06_00/docs/tidl_fsg_multi_c7x.md)) ikincisini de kullanabilir; `training/derle.py --cekirdek 2 --gecikme-modu` bunu destekliyor, ölçülmedi.
-- **INT8 için açık kalan iyileştirme.** TI'nin aynı belgeleri iki ayar daha öneriyor: destekleyen cihazlarda asimetrik kanal başına ölçek (*"It is recommended to set "advanced_options:quantization_scale_type" to 4 (Asymmetric quantization) for devices which can support it"*) ve `accuracy_level` 1'de *"using 50 or more number of images gives considerable accuracy boost"* ([nicemleme](https://github.com/TexasInstruments/edgeai-tidl-tools/blob/11_00_06_00/docs/tidl_fsg_quantization.md)). `training/derle.py` ve `training/kalibrasyon_sec.py` ikisini de destekliyor (`--olcek-tipi 4 --kare 50 --dongu 10`).
+- **Kalibrasyon karesi sayısı.** TI, `accuracy_level` 1'de *"using 50 or more number of images gives considerable accuracy boost"* diyor ([nicemleme](https://github.com/TexasInstruments/edgeai-tidl-tools/blob/11_00_06_00/docs/tidl_fsg_quantization.md)). 20 kareyle float32'nin 0,001 yakınına geldiğimiz için buradan beklenen kazanç sınırlı. `training/kalibrasyon_sec.py --kare 50` ve `training/derle.py --kare 50` bunu destekliyor.
 
 ## Demo videosu
 

@@ -122,6 +122,17 @@ def rpmsg_kanal_kontrolu():
     return sorted(acik - kanal)
 
 
+AG_KAYNAGI = re.compile(r"^(https?|rtsp|rtmp|udp|tcp)://", re.I)
+
+
+def ag_ipuclari(kaynak):
+    print(f"\nAğ akışı açılamadı: {kaynak}")
+    print("  1. Kart kameranın WiFi ağında mı:   ping -c 3 192.168.1.254")
+    print("  2. Adresi önce Mac'te doğrula: tarayıcıda (HTTP) ya da VLC'de (RTSP) açılmalı.")
+    print("  3. Kamera ekranında WiFi bağlı görünmeli; bazı modellerde canlı görüntü")
+    print("     ancak video kipindeyken yayınlanır.")
+
+
 def kamera_ipuclari(kaynak):
     print(f"\nKamera açılamadı: {kaynak}")
     print("  1. SJ4000'in USB kipi 'PC Camera' olmalı (Mass Storage değil).")
@@ -204,12 +215,32 @@ class Kamera(threading.Thread):
         super().__init__(name="kamera", daemon=True)
         self.a, self.p, self.dur = a, p, dur
         self.cap, self.liste, self.i = None, None, 0
+        self.ag, self.kopma = False, 0
         self.aralik = 1.0 / max(a.fps, 1)
         self.aciklama = ""
         self.zamanlar = deque(maxlen=60)
 
+    def _ag_ac(self):
+        cap = cv2.VideoCapture(self.a.kaynak, cv2.CAP_FFMPEG)
+        cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
+        return cap
+
     def ac(self):
         k = self.a.kaynak
+        if AG_KAYNAGI.match(k):
+            # Ağ akışı: arabelleği küçük tut, eski kareler birikip gecikme yaratmasın.
+            secenek = "fflags;nobuffer|flags;low_delay"
+            if k.lower().startswith("rtsp"):
+                secenek = "rtsp_transport;tcp|" + secenek
+            os.environ.setdefault("OPENCV_FFMPEG_CAPTURE_OPTIONS", secenek)
+            self.cap = self._ag_ac()
+            ok, kare = (self.cap.read() if self.cap.isOpened() else (False, None))
+            if not ok:
+                ag_ipuclari(k)
+                raise RuntimeError("ağ akışından kare gelmedi")
+            self.ag = self.canli = True
+            self.aciklama = f"ağ akışı {kare.shape[1]}x{kare.shape[0]} · WiFi"
+            return
         m = re.fullmatch(r"(?:/dev/video)?(\d+)", k)
         if m:
             self.cap = cv2.VideoCapture(int(m.group(1)), cv2.CAP_V4L2)
@@ -257,6 +288,18 @@ class Kamera(threading.Thread):
         return kare
 
     def _oku(self):
+        if self.ag:
+            ok, kare = self.cap.read()
+            if ok:
+                self.kopma = 0
+                return ok, kare
+            self.kopma += 1
+            if self.kopma % 10 == 0:
+                print("  ağ akışı koptu, yeniden bağlanılıyor ...")
+                self.cap.release()
+                self.cap = self._ag_ac()
+            time.sleep(0.1)
+            return False, None
         if self.canli:
             return self.cap.read()
         time.sleep(self.aralik)
@@ -280,7 +323,7 @@ class Kamera(threading.Thread):
             ok, kare = self._oku()
             if not ok or kare is None:
                 hata += 1
-                if hata > 60:
+                if hata > (600 if self.ag else 60):
                     self.p.hata = "kameradan kare gelmiyor"
                     self.dur.set()
                 time.sleep(0.01)
@@ -892,7 +935,8 @@ def ip_adresleri():
 def arguman_al():
     ap = argparse.ArgumentParser(description="HATGÖZ canlı demo: kamera -> C7x -> mavi boru maskesi")
     ap.add_argument("--kaynak", default="/dev/video2",
-                    help="/dev/videoN, N, video dosyası ya da görüntü klasörü (test)")
+                    help="/dev/videoN, N, ağ akışı (http://, rtsp://), video dosyası "
+                         "ya da görüntü klasörü (test)")
     ap.add_argument("--genislik", type=int, default=1280)
     ap.add_argument("--yukseklik", type=int, default=720)
     ap.add_argument("--fps", type=int, default=30)
