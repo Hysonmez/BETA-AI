@@ -7,8 +7,8 @@ O1-03, T3 Gemstone O1 Obsidian, aarch64, Python 3.10.12, NumPy 1.26.4, TI ONNX R
 Repo kökünde çalıştırın. Referans betiğin ağ yalıtımı ve TIDL erişimi yönetici yetkisi gerektirir. Yetkiyi yalnız güvenilir, incelenmiş bir kopyada kullanın.
 
 ```bash
-python3 -B olcum/kontrol.py --takim bahrirota
-sudo python3 -B olcum/calistir.py --takim bahrirota
+python3 -B olcum/kontrol.py --takim bahriyazilim
+sudo python3 -B olcum/calistir.py --takim bahriyazilim
 ```
 
 Çıktı konumunu son satırda görebilirsiniz. Takım çıktısında `durum.json` çalışmanın başarılı olduğunu, `cikti/ortam.json` seçilen motoru ve girdi özetlerini, `cikti/sonuc.json` metrikleri, `cikti/olcum.csv` her kareyi gösterir. Başarılı bir hızlandırıcı denemesinde motor tidl8, tidl_dogrulanan_cagri 500, tidl_yedek_cpu 0 olmalıdır. CPU tekrarına dönüş varsa hata nedeni ortam dosyasındadır.

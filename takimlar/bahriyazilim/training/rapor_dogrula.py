@@ -22,7 +22,7 @@ def digest(data):
 
 
 def historical_source(rel):
-    if rel in ('src/server.py','web/app.js'):
+    if rel in ('src/server.py','web/app.js','tests/test_olay_karsi.py'):
         return PROJECT/'docs/o1-03-v55/kaynak-v55'/(Path(rel).name+'.txt')
     return PROJECT/rel
 
@@ -196,6 +196,8 @@ def verify55():
         h,rel=line.split('  ',1)
         # A minimal test README was used on the remote device.
         source=base/'kart-README.txt' if rel=='README.md' else PROJECT/rel
+        if rel=='LICENSE':
+            source=base/'kaynak-v55/LICENSE.txt'
         check(digest(source.read_bytes())==h,'V5.5 '+rel)
     status=obj('durum')
     check(status['durum']=='basarili' and all(obj('sonuc')[k]==v for k,v in status['sonuc'].items()),'V5.5 betik')

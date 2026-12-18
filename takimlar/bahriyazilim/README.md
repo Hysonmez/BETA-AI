@@ -1,5 +1,7 @@
 # Bahrirota AQUA V5.6
 
+**bahriyazılım** · T3 Gemstone Challenge 1 · Edge AI
+
 **Sintinedeki su yükselirken ne kadar önce haber verebiliriz?** AQUA, sabit kamera görüntüsündeki su çizgisini izler. Seviye, yükselme hızı ve hız korunursa deney eşiğine kalan süreyi gösterir.
 
 Kontrollü üç dolumda ilk ön uyarı, cetveldeki yaklaşık geçişten **7–15,2 saniye önce** geldi. Bunlar geliştirme gözlemleridir. Açık test seti yedi yapay diziden oluşur. Gerçek ortamda güvenilirlik henüz doğrulanmadı.
@@ -27,14 +29,14 @@ Referans ortam T3 Gemstone OS Minimal v2026.1, Ubuntu 22.04, Edge AI 11.0. NumPy
 Repo kökünden şablon denetimi ve resmî çevrimdışı değerlendirme çalıştırılır.
 
 ```bash
-python3 -B olcum/kontrol.py --takim bahrirota
-sudo python3 -B olcum/calistir.py --takim bahrirota
+python3 -B olcum/kontrol.py --takim bahriyazilim
+sudo python3 -B olcum/calistir.py --takim bahriyazilim
 ```
 
 Yerel paneli veya CPU provasını takım klasöründen çalıştırabilirsiniz.
 
 ```bash
-cd takimlar/bahrirota
+cd takimlar/bahriyazilim
 source /opt/t3-edgeai-env
 bash kart_kontrol.sh
 AQUA_MOTOR=cpu bash degerlendir.sh
@@ -72,6 +74,8 @@ Gerçek çekimde düzeneğe uygun **Boş kapla başlat** veya **Benekli fon · K
 - **Test verisi** — [Yedi etiketli NPZ dizisi](test-seti/README.md), 5 Hz, 500 yapay kare. İlk dört dizi geliştirme sırasında görüldü. Üç ek dizi ağ sabitlendikten sonra üretildi. Eğitim ve kalibrasyonda bu set kullanılmadı. Optik filtre geliştirilirken bu yedi dizi incelendi. Beş özel video dosyası GitHub paketinin dışındadır.
 
 ## Sonuçlar
+
+Takımın KYS adı **bahriyazılım**, proje adı **Bahrirota AQUA**. Önceki kart ölçümlerinde kullanılan `bahrirota` klasör adı, orijinal ölçüm dosyalarında korunmuştur. Güncel çalıştırma komutları `bahriyazilim` klasörünü kullanır.
 
 V5.6 paneli, V5.5 standart ölçüm kodunu ve ağı değiştirmez. O1-03 üzerinde [yarışma betiği](../../olcum/calistir.py) ağ yalıtımıyla tamamlandı. [Durum](docs/o1-03-v55/durum.json) · [Sonuç](docs/o1-03-v55/sonuc.json) · [Motor kaydı](docs/o1-03-v55/ortam.json) · [CPU tekrarı](docs/o1-03-v55/cpu.json).
 
@@ -111,7 +115,7 @@ OpenAI Codex kod, eğitim, derleme, test, ölçüm, görselleştirme ve doküman
 
 ## Takım ve lisans
 
-- **Takım** Bahrirota
+- **Takım** bahriyazılım
 - **Takım Kaptanı** [@ysfaymz](https://github.com/ysfaymz)
 - **Üyeler** [@batuhanmuyltlu-prog](https://github.com/batuhanmuyltlu-prog), [@fratyaldiz](https://github.com/fratyaldiz), [@MCD-33](https://github.com/MCD-33), [@nckra](https://github.com/nckra)
 - **Danışman** Yok
