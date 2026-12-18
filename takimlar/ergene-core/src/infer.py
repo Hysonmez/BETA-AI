@@ -1,6 +1,7 @@
 import argparse
 import gc
 import json
+import math
 import os
 import platform
 import shlex
@@ -183,9 +184,142 @@ def _lift_dark_crop(crop_bgr):
     return cv2.cvtColor(lab, cv2.COLOR_LAB2BGR)
 
 
-def _compute_smart_zoom_crop(orig_w, orig_h, target_hw, change_boxes):
-    if change_boxes and len(change_boxes) < 4:
-        bx1, by1, bx2, by2 = [float(v) for v in change_boxes[0][0]]
+def _chams_palette(tier):
+    """Vibrant CS2-style illuminated Chams base/rim colors (BGR)."""
+    if tier == "CRITICAL":
+        return (16, 18, 235), (85, 95, 255)
+    if tier == "HIGH":
+        return (0, 128, 245), (80, 195, 255)
+    return (0, 215, 235), (120, 255, 255)
+
+
+def _extract_chams_contours(roi_bgr, box_xyxy, orig_wh, bg_diff_map=None):
+    """Extracts smooth, hole-free object silhouette contours inside a FOD ROI (<1.5ms on ARM CPU)."""
+    rh, rw = roi_bgr.shape[:2]
+    if rh < 6 or rw < 6:
+        return [], None
+
+    # Work at capped resolution (max 240px side) for speed and smooth anti-aliased silhouettes
+    scale = min(1.0, 240.0 / float(max(rh, rw)))
+    sw = max(8, int(round(rw * scale)))
+    sh = max(8, int(round(rh * scale)))
+    small = cv2.resize(roi_bgr, (sw, sh), interpolation=cv2.INTER_AREA) if scale < 1.0 else roi_bgr
+
+    mask = None
+    if bg_diff_map is not None:
+        dh, dw = bg_diff_map.shape[:2]
+        ow = max(1.0, float(orig_wh[0]))
+        oh = max(1.0, float(orig_wh[1]))
+        dx1 = max(0, min(dw - 1, int(math.floor(box_xyxy[0] * dw / ow))))
+        dy1 = max(0, min(dh - 1, int(math.floor(box_xyxy[1] * dh / oh))))
+        dx2 = max(dx1 + 1, min(dw, int(math.ceil(box_xyxy[2] * dw / ow))))
+        dy2 = max(dy1 + 1, min(dh, int(math.ceil(box_xyxy[3] * dh / oh))))
+        d_roi = bg_diff_map[dy1:dy2, dx1:dx2]
+        if d_roi.size > 0:
+            d_up = cv2.resize(d_roi, (sw, sh), interpolation=cv2.INTER_CUBIC)
+            d_up = cv2.GaussianBlur(d_up, (5, 5), 0)
+            m_bg = (d_up >= 8.0).astype(np.uint8) * 255
+            if float(np.count_nonzero(m_bg)) / float(sw * sh) >= 0.02:
+                mask = m_bg
+
+    if mask is None:
+        # Fallback without BG-REF: combine local border-asphalt color diff + Canny edges (catches dark metal/rubber!)
+        blur = cv2.GaussianBlur(small, (5, 5), 0)
+        border_px = np.concatenate(
+            [blur[0, :, :], blur[-1, :, :], blur[:, 0, :], blur[:, -1, :]],
+            axis=0,
+        )
+        bg_med = np.median(border_px, axis=0).astype(np.int16)
+        delta = np.max(np.abs(blur.astype(np.int16) - bg_med), axis=2).astype(np.uint8)
+        otsu_thr, _ = cv2.threshold(delta, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+        thr = max(16, min(55, int(round(float(otsu_thr) * 0.80))))
+        m_col = (delta >= thr).astype(np.uint8) * 255
+
+        gray = cv2.cvtColor(blur, cv2.COLOR_BGR2GRAY)
+        edges = cv2.Canny(gray, 28, 85)
+        k_edge = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))
+        m_edge = cv2.dilate(edges, k_edge, iterations=1)
+        mask = cv2.bitwise_or(m_col, m_edge)
+
+    # Proportional elliptical close bridges dark grips/jaws into one solid silhouette without jagged spikes
+    k_sz = max(5, min(21, (min(sw, sh) // 8) | 1))
+    k_close = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k_sz, k_sz))
+    k_open = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))
+    mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, k_close)
+    mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, k_open)
+    # Smooth silhouette boundary via Gaussian blur + re-threshold
+    mask = cv2.GaussianBlur(mask, (7, 7), 0)
+    mask = (mask >= 110).astype(np.uint8) * 255
+
+    if scale < 1.0:
+        mask = cv2.resize(mask, (rw, rh), interpolation=cv2.INTER_LINEAR)
+        mask = (mask >= 128).astype(np.uint8) * 255
+
+    contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    if not contours:
+        return [], None
+    areas = [float(cv2.contourArea(c)) for c in contours]
+    max_a = max(areas)
+    if max_a < 20.0:
+        return [], None
+    min_keep = max(20.0, max_a * 0.12)
+    keep_cnts = []
+    for c, a in zip(contours, areas):
+        if a >= min_keep:
+            eps = 0.004 * cv2.arcLength(c, True)
+            keep_cnts.append(cv2.approxPolyDP(c, eps, True))
+    clean_mask = np.zeros((rh, rw), dtype=np.uint8)
+    cv2.drawContours(clean_mask, keep_cnts, -1, 255, cv2.FILLED)
+    return keep_cnts, clean_mask
+
+
+def render_chams_overlay(frame, trk, cname, tier, sec_code, orig_wh, bg_diff_map=None):
+    """Paints CS2-style illuminated metallic Chams silhouette + crisp neon rim + compact pill label."""
+    fh, fw = frame.shape[:2]
+    x1 = max(0, min(fw - 1, int(round(trk["box"][0]))))
+    y1 = max(0, min(fh - 1, int(round(trk["box"][1]))))
+    x2 = max(x1 + 1, min(fw, int(round(trk["box"][2]))))
+    y2 = max(y1 + 1, min(fh, int(round(trk["box"][3]))))
+    roi = frame[y1:y2, x1:x2]
+    fill_col, rim_col = _chams_palette(tier)
+    cnts, mask = _extract_chams_contours(roi, (x1, y1, x2, y2), orig_wh, bg_diff_map=bg_diff_map)
+
+    lx_anchor = x1
+    ly_anchor = y1
+    if cnts and mask is not None:
+        m = mask > 0
+        if np.any(m):
+            # Illuminated CS2 Chams shader: preserves object 3D shading while tinting purely in vivid risk hue
+            gray = cv2.cvtColor(roi, cv2.COLOR_BGR2GRAY).astype(np.float32) / 255.0
+            shade = 0.55 + 0.55 * gray  # bright metallic highlight response
+            chams_bgr = np.empty_like(roi, dtype=np.float32)
+            chams_bgr[:, :, 0] = np.clip(fill_col[0] * shade, 0, 255)
+            chams_bgr[:, :, 1] = np.clip(fill_col[1] * shade, 0, 255)
+            chams_bgr[:, :, 2] = np.clip(fill_col[2] * shade, 0, 255)
+            roi[m] = np.clip(roi[m].astype(np.float32) * 0.28 + chams_bgr[m] * 0.72, 0, 255).astype(np.uint8)
+            cv2.drawContours(roi, cnts, -1, rim_col, 2, cv2.LINE_AA)
+            ys, xs = np.where(m)
+            lx_anchor = x1 + int(xs.min())
+            ly_anchor = y1 + int(ys.min())
+    else:
+        overlay = roi.copy()
+        overlay[:] = fill_col
+        cv2.addWeighted(overlay, 0.45, roi, 0.55, 0.0, roi)
+        cv2.rectangle(frame, (x1, y1), (x2, y2), rim_col, 1, cv2.LINE_AA)
+
+    label = f"{cname} {trk['score']:.2f} #{trk['track_id']} {sec_code}"
+    (tw, th), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.50, 2)
+    lx = max(4, min(fw - tw - 12, lx_anchor))
+    ly = max(th + 40, ly_anchor - 6)
+    cv2.rectangle(frame, (lx, ly - th - 6), (lx + tw + 10, ly + 3), (10, 14, 22), -1)
+    cv2.rectangle(frame, (lx, ly - th - 6), (lx + 3, ly + 3), rim_col, -1)
+    cv2.putText(frame, label, (lx + 6, ly - 2), cv2.FONT_HERSHEY_SIMPLEX, 0.50, (240, 244, 248), 1, cv2.LINE_AA)
+
+
+def _compute_smart_zoom_crop(orig_w, orig_h, target_hw, change_boxes, target_idx=0):
+    if change_boxes:
+        idx = int(target_idx) % len(change_boxes)
+        bx1, by1, bx2, by2 = [float(v) for v in change_boxes[idx][0]]
         cx = 0.5 * (bx1 + bx2)
         cy = 0.5 * (by1 + by2)
         bw = max(1.0, bx2 - bx1)
@@ -194,29 +328,41 @@ def _compute_smart_zoom_crop(orig_w, orig_h, target_hw, change_boxes):
         crop_h = int(max(target_hw[0], min(orig_h, max(bh * 2.8, orig_h * 0.42))))
         x1 = int(round(max(0.0, min(orig_w - crop_w, cx - crop_w * 0.5))))
         y1 = int(round(max(0.0, min(orig_h - crop_h, cy - crop_h * 0.5))))
-        return (x1, y1, min(orig_w, x1 + crop_w), min(orig_h, y1 + crop_h)), "Dinamik Hedef"
+        mode_lbl = f"Dinamik Hedef ({idx + 1}/{len(change_boxes)})" if len(change_boxes) > 1 else "Dinamik Hedef"
+        return (x1, y1, min(orig_w, x1 + crop_w), min(orig_h, y1 + crop_h)), mode_lbl
     rect = compute_zoom_crop(orig_w, orig_h, target_hw)
     return rect, ("Merkez Zoom" if rect is not None else "Tam Kare")
 
 
 class _SmartZoomTracker:
-    """Temporally smooths the c7x_2 dynamic zoom crop so frame-to-frame diff jitter does not shake the ROI."""
+    """Round-robin multi-target zoom controller for c7x_2 so every FOD on the runway gets high-res inspection."""
 
-    def __init__(self, hold_frames=10, ema_alpha=0.28, deadband_px=12):
+    def __init__(self, hold_frames=10, ema_alpha=0.28, deadband_px=12, dwell_frames=3):
         self._hold_frames = int(hold_frames)
         self._ema_alpha = float(ema_alpha)
         self._deadband_px = int(deadband_px)
+        self._dwell_frames = max(1, int(dwell_frames))
         self._rect = None
         self._hold_left = 0
+        self._rr_step = 0
 
     def next_crop(self, orig_w, orig_h, target_hw, change_boxes):
-        raw_rect, raw_lbl = _compute_smart_zoom_crop(orig_w, orig_h, target_hw, change_boxes)
+        if change_boxes and len(change_boxes) > 1:
+            t_idx = (self._rr_step // self._dwell_frames) % len(change_boxes)
+            self._rr_step += 1
+            raw_rect, raw_lbl = _compute_smart_zoom_crop(orig_w, orig_h, target_hw, change_boxes, target_idx=t_idx)
+            self._rect = raw_rect
+            self._hold_left = self._hold_frames
+            return raw_rect, raw_lbl
+
+        self._rr_step = 0
+        raw_rect, raw_lbl = _compute_smart_zoom_crop(orig_w, orig_h, target_hw, change_boxes, target_idx=0)
         if raw_rect is None:
             self._rect = None
             self._hold_left = 0
             return None, "Tam Kare"
 
-        if raw_lbl == "Dinamik Hedef":
+        if raw_lbl.startswith("Dinamik Hedef"):
             self._hold_left = self._hold_frames
         elif self._hold_left > 0 and self._rect is not None:
             self._hold_left -= 1
@@ -295,18 +441,22 @@ def run_camera_demo(
     print(f"Kamera acildi: {resolved_cam}")
 
     low_thresh = max(0.10, float(conf_th) * 0.45)
-    tracker = FODTracker(high_thresh=conf_th, low_thresh=low_thresh, alpha=0.45, min_hits=min_hits, max_age=12)
+    tracker = FODTracker(high_thresh=conf_th, low_thresh=low_thresh, alpha=0.45, min_hits=min_hits, max_age=32)
     incidents = IncidentManager(snapshot_dir=snapshot_dir, max_events=60, max_snapshots=40)
     video_dir = (incidents.snapshot_dir / "videos") if incidents.snapshot_dir is not None else None
     video_recorder = AsyncVideoRecorder(video_dir=video_dir) if video_dir is not None else None
     imu_monitor = ICM20948Monitor()
 
-    bg_calibrator = StaticBackgroundCalibrator(duration_sec=calibrate_bg_sec)
-    bg_cal_announced = not bg_calibrator.enabled
+    bg_ref_path = (Path(snapshot_dir) / "bg_ref.npz") if snapshot_dir else None
+    bg_calibrator = StaticBackgroundCalibrator(duration_sec=calibrate_bg_sec, save_path=bg_ref_path)
+    bg_cal_announced = (not bg_calibrator.enabled) or bg_calibrator.has_pixel_reference
+    if bg_calibrator.has_pixel_reference:
+        print(f"Kayitli bos pist kalibrasyonu yuklendi: {bg_ref_path} ({bg_calibrator.mask_count} maske)")
     runtime_cfg = {
         "conf_th": float(conf_th),
         "low_thresh": float(low_thresh),
         "hybrid_enabled": bool(hybrid_fod),
+        "overlay_mode": "chams",
         "align_grid": False,
         "latest_frame": None,
         "latest_raw_frame": None,
@@ -392,6 +542,13 @@ def run_camera_demo(
             with runtime_lock:
                 runtime_cfg["hybrid_enabled"] = en
             return {"ok": True, "hybrid_enabled": en}
+        if action == "set_overlay_mode":
+            mode = str(body.get("mode", "chams")).strip().lower()
+            if mode not in ("chams", "box"):
+                return {"ok": False, "error": f"Gecersiz overlay modu: {mode}"}
+            with runtime_lock:
+                runtime_cfg["overlay_mode"] = mode
+            return {"ok": True, "overlay_mode": mode}
         if action == "clear_events":
             incidents.clear_events()
             return {"ok": True}
@@ -455,6 +612,15 @@ def run_camera_demo(
     zoom_disabled = False
     zoom_errors = 0
 
+    def _get_raw_frame_jpeg():
+        with runtime_lock:
+            rf = runtime_cfg["latest_raw_frame"]
+            rf_copy = rf.copy() if rf is not None else None
+        if rf_copy is None:
+            return None
+        ok, enc = cv2.imencode(".jpg", rf_copy, [int(cv2.IMWRITE_JPEG_QUALITY), 88])
+        return enc.tobytes() if ok else None
+
     provider_tag = "TIDL 2xC7x" if active_cores >= 2 else ("TIDL C7x" if active_provider == "TIDLExecutionProvider" else "ARM CPU")
     state_lock = threading.Lock()
     web_state = {
@@ -468,6 +634,7 @@ def run_camera_demo(
         "video_dir": str(video_dir) if video_dir is not None else None,
         "control_handler": _handle_web_control,
         "csv_exporter": incidents.export_csv,
+        "raw_frame_getter": _get_raw_frame_jpeg,
         "video_lister": video_recorder.list_videos if video_recorder is not None else (lambda: []),
         "events": [],
         "status": {
@@ -625,7 +792,7 @@ def run_camera_demo(
     last_log_sig = None
     last_change_boxes = []
     last_confirmed_boxes = []
-    zoom_smoother = _SmartZoomTracker(hold_frames=10, ema_alpha=0.28, deadband_px=12)
+    zoom_smoother = _SmartZoomTracker(hold_frames=10, ema_alpha=0.28, deadband_px=12, dwell_frames=2)
     lowlight_active = False
 
     try:
@@ -662,6 +829,7 @@ def run_camera_demo(
                 cur_low_th = runtime_cfg["low_thresh"]
                 cur_conf_th = runtime_cfg["conf_th"]
                 cur_hybrid = runtime_cfg["hybrid_enabled"]
+                cur_overlay_mode = runtime_cfg["overlay_mode"]
                 cur_align_grid = runtime_cfg["align_grid"]
             if enhance_lowlight:
                 luma_sample = frame[::16, ::16] if (orig_h >= 32 and orig_w >= 32) else frame
@@ -700,8 +868,13 @@ def run_camera_demo(
             boxes, scores, class_ids, _, change_boxes = bg_calibrator.filter_with_frame(
                 frame, boxes, scores, class_ids, now=now_mono
             )
-            # Suppress widespread change blobs caused by uncalibrated camera/lighting shift when IMU is offline
-            stable_changes = change_boxes if len(change_boxes) < 4 else []
+            # Suppress widespread lighting floods (>55% of frame) while allowing up to 14 simultaneous FOD objects
+            frame_area = float(max(1, orig_w * orig_h))
+            changed_area_ratio = sum(
+                max(0.0, float(cb[2] - cb[0])) * max(0.0, float(cb[3] - cb[1]))
+                for cb, _ in change_boxes
+            ) / frame_area
+            stable_changes = change_boxes if (len(change_boxes) <= 14 and changed_area_ratio < 0.55) else []
             last_change_boxes = stable_changes
             if bg_calibrator.enabled and not bg_cal_announced and not bg_calibrator.is_calibrating(now_mono):
                 bg_cal_announced = True
@@ -732,7 +905,17 @@ def run_camera_demo(
                 runtime_cfg["latest_raw_frame"] = frame.copy() if (cur_align_grid or web_server is not None) else None
                 auto_b = [cb for cb, _ in stable_changes] if stable_changes else [trk["box"] for trk in confirmed]
                 runtime_cfg["latest_auto_boxes"] = auto_b
-            last_confirmed_boxes = [(trk["box"], float(trk["score"])) for trk in confirmed[:3]]
+            # Prioritize unclassified / unboxed change blobs first so c7x_2 round-robin zoom inspects them rapidly
+            if stable_changes:
+                real_boxes = [trk["box"] for trk in confirmed if trk["class_id"] >= 0]
+                unclassified_changes = [
+                    item for item in stable_changes if not any(compute_iou_xyxy(item[0], rb) >= 0.25 for rb in real_boxes)
+                ]
+                classified_changes = [
+                    item for item in stable_changes if any(compute_iou_xyxy(item[0], rb) >= 0.25 for rb in real_boxes)
+                ]
+                last_change_boxes = unclassified_changes + classified_changes
+            last_confirmed_boxes = [(trk["box"], float(trk["score"])) for trk in confirmed[:6]]
             infer_ms = (time.perf_counter() - t0) * 1000.0
             infer_ms_ema = infer_ms if infer_ms_ema <= 0.0 else (0.85 * infer_ms_ema + 0.15 * infer_ms)
             npu_cap_fps = 1000.0 / max(infer_ms_ema, 0.1)
@@ -784,18 +967,22 @@ def run_camera_demo(
                     cv2.line(frame, (zx2, zy2), (zx2 - bl, zy2), zc, 2)
                     cv2.line(frame, (zx2, zy2), (zx2, zy2 - bl), zc, 2)
 
+                bg_diff_for_chams = bg_calibrator.get_last_diff_map() if cur_overlay_mode == "chams" else None
                 for trk in confirmed:
-                    x1, y1, x2, y2 = [int(round(v)) for v in trk["box"]]
                     cname = resolve_class_name(classes, trk["class_id"])
                     tier = get_risk_tier(cname)
                     sec_code, _, _ = compute_sector(trk["box"], orig_wh)
-                    color = risk_color(tier)
-                    cv2.rectangle(frame, (x1, y1), (x2, y2), color, 2)
-                    label = f"[{tier}] {cname} {trk['score']:.2f} #{trk['track_id']} {sec_code} {trk['dwell_sec']:.1f}s"
-                    (tw, th), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.52, 2)
-                    ly = max(th + 8, y1 - 4)
-                    cv2.rectangle(frame, (x1, ly - th - 6), (x1 + tw + 8, ly + 2), (10, 14, 22), -1)
-                    cv2.putText(frame, label, (x1 + 4, ly - 2), cv2.FONT_HERSHEY_SIMPLEX, 0.52, color, 2)
+                    if cur_overlay_mode == "chams":
+                        render_chams_overlay(frame, trk, cname, tier, sec_code, orig_wh, bg_diff_map=bg_diff_for_chams)
+                    else:
+                        x1, y1, x2, y2 = [int(round(v)) for v in trk["box"]]
+                        color = risk_color(tier)
+                        cv2.rectangle(frame, (x1, y1), (x2, y2), color, 2)
+                        label = f"[{tier}] {cname} {trk['score']:.2f} #{trk['track_id']} {sec_code} {trk['dwell_sec']:.1f}s"
+                        (tw, th), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.52, 2)
+                        ly = max(th + 8, y1 - 4)
+                        cv2.rectangle(frame, (x1, ly - th - 6), (x1 + tw + 8, ly + 2), (10, 14, 22), -1)
+                        cv2.putText(frame, label, (x1 + 4, ly - 2), cv2.FONT_HERSHEY_SIMPLEX, 0.52, color, 2)
 
                 hud_color = (80, 235, 120) if runway_status == "CLEAR" else ((40, 175, 255) if runway_status == "CAUTION_HIGH" else (70, 70, 255))
                 c7x_tag = f" | C7x:{c7x_ms:.1f}ms" if c7x_ms is not None else ""
@@ -849,6 +1036,7 @@ def run_camera_demo(
                         "zoom_mode": zoom_mode_lbl,
                         "conf_th": round(cur_conf_th, 2),
                         "hybrid_enabled": cur_hybrid,
+                        "overlay_mode": cur_overlay_mode,
                         "bg": bg_calibrator.status_snapshot(now_mono),
                         "camera_isp": camera_isp.snapshot(),
                         "recording": rec_status,

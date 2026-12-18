@@ -80,11 +80,12 @@ Her bileşenin sisteme kattığı ölçülebilir etki aşağıdaki ablasyon tabl
 
 Gerçek kamera optiği (`OV5647` CSI0 `1920×1080 RAW10` + yazılımsal Bayer Gamma / AE / AWB ISP) ve gerçek siyah pist maketi üzerindeki alan farkını (domain gap) ölçmek ve kapatmak amacıyla Web FOD Radar'a `/calibrate` **Otomatik Etiketleme ve Hizalama Stüdyosu** eklenmiştir.
 
-- **Genişletilmiş 24-Sınıflı Fiziksel Pist Veri Seti (`saha_dataset_v5` + Bağımsız Holdout `saha_test_v5`):**
-  - Çözünürlük: `1920×1080` gerçek O1 CSI0 `OV5647` kamera kareleri (`106` toplam kare: `24` fiziksel FOD sınıfı + `11` boş pist karesi).
-  - Sızıntısız Bölme: `79` kare `v5` eğitiminde (`20×` dengeli oversampling), **`27` taze kare (`23` farklı sınıf + `4` boş pist)** ise eğitimde **hiç kullanılmadan** bağımsız fiziksel test seti (`saha_test_v5`) olarak ayrılmıştır.
-  - **Bağımsız Fiziksel Test Sonucu (`conf >= 0.30`):** `v4` (`%26.1`, `6/23`) → **`v5` (`%82.6`, `19/23` — `3.16×` artış!)**, boş pist yanlış alarmı **`0/4` (`%0`)**.
-  - **Gerçek O1 Silikon Doğrulaması (`v5`, Çift C7x+MMA):** `31-sınıf mAP@0.5 = 0.6689`, `1-sınıf FOD AP@0.5 = 0.9533` (`%95.33`), `102.5 FPS`, `C7x: 15.67 ms`, `270/270` C7x, `0` CPU fallback, `0` DMA sızıntısı.
+- **Genişletilmiş 24-Sınıflı Fiziksel Pist Veri Seti (`saha_dataset_v5` → `v7` & Bağımsız Holdout `saha_test_v5`):**
+  - Çözünürlük: `1920×1080` gerçek O1 CSI0 `OV5647` kamera kareleri; `v5` eğitimindeki beyaz orta şeridi etiketleyen 27 hatalı kare tamamen temizlenmiş ve eksik 10 sınıf (`Battery`, `Pen`, `Rock`, `Tape`, `Washer`, `PlasticPart`, `BoltNutSet`, `BoltWasher`, `ClampPart`, `LuggagePart`) görsel doğrulamalı 29 taze kareyle kurtarılarak **`68` tamamen temiz kare (24/24 fiziksel sınıf)** elde edilmiştir.
+  - Çoklu-Nesne ve Zoom Artırma (`v7`): `0°/90°/180°/270°` döndürmeli **450 gerçekçi çoklu-nesne (3–8 FOD) sahnesi** + **144 `c7x_2` dinamik yakınlaştırma kırpması** (`%6.6` fiziksel karışım, FOD-A `test-seti/` ile 0 sızıntı).
+  - Sızıntısız Bağımsız Holdout Testi (`saha_test_v5`, `27` kare: `23` farklı sınıf + `4` boş pist): `v4` (`%26.1`) → `v5` (`%82.6`, `19/23`) → **`v7` (`23/23 = %100` FOD yakalama, `20/23 = %87.0` tam sınıf, `0/4` boş pist yanlış alarmı)**.
+  - **Canlı 8-Cisim Çoklu Benchmark (`/tmp/live_raw.jpg`, eğitimde hiç görülmedi):** Tek tam karede **`8/8` (`%100`)** FOD (`Rock 0.96`, dikey `Battery 0.95`, `Pliers 0.91`, `Cutter 0.84`, `Bolt 0.74`, `Screwdriver 0.47`, `BoltWasher 0.46`, `Pen 0.30` / zoom `0.45`).
+  - **Gerçek O1 Silikon Doğrulaması (`v7`, Çift C7x+MMA, çevrimdışı `olcum/calistir.py`):** `31-sınıf mAP@0.5 = 0.6618`, **`1-sınıf FOD AP@0.5 = 0.9676` (`%96.76`)**, `fod_ap_50_95 = 0.7628`, `fod_ar_100 = 0.8153`, **`103.2 FPS`**, ortalama `17.7 ms` (`p95: 19.7 ms`), saf C7x **`15.65 ms`**, `270/270` C7x, `0` CPU fallback, `0` DMA bellek sızıntısı.
 
 ---
 

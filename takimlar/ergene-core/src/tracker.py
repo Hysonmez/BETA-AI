@@ -267,6 +267,20 @@ class FODTracker:
                 box = boxes[det_idx].astype(np.float32)
                 cid = int(class_ids[det_idx])
                 sc = float(scores_arr[det_idx])
+                # Prevent spawning a duplicate track on top of an already-tracked object (e.g. per-class NMS overlap)
+                dup_trk = None
+                dup_iou = 0.0
+                for trk in surviving:
+                    ov = compute_iou_xyxy(box, trk["box"])
+                    if ov >= 0.50 and ov > dup_iou:
+                        dup_iou = ov
+                        dup_trk = trk
+                if dup_trk is not None:
+                    if dup_trk["class_id"] < 0 and cid >= 0:
+                        dup_trk["class_id"] = cid
+                        dup_trk["class_votes"][cid] = dup_trk["class_votes"].get(cid, 0.0) + sc * 1.5
+                        dup_trk["score"] = max(dup_trk["score"], sc)
+                    continue
                 confirmed_now = self.min_hits <= 1
                 tid = 0
                 if confirmed_now:
@@ -293,6 +307,19 @@ class FODTracker:
                         "snapshot_saved": False,
                     }
                 )
+
+        # Deduplicate surviving tracks that drifted into heavy overlap (keep real class & higher score)
+        if len(surviving) > 1:
+            surviving.sort(
+                key=lambda t: (1 if t["class_id"] >= 0 else 0, 1 if t["confirmed"] else 0, t["score"], t["hits"]),
+                reverse=True,
+            )
+            deduped = []
+            for trk in surviving:
+                if any(compute_iou_xyxy(trk["box"], kept["box"]) >= 0.60 for kept in deduped):
+                    continue
+                deduped.append(trk)
+            surviving = deduped
 
         self.tracks = surviving
         return [t for t in self.tracks if t["confirmed"]]
@@ -465,11 +492,12 @@ class StaticBackgroundCalibrator:
     _REF_W = 320
     _REF_H = 180
 
-    def __init__(self, duration_sec=0.0, iou_thresh=0.45, min_hits=3, score_margin=0.12):
+    def __init__(self, duration_sec=0.0, iou_thresh=0.45, min_hits=3, score_margin=0.12, save_path=None):
         self.duration_sec = max(0.0, float(duration_sec))
         self.iou_thresh = float(iou_thresh)
         self.min_hits = max(1, int(min_hits))
         self.score_margin = float(score_margin)
+        self.save_path = Path(save_path) if save_path else None
         self._lock = threading.Lock()
         self._start_ts = None
         self._finalized = self.duration_sec <= 0.0
@@ -481,6 +509,57 @@ class StaticBackgroundCalibrator:
         self._ref_noise = None
         self._ref_frames = 0
         self._suppressed_total = 0
+        self._last_diff_map = None
+        if self.duration_sec <= 0.0 and self.save_path is not None:
+            self._load_persisted()
+
+    def _save_persisted(self):
+        if self.save_path is None or self._ref_gray is None:
+            return
+        try:
+            self.save_path.parent.mkdir(parents=True, exist_ok=True)
+            mask_boxes = np.array([m["box"] for m in self.masks], dtype=np.float32) if self.masks else np.empty((0, 4), dtype=np.float32)
+            mask_cids = np.array([m["class_id"] for m in self.masks], dtype=np.int64) if self.masks else np.empty((0,), dtype=np.int64)
+            mask_scores = np.array([m["max_score"] for m in self.masks], dtype=np.float32) if self.masks else np.empty((0,), dtype=np.float32)
+            tmp_path = self.save_path.with_suffix(".tmp.npz")
+            np.savez_compressed(
+                str(tmp_path),
+                ref_gray=self._ref_gray,
+                ref_min=self._ref_min if self._ref_min is not None else self._ref_gray,
+                ref_max=self._ref_max if self._ref_max is not None else self._ref_gray,
+                ref_noise=self._ref_noise if self._ref_noise is not None else np.full_like(self._ref_gray, 6.0),
+                mask_boxes=mask_boxes,
+                mask_cids=mask_cids,
+                mask_scores=mask_scores,
+            )
+            os.replace(str(tmp_path), str(self.save_path))
+        except Exception:
+            pass
+
+    def _load_persisted(self):
+        if self.save_path is None or not self.save_path.is_file():
+            return False
+        try:
+            with np.load(str(self.save_path), allow_pickle=False) as data:
+                rg = data["ref_gray"].astype(np.float32)
+                if rg.shape[:2] != (self._REF_H, self._REF_W):
+                    return False
+                self._ref_gray = rg
+                self._ref_min = data["ref_min"].astype(np.float32)
+                self._ref_max = data["ref_max"].astype(np.float32)
+                self._ref_noise = data["ref_noise"].astype(np.float32)
+                mb = data["mask_boxes"] if "mask_boxes" in data else np.empty((0, 4), dtype=np.float32)
+                mc = data["mask_cids"] if "mask_cids" in data else np.empty((0,), dtype=np.int64)
+                ms = data["mask_scores"] if "mask_scores" in data else np.empty((0,), dtype=np.float32)
+                self.masks = [
+                    {"box": mb[i].astype(np.float32), "class_id": int(mc[i]), "max_score": float(ms[i]), "hits": self.min_hits}
+                    for i in range(len(mb))
+                ]
+            self.duration_sec = 2.0
+            self._finalized = True
+            return True
+        except Exception:
+            return False
 
     @property
     def enabled(self):
@@ -508,6 +587,12 @@ class StaticBackgroundCalibrator:
             self._ref_noise = None
             self._ref_frames = 0
             self._suppressed_total = 0
+            self._last_diff_map = None
+            if self.save_path is not None:
+                try:
+                    self.save_path.unlink()
+                except OSError:
+                    pass
 
     def clear_calibration(self):
         with self._lock:
@@ -522,6 +607,16 @@ class StaticBackgroundCalibrator:
             self._ref_noise = None
             self._ref_frames = 0
             self._suppressed_total = 0
+            self._last_diff_map = None
+            if self.save_path is not None:
+                try:
+                    self.save_path.unlink()
+                except OSError:
+                    pass
+
+    def get_last_diff_map(self):
+        with self._lock:
+            return self._last_diff_map
 
     def _ensure_started(self, now):
         if self._start_ts is None:
@@ -560,6 +655,7 @@ class StaticBackgroundCalibrator:
             for cl in self._clusters
             if cl["hits"] >= self.min_hits
         ]
+        self._save_persisted()
 
     @classmethod
     def _prep_gray(cls, frame_bgr):
@@ -669,7 +765,7 @@ class StaticBackgroundCalibrator:
             score = min(0.88, max(0.42, 0.35 + (peak / 95.0) * 0.55))
             out.append((np.array([x1, y1, x2, y2], dtype=np.float32), float(score)))
         out.sort(key=lambda item: item[1], reverse=True)
-        return out[:6]
+        return out[:14]
 
     def filter_detections(self, boxes, scores, class_ids, now):
         with self._lock:
@@ -716,6 +812,7 @@ class StaticBackgroundCalibrator:
 
             orig_h, orig_w = frame_bgr.shape[:2]
             diff_map = self._compute_diff_map(frame_bgr)
+            self._last_diff_map = diff_map
             change_boxes = self._extract_change_boxes(diff_map, (orig_w, orig_h), diff_thresh=diff_thresh)
 
             if len(boxes) == 0:

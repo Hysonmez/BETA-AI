@@ -383,6 +383,7 @@ canvas#thumbCanvas{width:100%;height:auto;display:block;background:var(--screen)
       <span class="sec-title">Canlı Kamera</span>
       <div class="tool-row">
         <button class="ghost-btn" id="btnCamDrawer" aria-pressed="false" onclick="toggleCamDrawer()">Kamera Ayarları</button>
+        <button class="ghost-btn" id="btnOverlayMode" aria-pressed="true" onclick="toggleOverlayMode()" title="CS2 Chams siluet modu ile klasik kutu görünümü arasında geç">Görünüm: Chams</button>
         <button class="ghost-btn" id="btnGridBox" aria-pressed="false" onclick="toggleGridBox()">3×3 ızgara</button>
         <button class="ghost-btn" onclick="calibrateBg(2)">Pist kalibre (2s)</button>
         <button class="ghost-btn" id="btnClrBg" style="display:none;" onclick="clearBg()">Maskeyi sil</button>
@@ -718,6 +719,22 @@ function onConfInput(val){
     postJson("/api/control", {action:"set_conf", value:Number(val)}).catch(()=>{});
   }, 150);
 }
+let overlayMode = "chams";
+async function toggleOverlayMode(){
+  const next = overlayMode === "chams" ? "box" : "chams";
+  try{
+    const res = await postJson("/api/control", {action:"set_overlay_mode", mode:next});
+    if(res && res.ok){
+      overlayMode = res.overlay_mode || next;
+      const b = document.getElementById("btnOverlayMode");
+      if(b){
+        b.textContent = overlayMode === "chams" ? "Görünüm: Chams" : "Görünüm: Kutu";
+        b.setAttribute("aria-pressed", String(overlayMode === "chams"));
+      }
+      toast(overlayMode === "chams" ? "CS2 Chams siluet görünümü aktif" : "Klasik kutu görünümü aktif");
+    }
+  }catch(_){ toast("Görünüm değiştirilemedi"); }
+}
 async function setHybrid(enabled){
   try{
     await postJson("/api/control", {action:"set_hybrid", enabled:!!enabled});
@@ -801,11 +818,13 @@ function drawCropToCanvas(canvas, item){
     const ry = Math.max(0, Math.min(nh - sh, cy - sh * 0.5));
     try{
       ctx.drawImage(streamImg, rx, ry, sw, sh, 0, 0, w, h);
-      const scaleX = w / sw, scaleY = h / sh;
-      const dx1 = (bx1 * sxScale - rx) * scaleX, dy1 = (by1 * syScale - ry) * scaleY;
-      ctx.strokeStyle = item.risk_tier === "CRITICAL" ? "#D93636" : "#E6A800";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(dx1, dy1, bw * scaleX, bh * scaleY);
+      if(overlayMode !== "chams"){
+        const scaleX = w / sw, scaleY = h / sh;
+        const dx1 = (bx1 * sxScale - rx) * scaleX, dy1 = (by1 * syScale - ry) * scaleY;
+        ctx.strokeStyle = item.risk_tier === "CRITICAL" ? "#D93636" : "#E6A800";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(dx1, dy1, bw * scaleX, bh * scaleY);
+      }
       return;
     }catch(_){}
   }
@@ -969,6 +988,14 @@ function renderUi(d, evs){
   }
   if(typeof d.hybrid_enabled === "boolean"){
     document.getElementById("hybrid-chk").checked = d.hybrid_enabled;
+  }
+  if(typeof d.overlay_mode === "string"){
+    overlayMode = d.overlay_mode;
+    const ob = document.getElementById("btnOverlayMode");
+    if(ob){
+      ob.textContent = overlayMode === "chams" ? "Görünüm: Chams" : "Görünüm: Kutu";
+      ob.setAttribute("aria-pressed", String(overlayMode === "chams"));
+    }
   }
 
   const item = getInspected(d, evs);
@@ -1869,6 +1896,15 @@ def start_web_server(port, state):
 
             if req_path == "/calibrate":
                 self._send_bytes(200, "text/html; charset=utf-8", CALIBRATE_HTML.encode("utf-8"))
+                return
+
+            if req_path == "/api/raw_frame.jpg":
+                getter = state.get("raw_frame_getter")
+                raw_jpg = getter() if callable(getter) else None
+                if raw_jpg is None:
+                    self._send_bytes(503, "text/plain", b"Henuz ham kare yok", cache_control="no-store")
+                    return
+                self._send_bytes(200, "image/jpeg", raw_jpg, cache_control="no-store")
                 return
 
             if req_path == "/api/status":

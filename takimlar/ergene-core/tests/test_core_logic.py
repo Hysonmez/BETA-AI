@@ -55,6 +55,65 @@ class TestFODTracker(unittest.TestCase):
         res_after = ft.update([b_shake], [0.80], [3], now=1.066, frame_wh=(1280, 720), imu_shaking=False)
         self.assertEqual(res_after[0]["state"], "STATIONARY")
 
+    def test_cross_class_overlap_does_not_spawn_duplicate_track(self):
+        """Ayni fiziksel cisim uzerinde farkli siniflarin cift iz acmasini onler."""
+        ft = trk_mod.FODTracker(high_thresh=0.25, min_hits=1, max_age=5)
+        b_cutter = np.array([200.0, 200.0, 420.0, 320.0], dtype=np.float32)
+        b_wire = np.array([205.0, 202.0, 418.0, 318.0], dtype=np.float32)
+
+        res1 = ft.update([b_cutter], [0.85], [7], now=1.0)
+        self.assertEqual(len(res1), 1)
+        self.assertEqual(res1[0]["class_id"], 7)
+
+        # Overlapping lower-score Wire must not spawn a second duplicate track
+        res2 = ft.update([b_cutter, b_wire], [0.82, 0.45], [7, 28], now=1.05)
+        self.assertEqual(len(res2), 1)
+        self.assertEqual(res2[0]["class_id"], 7)
+
+        # UnknownFOD (-1) track should upgrade cleanly to real class when matched by overlap
+        ft2 = trk_mod.FODTracker(high_thresh=0.25, min_hits=1, max_age=5)
+        r_unk = ft2.update([b_cutter], [0.35], [-1], now=2.0)
+        self.assertEqual(len(r_unk), 1)
+        self.assertEqual(r_unk[0]["class_id"], -1)
+        r_upg = ft2.update([b_wire], [0.78], [7], now=2.05)
+        self.assertEqual(len(r_upg), 1)
+        self.assertEqual(r_upg[0]["class_id"], 7)
+
+
+class TestStaticBackgroundPersistence(unittest.TestCase):
+    def test_bg_ref_disk_persistence_save_reload_clear(self):
+        """BG-REF referansinin bg_ref.npz dosyasina yazilip yeniden yuklenmesini dogrular."""
+        with tempfile.TemporaryDirectory() as tmp:
+            bg_path = Path(tmp) / "bg_ref.npz"
+            cal = trk_mod.StaticBackgroundCalibrator(duration_sec=0.05, save_path=bg_path)
+            empty = np.full((360, 640, 3), (45, 45, 45), dtype=np.uint8)
+            cal.trigger_calibration(duration_sec=0.05, now=10.0)
+            for _ in range(5):
+                cal.observe_frame(empty)
+            cal._finalize()
+            self.assertTrue(cal.has_pixel_reference)
+            self.assertTrue(bg_path.is_file())
+
+            # Fresh instance reloads automatically from disk
+            cal2 = trk_mod.StaticBackgroundCalibrator(duration_sec=0.0, save_path=bg_path)
+            self.assertTrue(cal2.has_pixel_reference)
+            cal2.clear_calibration()
+            self.assertFalse(cal2.has_pixel_reference)
+            self.assertFalse(bg_path.is_file())
+
+
+class TestChamsOverlay(unittest.TestCase):
+    def test_chams_overlay_renders_clean_silhouette(self):
+        """CS2 Chams siluet boyama fonksiyonunun hatasiz pikselleri boyadigini dogrular."""
+        import infer as inf_mod
+
+        frame = np.full((360, 640, 3), (40, 40, 40), dtype=np.uint8)
+        frame[120:220, 240:380] = (30, 80, 210)
+        before = frame.copy()
+        trk = {"box": np.array([230.0, 110.0, 390.0, 230.0], dtype=np.float32), "track_id": 1, "score": 0.91}
+        inf_mod.render_chams_overlay(frame, trk, "Cutter", "CRITICAL", "B2", (640, 360))
+        self.assertGreater(int(np.count_nonzero(np.any(frame != before, axis=2))), 500)
+
 
 class TestIncidentManager(unittest.TestCase):
     def test_snapshot_rotation_clears_stale_urls(self):
