@@ -1,0 +1,71 @@
+{
+  "ortam": {
+    "mimari": "aarch64",
+    "cekirdek": "6.12.24-ti",
+    "isletim_sistemi": "Ubuntu 22.04.5 LTS",
+    "python": "3.10.12",
+    "root": false,
+    "edgeai_paketleri": {
+      "t3-gem-o1-edgeai": null,
+      "t3-edgeai-dev": null,
+      "arm-tidl-j722s": null,
+      "t3-onnxruntime": null
+    },
+    "edgeai_ortami": null,
+    "olcum_commit": null,
+    "internetsiz": true,
+    "zaman_asimi_sn": 1800,
+    "kurulum_zaman_asimi_sn": 3600
+  },
+  "takimlar": [
+    {
+      "takim": "kor-bant",
+      "durum": "basarili",
+      "hata": null,
+      "commit": null,
+      "commit_disi_degisiklik": null,
+      "kurulum_sn": 0.37,
+      "calistirma_sn": 81.22,
+      "sonuc": {
+        "metrik_adi": "Macro-F1",
+        "metrik_degeri": 0.7342107551288446,
+        "gecikme_ort_ms": 1.7089008708333333,
+        "gecikme_p95_ms": 1.891338,
+        "ornek_sayisi": 480,
+        "ek_metrikler": {
+          "ag_ham_macro_f1": 0.7342107551288446,
+          "ag_ham_duyarlilik": 0.5208333333333334,
+          "ag_ham_fpr": 0.025,
+          "ag_ham_maliyet": 145,
+          "ag_ham_p95_ms": 1.891338,
+          "ag_suz_macro_f1": 0.7322800087777046,
+          "ag_suz_duyarlilik": 0.5208333333333334,
+          "ag_suz_fpr": 0.029166666666666667,
+          "ag_suz_maliyet": 150,
+          "ag_suz_p95_ms": 3.144566,
+          "spektrum_ham_macro_f1": 0.3512087912087912,
+          "spektrum_ham_duyarlilik": 0.029166666666666667,
+          "spektrum_ham_fpr": 0.05416666666666667,
+          "spektrum_ham_maliyet": 298,
+          "spektrum_ham_p95_ms": 1.534562,
+          "spektrum_suz_macro_f1": 0.3533426091565626,
+          "spektrum_suz_duyarlilik": 0.029166666666666667,
+          "spektrum_suz_fpr": 0.04583333333333333,
+          "spektrum_suz_maliyet": 288,
+          "spektrum_suz_p95_ms": 2.759199,
+          "iki_tepe_ham_macro_f1": 0.6923638302948648,
+          "iki_tepe_ham_duyarlilik": 0.44583333333333336,
+          "iki_tepe_ham_fpr": 0.016666666666666666,
+          "iki_tepe_ham_maliyet": 153,
+          "iki_tepe_ham_p95_ms": 1.526257,
+          "iki_tepe_suz_macro_f1": 0.6923638302948648,
+          "iki_tepe_suz_duyarlilik": 0.44583333333333336,
+          "iki_tepe_suz_fpr": 0.016666666666666666,
+          "iki_tepe_suz_maliyet": 153,
+          "iki_tepe_suz_p95_ms": 2.766969
+        }
+      }
+    }
+  ],
+  "aciklama": "Makine adı gizlendi. Gerçek IMU zeminleri, sayısal hedefler. Resmî betik takımın kendi ölçümünde çalıştırıldı."
+}

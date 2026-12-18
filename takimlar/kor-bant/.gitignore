@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+/oku
+*.csv
+!/test-seti/**/*.csv
+!/test-seti/*.csv
+/kor-ham/
+.env*
+*.pem
+*.key
+*.log
+/sonuclar/
+/.venv/
+!/docs/olcum/harita.csv
+!/docs/olcum/tahmin.csv

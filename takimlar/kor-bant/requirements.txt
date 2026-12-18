@@ -1,0 +1,1 @@
+# Çıkarımda Python 3.10+ standart kütüphanesi.
