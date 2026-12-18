@@ -34,6 +34,7 @@ import time
 from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 
 import cv2
 import numpy as np
@@ -44,13 +45,13 @@ if str(KOK) not in sys.path:
 
 from src.cikarim import GoruntuKodlayici
 from src.eslestirme import HaritaIndeksi
-from src.zamansal_filtre import ZamansalKonumFiltresi
+from src.zamansal_filtre import CiftHipotezliTakipci, ZamansalKonumFiltresi
 
 
 def kare_ortadan_kirp(bgr: np.ndarray, zoom: float = 1.0) -> np.ndarray:
     """Dikdörtgen kamera karesinden zoom oranına göre kare merkez kırpımı alır."""
     h, w = bgr.shape[:2]
-    zoom = max(1.0, min(float(zoom), 3.0))
+    zoom = max(1.0, min(float(zoom), 3.5))
     kenar = max(64, int(round(min(h, w) / zoom)))
     y0 = (h - kenar) // 2
     x0 = (w - kenar) // 2
@@ -111,12 +112,25 @@ def gorsel_panel_olustur(
         gx, gy = pts[-1]
         cv2.circle(sag, (int(gx), int(gy)), 7, (60, 230, 90), 2, cv2.LINE_AA)
 
-    if len(filtre_izi) >= 2:
+    # Çok-parçalı iz çizimi (yeniden kilitlenmede harita boyunca yapay çapraz çizgi çekmez)
+    iz_parcalari = bilgi.get("iz_parcalari")
+    if iz_parcalari:
+        for parca in iz_parcalari:
+            if len(parca) >= 2:
+                pts = np.array([[int(x * olcek_x), int(y * olcek_y)] for x, y in parca], dtype=np.int32)
+                cv2.polylines(sag, [pts], False, (255, 220, 40), 3, cv2.LINE_AA)
+    elif len(filtre_izi) >= 2:
         pts = np.array([[int(x * olcek_x), int(y * olcek_y)] for x, y in filtre_izi], dtype=np.int32)
         cv2.polylines(sag, [pts], False, (255, 220, 40), 3, cv2.LINE_AA)
 
     hx, hy = int(ham_xy[0] * olcek_x), int(ham_xy[1] * olcek_y)
     cv2.drawMarker(sag, (hx, hy), (50, 70, 255), cv2.MARKER_TILTED_CROSS, 14, 2, cv2.LINE_AA)
+
+    # Arka planda biriken gölge hipotezi varsa turuncu halka ile göster
+    golge_xy = bilgi.get("golge_xy")
+    if golge_xy is not None and bilgi.get("golge_agirlik", 0.0) >= 3.0:
+        gx_c, gy_c = int(golge_xy[0] * olcek_x), int(golge_xy[1] * olcek_y)
+        cv2.circle(sag, (gx_c, gy_c), 14, (0, 165, 255), 2, cv2.LINE_AA)
 
     if filtre_izi:
         fx, fy = int(filtre_izi[-1][0] * olcek_x), int(filtre_izi[-1][1] * olcek_y)
@@ -129,10 +143,12 @@ def gorsel_panel_olustur(
     cv2.rectangle(sag, (0, 0), (sag.shape[1], 34), serit_renk, -1)
     cv2.putText(
         sag,
-        f"T3-GEM-O1 OFFLINE | {bilgi['saglayici']} | {bilgi['fps']:.1f} FPS ({bilgi['ms']:.1f} ms) | GPS: YOK",
-        (12, 23),
+        f"T3-GEM-O1 | TIDL NPU | {bilgi['fps']:.1f} FPS ({bilgi['ms']:.1f} ms) | GPS: YOK | OFFLINE"
+        if npu_aktif
+        else f"T3-GEM-O1 | CPU | {bilgi['fps']:.1f} FPS ({bilgi['ms']:.1f} ms) | GPS: YOK | OFFLINE",
+        (10, 22),
         cv2.FONT_HERSHEY_SIMPLEX,
-        0.52,
+        0.44,
         (245, 250, 255),
         1,
         cv2.LINE_AA,
@@ -148,12 +164,26 @@ def gorsel_panel_olustur(
         (f"Donanim: {bilgi['saglayici']}", (110, 245, 130) if npu_aktif else (230, 235, 240), 0.48, 1),
         (f"FPS: {bilgi['fps']:.1f}  |  Gecikme: {bilgi['ms']:.1f} ms", (240, 245, 250), 0.50, 1),
         (f"Konum (X,Y): ({bilgi['fx']:.0f}, {bilgi['fy']:.0f}) px", (255, 230, 80), 0.50, 1),
-        (f"Benzerlik: {bilgi['benzerlik']:.3f}  |  Zoom: {bilgi.get('zoom', 1.0):.2f}x", (230, 235, 240), 0.48, 1),
+        (
+            f"Benzerlik: {bilgi['benzerlik']:.3f} | Zoom: {bilgi.get('zoom', 1.0):.2f}x",
+            (230, 235, 240),
+            0.48,
+            1,
+        ),
         ("Baglanti: GPS YOK / INTERNET YOK", (120, 240, 160), 0.48, 1),
     ]
     if "hata_px" in bilgi:
         satirlar.append((f"Anlik Hata: {bilgi['hata_px']:.1f} px", (255, 200, 90), 0.48, 1))
-    satirlar.append(("Camgobegi: Bayesci Filtre | Kirmizi: Ham", (200, 210, 220), 0.43, 1))
+    elif "aktif_agirlik" in bilgi:
+        satirlar.append(
+            (
+                f"Kilit: {bilgi['aktif_agirlik']:.1f}/20 | Aday: {bilgi.get('golge_agirlik', 0.0):.1f}",
+                (255, 210, 120),
+                0.46,
+                1,
+            )
+        )
+    satirlar.append(("Camgobegi: Kilitli Takip | Kirmizi: Ham", (200, 210, 220), 0.43, 1))
     satirlar.append(("Tuslar: [+/-] Zoom | [R] Sifirla | [Q] Cikis", (175, 185, 195), 0.42, 1))
 
     y_metin = 392
@@ -174,31 +204,185 @@ def renk_dengesi_uygula(bgr: np.ndarray, harita_ort: np.ndarray, harita_std: np.
     return np.clip(karisim, 0.0, 255.0).astype(np.uint8)
 
 
+def _usb_kamera_indeksi_bul() -> int:
+    """Linux'ta Wave5 VPU kodlayıcı/çözücülerini atlayıp ilk gerçek USB UVC kamerayı bulur."""
+    sys_v4l = Path("/sys/class/video4linux")
+    if sys_v4l.is_dir():
+        for dev in sorted(sys_v4l.glob("video*"), key=lambda p: int(p.name[5:]) if p.name[5:].isdigit() else 999):
+            ad_dosya = dev / "name"
+            ad = ad_dosya.read_text(encoding="utf-8", errors="ignore").strip().lower() if ad_dosya.is_file() else ""
+            if "wave5" in ad or "vpu" in ad or "codec" in ad:
+                continue
+            ind = int(dev.name[5:])
+            cap = cv2.VideoCapture(ind, cv2.CAP_V4L2)
+            if cap.isOpened():
+                ok, _ = cap.read()
+                cap.release()
+                if ok:
+                    return ind
+            else:
+                cap.release()
+    return 0
+
+
+def kamera_kaynagi_ac(kaynak: str) -> cv2.VideoCapture:
+    """USB indeks ('0', 'auto'), MIPI CSI ('imx219') veya Ethernet RTSP ('rtsp://...') kaynağını açar."""
+    s = str(kaynak).strip()
+    if s.lower() == "auto":
+        s = str(_usb_kamera_indeksi_bul())
+        print(f"Otomatik seçilen USB kamera indeksi: /dev/video{s}", flush=True)
+    if s.lower() == "imx219":
+        # T3-GEM-O1 (TI AM67A) donanımsal ISP (VPAC VISS) + multi-scaler GStreamer boru hattı
+        gst = (
+            "v4l2src device=/dev/video-imx219-cam0 io-mode=5 ! "
+            "video/x-bayer, width=1920, height=1080, format=rggb ! "
+            "queue leaky=2 ! "
+            "tiovxisp sensor-name=SENSOR_SONY_IMX219_RPI "
+            "dcc-isp-file=/opt/imaging/imx219/linear/dcc_viss.bin "
+            "sink_0::dcc-2a-file=/opt/imaging/imx219/linear/dcc_2a.bin "
+            "sink_0::device=/dev/v4l-imx219-subdev0 format-msb=7 ! "
+            "video/x-raw, format=NV12 ! "
+            "tiovxmultiscaler ! "
+            "video/x-raw, format=NV12, width=640, height=360 ! "
+            "videoconvert ! video/x-raw, format=BGR ! "
+            "appsink drop=true max-buffers=1"
+        )
+        cap = cv2.VideoCapture(gst, cv2.CAP_GSTREAMER)
+        if not cap.isOpened():
+            raise RuntimeError(
+                "IMX219 MIPI CSI kamerası açılamadı. "
+                "Önce `/boot/uEnv.txt` overlay'inin ve `sudo gem-camera-setup` komutunun çalıştığından emin olun."
+            )
+        return cap
+    if s.isdigit():
+        cap = cv2.VideoCapture(int(s), cv2.CAP_V4L2)
+        if not cap.isOpened():
+            cap = cv2.VideoCapture(int(s))
+        if not cap.isOpened():
+            raise RuntimeError(f"USB kamera açılamadı: indeks {s} (Linux'ta `ls /dev/video*` ile kontrol edin)")
+        # Logitech C270 vb. sabit odaklı kameralarda 25-35 cm yükseklikte keskin dijital zoom için 720p MJPG
+        cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"MJPG"))
+        cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
+        cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
+        cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
+        return cap
+    cap = cv2.VideoCapture(s, cv2.CAP_FFMPEG)
+    if not cap.isOpened():
+        cap = cv2.VideoCapture(s)
+    if not cap.isOpened():
+        raise RuntimeError(f"Video/RTSP kaynağı açılamadı: {s}")
+    cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
+    return cap
+
+
+class _CanliKonumYumusatici:
+    """Anlık baskı çizgisi / bulanıklık kaynaklı 1-2 karelik sıçramaları eler, sürekli hareketi pürüzsüz izler."""
+
+    def __init__(self, sicrama_esigi_px: float = 220.0, onay_karesi: int = 3) -> None:
+        self.sicrama_esigi_px = float(sicrama_esigi_px)
+        self.onay_karesi = int(onay_karesi)
+        self.x: float | None = None
+        self.y: float | None = None
+        self._aday_sayac = 0
+        self._aday_x = 0.0
+        self._aday_y = 0.0
+
+    def sifirla(self) -> None:
+        self.x = None
+        self.y = None
+        self._aday_sayac = 0
+
+    def guncelle(self, fx: float, fy: float) -> tuple[float, float]:
+        if self.x is None or self.y is None:
+            self.x, self.y = fx, fy
+            self._aday_sayac = 0
+            return self.x, self.y
+
+        mesafe = math.hypot(fx - self.x, fy - self.y)
+        if mesafe <= self.sicrama_esigi_px:
+            self._aday_sayac = 0
+            self.x += 0.35 * (fx - self.x)
+            self.y += 0.35 * (fy - self.y)
+            return self.x, self.y
+
+        # Uzak sıçrama: yalnızca arka arkaya tutarlı kareler gelirse yeni konuma geç
+        if self._aday_sayac > 0 and math.hypot(fx - self._aday_x, fy - self._aday_y) <= self.sicrama_esigi_px:
+            self._aday_sayac += 1
+        else:
+            self._aday_sayac = 1
+        self._aday_x, self._aday_y = fx, fy
+
+        if self._aday_sayac >= self.onay_karesi:
+            self.x, self.y = fx, fy
+            self._aday_sayac = 0
+        return self.x, self.y
+
+
 class _WebDurumu:
-    def __init__(self, baslangic_zoom: float = 1.0, renk_dengesi: bool = True) -> None:
+    def __init__(self, baslangic_zoom: float = 1.6, renk_dengesi: bool = False, harita_w: int = 2048, harita_h: int = 2048, panel_w: int = 640) -> None:
         self.kilit = threading.Lock()
         self.son_jpeg: bytes | None = None
         self.zoom = baslangic_zoom
         self.renk_dengesi = renk_dengesi
         self.sifirla_istegi = False
+        self.mod = "kamera"  # "kamera" | "rota"
+        self.harita_w = int(harita_w)
+        self.harita_h = int(harita_h)
+        self.panel_w = int(panel_w)
+        self.noktalar: list[tuple[float, float]] = []
+        self.ucus_kareleri: list[tuple[float, float]] = []
+        self.ucus_indis: int = 0
+        self.ucus_aktif: bool = False
+
+
+def _rota_ornekle(noktalar: list[tuple[float, float]], adim_px: float = 18.0) -> list[tuple[float, float]]:
+    if len(noktalar) < 2:
+        return list(noktalar)
+    kareler: list[tuple[float, float]] = []
+    for i in range(len(noktalar) - 1):
+        x1, y1 = noktalar[i]
+        x2, y2 = noktalar[i + 1]
+        mes = math.hypot(x2 - x1, y2 - y1)
+        n = max(2, int(round(mes / max(adim_px, 4.0))))
+        for k in range(n):
+            t = k / n
+            kareler.append((x1 + t * (x2 - x1), y1 + t * (y2 - y1)))
+    kareler.append(noktalar[-1])
+    return kareler
 
 
 def web_sunucusu_baslat(durum: _WebDurumu, port: int) -> ThreadingHTTPServer:
-    """Minimal OS (ekransız) üzerinde sıfır ek paketle canlı MJPEG izleme sunucusu açar."""
+    """Minimal OS (ekransız) üzerinde canlı kamera + tıklamalı kamerasız NPU rota testi sunar."""
+    sol_oran = 380.0 / (380.0 + float(durum.panel_w))
     html_sayfa = (
         "<!doctype html><html><head><meta charset='utf-8'>"
         "<title>T3-GEM-O1 GPS-Denied Geoloc</title>"
-        "<style>body{background:#111;color:#eee;font-family:sans-serif;text-align:center;margin:12px}"
-        "button{padding:8px 16px;margin:6px;font-size:15px;border-radius:6px;border:none;cursor:pointer;"
-        "background:#0ea5e9;color:#fff}img{max-width:98vw;max-height:85vh;border:2px solid #333;border-radius:8px}"
+        "<style>body{background:#111;color:#eee;font-family:sans-serif;text-align:center;margin:10px}"
+        ".bar{margin:6px 0}button{padding:7px 14px;margin:4px;font-size:14px;border-radius:6px;border:none;cursor:pointer;"
+        "background:#0ea5e9;color:#fff}button.m1{background:#16a34a}button.m2{background:#d97706}button.go{background:#2563eb}"
+        "button.clr{background:#475569}#info{font-size:13px;color:#cbd5e1;margin:4px}"
+        "img{max-width:98vw;max-height:80vh;border:2px solid #333;border-radius:8px;cursor:crosshair}"
         "</style></head><body>"
-        "<h3>T3-GEM-O1 Canli Gorsel Konumlandirma (100% Kart Uzerinde / Offline)</h3>"
-        "<div>"
+        "<h3>T3-GEM-O1 Canli Gorsel Konumlandirma</h3>"
+        "<div class='bar'>"
+        "<button class='m1' onclick=\"setMode('kamera')\">Mod 1: Canli Kamera</button>"
+        "<button class='m2' onclick=\"setMode('rota')\">Mod 2: Kamerasiz Rota Ciz (NPU)</button>"
+        "<button class='go' onclick=\"fetch('/cmd/fly')\">Rotayi Ucur</button>"
+        "<button class='clr' onclick=\"fetch('/cmd/clear_wp')\">Rota Temizle</button>"
+        "</div><div class='bar'>"
         "<button onclick=\"fetch('/cmd/zoom_in')\">Zoom +</button>"
         "<button onclick=\"fetch('/cmd/zoom_out')\">Zoom -</button>"
         "<button onclick=\"fetch('/cmd/color')\">Renk Dengesi Ac/Kapat</button>"
         "<button onclick=\"fetch('/cmd/reset')\">Filtreyi Sifirla</button>"
-        "</div><img src='/stream.mjpg'/></body></html>"
+        "</div><div id='info'>Aktif Mod: Canli Kamera | Kamerasiz test icin 'Mod 2' secip haritaya tiklayarak rota cizin ve 'Rotayi Ucur' basin.</div>"
+        "<img id='view' src='/stream.mjpg'/>"
+        f"<script>const SOL={sol_oran:.6f};"
+        "function setMode(m){fetch('/cmd/mode?m='+m);document.getElementById('info').innerText="
+        "(m==='kamera'?'Aktif Mod: Canli Kamera (USB / NPU)':'Aktif Mod: Kamerasiz Rota Ciz (NPU) -> Sagdaki haritaya tiklayip nokta ekleyin, sonra Rotayi Ucur basin!');}"
+        "document.getElementById('view').addEventListener('click',function(e){"
+        "const r=this.getBoundingClientRect();const rx=(e.clientX-r.left)/r.width;const ry=(e.clientY-r.top)/r.height;"
+        "if(rx>SOL){const mx=(rx-SOL)/(1.0-SOL);fetch('/cmd/add_wp?nx='+mx.toFixed(4)+'&ny='+ry.toFixed(4));}"
+        "});</script></body></html>"
     ).encode("utf-8")
 
     class Isleyici(BaseHTTPRequestHandler):
@@ -206,32 +390,78 @@ def web_sunucusu_baslat(durum: _WebDurumu, port: int) -> ThreadingHTTPServer:
             return
 
         def do_GET(self):
-            if self.path == "/":
+            u = urlparse(self.path)
+            yol = u.path
+            qs = parse_qs(u.query)
+            if yol == "/":
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.end_headers()
                 self.wfile.write(html_sayfa)
-            elif self.path == "/cmd/zoom_in":
-                with durum.kilit:
-                    durum.zoom = min(3.0, round(durum.zoom + 0.15, 2))
+            elif yol == "/cmd/mode":
+                m = (qs.get("m", ["kamera"])[0]).strip().lower()
+                if m in ("kamera", "rota"):
+                    with durum.kilit:
+                        durum.mod = m
+                        durum.ucus_aktif = False
+                        durum.sifirla_istegi = True
                 self.send_response(204)
                 self.end_headers()
-            elif self.path == "/cmd/zoom_out":
+            elif yol == "/cmd/add_wp":
+                try:
+                    nx = float(qs["nx"][0])
+                    ny = float(qs["ny"][0])
+                    if 0.0 <= nx <= 1.0 and 0.0 <= ny <= 1.0:
+                        with durum.kilit:
+                            durum.mod = "rota"
+                            durum.ucus_aktif = False
+                            px = max(120.0, min(durum.harita_w - 120.0, nx * durum.harita_w))
+                            py = max(120.0, min(durum.harita_h - 120.0, ny * durum.harita_h))
+                            durum.noktalar.append((px, py))
+                except (KeyError, ValueError):
+                    pass
+                self.send_response(204)
+                self.end_headers()
+            elif yol == "/cmd/clear_wp":
+                with durum.kilit:
+                    durum.noktalar.clear()
+                    durum.ucus_kareleri.clear()
+                    durum.ucus_indis = 0
+                    durum.ucus_aktif = False
+                    durum.sifirla_istegi = True
+                self.send_response(204)
+                self.end_headers()
+            elif yol == "/cmd/fly":
+                with durum.kilit:
+                    if len(durum.noktalar) >= 2:
+                        durum.mod = "rota"
+                        durum.ucus_kareleri = _rota_ornekle(durum.noktalar, adim_px=18.0)
+                        durum.ucus_indis = 0
+                        durum.ucus_aktif = True
+                        durum.sifirla_istegi = True
+                self.send_response(204)
+                self.end_headers()
+            elif yol == "/cmd/zoom_in":
+                with durum.kilit:
+                    durum.zoom = min(3.5, round(durum.zoom + 0.15, 2))
+                self.send_response(204)
+                self.end_headers()
+            elif yol == "/cmd/zoom_out":
                 with durum.kilit:
                     durum.zoom = max(1.0, round(durum.zoom - 0.15, 2))
                 self.send_response(204)
                 self.end_headers()
-            elif self.path == "/cmd/color":
+            elif yol == "/cmd/color":
                 with durum.kilit:
                     durum.renk_dengesi = not durum.renk_dengesi
                 self.send_response(204)
                 self.end_headers()
-            elif self.path == "/cmd/reset":
+            elif yol == "/cmd/reset":
                 with durum.kilit:
                     durum.sifirla_istegi = True
                 self.send_response(204)
                 self.end_headers()
-            elif self.path == "/stream.mjpg":
+            elif yol == "/stream.mjpg":
                 self.send_response(200)
                 self.send_header("Age", "0")
                 self.send_header("Cache-Control", "no-cache, private")
@@ -266,8 +496,8 @@ def main() -> int:
     ayristirici.add_argument("--indeks", type=Path, default=Path("model/harita_indeksi.npz"))
     ayristirici.add_argument("--artefakt", type=Path, default=Path("model/tidl_artifacts"))
     ayristirici.add_argument("--harita", type=Path, required=True, help="Görselleştirme / simülasyon haritası")
-    ayristirici.add_argument("--kamera", type=int, default=0, help="USB/CSI kamera indeksi (/dev/video0 -> 0)")
-    ayristirici.add_argument("--zoom", type=float, default=1.0, help="Başlangıç dijital yakınlaştırma (1.0 - 3.0)")
+    ayristirici.add_argument("--kamera", type=str, default="0", help="USB indeks ('0'), 'imx219' (CSI) veya 'rtsp://...'")
+    ayristirici.add_argument("--zoom", type=float, default=1.6, help="Başlangıç dijital yakınlaştırma (1.0 - 3.5)")
     ayristirici.add_argument("--simulasyon", action="store_true", help="Kamera yerine harita üstünde İHA uçuşu simüle et")
     ayristirici.add_argument("--kare-sayisi", type=int, default=120, help="Simülasyonda üretilecek kare sayısı")
     ayristirici.add_argument("--video", type=Path, default=None, help="Çıktı MP4 video kaydı yolu")
@@ -291,7 +521,19 @@ def main() -> int:
     )
     kodlayici.isin(3)
     print(f"Aktif sağlayıcı: {kodlayici.aktif_saglayici}", flush=True)
-    filtre = ZamansalKonumFiltresi(indeks=indeks, sigma_px=max(180.0, indeks.adim * 2.0))
+    filtre = ZamansalKonumFiltresi(
+        indeks=indeks,
+        sigma_px=max(180.0, indeks.adim * 2.0),
+        olabilirlik_beta=2.2,
+        yeniden_kilit_eps=0.03,
+    )
+    takipci = CiftHipotezliTakipci(
+        indeks=indeks,
+        yerel_yaricap=max(240.0, indeks.adim * 2.2),
+        sigma_px=max(115.0, indeks.adim * 1.05),
+        maks_adim_px=48.0,
+    )
+    iz_parcalari: list[deque[tuple[float, float]]] = [deque(maxlen=250)]
 
     panel_h = 640
     harita_h, harita_w = harita.shape[:2]
@@ -311,7 +553,7 @@ def main() -> int:
         fourcc = cv2.VideoWriter_fourcc(*"mp4v")
         video_yazici = cv2.VideoWriter(str(ayarlar.video), fourcc, 15.0, (380 + panel_w, panel_h))
 
-    web_durumu = _WebDurumu(baslangic_zoom=ayarlar.zoom)
+    web_durumu = _WebDurumu(baslangic_zoom=ayarlar.zoom, renk_dengesi=False, harita_w=harita_w, harita_h=harita_h, panel_w=panel_w)
     web_sunucu = None
     ekran_yok = ayarlar.basliksiz or ayarlar.web
     if ayarlar.web:
@@ -381,50 +623,174 @@ def main() -> int:
             f"Ort. Hata: {np.mean(hatalar):.1f} px | Medyan Hata: {np.median(hatalar):.1f} px"
         )
     else:
-        cap = cv2.VideoCapture(ayarlar.kamera)
-        if not cap.isOpened():
-            raise RuntimeError(f"Kamera açılamadı: indeks {ayarlar.kamera} (Linux'ta `ls /dev/video*` ile kontrol edin)")
-        cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
-        cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
+        cap = None
+        try:
+            cap = kamera_kaynagi_ac(ayarlar.kamera)
+        except Exception as err:
+            if ayarlar.web:
+                print(f"UYARI: Kamera açılamadı ({err}); doğrudan Kamerasız Rota Çiz (NPU) modunda açılıyor.", flush=True)
+                web_durumu.mod = "rota"
+            else:
+                raise
+
+        rota_gercek_izi: deque[tuple[float, float]] = deque(maxlen=400)
         try:
             while True:
-                ok, kare = cap.read()
-                if not ok:
-                    break
                 with web_durumu.kilit:
                     if web_durumu.sifirla_istegi:
-                        filtre.sifirla()
+                        takipci.sifirla()
                         filtre_izi.clear()
+                        iz_parcalari.clear()
+                        iz_parcalari.append(deque(maxlen=250))
+                        rota_gercek_izi.clear()
                         web_durumu.sifirla_istegi = False
+                    aktif_mod = web_durumu.mod
                     aktif_zoom = web_durumu.zoom
                     renk_aktif = web_durumu.renk_dengesi
+                    noktalar_kopya = list(web_durumu.noktalar)
+                    ucus_aktif = web_durumu.ucus_aktif
+                    ucus_kare = None
+                    ucus_indis = web_durumu.ucus_indis
+                    if aktif_mod == "rota" and ucus_aktif and web_durumu.ucus_kareleri:
+                        ucus_kare = web_durumu.ucus_kareleri[ucus_indis]
+                        if ucus_indis + 1 < len(web_durumu.ucus_kareleri):
+                            web_durumu.ucus_indis += 1
+                        else:
+                            web_durumu.ucus_aktif = False
 
-                kare_kirp = kare_ortadan_kirp(kare, zoom=aktif_zoom)
-                kare_model = renk_dengesi_uygula(kare_kirp, harita_ort, harita_std) if renk_aktif else kare_kirp
-                vektor, ms = kodlayici.kodla(kare_model)
-                t_f = time.perf_counter()
-                sonuc = filtre.guncelle(vektor)
-                toplam_ms = ms + (time.perf_counter() - t_f) * 1000.0
-                filtre_izi.append((sonuc.x, sonuc.y))
+                if aktif_mod == "rota":
+                    harita_cizim = harita_onizleme.copy()
+                    if len(noktalar_kopya) >= 2:
+                        pts_wp = np.array([[int(x * olcek_x), int(y * olcek_y)] for x, y in noktalar_kopya], dtype=np.int32)
+                        cv2.polylines(harita_cizim, [pts_wp], False, (0, 215, 255), 2, cv2.LINE_AA)
+                    for wi, (wx, wy) in enumerate(noktalar_kopya, start=1):
+                        px_i, py_i = int(wx * olcek_x), int(wy * olcek_y)
+                        cv2.circle(harita_cizim, (px_i, py_i), 6, (0, 215, 255), -1, cv2.LINE_AA)
+                        cv2.putText(harita_cizim, str(wi), (px_i + 7, py_i - 5), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (255, 255, 255), 1, cv2.LINE_AA)
 
-                panel = gorsel_panel_olustur(
-                    kamera_karesi=kare_model,
-                    harita_onizleme=harita_onizleme,
-                    olcek_x=olcek_x,
-                    olcek_y=olcek_y,
-                    filtre_izi=filtre_izi,
-                    ham_xy=(sonuc.ham_x, sonuc.ham_y),
-                    gercek_izi=None,
-                    bilgi={
-                        "saglayici": kodlayici.aktif_saglayici,
-                        "fps": 1000.0 / max(toplam_ms, 0.1),
-                        "ms": toplam_ms,
-                        "fx": sonuc.x,
-                        "fy": sonuc.y,
-                        "benzerlik": sonuc.benzerlik,
-                        "zoom": aktif_zoom,
-                    },
-                )
+                    if ucus_kare is not None:
+                        gx, gy = ucus_kare
+                        aci = (ucus_indis * 4.0) % 360.0
+                        olcek = 1.0 + 0.05 * math.sin(ucus_indis * 0.15)
+                        kare_sim = haritadan_iha_karesi_uret(harita, gx, gy, aci, olcek, indeks.karo_boyutu)
+                        vektor, ms = kodlayici.kodla(kare_sim)
+                        t_f = time.perf_counter()
+                        dur = takipci.guncelle(vektor)
+                        toplam_ms = ms + (time.perf_counter() - t_f) * 1000.0
+                        hata_px = math.hypot(dur.x - gx, dur.y - gy)
+                        if dur.yeniden_kilitlendi and iz_parcalari[-1]:
+                            iz_parcalari.append(deque(maxlen=250))
+                            if len(iz_parcalari) > 8:
+                                iz_parcalari.pop(0)
+                        iz_parcalari[-1].append((dur.x, dur.y))
+                        filtre_izi.append((dur.x, dur.y))
+                        rota_gercek_izi.append((gx, gy))
+                        panel = gorsel_panel_olustur(
+                            kamera_karesi=kare_sim,
+                            harita_onizleme=harita_cizim,
+                            olcek_x=olcek_x,
+                            olcek_y=olcek_y,
+                            filtre_izi=filtre_izi,
+                            ham_xy=(dur.ham_x, dur.ham_y),
+                            gercek_izi=rota_gercek_izi,
+                            bilgi={
+                                "saglayici": kodlayici.aktif_saglayici,
+                                "fps": 1000.0 / max(toplam_ms, 0.1),
+                                "ms": toplam_ms,
+                                "fx": dur.x,
+                                "fy": dur.y,
+                                "benzerlik": dur.benzerlik,
+                                "hata_px": hata_px,
+                                "iz_parcalari": iz_parcalari,
+                                "golge_xy": dur.golge_xy,
+                                "golge_agirlik": dur.golge_agirlik,
+                                "zoom": 1.0,
+                            },
+                        )
+                        time.sleep(0.03)
+                    else:
+                        if noktalar_kopya:
+                            lx, ly = noktalar_kopya[-1]
+                            kare_oniz = haritadan_iha_karesi_uret(harita, lx, ly, 0.0, 1.0, indeks.karo_boyutu)
+                        else:
+                            kare_oniz = np.full((224, 224, 3), 30, dtype=np.uint8)
+                            cv2.putText(kare_oniz, "Haritaya tikla", (22, 118), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (120, 230, 255), 2, cv2.LINE_AA)
+                        son_x, son_y = filtre_izi[-1] if filtre_izi else (harita_w * 0.5, harita_h * 0.5)
+                        panel = gorsel_panel_olustur(
+                            kamera_karesi=kare_oniz,
+                            harita_onizleme=harita_cizim,
+                            olcek_x=olcek_x,
+                            olcek_y=olcek_y,
+                            filtre_izi=filtre_izi,
+                            ham_xy=(son_x, son_y),
+                            gercek_izi=rota_gercek_izi if rota_gercek_izi else None,
+                            bilgi={
+                                "saglayici": kodlayici.aktif_saglayici,
+                                "fps": 0.0,
+                                "ms": 0.0,
+                                "fx": son_x,
+                                "fy": son_y,
+                                "benzerlik": 0.0,
+                                "zoom": 1.0,
+                            },
+                        )
+                        time.sleep(0.08)
+                else:
+                    if cap is None:
+                        time.sleep(0.05)
+                        continue
+                    ok, kare = cap.read()
+                    if not ok:
+                        break
+                    kare_kirp = kare_ortadan_kirp(kare, zoom=aktif_zoom)
+                    kare_model = renk_dengesi_uygula(kare_kirp, harita_ort, harita_std) if renk_aktif else kare_kirp
+                    # Hareket bulanıklığı (el sarsıntısı) kontrolü: aşırı bulanık karede konumu bozma
+                    gri = cv2.cvtColor(cv2.resize(kare_model, (224, 224), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY)
+                    netlik = float(cv2.Laplacian(gri, cv2.CV_64F).var())
+                    vektor, ms = kodlayici.kodla(kare_model)
+                    t_f = time.perf_counter()
+                    if netlik >= 18.0 or not filtre_izi:
+                        dur = takipci.guncelle(vektor)
+                        toplam_ms = ms + (time.perf_counter() - t_f) * 1000.0
+                        if dur.yeniden_kilitlendi and iz_parcalari[-1]:
+                            iz_parcalari.append(deque(maxlen=250))
+                            if len(iz_parcalari) > 8:
+                                iz_parcalari.pop(0)
+                        iz_parcalari[-1].append((dur.x, dur.y))
+                        filtre_izi.append((dur.x, dur.y))
+                        son_fx, son_fy = dur.x, dur.y
+                        son_hx, son_hy = dur.ham_x, dur.ham_y
+                        son_benz = dur.benzerlik
+                        son_ak, son_ga, son_gxy = dur.aktif_agirlik, dur.golge_agirlik, dur.golge_xy
+                    else:
+                        toplam_ms = ms
+                        son_fx, son_fy = filtre_izi[-1]
+                        son_hx, son_hy = son_fx, son_fy
+                        son_benz = 0.0
+                        son_ak, son_ga, son_gxy = takipci.aktif_agirlik, takipci.golge_agirlik, None
+
+                    panel = gorsel_panel_olustur(
+                        kamera_karesi=kare_model,
+                        harita_onizleme=harita_onizleme,
+                        olcek_x=olcek_x,
+                        olcek_y=olcek_y,
+                        filtre_izi=filtre_izi,
+                        ham_xy=(son_hx, son_hy),
+                        gercek_izi=None,
+                        bilgi={
+                            "saglayici": kodlayici.aktif_saglayici,
+                            "fps": 1000.0 / max(toplam_ms, 0.1),
+                            "ms": toplam_ms,
+                            "fx": son_fx,
+                            "fy": son_fy,
+                            "benzerlik": son_benz,
+                            "aktif_agirlik": son_ak,
+                            "golge_agirlik": son_ga,
+                            "golge_xy": son_gxy,
+                            "iz_parcalari": iz_parcalari,
+                            "zoom": aktif_zoom,
+                        },
+                    )
                 if video_yazici is not None:
                     video_yazici.write(panel)
                 if ayarlar.web:
@@ -434,7 +800,7 @@ def main() -> int:
                             web_durumu.son_jpeg = buf.tobytes()
                 elif ayarlar.basliksiz:
                     print(
-                        f"X={sonuc.x:.1f} Y={sonuc.y:.1f} benz={sonuc.benzerlik:.3f} ms={toplam_ms:.1f}",
+                        f"X={filtre_izi[-1][0]:.1f} Y={filtre_izi[-1][1]:.1f}",
                         flush=True,
                     )
                 else:
@@ -446,18 +812,21 @@ def main() -> int:
                         with web_durumu.kilit:
                             web_durumu.renk_dengesi = not web_durumu.renk_dengesi
                     elif tus == ord("r"):
-                        filtre.sifirla()
+                        takipci.sifirla()
                         filtre_izi.clear()
+                        iz_parcalari.clear()
+                        iz_parcalari.append(deque(maxlen=250))
                     elif tus in (ord("+"), ord("=")):
                         with web_durumu.kilit:
-                            web_durumu.zoom = min(3.0, round(web_durumu.zoom + 0.15, 2))
+                            web_durumu.zoom = min(3.5, round(web_durumu.zoom + 0.15, 2))
                     elif tus in (ord("-"), ord("_")):
                         with web_durumu.kilit:
                             web_durumu.zoom = max(1.0, round(web_durumu.zoom - 0.15, 2))
         except KeyboardInterrupt:
             pass
         finally:
-            cap.release()
+            if cap is not None:
+                cap.release()
 
     if web_sunucu is not None:
         web_sunucu.shutdown()

@@ -4,14 +4,15 @@
   "tidl_tools_surum": "11_00_06_00",
   "c7x_firmware_surum": "11_00_00_00",
   "runtime_surum": "1.15.0",
-  "tensor_bits": 8,
+  "tensor_bits": 16,
   "accuracy_level": 1,
-  "kalibrasyon_kare": 24,
-  "derleme_suresi_sn": 1075.1,
+  "kalibrasyon_kare": 12,
+  "fp32_kosinus_sadakati": 0.999999,
+  "not": "INT8 derlemede son projeksiyon (MatMul) katmaninda +-0.0625 isaret kirpilmasi tespit edilmis; 16-bit TIDL derlemesiyle FP32 ile 1.00000 kosinus sadakati ve 49/49 tek alt-graf (%100 NPU) korunmustur.",
   "ozet": {
     "artefakt_dizini": "model/tidl_artifacts",
     "dosya_sayisi": 4,
-    "toplam_boyut_mb": 12.38,
+    "toplam_boyut_mb": 23.1,
     "tidl_altgraf_sayisi": 1,
     "tidl_altgraf_dosyalari": [
       "subgraph_0_tidl_net.bin"
