@@ -254,7 +254,10 @@ kart kabul protokolü aynı gün KALDI: ADR-0029 kapısının FIFO ile yeni koş
 sıfırlaması oldu (geçersiz pencere 0; K3 sıfırlamayı alarm sayar), 30 dakikalık FIFO dinlenme öğren-izle koşusu ise
 geçti (21.093 pencerede geçersiz 0, anomali 0, 375,60 Hz, 4 FIFO sıfırlaması; `benchmarks/o1_2026-12-18/OZET.md`).
 Ön kayıt gereği varsayılan `poll`'a geri alındı, FIFO isteğe bağlıdır. Kayıtlı kanıtla `poll` aynı protokolü daha
-geniş farkla geçemez; 30 dakikalık FIFO koşusu kartta şimdiye kadarki en güçlü dinlenme kanıtıdır.
+geniş farkla geçemez; 30 dakikalık FIFO koşusu kartta şimdiye kadarki en güçlü dinlenme kanıtıdır. Aynı oturumda
+teslim demo videosu (v2, https://youtu.be/hIH9HSZU5as) FIFO açıkça seçilerek çekildi: kanıt paneli `denetim: TAMAM`,
+562 pencerede geçersiz 0, ortalama çıkarım 1,75 ms, cihaz anomalisi 8 Hz öz-test uyarımı açıldıktan 0,28 s sonra,
+uyarım kapanınca bitti (`benchmarks/o1_2026-12-18/demo_cekim/`).
 Oturumda ayrıca oturum betiğinin resmî betik çıktısını takım klasörünün içine yazdığı bir hata
 bulundu ve düzeltildi; düzeltilmiş betik aynı oturumda `basarili` verdi.
 
@@ -266,7 +269,7 @@ bulundu ve düzeltildi; düzeltilmiş betik aynı oturumda `basarili` verdi.
 | FIFO okuma kipi, 240 s hareketsiz | 2812 pencere, geçersiz 0, etkin 376,6 Hz, yanlış alarm 0, çıkarım ort. / p99 1,83 / 2,99 ms, RSS 59,4 MB | `dayaniklilik_fifo/` |
 | Model tek başına, p50 / p99, boşta (`tidl_perf.py`) | TIDL 1,20 / 3,23 ms; CPU 0,89 / 1,15 ms | `tidl_perf/tidl_perf.json` |
 | Aynısı, 3 yük süreciyle çekirdekler meşgul | TIDL 1,27 / 1,56 ms; CPU 1,05 / 6,24 ms; süreç CPU'su / çağrı 0,73 ↔ 1,11 ms (bu oturum; ertesi gün tekrarlandı, aşağıda; kazanç iddiası değildir) | aynı |
-| Demo çekimi, FIFO + öz-test (`take_193452`, 64 s) | Geçersiz pencere 0 / 609; cihaz anomalisi 8 Hz'de 0,29 s, 3 Hz'de 0,28 s sonra; dinlenmede cihaz alarmı yok | `demo_cekim/` |
+| Önceki demo videosunun çekimi, FIFO + öz-test (`take_193452`, 64 s; teslim videosu 2026-12-18 çekimidir, aşağıda) | Geçersiz pencere 0 / 609; cihaz anomalisi 8 Hz'de 0,29 s, 3 Hz'de 0,28 s sonra; dinlenmede cihaz alarmı yok | `demo_cekim/` |
 
 Yük altındaki yalıtılmış üstünlük (p99 ve çağrı başına süreç CPU'su) ertesi gün ADR-0025 oturumunun jüri modeli
 satırında da görüldü (p99 1,54 ↔ 5,60 ms; süreç CPU'su / pencere 0,74 ↔ 1,03 ms;

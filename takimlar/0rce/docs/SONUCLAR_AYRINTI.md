@@ -329,12 +329,23 @@ kısım" altındadır (TIDL bu modelde hız ya da CPU kazancı sağlamıyor). T�
 
 ## 12. Demo: nerede, nasıl, neyi gösterir
 
-2026-12-14'te uzaktan erişim kartında çekildi: 64 s, tek çekim, kurgusuz (anlatım sesi sonradan ayrı ses kanalı
-olarak eklendi, görüntü değiştirilmedi); YouTube (liste dışı): https://youtu.be/DUqiuAoEDVY. Çekim günlüğüne göre (`take_193452.*`; arka uç TIDL, kaynak
-`icm20948-spi+selftest`, uyarım ekranda "öz-test, simüle") cihaz anomalisi 8 Hz uyarımda 0,29 s, 3 Hz'de 0,28 s sonra
-başladı, her uyarım kapanınca bitti, dinlenmede cihaz alarmı olmadı. Çekim donanım FIFO okuma kipindedir
-(`TINY_AERO_IMU_READ_MODE=fifo`): 609 pencerenin hiçbiri "sensör geçersiz" değildir (aynı gün `poll` kipli ilk çekimde
-236'sı; FIFO + öz-test tek oturumda sınandı) ([`benchmarks/o1_2026-12-14/OZET.md`](../benchmarks/o1_2026-12-14/OZET.md)).
+Teslim videosu (v2) 2026-12-18'de uzaktan erişim kartında çekildi: YouTube (liste dışı): https://youtu.be/hIH9HSZU5as.
+75 s (74,6 s), 2880×1620, tek kesintisiz çekim; yalnızca anlatımdan sonraki sessiz kuyruk sondan kırpıldı, aradaki
+görüntü kurgulanmadı; Türkçe anlatım ve altyazı sonradan eklendi. Uzaktan erişim oturumunun ekran kaydıdır, kart
+fiziksel olarak görünmez. Sıra: kanıt paneli (`kanit_171331.txt`: kart modeli device-tree'den T3 Gemstone O1, Edge AI
+11.0, model SHA = manifest, TIDL 4/4 dosya, "Offloaded Nodes - 14, Total Nodes - 14", resmî `calistir.py` bu kartta
+2026-12-18'de `basarili`, macro F1 0,9499, n=480, `tidl_aktif=1`; test uçuşları eğitim/doğrulama uçuşlarından ayrık;
+"SİMÜLE uyarım" beyanı; `denetim: TAMAM`) → kart üstü ICM-20948 ile canlı izleme (FIFO kipi açıkça seçildi,
+`TINY_AERO_IMU_READ_MODE=fifo`; dinlenmede geçersiz pencere 0; TIDL ekranda çoğunlukla 1,7–1,8 ms) → ICM-20948
+öz-test uyarımı (simüle, 8 Hz, 12 s; ekranda ve anlatımda belirtildi) → uyarım açıldıktan 0,28 s sonra cihaz anomalisi
+→ uyarım kapandı, normale dönüş. Çekim günlüğüne göre (`take_171352.*`; arka uç TIDL, kaynak `icm20948-spi+selftest`)
+562 pencerenin hiçbiri "sensör geçersiz" değildir; ortalama çıkarım 1,75 ms
+([`benchmarks/o1_2026-12-18/OZET.md`](../benchmarks/o1_2026-12-18/OZET.md)).
+
+Önceki video (2026-12-14, 64 s, https://youtu.be/DUqiuAoEDVY) yalnızca tarihçedir: `take_193452.*`, FIFO kipi, 609
+pencerede geçersiz 0 (aynı gün `poll` kipli ilk çekimde 236), cihaz anomalisi 8 Hz uyarımda 0,29 s, 3 Hz'de 0,28 s
+sonra, dinlenmede cihaz alarmı yok; kanıt paneli yoktu
+([`benchmarks/o1_2026-12-14/OZET.md`](../benchmarks/o1_2026-12-14/OZET.md)).
 Organizatörün katılımcı WhatsApp grubundaki duyurusu (2026-12-14), aynen: "Karta uzaktan erişim sağladığınız için
 sensör veya kamera verilerinin temin edilmesi fiziksel müdahale gerektiriyorsa, ilgili verileri simülasyon yoluyla
 oluşturabilirsiniz. Bu durumda kullanılan verilerin simülasyon verisi olduğunu belirtmeniz yeterlidir." Duyurunun
@@ -371,8 +382,9 @@ akışa etiketli yazılım enjeksiyonu yapılabilir. İkisi de panoda büyük bi
   `icm20948-spi+selftest`, CANLI, uyarım açılınca "CİHAZ ANOMALİSİ"
   ([`benchmarks/o1_2026-12-11/`](../benchmarks/o1_2026-12-11/README.md) §5–§6).
 - Kartın kendisi videoda görünmez: video, uzaktan erişim oturumunun ekran kaydıdır ve kart fiziksel olarak
-  uzaktadır; kartı gösteren bir kamera kullanılmadı. Kartın kimliği ekrandaki model sürümü, TIDL derleyici raporu ve
-  commit ile gösterilir. Fiziksel titreşim ya da darbe uzaktan verilemez.
+  uzaktadır; kartı gösteren bir kamera kullanılmadı. Kartın kimliği teslim videosunda (v2) başta gösterilen kanıt
+  panelinde (device-tree kart modeli, Edge AI sürümü, model ve TIDL SHA'ları, TIDL bölümleme raporu, resmî koşu)
+  gösterilir; önceki videoda (2026-12-14) model sürümü, TIDL derleyici raporu ve commit ile gösteriliyordu. Fiziksel titreşim ya da darbe uzaktan verilemez.
 
 **Test verisinin avantaj sağlamadığının kanıtı:**
 - Bölme uçuş bazlıdır: test uçuşları (NO_FAULT5, NO_FAULT6, M4 motoru) eğitimde ve doğrulamada hiç yoktur;
@@ -384,7 +396,12 @@ akışa etiketli yazılım enjeksiyonu yapılabilir. İkisi de panoda büyük bi
   kalıcılığı) ile dondurulmuş modelin gerçek O1'de resmî betikle çalıştırılması. ADR-0019 ve ADR-0020 test
   verisine dokunmadı. Hiçbiri model ya da eşik seçiminde kullanılmadı ([EXPERIMENTS.md](EXPERIMENTS.md)
   erişim kaydı).
-- Videodaki canlı sensör akışı modelin hiç görmediği yeni veridir.
+- Teslim videosunun (v2) başındaki kanıt paneli bunu kartta gösterir: test uçuşları (FAULT_M4_10, FAULT_M4_5,
+  NO_FAULT5, NO_FAULT6) ile 11 eğitim + 3 doğrulama uçuşunun kesişimi boş ("AYRIK", uçuş düzeyinde), model seçimi
+  doğrulama verisiyle, test seti 480/480 SHA256 eşleşti
+  ([`kanit_171331.txt`](../benchmarks/o1_2026-12-18/demo_cekim/kanit_171331.txt)).
+- Videodaki canlı sensör akışı modelin hiç görmediği yeni veridir: çekim günlüğündeki 562 pencere kaydının hepsinde
+  kaynak `icm20948-spi+selftest` (`take_171352.jsonl.gz`).
 
 ## 13. Bu yarışmadaki katkı (tam liste)
 

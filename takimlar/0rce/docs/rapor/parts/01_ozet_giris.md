@@ -120,7 +120,9 @@ Sayfadaki "Demo videosu" hükümleri için videoda görünen kanıt ile videonun
 gerçek O1'de `basarili`, macro F1 0,949904, ilk koşuyla aynı (Bölüm 4.8); metrik macro F1, yanında gerçek veri macro
 F1 0,9249 ve test verisine dokunmayan üç tohumlu LOMO beklentisi 2 sınıf görünümüyle 0,7327, resmî
 tanımla 0,5765 (Bölüm 4.11); yan metrikler O1'de ölçüldü,
-hız kazancı iddia edilmez (Bölüm 4.8); demo videosu gerçek O1'de tek çekim, 64 s, 609 pencerede geçersiz 0
+hız kazancı iddia edilmez (Bölüm 4.8); teslim demo videosu (2026-12-18) gerçek O1'de tek çekim, 75 s; başta kartın
+kimliğini, modeli ve test uçuşlarının eğitim/doğrulamadan ayrık olduğunu gösteren kanıt paneli (`denetim: TAMAM`),
+sonra FIFO kipinde 562 pencerede geçersiz 0 ve simüle öz-test uyarımından 0,28 s sonra cihaz anomalisi
 (Bölüm 4.8, 5.5).
 
 ### 1.3 Kapsam ve dürüstlük ilkeleri
@@ -183,7 +185,7 @@ koşusu GEÇTİ, ADR-0029 kart kapısı KALDI, ADR-0030 kart betiği (bilgi) 0 b
 FIFO'yu varsayılan okuma kipi yapan ön kayıtlı kabul protokolü (ADR-0034) KALDI: ADR-0029 kapısının FIFO ile yeni
 koşusu dinlenmenin "sonra" fazındaki 1 tampon sıfırlaması yüzünden kaldı (geçersiz pencere 0), 30 dakikalık FIFO
 dinlenme öğren-izle koşusu geçti (21.093 pencerede geçersiz 0, alarm 0); ön kayıt gereği varsayılan yeniden `poll`
-oldu (`benchmarks/o1_2026-12-18/`). Hâlâ doğrulanmayanlar (`docs/LIMITATIONS.md`, madde 1, 3,
+oldu; aynı oturumda teslim demo videosu FIFO açıkça seçilerek çekildi (`benchmarks/o1_2026-12-18/`). Hâlâ doğrulanmayanlar (`docs/LIMITATIONS.md`, madde 1, 3,
 8, 10, 14, 28, 32 ve 33):
 
 - sensör filtrelerinin titreşim altındaki gerçek davranışı (kart hareketsizdi; yalnızca öykünme, Bölüm 4.9; eğitim

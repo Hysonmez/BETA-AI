@@ -97,16 +97,23 @@ gerçek bir uçuş kontrolcüsü ya da yer istasyonuyla denenmemiştir.
 
 ### 5.5 Uzaktan kart demosu (ADR-0013)
 
-Takımın kendi kartı yoktur; demo organizatörün uzaktan erişim kartında çekildi (2026-12-14). Forumdaki resmî
+Takımın kendi kartı yoktur; demo organizatörün uzaktan erişim kartında çekildi (teslim videosu 2026-12-18; önceki video 2026-12-14). Forumdaki resmî
 geliştirici cevabı (2026-12-10, /t/1049): "Uzaktan erişimle demo videosu çekmeye ilişkin herhangi bir kısıt
 bulunmamaktadır." "Uzaktan Erişim" ve "Katılım" sayfaları ise takımın kendi düzeneğini anar; takımın 2026-12-11
 tarihli ek sorusu forumda yanıtsız kaldı. Organizatörün katılımcı WhatsApp grubundaki duyurusu (2026-12-14) konuyu
 netleştirdi: "Bu durumda kullanılan verilerin simülasyon verisi olduğunu belirtmeniz yeterlidir." Duyuruya göre,
 uzaktan erişimde fiziksel müdahale gerektiren sensör verisi simülasyonla oluşturulabilir (`docs/BLOCKERS.md` B9).
-Uzaktan erişimle ilk oturum 2026-12-11'de yapılmış ve akışın tamamı kartta prova edilmiştir; demo videosu
-2026-12-14'te çekildi ve YouTube'a liste dışı yüklendi: <https://youtu.be/DUqiuAoEDVY> (B5). Video, uzaktan erişim kartının ekran
-kaydıdır: kart fiziksel olarak uzaktadır ve görüntüde görünmez; kartın kimliği ekrandaki model sürümü, TIDL
-derleyici raporu ve commit ile gösterilir. Organizatör, finalist takımlara O1 kartı verileceğini bildirmiştir
+Uzaktan erişimle ilk oturum 2026-12-11'de yapılmış ve akışın tamamı kartta prova edilmiştir. Teslim videosu (v2)
+2026-12-18'de çekildi ve YouTube'a liste dışı yüklendi: <https://youtu.be/hIH9HSZU5as> (B5). 75 s (74,6 s), tek
+kesintisiz çekimdir; yalnızca anlatımdan sonraki sessiz kuyruk sondan kırpıldı, Türkçe anlatım ve altyazı sonradan
+eklendi. Video, uzaktan erişim kartının ekran kaydıdır: kart fiziksel olarak uzaktadır ve görüntüde görünmez.
+Kartın kimliği videonun başındaki kanıt panelinde gösterilir: device-tree'den kart modeli (T3 Gemstone O1), Edge AI
+11.0, manifestle eşleşen model SHA'sı, 4/4 eşleşen TIDL dosyası, "Offloaded Nodes - 14, Total Nodes - 14", bu kartta
+2026-12-18'de `basarili` olan resmî `calistir.py` koşusu (macro F1 0,9499, n=480, `tidl_aktif=1`), test uçuşlarının
+eğitim ve doğrulama uçuşlarından ayrık olduğu ve uyarımın simüle olduğu beyanı; panel `denetim: TAMAM` der
+(`benchmarks/o1_2026-12-18/demo_cekim/kanit_171331.txt`). Önceki video (2026-12-14, 64 s,
+<https://youtu.be/DUqiuAoEDVY>) yalnızca tarihçedir; orada kartın kimliği model sürümü, TIDL derleyici raporu ve
+commit ile gösteriliyordu. Organizatör, finalist takımlara O1 kartı verileceğini bildirmiştir
 (`docs/DEMO_GUIDE.md`).
 
 Uzaktaki karta dokunulamadığı için uyarım, ICM-20948'in kendi **öz-testi** ile yapılır: sensör ölçüm
@@ -135,6 +142,8 @@ kapanınca 0,63 / 0,88 s'de bitti; dinlenmede yanlış cihaz-anomalisi bölümü
 pencerelerinin 105/530'unda `abnormal_vibration`; bu yüzden demo sinyali öğren-izledir). 50 ms'lik tek darbe, 6 ardışık pencere isteyen
 alarm kuralı yüzünden beklendiği gibi alarm üretmedi. 2026-12-11 provasında kart gecikmeleri simülasyondakinden
 (0,30–0,46 s) uzundu (`benchmarks/o1_2026-12-11/oturum_olcumleri/selftest.json`, `rehearsal_ozet.json`).
-2026-12-14'te yayımlanan FIFO + öz-test çekiminde (`take_193452`, 64 s) cihaz anomalisi 8 Hz'de 0,29 s, 3 Hz'de
-0,28 s sonra başladı, her uyarım kapanınca bitti ve 609 pencerenin hiçbiri geçersiz değildi
-(`benchmarks/o1_2026-12-14/OZET.md`).
+Teslim videosunun FIFO + öz-test çekiminde (2026-12-18, `take_171352`; FIFO kipi `TINY_AERO_IMU_READ_MODE=fifo` ile
+açıkça seçildi) cihaz anomalisi 8 Hz öz-test uyarımı açıldıktan 0,28 s sonra başladı, uyarım kapanınca bitti; 562
+pencerenin hiçbiri geçersiz değildi, ortalama çıkarım 1,75 ms (`benchmarks/o1_2026-12-18/OZET.md`). Önceki videonun
+çekiminde (2026-12-14, `take_193452`) cihaz anomalisi 8 Hz'de 0,29 s, 3 Hz'de 0,28 s sonra başlamış, 609 pencerenin
+hiçbiri geçersiz olmamıştı (`benchmarks/o1_2026-12-14/OZET.md`).

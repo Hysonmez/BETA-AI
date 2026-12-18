@@ -21,7 +21,7 @@ ICM-20948 (SPI, 375 Hz) → doğrulayıcı + sensör sağlığı [A53] → TinyM
 2. Sıfırdan eğitilmiş 24.254 parametrelik CNN, INT8 TIDL, **14/14 düğüm** C7x/MMA'da ([`calistirma.log`](benchmarks/o1_2026-12-17/resmi_calistir/0rce/calistirma.log)).
 3. Üç çekirdek meşgulken (FIFO kipi) son tarih kaçırma 0; ön kayıtlı ADR-0031 yeniden koşusu **GEÇTİ** ([`rt_yuk/OZET.md`](benchmarks/o1_2026-12-17/rt_yuk/OZET.md)).
 4. Hareketsiz kartta 45,9 dakikada (31.640 pencere) anomali alarmı **0** ([O1 2026-12-17](benchmarks/o1_2026-12-17/OZET.md)); FIFO kipiyle 30 dakikada (21.093 pencere) geçersiz pencere de anomali alarmı da **0** ([O1 2026-12-18](benchmarks/o1_2026-12-18/OZET.md)).
-5. Canlı demo gerçek O1'de: 64 s tek çekim, 609 pencerede geçersiz 0 ([video](https://youtu.be/DUqiuAoEDVY), [çekim özeti](benchmarks/o1_2026-12-14/OZET.md)).
+5. Canlı demo gerçek O1'de (2026-12-18): 75 s tek çekim, kanıt paneli `denetim: TAMAM`, 562 pencerede geçersiz 0, simüle öz-test uyarımından 0,28 s sonra cihaz anomalisi ([video](https://youtu.be/hIH9HSZU5as), [çekim özeti](benchmarks/o1_2026-12-18/OZET.md)).
 
 **Üç dürüst sınır** (hepsi: [docs/LIMITATIONS.md](docs/LIMITATIONS.md)):
 
@@ -68,7 +68,7 @@ Her satırın kanıtı repoda commit'li bir dosyadır; sayılar o dosyalardaki d
 | Model | Sıfırdan bizim eğittiğimiz küçük CNN (TinyMotionNet-W), 24.254 parametre, 98 KB ONNX; hazır model yok | [Model kartı](docs/MODEL_CARD.md), [`training/`](training/) |
 | Hızlandırıcı | INT8 TIDL, 1 alt-graf, **14/14 düğüm** C7x/MMA'da ("Offloaded Nodes - 14, Total Nodes - 14") | [`calistirma.log`](benchmarks/o1_2026-12-16/resmi_calistir/0rce/calistirma.log), [`allowedNode.txt`](model/tidl/allowedNode.txt) |
 | Sensör | Kartın kendi ICM-20948 IMU'su (SPI), kartta 375,0 Hz ölçüldü; ek donanım yok | [`imu_ilk_okuma.txt`](benchmarks/o1_2026-12-11/imu_ilk_okuma.txt) |
-| Demo videosu | Gerçek O1'de tek çekim, 64 s: <https://youtu.be/DUqiuAoEDVY>. Uzaktan erişim oturumunun ekran kaydı; kart görüntüde görünmez; uyarım IMU öz-testidir ve ekranda "simüle" diye yazılıdır; cihaz anomalisi uyarım açılınca 0,29 s sonra | [Çekim özeti](benchmarks/o1_2026-12-14/OZET.md) |
+| Demo videosu | Gerçek O1'de tek çekim, 75 s (2026-12-18): <https://youtu.be/hIH9HSZU5as>. Önce kanıt paneli (kart modeli, model ve TIDL SHA'ları, 14/14 düğüm, bu kartta resmî koşu `basarili`, test uçuşlarının eğitim/doğrulamadan ayrık olduğu; `denetim: TAMAM`), sonra FIFO kipinde canlı izleme (562 pencerede geçersiz 0). Uzaktan erişim oturumunun ekran kaydı; kart görüntüde görünmez; uyarım IMU öz-testidir, ekranda ve anlatımda "simüle" diye belirtilir; cihaz anomalisi uyarım açılınca 0,28 s sonra. Anlatım ve altyazı sonradan eklendi, yalnızca sondaki sessiz kısım kırpıldı. Önceki video (2026-12-14, 64 s) yalnızca tarihçe | [Çekim özeti](benchmarks/o1_2026-12-18/OZET.md) |
 | Yük altında gerçek zamanlılık (ADR-0031) | 2026-12-17 yeniden koşusu **GEÇTİ** (FIFO kipi): 8/8 hücre geçerli, TIDL ve CPU'da R1–R4 geçti; örnek kaybı, geçersiz pencere, son tarih kaçırma 0; yükte pencere p99 TIDL 16,78 → **11,66 ms**, CPU 14,64 → 11,14 ms (varsayılan → sabitleme + RT; sınır 42,67 ms). 2026-12-16 koşusu **EKSİK**'ti (bir CPU hücresi geçersiz); o karar değişmez | [12-17 `rt_yuk/OZET.md`](benchmarks/o1_2026-12-17/rt_yuk/OZET.md), [12-16 `rt_yuk/OZET.md`](benchmarks/o1_2026-12-16/rt_yuk/OZET.md) |
 | Kart oturumu 2026-12-17 (diğer adımlar) | Öğren-izle 45,9 dk: anomali olayı **0**, ama 318 `SENSOR_INVALID` olayı / %4,0 geçersiz pencere (örnek kaybı / zaman boşluğu; bu koşunun okuma kipi kanıt dosyalarında kayıtlı değil). Sensör arızası kapısı (ADR-0029, varsayılan `poll` kipi) **KALDI**: dört simüle arızanın dördü yakalandı, dinlenmede yanlış sensör alarmı koşulu (K3, `timestamp_gap`) kaldı. Dinlenme tutarlılığı (ADR-0030; ön kayıtlı sonuç olumsuz, kart dışı; bu kart koşusu yalnız bilgi) 480 s'de 0 bayrak | [O1 2026-12-17 özeti](benchmarks/o1_2026-12-17/OZET.md) |
 | FIFO varsayılanı kabul protokolü (ADR-0034, 2026-12-18) | **KALDI**: A (ADR-0029 kapısı FIFO ile) yalnızca K3 "sonra" fazındaki **1 tampon sıfırlaması** yüzünden kaldı (geçersiz pencere 0, `SENSOR_INVALID` 0; K1, K2, K4 ve K3 "önce" geçti); B (30 dk dinlenme öğren-izle, FIFO) **GEÇTİ**: 0 / 21.093 geçersiz pencere, 0 anomali, 0 cihaz olayı, 375,60 Hz, 4 FIFO sıfırlaması. Ön kayıt gereği varsayılan `poll`'a geri alındı; FIFO isteğe bağlı. Kayıtlı kanıtla `poll` aynı protokolü daha geniş farkla geçemez (2026-12-17: K3 141 / 27 geçersiz pencere, dinlenmede %4,0) | [O1 2026-12-18 özeti](benchmarks/o1_2026-12-18/OZET.md), [ADR-0034](docs/adr/0034-fifo-default-read-mode.md) |
@@ -151,9 +151,9 @@ sınırı anlatan [docs/LIMITATIONS.md](docs/LIMITATIONS.md) maddesini gösterir
 | "hangi metrikle ölçtüğünü ve bu metriğin neden uygun olduğunu bildirir" | Macro F1, sonuçlardan önce seçildi (gerekçe "Model" başlığında); gerçek veri macro F1 hep yanında; test verisine dokunmayan LOMO çapraz doğrulaması (üç tohum) daha temkinli beklentiyi verir | O1 gerçek veri macro F1 `0.924856`; LOMO tohum ortalamalarının ortancası, 2 sınıf `0.7327`, resmî tanım `0.5765` | [O1 özeti](benchmarks/o1_2026-12-14/resmi_calistir_temiz/ozet.json), [lomo_cnn_tohum_1_3.json](benchmarks/dogrulama_2026-12-14/lomo_cnn_tohum_1_3.json) | Test başlığı tek görülmemiş motora (M4) dayanıyor ve iyimser ([md. 27](docs/LIMITATIONS.md)) |
 | "hız gibi yan metrikler, Jüri Heyeti'nin değerlendirmesinde ikincil referans olarak alınır" | Resmî koşuda TIDL INT8 çıkarımı. Ayrı `tidl_perf.py` ölçümünde (2026-12-14; yük altı üstünlük 2026-12-15 ölçekleme oturumunun jüri modeli satırında tekrarlandı) boşta TIDL CPU'dan hızlı değil; yalnızca çekirdekler meşgulken p99 ve çağrı başına süreç CPU'su TIDL'de düşük. Bu, canlı hatta CPU kazancı demek değil | FPS `533.798`, ort. / p95 `1.4827` / `1.5694` ms; boşta p50 TIDL `1.201` ↔ CPU `0.887` ms; meşgulken p99 `1.564` ↔ `6.242` ms, süreç CPU / çağrı `0.728` ↔ `1.111` ms | [O1 özeti](benchmarks/o1_2026-12-14/resmi_calistir_temiz/ozet.json), [OZET.md](benchmarks/o1_2026-12-14/OZET.md) | Yalıtılmış ölçüm (iki oturum); genel hız ya da CPU kazancı iddia edilmez: canlı izlemede süreç CPU'su TIDL ile düşmedi ([md. 29](docs/LIMITATIONS.md)); kartta ölçülen eğitilmemiş ölçekleme sondalarına göre jüri modeli, TIDL'in batch 1'de CPU'yu geçtiği model büyüklüğünün altında ([ADR-0025](docs/adr/0025-tidl-scaling.md)) |
 | "Açık kaynaklı GitHub reposu" | Kaynak kod, model (ONNX + TIDL artefaktları `model/` içinde, dış indirme yok), kurulum ve çalıştırma adımları bu README'de; fork herkese açık, "Takım klasörü kontrolü" `main` ve `tiny-aero/dev` üzerinde yeşil | TIDL alt-graf `1`, düğüm `14` / `14` hızlandırıcıda | [calistirma.log](benchmarks/o1_2026-12-14/resmi_calistir_temiz/0rce/calistirma.log), [uyumluluk No 12, 23](docs/COMPETITION_COMPLIANCE.md) | Jüri kartında Edge AI paketi hazır olmalı; bizim oturumda kurulması gerekti ([md. 1](docs/LIMITATIONS.md)) |
-| "Demo videosu" … "Kart, düzenek ve canlı çalışma anlaşılır bir biçimde gösterilmelidir" … "en az 30, en çok 90 saniye" | Gerçek O1'de tek çekim, kurgusuz; TIDL, canlı ICM-20948, FIFO kipi; uyarım ekranda "simüle" diye yazılı; [YouTube](https://youtu.be/DUqiuAoEDVY) | `64 s`; geçersiz pencere `0 / 609`; cihaz anomalisi 8 Hz'de `0.29 s`, 3 Hz'de `0.28 s` sonra | [OZET.md](benchmarks/o1_2026-12-14/OZET.md) | Uzaktan erişim oturumunun ekran kaydı, kart görüntüde görünmez; uyarım mekanik değil, sensör öz-testi ([md. 24](docs/LIMITATIONS.md)) |
-| "Demo videosu" … "Yapay zekâ modelinin gerçek zamanlı olarak gerçek bir ortamda test edilişini gösterir" | Videoda: gerçek O1'de kartın canlı ICM-20948 akışıyla TIDL çıkarımı, FIFO kipi, tek çekim (`take_193452`). Videonun dışında destekleyici kanıt (videoda yok): FIFO kipli dayanıklılık testi, 15 dakikalık `poll` testi, servis + MAVLink çıkışı | Video: geçersiz pencere `0 / 609`. Videonun dışında: FIFO `2812` pencere, geçersiz `0`; `poll`: yanlış alarm `0`, tepe bellek `59.8` MB; MAVLink: `1195` çerçeve, gönderim hatası `0` | [OZET.md](benchmarks/o1_2026-12-14/OZET.md), [take_193452.jsonl.gz](benchmarks/o1_2026-12-14/demo_cekim/take_193452.jsonl.gz), [O1 README §7, §9](benchmarks/o1_2026-12-11/README.md) | Kart masada hareketsiz, fiziksel titreşim yok; `poll` kipinde pencerelerin %2,4'ü geçersiz ([md. 1](docs/LIMITATIONS.md), [md. 28](docs/LIMITATIONS.md)); canlı süzgeç zinciri eğitimdekinden farklı, eğitim süzgecini kopyalayan zincir öykünmede tutarlı, ama kart denetimini geçmedi (FIFO sıfırlamaları, CPU payı) ([md. 8](docs/LIMITATIONS.md), [ADR-0023](docs/adr/0023-ardupilot-sensor-chain.md)) |
-| "Demo videosu" … "test verisi olarak sunulan içeriğin modelin başarımında bir avantaj yaratmadığını" | Bölme uçuş bazlı ve eğitimden önce sabit; videodaki akış kartın kendi sensöründen, `test-seti/`'nden değil: çekim günlüğündeki her pencere kaydında kaynak `icm20948-spi+selftest` | `609` / `609` pencere kaydı | [take_193452.jsonl.gz](benchmarks/o1_2026-12-14/demo_cekim/take_193452.jsonl.gz), [OZET.md](benchmarks/o1_2026-12-14/OZET.md), [veri kartı](docs/DATASET_CARD.md) | Öz-test sinyali eğitim alanının dışında; o sırada sınıflandırıcı etiketi teşhis değildir ([md. 3](docs/LIMITATIONS.md), [md. 24](docs/LIMITATIONS.md)) |
+| "Demo videosu" … "Kart, düzenek ve canlı çalışma anlaşılır bir biçimde gösterilmelidir" … "en az 30, en çok 90 saniye" | Gerçek O1'de tek çekim (2026-12-18); önce kartın kimliğini ve modeli gösteren kanıt paneli, sonra TIDL, canlı ICM-20948, FIFO kipi; uyarım ekranda ve anlatımda "simüle"; [YouTube](https://youtu.be/hIH9HSZU5as) | `75 s` (`74.6 s`); geçersiz pencere `0` / `562`; cihaz anomalisi 8 Hz öz-testte `0.28 s` sonra | [OZET.md](benchmarks/o1_2026-12-18/OZET.md), [kanit_171331.txt](benchmarks/o1_2026-12-18/demo_cekim/kanit_171331.txt) | Uzaktan erişim oturumunun ekran kaydı, kart görüntüde görünmez; uyarım mekanik değil, sensör öz-testi ([md. 24](docs/LIMITATIONS.md)) |
+| "Demo videosu" … "Yapay zekâ modelinin gerçek zamanlı olarak gerçek bir ortamda test edilişini gösterir" | Videoda: gerçek O1'de kartın canlı ICM-20948 akışıyla TIDL çıkarımı, FIFO kipi, tek çekim (`take_171352`). Videonun dışında destekleyici kanıt (videoda yok): FIFO kipli dayanıklılık testi, 15 dakikalık `poll` testi, servis + MAVLink çıkışı | Video: geçersiz pencere `0` / `562`, ortalama çıkarım `1.75` ms. Videonun dışında: FIFO `2812` pencere, geçersiz `0`; `poll`: yanlış alarm `0`, tepe bellek `59.8` MB; MAVLink: `1195` çerçeve, gönderim hatası `0` | [OZET.md (2026-12-18)](benchmarks/o1_2026-12-18/OZET.md), [take_171352.jsonl.gz](benchmarks/o1_2026-12-18/demo_cekim/take_171352.jsonl.gz), [OZET.md (2026-12-14)](benchmarks/o1_2026-12-14/OZET.md), [O1 README §7, §9](benchmarks/o1_2026-12-11/README.md) | Kart masada hareketsiz, fiziksel titreşim yok; `poll` kipinde pencerelerin %2,4'ü geçersiz ([md. 1](docs/LIMITATIONS.md), [md. 28](docs/LIMITATIONS.md)); canlı süzgeç zinciri eğitimdekinden farklı, eğitim süzgecini kopyalayan zincir öykünmede tutarlı, ama kart denetimini geçmedi (FIFO sıfırlamaları, CPU payı) ([md. 8](docs/LIMITATIONS.md), [ADR-0023](docs/adr/0023-ardupilot-sensor-chain.md)) |
+| "Demo videosu" … "test verisi olarak sunulan içeriğin modelin başarımında bir avantaj yaratmadığını" | Bölme uçuş bazlı ve eğitimden önce sabit. Videonun başındaki kanıt paneli bunu kartta gösterir: test uçuşları (FAULT_M4_10, FAULT_M4_5, NO_FAULT5, NO_FAULT6) ile eğitim ve doğrulama uçuşlarının kesişimi boş ("AYRIK"), model seçimi doğrulama verisiyle. Videodaki canlı akış kartın kendi sensöründen, `test-seti/`'nden değil: çekim günlüğündeki her pencere kaydında kaynak `icm20948-spi+selftest` | Test seti `480` / `480` SHA256 eşleşti; `11` eğitim + `3` doğrulama uçuşu; çekimde `562` pencere kaydı | [kanit_171331.txt](benchmarks/o1_2026-12-18/demo_cekim/kanit_171331.txt), [take_171352.jsonl.gz](benchmarks/o1_2026-12-18/demo_cekim/take_171352.jsonl.gz), [OZET.md](benchmarks/o1_2026-12-18/OZET.md), [veri kartı](docs/DATASET_CARD.md) | Öz-test sinyali eğitim alanının dışında; o sırada sınıflandırıcı etiketi teşhis değildir ([md. 3](docs/LIMITATIONS.md), [md. 24](docs/LIMITATIONS.md)) |
 
 ## Donanım düzeneği
 
@@ -165,7 +165,7 @@ sınırı anlatan [docs/LIMITATIONS.md](docs/LIMITATIONS.md) maddesini gösterir
   2026-12-18'de bir gün varsayılandı; ön kayıtlı kabul protokolü aynı gün **KALDI** (ADR-0029 kapısının dinlenme
   fazında 1 FIFO tampon sıfırlaması, geçersiz pencere 0) ve varsayılan ön kayıt gereği `poll`'a geri alındı
   ([ADR-0034](docs/adr/0034-fifo-default-read-mode.md)). O1'de FIFO koşularında geçersiz pencere 0 (2026-12-14…18;
-  en güçlüsü 2026-12-18'deki 30 dk dinlenme: 0 / 21.093, 0 alarm; demo çekiminde 609 pencerede 0), yoklama kipinde
+  en güçlüsü 2026-12-18'deki 30 dk dinlenme: 0 / 21.093, 0 alarm; demo çekimlerinde 2026-12-14'te 609, 2026-12-18'de 562 pencerede 0), yoklama kipinde
   uzun koşularda %2,4 ve %4,0 (2026-12-11, 2026-12-17); yani geri alınan kip kayıtlı kanıtla daha zayıftır
   ([docs/SENSOR_INTEGRATION.md](docs/SENSOR_INTEGRATION.md) §3b).
 - **Sensör zinciri:** varsayılan `dlpf` (yonga DLPF'si 23,9 / 51,2 Hz). İsteğe bağlı `--sensor-chain ardupilot-1125`
@@ -287,23 +287,42 @@ sınıf bazında sonuçlar, bilimsel bulgular, sağlık katmanları, genelleme, 
 
 ## Demo videosu
 
-**Video 2026-12-14'te çekildi (64 s, tek çekim, kurgusuz; anlatım sesi sonradan ayrı ses kanalı olarak eklendi,
-görüntü değiştirilmedi): <https://youtu.be/DUqiuAoEDVY> (YouTube, liste dışı).** Organizatörün uzaktan erişim
-kartında çekildi ve uzaktan erişim oturumunun ekran kaydıdır: kart fiziksel olarak uzaktadır ve görüntüde görünmez;
-kartın kimliği ekrandaki model sürümü, TIDL derleyici raporu ve commit ile gösterilir. Karta dokunulamadığı için
-uyarım sensörün öz-testiyle verildi ve ekranda "simüle" diye yazılıdır. Dayanak, organizatörün katılımcı WhatsApp
+**Teslim videosu (v2): <https://youtu.be/hIH9HSZU5as> (YouTube, liste dışı).** 2026-12-18'de organizatörün
+uzaktan erişim O1 kartında çekildi; 75 s (74,6 s), 2880×1620, tek kesintisiz çekim. Yalnızca anlatım bittikten sonraki
+sessiz kuyruk sondan kırpıldı; aradaki görüntü kurgulanmadı. Türkçe anlatım sesi ve açılıp kapatılabilen altyazı
+sonradan eklendi. Video uzaktan erişim oturumunun ekran kaydıdır: kart fiziksel olarak uzaktadır ve görüntüde
+görünmez; kartın kimliği ekrandaki kanıt panelinde gösterilir. Karta dokunulamadığı için uyarım sensörün öz-testiyle
+verildi ve hem ekranda hem anlatımda "simüle" diye belirtilir. Dayanak, organizatörün katılımcı WhatsApp
 grubundaki duyurusudur (2026-12-14), aynen: "Karta uzaktan erişim sağladığınız için sensör veya kamera verilerinin
 temin edilmesi fiziksel müdahale gerektiriyorsa, ilgili verileri simülasyon yoluyla oluşturabilirsiniz. Bu durumda
 kullanılan verilerin simülasyon verisi olduğunu belirtmeniz yeterlidir." Duyurunun tarihli ekran görüntüsü henüz
-repoda yok ([BLOCKERS B9](docs/BLOCKERS.md)). Video mekanik arıza teşhisi değil, gerçek ICM-20948
-verisinin O1'de TIDL ile gerçek zamanlı işlendiğini ve öğren-izle katmanının sapmayı yakaladığını gösterir: çekim
-günlüğünde cihaz anomalisi 8 Hz uyarımda 0,29 s, 3 Hz'de 0,28 s sonra başladı, her uyarım kapanınca bitti, dinlenmede
-cihaz alarmı olmadı ([çekim özeti](benchmarks/o1_2026-12-14/OZET.md), `take_193452.*`). Çekim donanım FIFO okuma
-kipindedir (`TINY_AERO_IMU_READ_MODE=fifo`): 609 pencerenin hiçbiri "sensör geçersiz" değildir (aynı gün `poll` kipli
-ilk çekimde 236'sı geçersizdi). Ana sinyal öğren-izle katmanının cihaz anomalisidir. Öz-test sırasında İHA
+repoda yok ([BLOCKERS B9](docs/BLOCKERS.md)).
+
+Videodaki sıra (kart kayıtları: [`benchmarks/o1_2026-12-18/demo_cekim/`](benchmarks/o1_2026-12-18/demo_cekim/),
+[çekim özeti](benchmarks/o1_2026-12-18/OZET.md)):
+
+1. **Kanıt paneli** (`kanit_171331.txt`): kart modeli device-tree'den "T3 Gemstone O1", Edge AI 11.0, model SHA'sı
+   manifestle eşleşiyor, TIDL dosyaları 4/4 eşleşiyor, "Offloaded Nodes - 14, Total Nodes - 14", resmî `calistir.py`
+   bu kartta 2026-12-18'de `basarili` (macro F1 0,9499, n=480, `tidl_aktif=1`), test uçuşları eğitim ve doğrulama
+   uçuşlarından ayrık, uyarımın "SİMÜLE" olduğu beyanı, `denetim: TAMAM`.
+2. **Canlı izleme**: kartın kendi ICM-20948'i, donanım FIFO okuma kipi açıkça seçilerek
+   (`TINY_AERO_IMU_READ_MODE=fifo`; varsayılan kip `poll`, ADR-0034), TIDL çıkarımı ekranda çoğunlukla 1,7–1,8 ms;
+   dinlenmede geçersiz pencere yok.
+3. **ICM-20948 öz-test uyarımı** (simüle, 8 Hz, 12 s): öğren-izle katmanı uyarım açıldıktan 0,28 s sonra CİHAZ
+   ANOMALİSİ alarmı verdi.
+4. **Uyarım kapandı**, cihaz normale döndü.
+
+Çekim günlüğüne göre (`take_171352.*`) 562 pencerenin hiçbiri "sensör geçersiz" değildir; ortalama çıkarım 1,75 ms.
+Video mekanik arıza teşhisi değil, gerçek ICM-20948 verisinin O1'de TIDL ile gerçek zamanlı işlendiğini ve öğren-izle
+katmanının sapmayı yakaladığını gösterir. Ana sinyal öğren-izle katmanının cihaz anomalisidir. Öz-test sırasında İHA
 sınıflandırıcısının satırı "darbe" gösterir: masadaki kartın öz-test sinyali sınıflandırıcının eğitim alanının
 dışındadır, bu yüzden oradaki sınıf etiketi anlamlı değildir ve gerçek darbe tespiti değildir.
-Test verisinin avantaj sağlamadığı: bölme uçuş bazlıdır ve videodaki canlı akış modelin hiç görmediği veridir.
+Test verisinin avantaj sağlamadığı: bölme uçuş bazlıdır (kanıt paneli kartta test ∩ eğitim = ∅, test ∩ doğrulama = ∅
+gösterir) ve videodaki canlı akış modelin hiç görmediği, kartın kendi sensöründen gelen veridir.
+
+Önceki video (2026-12-14, 64 s, <https://youtu.be/DUqiuAoEDVY>) yalnızca tarihçe olarak kalır: kanıt paneli yoktu;
+FIFO kipinde 609 pencerede geçersiz 0, cihaz anomalisi 8 Hz'de 0,29 s, 3 Hz'de 0,28 s sonra
+([2026-12-14 çekim özeti](benchmarks/o1_2026-12-14/OZET.md), `take_193452.*`).
 Ayrıntı: [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md), [docs/SONUCLAR_AYRINTI.md §12](docs/SONUCLAR_AYRINTI.md).
 
 ![Gerçek O1 üzerinde canlı pano: CİHAZ ANOMALİSİ](docs/img/o1_canli_pano_cihaz_anomalisi.jpg)
@@ -312,7 +331,7 @@ Ayrıntı: [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md), [docs/SONUCLAR_AYRINTI.md �
 hareket etmiyor; titreşim yerine sensörün 8 Hz öz-test uyarımı açık (benzetim, ekranda mavi şeritle yazılı) ve
 öğren-izle katmanı bunu CİHAZ ANOMALİSİ olarak işaretliyor. Sağdaki CNN paneli masadaki kart için teşhis değildir.
 Durum makinesindeki SENSÖR GEÇERSİZ, yoklamalı okumadaki zaman boşluğundan (validator: timestamp_gap) gelir; yayımlanan
-video aynı günün FIFO kipindeki son çekimidir ve orada geçersiz pencere yoktur. Makine
+video önce aynı günün FIFO kipindeki son çekimiydi (önceki video); teslim videosu 2026-12-18 çekimidir, ikisinde de geçersiz pencere yoktur. Makine
 kimliği karede gizlendi. Kanıt: [take_183342.txt](benchmarks/o1_2026-12-14/demo_cekim/take_183342.txt) (18:34:00,
 skor 156.9/10.1).*
 

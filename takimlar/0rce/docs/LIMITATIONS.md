@@ -4,10 +4,11 @@
    (TIDL, `basarili`, macro F1 0,9499), TIDL ve CPU gecikmesi, canlı ICM-20948 okuma, öz-test tepkisi, demo provası,
    servis + MAVLink ve 15 dakikalık dayanıklılık testi ölçüldü ([`benchmarks/o1_2026-12-11/`](../benchmarks/o1_2026-12-11/README.md)).
    2026-12-14'te `main`'in temiz klonundan resmî koşu (`basarili`, `commit_disi_degisiklik: false`), 240 s FIFO
-   okuma testi ve demo videosu çekimi yapıldı ([`benchmarks/o1_2026-12-14/`](../benchmarks/o1_2026-12-14/OZET.md)).
+   okuma testi ve önceki demo videosu çekimi yapıldı ([`benchmarks/o1_2026-12-14/`](../benchmarks/o1_2026-12-14/OZET.md));
+   teslim videosu v2 2026-12-18'de çekildi ([`benchmarks/o1_2026-12-18/`](../benchmarks/o1_2026-12-18/OZET.md)).
    Kart masada hareketsizdi ve uzaktaydı: **fiziksel titreşim ya da darbe, gerçek bir İHA üzerinde çalışma ve
    15 dakikadan uzun ısınma etkisi kartta doğrulanmadı**; demo videosu uzaktan erişim kartının ekran kaydıdır
-   (https://youtu.be/DUqiuAoEDVY; [BLOCKERS.md](BLOCKERS.md) B5).
+   (https://youtu.be/hIH9HSZU5as; önceki video https://youtu.be/DUqiuAoEDVY tarihçe; [BLOCKERS.md](BLOCKERS.md) B5).
    Doğruluk ve izleme katmanlarının sayıları (test seti dışındakiler) O1 dışı ortamlardandır. Edge AI paketi
    kartta hazır değildi; oturumda `apt` ile kuruldu ve kart bir kez yeniden başlatıldı. 2026-12-15'te eklenen yazılım
    sensör zinciri (ADR-0023, md. 8) ve TIDL ölçekleme sondaları (ADR-0025, md. 29) aynı gün O1'de birer kez ölçüldü
@@ -198,7 +199,9 @@
    Organizatörün katılımcı WhatsApp grubundaki duyurusu (2026-12-14), uzaktan erişimde fiziksel müdahale gerektiren
    sensör verisinin simülasyonla oluşturulabileceğini ve bunun belirtilmesinin yeterli olduğunu bildirdi; video buna
    göre çekildi (BLOCKERS B9). Duyurunun tarihli ekran görüntüsü henüz repoda yok. Video uzaktan erişim oturumunun
-   ekran kaydıdır; kart fiziksel olarak görünmez.
+   ekran kaydıdır; kart fiziksel olarak görünmez. Teslim videosu v2'de (2026-12-18) uyarımın simüle olduğu ekranda,
+   kanıt panelinde ("SİMÜLE uyarım") ve anlatımda belirtilir; anlatım ve altyazı sonradan eklendi, yalnızca sondaki
+   sessiz kuyruk kırpıldı.
 25. **Olay düzeyinde yanlış alarm ve gecikme takası.** Sağlam test uçuşlarında (117 s) varsayılan ayarla hâlâ 3 yanlış
    alarm bölümü var (eski ayarla 8). Kalıcılık artırıldığı için hafif hasarda (%5) tespit 4,7–4,9 s'ye uzadı.
    Eğitim/doğrulamada seçilen ayarın test gecikmesi seçim verisindekinden kötü (ortanca 2,74 s ↔ 0,80 s). Uçuşlar
@@ -240,9 +243,10 @@
    pencere, geçersiz pencere 0, etkin hız 376,6 Hz, yanlış alarm 0 (`benchmarks/o1_2026-12-14/dayaniklilik_fifo/`).
    Sınırlar: FIFO testi 15 dk değil 240 s sürdü (2026-12-18'de 30 dk FIFO dinlenme koşusu: 0 / 21.093 geçersiz pencere);
    FIFO isteğe bağlı kaldı (2026-12-18'de bir gün varsayılandı, ADR-0034 KALDI ile geri alındı); FIFO + öz-test
-   uyarımı kartta yalnızca bir oturumda (2026-12-14 demo çekimi) çalıştırıldı: 609 pencerede geçersiz 0 (aynı gün `poll`
-   kipli ilk çekimde 236; `benchmarks/o1_2026-12-14/demo_cekim/take_193452.txt`, `take_183342.txt`). Yayımlanan demo
-   videosu bu FIFO çekimidir ([SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §3b). 2026-12-17'de yoklama kipi bir
+   uyarımı kartta iki demo çekiminde çalıştırıldı: 2026-12-14'te 609 pencerede geçersiz 0 (aynı gün `poll`
+   kipli ilk çekimde 236; `benchmarks/o1_2026-12-14/demo_cekim/take_193452.txt`, `take_183342.txt`), 2026-12-18'de
+   562 pencerede geçersiz 0 (`benchmarks/o1_2026-12-18/demo_cekim/take_171352.txt`). Teslim videosu v2 bu 2026-12-18
+   FIFO çekimidir, önceki video 2026-12-14 FIFO çekimiydi; ikisi de kısa çekimdir (2026-12-18 günlüğü 48 s) ([SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §3b). 2026-12-17'de yoklama kipi bir
    kez daha uzun koşuldu: 45,9 dk dinlenme öğren-izle koşusunda 31.640 pencerenin 1.269'u (%4,0) geçersiz, 318
    `SENSOR_INVALID` olayı (sürücü: kayıp 20.246, geç 20.019, yinelenen 66.431) ve ADR-0029 kapısı aynı nedenle K3'te
    KALDI (`benchmarks/o1_2026-12-17/OZET.md`). Bunun üzerine 2026-12-18'de varsayılan `fifo` yapıldı (ADR-0034), ama

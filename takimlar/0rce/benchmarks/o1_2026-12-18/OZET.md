@@ -75,3 +75,19 @@ bash scripts/demo_remote.sh --prepare` ve `--show --auto-stimulus --kanit` ile y
 KALDI sonrası varsayılan `poll`). Kanıt paneli `denetim: TAMAM`; dinlenmede geçersiz pencere 0; uyarım ICM-20948
 öz-testi (SİMÜLE, ekranda ve anlatımda belirtildi); öz-test açıldıktan 0,28 s sonra cihaz anomalisi alarmı, kapanınca
 normale dönüş. Prova çekimleri yayınlanmadı ve arşivlenmedi. Video dosyası ve anlatım sesi depoda değildir.
+
+Yayımlanan video (teslim videosu, v2): <https://youtu.be/hIH9HSZU5as> (YouTube, liste dışı). Uzaktan erişim
+oturumunun ekran kaydıdır; kart fiziksel olarak görüntüde görünmez. Tek kesintisiz çekim; yalnızca anlatım bittikten
+sonraki sessiz kuyruk sondan kırpıldı, aradaki görüntü kurgulanmadı; Türkçe anlatım sesi ve (açılıp kapatılabilen)
+altyazı sonradan eklendi. Önceki video (2026-12-14, 64 s, <https://youtu.be/DUqiuAoEDVY>) yalnızca tarihçedir
+(`benchmarks/o1_2026-12-14/OZET.md`).
+
+| Ölçü (v2 çekimi, `take_171352.*`) | Değer |
+|---|---|
+| Video süresi | 75 s (74.6 s; kural 30–90 s), 2880×1620 |
+| Sıra | kanıt paneli → canlı izleme (FIFO, dinlenme) → öz-test uyarımı (SİMÜLE) → cihaz anomalisi → uyarım kapalı, normale dönüş |
+| Kanıt paneli (`kanit_171331.txt`) | kart T3 Gemstone O1 (device-tree), Edge AI 11.0, model SHA = manifest, TIDL 4/4 dosya, "Offloaded Nodes - 14, Total Nodes - 14", `calistir.py` basarili macro_f1=0.9499 n=480 tidl_aktif=1 (bu kartta, 2026-12-18), test uçuşları eğitim/doğrulama uçuşlarından ayrık, `denetim: TAMAM` |
+| Pencere | 562 pencere, geçersiz 0 (562 / 562 kayıtta kaynak `icm20948-spi+selftest`, okuma kipi `fifo`) |
+| Uyarım | tek uyarım: öz-test square 8 Hz, 12 s |
+| Cihaz anomalisi | uyarım açıldıktan 0.28 s sonra; uyarım kapanınca bitti; dinlenmede cihaz alarmı yok |
+| Ortalama çıkarım (TIDL) | 1.75 ms (ekranda çoğunlukla 1,7–1,8 ms) |

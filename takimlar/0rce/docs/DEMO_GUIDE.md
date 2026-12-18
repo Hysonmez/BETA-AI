@@ -1,8 +1,10 @@
 # Demo videosu rehberi
 
-Son güncelleme: 2026-12-18 (§0.8 v2 planı). Durum: **demo videosu 2026-12-14'te uzaktan erişim kartında çekildi (64 s, tek çekim, okuma kipi `fifo`, geçersiz pencere 0;
-çekim günlüğü [`benchmarks/o1_2026-12-14/demo_cekim/`](../benchmarks/o1_2026-12-14/OZET.md)); YouTube (liste dışı):
-https://youtu.be/DUqiuAoEDVY.** İlk uzaktan erişim
+Son güncelleme: 2026-12-18 (§0.8 v2 planı ve sonucu). Durum: **teslim videosu v2 2026-12-18'de uzaktan erişim kartında
+çekildi (75 s, tek kesintisiz çekim, kanıt paneli `denetim: TAMAM`, okuma kipi `fifo`, 562 pencerede geçersiz 0; çekim
+günlüğü [`benchmarks/o1_2026-12-18/demo_cekim/`](../benchmarks/o1_2026-12-18/OZET.md)); YouTube (liste dışı):
+https://youtu.be/hIH9HSZU5as.** Önceki video (2026-12-14, 64 s, https://youtu.be/DUqiuAoEDVY;
+[`benchmarks/o1_2026-12-14/`](../benchmarks/o1_2026-12-14/OZET.md)) yalnızca tarihçedir. İlk uzaktan erişim
 oturumunda (2026-12-11) otomatik prova ve `demo_remote.sh` + pano gerçek O1'de çalıştı
 ([`benchmarks/o1_2026-12-11/README.md`](../benchmarks/o1_2026-12-11/README.md) §6). Bir sonraki randevu için
 sıra: **§0.0 (oturum kontrol listesi)**; **v2 çekim planı (kanıt paneli, test verisi ayrımı): §0.8**; çekim ayrıntıları §0.1 (zamanlı), §0.3 (`demo_remote.sh --prepare` / `--show --auto-stimulus`), §0.5 (açıklama metni). Forumdaki resmî cevaba
@@ -301,9 +303,10 @@ ve varsayılan ön kayıt gereği `poll`'a geri alındı. **Demo çekimi FIFO'yu
 `demo_remote.sh`, `remote_session.sh` ve kart betikleri okuma kipini kendileri seçmedikçe varsayılanı (`poll`) kullanır.
 **2026-12-14 sonucu:** 240 s TIDL testinde geçersiz pencere 0, etkin hız 376,6 Hz, yanlış alarm 0
 ([`benchmarks/o1_2026-12-14/dayaniklilik_fifo/`](../benchmarks/o1_2026-12-14/OZET.md), [`SENSOR_INTEGRATION.md`](SENSOR_INTEGRATION.md) §3b, S6).
-FIFO + öz-test uyarımı da aynı gün kartta çalıştı: yayımlanan demo çekimi `TINY_AERO_IMU_READ_MODE=fifo` ile yapıldı
-ve 609 pencerede geçersiz 0 verdi (`poll` kipli ilk çekimde 236; tek oturum,
-[`OZET.md`](../benchmarks/o1_2026-12-14/OZET.md)). O gün varsayılan `poll` kaldı; 2026-12-17'de yoklama kipi 45,9 dk
+FIFO + öz-test uyarımı da aynı gün kartta çalıştı: önceki videonun (2026-12-14) çekimi `TINY_AERO_IMU_READ_MODE=fifo` ile yapıldı
+ve 609 pencerede geçersiz 0 verdi (`poll` kipli ilk çekimde 236;
+[`OZET.md`](../benchmarks/o1_2026-12-14/OZET.md)); teslim videosu v2 de (2026-12-18) FIFO açıkça seçilerek çekildi,
+562 pencerede geçersiz 0 ([`OZET.md`](../benchmarks/o1_2026-12-18/OZET.md)). O gün varsayılan `poll` kaldı; 2026-12-17'de yoklama kipi 45,9 dk
 dinlenmede pencerelerin %4,0'ını geçersiz kıldı ([`benchmarks/o1_2026-12-17/OZET.md`](../benchmarks/o1_2026-12-17/OZET.md)),
 bu yüzden 2026-12-18'de varsayılan `fifo` yapıldı ve aynı gün kabul protokolü KALDI'yla geri alındı (yukarıda).
 Testi tekrarlamak için (`--imu-read-mode fifo` gerekir; varsayılan `poll`):
@@ -452,7 +455,7 @@ python3 takimlar/0rce/scripts/sonuc_karsilastir.py --cikti <calistir --cikti kla
 Bu, ön kayıtlı kuralın ilk gerçekten ileriye dönük O1 veri noktasıdır; yalnız aracın yazdırdığı karar ve sayılar
 ADR-0032'nin "Sonuç" bölümüne yazılır. Yalnız bu araç için test setinde ayrıca koşu başlatılmaz.
 
-### 0.8 Demo videosu v2 (2026-12-18 randevusu için plan)
+### 0.8 Demo videosu v2 (2026-12-18 randevusu: plan ve sonuç)
 
 Neden yeni çekim: v1 videosu (2026-12-14) kartı ve canlı çalışmayı gösteriyor, ama test verisinin modele avantaj
 sağlamadığını ekranda göstermiyordu. v2 bunu, çekim başında kartta çalıştırılan bir **kanıt paneliyle** açar
@@ -519,6 +522,18 @@ yumuşak altyazı izi görüntü akışını bit bit aynı bırakır, görüntü
 pano aynı yükseklikte. Terminal penceresinin başlığı nötrdür (kullanıcı adı, SSH takma adı, komut görünmez),
 SSH `-q` ile çalışır (bağlantı kapanırken adres satırı basılmaz) ve kayıt, komut bittiğinde bilgisayarın kabuk
 istemi görünmeden durur.
+
+**Sonuç (2026-12-18):** v2 çekildi ve teslim videosu oldu: https://youtu.be/hIH9HSZU5as (YouTube, liste dışı).
+Uzaktan erişim oturumunun ekran kaydıdır (kart fiziksel olarak görünmez); 75 s (74,6 s), 2880×1620, tek kesintisiz
+çekim; yalnızca anlatım bittikten sonraki sessiz kuyruk sondan kırpıldı, aradaki görüntü kurgulanmadı; Türkçe anlatım
+ve yumuşak altyazı sonradan eklendi. Komutlar: `sudo TINY_AERO_IMU_READ_MODE=fifo bash scripts/demo_remote.sh
+--prepare`, sonra `--show --auto-stimulus --kanit`. Kart kayıtları
+[`benchmarks/o1_2026-12-18/demo_cekim/`](../benchmarks/o1_2026-12-18/OZET.md): kanıt paneli `kanit_171331.txt`
+(`denetim: TAMAM`; resmî `calistir.py` satırı bu randevunun 2026-12-18 koşusundan: `basarili`, macro F1 0,9499, n=480,
+`tidl_aktif=1`; test uçuşları eğitim/doğrulama uçuşlarından ayrık), çekim `take_171352.*`: 562 pencerede geçersiz 0,
+ortalama çıkarım 1,75 ms (ekranda çoğunlukla 1,7–1,8 ms), tek uyarım (öz-test, 8 Hz, 12 s, SİMÜLE; ekranda ve
+anlatımda belirtildi), cihaz anomalisi uyarım açıldıktan 0,28 s sonra, uyarım kapanınca normale dönüş. Prova
+çekimleri yayınlanmadı ve arşivlenmedi.
 
 ## 1. Kurallar
 

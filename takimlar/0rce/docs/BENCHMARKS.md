@@ -156,11 +156,11 @@ CPU payı %29,5 ↔ %29,6 çıktı; yalıtılmış p99 üstünlüğü canlı hat
 neden önemli?".
 
 **Demo videosu çekimleri** (`demo_cekim/`, özet `OZET.md`): arka uç TIDL, kaynak `icm20948-spi+selftest`, uyarım
-öz-testtir (simüle). Yayımlanan video son çekimdir (`take_193452.*`, okuma kipi `fifo`; öz-test oranı ivme 478,5 /
+öz-testtir (simüle). Önceki video (2026-12-14, https://youtu.be/DUqiuAoEDVY; şimdi tarihçe) bu günün son çekimiydi (`take_193452.*`, okuma kipi `fifo`; öz-test oranı ivme 478,5 /
 jiroskop 1709,9): 609 pencerede geçersiz 0; cihaz anomalisi 8 Hz uyarımda 0,29 s, 3 Hz'de 0,28 s sonra başladı ve her
 uyarım kapanınca bitti; dinlenmede cihaz alarmı yok; ortalama çıkarım 1,79 ms; video 64 s. Aynı gün ilk çekim
 (`take_183342.*`) `poll` kipindeydi (o sırada öz-test uyarımı yalnızca bu kipte çalışıyordu): 609 pencerenin 236'sı
-"sensör geçersiz", cihaz anomalisi 0,87 / 1,02 s sonra, ortalama çıkarım 1,92 ms. FIFO + öz-test tek oturumda sınandı.
+"sensör geçersiz", cihaz anomalisi 0,87 / 1,02 s sonra, ortalama çıkarım 1,92 ms. Teslim videosu 2026-12-18 çekimidir (aşağıda).
 
 ## O1 oturumu 2026-12-17 (`benchmarks/o1_2026-12-17/`)
 
@@ -200,6 +200,12 @@ model SHA'ları eşleşiyor; `resmi_calistir/karsilastirma.txt`; aynı akşam ik
 kayıtlı kanıt): 2026-12-17 `poll` 45,9 dk'da %4,0 geçersiz pencere ve 318 `SENSOR_INVALID`; 2026-12-18 `fifo` 30 dk'da
 0 ve 0. Yani geri alınan kip aynı protokolü daha geniş farkla geçemez (ADR-0034 Ek not 3); 30 dk'lık FIFO koşusu
 kartta şimdiye kadarki en güçlü dinlenme kanıtıdır.
+
+**Teslim demo videosu v2 çekimi** (`demo_cekim/`; video https://youtu.be/hIH9HSZU5as, 75 s): FIFO açıkça seçildi
+(`TINY_AERO_IMU_READ_MODE=fifo`), arka uç TIDL, kaynak `icm20948-spi+selftest`. Kanıt paneli (`kanit_171331.txt`)
+`denetim: TAMAM`. Çekim `take_171352.*`: 562 pencerede geçersiz 0; tek uyarım öz-test 8 Hz, 12 s (simüle); cihaz
+anomalisi uyarım açıldıktan 0,28 s sonra, uyarım kapanınca bitti; çıkarım ort. / p95 / p99 1,75 / 1,89 / 2,00 ms,
+uçtan uca p99 36,5 ms, tepe RSS 59,2 MB.
 
 ## Ön kayıtlı ek çalışmalar (2026-12-15)
 

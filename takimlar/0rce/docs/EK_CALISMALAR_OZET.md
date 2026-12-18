@@ -22,7 +22,7 @@ zinciri v2 (ADR-0027) kart denetimini geçmedi. Hepsi: [docs/LIMITATIONS.md](LIM
   (1,56 ↔ 6,24 ms; boşta tersine 3,23 ↔ 1,15 ms) ve çağrı başına daha az süreç CPU'su harcadı (0,73 ↔ 1,11 ms);
   hız kazancı iddiası değildir.
 - **Sınırlar açık:** darbe sınıfı yarı sentetik, başka bir drone'a eğitimsiz aktarım başarısız, demo videosu
-  uzaktan erişim kartının ekran kaydıdır ([YouTube](https://youtu.be/DUqiuAoEDVY)); hepsi README'de ve [docs/LIMITATIONS.md](LIMITATIONS.md) içinde yazılı.
+  uzaktan erişim kartının ekran kaydıdır ([YouTube, teslim videosu v2, 2026-12-18](https://youtu.be/hIH9HSZU5as); kart fiziksel olarak görünmez, uyarım simüle öz-testtir); hepsi README'de ve [docs/LIMITATIONS.md](LIMITATIONS.md) içinde yazılı.
 - **Sekiz ön kayıtlı ek çalışma (2026-12-15):** eğitim süzgecini yazılımda kopyalayan sensör zinciri öykünmede gerçek
   veri F1'ini (2 sınıf) 0,79'dan 0,90'a çıkardı (tutarlılık denetimi), ama O1'deki kart denetimini geçmedi
   (600 s'de 3 FIFO sıfırlaması + 1 okuma hatası; süreç CPU'su %68,2 ↔ `dlpf` %31,6); varsayılan `dlpf` kaldı

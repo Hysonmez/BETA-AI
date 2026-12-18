@@ -191,8 +191,9 @@ testiyle aynı betikle karşılaştırıldı (`karsilastirma.json`):
 Konsolda FIFO kipinin kullanıldığı doğrulandı. Yapılmayanlar: test 15 dk değil 240 s sürdü; kısa
 `record --imu-read-mode fifo` ile eksen/işaret karşılaştırması bu oturumda kayıtlı değil. Bu test sırasında öz-test
 uyarımı henüz yalnızca `poll` kipinde çalışıyordu; FIFO desteği sonradan eklendi ve aynı gün demo çekiminde kartta
-çalıştı (§3b "Öz-test"). Yayımlanan demo videosu bu FIFO çekimidir (609 pencerede geçersiz 0; `poll` kipli ilk
-çekimde 236). Sonuç tek oturumluk olduğu ve 15 dk FIFO testi yapılmadığı için o gün varsayılan `fifo` yapılmadı, `poll`
+çalıştı (§3b "Öz-test"). Önceki demo videosu (2026-12-14) bu FIFO çekimiydi (609 pencerede geçersiz 0; `poll` kipli ilk
+çekimde 236); teslim videosu v2 (2026-12-18) de FIFO açıkça seçilerek çekildi (562 pencerede geçersiz 0;
+`benchmarks/o1_2026-12-18/OZET.md`). Sonuç tek oturumluk olduğu ve 15 dk FIFO testi yapılmadığı için o gün varsayılan `fifo` yapılmadı, `poll`
 kaldı. 2026-12-18'de, 2026-12-17 oturumundaki yoklama kipi bulgularından sonra varsayılan `fifo` yapıldı
 ([ADR-0034](adr/0034-fifo-default-read-mode.md)); kart kabul protokolü aynı gün KALDI ve varsayılan `poll`'a geri
 alındı (yukarıdaki not).
