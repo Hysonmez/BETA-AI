@@ -34,11 +34,20 @@ def main() -> None:
         prefer_tidl=True,
     )
 
-    cap = cv2.VideoCapture(0, cv2.CAP_DSHOW if sys.platform == "win32" else cv2.CAP_ANY)
+    source_arg = sys.argv[1] if len(sys.argv) > 1 else "0"
+    if source_arg.isdigit():
+        cam_idx = int(source_arg)
+        cap = cv2.VideoCapture(cam_idx, cv2.CAP_DSHOW if sys.platform == "win32" else cv2.CAP_ANY)
+        if not cap.isOpened():
+            cap = cv2.VideoCapture(cam_idx)
+    else:
+        cap = cv2.VideoCapture(source_arg)
+
     if not cap.isOpened():
-        cap = cv2.VideoCapture(0)
-    if not cap.isOpened():
-        raise RuntimeError("Laptop kamerasi (index 0) acilamadi! Baska bir uygulama kamerayi kullaniyor olabilir.")
+        raise RuntimeError(
+            f"Kamera acilamadi ({source_arg})! Telefon icin DroidCam/Iriun aciksa 1 veya 2 deneyin "
+            "ya da IP Webcam adresini (http://192.168.x.x:8080/video) girin."
+        )
 
     cap.set(cv2.CAP_PROP_FRAME_WIDTH, 960)
     cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 540)

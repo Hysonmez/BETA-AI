@@ -33,7 +33,7 @@ sudo python3 olcum/calistir.py --takim kok-mergen
 
 - **Mimari:** 3 katmanlı uç boru hattı:
   1. *Hedef Tespiti (opsiyonel 1. aşama):* YOLOv8-Nano ONNX (640×640, saf NumPy + OpenCV NMS)
-  2. *Bağlam Duyarlı Maket Ayrıştırıcı (2. aşama):* TIDL-uyumlu MobileNetV3-Small (`Hardswish -> ReLU`, `Hardsigmoid -> Sigmoid`), sabit `batch=1`, giriş `224×224`, %30 çevre payı (Context Padding), 4 sınıf (`real_sam`, `decoy_sam`, `real_jet`, `decoy_jet`)
+  2. *Bağlam Duyarlı Maket Ayrıştırıcı (2. aşama):* TI AM67A NPU (`TIDLExecutionProvider`) ile %100 doğal uyumlu **ResNet18** (`Conv2d`, `BatchNorm2d`, `ReLU`, `MaxPool2d`, `GlobalAveragePooling`, `Add`, `Linear`), sabit `batch=1`, giriş `224×224`, %30 çevre payı (Context Padding), 4 sınıf (`real_sam`, `decoy_sam`, `real_jet`, `decoy_jet`)
   3. *2-Kare Paralaks Doğrulaması (3. aşama):* OpenCV ORB/AKAZE + RANSAC homografi ile gölgesiz havalarda 2B boyalı maket tespiti (`2D_FLAT_DECOY_SUSPECT` / `3D_STRUCTURE_CONFIRMED`)
 - **Model biçimi:** ONNX (opset=12, sabit batch=1)
 - **Model dosyaları:** `model/decoy_classifier.onnx` (50 MB altında olduğundan doğrudan `model/` klasöründe barındırılır)
@@ -43,22 +43,22 @@ sudo python3 olcum/calistir.py --takim kok-mergen
 - **Test verisi:** `test-seti/goruntuler/<sinif_adi>/` ve `test-seti/siniflar.txt` biçimindedir. Eğitim (train) ve artırma (augmentation) aşamalarında hiç kullanılmayan ayrılmış doğrulama/test örneklerinden oluşur.
 - **Eğitim süreci:** `src/train_classifier.py` ile transfer öğrenme (ImageNet ön ağırlıkları, AdamW, CosineAnnealingLR, label smoothing=0.05). En yüksek `f1_macro` ağırlığı `opset=12` ile `model/decoy_classifier.onnx` olarak dışa aktarılır.
 - **Hızlandırıcıya derleme:** ONNXRuntime `TIDLExecutionProvider` ile TI Edge AI SDK 11.0 araç zinciri kullanılarak AM67A NPU (C7x/MMA) için derlenir (`model/decoy_classifier_tidl_artifacts/`). Derlenmiş artefaktlar yoksa motor otomatik olarak `CPUExecutionProvider` yedeğine düşer.
-- **Hızlandırıcıda / CPU'da çalışan kısım:** MobileNetV3-Small omurgasındaki tüm `Conv2d`, `BatchNorm2d`, `ReLU`, `GlobalAveragePooling`, `Sigmoid` ve `Linear` katmanları NPU'da (`TIDLExecutionProvider`) çalışır. Görüntü ön işleme (%30 context padding, resize, normalizasyon), softmax sonrası karar mantığı ve 3. aşama OpenCV ORB+RANSAC paralaks hesabı CPU üzerinde çalışır.
-- **Hazır model kullanıldıysa:** `torchvision` MobileNetV3-Small ImageNet1K_V1 ön ağırlıkları (BSD-3-Clause); isteğe bağlı 1. aşama YOLOv8-Nano (AGPL-3.0, Ultralytics).
+- **Hızlandırıcıda / CPU'da çalışan kısım:** ResNet18 omurgasındaki tüm `Conv2d`, `BatchNorm2d`, `ReLU`, `MaxPool2d`, `Add`, `GlobalAveragePooling` ve `Linear` katmanları NPU'da (`TIDLExecutionProvider`) çalışır. Görüntü ön işleme (%30 context padding, resize, normalizasyon), softmax sonrası karar mantığı, zamansal EMA yumuşatma ve 3. aşama OpenCV ORB+RANSAC paralaks hesabı CPU üzerinde çalışır.
+- **Hazır model kullanıldıysa:** `torchvision` ResNet18 ImageNet1K_V1 ön ağırlıkları (BSD-3-Clause); isteğe bağlı 1. aşama YOLOv8-Nano (AGPL-3.0, Ultralytics).
 
 ## Sonuçlar
 
-`src/evaluate.py` (`degerlendir.sh` üzerinden çağrılan offline boru hattı) ile 48 bağımsız test örneği (`test-seti/`) üzerinde elde edilen ön doğrulama sonuçları (`CPUExecutionProvider`; T3 Gemstone O1 `TIDLExecutionProvider` NPU ölçümleri kart erişimiyle güncellenecektir):
+`src/evaluate.py` (`degerlendir.sh` üzerinden çağrılan offline boru hattı) ile 48 bağımsız test örneği (`test-seti/`) üzerinde elde edilen ön doğrulama sonuçları (`CPUExecutionProvider`; T3 Gemstone O1 `TIDLExecutionProvider` NPU ölçümleri kart testiyle güncellenecektir):
 
 | Metrik | Değer |
 |---|---|
-| `f1_macro` | `0.7450` |
-| `accuracy` (ek metrik) | `0.7500` |
-| `decoy_recall` (ek metrik) | `0.9167` |
-| FPS (lokal CPU ön ölçüm) | `257.57` |
-| Gecikme ortalama / p95 (ms) | `3.88 / 6.26` |
+| `f1_macro` | `0.8027` |
+| `accuracy` (ek metrik) | `0.8125` |
+| `decoy_recall` (ek metrik) | `0.8750` |
+| FPS (lokal CPU ön ölçüm) | `78.73` |
+| Gecikme ortalama / p95 (ms) | `12.70 / 15.75` |
 
-Model boyutu `5.81 MB` (`model/decoy_classifier.onnx`, opset=12, sabit `batch=1`). TIDLExecutionProvider (NPU) ve CPUExecutionProvider karşılaştırması, T3 Gemstone O1 kart testlerinin ardından bu bölüme eklenecektir.
+Model boyutu `42.63 MB` (`model/decoy_classifier.onnx`, ResNet18, opset=12, sabit `batch=1`). TIDLExecutionProvider (NPU) ve CPUExecutionProvider karşılaştırması, T3 Gemstone O1 kart testlerinin ardından bu bölüme eklenecektir.
 
 ## Demo videosu
 

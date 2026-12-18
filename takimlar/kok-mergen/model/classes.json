@@ -1,4 +1,5 @@
 {
+  "backbone": "resnet18",
   "classes": [
     "real_sam",
     "decoy_sam",
@@ -18,9 +19,9 @@
   ],
   "opset": 12,
   "best_val_metrics": {
-    "accuracy": 0.8125,
-    "f1_macro": 0.809,
+    "accuracy": 0.825,
+    "f1_macro": 0.8217,
     "decoy_recall": 0.8235
   },
-  "sha256": "423ca789a5ddcc365f9ad4156341ff06fc3660b3a61563f93f1b49da36d1cec6"
+  "sha256": "e2453bdae727e4028473b601516e4dac57ef6b83ed40d958d37b25ea2c998298"
 }
