@@ -49,17 +49,19 @@ def locate(z):
 
 
 class CNN:
+    filename = "aquanet.onnx"
+    prefix = ""
     def __init__(self,mode):
         if mode not in ('cpu','tidl8','tidl16'):
             raise ValueError('Bilinmeyen motor')
         self.mode=mode
         self.calls=0
         self.ms=0.
-        self.path=ROOT/'model/aquanet.onnx'
+        self.path=ROOT/'model'/self.filename
         providers=['CPUExecutionProvider']
         opts=[{}]
         if mode!='cpu':
-            art=ROOT/'model'/mode
+            art=ROOT/'model'/(self.prefix+mode)
             if 'TIDLExecutionProvider' not in ort.get_available_providers() or not (art/'subgraph_0_tidl_net.bin').is_file():
                 raise RuntimeError('TIDL sağlayıcısı veya model dosyaları yok. CPU için AQUA_MOTOR=cpu seçin.')
             providers.insert(0,'TIDLExecutionProvider')

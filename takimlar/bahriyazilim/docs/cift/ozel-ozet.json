@@ -1,0 +1,117 @@
+{
+  "a1": {
+    "optik": {
+      "kare": 257,
+      "okuma": 0,
+      "ilk_on_uyari_sn": null,
+      "ilk_esik_sn": null,
+      "ag_duzeltmesi": 0
+    },
+    "v59": {
+      "kare": 257,
+      "okuma": 0,
+      "ilk_on_uyari_sn": null,
+      "ilk_esik_sn": null,
+      "ag_duzeltmesi": 0
+    },
+    "cift": {
+      "kare": 257,
+      "okuma": 0,
+      "ilk_on_uyari_sn": null,
+      "ilk_esik_sn": null,
+      "ag_duzeltmesi": 20
+    }
+  },
+  "a2": {
+    "optik": {
+      "kare": 501,
+      "okuma": 441,
+      "ilk_on_uyari_sn": 62.8,
+      "ilk_esik_sn": 77.6,
+      "ag_duzeltmesi": 0
+    },
+    "v59": {
+      "kare": 501,
+      "okuma": 441,
+      "ilk_on_uyari_sn": 62.8,
+      "ilk_esik_sn": 78.0,
+      "ag_duzeltmesi": 0
+    },
+    "cift": {
+      "kare": 501,
+      "okuma": 444,
+      "ilk_on_uyari_sn": 62.6,
+      "ilk_esik_sn": 77.6,
+      "ag_duzeltmesi": 442
+    }
+  },
+  "a3": {
+    "optik": {
+      "kare": 446,
+      "okuma": 355,
+      "ilk_on_uyari_sn": 53.4,
+      "ilk_esik_sn": 66.6,
+      "ag_duzeltmesi": 0
+    },
+    "v59": {
+      "kare": 446,
+      "okuma": 358,
+      "ilk_on_uyari_sn": 53.4,
+      "ilk_esik_sn": 63.6,
+      "ag_duzeltmesi": 0
+    },
+    "cift": {
+      "kare": 446,
+      "okuma": 363,
+      "ilk_on_uyari_sn": 52.4,
+      "ilk_esik_sn": 63.8,
+      "ag_duzeltmesi": 352
+    }
+  },
+  "b1": {
+    "optik": {
+      "kare": 303,
+      "okuma": 299,
+      "ilk_on_uyari_sn": 50.6,
+      "ilk_esik_sn": 59.0,
+      "ag_duzeltmesi": 0
+    },
+    "v59": {
+      "kare": 303,
+      "okuma": 299,
+      "ilk_on_uyari_sn": 50.4,
+      "ilk_esik_sn": 58.8,
+      "ag_duzeltmesi": 0
+    },
+    "cift": {
+      "kare": 303,
+      "okuma": 299,
+      "ilk_on_uyari_sn": 50.6,
+      "ilk_esik_sn": 58.4,
+      "ag_duzeltmesi": 301
+    }
+  },
+  "b2": {
+    "optik": {
+      "kare": 188,
+      "okuma": 185,
+      "ilk_on_uyari_sn": 28.6,
+      "ilk_esik_sn": 36.8,
+      "ag_duzeltmesi": 0
+    },
+    "v59": {
+      "kare": 188,
+      "okuma": 185,
+      "ilk_on_uyari_sn": 28.6,
+      "ilk_esik_sn": 36.8,
+      "ag_duzeltmesi": 0
+    },
+    "cift": {
+      "kare": 188,
+      "okuma": 185,
+      "ilk_on_uyari_sn": 28.6,
+      "ilk_esik_sn": 36.4,
+      "ag_duzeltmesi": 187
+    }
+  }
+}

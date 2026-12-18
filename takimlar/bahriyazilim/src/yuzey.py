@@ -164,9 +164,11 @@ class Surface:
             raise ReferenceError('Akış veya ölçek değişti. Referansı yeniden al.')
         self.last=t
         image, g = self.view.align(grid(rgb))
-        z = model.infer(tensor(image))
-        cues = self.view.evidence(g,z)
         self.info = dict(dx=self.view.dx,dy=self.view.dy,desen=self.view.dotted)
+        if hasattr(model, 'compare_view'):
+            cues = model.compare_view(self, g)
+        else:
+            cues = self.view.evidence(g, model.infer(tensor(image)))
         if cues is None:
             self.pending.clear()
             return None,0.,'Arka plan değişti'
@@ -189,6 +191,8 @@ class Surface:
         strength=score[window]**2
         row=float((ROWS[window]*strength).sum()/strength.sum())
         row = self.refine(g, row)
+        if hasattr(model, 'compare_view'):
+            row = model.fuse(row, cnn, score[i], self.info)
         # Strong dry landmarks above a candidate must survive. A moving
         # sign or a replaced background must not seed a new track.
         if not history and not self.view.dotted:

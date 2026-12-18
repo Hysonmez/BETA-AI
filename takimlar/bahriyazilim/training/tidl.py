@@ -3,9 +3,12 @@ import os,sys
 from pathlib import Path
 import numpy as np
 import onnxruntime as ort
-from cnn import samples
+if '--cift' in sys.argv:
+    from cift_egit import samples
+else:
+    from cnn import samples
 root=Path(__file__).resolve().parents[1]
-net=str(root/'model/aquanet.onnx')
+net=str(root/'model'/('cift.onnx' if '--cift' in sys.argv else 'aquanet.onnx'))
 art=Path(sys.argv[1]).resolve()
 
 bits=int(sys.argv[2])

@@ -5,6 +5,7 @@ from urllib.parse import urlsplit
 import json
 from contextlib import ExitStack
 from telemetri import Feed
+from cift import PairNet
 import threading
 import argparse
 import time
@@ -90,12 +91,24 @@ class Handler(BaseHTTPRequestHandler):
             cycles = cfg.get('cycles', False)
             if not isinstance(cycles, bool):
                 raise ValueError('Döngü seçimi geçersiz')
-            key = (int(cfg['id']),span,limit,source,method,cycles)
+            paired = cfg.get('paired', False)
+            if not isinstance(paired, bool) or (paired and method not in ('v5','v51','v57')):
+                raise ValueError('Çift görüntü modeli için başlangıç referansı gerekli')
+            key = (int(cfg['id']),span,limit,source,method,cycles,paired)
             raw = np.frombuffer(self.rfile.read(size),dtype=np.uint8)
             rgb = raw.reshape(192,160,3) if size == SMALL else raw.reshape(288,320,4)[:,:,:3]
             with self.server.lock:
                 start = time.perf_counter()
                 model=self.server.detector
+                if paired:
+                    if model.mode not in ('cpu', 'tidl8'):
+                        raise ValueError('Çift görüntü modeli CPU veya TIDL8 ile çalışır')
+                    if getattr(self.server, 'paired', None) is None:
+                        try:
+                            self.server.paired = PairNet(model.mode)
+                        except Exception as exc:
+                            raise ReferenceError('Çift görüntü modeli yüklenemedi. Motoru ve dosyaları kontrol et.') from exc
+                    model = self.server.paired
                 streams = self.server.streams
                 if phase != 'off' and not hasattr(model, 'infer'):
                     raise ReferenceError('Referans için CPU veya TIDL motoru seç.')
@@ -149,6 +162,9 @@ class Handler(BaseHTTPRequestHandler):
                 r.update(ms=round((time.perf_counter()-start)*1000,2),
                          cnn_ms=None if problem or collecting else model.ms,motor=model.mode,
                          health=problem,bytes=size)
+                r['paired'] = paired
+                if paired:
+                    r['pair_calls'] = model.calls
                 r['conditional'] = track.conditional
                 r['latched'] = track.latch
                 feed = getattr(self.server, 'feed', None)

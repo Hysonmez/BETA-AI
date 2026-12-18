@@ -1,0 +1,27 @@
+{
+  "environment": "TI x86 simulator",
+  "calls": 349,
+  "metrics": {
+    "olcum": 349,
+    "okuma": 330,
+    "etiket": 42,
+    "etikette_okuma": 42,
+    "isabet_05cm": 42,
+    "isabet_03cm": 41,
+    "mae_cm": 0.1135,
+    "p95_cm": 0.2579,
+    "duraklama_kare": 51,
+    "duraklamada_uyari": 0,
+    "duzeltme_kare": 16,
+    "ilk_on_uyari_sn": 41.6,
+    "ilk_esik_sn": 50.4,
+    "on_uyari_avansi_sn": [
+      7.4,
+      9.4
+    ],
+    "esik_gecikmesi_sn": [
+      -0.6,
+      1.4
+    ]
+  }
+}

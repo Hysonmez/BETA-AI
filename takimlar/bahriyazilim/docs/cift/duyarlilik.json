@@ -1,0 +1,172 @@
+{
+  "yapay_ham": {
+    "su": 214,
+    "isabet": 203,
+    "kuru": 86,
+    "kuru_aday": 25
+  },
+  "karisik": [
+    {
+      "tohum": 0,
+      "mae": 0.1174,
+      "isabet": 42,
+      "esik": 54.0,
+      "okuma": 326,
+      "uyari": 40.0
+    },
+    {
+      "tohum": 1,
+      "mae": 0.1171,
+      "isabet": 42,
+      "esik": 53.6,
+      "okuma": 326,
+      "uyari": 40.0
+    },
+    {
+      "tohum": 2,
+      "mae": 0.1205,
+      "isabet": 42,
+      "esik": 53.8,
+      "okuma": 324,
+      "uyari": 40.0
+    },
+    {
+      "tohum": 3,
+      "mae": 0.119,
+      "isabet": 42,
+      "esik": 53.6,
+      "okuma": 326,
+      "uyari": 40.0
+    },
+    {
+      "tohum": 4,
+      "mae": 0.1169,
+      "isabet": 42,
+      "esik": 53.8,
+      "okuma": 327,
+      "uyari": 40.0
+    },
+    {
+      "tohum": 5,
+      "mae": 0.1248,
+      "isabet": 42,
+      "esik": 53.6,
+      "okuma": 326,
+      "uyari": 40.0
+    },
+    {
+      "tohum": 6,
+      "mae": 0.1172,
+      "isabet": 42,
+      "esik": 53.4,
+      "okuma": 325,
+      "uyari": 40.0
+    },
+    {
+      "tohum": 7,
+      "mae": 0.1142,
+      "isabet": 42,
+      "esik": 53.6,
+      "okuma": 326,
+      "uyari": 40.0
+    },
+    {
+      "tohum": 8,
+      "mae": 0.1241,
+      "isabet": 42,
+      "esik": 53.4,
+      "okuma": 326,
+      "uyari": 40.0
+    },
+    {
+      "tohum": 9,
+      "mae": 0.1173,
+      "isabet": 42,
+      "esik": 53.6,
+      "okuma": 326,
+      "uyari": 40.0
+    },
+    {
+      "tohum": 10,
+      "mae": 0.117,
+      "isabet": 42,
+      "esik": 53.4,
+      "okuma": 325,
+      "uyari": 40.0
+    },
+    {
+      "tohum": 11,
+      "mae": 0.1188,
+      "isabet": 42,
+      "esik": 50.8,
+      "okuma": 326,
+      "uyari": 40.0
+    },
+    {
+      "tohum": 12,
+      "mae": 0.1153,
+      "isabet": 42,
+      "esik": 53.4,
+      "okuma": 327,
+      "uyari": 40.0
+    },
+    {
+      "tohum": 13,
+      "mae": 0.1189,
+      "isabet": 42,
+      "esik": 53.6,
+      "okuma": 324,
+      "uyari": 40.0
+    },
+    {
+      "tohum": 14,
+      "mae": 0.1213,
+      "isabet": 42,
+      "esik": 52.8,
+      "okuma": 325,
+      "uyari": 40.0
+    },
+    {
+      "tohum": 15,
+      "mae": 0.123,
+      "isabet": 42,
+      "esik": 53.2,
+      "okuma": 325,
+      "uyari": 40.0
+    },
+    {
+      "tohum": 16,
+      "mae": 0.1187,
+      "isabet": 42,
+      "esik": 53.4,
+      "okuma": 325,
+      "uyari": 40.0
+    },
+    {
+      "tohum": 17,
+      "mae": 0.1226,
+      "isabet": 42,
+      "esik": 53.2,
+      "okuma": 325,
+      "uyari": 40.0
+    },
+    {
+      "tohum": 18,
+      "mae": 0.1136,
+      "isabet": 42,
+      "esik": 53.6,
+      "okuma": 325,
+      "uyari": 40.0
+    },
+    {
+      "tohum": 19,
+      "mae": 0.1168,
+      "isabet": 42,
+      "esik": 53.8,
+      "okuma": 327,
+      "uyari": 40.0
+    }
+  ],
+  "medyan_mae": 0.11805,
+  "medyan_esik": 53.6
+}

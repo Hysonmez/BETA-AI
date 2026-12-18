@@ -1,0 +1,739 @@
+{
+  "bulanık": {
+    "motor": "cpu",
+    "baslangic": "hizli",
+    "dongu": false,
+    "model_sha256": {
+      "v59": "f039a2d7380adcee5dae473ceacc777cf51d93397a55e2fa087c8ae94199cba5",
+      "cift": "ed7b1e959a83cc06860b4ecc7f103655dc60d7d11f700f9a1c8887a5c4feadac"
+    },
+    "girdi_sha256": "5f9741bc7747976e68e571d641ba0237e46e2027f96df6889db47a1ac2fd8511",
+    "olcek": 15.0,
+    "esik": 12.0,
+    "sonuclar": {
+      "optik": {
+        "kare": 349,
+        "okuma": 324,
+        "ilk_on_uyari_sn": 40.0,
+        "ilk_esik_sn": 50.6,
+        "ag_duzeltmesi": 0,
+        "olcum": 349,
+        "etiket": 42,
+        "etikette_okuma": 42,
+        "isabet_05cm": 42,
+        "isabet_03cm": 39,
+        "mae_cm": 0.1223,
+        "p95_cm": 0.3037,
+        "duraklama_kare": 51,
+        "duraklamada_uyari": 0,
+        "duzeltme_kare": 12,
+        "on_uyari_avansi_sn": [
+          9.0,
+          11.0
+        ],
+        "esik_gecikmesi_sn": [
+          -0.4,
+          1.6
+        ]
+      },
+      "v59": {
+        "kare": 349,
+        "okuma": 322,
+        "ilk_on_uyari_sn": 40.0,
+        "ilk_esik_sn": 50.8,
+        "ag_duzeltmesi": 0,
+        "olcum": 349,
+        "etiket": 42,
+        "etikette_okuma": 42,
+        "isabet_05cm": 42,
+        "isabet_03cm": 39,
+        "mae_cm": 0.1293,
+        "p95_cm": 0.3036,
+        "duraklama_kare": 51,
+        "duraklamada_uyari": 0,
+        "duzeltme_kare": 12,
+        "on_uyari_avansi_sn": [
+          9.0,
+          11.0
+        ],
+        "esik_gecikmesi_sn": [
+          -0.2,
+          1.8
+        ]
+      },
+      "cift": {
+        "kare": 349,
+        "okuma": 325,
+        "ilk_on_uyari_sn": 40.0,
+        "ilk_esik_sn": 50.6,
+        "ag_duzeltmesi": 300,
+        "olcum": 349,
+        "etiket": 42,
+        "etikette_okuma": 42,
+        "isabet_05cm": 42,
+        "isabet_03cm": 40,
+        "mae_cm": 0.1122,
+        "p95_cm": 0.2823,
+        "duraklama_kare": 51,
+        "duraklamada_uyari": 0,
+        "duzeltme_kare": 12,
+        "on_uyari_avansi_sn": [
+          9.0,
+          11.0
+        ],
+        "esik_gecikmesi_sn": [
+          -0.4,
+          1.6
+        ]
+      }
+    }
+  },
+  "isik+": {
+    "motor": "cpu",
+    "baslangic": "hizli",
+    "dongu": false,
+    "model_sha256": {
+      "v59": "f039a2d7380adcee5dae473ceacc777cf51d93397a55e2fa087c8ae94199cba5",
+      "cift": "ed7b1e959a83cc06860b4ecc7f103655dc60d7d11f700f9a1c8887a5c4feadac"
+    },
+    "girdi_sha256": "471f6657e008e9e0f281e56a10403909bf8e1e5d0a5fea5a46843a8aaffe47b1",
+    "olcek": 15.0,
+    "esik": 12.0,
+    "sonuclar": {
+      "optik": {
+        "kare": 349,
+        "okuma": 323,
+        "ilk_on_uyari_sn": 40.0,
+        "ilk_esik_sn": 53.6,
+        "ag_duzeltmesi": 0,
+        "olcum": 349,
+        "etiket": 42,
+        "etikette_okuma": 42,
+        "isabet_05cm": 42,
+        "isabet_03cm": 39,
+        "mae_cm": 0.1289,
+        "p95_cm": 0.3084,
+        "duraklama_kare": 51,
+        "duraklamada_uyari": 0,
+        "duzeltme_kare": 16,
+        "on_uyari_avansi_sn": [
+          9.0,
+          11.0
+        ],
+        "esik_gecikmesi_sn": [
+          2.6,
+          4.6
+        ]
+      },
+      "v59": {
+        "kare": 349,
+        "okuma": 323,
+        "ilk_on_uyari_sn": 40.0,
+        "ilk_esik_sn": 53.6,
+        "ag_duzeltmesi": 0,
+        "olcum": 349,
+        "etiket": 42,
+        "etikette_okuma": 42,
+        "isabet_05cm": 42,
+        "isabet_03cm": 39,
+        "mae_cm": 0.1383,
+        "p95_cm": 0.3092,
+        "duraklama_kare": 51,
+        "duraklamada_uyari": 0,
+        "duzeltme_kare": 16,
+        "on_uyari_avansi_sn": [
+          9.0,
+          11.0
+        ],
+        "esik_gecikmesi_sn": [
+          2.6,
+          4.6
+        ]
+      },
+      "cift": {
+        "kare": 349,
+        "okuma": 330,
+        "ilk_on_uyari_sn": 41.6,
+        "ilk_esik_sn": 50.0,
+        "ag_duzeltmesi": 311,
+        "olcum": 349,
+        "etiket": 42,
+        "etikette_okuma": 42,
+        "isabet_05cm": 42,
+        "isabet_03cm": 41,
+        "mae_cm": 0.1165,
+        "p95_cm": 0.256,
+        "duraklama_kare": 51,
+        "duraklamada_uyari": 0,
+        "duzeltme_kare": 16,
+        "on_uyari_avansi_sn": [
+          7.4,
+          9.4
+        ],
+        "esik_gecikmesi_sn": [
+          -1.0,
+          1.0
+        ]
+      }
+    }
+  },
+  "isik-": {
+    "motor": "cpu",
+    "baslangic": "hizli",
+    "dongu": false,
+    "model_sha256": {
+      "v59": "f039a2d7380adcee5dae473ceacc777cf51d93397a55e2fa087c8ae94199cba5",
+      "cift": "ed7b1e959a83cc06860b4ecc7f103655dc60d7d11f700f9a1c8887a5c4feadac"
+    },
+    "girdi_sha256": "8f1e3fe8c0d9cce5e47e069f43e1ee37fa792a81e0bbba61a686bc20592f2a04",
+    "olcek": 15.0,
+    "esik": 12.0,
+    "sonuclar": {
+      "optik": {
+        "kare": 349,
+        "okuma": 323,
+        "ilk_on_uyari_sn": 40.0,
+        "ilk_esik_sn": 53.6,
+        "ag_duzeltmesi": 0,
+        "olcum": 349,
+        "etiket": 42,
+        "etikette_okuma": 42,
+        "isabet_05cm": 39,
+        "isabet_03cm": 35,
+        "mae_cm": 0.1749,
+        "p95_cm": 0.5737,
+        "duraklama_kare": 51,
+        "duraklamada_uyari": 0,
+        "duzeltme_kare": 0,
+        "on_uyari_avansi_sn": [
+          9.0,
+          11.0
+        ],
+        "esik_gecikmesi_sn": [
+          2.6,
+          4.6
+        ]
+      },
+      "v59": {
+        "kare": 349,
+        "okuma": 323,
+        "ilk_on_uyari_sn": 40.0,
+        "ilk_esik_sn": 53.6,
+        "ag_duzeltmesi": 0,
+        "olcum": 349,
+        "etiket": 42,
+        "etikette_okuma": 42,
+        "isabet_05cm": 39,
+        "isabet_03cm": 35,
+        "mae_cm": 0.181,
+        "p95_cm": 0.5508,
+        "duraklama_kare": 51,
+        "duraklamada_uyari": 0,
+        "duzeltme_kare": 0,
+        "on_uyari_avansi_sn": [
+          9.0,
+          11.0
+        ],
+        "esik_gecikmesi_sn": [
+          2.6,
+          4.6
+        ]
+      },
+      "cift": {
+        "kare": 349,
+        "okuma": 330,
+        "ilk_on_uyari_sn": 41.6,
+        "ilk_esik_sn": 50.8,
+        "ag_duzeltmesi": 324,
+        "olcum": 349,
+        "etiket": 42,
+        "etikette_okuma": 42,
+        "isabet_05cm": 41,
+        "isabet_03cm": 40,
+        "mae_cm": 0.1324,
+        "p95_cm": 0.2828,
+        "duraklama_kare": 51,
+        "duraklamada_uyari": 0,
+        "duzeltme_kare": 0,
+        "on_uyari_avansi_sn": [
+          7.4,
+          9.4
+        ],
+        "esik_gecikmesi_sn": [
+          -0.2,
+          1.8
+        ]
+      }
+    }
+  },
+  "kayip": {
+    "motor": "cpu",
+    "baslangic": "hizli",
+    "dongu": false,
+    "model_sha256": {
+      "v59": "f039a2d7380adcee5dae473ceacc777cf51d93397a55e2fa087c8ae94199cba5",
+      "cift": "ed7b1e959a83cc06860b4ecc7f103655dc60d7d11f700f9a1c8887a5c4feadac"
+    },
+    "girdi_sha256": "12f0a80ff87a4eee346a473aad948c3b8774b9af628e02d53f20bd9c05bbcfbc",
+    "olcek": 15.0,
+    "esik": 12.0,
+    "sonuclar": {
+      "optik": {
+        "kare": 279,
+        "okuma": 256,
+        "ilk_on_uyari_sn": 40.2,
+        "ilk_esik_sn": 53.6,
+        "ag_duzeltmesi": 0,
+        "olcum": 279,
+        "etiket": 42,
+        "etikette_okuma": 42,
+        "isabet_05cm": 42,
+        "isabet_03cm": 38,
+        "mae_cm": 0.1312,
+        "p95_cm": 0.3109,
+        "duraklama_kare": 41,
+        "duraklamada_uyari": 0,
+        "duzeltme_kare": 13,
+        "on_uyari_avansi_sn": [
+          8.8,
+          10.8
+        ],
+        "esik_gecikmesi_sn": [
+          2.6,
+          4.6
+        ]
+      },
+      "v59": {
+        "kare": 279,
+        "okuma": 256,
+        "ilk_on_uyari_sn": 40.0,
+        "ilk_esik_sn": 53.6,
+        "ag_duzeltmesi": 0,
+        "olcum": 279,
+        "etiket": 42,
+        "etikette_okuma": 42,
+        "isabet_05cm": 42,
+        "isabet_03cm": 39,
+        "mae_cm": 0.1489,
+        "p95_cm": 0.3087,
+        "duraklama_kare": 41,
+        "duraklamada_uyari": 0,
+        "duzeltme_kare": 13,
+        "on_uyari_avansi_sn": [
+          9.0,
+          11.0
+        ],
+        "esik_gecikmesi_sn": [
+          2.6,
+          4.6
+        ]
+      },
+      "cift": {
+        "kare": 279,
+        "okuma": 261,
+        "ilk_on_uyari_sn": 39.6,
+        "ilk_esik_sn": 50.2,
+        "ag_duzeltmesi": 258,
+        "olcum": 279,
+        "etiket": 42,
+        "etikette_okuma": 42,
+        "isabet_05cm": 42,
+        "isabet_03cm": 41,
+        "mae_cm": 0.1235,
+        "p95_cm": 0.2168,
+        "duraklama_kare": 41,
+        "duraklamada_uyari": 0,
+        "duzeltme_kare": 13,
+        "on_uyari_avansi_sn": [
+          9.4,
+          11.4
+        ],
+        "esik_gecikmesi_sn": [
+          -0.8,
+          1.2
+        ]
+      }
+    }
+  },
+  "los": {
+    "motor": "cpu",
+    "baslangic": "hizli",
+    "dongu": false,
+    "model_sha256": {
+      "v59": "f039a2d7380adcee5dae473ceacc777cf51d93397a55e2fa087c8ae94199cba5",
+      "cift": "ed7b1e959a83cc06860b4ecc7f103655dc60d7d11f700f9a1c8887a5c4feadac"
+    },
+    "girdi_sha256": "d0616e5e7ec9d632ad0c3a03c3a1f7e7b66af49e88fa0eb98513de4ee0173c61",
+    "olcek": 15.0,
+    "esik": 12.0,
+    "sonuclar": {
+      "optik": {
+        "kare": 349,
+        "okuma": 320,
+        "ilk_on_uyari_sn": 40.0,
+        "ilk_esik_sn": 54.2,
+        "ag_duzeltmesi": 0,
+        "olcum": 349,
+        "etiket": 42,
+        "etikette_okuma": 42,
+        "isabet_05cm": 42,
+        "isabet_03cm": 37,
+        "mae_cm": 0.1535,
+        "p95_cm": 0.4086,
+        "duraklama_kare": 51,
+        "duraklamada_uyari": 0,
+        "duzeltme_kare": 9,
+        "on_uyari_avansi_sn": [
+          9.0,
+          11.0
+        ],
+        "esik_gecikmesi_sn": [
+          3.2,
+          5.2
+        ]
+      },
+      "v59": {
+        "kare": 349,
+        "okuma": 321,
+        "ilk_on_uyari_sn": 40.0,
+        "ilk_esik_sn": 54.0,
+        "ag_duzeltmesi": 0,
+        "olcum": 349,
+        "etiket": 42,
+        "etikette_okuma": 42,
+        "isabet_05cm": 42,
+        "isabet_03cm": 38,
+        "mae_cm": 0.1569,
+        "p95_cm": 0.3621,
+        "duraklama_kare": 51,
+        "duraklamada_uyari": 0,
+        "duzeltme_kare": 8,
+        "on_uyari_avansi_sn": [
+          9.0,
+          11.0
+        ],
+        "esik_gecikmesi_sn": [
+          3.0,
+          5.0
+        ]
+      },
+      "cift": {
+        "kare": 349,
+        "okuma": 321,
+        "ilk_on_uyari_sn": 40.0,
+        "ilk_esik_sn": 49.2,
+        "ag_duzeltmesi": 305,
+        "olcum": 349,
+        "etiket": 42,
+        "etikette_okuma": 42,
+        "isabet_05cm": 42,
+        "isabet_03cm": 42,
+        "mae_cm": 0.1259,
+        "p95_cm": 0.228,
+        "duraklama_kare": 51,
+        "duraklamada_uyari": 0,
+        "duzeltme_kare": 7,
+        "on_uyari_avansi_sn": [
+          9.0,
+          11.0
+        ],
+        "esik_gecikmesi_sn": [
+          -1.8,
+          0.2
+        ]
+      }
+    }
+  },
+  "normal": {
+    "motor": "cpu",
+    "baslangic": "hizli",
+    "dongu": false,
+    "model_sha256": {
+      "v59": "f039a2d7380adcee5dae473ceacc777cf51d93397a55e2fa087c8ae94199cba5",
+      "cift": "ed7b1e959a83cc06860b4ecc7f103655dc60d7d11f700f9a1c8887a5c4feadac"
+    },
+    "girdi_sha256": "075a1c0ba8ff6f1b77a9528e9ed15d7032bb5120cfa61998867ec51d2df2514f",
+    "olcek": 15.0,
+    "esik": 12.0,
+    "sonuclar": {
+      "optik": {
+        "kare": 349,
+        "okuma": 323,
+        "ilk_on_uyari_sn": 40.0,
+        "ilk_esik_sn": 53.6,
+        "ag_duzeltmesi": 0,
+        "olcum": 349,
+        "etiket": 42,
+        "etikette_okuma": 42,
+        "isabet_05cm": 42,
+        "isabet_03cm": 39,
+        "mae_cm": 0.1289,
+        "p95_cm": 0.3084,
+        "duraklama_kare": 51,
+        "duraklamada_uyari": 0,
+        "duzeltme_kare": 16,
+        "on_uyari_avansi_sn": [
+          9.0,
+          11.0
+        ],
+        "esik_gecikmesi_sn": [
+          2.6,
+          4.6
+        ]
+      },
+      "v59": {
+        "kare": 349,
+        "okuma": 323,
+        "ilk_on_uyari_sn": 40.0,
+        "ilk_esik_sn": 53.6,
+        "ag_duzeltmesi": 0,
+        "olcum": 349,
+        "etiket": 42,
+        "etikette_okuma": 42,
+        "isabet_05cm": 42,
+        "isabet_03cm": 39,
+        "mae_cm": 0.138,
+        "p95_cm": 0.3092,
+        "duraklama_kare": 51,
+        "duraklamada_uyari": 0,
+        "duzeltme_kare": 16,
+        "on_uyari_avansi_sn": [
+          9.0,
+          11.0
+        ],
+        "esik_gecikmesi_sn": [
+          2.6,
+          4.6
+        ]
+      },
+      "cift": {
+        "kare": 349,
+        "okuma": 330,
+        "ilk_on_uyari_sn": 41.6,
+        "ilk_esik_sn": 50.2,
+        "ag_duzeltmesi": 320,
+        "olcum": 349,
+        "etiket": 42,
+        "etikette_okuma": 42,
+        "isabet_05cm": 42,
+        "isabet_03cm": 41,
+        "mae_cm": 0.1137,
+        "p95_cm": 0.257,
+        "duraklama_kare": 51,
+        "duraklamada_uyari": 0,
+        "duzeltme_kare": 16,
+        "on_uyari_avansi_sn": [
+          7.4,
+          9.4
+        ],
+        "esik_gecikmesi_sn": [
+          -0.8,
+          1.2
+        ]
+      },
+      "karisik": {
+        "kare": 349,
+        "okuma": 326,
+        "ilk_on_uyari_sn": 40.0,
+        "ilk_esik_sn": 53.4,
+        "ag_duzeltmesi": 134,
+        "olcum": 349,
+        "etiket": 42,
+        "etikette_okuma": 42,
+        "isabet_05cm": 42,
+        "isabet_03cm": 39,
+        "mae_cm": 0.1143,
+        "p95_cm": 0.3084,
+        "duraklama_kare": 51,
+        "duraklamada_uyari": 0,
+        "duzeltme_kare": 16,
+        "on_uyari_avansi_sn": [
+          9.0,
+          11.0
+        ],
+        "esik_gecikmesi_sn": [
+          2.4,
+          4.4
+        ]
+      }
+    }
+  },
+  "y+": {
+    "motor": "cpu",
+    "baslangic": "hizli",
+    "dongu": false,
+    "model_sha256": {
+      "v59": "f039a2d7380adcee5dae473ceacc777cf51d93397a55e2fa087c8ae94199cba5",
+      "cift": "ed7b1e959a83cc06860b4ecc7f103655dc60d7d11f700f9a1c8887a5c4feadac"
+    },
+    "girdi_sha256": "71b91edf1498a126965b58cc0c588d0f244d8f586dc635ff62982774e2a6ee2c",
+    "olcek": 15.0,
+    "esik": 12.0,
+    "sonuclar": {
+      "optik": {
+        "kare": 349,
+        "okuma": 323,
+        "ilk_on_uyari_sn": 40.0,
+        "ilk_esik_sn": 53.6,
+        "ag_duzeltmesi": 0,
+        "olcum": 349,
+        "etiket": 42,
+        "etikette_okuma": 42,
+        "isabet_05cm": 42,
+        "isabet_03cm": 39,
+        "mae_cm": 0.1289,
+        "p95_cm": 0.3084,
+        "duraklama_kare": 51,
+        "duraklamada_uyari": 0,
+        "duzeltme_kare": 16,
+        "on_uyari_avansi_sn": [
+          9.0,
+          11.0
+        ],
+        "esik_gecikmesi_sn": [
+          2.6,
+          4.6
+        ]
+      },
+      "v59": {
+        "kare": 349,
+        "okuma": 323,
+        "ilk_on_uyari_sn": 40.0,
+        "ilk_esik_sn": 53.6,
+        "ag_duzeltmesi": 0,
+        "olcum": 349,
+        "etiket": 42,
+        "etikette_okuma": 42,
+        "isabet_05cm": 42,
+        "isabet_03cm": 39,
+        "mae_cm": 0.138,
+        "p95_cm": 0.3092,
+        "duraklama_kare": 51,
+        "duraklamada_uyari": 0,
+        "duzeltme_kare": 16,
+        "on_uyari_avansi_sn": [
+          9.0,
+          11.0
+        ],
+        "esik_gecikmesi_sn": [
+          2.6,
+          4.6
+        ]
+      },
+      "cift": {
+        "kare": 349,
+        "okuma": 330,
+        "ilk_on_uyari_sn": 41.6,
+        "ilk_esik_sn": 50.2,
+        "ag_duzeltmesi": 320,
+        "olcum": 349,
+        "etiket": 42,
+        "etikette_okuma": 42,
+        "isabet_05cm": 42,
+        "isabet_03cm": 41,
+        "mae_cm": 0.1136,
+        "p95_cm": 0.257,
+        "duraklama_kare": 51,
+        "duraklamada_uyari": 0,
+        "duzeltme_kare": 16,
+        "on_uyari_avansi_sn": [
+          7.4,
+          9.4
+        ],
+        "esik_gecikmesi_sn": [
+          -0.8,
+          1.2
+        ]
+      }
+    }
+  },
+  "y-": {
+    "motor": "cpu",
+    "baslangic": "hizli",
+    "dongu": false,
+    "model_sha256": {
+      "v59": "f039a2d7380adcee5dae473ceacc777cf51d93397a55e2fa087c8ae94199cba5",
+      "cift": "ed7b1e959a83cc06860b4ecc7f103655dc60d7d11f700f9a1c8887a5c4feadac"
+    },
+    "girdi_sha256": "7e1dbefa6f101fbccccf886db493279d89dbef1c582a74926886701b24c0295b",
+    "olcek": 15.0,
+    "esik": 12.0,
+    "sonuclar": {
+      "optik": {
+        "kare": 349,
+        "okuma": 323,
+        "ilk_on_uyari_sn": 40.0,
+        "ilk_esik_sn": 53.6,
+        "ag_duzeltmesi": 0,
+        "olcum": 349,
+        "etiket": 42,
+        "etikette_okuma": 42,
+        "isabet_05cm": 42,
+        "isabet_03cm": 39,
+        "mae_cm": 0.1289,
+        "p95_cm": 0.3084,
+        "duraklama_kare": 51,
+        "duraklamada_uyari": 0,
+        "duzeltme_kare": 16,
+        "on_uyari_avansi_sn": [
+          9.0,
+          11.0
+        ],
+        "esik_gecikmesi_sn": [
+          2.6,
+          4.6
+        ]
+      },
+      "v59": {
+        "kare": 349,
+        "okuma": 323,
+        "ilk_on_uyari_sn": 40.0,
+        "ilk_esik_sn": 53.6,
+        "ag_duzeltmesi": 0,
+        "olcum": 349,
+        "etiket": 42,
+        "etikette_okuma": 42,
+        "isabet_05cm": 42,
+        "isabet_03cm": 39,
+        "mae_cm": 0.138,
+        "p95_cm": 0.3092,
+        "duraklama_kare": 51,
+        "duraklamada_uyari": 0,
+        "duzeltme_kare": 16,
+        "on_uyari_avansi_sn": [
+          9.0,
+          11.0
+        ],
+        "esik_gecikmesi_sn": [
+          2.6,
+          4.6
+        ]
+      },
+      "cift": {
+        "kare": 349,
+        "okuma": 330,
+        "ilk_on_uyari_sn": 41.6,
+        "ilk_esik_sn": 50.2,
+        "ag_duzeltmesi": 320,
+        "olcum": 349,
+        "etiket": 42,
+        "etikette_okuma": 42,
+        "isabet_05cm": 42,
+        "isabet_03cm": 41,
+        "mae_cm": 0.1137,
+        "p95_cm": 0.257,
+        "duraklama_kare": 51,
+        "duraklamada_uyari": 0,
+        "duzeltme_kare": 16,
+        "on_uyari_avansi_sn": [
+          7.4,
+          9.4
+        ],
+        "esik_gecikmesi_sn": [
+          -0.8,
+          1.2
+        ]
+      }
+    }
+  }
+}

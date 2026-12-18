@@ -58,13 +58,13 @@ def samples(n,seed,extended=False):
         rgb,y=frame(rng,kinds[i%len(kinds)],extended)
         yield tensor(rgb)[0],y
 
-def train(n,epochs,path,extended=False):
+def train(n,epochs,path,extended=False,source=None):
     import torch
     from torch import nn
     torch.set_num_threads(4)
     torch.manual_seed(37)
     torch.use_deterministic_algorithms(True)
-    x,y=[torch.tensor(np.stack(a)) for a in zip(*samples(n,371,extended))]
+    x,y=[torch.tensor(np.stack(a)) for a in zip(*(source(n,371) if source else samples(n,371,extended)))]
     layers=[]
     for i,o in ((6,16),(16,16),(16,16),(16,16)):
         layers.extend([nn.Conv2d(i,o,3,padding=1),nn.ReLU()])
