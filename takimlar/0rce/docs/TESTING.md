@@ -15,7 +15,7 @@ python -m pytest tests/test_core.py -q -k evaluate_end_to_end
 `tests/conftest.py`, `src/` ve takım kökünü `sys.path`'e ekler; kurulum gerekmez. `torch`/`onnxruntime`
 yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`pytest.importorskip`).
 
-2026-12-18 çıktısı (geliştirme iş istasyonunda, `python -m pytest -q tests`: 979 passed, ADR-0035 analiz testlerinden sonra; ondan önce 973 (ADR-0034 FIFO varsayılan okuma kipi ve inceleme düzeltmeleri), ondan önce 953, önceki 2026-12-17: 914; dosya başına sayılar `--collect-only` ile; tek komutluk tüm denetimler: `bash scripts/quality_gate.sh`):
+2026-12-18 çıktısı (geliştirme iş istasyonunda, `python -m pytest -q tests`: 998 passed, ADR-0035 analiz testlerinden sonra; ondan önce 973 (ADR-0034 FIFO varsayılan okuma kipi ve inceleme düzeltmeleri), ondan önce 953, önceki 2026-12-17: 914; dosya başına sayılar `--collect-only` ile; tek komutluk tüm denetimler: `bash scripts/quality_gate.sh`):
 
 | Dosya | Sonuç |
 |---|---|
@@ -32,7 +32,8 @@ yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`
 | `tests/test_core.py` | 28 passed |
 | `tests/test_dashboard.py` | 29 passed |
 | `tests/test_data_pipeline.py` | 6 passed |
-| `tests/test_demo_remote.py` | 39 passed |
+| `tests/test_demo_remote.py` | 41 passed |
+| `tests/test_demo_kanit.py` | 17 passed |
 | `tests/test_device_update.py` | 7 passed |
 | `tests/test_event_eval.py` | 5 passed |
 | `tests/test_evidence_map.py` | 13 passed |
@@ -69,7 +70,7 @@ yoksa ONNX gerektiren testler, `scipy` yoksa `test_data_pipeline.py` atlanır (`
 | `tests/test_stimulus_faults.py` | 17 passed |
 | `tests/test_tidl_scaling.py` | 25 passed |
 | `tests/test_wide_model.py` | 36 passed |
-| **Toplam** (`pytest tests -q`) | **979 passed** |
+| **Toplam** (`pytest tests -q`) | **998 passed** |
 
 ## 2. Envanter
 
