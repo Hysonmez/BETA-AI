@@ -147,7 +147,7 @@ Derleme zamanı seçenekleri (`calibration_frames`, `quantization_scale_type`,
 - 54 kliplik test setinde makro-F1 **0.9145** (51/54), doğruluk **0.9444**
   (CPU ile aynı).
 - **20.69–20.84 klip/s**, ortalama **48.0–48.3 ms**, p95 **48.6–53.5 ms**
-  (18 Aralık'taki iki koşu).
+  (18 Aralık'taki üç koşu).
 - Aynı set, CPU (`YARASA_CPU=1`): **2.97 klip/s**, **336.96 / 413.43 ms**.
   Hız kazancı **~7.0×**.
 - Artefaktlar: tek alt grafik, 15/15 düğüm.

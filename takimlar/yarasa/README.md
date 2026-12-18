@@ -147,8 +147,8 @@ Aynı set ve aynı `degerlendir.py` ile kart CPU'sunda (`YARASA_CPU=1`): 2.97 kl
 ortalama 336.96 ms, p95 413.43 ms, makro-F1 0.9145. TIDL hızlandırıcısı yaklaşık
 **7.0×** hız kazancı sağlar; doğruluk ve F1 aynıdır.
 
-FPS ve gecikme 18 Aralık'taki iki kart koşusunun aralığıdır; makro-F1, doğruluk ve
-sınıf F1'leri iki koşuda da aynıdır.
+FPS ve gecikme 18 Aralık'taki üç kart koşusunun aralığıdır; makro-F1, doğruluk ve
+sınıf F1'leri üç koşuda da aynıdır.
 
 Test seti eğitimden ayrılmıştır; ancak model seçimi sırasında da kullanıldığı için
 bu sayı bağımsız bir genelleme tahmini değil, bu 54 klipte ölçülen değerdir. Set
