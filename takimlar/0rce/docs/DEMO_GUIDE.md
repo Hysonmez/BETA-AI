@@ -450,13 +450,17 @@ ADR-0032'nin "Sonuç" bölümüne yazılır. Yalnız bu araç için test setinde
 ### 0.8 Demo videosu v2 (2026-12-18 randevusu için plan)
 
 Neden yeni çekim: v1 videosu (2026-12-14) kartı ve canlı çalışmayı gösteriyor, ama test verisinin modele avantaj
-sağlamadığını ekranda göstermiyordu. v2 bunu, kartta o an çalışan bir **kanıt paneliyle** açar. Kurallar
+sağlamadığını ekranda göstermiyordu. v2 bunu, çekim başında kartta çalıştırılan bir **kanıt paneliyle** açar
+(panelin kendisi o an koşar; TIDL bölümleme ve resmî koşu satırları ise en yeni `calistir.py` koşusundan gelir,
+bu randevuda koşulmadıysa depodaki arşivden, ve satırın altındaki `kaynak` yolu ile tarihi bunu açıkça gösterir). Kurallar
 değişmedi (§1): 30–90 s, kurgusuz canlı görüntü; anlatım ve altyazı serbest; uzaktan erişim kartında çekim
 serbest (forum /t/1049); kart fiziksel olarak uyarılamadığı için uyarım **simüle**dir ve öyle söylenir
 (ICM-20948 öz-testi; organizatör duyurusu: simüle veri, simüle olduğu belirtilerek kullanılabilir).
 
 **Kanıt paneli** (`scripts/demo_kanit.py`, yalnızca standart kütüphane, ~0,2 s; ana makine adı, IP ve kullanıcı
-adı yazılmaz, ev dizini `~` olarak kısaltılır):
+adı yazılmaz, ev dizini `~` olarak kısaltılır; device-tree model satırından ana makine adı ve IPv4 adresleri silinir;
+`sudo` altında koşarken `SUDO_USER`'ın ev dizinindeki `~/recert_*` koşuları da aranır; beklenmeyen bir hata
+ekrana iz (traceback) değil tek satırlık uyarı basar):
 
 | Satır | Kaynak |
 |---|---|
@@ -465,11 +469,17 @@ adı yazılmaz, ev dizini `~` olarak kısaltılır):
 | tidl kartta: Offloaded Nodes - 14, Total Nodes - 14; resmî koşu `basarili` | en yeni `calistir.py` koşusunun kendi `calistirma.log` + `ozet.json` dosyaları (kartta bu randevuda koşulduysa o, yoksa depodaki arşiv; kaynak yolu ve koşu zamanı satırda yazar) |
 | test seti 480 dosya, 480/480 SHA256 | `test-seti/ornekler/` ↔ `test-seti/etiketler.csv` |
 | test uçuşları; eğitim/doğrulama uçuşları; kesişim = ∅ (AYRIK) | `test-seti/kaynak_bilgisi.json`, `training/configs/dataset_375hz.json` (uçuş düzeyinde bölme) |
-| model seçimi doğrulama verisiyle; kalibrasyon ve şiddet başı da | `model/manifest.json` |
+| model seçimi doğrulama verisiyle; kalibrasyon ve şiddet başı da (yalnızca manifest bunları kaydediyorsa yazılır) | `model/manifest.json` (`val_macro_f1`, `calibration.fitted_on`, `severity.chosen_by`) |
+| beyan: test seti eğitimde ve model seçiminde kullanılmadı | `test-seti/README.md` (bir denetim değil, beyan olarak etiketlenir) |
 | eğitim verisi özeti (train/val SHA256 kısaltması) | `model/manifest.json`; ham eğitim verisi depoda yoktur (UAV-FD, CC BY 4.0; `training/prepare_data.py` yeniden üretir) ve panel bunu açıkça yazar |
 
 Son satır `denetim : TAMAM` ya da `DİKKAT` olur (çıkış kodu 0/1). Panel yalnızca depoya işlenmiş dosyaları ve
-kartın kendi dosyalarını okur; test setini çıkarım için açmaz, hiçbir seçim ya da ayar yapmaz.
+kartın kendi dosyalarını okur; test setini çıkarım için açmaz, hiçbir seçim ya da ayar yapmaz. Panel başlığı
+"veri ayrımı: eğitim / doğrulama / test (uçuş düzeyinde)" der: panel uçuş düzeyindeki ayrımı doğrular, "test
+verisi avantaj sağlamadı" sonucunu kendisi denetlemez.
+`--kanit` ile ekranda görünen panel metni aynen `benchmarks/o1_<tarih>/demo_cekim/kanit_<saat>.txt` olarak da
+yazılır; videonun anlatım denetimleri (resmî koşu, 14/14, AYRIK, TAMAM) çekimden sonra ikinci kez koşulan bir
+panelden değil, bu dosyadan okunur (izleyicinin gördüğü metin ile denetlenen metin aynıdır).
 
 **Çekim komutu** (kamera dışı hazırlık §0.3 ile aynı: `sudo bash scripts/demo_remote.sh --prepare`):
 
@@ -487,10 +497,10 @@ grafiği kamerada görünmez. `--kanit` olmadan her şey eskisi gibidir.
 
 | Video | Ekranda | Anlatım (özet; her iddia çekim kaydından denetlenir) |
 |---|---|---|
-| 0–24 s | kanıt paneli (+ resmî `calistir.py` sonucu satırı) | sistem tanıtımı; model özeti manifestle aynı, 14/14 düğüm hızlandırıcıda, resmî değerlendirme bu kartta başarılı; test uçuşları eğitim/doğrulama uçuşlarından ayrı, test verisi model seçiminde kullanılmadı |
+| 0–24 s | kanıt paneli (+ resmî `calistir.py` sonucu satırı) | sistem tanıtımı; model özeti manifestle aynı, modelin 14 düğümünün 14'ü hızlandırıcıda (ön/son işleme ve alarm mantığı CPU'da); resmî değerlendirme betiği uzaktan erişim kartında başarıyla koşmuş, tarihi panelin `kaynak` satırında; test uçuşları eğitim/doğrulama uçuşlarından ayrı, test verisi model seçiminde kullanılmadı |
 | ~24–40 s | canlı izleme, kart dinlenmede, geçersiz pencere 0 | canlı veri hızlandırıcıda ~2 ms'de işleniyor; kart hareketsiz, normal |
 | ~40–52 s | öz-test AÇIK (8 Hz kare dalga), CİHAZ ANOMALİSİ (v1 çekiminde 0,29 s sonra) | uyarım SİMÜLE (karta dokunulamıyor); sapma saniyenin altında yakalanıyor |
-| ~52–76 s | öz-test kapalı, alarm biter, normal | alarm kendiliğinden bitiyor; sınıflandırıcı etiketi masadaki kart için teşhis değil (ADR-0018); çıkarım internetsiz, kartta |
+| ~52–76 s | öz-test kapalı, alarm biter, normal | alarm kendiliğinden bitiyor; sınıflandırıcı etiketi masadaki kart için teşhis değil (ADR-0018); çıkarım kartın üzerinde, internete ihtiyaç duymadan (kart ağa bağlıdır: SSH ve pano tüneli) |
 
 Anlatım kesintisiz akar (bir blok biter bitmez sonraki başlar); "tek çekim/kesintisiz" gibi ifadeler anlatımda
 kullanılmaz (bunu görüntünün kendisi gösterir; açıklama metni §0.5'te). Bir iddianın denetimi tutmazsa (örneğin
