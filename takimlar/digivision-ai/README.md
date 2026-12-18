@@ -67,21 +67,28 @@ Jüri değerlendirmesinde (`degerlendir.sh`) ana metrik hassas kipte, ek metrik 
 
 Referans ortam: T3 Gemstone OS Minimal v2026.1 (Ubuntu 22.04) + t3-gem-o1-edgeai 11.0.
 
-Kurulum tamamlandıktan sonra uygulama internet bağlantısı olmadan çalışır. Model ve TIDL derleme çıktıları repodadır (`model/`), indirme gerekmez.
+Kurulum tamamlandıktan sonra uygulama internet bağlantısı olmadan çalışır. Model ve TIDL derleme çıktıları repodadır (`model/`), indirme gerekmez. `requirements.txt` ve `apt.txt` boştur: kod yalnız Edge AI paketinin getirdiği `numpy`, `onnxruntime` (TIDL) ve `python3-opencv`'yi kullanır.
 
 ```bash
-# Kart üzerinde (root, TI Edge AI ortamı)
+# 1) Referans ortam (şartname 4. bölüm): Minimal v2026.1 imajı yazılmış kartta
+sudo apt update && sudo apt install t3-gem-o1-edgeai git
+sudo nano /boot/uEnv.txt      # overlays= satırının sonuna: k3-am67a-t3-gem-o1-edgeai-apps.dtbo (yoksa)
+sudo reboot                   # GEREKLİ: paket C7x yazılımını günceller; yeniden başlatmadan
+                              # TIDL "IPC init failed" hatası verir (Minimal imajda denendi)
+
+# 2) Repo ve değerlendirme (repo kök dizininden)
+git clone https://github.com/<kullanici-adi>/challenge-01.git && cd challenge-01
+python3 olcum/kontrol.py --takim digivision-ai
+sudo python3 olcum/calistir.py --takim digivision-ai     # -> sonuclar/<tarih>/digivision-ai/cikti/sonuc.json
+
+# 3) Canlı uygulama (root, TI Edge AI ortamı); tarayıcıda http://<kart-ip>:8080/
 sudo su
 source /opt/t3-edgeai-env
-
-# Canlı demo (IMX219 kamera); tarayıcıda http://<kart-ip>:8080/
 python3 takimlar/digivision-ai/src/canli.py --kaynak imx219 \
   --model takimlar/digivision-ai/model/yolox_s_lite_960.onnx \
   --artifacts takimlar/digivision-ai/model/artifacts
-# USB kamera: --kaynak /dev/video2   |   video dosyası: --kaynak deneme.mp4
-
-# test-seti/ ile değerlendirme (repo kök dizininden; degerlendir.sh'ı çalıştırır)
-sudo python3 olcum/calistir.py --takim digivision-ai
+# USB kamera: --kaynak /dev/video2 | video dosyası: --kaynak deneme.mp4 | --kip canli (varsayılan) / hassas / hibrit
+# Kapatmak için Ctrl+C ya da SIGTERM (kill -9 kullanmayın: hızlandırıcı iletişimi yarıda kalır)
 ```
 
 ## Model
@@ -104,7 +111,7 @@ sudo python3 olcum/calistir.py --takim digivision-ai
 
 **Test seti** (`test-seti/`): 400 görüntü, **133 farklı video**, eğitimde ve doğrulamada hiç kullanılmamış. Video düzeyinde bölme tek başına yetmedi: görsel parmak izi denetimimiz (`training/sizinti_denetle.py`, 256 bitlik dHash) ilk test setimizde 22 görüntünün eğitimde neredeyse aynı kopyası olduğunu buldu. Nedenleri aynı videonun "ad (1)" adlı ikinci kopyası, farklı stok koduyla satılan aynı çekim ve tek tek numaralanmış komşu karelerdi. Test seti bu yüzden yeniden kuruldu (`training/test_seti_yap.py`). Herhangi bir karesi eğitim/doğrulamadaki bir görüntüye 36 bitten yakın olan, adı " (n)" eki atılınca ya da sayıları atılınca eğitimdeki bir adla eşleşen video grubu tümüyle dışlandı. Sonuç: test görüntülerinin eğitim+doğrulamadaki 51.062 görüntüye en yakın uzaklığı **en az 42, ortanca 81 bit**. Karşılaştırma için aynı videonun komşu kareleri tipik olarak 45 bit içindedir. Her test görüntüsünün en yakın uzaklığı `test-seti/kaynak.csv`'de yazılıdır.
 
-Doğruluk (teslim modeli, FP32, bilgisayarda; köşeli parantez: görüntü düzeyinde bootstrap %95 güven aralığı). Alttaki üç satır aynı test setinin **kartta**, resmî `olcum/calistir.py` ile ölçülen sonucudur (18 Aralık, T3 uzak erişim kartı o1-05; `docs/kart_juri_sonuc.json`): kartta INT8 sonuç FP32 ile aynıdır.
+Doğruluk (teslim modeli, FP32, bilgisayarda; köşeli parantez: görüntü düzeyinde bootstrap %95 güven aralığı). Alttaki üç satır aynı test setinin **kartta**, resmî `olcum/calistir.py` ile, repo GitHub'dan temiz klonlanarak ölçülen sonucudur (18 Aralık, T3 uzaktan erişim kartları). Şartnamedeki referans ortamda (Minimal v2026.1 + t3-gem-o1-edgeai 11.0) ve Desktop imajlı ikinci bir kartta sonuçlar birebir aynıdır: `docs/kart_juri_sonuc_minimal.json`, `docs/kart_juri_sonuc.json`: kartta INT8 sonuç FP32 ile aynıdır.
 
 | | Canlı kip (tam kare, 1 geçiş) | **Hassas kip (2×2, 4 geçiş)** | Çok ölçekli (2×2 + 3×3, 13 geçiş) |
 |---|---|---|---|
