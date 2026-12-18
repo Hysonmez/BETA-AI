@@ -126,7 +126,7 @@ git diff --stat 7898ee5..HEAD -- takimlar/0rce/src takimlar/0rce/model takimlar/
 ```
 Jüri yolu (`olcum/calistir.py` → `degerlendir.sh` → `tiny_aero evaluate`) bu değişen kodu çalıştırmaz:
 `evaluate.py` ve içe aktardığı modüller `service.py`'yi ve sensör sürücüsünü yüklemez; `cli.py`'de yalnızca
-`evaluate` alt komutu kullanılır. Teslim commit'i 2026-12-18'de temiz bir ARM64 klonunda (kart değil, CPU) resmî
+`evaluate` alt komutu kullanılır. 2026-12-18'de dev ucu (c671d9b) temiz bir ARM64 klonunda (kart değil, CPU) resmî
 betikle `basarili` verdi: macro F1 0,949951, CPU yedeğinde beklenen 8 sınır dosyası sapması (ham çıktısı arşivde yok).
 
 ## 6. Testler ve kalite kapısı

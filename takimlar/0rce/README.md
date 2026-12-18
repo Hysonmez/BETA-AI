@@ -27,16 +27,18 @@ ICM-20948 (SPI, 375 Hz) → doğrulayıcı + sensör sağlığı [A53] → TinyM
 
 **Hızlandırıcı, kısaca:** modelin 14/14 düğümü C7x'te. Model çok küçük olduğu için tek çağrıda C7x CPU'dan hızlı
 değil (boşta p50 1,201 ↔ 0,887 ms). Üç çekirdek meşgulken ise C7x'te p99 1,564 ms ↔ CPU 6,242 ms, çağrı başına CPU
-zamanı 0,728 ↔ 1,111 ms ([tidl_perf.json](benchmarks/o1_2026-12-14/tidl_perf/tidl_perf.json)); model ×8
-büyütülünce C7x ~1 ms'de kalıyor, CPU 15,17 ms'ye çıkıyor ([ölçekleme](benchmarks/o1_2026-12-15/tidl_olcekleme/OZET.md)).
+zamanı 0,728 ↔ 1,111 ms ([tidl_perf.json](benchmarks/o1_2026-12-14/tidl_perf/tidl_perf.json)); eğitilmemiş ×8
+ölçekleme sondasında C7x ~1 ms'de kalıyor, CPU 15,17 ms'ye çıkıyor ([ölçekleme](benchmarks/o1_2026-12-15/tidl_olcekleme/OZET.md)).
+Canlı hatta ise kazanç görülmedi: yük altında çıkarım p99 TIDL 3,61 ↔ CPU 2,44 ms, toplam süreç CPU payı %29,5 ↔ %29,6
+([rt_yuk/OZET.md](benchmarks/o1_2026-12-17/rt_yuk/OZET.md)).
 Tüm ölçüler: [Hızlandırıcı neden önemli?](#hızlandırıcı-neden-önemli)
 
 **Üç dürüst sınır** (hepsi: [docs/LIMITATIONS.md](docs/LIMITATIONS.md)):
 
 1. Doğruluk başlığı iyimser: gerçek veri F1 0,925 tek motora ait; modelin hiç görmediği motorlarda (test verisine dokunmadan, her seferinde bir motor dışarıda bırakılarak) resmî tanımla 0,58.
 2. Kart fiziksel titreşim görmedi: demodaki uyarım sensör öz-testidir (simüle); hareketsiz kart en kolay durumdur.
-3. Sensör okuma zayıf halkadır. Varsayılan kipte (yazılımla yoklama) uzun koşularda pencerelerin %2,4 ve %4,0'ı geçersiz sayıldı; donanım FIFO'su kayıtlı koşularda bunu 0'a indirdi ama isteğe bağlı kaldı.
-   Kendi koyduğumuz iki ek, ön kayıtlı kart testi geçme koşulunu sağlamadı (kaldı): yoklama kipinde dinlenmede yanlış sensör uyarısı ve FIFO'yu varsayılan yapma testinde dinlenmede 1 tampon sıfırlaması (geçersiz pencere 0). Sonuç dürüstçe raporlandı; varsayılan kip yoklama olarak kaldı ([ADR-0029](docs/adr/0029-live-sensor-fault-injection.md), [ADR-0034](docs/adr/0034-fifo-default-read-mode.md), [kanıt kutusu](#kanıt-kutusu)).
+3. Sensör okuma zayıf halkadır. Yazılımla yoklama kipinde uzun koşularda pencerelerin %2,4 ve %4,0'ı geçersiz sayıldı (2026-12-17 koşusunun kipi kayıtta yok; dönemin varsayılanı yoklamaydı); donanım FIFO'su kayıtlı koşularda bunu 0'a indirdi ama isteğe bağlı kaldı.
+   Kendi koyduğumuz iki ek ön kayıtlı kart testi geçme koşulunu sağlamadı (kaldı): yoklama kipinde dinlenmede yanlış sensör uyarısı ve FIFO'yu varsayılan yapma testinde dinlenmede 1 tampon sıfırlaması (geçersiz pencere 0). Sonuç dürüstçe raporlandı; varsayılan kip yoklama olarak kaldı ([ADR-0029](docs/adr/0029-live-sensor-fault-injection.md), [ADR-0034](docs/adr/0034-fifo-default-read-mode.md), [kanıt kutusu](#kanıt-kutusu)).
 
 ### Kanıt kutusu
 
@@ -58,11 +60,11 @@ Her satırın kanıtı repoda commit'li bir dosyadır; sayılar o dosyalardaki d
 **Kartta koşulan commit.** Gerçek O1'deki son resmî `calistir.py` koşuları `7898ee5` (arşivde:
 [benchmarks/o1_2026-12-18/resmi_calistir/](benchmarks/o1_2026-12-18/resmi_calistir/ozet.json)) ve `acb8039`
 (videodaki kanıt panelinde gösterildi; ham çıktısı arşivde yok) commit'lerindedir. Sonraki commit'ler belge, kanıt,
-test ve kart betiklerine ek olarak `src/` içinde yalnızca `src/tiny_aero/cli.py`, `service.py` ve
+test, betik (`scripts/`) ve eğitim/analiz (`training/`) dosyalarına ek olarak `src/` içinde yalnızca `src/tiny_aero/cli.py`, `service.py` ve
 `sensors/icm20948_spi.py`'yi değiştirdi (canlı izlemenin varsayılan okuma kipi `poll`'a geri alındı, açıklama
 metinleri); `model/`, `test-seti/` ve `degerlendir.sh` değişmedi. Jüri yolu (`olcum/calistir.py` → `degerlendir.sh`
 → `tiny_aero evaluate`) bu değişen kodu çalıştırmaz: `service.py` ve sensör sürücüsü içe aktarılmaz, `cli.py`'de
-yalnızca `evaluate` alt komutu kullanılır. Teslim commit'i 2026-12-18'de temiz bir ARM64 klonunda (kart değil, CPU)
+yalnızca `evaluate` alt komutu kullanılır. 2026-12-18'de dev ucu (c671d9b) temiz bir ARM64 klonunda (kart değil, CPU)
 resmî betikle `basarili` verdi: macro F1 0,949951, CPU yedeğinde beklenen 8 sınır dosyası sapması (ham çıktısı
 arşivde yok).
 
