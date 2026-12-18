@@ -32,8 +32,9 @@ def _test_yukle(test_seti: Path) -> tuple[list[np.ndarray], np.ndarray]:
     return [goruntu_oku(p) for p, _ in ornekler], np.array([e for _, e in ornekler], dtype=int)
 
 
-def _tek_cekirdek_olc(goruntuler: list[np.ndarray], y: np.ndarray, renk_kolu: bool, ad: str) -> dict:
-    m = GemDenetim(TAKIM_DIZINI / "model", mod="tidl", ayrinti=False, renk_kolu=renk_kolu)
+def _tek_cekirdek_olc(model_dizini: Path, goruntuler: list[np.ndarray], y: np.ndarray,
+                      renk_kolu: bool, ad: str) -> dict:
+    m = GemDenetim(model_dizini, mod="tidl", ayrinti=False, renk_kolu=renk_kolu)
     m.skorla(goruntuler[0])  # ısınma
     cpu = IslemCpuOlcer()
     t0 = time.perf_counter()
@@ -67,9 +68,10 @@ def _tek_cekirdek_olc(goruntuler: list[np.ndarray], y: np.ndarray, renk_kolu: bo
     return sonuc
 
 
-def _cift_cekirdek_olc(goruntuler: list[np.ndarray], y: np.ndarray, renk_kolu: bool, ad: str) -> dict:
+def _cift_cekirdek_olc(model_dizini: Path, goruntuler: list[np.ndarray], y: np.ndarray,
+                       renk_kolu: bool, ad: str) -> dict:
     try:
-        cift = CiftCekirdekGemDenetim(TAKIM_DIZINI / "model", cekirdekler=(1, 2), renk_kolu=renk_kolu)
+        cift = CiftCekirdekGemDenetim(model_dizini, cekirdekler=(1, 2), renk_kolu=renk_kolu)
         cift.toplu_skorla(goruntuler[:2])  # ısınma
         cpu = IslemCpuOlcer()
         sonuclar, gecen = cift.toplu_skorla(goruntuler)
@@ -101,6 +103,7 @@ def _cift_cekirdek_olc(goruntuler: list[np.ndarray], y: np.ndarray, renk_kolu: b
 
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--model-dizini", type=Path, default=TAKIM_DIZINI / "model")
     p.add_argument("--test-seti", type=Path, default=TAKIM_DIZINI / "test-seti")
     p.add_argument("--cikti-json", type=Path, default=TAKIM_DIZINI / "docs" / "v3_donanim_sonuc.json")
     a = p.parse_args()
@@ -108,10 +111,10 @@ def main() -> int:
     goruntuler, y = _test_yukle(a.test_seti)
     rapor = {"kart": kart_bilgisi(), "ornek_sayisi": len(goruntuler), "deneyler": []}
 
-    rapor["deneyler"].append(_tek_cekirdek_olc(goruntuler, y, renk_kolu=False, ad="1xC7x_v1_yalniz_pdn"))
-    rapor["deneyler"].append(_tek_cekirdek_olc(goruntuler, y, renk_kolu=True, ad="1xC7x_v3_pdn_ve_lab"))
-    rapor["deneyler"].append(_cift_cekirdek_olc(goruntuler, y, renk_kolu=False, ad="2xC7x_v1_yalniz_pdn"))
-    rapor["deneyler"].append(_cift_cekirdek_olc(goruntuler, y, renk_kolu=True, ad="2xC7x_v3_paralel_hat"))
+    rapor["deneyler"].append(_tek_cekirdek_olc(a.model_dizini, goruntuler, y, renk_kolu=False, ad="1xC7x_v1_yalniz_pdn"))
+    rapor["deneyler"].append(_tek_cekirdek_olc(a.model_dizini, goruntuler, y, renk_kolu=True, ad="1xC7x_v3_pdn_ve_lab"))
+    rapor["deneyler"].append(_cift_cekirdek_olc(a.model_dizini, goruntuler, y, renk_kolu=False, ad="2xC7x_v1_yalniz_pdn"))
+    rapor["deneyler"].append(_cift_cekirdek_olc(a.model_dizini, goruntuler, y, renk_kolu=True, ad="2xC7x_v3_paralel_hat"))
 
     a.cikti_json.parent.mkdir(parents=True, exist_ok=True)
     a.cikti_json.write_text(json.dumps(rapor, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
