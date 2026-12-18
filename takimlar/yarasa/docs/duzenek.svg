@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 720" width="1100" height="720">
+  <style>
+    text { font-family: ui-sans-serif, system-ui, sans-serif; fill: #e6e9ef; }
+    .kucuk { font-size: 12px; fill: #9aa3b2; }
+    .etiket { font-size: 13px; }
+    .baslik { font-size: 16px; font-weight: 600; }
+    .kutu { fill: #171a21; stroke: #2a2f3a; stroke-width: 1.5; }
+    .pin { fill: #0f1115; stroke: #3a4150; }
+  </style>
+  <rect width="1100" height="720" fill="#0f1115"/>
+
+  <text x="40" y="42" class="baslik">Yarasa · dört INMP441 dizisi ve 40-pin bağlantısı</text>
+  <text x="40" y="64" class="kucuk">Ortak BCLK/WS · her mikrofon kendi L/R slotunu sürer · 180 mm kare</text>
+
+  <!-- board header -->
+  <rect x="40" y="110" width="250" height="520" rx="10" class="kutu"/>
+  <text x="60" y="140" class="baslik">T3 Gemstone O1</text>
+  <text x="60" y="160" class="kucuk">40-pin başlık (HAT)</text>
+
+  <!-- pins -->
+  <g class="pin">
+    <rect x="70" y="190" width="190" height="26" rx="4"/>
+    <rect x="70" y="226" width="190" height="26" rx="4"/>
+    <rect x="70" y="262" width="190" height="26" rx="4"/>
+    <rect x="70" y="298" width="190" height="26" rx="4"/>
+    <rect x="70" y="334" width="190" height="26" rx="4"/>
+    <rect x="70" y="370" width="190" height="26" rx="4"/>
+    <rect x="70" y="406" width="190" height="26" rx="4"/>
+    <rect x="70" y="442" width="190" height="26" rx="4"/>
+    <rect x="70" y="478" width="190" height="26" rx="4"/>
+    <rect x="70" y="514" width="190" height="26" rx="4"/>
+    <rect x="70" y="550" width="190" height="26" rx="4"/>
+    <rect x="70" y="586" width="190" height="26" rx="4"/>
+  </g>
+  <g class="etiket">
+    <text x="82" y="208">1, 17 · 3V3</text>
+    <text x="82" y="244">6, 9, 14, 20, 25, 30, 34, 39 · GND</text>
+    <text x="82" y="280">12 · MCASP0_ACLKX · BCLK</text>
+    <text x="82" y="316">35 · MCASP0_AFSX · WS</text>
+    <text x="82" y="352">38 · MCASP0_AXR0 · SD0</text>
+    <text x="82" y="388">40 · MCASP0_AXR1 · SD1</text>
+    <text x="82" y="424">L/R: GND = sol, 3V3 = sağ</text>
+    <text x="82" y="460">3V3 ve GND tüm modüllerde ortak</text>
+    <text x="82" y="496">Boş AXR pad'lerine pull-down</text>
+    <text x="82" y="532">Slot genişliği 32 bit (64 BCLK)</text>
+    <text x="82" y="568">Yakalama: S24_LE, 16 kHz</text>
+    <text x="82" y="604">Overlay + mcasp_poke (AUXCLK)</text>
+  </g>
+
+  <!-- wire bundle -->
+  <g fill="none" stroke-width="3">
+    <path d="M290 203 C 390 203, 420 190, 520 190" stroke="#e05b5b"/>
+    <path d="M290 244 C 410 244, 430 300, 520 300" stroke="#8a8f98"/>
+    <path d="M290 280 C 420 280, 440 220, 520 220" stroke="#5b8fe0"/>
+    <path d="M290 316 C 430 316, 450 240, 520 240" stroke="#5bc07a"/>
+    <path d="M290 352 C 450 352, 470 260, 520 260" stroke="#e0a35b"/>
+    <path d="M290 388 C 470 388, 490 280, 520 280" stroke="#b07ce0"/>
+  </g>
+  <!-- Kablo etiketleri: sol uçta board pin satırına, sağ uçta plaka girişine hizalı. -->
+  <g class="kucuk" paint-order="stroke" stroke="#0f1115" stroke-width="4"
+     stroke-linejoin="round">
+    <text x="300" y="200" fill="#e05b5b">3V3</text>
+    <text x="300" y="241" fill="#8a8f98">GND</text>
+    <text x="300" y="277" fill="#5b8fe0">BCLK</text>
+    <text x="300" y="313" fill="#5bc07a">WS</text>
+    <text x="300" y="349" fill="#e0a35b">SD0</text>
+    <text x="300" y="385" fill="#b07ce0">SD1</text>
+  </g>
+  <g class="kucuk" text-anchor="end" paint-order="stroke" stroke="#0f1115"
+     stroke-width="4" stroke-linejoin="round">
+    <text x="540" y="194" fill="#e05b5b">3V3</text>
+    <text x="540" y="304" fill="#8a8f98">GND</text>
+    <text x="540" y="224" fill="#5b8fe0">BCLK</text>
+    <text x="540" y="244" fill="#5bc07a">WS</text>
+    <text x="540" y="264" fill="#e0a35b">SD0</text>
+    <text x="540" y="284" fill="#b07ce0">SD1</text>
+  </g>
+
+  <!-- array plate -->
+  <rect x="560" y="120" width="480" height="480" rx="16" fill="#12151b" stroke="#2a2f3a" stroke-width="2"/>
+  <text x="580" y="152" class="kucuk">kare plaka · 180 mm</text>
+
+  <!-- mics -->
+  <g>
+    <rect x="600" y="180" width="120" height="70" rx="8" class="kutu"/>
+    <text x="618" y="206" class="etiket">M0 ön-sol</text>
+    <text x="618" y="226" class="kucuk">L/R = GND · SD0 sol</text>
+
+    <rect x="860" y="180" width="120" height="70" rx="8" class="kutu"/>
+    <text x="878" y="206" class="etiket">M1 ön-sağ</text>
+    <text x="878" y="226" class="kucuk">L/R = 3V3 · SD0 sağ</text>
+
+    <rect x="600" y="470" width="120" height="70" rx="8" class="kutu"/>
+    <text x="618" y="496" class="etiket">M2 arka-sol</text>
+    <text x="618" y="516" class="kucuk">L/R = GND · SD1 sol</text>
+
+    <rect x="860" y="470" width="120" height="70" rx="8" class="kutu"/>
+    <text x="878" y="496" class="etiket">M3 arka-sağ</text>
+    <text x="878" y="516" class="kucuk">L/R = 3V3 · SD1 sağ</text>
+  </g>
+
+  <!-- dimensions -->
+  <g stroke="#3a4150" stroke-width="1.5" fill="none">
+    <path d="M600 560 H 980" stroke-dasharray="6 5"/>
+    <path d="M600 552 V 568 M980 552 V 568"/>
+  </g>
+  <text x="740" y="590" class="kucuk">180 mm</text>
+
+  <!-- channel map -->
+  <rect x="560" y="620" width="480" height="70" rx="10" class="kutu"/>
+  <text x="580" y="645" class="etiket">Kanal sırası: 0 M0 · 1 M1 · 2 M2 · 3 M3</text>
+  <text x="580" y="668" class="kucuk">Azimut: 0° ön, 90° sağ, 180° arka, 270° sol</text>
+</svg>
