@@ -33,7 +33,7 @@ def harita_indeksle(
     model_yolu: Path,
     cikti_yolu: Path,
     karo_boyutu: int = 224,
-    adim: int = 112,
+    adim: int = 64,
     artefakt_dizini: Path | None = None,
     sadece_cpu: bool = False,
     kalibrasyon_dizini: Path | None = None,
@@ -125,7 +125,7 @@ def main() -> int:
     ayristirici.add_argument("--artefakt", type=Path, default=Path("model/tidl_artifacts"))
     ayristirici.add_argument("--cikti", type=Path, default=Path("model/harita_indeksi.npz"))
     ayristirici.add_argument("--karo-boyutu", type=int, default=224)
-    ayristirici.add_argument("--adim", type=int, default=112)
+    ayristirici.add_argument("--adim", type=int, default=64)
     ayristirici.add_argument("--sadece-cpu", action="store_true")
     ayristirici.add_argument("--kalibrasyon-dizini", type=Path, default=None)
     ayristirici.add_argument("--kalibrasyon-sayisi", type=int, default=24)

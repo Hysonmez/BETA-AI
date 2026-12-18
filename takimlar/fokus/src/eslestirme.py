@@ -36,9 +36,15 @@ class HaritaIndeksi:
         harita_adi: str = "uydu_haritasi",
         beyazlatma: bool = True,
         beyazlatma_eps: float = 0.003,
+        acilar: np.ndarray | None = None,
     ) -> None:
         self.vektorler = np.ascontiguousarray(l2_normalize(vektorler), dtype=np.float32)
         self.koordinatlar = np.ascontiguousarray(koordinatlar, dtype=np.float32)
+        self.acilar = (
+            np.ascontiguousarray(acilar, dtype=np.float32).reshape(-1)
+            if acilar is not None
+            else None
+        )
         self.karo_boyutu = int(karo_boyutu)
         self.adim = int(adim)
         self.harita_genislik = int(harita_genislik)
@@ -76,16 +82,18 @@ class HaritaIndeksi:
         """İndeksi float16 sıkıştırılmış .npz biçiminde (~1 MB hedefi) diske yazar."""
         hedef = Path(yol)
         hedef.parent.mkdir(parents=True, exist_ok=True)
-        np.savez_compressed(
-            hedef,
-            vektorler=self.vektorler.astype(np.float16),
-            koordinatlar=self.koordinatlar.astype(np.float32),
-            karo_boyutu=np.int32(self.karo_boyutu),
-            adim=np.int32(self.adim),
-            harita_genislik=np.int32(self.harita_genislik),
-            harita_yukseklik=np.int32(self.harita_yukseklik),
-            harita_adi=np.array(self.harita_adi),
-        )
+        kayit = {
+            "vektorler": self.vektorler.astype(np.float16),
+            "koordinatlar": self.koordinatlar.astype(np.float32),
+            "karo_boyutu": np.int32(self.karo_boyutu),
+            "adim": np.int32(self.adim),
+            "harita_genislik": np.int32(self.harita_genislik),
+            "harita_yukseklik": np.int32(self.harita_yukseklik),
+            "harita_adi": np.array(self.harita_adi),
+        }
+        if self.acilar is not None:
+            kayit["acilar"] = self.acilar.astype(np.float32)
+        np.savez_compressed(hedef, **kayit)
         return hedef
 
     @classmethod
@@ -102,6 +110,7 @@ class HaritaIndeksi:
                 harita_genislik=int(veri["harita_genislik"]),
                 harita_yukseklik=int(veri["harita_yukseklik"]),
                 harita_adi=str(veri["harita_adi"]),
+                acilar=veri["acilar"].astype(np.float32) if "acilar" in veri.files else None,
             )
 
     def tum_benzerlikler(self, sorgu_vektoru: np.ndarray) -> np.ndarray:

@@ -13,6 +13,7 @@ Haritadaki tüm N karo üzerinde bir olasılık dağılımı (inanç vektörü) 
 from __future__ import annotations
 
 from dataclasses import dataclass
+import math
 
 import numpy as np
 
@@ -150,6 +151,7 @@ class CiftHipotezDurumu:
     yeniden_kilitlendi: bool
     z_skor: float = 0.0
     kilitli: bool = True
+    aci_derece: float | None = None
 
 
 class CiftHipotezliTakipci:
@@ -191,16 +193,65 @@ class CiftHipotezliTakipci:
     def sifirla(self) -> None:
         self.aktif_xy: np.ndarray | None = None
         self.aktif_agirlik: float = 0.0
+        self.aktif_aci: float | None = None
         self.golge_xy: np.ndarray | None = None
         self.golge_agirlik: float = 0.0
+
+    def _harita_sinirla(self, xy: np.ndarray) -> np.ndarray:
+        r = float(self.indeks.karo_boyutu) * 0.5
+        x = float(np.clip(xy[0], r, max(r, self.indeks.harita_genislik - r)))
+        y = float(np.clip(xy[1], r, max(r, self.indeks.harita_yukseklik - r)))
+        return np.array([x, y], dtype=np.float32)
+
+    def _optik_harita_kaymasi(
+        self,
+        optik_delta_xy: tuple[float, float] | None,
+        maks_px: float = 32.0,
+    ) -> np.ndarray | None:
+        """Kamera koordinatındaki faz korelasyonu kaymasını (224px ölçeğinde) aktif açı ile harita (dX, dY)'ye çevirir."""
+        if optik_delta_xy is None or self.aktif_aci is None:
+            return None
+        dx, dy = float(optik_delta_xy[0]), float(optik_delta_xy[1])
+        mag = math.hypot(dx, dy)
+        if mag < 1.0:
+            return np.zeros(2, dtype=np.float32)
+        rad = math.radians(self.aktif_aci)
+        dX = -(math.cos(rad) * dx - math.sin(rad) * dy)
+        dY = -(math.sin(rad) * dx + math.cos(rad) * dy)
+        if mag > maks_px:
+            olcek = maks_px / mag
+            dX *= olcek
+            dY *= olcek
+        return np.array([dX, dY], dtype=np.float32)
+
+    def _aci_guncelle(self, yeni_aci: float, alpha: float = 0.28) -> None:
+        if self.aktif_aci is None:
+            self.aktif_aci = float(yeni_aci) % 360.0
+            return
+        r0 = math.radians(self.aktif_aci)
+        r1 = math.radians(float(yeni_aci))
+        s = (1.0 - alpha) * math.sin(r0) + alpha * math.sin(r1)
+        c = (1.0 - alpha) * math.cos(r0) + alpha * math.cos(r1)
+        self.aktif_aci = math.degrees(math.atan2(s, c)) % 360.0
+
+    def optik_akis_ile_ilerlet(self, optik_delta_xy: tuple[float, float] | None) -> tuple[float, float] | None:
+        """Bulanık veya A4 birleşim çizgisi karelerinde konumu yönlü optik akış öngörüsüyle sürdürür (HOP)."""
+        if self.aktif_xy is None:
+            return None
+        d_map = self._optik_harita_kaymasi(optik_delta_xy, maks_px=26.0)
+        if d_map is not None:
+            self.aktif_xy = self._harita_sinirla(self.aktif_xy + 0.70 * d_map)
+        return float(self.aktif_xy[0]), float(self.aktif_xy[1])
 
     def guncelle(
         self,
         sorgu_vektoru: np.ndarray,
         hareket_px: float | None = None,
+        optik_delta_xy: tuple[float, float] | None = None,
     ) -> CiftHipotezDurumu:
         sims = self.indeks.tum_benzerlikler(sorgu_vektoru)
         koord = self.indeks.koordinatlar
+        acilar = self.indeks.acilar
         ort = float(np.mean(sims))
         std = max(float(np.std(sims)), 1e-4)
         zs = (sims - ort) / std
@@ -210,7 +261,7 @@ class CiftHipotezliTakipci:
         g_sim = float(sims[g_idx])
         g_z = float(zs[g_idx])
 
-        # Boş duvar / aşırı bulanık karede yanlış kilit üretme ve mevcut kilidi bozma
+        # Boş duvar / aşırı bulanık karede yanlış kilit üretme; mevcut kilit varsa optik akışla akıcı sürdür
         if g_z < self.min_global_z:
             if self.aktif_xy is None:
                 return CiftHipotezDurumu(
@@ -225,7 +276,11 @@ class CiftHipotezliTakipci:
                     yeniden_kilitlendi=False,
                     z_skor=g_z,
                     kilitli=False,
+                    aci_derece=None,
                 )
+            d_hold = self._optik_harita_kaymasi(optik_delta_xy, maks_px=26.0)
+            if d_hold is not None:
+                self.aktif_xy = self._harita_sinirla(self.aktif_xy + 0.65 * d_hold)
             return CiftHipotezDurumu(
                 x=float(self.aktif_xy[0]),
                 y=float(self.aktif_xy[1]),
@@ -238,6 +293,7 @@ class CiftHipotezliTakipci:
                 yeniden_kilitlendi=False,
                 z_skor=g_z,
                 kilitli=True,
+                aci_derece=self.aktif_aci,
             )
 
         if self.aktif_xy is None:
@@ -254,9 +310,11 @@ class CiftHipotezliTakipci:
                     yeniden_kilitlendi=False,
                     z_skor=g_z,
                     kilitli=False,
+                    aci_derece=None,
                 )
             self.aktif_xy = g_xy.copy()
             self.aktif_agirlik = 9.0
+            self.aktif_aci = float(acilar[g_idx]) % 360.0 if acilar is not None else None
             return CiftHipotezDurumu(
                 x=float(self.aktif_xy[0]),
                 y=float(self.aktif_xy[1]),
@@ -269,10 +327,15 @@ class CiftHipotezliTakipci:
                 yeniden_kilitlendi=True,
                 z_skor=g_z,
                 kilitli=True,
+                aci_derece=self.aktif_aci,
             )
 
-        # 1) Aktif konumun fiziksel yakın çevresinde yerel arama (Z-skor + Gauss önceli)
-        d_aktif = np.linalg.norm(koord - self.aktif_xy, axis=1)
+        # 1) Optik akış öngörüsü + aktif konumun fiziksel yakın çevresinde yerel arama
+        sabit_kare = hareket_px is not None and hareket_px < 1.2
+        d_map = None if sabit_kare else self._optik_harita_kaymasi(optik_delta_xy, maks_px=34.0)
+        ongoru_xy = self._harita_sinirla(self.aktif_xy + 0.75 * d_map) if d_map is not None else self.aktif_xy
+
+        d_aktif = np.linalg.norm(koord - ongoru_xy, axis=1)
         maske = d_aktif <= self.yerel_yaricap
         if not np.any(maske):
             maske = np.ones(len(koord), dtype=bool)
@@ -283,16 +346,17 @@ class CiftHipotezliTakipci:
         l_sim = float(sims[l_idx])
         l_z = float(zs[l_idx])
 
-        # Alt-karo yumuşak yerel merkez
+        # Alt-karo yumuşak yerel merkez (stride=64'te daha keskin komşuluk yarıçapı)
         l_merkez = koord[l_idx]
+        komsu_r = min(145.0, max(95.0, float(self.indeks.adim) * 1.65))
         d_lm = np.linalg.norm(koord[idx_yerel] - l_merkez, axis=1)
-        komsu = idx_yerel[d_lm <= 145.0]
+        komsu = idx_yerel[d_lm <= komsu_r]
         kz = zs[komsu]
         w = np.exp(2.2 * (kz - float(np.max(kz))))
         l_xy = (w[:, None] * koord[komsu]).sum(axis=0) / max(float(w.sum()), 1e-9)
 
         # Uzak bir aday yerel eşleşmeyi belirgin şekilde yeniyor mu?
-        g_uzaklik = float(np.linalg.norm(g_xy - self.aktif_xy))
+        g_uzaklik = float(np.linalg.norm(g_xy - ongoru_xy))
         uzak_kazaniyor = (
             g_uzaklik > self.yerel_yaricap
             and g_z > l_z + self.golge_z_farki
@@ -311,16 +375,21 @@ class CiftHipotezliTakipci:
             else:
                 alpha, maks_adim = 0.45, self.maks_adim_px
 
-            delta = alpha * (l_xy - self.aktif_xy)
+            baz_xy = ongoru_xy
+            delta = alpha * (l_xy - baz_xy)
             nrm = float(np.linalg.norm(delta))
             if nrm > maks_adim:
                 delta = delta * (maks_adim / nrm)
-            self.aktif_xy = self.aktif_xy + delta
+            self.aktif_xy = self._harita_sinirla(baz_xy + delta)
             self.aktif_agirlik = min(18.0, self.aktif_agirlik + 0.55)
+            if acilar is not None:
+                self._aci_guncelle(float(acilar[l_idx]), alpha=0.28)
         else:
             # Uzak aday kazanıyorsa veya yerel eşleşme zayıfsa aktif kilidi ASLA artırma; zayıflat
             azalis = 0.55 if uzak_kazaniyor else 0.30
             self.aktif_agirlik = max(4.5, self.aktif_agirlik - azalis)
+            if (not uzak_kazaniyor) and d_map is not None:
+                self.aktif_xy = self._harita_sinirla(self.aktif_xy + 0.65 * d_map)
 
         # 2) Arka plan gölge hipotezi: uzak bölgede tutarlı küme birikimi
         yeniden = False
@@ -338,6 +407,7 @@ class CiftHipotezliTakipci:
             if self.golge_xy is not None and self.golge_agirlik >= max(self.aktif_agirlik, 15.0):
                 self.aktif_xy = self.golge_xy.copy()
                 self.aktif_agirlik = 9.0
+                self.aktif_aci = float(acilar[g_idx]) % 360.0 if acilar is not None else None
                 self.golge_xy = None
                 self.golge_agirlik = 0.0
                 yeniden = True
@@ -359,4 +429,5 @@ class CiftHipotezliTakipci:
             yeniden_kilitlendi=yeniden,
             z_skor=l_z if not yeniden else g_z,
             kilitli=True,
+            aci_derece=self.aktif_aci,
         )

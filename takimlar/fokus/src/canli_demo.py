@@ -28,6 +28,8 @@ from __future__ import annotations
 
 import argparse
 import math
+import shutil
+import subprocess
 import sys
 import threading
 import time
@@ -204,6 +206,26 @@ def renk_dengesi_uygula(bgr: np.ndarray, harita_ort: np.ndarray, harita_std: np.
     return np.clip(karisim, 0.0, 255.0).astype(np.uint8)
 
 
+def _v4l2_ayarla(cihaz_ind: int | None, kontroller: str) -> bool:
+    """Linux V4L2 kamerasına (Logitech C270 vb.) 50Hz / pozlama / beyaz dengesi kontrolü gönderir."""
+    if cihaz_ind is None or sys.platform != "linux" or shutil.which("v4l2-ctl") is None:
+        return False
+    dev = f"/dev/video{cihaz_ind}"
+    if not Path(dev).exists():
+        return False
+    try:
+        res = subprocess.run(
+            ["v4l2-ctl", "-d", dev, "-c", kontroller],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=1.5,
+            check=False,
+        )
+        return res.returncode == 0
+    except Exception:
+        return False
+
+
 def _usb_kamera_indeksi_bul() -> int:
     """Linux'ta Wave5 VPU kodlayıcı/çözücülerini atlayıp ilk gerçek USB UVC kamerayı bulur."""
     sys_v4l = Path("/sys/class/video4linux")
@@ -325,6 +347,8 @@ class _WebDurumu:
         self.zoom = baslangic_zoom
         self.renk_dengesi = renk_dengesi
         self.sifirla_istegi = False
+        self.v4l2_kilit_istegi = False
+        self.v4l2_ae_kilitli = False
         self.mod = "kamera"  # "kamera" | "rota"
         self.harita_w = int(harita_w)
         self.harita_h = int(harita_h)
@@ -373,6 +397,7 @@ def web_sunucusu_baslat(durum: _WebDurumu, port: int) -> ThreadingHTTPServer:
         "<button onclick=\"fetch('/cmd/zoom_in')\">Zoom +</button>"
         "<button onclick=\"fetch('/cmd/zoom_out')\">Zoom -</button>"
         "<button onclick=\"fetch('/cmd/color')\">Renk Dengesi Ac/Kapat</button>"
+        "<button onclick=\"fetch('/cmd/v4l2_lock')\">Pozlama/WB Kilitle</button>"
         "<button onclick=\"fetch('/cmd/reset')\">Filtreyi Sifirla</button>"
         "</div><div id='info'>Aktif Mod: Canli Kamera | Kamerasiz test icin 'Mod 2' secip haritaya tiklayarak rota cizin ve 'Rotayi Ucur' basin.</div>"
         "<img id='view' src='/stream.mjpg'/>"
@@ -454,6 +479,11 @@ def web_sunucusu_baslat(durum: _WebDurumu, port: int) -> ThreadingHTTPServer:
             elif yol == "/cmd/color":
                 with durum.kilit:
                     durum.renk_dengesi = not durum.renk_dengesi
+                self.send_response(204)
+                self.end_headers()
+            elif yol == "/cmd/v4l2_lock":
+                with durum.kilit:
+                    durum.v4l2_kilit_istegi = True
                 self.send_response(204)
                 self.end_headers()
             elif yol == "/cmd/reset":
@@ -624,8 +654,23 @@ def main() -> int:
         )
     else:
         cap = None
+        usb_ind: int | None = None
         try:
-            cap = kamera_kaynagi_ac(ayarlar.kamera)
+            k_str = str(ayarlar.kamera).strip()
+            if k_str.lower() == "auto":
+                usb_ind = _usb_kamera_indeksi_bul()
+                print(f"Otomatik seçilen USB kamera indeksi: /dev/video{usb_ind}", flush=True)
+                cap = kamera_kaynagi_ac(str(usb_ind))
+            else:
+                if k_str.isdigit():
+                    usb_ind = int(k_str)
+                cap = kamera_kaynagi_ac(k_str)
+            if usb_ind is not None:
+                # 50Hz şebeke titremesini ve düşük ışıkta hareket bulanıklığını (dinamik FPS düşüşünü) önle
+                _v4l2_ayarla(
+                    usb_ind,
+                    "power_line_frequency=1,exposure_dynamic_framerate=0,sharpness=24,white_balance_automatic=1,auto_exposure=3",
+                )
         except Exception as err:
             if ayarlar.web:
                 print(f"UYARI: Kamera açılamadı ({err}); doğrudan Kamerasız Rota Çiz (NPU) modunda açılıyor.", flush=True)
@@ -636,6 +681,8 @@ def main() -> int:
         rota_gercek_izi: deque[tuple[float, float]] = deque(maxlen=400)
         onceki_gri128: np.ndarray | None = None
         hann_pencere = cv2.createHanningWindow((128, 128), cv2.CV_32F)
+        kamera_kare_sayac = 0
+        wb_kilitlendi = False
         try:
             while True:
                 with web_durumu.kilit:
@@ -643,10 +690,24 @@ def main() -> int:
                         takipci.sifirla()
                         filtre_izi.clear()
                         iz_parcalari.clear()
-                        iz_parcalari.append(deque(maxlen=250))
+                        iz_parcalari.append(deque(maxlen=180))
                         rota_gercek_izi.clear()
                         onceki_gri128 = None
                         web_durumu.sifirla_istegi = False
+                    if web_durumu.v4l2_kilit_istegi:
+                        web_durumu.v4l2_kilit_istegi = False
+                        if usb_ind is not None:
+                            if not web_durumu.v4l2_ae_kilitli:
+                                _v4l2_ayarla(usb_ind, "white_balance_automatic=0,auto_exposure=1")
+                                web_durumu.v4l2_ae_kilitli = True
+                                wb_kilitlendi = True
+                                print("V4L2: Beyaz dengesi ve pozlama mevcut harita ışığında kilitlendi.", flush=True)
+                            else:
+                                _v4l2_ayarla(usb_ind, "white_balance_automatic=1,auto_exposure=3")
+                                web_durumu.v4l2_ae_kilitli = False
+                                wb_kilitlendi = False
+                                kamera_kare_sayac = 0
+                                print("V4L2: Otomatik pozlama/WB açıldı (20 kare sonra WB yeniden kilitlenecek).", flush=True)
                     aktif_mod = web_durumu.mod
                     aktif_zoom = web_durumu.zoom
                     renk_aktif = web_durumu.renk_dengesi
@@ -745,25 +806,35 @@ def main() -> int:
                     ok, kare = cap.read()
                     if not ok:
                         break
+                    kamera_kare_sayac += 1
+                    if usb_ind is not None and (not wb_kilitlendi) and kamera_kare_sayac == 20:
+                        # Oda ışığı beyaz dengesi oturduktan sonra AWB'yi kilitle (renk pompalamasını keser)
+                        if _v4l2_ayarla(usb_ind, "white_balance_automatic=0"):
+                            wb_kilitlendi = True
+                            print("V4L2: Oda ışığı beyaz dengesi (AWB) otomatik kilitlendi.", flush=True)
                     kare_kirp = kare_ortadan_kirp(kare, zoom=aktif_zoom)
                     kare_model = renk_dengesi_uygula(kare_kirp, harita_ort, harita_std) if renk_aktif else kare_kirp
-                    # Hareket bulanıklığı (Laplacian), boş duvar/masa reddi (merkez kontrast) ve optik akış (<0.5 ms CPU)
+                    # Hareket bulanıklığı (Laplacian), boş duvar/masa reddi (merkez kontrast) ve yönlü optik akış (<0.5 ms CPU)
                     gri = cv2.cvtColor(cv2.resize(kare_model, (224, 224), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY)
                     merkez_gri = gri[32:192, 32:192]
                     netlik = float(cv2.Laplacian(merkez_gri, cv2.CV_64F).var())
                     doku_std = float(merkez_gri.std())
                     gri128 = cv2.resize(gri, (128, 128), interpolation=cv2.INTER_AREA).astype(np.float32)
                     hareket_px = 5.0
+                    optik_delta_xy: tuple[float, float] | None = None
                     if onceki_gri128 is not None:
                         (dx_opt, dy_opt), resp_opt = cv2.phaseCorrelate(onceki_gri128, gri128, hann_pencere)
                         if resp_opt > 0.12:
                             hareket_px = float(math.hypot(dx_opt, dy_opt))
+                        if resp_opt > 0.22:
+                            olcek_224 = float(indeks.karo_boyutu) / 128.0
+                            optik_delta_xy = (float(dx_opt) * olcek_224, float(dy_opt) * olcek_224)
                     onceki_gri128 = gri128
 
                     vektor, ms = kodlayici.kodla(kare_model)
                     t_f = time.perf_counter()
                     if doku_std >= 24.0 and netlik >= 18.0:
-                        dur = takipci.guncelle(vektor, hareket_px=hareket_px)
+                        dur = takipci.guncelle(vektor, hareket_px=hareket_px, optik_delta_xy=optik_delta_xy)
                         toplam_ms = ms + (time.perf_counter() - t_f) * 1000.0
                         if dur.kilitli:
                             if dur.yeniden_kilitlendi and iz_parcalari[-1]:
@@ -778,8 +849,15 @@ def main() -> int:
                         son_ak, son_ga, son_gxy = dur.aktif_agirlik, dur.golge_agirlik, dur.golge_xy
                         son_z = dur.z_skor
                     else:
-                        toplam_ms = ms
-                        son_fx, son_fy = filtre_izi[-1] if filtre_izi else (harita_w * 0.5, harita_h * 0.5)
+                        # Bulanık / A4 birleşim çizgisi karesinde VPR yerine yönlü optik akışla akıcı ilerle (HOP)
+                        hold_xy = takipci.optik_akis_ile_ilerlet(optik_delta_xy) if doku_std >= 18.0 else None
+                        toplam_ms = ms + (time.perf_counter() - t_f) * 1000.0
+                        if hold_xy is not None:
+                            son_fx, son_fy = hold_xy
+                            iz_parcalari[-1].append((son_fx, son_fy))
+                            filtre_izi.append((son_fx, son_fy))
+                        else:
+                            son_fx, son_fy = filtre_izi[-1] if filtre_izi else (harita_w * 0.5, harita_h * 0.5)
                         son_hx, son_hy = son_fx, son_fy
                         son_benz = 0.0
                         son_ak, son_ga, son_gxy = takipci.aktif_agirlik, takipci.golge_agirlik, None
