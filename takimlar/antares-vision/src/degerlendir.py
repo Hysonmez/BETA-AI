@@ -105,16 +105,16 @@ def olc(hat, test_seti, adlar):
 
 
 def karsilastirma_resmi(kare, ham, iyi, ikili, genislik=1200):
-    """Üstten alta: iyileştirmesiz (sistemin varsayılanı), uyarlamalı iyileştirmeli, birleşim.
+    """Soldan sağa: iyileştirmesiz (sistemin varsayılanı), uyarlamalı iyileştirmeli, birleşim.
     Kare önce küçültülür, kutular ve yazılar küçük kareye çizilir; böylece yazılar okunur kalır."""
     temiz_kare = sis_gider_karolu(kare) if iyi[2]["iyilestirildi"] else kare
     oran = min(1.0, genislik / kare.shape[1])
 
     def panel(resim, kutular, skorlar, bilgi):
         kucuk = cv2.resize(resim, None, fx=oran, fy=oran, interpolation=cv2.INTER_AREA)
-        return ciz(kucuk, kutular * oran, skorlar, bilgi)
+        return ciz(kucuk, kutular * oran, skorlar, bilgi, yazi_olcek=1.2 * kucuk.shape[1] / 1200)
 
-    return np.vstack([panel(kare, *ham), panel(temiz_kare, *iyi), panel(temiz_kare, *ikili)])
+    return np.hstack([panel(kare, *ham), panel(temiz_kare, *iyi), panel(temiz_kare, *ikili)])
 
 
 def main():

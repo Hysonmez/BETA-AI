@@ -158,9 +158,9 @@ def gosterim_hazirla(kare, bilgi, mod, genislik=1600):
     return cikti
 
 
-def bilgi_kutusu(resim, satirlar, sagda):
+def bilgi_kutusu(resim, satirlar, sagda, olcek=None):
     """Sol ya da sağ üst köşeye yarı saydam zeminli kısa bilgi yazar."""
-    olcek = max(0.5, resim.shape[1] / 2000)
+    olcek = olcek or max(0.5, resim.shape[1] / 2000)
     kalinlik = max(1, int(round(2 * olcek)))
     yazi = cv2.FONT_HERSHEY_SIMPLEX
     bosluk, satir_y = int(12 * olcek), int(36 * olcek)
@@ -174,7 +174,7 @@ def bilgi_kutusu(resim, satirlar, sagda):
         cv2.putText(resim, t, (x + bosluk, satir_y * (i + 1)), yazi, olcek, (255, 255, 255), kalinlik, cv2.LINE_AA)
 
 
-def ciz(kare, kutular, skorlar, bilgi):
+def ciz(kare, kutular, skorlar, bilgi, yazi_olcek=None):
     cikti = kare.copy()
     for (x1, y1, x2, y2), s in zip(kutular, skorlar):
         renk = (0, 255, 255) if s >= KESIN_ESIGI else (0, 140, 255)     # sarı: insan, turuncu: şüpheli
@@ -189,13 +189,13 @@ def ciz(kare, kutular, skorlar, bilgi):
         "Tespit: " + ("ham + iyilestirilmis" if bilgi.get("birlesim") else
                       "iyilestirilmis goruntude" if bilgi["iyilestirildi"] else "ham goruntude"),
         "Ekran: " + ("iyilestirilmis" if ekran_iyi else "ham"),
-    ], sagda=False)
+    ], sagda=False, olcek=yazi_olcek)
     bilgi_kutusu(cikti, [
         "Insan: %d" % (skorlar >= KESIN_ESIGI).sum(),
         "Supheli: %d" % (skorlar < KESIN_ESIGI).sum(),
         "FPS: %.1f" % (1000 / bilgi["sure_ms"]),
         "Sure: %.0f ms" % bilgi["sure_ms"],
-    ], sagda=True)
+    ], sagda=True, olcek=yazi_olcek)
     return cikti
 
 
