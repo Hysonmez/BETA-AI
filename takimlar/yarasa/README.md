@@ -106,7 +106,10 @@ değerlendirmesi için bu kurulum gerekmez. CPU yedeği:
   sınıflar) ve FSD50K (CC BY 4.0 / klip bazlı lisans; sabit kanat uçak). Eğitimde
   **20.248 pencere**, doğrulamada **3.639 pencere** kullanıldı; aynı kaynaktan gelen
   pencereler iki tarafa bölünmez (`training/egit.py`). Ham veri lisanslar nedeniyle
-  repoda değildir.
+  repoda değildir. Etiketler kaynak setlerin hazır sınıflarından eşlendi: drone
+  kayıtları `drone`, helikopter kayıtları `helikopter`, ESC-50 `airplane` ve
+  AeroSonic piston/turboprop kayıtları `ucak`, konuşma/çevresel/sessizlik kayıtları
+  `arka-plan`; aynı kayıttan gelen pencereler `egit.py` içinde aynı grupta tutulur.
 - **Test verisi:** [`test-seti/`](test-seti/) altında **54 held-out klip** (38
   drone, 8 helikopter, 8 arka-plan); RW-DAD ve DroneDetectionThesis kayıtlarından
   ayrılmıştır, eğitimde kullanılmaz. 3 s, 16 kHz mono 16-bit PCM; etiketler
