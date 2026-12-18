@@ -139,13 +139,16 @@ değerlendirmesi için bu kurulum gerekmez. CPU yedeği:
 | Doğruluk | **0.9444** (51/54) |
 | Sınıf F1: drone / helikopter / arka-plan | 0.9867 / 0.9333 / 0.8235 |
 | Yanlış alarm oranı (arka-plan) | 0.1250 (1/8) |
-| FPS (TIDL) | **20.84** |
-| Gecikme ortalama / p95 (ms) | **47.98 / 48.59** |
+| FPS (TIDL) | **20.69–20.84** |
+| Gecikme ortalama / p95 (ms) | **48.0–48.3 / 48.6–53.5** |
 | `tidl_aktif` | **1** |
 
 Aynı set ve aynı `degerlendir.py` ile kart CPU'sunda (`YARASA_CPU=1`): 2.97 klip/s,
 ortalama 336.96 ms, p95 413.43 ms, makro-F1 0.9145. TIDL hızlandırıcısı yaklaşık
 **7.0×** hız kazancı sağlar; doğruluk ve F1 aynıdır.
+
+FPS ve gecikme 18 Aralık'taki iki kart koşusunun aralığıdır; makro-F1, doğruluk ve
+sınıf F1'leri iki koşuda da aynıdır.
 
 Test seti eğitimden ayrılmıştır; ancak model seçimi sırasında da kullanıldığı için
 bu sayı bağımsız bir genelleme tahmini değil, bu 54 klipte ölçülen değerdir. Set
