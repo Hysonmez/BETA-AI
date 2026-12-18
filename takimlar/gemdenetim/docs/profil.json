@@ -56,7 +56,7 @@
   "yapilandirmalar": {
     "int8": {
       "mod": "tidl",
-      "artifacts": "/home/canoz/challenge-01/takimlar/gemdenetim/model/artifacts/int8",
+      "artifacts": "takimlar/gemdenetim/model/artifacts/int8",
       "olcumler": [
         {
           "kare": 117,

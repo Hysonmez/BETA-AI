@@ -32,7 +32,7 @@ from torch import nn
 TAKIM_DIZINI = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from pdn import IMAGENET_ORT, IMAGENET_STD, KANAL, PDNKucuk, hazir_ogretmen, imagenet_normalle  # noqa: E402
+from pdn import IMAGENET_ORT, IMAGENET_STD, KANAL, PDNKucuk, hazir_ogretmen, imagenet_normalle, mimari_algila  # noqa: E402
 
 
 def girisi_gom(ag: PDNKucuk) -> PDNKucuk:
@@ -58,7 +58,8 @@ class GemDenetimGrafi(nn.Module):
             self.ogretmen.conv4.bias.copy_((self.ogretmen.conv4.bias - ort) / std)
         self.cikis, self.birlesik, self.ortalama_turu = cikis, birlesik, ortalama
         if birlesik:
-            self.fark = nn.Conv2d(512, KANAL, kernel_size=4)
+            giris_kanali = self.ogretmen.conv3.out_channels + self.ogrenci.conv3.out_channels
+            self.fark = nn.Conv2d(giris_kanali, KANAL, kernel_size=4)
             with torch.no_grad():
                 self.fark.weight.copy_(torch.cat([self.ogretmen.conv4.weight, -self.ogrenci.conv4.weight], dim=1))
                 self.fark.bias.copy_(self.ogretmen.conv4.bias - self.ogrenci.conv4.bias)
@@ -117,14 +118,16 @@ def main() -> int:
     a = p.parse_args()
 
     ogretmen = hazir_ogretmen(a.ogretmen_onbellek).eval()
-    ogrenci = PDNKucuk().eval()
     if a.rastgele_ogrenci:
+        ogrenci = PDNKucuk().eval()
         ort, std = torch.zeros(KANAL), torch.ones(KANAL)
         normalizasyon = {"q_bas": 0.0, "q_son": 1.0, "esik": 0.1, "not": "DUMAN TESTI - egitimsiz ogrenci"}
     else:
         if not a.egitim_cikti:
             p.error("--egitim-cikti ya da --rastgele-ogrenci gerekli")
-        ogrenci.load_state_dict(torch.load(a.egitim_cikti / "ogrenci.pth", map_location="cpu"))
+        durum = torch.load(a.egitim_cikti / "ogrenci.pth", map_location="cpu")
+        ogrenci = PDNKucuk(genislik=mimari_algila(durum)).eval()
+        ogrenci.load_state_dict(durum)
         ist = torch.load(a.egitim_cikti / "ogretmen_istatistikleri.pt", map_location="cpu")
         ort, std = ist["ort"].float(), ist["std"].float()
         normalizasyon = json.loads((a.egitim_cikti / "normalizasyon.json").read_text(encoding="utf-8"))
@@ -174,8 +177,9 @@ def main() -> int:
 
     _, mac = islem_sayisi(graf, ornek)
     parametre = int(sum(np.prod(b.dims) for b in model.graph.initializer))  # yalnızca grafikte kullanılanlar
+    ogrenci_ad = "PDN-Asym " + "x".join(map(str, ogrenci.genislik)) if ogrenci.genislik != (128, 256, 256) else "PDN-S"
     (a.model_dizini / "model_bilgisi.json").write_text(json.dumps({
-        "mimari": "EfficientAD-S (PDN-S ogretmen + PDN-S ogrenci), otoenkodersiz",
+        "mimari": f"EfficientAD-S (PDN-S ogretmen + {ogrenci_ad} ogrenci), otoenkodersiz",
         "giris": "1x3x256x256 float32, RGB, 0-255",
         "cikis": "1x1x56x56 ham anomali haritasi" if a.cikis == "harita" else "1x384x56x56 fark",
         "parametre_sayisi": parametre,
