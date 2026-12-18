@@ -62,7 +62,7 @@ def evaluate(name, source, net):
         raise RuntimeError('Çağrı kaybı')
     ms = np.asarray(times)
     return dict(set=name,engine=net.mode,sha256=digest.hexdigest(),calls=len(times),
-                versions=['v54','v55'],tol_cm=.5,rows=rows,
+                versions=['profil_v59','gecis_v59'],tol_cm=.5,rows=rows,
                 ms=dict(mean=float(ms.mean()),p95=float(np.percentile(ms,95)),
                         maximum=float(ms.max()),over200=int((ms>200).sum())))
 

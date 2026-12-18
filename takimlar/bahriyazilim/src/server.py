@@ -150,9 +150,10 @@ class Handler(BaseHTTPRequestHandler):
                          cnn_ms=None if problem or collecting else model.ms,motor=model.mode,
                          health=problem,bytes=size)
                 r['conditional'] = track.conditional
+                r['latched'] = track.latch
                 feed = getattr(self.server, 'feed', None)
                 if feed and not collecting:
-                    feed.write(key[0], source, limit, r, track.conditional)
+                    feed.write(key[0], source, limit, r, track.conditional, track.latch)
                 if recorder:
                     recorder.append(rgb,cfg,r)
                     r['kayit']=recorder.path.name

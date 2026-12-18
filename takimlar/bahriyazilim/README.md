@@ -1,4 +1,4 @@
-# Bahrirota AQUA V5.8
+# Bahrirota AQUA V5.9
 
 **bahriyazılım** · T3 Gemstone Challenge 1 · Edge AI
 
@@ -6,9 +6,24 @@
 
 Kontrollü üç dolumda ilk ön uyarı, cetveldeki yaklaşık geçişten **7–15,2 saniye önce** geldi. Bunlar geliştirme gözlemleridir. Açık pakette yedi yapay dizi ve ayrıca tek bir gerçek dolumun anonim kesiti bulunur. Gerçek ortamda güvenilirlik henüz doğrulanmadı.
 
-### Dalga ve kesintili dolum
+### AQUA-Net hangi koşullarda işe yarıyor?
 
-V5.8, dalga ortalamasının yükselişini ve tekrarlayan dolumları izler. Döngü tahmini açıkken 1.475 yapay RGB karede dalgalı ve aralıklı dolum için sırasıyla **14,8 ve 8,8 saniye** önce uyardı. Aralıklı deneyde tam eşik bildirimi kaçtı. Döngü tahmini panelde varsayılan olarak kapalıdır. Yalnız düzenli aralıklarla dolan kaplarda **Sonraki dolumu tahmin et** seçeneğini açın. Son dolumun iptal edildiği 20 yapay dizinin tümünde koşullu ön uyarı yanlış kaldı. [244 sayısal dizi, görüntü karşılaştırması ve yanlış uyarılar](docs/v58/README.md) · [Yerel telemetri çıktısı](docs/v58/README.md#gerçek-dolum-ve-telemetri)
+Mac CPU’da aynı üreticiden 1.500’er eğitim örneği kullanan iki modeli karşılaştırdık. Çizgi seçimi ve takip kuralları aynı kaldı. [Deneyler, kod ve sınırlamalar](docs/v59/README.md).
+
+| Deney | AQUA-Net | Doğrusal filtre |
+|---|---:|---:|
+| Yedi yapay dizide ±0,5 cm isabet | 430/430 | 428/430 |
+| Okunan karelerde ortalama mutlak hata | 0,081 cm | 0,160 cm |
+| Yapay düşük ışıkta isabet | 60/60 | 0/60 |
+| Yapay benekli fonda isabet | 0/60 | 1/60 |
+
+**Gerçek benekli kapta kuru referans belirleyici.** A3 kısa kesitinde standart yöntem 349 ölçüm karesinden hiçbirinde seviye üretemedi. Boş kap referansıyla 323 okuma alındı. Ağ açıkken, kapalıyken ve ağ çıktıları karıştırıldığında aynı 42 etikette 42 isabet elde edildi. Bu deney ağın gerçek ortamda üstünlüğünü göstermiyor.
+
+### Eşik bildirimi ve erken uyarı
+
+V5.9, ağın tahmin ettiği satırı eğitimdeki koordinata geri çevirirken bir satırlık kaymayı giderir. Model ve 12 cm eşiği aynı kaldı. 1.475 yapay RGB karede dalgalı dolum için **15 sn erken** uyarı geldi. Aralıklı dolumda önceden kaçan eşik bildirimi, 82,0 sn’deki geçişten **0,8 sn sonra** geldi. Döngü tahmini açıkken ayrıca **8,8 sn erken** koşullu uyarı oluştu.
+
+Panel ve çevrimdışı değerlendirmede döngü tahmini kapalı başlar. Açıldığında son dolumu iptal edilen 20 yapay dizinin 20’sinde yanlış koşullu ön uyarı oluştu. Hiçbirinde eşik bildirimi verilmedi. [Varsayılan ayar, iptaller, stres testi ve tekrar komutları](docs/v59/README.md) · [Önceki V5.8 deneyleri](docs/v58/README.md)
 
 ### Gerçek dolumu kendi bilgisayarınızda tekrarlayın
 
@@ -100,7 +115,9 @@ Gerçek çekimde düzeneğe uygun **Boş kapla başlat** veya **Benekli fon · K
 
 Takımın KYS adı **bahriyazılım**, proje adı **Bahrirota AQUA**. Önceki kart ölçümlerinde kullanılan `bahrirota` klasör adı, orijinal ölçüm dosyalarında korunmuştur. Güncel çalıştırma komutları `bahriyazilim` klasörünü kullanır.
 
-V5.6 paneli, V5.5 standart ölçüm kodunu ve ağı değiştirmez. O1-03 üzerinde [yarışma betiği](../../olcum/calistir.py) ağ yalıtımıyla tamamlandı. [Durum](docs/o1-03-v55/durum.json) · [Sonuç](docs/o1-03-v55/sonuc.json) · [Motor kaydı](docs/o1-03-v55/ortam.json) · [CPU tekrarı](docs/o1-03-v55/cpu.json).
+**V5.9 sonuçları yerel CPU’ya aittir.** O1 üzerinde yeni sürümün doğrulaması bekleniyor. Aşağıdaki tabloda eski sürümlere ait donanım ölçümleri yer alıyor. [V5.5 TIDL8 işlem süreleri](docs/o1-03-v55/sonuc.json) kare başına ön işlemde 6,06 ms, ağ ve sayaçta 1,78 ms, çizgi seçiminde 20,09 ms ve takipte 0,49 ms idi.
+
+V5.6 paneli, V5.5 standart ölçüm kodunu ve ağı değiştirmedi. O1-03 üzerinde [yarışma betiği](../../olcum/calistir.py) ağ yalıtımıyla tamamlandı. [Durum](docs/o1-03-v55/durum.json) · [Sonuç](docs/o1-03-v55/sonuc.json) · [Motor kaydı](docs/o1-03-v55/ortam.json) · [CPU tekrarı](docs/o1-03-v55/cpu.json).
 
 | Standart mod · aynı yapay kareler | V5.1 TIDL8 | V5.2 TIDL8 | V5.3 TIDL8 | V5.4 TIDL8 | V5.5 TIDL8 |
 |---|---:|---:|---:| ---: | ---: |
@@ -134,7 +151,7 @@ AQUA bu yarışma için geliştirildi. Takım sentetik veri üreticisini, AQUA-N
 
 ## Kullanılan yapay zekâ araçları
 
-OpenAI Codex kod, eğitim, derleme, test, ölçüm, görselleştirme ve dokümantasyon hazırlığında kullanıldı. Claude teknik incelemeleri karşı örneklerin ve deney planının geliştirilmesine katkı sağladı.
+OpenAI Codex kod, eğitim, derleme, test, ölçüm, görselleştirme ve dokümantasyon hazırlığında kullanıldı. Claude teknik incelemeleri satır düzeltmesi, telemetri, karşı testler ve ölçüm betiklerine katkı sağladı. Deneyler yerel CPU üzerinde tekrarlandı.
 
 ## Takım ve lisans
 

@@ -33,6 +33,10 @@ function status(r){
  $('speed').textContent=r?.speed!=null?num(r.speed,3)+' cm/sn':'—';
  $('status').textContent=r?.ek_cm!=null?'Yardımcı okuma · Alarm hesabı dışında':r?.note||'Ölçüm bekleniyor';
  $('status').dataset.state=r?.state||'';
+ if(r?.latched && r.state==='unseen'){
+   $('status').textContent='Ölçüm yok · Önceki eşik uyarısı sürüyor';
+   $('status').dataset.state='limit';
+ }
 }
 function dryState(phase, message){
  refPhase=phase;
@@ -368,8 +372,8 @@ $('cycles').onchange=async()=>{
  $('hint').textContent=$('cycles').checked?'Döngü tahmini açık. Sonraki dolum iptal edilirse yanlış ön uyarı gelebilir. Başlangıç modunu seç.':'Döngü tahmini kapalı. Başlangıç modunu seç.';
 };
 $('save').onclick=()=>{
- const header='kaynak,kosullu,zaman_sn,seviye_cm,hiz_cm_sn,kalan_sn,durum,cizgi_belirginligi,islem_ms,ust_cm,esik_cm,motor,cnn_ms,gidis_donus_ms,alt_sn,ust_sn,bos_referans,yontem,kayma_x,kayma_y,desen,cnn_destek,yardimci_cm,ret_nedeni';
- const body=data.map(r=>[mode,r.conditional?1:0,r.t,r.cm,r.speed,r.eta,r.state,r.score,r.ms,$('span').value,$('limit').value,r.motor,r.cnn_ms,r.rtt,r.lo,r.hi,r.ref,r.method,r.surface?.dx,r.surface?.dy,r.surface?.desen,r.surface?.cnn,r.ek_cm,r.cm==null?'"'+r.note.replaceAll('"','""')+'"':''].join(','));
+ const header='kaynak,kosullu,esik_kilidi,zaman_sn,seviye_cm,hiz_cm_sn,kalan_sn,durum,cizgi_belirginligi,islem_ms,ust_cm,esik_cm,motor,cnn_ms,gidis_donus_ms,alt_sn,ust_sn,bos_referans,yontem,kayma_x,kayma_y,desen,cnn_destek,yardimci_cm,ret_nedeni';
+ const body=data.map(r=>[mode,r.conditional?1:0,r.latched?1:0,r.t,r.cm,r.speed,r.eta,r.state,r.score,r.ms,$('span').value,$('limit').value,r.motor,r.cnn_ms,r.rtt,r.lo,r.hi,r.ref,r.method,r.surface?.dx,r.surface?.dy,r.surface?.desen,r.surface?.cnn,r.ek_cm,r.cm==null?'"'+r.note.replaceAll('"','""')+'"':''].join(','));
  const a=document.createElement('a');a.download='aqua-'+mode+'.csv';
  a.href=URL.createObjectURL(new Blob([[header,...body].join('\n')],{type:'text/csv'}));
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);

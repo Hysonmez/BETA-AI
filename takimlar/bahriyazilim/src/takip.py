@@ -26,7 +26,7 @@ def fit(q,t,seconds,bins):
 
 class Tracker:
     extended = True
-    forecast_cycles = True
+    forecast_cycles = False
 
     def __init__(self,limit):
         if not math.isfinite(limit) or limit<=0:

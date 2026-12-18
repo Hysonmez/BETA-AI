@@ -16,6 +16,8 @@ from dogrulama import BoundaryTracker
 from optik import OpticalCNN
 from aqua import Detector, Tracker, ROOT
 
+from ayarlar import VERSION, cycles_enabled
+
 
 def load(path,with_dry=False):
     with np.load(path,allow_pickle=False) as d:
@@ -56,10 +58,12 @@ def run(source,output,mode=None):
     return score(root or synthetic,output,mode,kind,rehearsal)
 
 
-def score(files,output,mode,kind,rehearsal=None):
+def score(files,output,mode,kind,rehearsal=None, *, detector=None):
+    cycles=cycles_enabled()
     print('Veri grubu',kind)
     output.mkdir(parents=True,exist_ok=True)
-    detector=Detector(mode)
+    if detector is None:
+        detector=Detector(mode)
     rows,errors,latency=[],[],[]
     visible=hidden=phantom=hits=dry_count=dry_errors=dry_raw=0
     stages=[]
@@ -67,6 +71,8 @@ def score(files,output,mode,kind,rehearsal=None):
     for path in files:
         images,times,labels,span,limit,dry=load(path,with_dry=True)
         tracker=BoundaryTracker(limit) if isinstance(detector,OpticalCNN) else Tracker(limit)
+        # Panel varsayılanıyla aynı anlam: döngü tahmini yalnız AQUA_DONGU=1 ile açılır.
+        tracker.forecast_cycles=cycles
         start_n=len(errors)
         init=len(rows)
         near=over=missing=0
@@ -100,9 +106,11 @@ def score(files,output,mode,kind,rehearsal=None):
                     missing+=1
             near+=int(r['state']=='near')
             over+=int(r['state']=='limit')
-            rows.append(dict(kayit=path.stem,referans_cm=label,su_yok=bool(is_dry),ham_cm=v,**r,ms=round(ms,4),cnn_ms=detector.ms))
+            rows.append(dict(kayit=path.stem,referans_cm=label,su_yok=bool(is_dry),ham_cm=v,**r,
+                             kosullu=bool(tracker.conditional),ms=round(ms,4),cnn_ms=detector.ms))
         clip=rows[init:]
-        sums[path.stem]=dict(**events(clip,limit),susuz_kare=int(dry.sum()),
+        sums[path.stem]=dict(**events(clip,limit),
+                             kosullu_kare=sum(r["kosullu"] for r in clip),susuz_kare=int(dry.sum()),
                              susuz_sahte_olcum=sum(r['su_yok'] and r['ham_cm'] is not None for r in clip),
                              susuz_takip_olcum=sum(r['su_yok'] and r['cm'] is not None for r in clip),
                              mae_cm=fmean(errors[start_n:]) if len(errors)>start_n else None,kare=len(images),erken_uyari_karesi=near,
@@ -113,6 +121,7 @@ def score(files,output,mode,kind,rehearsal=None):
                kapaliyken_olcum=phantom,susuz_kare=dry_count,susuz_sahte_olcum=dry_raw,susuz_takip_olcum=dry_errors,
                veri_grubu_yapay=int(kind=='yapay'),veri_grubu_test=int(kind=='test'),
                veri_grubu_gelistirme=int(kind=='gelistirme'))
+    extra["kosullu_kare"]=sum(r["kosullu"] for r in rows)
     if visible:extra['kapsama']=len(errors)/visible
     if dry_count:extra['susuz_sahte_orani']=dry_raw/dry_count
     if rehearsal:extra['yapay_isabet_orani']=rehearsal['metrik_degeri']
@@ -138,7 +147,7 @@ def score(files,output,mode,kind,rehearsal=None):
                  fps=1000/fmean(latency),ornek_sayisi=len(rows),gecikme_ort_ms=fmean(latency),
                  gecikme_p95_ms=float(np.percentile(latency,95)),ek_metrikler=extra)
     manifest=ROOT/'dosyalar.sha256'
-    env=dict(surum='AQUA-V5.5',dosya_listesi_sha256=hashlib.sha256(manifest.read_bytes()).hexdigest() if manifest.exists() else None,
+    env=dict(surum=VERSION,dongu_tahmini=cycles,dosya_listesi_sha256=hashlib.sha256(manifest.read_bytes()).hexdigest() if manifest.exists() else None,
              veri_grubu=kind,motor_secimi=detector.mode.upper(),
              istenen_motor=os.getenv('AQUA_REQUESTED',detector.mode),
              gerekce=os.getenv('AQUA_REASON','Doğrudan çalışma'),tidl_hatasi=os.getenv('AQUA_ERROR',''),

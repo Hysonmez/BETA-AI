@@ -2,7 +2,7 @@
 import json
 
 
-def packet(seq, session, source, limit, result, conditional):
+def packet(seq, session, source, limit, result, conditional, latched=None):
     state = result['state']
     measured = result['cm'] is not None and state != 'unseen'
     if not measured:
@@ -13,7 +13,9 @@ def packet(seq, session, source, limit, result, conditional):
                 rate_cm_s=result['speed'] if measured else None,
                 eta_s=result['eta'] if measured else None, state=state,
                 conditional=bool(conditional and state=='near'),
-                above=bool(measured and result['cm'] >= limit))
+                above=bool(measured and result['cm'] >= limit),
+                # True: eşik kilidi açık. Ölçüm kaybında da alıcı alarmı unutmasın.
+                latched=None if latched is None else bool(latched))
 
 
 class Feed:
@@ -21,8 +23,8 @@ class Feed:
         self.stream = stream
         self.count = 0
 
-    def write(self, session, source, limit, result, conditional):
-        message = packet(self.count+1, session, source, limit, result, conditional)
+    def write(self, session, source, limit, result, conditional, latched=None):
+        message = packet(self.count+1, session, source, limit, result, conditional, latched)
         self.stream.write(json.dumps(message, separators=(',', ':'), allow_nan=False)+'\n')
         self.stream.flush()
         self.count += 1

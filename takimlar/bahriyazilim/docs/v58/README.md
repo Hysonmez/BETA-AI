@@ -2,7 +2,7 @@
 
 **Soru** — Dalga varken yükselen bir su seviyesi ile yerinde salınan bir yüzeyi ayırabilir miyiz? Düzenli aralıklarla gelen dolum durduğunda ne olur?
 
-Bu sonuçlar Mac CPU’da üretildi. Önceki O1-03 sonuçları önceki sürümlere aittir. Ağ ağırlıkları aynı kaldı. [İzleyici](../../src/takip.py) ve [ek eğilim hesabı](../../src/egilim.py) değişti.
+Bu arşiv [V5.8 kaynak koduyla](https://github.com/batuhanmuyltlu-prog/challenge-01/tree/fd97602408551da749852c0411aa9ca284c8d8db/takimlar/bahriyazilim) Mac CPU’da üretildi. Aşağıdaki komutlar bu eski sürüm içindir. [Güncel deneyler](../v59/README.md). Önceki O1-03 sonuçları önceki sürümlere aittir. Ağ ağırlıkları aynı kaldı. [İzleyici](../../src/takip.py) ve [ek eğilim hesabı](../../src/egilim.py) değişti.
 
 ## Panelde hangi modu seçmeli?
 

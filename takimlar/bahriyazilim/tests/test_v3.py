@@ -123,6 +123,7 @@ class Regression(unittest.TestCase):
 
     def lead(self,signal,at):
         tracker=Tracker(12)
+        tracker.forecast_cycles=True
         warnings=[i/5 for i in range(at*5) if tracker.update(i/5,signal(i/5))['state']=='near']
         self.assertTrue(warnings and at-warnings[0]>=5)
 

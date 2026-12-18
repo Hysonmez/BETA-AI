@@ -24,16 +24,28 @@ AQUA_STRICT=1 AQUA_MOTOR=cpu CIKTI_DIZINI="$PWD/sonuclar-cpu" bash degerlendir.s
 sudo bash -c 'source /opt/t3-edgeai-env && AQUA_STRICT=1 AQUA_MOTOR=tidl8 CIKTI_DIZINI="$PWD/sonuclar-tidl8" bash degerlendir.sh'
 ```
 
-## V5.8 tekrarlı CPU ve TIDL8 karşılaştırması
+## V5.9 tekrarlı CPU ve TIDL8 karşılaştırması
 
 Takım klasöründe, referans ortamı hazır ve yetkili O1 oturumunda çalıştırın. Çıktı dizini yeni olmalıdır.
 
 ```bash
-sudo bash -c 'source /opt/t3-edgeai-env && python3 -B training/kart_tekrar.py --motor ikisi --tur 3 --out sonuclar-v58'
-sudo bash -c 'source /opt/t3-edgeai-env && python3 -B training/goruntu_egilim.py --motor tidl8 --out sonuclar-v58/goruntu-tidl8.json'
+sudo bash -c 'source /opt/t3-edgeai-env && python3 -B training/kart_tekrar.py --motor ikisi --tur 3 --out sonuclar-v59'
+sudo bash -c 'source /opt/t3-edgeai-env && python3 -B training/goruntu_egilim.py --motor tidl8 --out sonuclar-v59/goruntu-tidl8.json'
 ```
 
-İlk komut motor sırasını turlar arasında değiştirir. TIDL8 yerine CPU devreye girerse veya 500 hızlandırıcı çağrısı doğrulanamazsa durur. Özet dosyası `sonuclar-v58/ozet.json` içinde her motorun yapay setteki ortalama gecikmelerinin medyanı, gerçek kesitte üç tekrarın iz eşitliği, iki motorun ortak okumaları, seviye ve durum farkları bulunur. [A3 kısa kesiti](docs/a3k/README.md) pakete dahildir. Bu araç resmî çevrimdışı ölçümü tamamlar. Resmî betiği de repo kökünden ayrıca çalıştırın.
+İlk komut motor sırasını turlar arasında değiştirir. TIDL8 yerine CPU devreye girerse veya 500 hızlandırıcı çağrısı doğrulanamazsa durur. Özet dosyası `sonuclar-v59/ozet.json` içinde her motorun yapay setteki ortalama gecikmelerinin medyanı, gerçek kesitte üç tekrarın iz eşitliği, iki motorun ortak okumaları, seviye ve durum farkları bulunur. [A3 kısa kesiti](docs/a3k/README.md) pakete dahildir. Bu araç resmî çevrimdışı ölçümü tamamlar. Resmî betiği de repo kökünden ayrıca çalıştırın.
+
+## Ham ağ çıktısını karşılaştırma
+
+Aynı O1 üzerinde, aynı ortamda çalıştırın. İlk 500 girdi standart ön işlemden, sonraki 349 girdi A3 hizalamasından gelir. 10 referans karesi ağ çağrısı üretmez. Dosya adları yeni olmalı.
+
+```bash
+sudo bash -c 'source /opt/t3-edgeai-env && python3 -B training/kart_logit_kiyas.py --motor cpu --out ham-cpu.npz'
+sudo bash -c 'source /opt/t3-edgeai-env && python3 -B training/kart_logit_kiyas.py --motor tidl8 --out ham-tidl8.npz'
+python3 -B training/kart_logit_kiyas.py --kiyas ham-cpu.npz ham-tidl8.npz --out ham-kiyas.json
+```
+
+Betik motorları, model özetini, girdi özetini, sürümü ve kare sırasını denetler. TIDL her karede donanım sayacını doğrular. Ham ağ çıktılarının mutlak farkını, şerit tepe uyumunu ve optik kurallar öncesindeki konum farkını raporlar. İki motorun ölçülen doğruluk ve gecikmelerini ayrıca inceleyin. Aynı A3 takip izi tek başına ağ eşdeğerliğini göstermez. NPZ dosyalarını yerel ölçüm klasöründe tutun.
 
 ## Web paneli
 

@@ -1,0 +1,404 @@
+{
+  "normal": {
+    "ag_acik": {
+      "okuma": 323,
+      "etikette_okuma": 42,
+      "isabet_05cm": 42,
+      "isabet_03cm": 39,
+      "mae_cm": 0.138,
+      "p95_cm": 0.3092,
+      "ilk_on_uyari_sn": 40.0,
+      "ilk_esik_sn": 53.6,
+      "duraklamada_uyari": 0,
+      "isaretli_sapma_cm": 0.0023
+    },
+    "ag_kapali": {
+      "okuma": 323,
+      "etikette_okuma": 42,
+      "isabet_05cm": 42,
+      "isabet_03cm": 39,
+      "mae_cm": 0.1289,
+      "p95_cm": 0.3084,
+      "ilk_on_uyari_sn": 40.0,
+      "ilk_esik_sn": 53.6,
+      "duraklamada_uyari": 0,
+      "isaretli_sapma_cm": -0.0297
+    },
+    "yalniz_ag": {
+      "okuma": 252,
+      "etikette_okuma": 29,
+      "isabet_05cm": 11,
+      "isabet_03cm": 6,
+      "mae_cm": 1.2729,
+      "p95_cm": 3.7572,
+      "ilk_on_uyari_sn": null,
+      "ilk_esik_sn": 34.2,
+      "duraklamada_uyari": 0,
+      "isaretli_sapma_cm": 0.6768
+    },
+    "karistir": {
+      "okuma": 326,
+      "etikette_okuma": 42,
+      "isabet_05cm": 42,
+      "isabet_03cm": 40,
+      "mae_cm": 0.1406,
+      "p95_cm": 0.2876,
+      "ilk_on_uyari_sn": 41.6,
+      "ilk_esik_sn": 53.6,
+      "duraklamada_uyari": 0,
+      "isaretli_sapma_cm": -0.0082
+    }
+  },
+  "isik+": {
+    "ag_acik": {
+      "okuma": 323,
+      "etikette_okuma": 42,
+      "isabet_05cm": 42,
+      "isabet_03cm": 39,
+      "mae_cm": 0.1383,
+      "p95_cm": 0.3092,
+      "ilk_on_uyari_sn": 40.0,
+      "ilk_esik_sn": 53.6,
+      "duraklamada_uyari": 0,
+      "isaretli_sapma_cm": 0.0027
+    },
+    "ag_kapali": {
+      "okuma": 323,
+      "etikette_okuma": 42,
+      "isabet_05cm": 42,
+      "isabet_03cm": 39,
+      "mae_cm": 0.1289,
+      "p95_cm": 0.3084,
+      "ilk_on_uyari_sn": 40.0,
+      "ilk_esik_sn": 53.6,
+      "duraklamada_uyari": 0,
+      "isaretli_sapma_cm": -0.0297
+    },
+    "yalniz_ag": {
+      "okuma": 0,
+      "etikette_okuma": 0,
+      "isabet_05cm": 0,
+      "isabet_03cm": 0,
+      "mae_cm": null,
+      "p95_cm": null,
+      "ilk_on_uyari_sn": null,
+      "ilk_esik_sn": null,
+      "duraklamada_uyari": 0,
+      "isaretli_sapma_cm": null
+    },
+    "karistir": {
+      "okuma": 326,
+      "etikette_okuma": 42,
+      "isabet_05cm": 42,
+      "isabet_03cm": 40,
+      "mae_cm": 0.141,
+      "p95_cm": 0.2876,
+      "ilk_on_uyari_sn": 41.6,
+      "ilk_esik_sn": 53.6,
+      "duraklamada_uyari": 0,
+      "isaretli_sapma_cm": -0.0078
+    }
+  },
+  "isik-": {
+    "ag_acik": {
+      "okuma": 323,
+      "etikette_okuma": 42,
+      "isabet_05cm": 39,
+      "isabet_03cm": 35,
+      "mae_cm": 0.181,
+      "p95_cm": 0.5508,
+      "ilk_on_uyari_sn": 40.0,
+      "ilk_esik_sn": 53.6,
+      "duraklamada_uyari": 0,
+      "isaretli_sapma_cm": -0.0542
+    },
+    "ag_kapali": {
+      "okuma": 323,
+      "etikette_okuma": 42,
+      "isabet_05cm": 39,
+      "isabet_03cm": 35,
+      "mae_cm": 0.1749,
+      "p95_cm": 0.5737,
+      "ilk_on_uyari_sn": 40.0,
+      "ilk_esik_sn": 53.6,
+      "duraklamada_uyari": 0,
+      "isaretli_sapma_cm": -0.0898
+    },
+    "yalniz_ag": {
+      "okuma": 0,
+      "etikette_okuma": 0,
+      "isabet_05cm": 0,
+      "isabet_03cm": 0,
+      "mae_cm": null,
+      "p95_cm": null,
+      "ilk_on_uyari_sn": null,
+      "ilk_esik_sn": null,
+      "duraklamada_uyari": 0,
+      "isaretli_sapma_cm": null
+    },
+    "karistir": {
+      "okuma": 326,
+      "etikette_okuma": 42,
+      "isabet_05cm": 38,
+      "isabet_03cm": 35,
+      "mae_cm": 0.2029,
+      "p95_cm": 0.6618,
+      "ilk_on_uyari_sn": 41.6,
+      "ilk_esik_sn": 53.6,
+      "duraklamada_uyari": 0,
+      "isaretli_sapma_cm": -0.0932
+    }
+  },
+  "y+": {
+    "ag_acik": {
+      "okuma": 323,
+      "etikette_okuma": 42,
+      "isabet_05cm": 42,
+      "isabet_03cm": 39,
+      "mae_cm": 0.138,
+      "p95_cm": 0.3092,
+      "ilk_on_uyari_sn": 40.0,
+      "ilk_esik_sn": 53.6,
+      "duraklamada_uyari": 0,
+      "isaretli_sapma_cm": 0.0023
+    },
+    "ag_kapali": {
+      "okuma": 323,
+      "etikette_okuma": 42,
+      "isabet_05cm": 42,
+      "isabet_03cm": 39,
+      "mae_cm": 0.1289,
+      "p95_cm": 0.3084,
+      "ilk_on_uyari_sn": 40.0,
+      "ilk_esik_sn": 53.6,
+      "duraklamada_uyari": 0,
+      "isaretli_sapma_cm": -0.0297
+    },
+    "yalniz_ag": {
+      "okuma": 252,
+      "etikette_okuma": 29,
+      "isabet_05cm": 11,
+      "isabet_03cm": 6,
+      "mae_cm": 1.2729,
+      "p95_cm": 3.7572,
+      "ilk_on_uyari_sn": null,
+      "ilk_esik_sn": 34.2,
+      "duraklamada_uyari": 0,
+      "isaretli_sapma_cm": 0.6768
+    },
+    "karistir": {
+      "okuma": 326,
+      "etikette_okuma": 42,
+      "isabet_05cm": 42,
+      "isabet_03cm": 40,
+      "mae_cm": 0.1406,
+      "p95_cm": 0.2876,
+      "ilk_on_uyari_sn": 41.6,
+      "ilk_esik_sn": 53.6,
+      "duraklamada_uyari": 0,
+      "isaretli_sapma_cm": -0.0082
+    }
+  },
+  "y-": {
+    "ag_acik": {
+      "okuma": 323,
+      "etikette_okuma": 42,
+      "isabet_05cm": 42,
+      "isabet_03cm": 39,
+      "mae_cm": 0.138,
+      "p95_cm": 0.3092,
+      "ilk_on_uyari_sn": 40.0,
+      "ilk_esik_sn": 53.6,
+      "duraklamada_uyari": 0,
+      "isaretli_sapma_cm": 0.0023
+    },
+    "ag_kapali": {
+      "okuma": 323,
+      "etikette_okuma": 42,
+      "isabet_05cm": 42,
+      "isabet_03cm": 39,
+      "mae_cm": 0.1289,
+      "p95_cm": 0.3084,
+      "ilk_on_uyari_sn": 40.0,
+      "ilk_esik_sn": 53.6,
+      "duraklamada_uyari": 0,
+      "isaretli_sapma_cm": -0.0297
+    },
+    "yalniz_ag": {
+      "okuma": 252,
+      "etikette_okuma": 29,
+      "isabet_05cm": 11,
+      "isabet_03cm": 6,
+      "mae_cm": 1.2729,
+      "p95_cm": 3.7572,
+      "ilk_on_uyari_sn": null,
+      "ilk_esik_sn": 34.2,
+      "duraklamada_uyari": 0,
+      "isaretli_sapma_cm": 0.6768
+    },
+    "karistir": {
+      "okuma": 326,
+      "etikette_okuma": 42,
+      "isabet_05cm": 42,
+      "isabet_03cm": 40,
+      "mae_cm": 0.1406,
+      "p95_cm": 0.2876,
+      "ilk_on_uyari_sn": 41.6,
+      "ilk_esik_sn": 53.6,
+      "duraklamada_uyari": 0,
+      "isaretli_sapma_cm": -0.0082
+    }
+  },
+  "kayip": {
+    "ag_acik": {
+      "okuma": 256,
+      "etikette_okuma": 42,
+      "isabet_05cm": 42,
+      "isabet_03cm": 39,
+      "mae_cm": 0.1489,
+      "p95_cm": 0.3087,
+      "ilk_on_uyari_sn": 40.0,
+      "ilk_esik_sn": 53.6,
+      "duraklamada_uyari": 0,
+      "isaretli_sapma_cm": 0.0113
+    },
+    "ag_kapali": {
+      "okuma": 256,
+      "etikette_okuma": 42,
+      "isabet_05cm": 42,
+      "isabet_03cm": 38,
+      "mae_cm": 0.1312,
+      "p95_cm": 0.3109,
+      "ilk_on_uyari_sn": 40.2,
+      "ilk_esik_sn": 53.6,
+      "duraklamada_uyari": 0,
+      "isaretli_sapma_cm": -0.0305
+    },
+    "yalniz_ag": {
+      "okuma": 131,
+      "etikette_okuma": 27,
+      "isabet_05cm": 16,
+      "isabet_03cm": 6,
+      "mae_cm": 0.8847,
+      "p95_cm": 3.8004,
+      "ilk_on_uyari_sn": null,
+      "ilk_esik_sn": 34.2,
+      "duraklamada_uyari": 0,
+      "isaretli_sapma_cm": 0.666
+    },
+    "karistir": {
+      "okuma": 259,
+      "etikette_okuma": 42,
+      "isabet_05cm": 42,
+      "isabet_03cm": 39,
+      "mae_cm": 0.1525,
+      "p95_cm": 0.311,
+      "ilk_on_uyari_sn": 39.6,
+      "ilk_esik_sn": 53.6,
+      "duraklamada_uyari": 0,
+      "isaretli_sapma_cm": -0.005
+    }
+  },
+  "bulanık": {
+    "ag_acik": {
+      "okuma": 322,
+      "etikette_okuma": 42,
+      "isabet_05cm": 42,
+      "isabet_03cm": 39,
+      "mae_cm": 0.1293,
+      "p95_cm": 0.3036,
+      "ilk_on_uyari_sn": 40.0,
+      "ilk_esik_sn": 50.8,
+      "duraklamada_uyari": 0,
+      "isaretli_sapma_cm": 0.0005
+    },
+    "ag_kapali": {
+      "okuma": 324,
+      "etikette_okuma": 42,
+      "isabet_05cm": 42,
+      "isabet_03cm": 39,
+      "mae_cm": 0.1223,
+      "p95_cm": 0.3037,
+      "ilk_on_uyari_sn": 40.0,
+      "ilk_esik_sn": 50.6,
+      "duraklamada_uyari": 0,
+      "isaretli_sapma_cm": -0.0207
+    },
+    "yalniz_ag": {
+      "okuma": 213,
+      "etikette_okuma": 18,
+      "isabet_05cm": 4,
+      "isabet_03cm": 3,
+      "mae_cm": 1.5083,
+      "p95_cm": 2.9751,
+      "ilk_on_uyari_sn": null,
+      "ilk_esik_sn": 34.2,
+      "duraklamada_uyari": 0,
+      "isaretli_sapma_cm": 1.5083
+    },
+    "karistir": {
+      "okuma": 326,
+      "etikette_okuma": 42,
+      "isabet_05cm": 42,
+      "isabet_03cm": 39,
+      "mae_cm": 0.1332,
+      "p95_cm": 0.3033,
+      "ilk_on_uyari_sn": 41.6,
+      "ilk_esik_sn": 50.8,
+      "duraklamada_uyari": 0,
+      "isaretli_sapma_cm": 0.0022
+    }
+  },
+  "bos_kap_v42": {
+    "ag_acik": {
+      "okuma": 1,
+      "etikette_okuma": 0,
+      "isabet_05cm": 0,
+      "isabet_03cm": 0,
+      "mae_cm": null,
+      "p95_cm": null,
+      "ilk_on_uyari_sn": null,
+      "ilk_esik_sn": null,
+      "duraklamada_uyari": 0,
+      "isaretli_sapma_cm": null
+    },
+    "ag_kapali": {
+      "okuma": 0,
+      "etikette_okuma": 0,
+      "isabet_05cm": 0,
+      "isabet_03cm": 0,
+      "mae_cm": null,
+      "p95_cm": null,
+      "ilk_on_uyari_sn": null,
+      "ilk_esik_sn": null,
+      "duraklamada_uyari": 0,
+      "isaretli_sapma_cm": null
+    }
+  },
+  "standart_referanssiz": {
+    "ag_acik": {
+      "okuma": 0,
+      "etikette_okuma": 0,
+      "isabet_05cm": 0,
+      "isabet_03cm": 0,
+      "mae_cm": null,
+      "p95_cm": null,
+      "ilk_on_uyari_sn": null,
+      "ilk_esik_sn": null,
+      "duraklamada_uyari": 0,
+      "isaretli_sapma_cm": null
+    },
+    "kenar": {
+      "okuma": 347,
+      "etikette_okuma": 42,
+      "isabet_05cm": 17,
+      "isabet_03cm": 13,
+      "mae_cm": 2.197,
+      "p95_cm": 8.864,
+      "ilk_on_uyari_sn": null,
+      "ilk_esik_sn": 1.4,
+      "duraklamada_uyari": 51,
+      "isaretli_sapma_cm": 2.196
+    }
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "surum": "AQUA-V5.9",
+  "dongu_tahmini": false,
+  "motor": "cpu",
+  "veri": "gelistirme",
+  "fiziksel_dolum": 1,
+  "sha256": {
+    "a3k.npz": "5d3ecb9a05a5748f67fa3cd0620f7f77285b1adaa79536fac5af7b4d48b93078",
+    "cetvel.json": "717b8a26b1317ba4872450405bc99208a35f9e5e0b066a3d3d23cb42744f758b"
+  },
+  "yontemler": {
+    "kenar": {
+      "olcum": 349,
+      "okuma": 349,
+      "etiket": 42,
+      "etikette_okuma": 42,
+      "isabet_05cm": 17,
+      "isabet_03cm": 13,
+      "mae_cm": 2.197,
+      "p95_cm": 8.864,
+      "duraklama_kare": 51,
+      "duraklamada_uyari": 51,
+      "duzeltme_kare": 0,
+      "ilk_on_uyari_sn": null,
+      "ilk_esik_sn": 1.0,
+      "on_uyari_avansi_sn": null,
+      "esik_gecikmesi_sn": [
+        -50.0,
+        -48.0
+      ]
+    },
+    "v5": {
+      "olcum": 349,
+      "okuma": 323,
+      "etiket": 42,
+      "etikette_okuma": 42,
+      "isabet_05cm": 39,
+      "isabet_03cm": 35,
+      "mae_cm": 0.1807,
+      "p95_cm": 0.5508,
+      "duraklama_kare": 51,
+      "duraklamada_uyari": 0,
+      "duzeltme_kare": 0,
+      "ilk_on_uyari_sn": 40.0,
+      "ilk_esik_sn": 53.6,
+      "on_uyari_avansi_sn": [
+        9.0,
+        11.0
+      ],
+      "esik_gecikmesi_sn": [
+        2.6,
+        4.6
+      ]
+    },
+    "v57": {
+      "olcum": 349,
+      "okuma": 323,
+      "etiket": 42,
+      "etikette_okuma": 42,
+      "isabet_05cm": 42,
+      "isabet_03cm": 39,
+      "mae_cm": 0.138,
+      "p95_cm": 0.3092,
+      "duraklama_kare": 51,
+      "duraklamada_uyari": 0,
+      "duzeltme_kare": 16,
+      "ilk_on_uyari_sn": 40.0,
+      "ilk_esik_sn": 53.6,
+      "on_uyari_avansi_sn": [
+        9.0,
+        11.0
+      ],
+      "esik_gecikmesi_sn": [
+        2.6,
+        4.6
+      ]
+    },
+    "agsiz": {
+      "olcum": 349,
+      "okuma": 323,
+      "etiket": 42,
+      "etikette_okuma": 42,
+      "isabet_05cm": 42,
+      "isabet_03cm": 39,
+      "mae_cm": 0.1289,
+      "p95_cm": 0.3084,
+      "duraklama_kare": 51,
+      "duraklamada_uyari": 0,
+      "duzeltme_kare": 16,
+      "ilk_on_uyari_sn": 40.0,
+      "ilk_esik_sn": 53.6,
+      "on_uyari_avansi_sn": [
+        9.0,
+        11.0
+      ],
+      "esik_gecikmesi_sn": [
+        2.6,
+        4.6
+      ]
+    }
+  }
+}

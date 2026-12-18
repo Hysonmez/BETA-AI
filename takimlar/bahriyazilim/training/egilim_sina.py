@@ -16,8 +16,8 @@ class Previous(Tracker):
     extended = False
 
 
-class Continuous(Tracker):
-    forecast_cycles = False
+class Cyclic(Tracker):
+    forecast_cycles = True
 
 
 def cases(seed):
@@ -71,11 +71,15 @@ def evaluate(seed, factory, scenarios=cases):
         rows = []
         for i in range(math.ceil((crossing or (60 if scenarios is cases else 90))*5)):
             t = i/5
-            rows.append(tr.update(t, fn(t)))
+            r = tr.update(t, fn(t))
+            rows.append(dict(r, kosullu=tr.conditional))
         first = next((r['t'] for r in rows if r['state']=='near'), None)
         hit = next((r['t'] for r in rows if r['state']=='limit'), None)
         last = next((r['t'] for r in reversed(rows) if r['state']=='near'), None)
-        data.setdefault(group, []).append(dict(son_sn=rows[-1]['t'], ilk_uyari=first, son_uyari=last, ilk_esik=hit,
+        data.setdefault(group, []).append(dict(ilk_kosullu=next((r['t'] for r in rows if r['kosullu']), None),
+            son_kosullu=next((r['t'] for r in reversed(rows) if r['kosullu']), None),
+            ilk_dogrudan=next((r['t'] for r in rows if r['state']=='near' and not r['kosullu']), None),
+            son_sn=rows[-1]['t'], ilk_uyari=first, son_uyari=last, ilk_esik=hit,
             hedef_sn=round(crossing,3) if crossing else None,
             avans_sn=round(crossing-first,3) if crossing and first is not None else None))
     return data
@@ -85,7 +89,10 @@ def summary(data):
     out = {}
     for group, items in data.items():
         leads = [r['avans_sn'] for r in items if r['avans_sn'] is not None]
-        out[group] = dict(dizi=len(items), uyari=sum(r['ilk_uyari'] is not None for r in items),
+        out[group] = dict(dizi=len(items),
+                          kosullu=sum(r['ilk_kosullu'] is not None for r in items),
+                          dogrudan=sum(r['ilk_dogrudan'] is not None for r in items),
+                          uyari=sum(r['ilk_uyari'] is not None for r in items),
                           en_az_5sn=sum(t >= 5 for t in leads),
                           medyan_sn=round(median(leads),3) if leads else None,
                           sonda_uyari=sum(r['son_uyari'] == r['son_sn'] for r in items if r['hedef_sn'] is None),
@@ -100,11 +107,20 @@ if __name__ == '__main__':
     args = p.parse_args()
     report = {}
     for key, group in (('temel', cases), ('ek', challenge)):
-        for version, cls in (('v57', Previous), ('surekli', Continuous), ('v58', Tracker)):
+        for version, cls in (('v57', Previous), ('surekli', Tracker), ('dongu', Cyclic)):
             traces = evaluate(args.seed, cls, group)
             totals = summary(traces)
             print(key, version, {k:(v['uyari'], v['en_az_5sn'],v['sonda_uyari'])
                                  for k,v in totals.items()}, flush=True)
             report[key+'_'+version] = dict(ozet=totals, diziler=traces)
-    args.out.write_text(json.dumps(dict(tohum=args.seed, sonuc=report),
+    d = report['ek_dongu']['diziler']
+    pairs = list(zip(d['degisken_aralik'], d['son_dolum_iptal']))
+    # At 5 Hz, the first cleared frame follows the last conditional by 0.2 s.
+    delays = [round(c['son_kosullu']+.2-(f['hedef_sn']-2),3) for f,c in pairs
+              if c['son_kosullu'] is not None and c['son_kosullu'] < c['son_sn']]
+    paired = dict(cift=len(pairs), ayni_erken_kosullu=sum(
+        f['ilk_kosullu'] is not None and f['ilk_kosullu']==c['ilk_kosullu'] < f['hedef_sn']-2
+        for f,c in pairs), geri_cekilme_sn=delays,
+        ortalama_sn=round(sum(delays)/len(delays),3) if delays else None)
+    args.out.write_text(json.dumps(dict(tohum=args.seed, iptal=paired, sonuc=report),
                                    indent=2, allow_nan=False)+'\n')

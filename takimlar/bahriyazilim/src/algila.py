@@ -31,7 +31,9 @@ def locate(z):
     # Clamp peaks in rejected columns before indexing. They never vote.
     rows=np.maximum(peaks, 3)+_OFFSET
     prob=np.exp((v[rows,_COLS]-top).clip(-60,0))
-    y=((rows*prob).sum(0)/prob.sum(0))[valid]+.5
+    # Training targets peak at the first water row centre (contour+0.5 in
+    # row-index units). The boundary itself is half a row above that centre.
+    y=((rows*prob).sum(0)/prob.sum(0))[valid]-.5
     x=_COLS[valid]-4.5
     i,j=_PAIRS[len(x)]
     slope=median(((y[i]-y[j])/(x[i]-x[j])).tolist())

@@ -11,6 +11,9 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT/'src'))
+from ayarlar import VERSION
+
 
 
 def load(path):
@@ -27,7 +30,7 @@ def trace(path):
 
 def run(engine, folder):
     folder.mkdir()
-    env = dict(os.environ, AQUA_MOTOR=engine, AQUA_STRICT='1', CIKTI_DIZINI=str(folder),
+    env = dict(os.environ, AQUA_DONGU='0', AQUA_MOTOR=engine, AQUA_STRICT='1', CIKTI_DIZINI=str(folder),
                TEST_SETI=str(ROOT/'test-seti'))
     with (folder/'gunluk.txt').open('w') as log:
         subprocess.run(['bash','degerlendir.sh'], cwd=ROOT, env=env, stdout=log,
@@ -36,13 +39,15 @@ def run(engine, folder):
     meta = load(folder/'ortam.json')
     field = load(folder/'gercek/saha.json')
     extra = main['ek_metrikler']
+    if any(m['surum'] != VERSION or m['dongu_tahmini'] is not False for m in (meta,field)):
+        raise RuntimeError('Sürüm veya tahmin modu farklı')
     if (meta['motor'] != engine or field['motor'] != engine or
             main['ornek_sayisi'] != 500 or extra['tidl_yedek_cpu'] or
             (engine == 'tidl8' and extra['tidl_dogrulanan_cagri'] != 500)):
         raise RuntimeError('Motor veya çağrı denetimi başarısız')
     path = folder/'gercek/v57.csv'
     trace(path)
-    return dict(ort_ms=main['gecikme_ort_ms'], p95_ms=main['gecikme_p95_ms'],
+    return dict(mae_cm=extra["mae_cm"], p95_cm=extra["p95_hata_cm"], ort_ms=main['gecikme_ort_ms'], p95_ms=main['gecikme_p95_ms'],
                 isabet=extra['isabet'], gorunur=extra['gorunur'],
                 sahte=extra['susuz_sahte_olcum'], erken=extra['erken_uyari'],
                 yanlis=extra['yanlis'], gercek=field['yontemler']['v57'],
@@ -67,7 +72,7 @@ if __name__ == '__main__':
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
     engines = ['cpu','tidl8'] if args.motor=='ikisi' else [args.motor]
-    report = dict(platform=platform.system(), mimari=platform.machine(),
+    report = dict(surum=VERSION, dongu_tahmini=False, platform=platform.system(), mimari=platform.machine(),
                   dosyalar_sha256=sha256((ROOT/'dosyalar.sha256').read_bytes()).hexdigest(),
                   turlar={key:[] for key in engines}, medyan_ms={}, ayni_iz={}, kiyas=[])
     for i in range(args.tur):

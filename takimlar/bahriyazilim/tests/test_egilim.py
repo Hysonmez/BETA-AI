@@ -13,6 +13,7 @@ from telemetri import Feed
 class Forecast(unittest.TestCase):
     def test_missed_cycle_expires(self):
         tr = Tracker(12)
+        tr.forecast_cycles = True
         warnings = []
         for i in range(460):
             t = i/5

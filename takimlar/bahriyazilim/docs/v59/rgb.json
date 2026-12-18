@@ -1,0 +1,106 @@
+{
+  "surum": "AQUA-V5.9",
+  "motor": "cpu",
+  "deneyler": {
+    "dalga_dolum": {
+      "kare": 180,
+      "hedef": 30.0,
+      "surekli": {
+        "kosullu_kare": 0,
+        "ilk": 15.0,
+        "son": 30.0,
+        "avans": 15.0,
+        "olcum": 180,
+        "esik": 30.2
+      },
+      "dongu": {
+        "kosullu_kare": 0,
+        "ilk": 15.0,
+        "son": 30.0,
+        "avans": 15.0,
+        "olcum": 180,
+        "esik": 30.2
+      }
+    },
+    "dalga_sabit": {
+      "kare": 180,
+      "hedef": null,
+      "surekli": {
+        "kosullu_kare": 0,
+        "ilk": null,
+        "son": null,
+        "avans": null,
+        "olcum": 180,
+        "esik": null
+      },
+      "dongu": {
+        "kosullu_kare": 0,
+        "ilk": null,
+        "son": null,
+        "avans": null,
+        "olcum": 180,
+        "esik": null
+      }
+    },
+    "aralikli": {
+      "kare": 430,
+      "hedef": 82.0,
+      "surekli": {
+        "kosullu_kare": 0,
+        "ilk": null,
+        "son": null,
+        "avans": null,
+        "olcum": 430,
+        "esik": 82.8
+      },
+      "dongu": {
+        "kosullu_kare": 45,
+        "ilk": 73.2,
+        "son": 82.0,
+        "avans": 8.8,
+        "olcum": 430,
+        "esik": 82.8
+      }
+    },
+    "iki_dolum_sonra_dur": {
+      "kare": 225,
+      "hedef": null,
+      "surekli": {
+        "kosullu_kare": 0,
+        "ilk": null,
+        "son": null,
+        "avans": null,
+        "olcum": 225,
+        "esik": null
+      },
+      "dongu": {
+        "kosullu_kare": 0,
+        "ilk": null,
+        "son": null,
+        "avans": null,
+        "olcum": 225,
+        "esik": null
+      }
+    },
+    "iptal": {
+      "kare": 460,
+      "hedef": null,
+      "surekli": {
+        "kosullu_kare": 0,
+        "ilk": null,
+        "son": null,
+        "avans": null,
+        "olcum": 460,
+        "esik": null
+      },
+      "dongu": {
+        "kosullu_kare": 38,
+        "ilk": 73.2,
+        "son": 80.6,
+        "avans": null,
+        "olcum": 460,
+        "esik": null
+      }
+    }
+  }
+}

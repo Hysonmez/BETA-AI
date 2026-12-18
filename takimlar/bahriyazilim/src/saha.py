@@ -7,6 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
+from ayarlar import cycles_enabled, VERSION
 from algila import CNN
 from aqua import Edge, ROOT
 from serit import BandSurface
@@ -40,6 +41,7 @@ def predict(clip, model, method):
     images, times, span, limit = clip
     ref = {'v57': BandSurface, 'v5': Surface, 'kenar': Surface}[method]()
     tracker = SurfaceTracker(limit)
+    tracker.forecast_cycles = cycles_enabled()
     rows = []
     before = model.calls
     for image, stamp in zip(images, times):
@@ -51,7 +53,7 @@ def predict(clip, model, method):
                else ref.measure(model, image, span, t))
         r = tracker.update(t, *obs)
         rows.append(dict(t=t, cm=r['cm'], durum=r['state'], tahmin_sn=r['eta'],
-                         duzeltme_px=ref.info.get('serit_px', 0)))
+                         duzeltme_px=ref.info.get('serit_px', 0), kosullu=bool(tracker.conditional)))
     if not rows or model.calls-before != (0 if method == 'kenar' else len(rows)):
         raise RuntimeError('Eksik saha ölçümü')
     return rows
@@ -97,7 +99,7 @@ def run(folder, output, model, compare=False):
     source = folder/'cetvel.json'
     labels = json.loads(source.read_text(encoding='utf-8'))
     results = {key: metrics(rows, labels, clip[2]) for key, rows in traces.items()}
-    out = dict(motor=model.mode, veri='gelistirme', fiziksel_dolum=1,
+    out = dict(surum=VERSION, dongu_tahmini=cycles_enabled(), motor=model.mode, veri='gelistirme', fiziksel_dolum=1,
                sha256={f.name: sha256(f.read_bytes()).hexdigest() for f in (path, source)},
                yontemler=results)
     output.mkdir(exist_ok=True, parents=True)

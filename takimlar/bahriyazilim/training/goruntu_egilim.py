@@ -12,8 +12,8 @@ from aqua import Detector
 from dogrulama import BoundaryTracker
 
 
-class Previous(BoundaryTracker):
-    extended = False
+class Cyclic(BoundaryTracker):
+    forecast_cycles = True
 
 
 def rgb(t, level, wave):
@@ -40,27 +40,30 @@ def run(model):
     ]
     result = {}
     for name, length, wave, level in scenarios:
-        trackers = (Previous(12), BoundaryTracker(12))
+        trackers = (BoundaryTracker(12), Cyclic(12))
         traces = ([], [])
         before = model.calls
         for i in range(length*5):
             t = i/5
             obs = model.measure(rgb(t, level(t), wave), 16)
             for tracker, trace in zip(trackers, traces):
-                trace.append(tracker.update(t, *obs))
+                r = tracker.update(t, *obs)
+                trace.append(dict(r, kosullu=tracker.conditional))
         if model.calls-before != length*5:
             raise RuntimeError('Eksik ağ çağrısı')
         cross = next((i/5 for i in range(length*5) if level(i/5) >= 12), None)
         record = dict(kare=length*5, hedef=cross)
-        for key, trace in zip(('v57', 'v58'), traces):
+        for key, trace in zip(('surekli', 'dongu'), traces):
             warnings = [r['t'] for r in trace if r['state']=='near']
-            record[key] = dict(ilk=warnings[0] if warnings else None,
+            record[key] = dict(kosullu_kare=sum(r['kosullu'] for r in trace),
+                               ilk=warnings[0] if warnings else None,
                                son=warnings[-1] if warnings else None,
                                avans=round(cross-warnings[0], 2) if cross and warnings else None,
                                olcum=sum(r['cm'] is not None for r in trace),
                                esik=next((r['t'] for r in trace if r['state']=='limit'), None))
         result[name] = record
-    return dict(motor=model.mode, deneyler=result)
+    from ayarlar import VERSION
+    return dict(surum=VERSION, motor=model.mode, deneyler=result)
 
 
 if __name__ == '__main__':
