@@ -1,0 +1,11 @@
+# Hattat SITL ek parametreleri (quadplane.parm + quadplane-tilttri.parm üzerine)
+# GUIDED'da VTOL olarak asılı kal (karar katmanı inceleme için GUIDED kullanır)
+Q_GUIDED_MODE 1
+# Lua görev betiği
+SCR_ENABLE 1
+# Benzetimde ön kontrolleri atla (gerçek uçakta kapatılmaz)
+ARMING_CHECK 0
+# Yavaş tarama: hat boyunca 12 m/s, VTOL desteği 14 m/s altında
+AIRSPEED_CRUISE 12
+Q_ASSIST_SPEED 14
+WP_LOITER_RAD 30

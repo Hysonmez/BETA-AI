@@ -1,0 +1,147 @@
+"""Canlı gösterim: kaynak görüntüyü kartta işler, kutuları ve kararı çizer, tarayıcıya MJPEG yayınlar.
+
+Kaynak: kamera numarası (0), video dosyası ya da ağ akışı (ör. telefondan RTSP/HTTP).
+Yayın: http://<kart-ip>:8765/  (kartın ekranı olmadığı için sonuç dizüstünde izlenir)
+MAVLink (isteğe bağlı): --mavlink tcp:127.0.0.1:5762 -> aynı karttaki ArduPilot/SITL (SERIAL1)
+
+Örnek:
+  sudo su; source /opt/t3-edgeai-env
+  python3 src/canli.py --kaynak video.mp4 --mavlink tcp:127.0.0.1:5762 --arac plane
+"""
+import argparse
+import sys
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+import cv2
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from cikarim import Hattat  # noqa: E402
+from karar import KararAyarlari, KararKatmani  # noqa: E402
+from mavlink_mini import MavlinkGonderici  # noqa: E402
+
+RENK = {0: (60, 200, 255), 1: (80, 255, 80)}
+AD = {0: "direk", 1: "izolator"}
+son_jpeg = None
+kilit = threading.Lock()
+
+
+class Yayin(BaseHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+    def do_GET(self):
+        self.send_response(200)
+        self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=kare")
+        self.end_headers()
+        try:
+            while True:
+                with kilit:
+                    veri = son_jpeg
+                if veri:
+                    self.wfile.write(b"--kare\r\nContent-Type: image/jpeg\r\n\r\n" + veri + b"\r\n")
+                time.sleep(0.05)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
+
+def ciz(kare, tespitler, durum, komut, fps, tidl, ag_ms):
+    for x1, y1, x2, y2, s, c in tespitler:
+        if s < 0.3:
+            continue
+        p1, p2 = (int(x1), int(y1)), (int(x2), int(y2))
+        cv2.rectangle(kare, p1, p2, RENK[c], 2)
+        cv2.putText(kare, f"{AD[c]} {s:.2f}", (p1[0], max(12, p1[1] - 4)), cv2.FONT_HERSHEY_SIMPLEX, 0.5, RENK[c], 1)
+    serit = f"{'C7x/TIDL' if tidl else 'CPU'} | {fps:.1f} FPS | ag {ag_ms:.0f} ms | durum: {durum}"
+    cv2.rectangle(kare, (0, 0), (kare.shape[1], 28), (20, 20, 20), -1)
+    cv2.putText(kare, serit, (8, 20), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (230, 230, 230), 1)
+    if komut:
+        cv2.putText(kare, f"KOMUT: {komut}", (8, 56), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 200, 255), 2)
+    return kare
+
+
+def main():
+    global son_jpeg
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--kaynak", default="0")
+    ap.add_argument("--model-dizini", default=str(Path(__file__).resolve().parent.parent / "model"))
+    ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--mavlink", default=None, help="tcp:ip:port ya da udp:ip:port (ör. tcp:127.0.0.1:5762)")
+    ap.add_argument("--arac", default="plane", choices=["plane", "copter"])
+    ap.add_argument("--gorev-baslat", action="store_true",
+                    help="benzetim (SITL) için: aracı silahlandırıp AUTO görevini başlatır")
+    ap.add_argument("--cpu", action="store_true")
+    ap.add_argument("--dongu", action="store_true", help="video dosyası bitince başa sar (uzun ölçüm/gösterim)")
+    ap.add_argument("--karar-bekleme", type=float, default=None,
+                    help="görev başlatıldıktan sonra karar katmanının devreye girmesi için beklenecek sn "
+                         "(VTOL kalkış ve geçiş sırasında araç durdurulmasın; --gorev-baslat ile varsayılan 25)")
+    ap.add_argument("--kaynak-hizinda", action="store_true",
+                    help="video dosyasını kendi kare hızında oynat (FPS göstergesi yine işleme hızını gösterir)")
+    a = ap.parse_args()
+    karar_bekleme = a.karar_bekleme if a.karar_bekleme is not None else (25.0 if a.gorev_baslat else 0.0)
+
+    kaynak = int(a.kaynak) if a.kaynak.isdigit() else a.kaynak
+    cap = cv2.VideoCapture(kaynak)
+    if not cap.isOpened():
+        sys.exit(f"kaynak açılamadı: {a.kaynak}")
+    mav = None
+    if a.mavlink:
+        mav = MavlinkGonderici(a.mavlink)
+        if a.gorev_baslat:
+            mav.heartbeat()
+            mav.mod_degistir(10 if a.arac == "plane" else 3)  # AUTO
+            time.sleep(0.5)
+            mav.silahlandir(zorla=True)
+            print("SITL: AUTO + ARM gönderildi", flush=True)
+    hattat = Hattat(Path(a.model_dizini), esik=0.25, cpu_zorla=a.cpu)
+    karar = KararKatmani(KararAyarlari(arac=a.arac), mav)
+    sunucu = ThreadingHTTPServer(("0.0.0.0", a.port), Yayin)
+    threading.Thread(target=sunucu.serve_forever, daemon=True).start()
+    print(f"yayın: http://<kart-ip>:{a.port}/  | TIDL: {hattat.tidl_aktif}", flush=True)
+
+    son_kalp, son_komut, son_komut_zamani = 0.0, None, 0.0
+    sure_kuyrugu = []
+    karar_basi = time.time() + karar_bekleme
+    kare_araligi = 1.0 / (cap.get(cv2.CAP_PROP_FPS) or 30.0) if a.kaynak_hizinda else 0.0
+    son_kare = 0.0
+    try:
+        while True:
+            ok, kare = cap.read()
+            if not ok:
+                if a.dongu and isinstance(kaynak, str):
+                    cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
+                    continue
+                break
+            bas = time.perf_counter()
+            tespitler = hattat.tespit(kare)
+            if time.time() < karar_basi:
+                durum, komut = f"KALKIS ({karar_basi - time.time():.0f} sn)", None
+            else:
+                durum, komut = karar.guncelle(tespitler, kare.shape[1], kare.shape[0])
+            sure_kuyrugu = (sure_kuyrugu + [time.perf_counter() - bas])[-30:]
+            if komut:
+                son_komut, son_komut_zamani = komut, time.time()
+                print(f"{time.strftime('%H:%M:%S')} {durum}: {komut}", flush=True)
+            if mav and time.time() - son_kalp > 1.0:
+                mav.heartbeat()
+                son_kalp = time.time()
+            fps = len(sure_kuyrugu) / max(sum(sure_kuyrugu), 1e-6)
+            ag_ms = np.mean(hattat.direk.sureler[-5:] + hattat.izolator.sureler[-20:]) if hattat.direk.sureler else 0
+            goster = son_komut if time.time() - son_komut_zamani < 3 else None
+            kucuk = cv2.resize(ciz(kare, tespitler, durum, goster, fps, hattat.tidl_aktif, ag_ms), (1280, 720))
+            ok, jpeg = cv2.imencode(".jpg", kucuk, [cv2.IMWRITE_JPEG_QUALITY, 75])
+            with kilit:
+                son_jpeg = jpeg.tobytes()
+            if kare_araligi:
+                time.sleep(max(0.0, kare_araligi - (time.time() - son_kare)))
+                son_kare = time.time()
+    finally:
+        hattat.kapat()
+        sunucu.shutdown()
+
+
+if __name__ == "__main__":
+    main()

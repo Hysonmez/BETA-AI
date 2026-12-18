@@ -1,0 +1,200 @@
+# Hattat: Enerji hattını kendi denetleyen İHA beyni
+
+T3 Gemstone O1, dron kamerasından gelen görüntüde elektrik direklerini ve izolatörleri kendi yapay zekâ
+hızlandırıcısında (C7x/MMA, TIDL) internetsiz ve gerçek zamanlı bulur. İşlemci ise aynı anda uçuş
+kontrolüne (ArduPilot) ayrılır. Kart yalnız "gören" bir bilgisayar değil, gördüğüne göre karar verip
+otopilota komut gönderen bir İHA beynidir: hasar şüphesinde aracı durdurur, havada asılı tutar ve
+hedefe döndürür.
+
+## Problem ve kullanım senaryosu
+
+Enerji nakil hatlarının denetimi bugün büyük ölçüde ekiplerin hat boyunca yürümesi ya da dron
+görüntülerinin sonradan bilgisayarda incelenmesiyle yapılıyor. Kusurlu bir izolatör ya da hasarlı bir
+iletken, görüntüler incelenene kadar fark edilmiyor; dron da o noktada durup daha yakından bakamıyor.
+
+Hattat'ta kararı uçağın içindeki kart verir:
+
+1. **Görür:** Direk ve izolatör tespiti C7x/MMA hızlandırıcısında çalışır. Direk tam karede, küçük
+   izolatörler ise karenin 2×2 karolarında aranır.
+2. **Karar verir:** Karar katmanı direkten direğe ilerlemeyi ve şüpheli bölgeleri izler.
+3. **Komut verir:** MAVLink ile ArduPilot'a "dur, havada asılı kal, hedefe dön" komutu gönderilir.
+
+**Neden kart üzerinde (uçta)?**
+
+- **Bağlantı yok:** Enerji hatları çoğunlukla kırsal alanlardan geçer; uçuş sırasında güvenilir ve
+  yüksek bant genişlikli bir bağlantı yoktur.
+- **Gecikme:** Aracın şüpheli noktada durabilmesi için karar uçuş sırasında, saniyenin altında
+  verilmelidir; görüntüyü yere gönderip yanıt beklemek bunu imkânsız kılar.
+- **Tek kart:** O1 hem uçuş kontrolcüsünün sensörlerini (IMU, pusula, barometre, PWM çıkışları) hem de
+  4 TOPS'luk hızlandırıcıyı taşır. Ayrı bir uçuş kartı, yardımcı bilgisayar ve yapay zekâ eki yerine
+  tek kart yeterlidir. Yapay zekâ hızlandırıcıda çalıştığı için işlemci uçuş kontrolüne kalır.
+
+**Sınır:** Sistem "hat güvenlidir" kararı vermez; uzmanın bakması gereken bölgeleri işaretler.
+
+## Donanım düzeneği
+
+- **Kart:** T3 Gemstone O1 (TI AM67A: 4× Cortex-A53, 2× C7x DSP + MMA, 4 TOPS INT8)
+- **Görüntü kaynağı:** Dron kamerası (geliştirmede DJI kayıtları); canlı gösterimde kart, ağ üzerinden
+  gelen kamera görüntüsünü işler.
+- **Uçuş tarafı:** ArduPilot (T3'ün `t3-gem-ardupilot` paketi) kartın Cortex-A53 çekirdeklerinde.
+  Birinci aşama gösteriminde araç fiziği ArduPilot SITL ile benzetilmiştir; otopilot kodu ve yapay
+  zekâ aynı O1 üzerinde gerçektir.
+
+![Düzenek](docs/duzenek.jpg)
+
+## Kurulum ve çalıştırma
+
+Referans ortam: T3 Gemstone OS Minimal v2026.1 (Ubuntu 22.04) + `t3-gem-o1-edgeai 11.0`.
+Kurulum tamamlandıktan sonra uygulama internet bağlantısı olmadan çalışır. Ek Python paketi ya da
+indirme gerekmez: iki modelin ONNX dosyaları ve TIDL derleme çıktıları `model/` altındadır.
+
+```bash
+# Kurulum (referans ortamın dışında ek paket yok)
+sudo apt install t3-gem-o1-edgeai   # referans ortamda zaten kurulu
+
+# Uygulamayı çalıştırma (root, Edge AI ortamıyla)
+sudo su
+source /opt/t3-edgeai-env
+python3 takimlar/hattat/src/canli.py --kaynak <video ya da kamera>
+
+# test-seti/ ile değerlendirme (repo kök dizininden; degerlendir.sh'ı çalıştırır)
+sudo python3 olcum/calistir.py --takim hattat
+```
+
+Yapay zekâ ve otopilotun aynı kartta birlikte çalıştığı gösterim (ayrıntılar: [sitl/README.md](sitl/README.md)):
+
+```bash
+cd takimlar/hattat
+bash sitl/baslat.sh &                                    # ArduPilot SITL, A53 (ikili dosya sitl/README.md'deki adımlarla üretilir)
+python3 src/canli.py --kaynak <video> --mavlink tcp:127.0.0.1:5762 --gorev-baslat --dongu --kaynak-hizinda   # root + Edge AI ortamında
+python3 sitl/dongu_olc.py --sure 60 --etiket yapay_zeka_yuklu                       # otopilot gerçek zamana yetişiyor mu
+```
+
+Canlı tespit görüntüsü tarayıcıda `http://<kart-ip>:8765/` adresindedir.
+
+## Model
+
+- **Mimari:** İki adet YOLOX-tiny-lite (TI edgeai-mmdetection). "lite" sürüm, TIDL ile tam uyum için
+  SiLU yerine ReLU, Focus yerine evrişim ve büyük maxpool yerine art arda 3×3 maxpool kullanır.
+  Giriş 640×384. Kutu çözme ve NMS modelin içindedir (TIDL_DetectionOutput).
+  - `model/direk`: tam karede direk tespiti.
+  - `model/izolator`: 1920×1080 karenin 2×2 karosunda (1024×576 → 640×360) izolatör tespiti.
+- **Model biçimi:** ONNX + AM67A için derlenmiş TIDL dosyaları (`model/*/artifacts/`).
+- **Model dosyaları:** `model/` altında (repoda).
+- **Görev türü:** Nesne tespiti.
+- **Başarım metriği ve gerekçesi:** mAP@0.5 (direk ve izolatör AP@0.5 ortalaması). Denetimde amaç
+  nesnenin yerini bulup aracı oraya yönlendirmek olduğu için kutunun yaklaşık konumu yeterlidir;
+  IoU 0,5 bunun için yaygın ve yorumlanabilir bir eşiktir. Kaçırılan bir izolatör yanlış alarmdan daha
+  pahalı olduğu için her sınıfın duyarlılığı (recall) da raporlanır.
+- **Eğitim verisi:** Takımın kendi DJI dron kayıtlarından çıkarılmış ve kendi etiketlediği kareler
+  (Roboflow, CC BY 4.0). İki uçuş günü: 13.05.2024 ve 03.11.2026.
+  - Direk: 225 kare, 272 direk (çokgen etiketler kutuya çevrildi).
+  - İzolatör: 387 tam kare (1.527 izolatör) + 4K karelerden kesilmiş 103 karo (420 izolatör).
+  - Görüntülerde kişiyi tanımlayabilecek bilgi yoktur (yüksekten çekilmiş yol kenarı ve hat görüntüleri).
+- **Test verisi:** `test-seti/` 108 tam kare (1920×1080). Bölme **video bazlıdır**: her iki uçuş
+  gününden birer videonun (DJI_20261103122532_0002, DJI_20240513114138_0028; dosya adlarında küçük
+  harfle) hiçbir karesi eğitime ya da doğrulamaya girmemiştir. Aynı videodan ardışık kareler neredeyse aynı olduğundan rastgele
+  bölme sonucu şişirir; bu yüzden Roboflow'un rastgele bölmesi kullanılmamıştır.
+  `test-seti/etiketli_siniflar.json` her karede hangi sınıfın tam etiketli olduğunu belirtir.
+- **Eğitim süreci:** COCO üzerinde önceden eğitilmiş TI YOLOX-tiny-lite ağırlıklarından ince ayar.
+  Betikler `training/` altında: `veri_hazirla.py` (video bazlı bölme, karolama, COCO biçimi),
+  eğitim ayar dosyaları ve derleme betiği. Ortam: WSL Ubuntu 22.04, yalnız CPU (GPU yok).
+  YOLOX'un olağan düzeniyle son turlarda mozaik artırımı kapatılır; iki modelde de doğrulama skoru
+  asıl bu son turlarda yükseldi.
+  - Direk: 640 giriş, en iyi ağırlık 75. tur (doğrulama mAP@0.5 0,29), ~40 dk.
+  - İzolatör: 640×360 karolar, 36 tur (doğrulama mAP@0.5 0,544, son tur), ~1,5 sa.
+- **Hızlandırıcıya derleme:** x86_64 Ubuntu 22.04 üzerinde `edgeai-tidl-tools 11_00_06_00`
+  (`SOC=am67a`, `advanced_options:c7x_firmware_version=11_00_00_00`). 8 bit nicemleme; tespit
+  başlığı çıkışları 16 bit (TI'nin YOLOX-lite ayarlarındaki gibi), `meta_arch_type: 6`. Tespit
+  katmanının skor eşiği 0.05'tir. Dışa aktarımdaki 0.3 değeri düşük skorlu kutuları attığı için
+  mAP@0.5'i 0,467'ye düşürüyordu.
+- **Hızlandırıcıda / CPU'da çalışan kısım:** Her iki modelin de 270 düğümünün tamamı C7x/MMA'da,
+  tek alt çizgede çalışır (`model/*/artifacts/allowedNode.txt`). CPU'da yalnız
+  görüntü küçültme, karoların kareye yerleştirilmesi ve karo sınırındaki çift tespitleri ayıklayan
+  küçük bir NMS kalır.
+- **Hazır model kullanıldıysa:** TI YOLOX-tiny-lite COCO ağırlıkları (edgeai-modelzoo), başlangıç
+  noktası olarak; Apache 2.0 / BSD-3 (bkz. lisanslar).
+
+## Sonuçlar
+
+Tüm değerler bir T3 Gemstone O1 kartında ölçüldü: temiz kurulmuş Minimal v2026.1,
+`t3-gem-o1-edgeai 11.0-3`. Ölçüm, repo kökünden `olcum/calistir.py --takim hattat` ile `test-seti/`
+üzerinde yapıldı (108 kare, 1920×1080). Jüri betiğinin sonucu "basarili". CPU sütunu aynı
+betikle `--cpu` seçeneğiyle alındı.
+
+| | C7x/MMA (TIDL, 8 bit) | Yalnız CPU (4× A53) |
+|---|---|---|
+| mAP@0.5 (direk + izolatör ortalaması) | **0,516** | 0,484 |
+| AP@0.5 direk / izolatör | 0,378 / 0,654 | 0,396 / 0,571 |
+| Duyarlılık (recall) direk / izolatör | 0,467 / 0,710 | 0,567 / 0,660 |
+| FPS (bir kare = 1 direk + 4 izolatör karosu) | **4,3** | 0,22 |
+| Gecikme ortalama / p95 (ms) | 232 / 238 | 4.569 / 4.590 |
+| Tek ağ çalıştırması (ms) | 23 | 882 |
+
+- **Hız:** Hızlandırıcı tek bir ağı yaklaşık 38 kat, bir karenin tamamını yaklaşık 20 kat hızlı
+  işler. Kare süresinin yarısı ağlarda geçer (5 × 23 ms). Kalan yarısı işlemcide JPEG çözme,
+  küçültme ve karoların birleştirilmesidir.
+- **Doğruluk:** Bu test setinde 8 bit nicemleme doğruluğu düşürmedi. Bilgisayardaki TIDL öykünmesi
+  kartla aynı sonucu verdi (0,5159).
+- **Hata analizi** (CPU tahminleriyle):
+  - İzolatörlerin %88'i bir kutuyla yakalanıyor, ancak yalnız %66'sının kutusu IoU 0,5'e
+    oturuyor. İzolatörler küçük (ortanca 41×44 piksel) ve birkaç piksellik kayma eşiğin altına
+    düşürüyor.
+  - Direklerde kaçanlar çoğunlukla uzaktaki ince direklerdir (ortanca genişlik 32 piksel). 2024
+    videosundaki 11 direğin hepsi bulunurken 2026 videosunda 19 direğin 6'sı bulunuyor.
+  - Test setinde yalnız 30 direk olduğu için direk AP'si oynaktır: her direk yaklaşık 3 puan
+    değiştirir.
+- **Denenip bırakılanlar:**
+  - Direk için 1280 giriş: doğrulama mAP@0.5 0,067'de kaldı.
+  - TIDL tespit eşiğinin 0.3 bırakılması: mAP@0.5 0,467'de kaldı.
+
+**Yapay zekâ ve otopilot aynı kartta.** ArduPilot SITL (`sitl/baslat.sh`, A53) önce tek başına,
+sonra `src/canli.py` C7x'te tam hızda çalışırken 60'ar saniye ölçüldü (`sitl/dongu_olc.py`).
+SITL'de ArduPilot'un `SYS_STATUS.load` değeri benzetim saati yüzünden hep 0 olduğundan iki ölçüt
+kullanıldı:
+- otopilotun gerçek zamana yetişip yetişmediği (`SYSTEM_TIME` / duvar saati),
+- 10 Hz telemetri akışındaki aralık sapması.
+
+| | Yalnız ArduPilot | + yapay zekâ tam hızda |
+|---|---|---|
+| Gerçek zaman oranı | 0,9998 | 0,9996 |
+| 10 Hz mesaj aralığı sapması p95 / en yüksek (ms) | 4,4 / 7,7 | 7,3 / 11,8 |
+| Çekirdek kullanımı (4× A53) | %19–20 | %44–57 |
+
+Aynı çalıştırmada karar katmanı otopilotu her izolatör grubunda GUIDED'a alıp asılı tuttu, ardından
+AUTO'ya döndürdü (60 sn'de dört inceleme).
+
+## Demo videosu
+
+Video teslimden önce buraya eklenecek.
+
+## Bu yarışmadaki katkı
+
+Veri seti ve etiketler takımın önceki çalışmasından gelmektedir: DJI kayıtlarından kareler çıkarılmış
+ve Roboflow'da etiketlenmişti. Bu yarışma süresinde yapılanlar:
+
+- Önceki rastgele bölmenin sonucu şişirdiği fark edildi; video bazlı yeni test seti oluşturuldu.
+- Modeller TIDL ile tam uyumlu YOLOX-lite mimarisiyle yeniden eğitildi ve O1'in C7x/MMA
+  hızlandırıcısına derlendi.
+- Küçük izolatörler için kartta 2×2 karolama hattı geliştirildi.
+- Karar katmanı ve ArduPilot (MAVLink) bağlantısı yazıldı; yapay zekâ ile uçuş kontrolünün aynı
+  kartta birlikte çalışması ölçüldü.
+
+## Kullanılan yapay zekâ araçları
+
+Claude Code (Anthropic): veri bölme ve karolama betikleri, çıkarım ve değerlendirme kodu, derleme
+ayarlarının araştırılması ve README taslağı. Tasarım kararları, veri ve etiketler takıma aittir.
+
+## Takım ve lisans
+
+- **Takım:** hattat
+- **Takım Kaptanı:** Hamza Alak ([hamza-alak](https://github.com/hamza-alak))
+- **Üyeler:** Hamza Alak (tek kişilik takım)
+- **Danışman:** yok
+- **Lisans:** Bu repodaki çalışmalar referans repodaki lisans koşullarına tabidir; [LICENSE](LICENSE) dosyasına bakın.
+- **Üçüncü taraf model, veri seti ve kütüphaneler:**
+  - TI edgeai-tensorlab (edgeai-mmdetection, YOLOX-lite ve COCO ağırlıkları): https://github.com/TexasInstruments/edgeai-tensorlab
+  - TI edgeai-tidl-tools 11_00_06_00: https://github.com/TexasInstruments/edgeai-tidl-tools
+  - MMDetection / MMEngine / MMCV (Apache 2.0)
+  - ONNX Runtime (MIT), NumPy (BSD-3), OpenCV (Apache 2.0)
+  - Veri: takımın kendi kayıtları, CC BY 4.0
