@@ -1,0 +1,2 @@
+SONUC TIDL TIDLExecutionProvider {"map50": 0.8223, "precision": 0.8333, "recall": 0.8929, "fps": 0.38, "gecikme_ort_ms": 2626.09, "gecikme_p95_ms": 3140.79} toplam_sn=18
+SONUC CPU CPUExecutionProvider {"map50": 0.8116, "precision": 0.7273, "recall": 0.8571, "fps": 0.01, "gecikme_ort_ms": 81731.28, "gecikme_p95_ms": 82880.2} toplam_sn=413

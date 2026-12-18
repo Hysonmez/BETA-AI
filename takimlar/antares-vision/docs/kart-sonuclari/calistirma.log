@@ -1,0 +1,8 @@
+$ unshare --net sh -c 'ip link set lo up && exec "$@"' sh bash degerlendir.sh
+kip                     mAP@0.5  precision  recall    FPS
+iyilestirmesiz           0.6458     0.6771  0.6633   0.54
+uyarlamali iyilestirme   0.6857     0.6635  0.7041   0.36
+birlesim                 0.6478     0.6389  0.7041   0.41
+karşılaştırma resimleri: ~/challenge-01/sonuclar/kart1/antares-vision/cikti/karsilastirma
+sağlayıcı: TIDLExecutionProvider
+Final number of subgraphs created are : 1, - Offloaded Nodes - 190, Total Nodes - 190 

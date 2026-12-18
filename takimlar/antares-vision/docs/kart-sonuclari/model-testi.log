@@ -1,0 +1,51 @@
+[INFO] T3 EdgeAI environment successfully loaded!
+SOC: j722s | DEVICE: AM67A | SDK: 11_00_00
+################ 0 hazir model
+[   0.0 sn] model     /opt/model_zoo/ONR-CL-6360-regNetx-200mf/model/regnetx-200mf.onnx
+[   0.0 sn] artifacts /opt/model_zoo/ONR-CL-6360-regNetx-200mf/artifacts
+[   0.0 sn] baslik    subgraph_0_tidl_net.bin  0x20250429  4524828 bayt
+[   1.2 sn] python 3.10.12  numpy 1.26.4  onnxruntime 1.15.0  (/usr/local/lib/python3.10/dist-packages/onnxruntime/__init__.py)
+[   1.2 sn] saglayicilar ['TIDLExecutionProvider', 'TIDLCompilationProvider', 'CPUExecutionProvider']
+[   1.2 sn] oturum aciliyor...
+[   1.9 sn] OTURUM ACILDI
+[   1.9 sn] ilk cikarim...
+[   1.9 sn] ILK CIKARIM TAMAM
+[   2.0 sn] BASARILI  medyan 5.8 ms
+>>> 0 hazir model: ACILDI
+################ yoloxs_insan_nihai
+[   0.0 sn] model     yoloxs_insan_nihai/model.onnx
+[   0.0 sn] artifacts yoloxs_insan_nihai/artifacts
+[   0.0 sn] baslik    subgraph_0_tidl_net.bin  0x20250429  10896072 bayt
+[   0.8 sn] python 3.10.12  numpy 1.26.4  onnxruntime 1.15.0  (/usr/local/lib/python3.10/dist-packages/onnxruntime/__init__.py)
+[   0.8 sn] saglayicilar ['TIDLExecutionProvider', 'TIDLCompilationProvider', 'CPUExecutionProvider']
+[   0.8 sn] oturum aciliyor...
+[   2.1 sn] OTURUM ACILDI
+[   2.1 sn] ilk cikarim...
+[   2.1 sn] ILK CIKARIM TAMAM
+[   2.5 sn] BASARILI  medyan 38.1 ms
+>>> yoloxs_insan_nihai: ACILDI
+-------- yoloxs_insan_nihai: CPU ve TIDL kutulari (CPU ve TIDL altinda ayni insanlar cikmali)
+== CPU  aktif saglayici: ['CPUExecutionProvider']  medyan 2419.7 ms
+   insan  guven 0.868  kutu [213, 133, 288, 265]
+   insan  guven 0.867  kutu [291, 259, 352, 384]
+   insan  guven 0.846  kutu [-1, 203, 186, 353]
+== TIDL  aktif saglayici: ['TIDLExecutionProvider', 'CPUExecutionProvider']  medyan 38.4 ms
+   insan  guven 0.860  kutu [293, 261, 352, 385]
+   insan  guven 0.860  kutu [213, 136, 285, 260]
+   insan  guven 0.830  kutu [0, 212, 192, 346]
+################    kontrol: hazir model hala calisiyor mu
+[   0.0 sn] model     /opt/model_zoo/ONR-CL-6360-regNetx-200mf/model/regnetx-200mf.onnx
+[   0.0 sn] artifacts /opt/model_zoo/ONR-CL-6360-regNetx-200mf/artifacts
+[   0.0 sn] baslik    subgraph_0_tidl_net.bin  0x20250429  4524828 bayt
+[   0.8 sn] python 3.10.12  numpy 1.26.4  onnxruntime 1.15.0  (/usr/local/lib/python3.10/dist-packages/onnxruntime/__init__.py)
+[   0.8 sn] saglayicilar ['TIDLExecutionProvider', 'TIDLCompilationProvider', 'CPUExecutionProvider']
+[   0.8 sn] oturum aciliyor...
+[   1.3 sn] OTURUM ACILDI
+[   1.3 sn] ilk cikarim...
+[   1.3 sn] ILK CIKARIM TAMAM
+[   1.4 sn] BASARILI  medyan 5.8 ms
+>>>    kontrol: hazir model hala calisiyor mu: ACILDI
+================ OZET
+>>> 0 hazir model: ACILDI
+>>> yoloxs_insan_nihai: ACILDI
+>>>    kontrol: hazir model hala calisiyor mu: ACILDI
