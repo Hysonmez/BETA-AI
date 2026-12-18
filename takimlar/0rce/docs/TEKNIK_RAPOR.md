@@ -2,7 +2,7 @@
 
 # Tiny-Aero Edge AI: Teknik Rapor
 
-<div class="alt">T3 Gemstone Challenge 2026, Edge AI — Takım 0rce. Belge sürümü: kaynak bölümleri değiştiren son commit 00d1546; derleme tarihi 2026-12-18.</div>
+<div class="alt">T3 Gemstone Challenge 2026, Edge AI — Takım 0rce. Belge sürümü: kaynak bölümleri değiştiren son commit f1d8c9c; derleme tarihi 2026-12-18.</div>
 
 </div>
 
@@ -130,7 +130,9 @@ Sayfadaki "Demo videosu" hükümleri için videoda görünen kanıt ile videonun
 gerçek O1'de `basarili`, macro F1 0,949904, ilk koşuyla aynı (Bölüm 4.8); metrik macro F1, yanında gerçek veri macro
 F1 0,9249 ve test verisine dokunmayan üç tohumlu LOMO beklentisi 2 sınıf görünümüyle 0,7327, resmî
 tanımla 0,5765 (Bölüm 4.11); yan metrikler O1'de ölçüldü,
-hız kazancı iddia edilmez (Bölüm 4.8); demo videosu gerçek O1'de tek çekim, 64 s, 609 pencerede geçersiz 0
+hız kazancı iddia edilmez (Bölüm 4.8); teslim demo videosu (2026-12-18) gerçek O1'de tek çekim, 75 s; başta kartın
+kimliğini, modeli ve test uçuşlarının eğitim/doğrulamadan ayrık olduğunu gösteren kanıt paneli (`denetim: TAMAM`),
+sonra FIFO kipinde 562 pencerede geçersiz 0 ve simüle öz-test uyarımından 0,28 s sonra cihaz anomalisi
 (Bölüm 4.8, 5.5).
 
 ### 1.3 Kapsam ve dürüstlük ilkeleri
@@ -193,7 +195,7 @@ koşusu GEÇTİ, ADR-0029 kart kapısı KALDI, ADR-0030 kart betiği (bilgi) 0 b
 FIFO'yu varsayılan okuma kipi yapan ön kayıtlı kabul protokolü (ADR-0034) KALDI: ADR-0029 kapısının FIFO ile yeni
 koşusu dinlenmenin "sonra" fazındaki 1 tampon sıfırlaması yüzünden kaldı (geçersiz pencere 0), 30 dakikalık FIFO
 dinlenme öğren-izle koşusu geçti (21.093 pencerede geçersiz 0, alarm 0); ön kayıt gereği varsayılan yeniden `poll`
-oldu (`benchmarks/o1_2026-12-18/`). Hâlâ doğrulanmayanlar (`docs/LIMITATIONS.md`, madde 1, 3,
+oldu; aynı oturumda teslim demo videosu FIFO açıkça seçilerek çekildi (`benchmarks/o1_2026-12-18/`). Hâlâ doğrulanmayanlar (`docs/LIMITATIONS.md`, madde 1, 3,
 8, 10, 14, 28, 32 ve 33):
 
 - sensör filtrelerinin titreşim altındaki gerçek davranışı (kart hareketsizdi; yalnızca öykünme, Bölüm 4.9; eğitim
@@ -625,7 +627,10 @@ kart kabul protokolü aynı gün KALDI: ADR-0029 kapısının FIFO ile yeni koş
 sıfırlaması oldu (geçersiz pencere 0; K3 sıfırlamayı alarm sayar), 30 dakikalık FIFO dinlenme öğren-izle koşusu ise
 geçti (21.093 pencerede geçersiz 0, anomali 0, 375,60 Hz, 4 FIFO sıfırlaması; `benchmarks/o1_2026-12-18/OZET.md`).
 Ön kayıt gereği varsayılan `poll`'a geri alındı, FIFO isteğe bağlıdır. Kayıtlı kanıtla `poll` aynı protokolü daha
-geniş farkla geçemez; 30 dakikalık FIFO koşusu kartta şimdiye kadarki en güçlü dinlenme kanıtıdır.
+geniş farkla geçemez; 30 dakikalık FIFO koşusu kartta şimdiye kadarki en güçlü dinlenme kanıtıdır. Aynı oturumda
+teslim demo videosu (v2, https://youtu.be/hIH9HSZU5as) FIFO açıkça seçilerek çekildi: kanıt paneli `denetim: TAMAM`,
+562 pencerede geçersiz 0, ortalama çıkarım 1,75 ms, cihaz anomalisi 8 Hz öz-test uyarımı açıldıktan 0,28 s sonra,
+uyarım kapanınca bitti (`benchmarks/o1_2026-12-18/demo_cekim/`).
 Oturumda ayrıca oturum betiğinin resmî betik çıktısını takım klasörünün içine yazdığı bir hata
 bulundu ve düzeltildi; düzeltilmiş betik aynı oturumda `basarili` verdi.
 
@@ -637,7 +642,7 @@ bulundu ve düzeltildi; düzeltilmiş betik aynı oturumda `basarili` verdi.
 | FIFO okuma kipi, 240 s hareketsiz | 2812 pencere, geçersiz 0, etkin 376,6 Hz, yanlış alarm 0, çıkarım ort. / p99 1,83 / 2,99 ms, RSS 59,4 MB | `dayaniklilik_fifo/` |
 | Model tek başına, p50 / p99, boşta (`tidl_perf.py`) | TIDL 1,20 / 3,23 ms; CPU 0,89 / 1,15 ms | `tidl_perf/tidl_perf.json` |
 | Aynısı, 3 yük süreciyle çekirdekler meşgul | TIDL 1,27 / 1,56 ms; CPU 1,05 / 6,24 ms; süreç CPU'su / çağrı 0,73 ↔ 1,11 ms (bu oturum; ertesi gün tekrarlandı, aşağıda; kazanç iddiası değildir) | aynı |
-| Demo çekimi, FIFO + öz-test (`take_193452`, 64 s) | Geçersiz pencere 0 / 609; cihaz anomalisi 8 Hz'de 0,29 s, 3 Hz'de 0,28 s sonra; dinlenmede cihaz alarmı yok | `demo_cekim/` |
+| Önceki demo videosunun çekimi, FIFO + öz-test (`take_193452`, 64 s; teslim videosu 2026-12-18 çekimidir, aşağıda) | Geçersiz pencere 0 / 609; cihaz anomalisi 8 Hz'de 0,29 s, 3 Hz'de 0,28 s sonra; dinlenmede cihaz alarmı yok | `demo_cekim/` |
 
 Yük altındaki yalıtılmış üstünlük (p99 ve çağrı başına süreç CPU'su) ertesi gün ADR-0025 oturumunun jüri modeli
 satırında da görüldü (p99 1,54 ↔ 5,60 ms; süreç CPU'su / pencere 0,74 ↔ 1,03 ms;
@@ -1234,16 +1239,23 @@ gerçek bir uçuş kontrolcüsü ya da yer istasyonuyla denenmemiştir.
 
 ### 5.5 Uzaktan kart demosu (ADR-0013)
 
-Takımın kendi kartı yoktur; demo organizatörün uzaktan erişim kartında çekildi (2026-12-14). Forumdaki resmî
+Takımın kendi kartı yoktur; demo organizatörün uzaktan erişim kartında çekildi (teslim videosu 2026-12-18; önceki video 2026-12-14). Forumdaki resmî
 geliştirici cevabı (2026-12-10, /t/1049): "Uzaktan erişimle demo videosu çekmeye ilişkin herhangi bir kısıt
 bulunmamaktadır." "Uzaktan Erişim" ve "Katılım" sayfaları ise takımın kendi düzeneğini anar; takımın 2026-12-11
 tarihli ek sorusu forumda yanıtsız kaldı. Organizatörün katılımcı WhatsApp grubundaki duyurusu (2026-12-14) konuyu
 netleştirdi: "Bu durumda kullanılan verilerin simülasyon verisi olduğunu belirtmeniz yeterlidir." Duyuruya göre,
 uzaktan erişimde fiziksel müdahale gerektiren sensör verisi simülasyonla oluşturulabilir (`docs/BLOCKERS.md` B9).
-Uzaktan erişimle ilk oturum 2026-12-11'de yapılmış ve akışın tamamı kartta prova edilmiştir; demo videosu
-2026-12-14'te çekildi ve YouTube'a liste dışı yüklendi: <https://youtu.be/DUqiuAoEDVY> (B5). Video, uzaktan erişim kartının ekran
-kaydıdır: kart fiziksel olarak uzaktadır ve görüntüde görünmez; kartın kimliği ekrandaki model sürümü, TIDL
-derleyici raporu ve commit ile gösterilir. Organizatör, finalist takımlara O1 kartı verileceğini bildirmiştir
+Uzaktan erişimle ilk oturum 2026-12-11'de yapılmış ve akışın tamamı kartta prova edilmiştir. Teslim videosu (v2)
+2026-12-18'de çekildi ve YouTube'a liste dışı yüklendi: <https://youtu.be/hIH9HSZU5as> (B5). 75 s (74,6 s), tek
+kesintisiz çekimdir; yalnızca anlatımdan sonraki sessiz kuyruk sondan kırpıldı, Türkçe anlatım ve altyazı sonradan
+eklendi. Video, uzaktan erişim kartının ekran kaydıdır: kart fiziksel olarak uzaktadır ve görüntüde görünmez.
+Kartın kimliği videonun başındaki kanıt panelinde gösterilir: device-tree'den kart modeli (T3 Gemstone O1), Edge AI
+11.0, manifestle eşleşen model SHA'sı, 4/4 eşleşen TIDL dosyası, "Offloaded Nodes - 14, Total Nodes - 14", bu kartta
+2026-12-18'de `basarili` olan resmî `calistir.py` koşusu (macro F1 0,9499, n=480, `tidl_aktif=1`), test uçuşlarının
+eğitim ve doğrulama uçuşlarından ayrık olduğu ve uyarımın simüle olduğu beyanı; panel `denetim: TAMAM` der
+(`benchmarks/o1_2026-12-18/demo_cekim/kanit_171331.txt`). Önceki video (2026-12-14, 64 s,
+<https://youtu.be/DUqiuAoEDVY>) yalnızca tarihçedir; orada kartın kimliği model sürümü, TIDL derleyici raporu ve
+commit ile gösteriliyordu. Organizatör, finalist takımlara O1 kartı verileceğini bildirmiştir
 (`docs/DEMO_GUIDE.md`).
 
 Uzaktaki karta dokunulamadığı için uyarım, ICM-20948'in kendi **öz-testi** ile yapılır: sensör ölçüm
@@ -1272,9 +1284,11 @@ kapanınca 0,63 / 0,88 s'de bitti; dinlenmede yanlış cihaz-anomalisi bölümü
 pencerelerinin 105/530'unda `abnormal_vibration`; bu yüzden demo sinyali öğren-izledir). 50 ms'lik tek darbe, 6 ardışık pencere isteyen
 alarm kuralı yüzünden beklendiği gibi alarm üretmedi. 2026-12-11 provasında kart gecikmeleri simülasyondakinden
 (0,30–0,46 s) uzundu (`benchmarks/o1_2026-12-11/oturum_olcumleri/selftest.json`, `rehearsal_ozet.json`).
-2026-12-14'te yayımlanan FIFO + öz-test çekiminde (`take_193452`, 64 s) cihaz anomalisi 8 Hz'de 0,29 s, 3 Hz'de
-0,28 s sonra başladı, her uyarım kapanınca bitti ve 609 pencerenin hiçbiri geçersiz değildi
-(`benchmarks/o1_2026-12-14/OZET.md`).
+Teslim videosunun FIFO + öz-test çekiminde (2026-12-18, `take_171352`; FIFO kipi `TINY_AERO_IMU_READ_MODE=fifo` ile
+açıkça seçildi) cihaz anomalisi 8 Hz öz-test uyarımı açıldıktan 0,28 s sonra başladı, uyarım kapanınca bitti; 562
+pencerenin hiçbiri geçersiz değildi, ortalama çıkarım 1,75 ms (`benchmarks/o1_2026-12-18/OZET.md`). Önceki videonun
+çekiminde (2026-12-14, `take_193452`) cihaz anomalisi 8 Hz'de 0,29 s, 3 Hz'de 0,28 s sonra başlamış, 609 pencerenin
+hiçbiri geçersiz olmamıştı (`benchmarks/o1_2026-12-14/OZET.md`).
 
 
 ## 6. Sınırlamalar, yeniden üretim ve sonuç
@@ -1285,10 +1299,10 @@ Aşağıdaki liste bir özettir; tam liste, ayrıntı ve kanıt dosyaları `docs
 
 **Donanım ve ölçüm ortamı**
 
-- **Gerçek O1 doğrulaması kısmi.** 2026-12-11'de uzaktan erişim kartında resmî betik (TIDL, `basarili`), gecikme, canlı ICM-20948, öz-test, demo provası, servis + MAVLink ve 15 dakikalık dayanıklılık ölçüldü (Bölüm 4.8). Kart hareketsiz ve uzaktaydı: fiziksel titreşim/darbe, gerçek bir İHA ve 15 dakikadan uzun ısınma doğrulanmadı; demo videosu 2026-12-14'te çekildi ve YouTube'a yüklendi (https://youtu.be/DUqiuAoEDVY). Eğitim, doğrulama ve izleme katmanlarının doğruluk sayıları O1 dışındadır (`docs/LIMITATIONS.md` md. 1).
+- **Gerçek O1 doğrulaması kısmi.** 2026-12-11'de uzaktan erişim kartında resmî betik (TIDL, `basarili`), gecikme, canlı ICM-20948, öz-test, demo provası, servis + MAVLink ve 15 dakikalık dayanıklılık ölçüldü (Bölüm 4.8). Kart hareketsiz ve uzaktaydı: fiziksel titreşim/darbe, gerçek bir İHA ve 15 dakikadan uzun ısınma doğrulanmadı; teslim demo videosu (v2) 2026-12-18'de çekildi ve YouTube'a liste dışı yüklendi (https://youtu.be/hIH9HSZU5as); uzaktan erişim oturumunun ekran kaydıdır, kart fiziksel olarak görünmez, uyarım simüle öz-testtir, anlatım ve altyazı sonradan eklendi (önceki video 2026-12-14, https://youtu.be/DUqiuAoEDVY, tarihçe). Eğitim, doğrulama ve izleme katmanlarının doğruluk sayıları O1 dışındadır (`docs/LIMITATIONS.md` md. 1).
 - **TIDL bu modelde kazanç sağlamıyor.** Gerçek O1'de model TIDL ile 1,37 ms, CPU ile 1,06 ms; süreç CPU kullanımı %44,1 ↔ %40,9 (md. 29). Ön kayıtlı, eğitilmemiş ölçekleme sondaları (ADR-0025) 2026-12-15'te O1'de ölçüldü: TIDL batch 1'de ancak pencere başına ~1,6 MMAC'tan itibaren ya da batch'le CPU'yu geçiyor; jüri modeli (~0,94 MMAC) bunun altında, aynı oturumda batch 1'de TIDL 1,16 ↔ CPU 0,87 ms. Batch 32 TIDL çıktıları CPU ile tutmadığı için batch 32 yalnızca hız sondasıdır; daha büyük, eğitilmiş bir model için ölçeklenebilirlik iddiası yoktur (Bölüm 4.12).
 - **Geniş modeller INT8'e duyarlı (ADR-0026, ADR-0028, kart dışı).** Aynı tarifle eğitilen ×2 / ×4 genişlikli adaylar doğrulamada daha doğru (val macro F1 3 tohum ort. 0,9293 / 0,9314 ↔ 0,9186), ama x86 INT8 TIDL emülasyonunda FP32 argmax uyumu 0,9574 / 0,9767 ile ön kayıtlı 0,99 eşiğinin altında (jüri modeli 0,9922). Hızlandırıcıyı haklı çıkaran bir model eklenmedi (Bölüm 4.12 (D)). Sonradan tasarlanan sabit 6 hücreli TIDL kalibrasyon ızgarası (daha çok kalibrasyon karesi ve yinelemesi, kanal başına ağırlık, karma ve tam 16 bit) da hiçbir hücrede 0,99'a ulaşmadı; en iyisi yine ADR-0026 ayarıydı, tam 16 bit bile 0,9070 / 0,9264 verdi (ADR-0028, Bölüm 4.12 (F)). Kalibrasyon kümesi ve yineleme sayısı birlikte değiştiği için neden ayrılamadı; jüri modelinin kendi uyumu S1'den yalnızca indeks düzeyinde ayrık S2'de 0,9882 olduğundan 0,99 eşiği jüri modelinin düzeyindedir; ama aynı S1 kümesinde jüri modeli 0,9922, adayların en iyisi 0,9574 / 0,9767 verdiğinden adaylar jüri modelinin açıkça altında kalır (`docs/LIMITATIONS.md` md. 32).
-- **Yoklamalı sensör okuması zaman boşlukları üretiyor.** 15 dakikalık O1 testinde pencerelerin %2,4'ü `timestamp_gap` ile geçersiz; sistem doğru biçimde SENSOR_INVALID'e geçti, ama bu sürelerde izleme kördür. Donanım FIFO kipi 2026-12-14'te kartta 240 s'de, 2026-12-18'de 30 dakikada (21.093 pencere) geçersiz pencere 0 verdi, ama isteğe bağlıdır: FIFO'yu varsayılan yapan ön kayıtlı kabul protokolü (ADR-0034) 2026-12-18'de tek bir FIFO tampon sıfırlaması yüzünden KALDI ve varsayılan `poll` kaldı (kayıtlı kanıtla `poll` aynı protokolü daha geniş farkla geçemez); FIFO + öz-test uyarımı aynı gün demo çekiminde kartta çalıştı (609 pencerede geçersiz 0, tek oturum); 15 dk FIFO testi yapılmadı (md. 28).
+- **Yoklamalı sensör okuması zaman boşlukları üretiyor.** 15 dakikalık O1 testinde pencerelerin %2,4'ü `timestamp_gap` ile geçersiz; sistem doğru biçimde SENSOR_INVALID'e geçti, ama bu sürelerde izleme kördür. Donanım FIFO kipi 2026-12-14'te kartta 240 s'de, 2026-12-18'de 30 dakikada (21.093 pencere) geçersiz pencere 0 verdi, ama isteğe bağlıdır: FIFO'yu varsayılan yapan ön kayıtlı kabul protokolü (ADR-0034) 2026-12-18'de tek bir FIFO tampon sıfırlaması yüzünden KALDI ve varsayılan `poll` kaldı (kayıtlı kanıtla `poll` aynı protokolü daha geniş farkla geçemez); FIFO + öz-test uyarımı iki demo çekiminde kartta çalıştı (2026-12-14'te 609, 2026-12-18'de 562 pencerede geçersiz 0); 15 dk FIFO testi yapılmadı (md. 28).
 - **INT8 kaybı.** TIDL emülasyonunda uç darbe pencerelerinde bir logit yaklaşık −3,25'te doyuyor; sınıf kararını nadiren etkiliyor (test argmax uyumu 0,983) (`docs/LIMITATIONS.md`, md. 6). Şiddet başlığında kayıp daha büyük: test şiddet macro F1 0,802 (CPU FP32) → 0,789 (INT8 emülasyonu) (`benchmarks/final_test_2026-12-10_v2/arm64_cpu_calistir_sonuc.json`, `x86_tidl_emulasyon_sonuc.json`); gerçek O1'de TIDL ile de 0,789.
 - **Sensör okuma ve sensör zinciri.** Varsayılan kipte sürücü FIFO yerine 375 Hz'de yoklama yapar (FIFO isteğe bağlı; ADR-0034 KALDI ile varsayılan `poll` kaldı); FIFO'da da ara sıra nedeni belirlenmemiş sıfırlamalar görülür ve ADR-0034'ü kaldıran da bunlardan biridir. Eğitim verisi ArduPilot'un filtrelediği IMU'dan, kart verisi ICM-20948 DLPF'sinden geçer; modelin en çok dayandığı ~100 Hz bileşeni iki zincirde de durdurma bandındadır. Bu, kart üstündeki en büyük alan farkı riskidir ve kartta titreşim altında doğrulanmadı; öykünmede mevcut DLPF ayarı gerçek veri F1'ini 0,8938'den 0,7900'a düşürüyor (Bölüm 4.9). Eğitim süzgecini yazılımda kopyalayan isteğe bağlı `ardupilot-1125` zinciri öykünmede 0,9031 veriyor, ama O1 kart denetimini geçmedi (600 s'de 3 FIFO sıfırlaması + 1 okuma hatası; süreç CPU'su %68,19 ↔ `dlpf` %31,55); varsayılan `dlpf` kalır ve süzgeç farkı açık kalır (ADR-0023, Bölüm 4.12; `docs/LIMITATIONS.md`, md. 7–8). Daha ucuz G/Ç'li v2 uygulaması (ADR-0027) simülatörde v1 ile birebir aynı çıkışı veriyor, ama 2026-12-16 O1 kart denetimini de geçmedi (600 s'de 6 FIFO sıfırlaması; süreç CPU'su %46,65 ↔ `dlpf` %30,83, +15,82 puan > +10; öz-test çıkış 3). FIFO çerçeve hizası kayıpları (`misaligned` sıfırlamaları) `dlpf` zincirinde de görülüyor; nedeni belirlenmedi (Bölüm 4.12 (E)).
 
