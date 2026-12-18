@@ -35,6 +35,32 @@ IMX219 (1920×1080 Bayer) ─CSI─► VPAC ISP (Bayer→NV12, 2A)  ─► VPAC 
 | **hassas** | Kare %15 örtüşmeli 2×2 parçaya bölünür; her parça 960×544'te işlenir (küçük insanlar ~1,7 kat büyük görünür) | 4 parça → her çekirdeğe 2 (gecikme ~yarıya iner) |
 | **hibrit** (canlı demo varsayılanı) | C7x_1 her kareyi tam işler; C7x_2 her karede 2×2 parçalardan birini sırayla tarar; parça sonuçları 0,5 sn tutulup tam kare sonuçlarıyla birleşir | Canlı hız korunur, küçük nesne taraması arka planda sürer |
 
+**Takip ve benzersiz sayım** (`src/takip.py`, `src/kamera_hareketi.py`). Drone görüntüsünde insanlar 8–20 pikseldir. Bu boyutta 3 piksellik bir kayma bile iki kare arasındaki IoU'yu 0,3'ün altına düşürür; yalnız IoU ile eşleyen bir takipçi aynı kişiye yeni kimlik verir ve sayım şişer. İki önlem alındı:
+- **Kamera hareketi telafisi:** Arka plandaki köşe noktaları optik akışla izlenir, RANSAC ile kameranın kayması (dönme + ölçek + öteleme) bulunur ve izler eşlemeden önce bu kaymayla taşınır. Tespit kutuları maskelenir ki hareket eden taşıtlar kamera hareketi sanılmasın. Kod, takımın TıklaTakip tek hedef takip projesinden uyarlandı.
+- **Küçük hedef merkez kapısı:** IoU ile eşlenemeyen iz, aynı sınıftan en yakın tespite merkez uzaklığıyla bağlanır. Kapı yarıçapı hedef boyuyla ölçeklenir ama en az 6 pikseldir. Aynı ders, OpenCV'nin TrackerNano takipçisinde küçük hedefleri 10 piksele kırpan sınırın kaldırılmasıydı (opencv/opencv#30772, takım üyesinin katkısı).
+
+Ölçüm (`training/analiz/takip_deney.py`): 3 kalabalık test karesi üzerinde drone kaydırması ve 0,08°/kare dönme taklit edildi, 30 karelik diziler, hassas kip tespitleri. Gerçek nesneler etiketlerden bilindiği için sayım doğrudan karşılaştırılabilir.
+
+| Kaydırma (px/kare) | Yalnız IoU: insan sayımı / gerçek | Nesne başına kimlik | Yeni takipçi: sayım / gerçek | Nesne başına kimlik |
+|---|---|---|---|---|
+| 3 | 734 / 698 (+%5,2) | 1,12 | 716 / 698 (+%2,6) | 1,13 |
+| 6 | 728 / 709 (+%2,7) | 1,11 | 721 / 709 (+%1,7) | 1,11 |
+| 10 | 962 / 731 (**+%31,6**) | 2,54 | 730 / 731 (−%0,1) | 1,13 |
+
+Gerçek test videolarında (ardışık kareler, hassas kip tespitleri) karşılaştırma. "Yaklaşık gerçek" sayı, etiketli kutuların kamera telafisiyle kareler arasında bağlanmasıyla bulundu (en az 3 karede görülen nesne):
+
+| Test videosu | Yaklaşık gerçek | Yalnız IoU | Yeni takipçi |
+|---|---|---|---|
+| Kalabalık yürüyüş, insan (36 kare) | 112 | 53 (−%53) | 118 (+%5) |
+| Yol çalışması, insan (36 kare) | 20 | 29 (+%45) | 24 (+%20) |
+| Yol çalışması, taşıt | 14 | 13 | 12 |
+| Şehir otoyolu, insan (48 kare) | 6 | 5 | 15 |
+| Şehir otoyolu, taşıt | 40 | 11 | 17 |
+
+Toplam insan sayım hatası 69'dan 19'a iner. Hızlı giden otoyol taşıtlarında iki takipçi de eksik sayar (kare başına kendi boyundan fazla ilerleyen araçlar); bu bilinen bir sınırdır.
+
+Kamera telafisinin payı hızlı harekette görünür: 10 px/kare'de yalnız merkez kapısıyla sayım 791 (+%8,2, nesne başına 1,28 kimlik), kamera telafisi eklenince 730.
+
 Jüri değerlendirmesinde (`degerlendir.sh`) ana metrik hassas kipte, ek metrik canlı kipte ölçülür; ikisi de iki çekirdekle çalışır. İkinci çekirdek açılamazsa betik tek çekirdekle devam eder.
 
 ## Kurulum ve çalıştırma

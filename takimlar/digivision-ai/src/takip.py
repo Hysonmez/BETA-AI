@@ -2,6 +2,14 @@
 
 Yüksek güvenli tespitler önce eşlenir, düşük güvenliler kalan izleri sürdürür
 (ByteTrack fikri, Kalman'sız sade sürüm). Bir iz `onay` kare görülünce sayılır.
+
+Küçük hedefler için iki ek (drone görüntüsünde insanlar 8-20 piksel):
+- Kamera hareketi telafisi: guncelle(..., A=2x3 dönüşüm) verilirse izler önce kameranın kaymasıyla
+  taşınır, sonra eşlenir (kamera_hareketi.py). Hız yalnız nesnenin kendi hareketini tutar.
+- Merkez kapısı: IoU ile eşlenemeyen izler, aynı sınıftan en yakın tespitle merkez uzaklığına göre
+  eşlenir. Kapı yarıçapı hedef boyuyla ölçeklenir ama piksel cinsinden bir alt sınırı vardır:
+  10 piksellik bir insanda 3 piksellik kayma IoU'yu 0,3'ün altına düşürür, kimlik değişmemelidir.
+  (Aynı ders: OpenCV TrackerNano'da küçük hedefleri 10 piksele kırpan sınırın kaldırılması, #30772.)
 """
 import numpy as np
 
@@ -17,15 +25,18 @@ def _iou(a, b):
 
 
 class Takipci:
-    def __init__(self, yuksek=0.45, dusuk=0.2, iou_esik=0.3, kayip_sinir=15, onay=3):
+    def __init__(self, yuksek=0.45, dusuk=0.2, iou_esik=0.3, kayip_sinir=15, onay=3,
+                 merkez_kapisi=True, kapi_carpan=1.0, kapi_en_az_px=6.0):
         self.yuksek, self.dusuk, self.iou_esik = yuksek, dusuk, iou_esik
+        self.merkez_kapisi, self.kapi_carpan, self.kapi_en_az_px = merkez_kapisi, kapi_carpan, kapi_en_az_px
         self.kayip_sinir, self.onay = kayip_sinir, onay
         self.izler = []  # dict: kutu, sinif, id, gorulme, kayip, hiz
         self.sonraki = 1
         self.sayim = {0: 0, 1: 0}
 
     def _esle(self, izler, kutular, siniflar):
-        o = _iou(np.array([i['kutu'] + i['hiz'] for i in izler]).reshape(-1, 4), kutular)
+        tahmin = np.array([i['kutu'] + i['hiz'] for i in izler]).reshape(-1, 4)
+        o = _iou(tahmin, kutular)
         for j, i in enumerate(izler):
             o[j, siniflar != i['sinif']] = 0
         eslesme = []
@@ -33,9 +44,28 @@ class Takipci:
             j, k = np.unravel_index(o.argmax(), o.shape)
             eslesme.append((j, k))
             o[j, :] = 0; o[:, k] = 0
+        if self.merkez_kapisi and len(tahmin) and len(kutular):
+            bos_iz = set(range(len(tahmin))) - {j for j, _ in eslesme}
+            bos_kt = set(range(len(kutular))) - {k for _, k in eslesme}
+            if bos_iz and bos_kt:
+                mi = (tahmin[:, :2] + tahmin[:, 2:]) / 2; mk = (kutular[:, :2] + kutular[:, 2:]) / 2
+                d = np.linalg.norm(mi[:, None] - mk[None], axis=2)
+                boy = np.sqrt(np.clip((tahmin[:, 2] - tahmin[:, 0]) * (tahmin[:, 3] - tahmin[:, 1]), 1, None))
+                yaricap = np.maximum(self.kapi_carpan * boy, self.kapi_en_az_px)
+                aday = [(d[j, k] / yaricap[j], j, k) for j in bos_iz for k in bos_kt
+                        if siniflar[k] == izler[j]['sinif'] and d[j, k] <= yaricap[j]]
+                for _, j, k in sorted(aday):
+                    if j in bos_iz and k in bos_kt:
+                        eslesme.append((j, k)); bos_iz.discard(j); bos_kt.discard(k)
         return eslesme
 
-    def guncelle(self, kutular, skorlar, siniflar):
+    def guncelle(self, kutular, skorlar, siniflar, A=None):
+        """A: önceki kareden bu kareye kamera dönüşümü (2x3) ya da None."""
+        if A is not None and self.izler:
+            from kamera_hareketi import kutulari_tasi
+            tasinmis = kutulari_tasi(np.array([i['kutu'] for i in self.izler]), A)
+            for i, k in zip(self.izler, tasinmis):
+                i['kutu'] = k
         for grup, m in (('yuksek', skorlar >= self.yuksek), ('dusuk', (skorlar >= self.dusuk) & (skorlar < self.yuksek))):
             adaylar = [i for i in self.izler if not i.get('_bu_kare')]
             k, c = kutular[m], siniflar[m]

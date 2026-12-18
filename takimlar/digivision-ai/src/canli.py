@@ -20,6 +20,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from tespit import Tespitci, ciz, sinif_nms  # noqa: E402
 from takip import Takipci  # noqa: E402
+from kamera_hareketi import KameraHareketi  # noqa: E402
 
 def imx219(w, h, bicim='NV12'):
     """IMX219 (CSI0) -> VPAC ISP (Bayer->NV12, 2A) -> VPAC ölçekleyici (w x h) -> appsink.
@@ -159,6 +160,7 @@ def main():
     det = Tespitci(a.model, a.artifacts, tidl=not a.cpu, guven=a.guven,
                    cekirdekler=[int(x) for x in a.cekirdekler.split(',')])
     trk = Takipci()
+    kamera = KameraHareketi()  # drone kaydığında izleri kameranın hareketiyle taşı (küçük hedeflerde kimlik korunur)
     # Canlı kipte VPAC kareyi model boyutuna indirir; hassas kip kesitler için tam çözünürlük ister.
     kay = Kaynak(a.kaynak, (960, 540) if a.kip == 'canli' else (1920, 1080), a.bicim)
     kesit_onbellek = {}  # hibrit kip: kesit no -> (zaman, kutular, skorlar, sınıflar)
@@ -208,7 +210,7 @@ def main():
                 if sira <= durum['son_sira']:
                     continue  # daha yeni bir kare zaten işlendi
                 durum['son_sira'] = sira
-                izler = trk.guncelle(k, s, c)
+                izler = trk.guncelle(k, s, c, kamera.tahmin(kare, k))
                 simdi = time.perf_counter()
                 durum['fps'] = 0.9 * durum['fps'] + 0.1 / max(simdi - durum['onceki'], 1e-6)
                 durum['onceki'], durum['ms'] = simdi, 0.9 * durum['ms'] + 0.1 * ms
