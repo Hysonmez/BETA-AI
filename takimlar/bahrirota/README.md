@@ -97,6 +97,8 @@ V5.6 paneli, V5.5 standart ölçüm kodunu ve ağı değiştirmez. O1-03 üzerin
 
 ## Demo videosu
 
+[YouTube üzerinde demoyu izle](https://www.youtube.com/watch?v=VI6B2zKe2Qo)
+
 62,5 saniyelik B1 gösteriminde sabit telefonla kaydettiğimiz dolumu O1-03 üzerinde 5 Hz hızında işliyoruz. Kaynak önceden kaydedildi. TIDL8 çağrı sayacı, kart saati ve seviye panelde birlikte görülüyor. V5.1 kısmi başlangıç modu güncel panelde korunuyor. Başlangıçtan 50,4 saniye sonra ön uyarı oluşuyor. Cetveldeki 12 cm geçişi yaklaşık 57,4–58,4 saniye arasında. B1 geliştirme kaydıdır ve açık yapay test setinden ayrıdır.
 
 ## Bu yarışmadaki katkı
