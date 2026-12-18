@@ -89,7 +89,7 @@ sudo python3 olcum/calistir.py --takim gemdenetim
 
 **Kart öncesi referans** (PC, ONNX Runtime FP32, aynı `src/degerlendir.py`, 117 test görüntüsü): AUROC **0,992**, AP 0,998; eşikte (0,710) F1 **0,977**, precision 1,00, recall 0,955 (89 kusurdan 85'i), yanlış alarm oranı 0 (28 sağlamdan 0). İlk eşikle (0,319) aynı model: F1 0,931, recall 0,989, yanlış alarm oranı 0,43. Gerçek donanım sonuçları aşağıdadır.
 
-`olcum/calistir.py` ile `test-seti/` üzerinde (gerçek `T3 Gemstone O1 Obsidian`, iki ayrı fiziksel kartta `o1-08` ve `o1-02` doğrulandı; temiz git `commit_disi_degisiklik: false`, internetsiz, TIDL INT8, 22/22 düğüm C7x+MMA):
+`olcum/calistir.py` ile `test-seti/` üzerinde (gerçek `T3 Gemstone O1 Obsidian`, üç ayrı fiziksel kartta `o1-08`, `o1-02` ve `o1-05` doğrulandı; temiz git `commit_disi_degisiklik: false`, internetsiz, TIDL INT8, 22/22 düğüm C7x+MMA):
 
 | | Değer |
 |---|---|
@@ -126,6 +126,11 @@ sudo python3 olcum/calistir.py --takim gemdenetim
 - **6 koşullu dayanım (117 görüntü × 6):** Düşük ışık ×0,80 (`AUROC 0,9960`, FPR `%0`), sensör gürültüsü σ=5 (`0,9944`, FPR `%0`), düşük kontrast ×0,80 (`0,9874`, FPR `%0`), 3×3 odak kayması (`0,9837`, FPR `%21,4`), yüksek ışık ×1,20 (`0,9693`, FPR `%14,3`).
 - **2.000 ardışık kare stres testi (151 sn aralıksız C7x+MMA):** Sabit **13,24 FPS** (`71,28 ms` ort / `71,54 ms` p99 / `74,26 ms` en kötü — sıfır termal kısılma), bellek `365,0 → 365,3 MB` (**+0,25 MB — sıfır sızıntı**), SoC sıcaklığı `45,4 → 46,1 °C`.
 
+**Donanım ablasyonu ve sektörler arası genelleme kanıtı** (gerçek `o1-05` C7x+MMA ölçümleri, ayrıntı: [docs/ablasyon_ve_genelleme.md](docs/ablasyon_ve_genelleme.md)):
+- **Mimari / MMA döşeme ablasyonu (`PDN-Asym`, Rudolph vd. WACV 2023 esinli):** Öğrenci kanallarını yarıya indirerek (`64-128-128`) GMAC'ı `%33` (`46,1 → 30,9`) ve RAM'i `287 → 241 MB` düşürdük; ancak gerçek AM67A MMA'da döşeme verimliliği düştüğü için model gecikmesi `71,3 → 83,0 ms` (`11,43 FPS`) ve AUROC `0,9643` oldu → gerçek donanım ölçümüyle tam `PDN-S` korundu.
+- **Alan dayanımlı eğitim (`training/egitim.py --dayanim`) ve PatchCore `3×3` skorlama (Roth vd. CVPR 2022):** Odak kayması (`bulanik_3x3`) yanlış alarmı **`%21,4 → %0,0` (0/28)** ve AUROC `0,9837 → 0,9890` oldu; aynı `v1` INT8 haritasında `3×3` yerel ortalama (`<0,05 ms`) AUROC'u `0,9926 → 0,9930`'a yükseltti.
+- **Çoklu endüstriyel yüzey (MVTec AD *tile* — seramik karo, sıfır kod değişikliği):** Yalnızca 230 sağlam seramik görüntüsüyle eğitilip `11_00_06_00` INT8 derlenen model gerçek `o1-05` üzerinde **AUROC `0,9921`** (AP `0,9971`), F1 `0,950`, **0/33 yanlış alarm**, **13,19 FPS** (`71,4 ms`), **22/22 C7x+MMA** verdi.
+
 Model boyutu: 5,39 M parametre, 61,2 GFLOPs (30,6 GMAC), ONNX 20,6 MB; TIDL'e uygun eşdeğeri 46,1 GMAC; derleme çıktıları 16-bit 17 MB, INT8 9 MB (`model/model_bilgisi.json`). Ölçümler T3 Vakfı uzaktan erişim kartında yapılmıştır; kart başka takımlarla ortak kullanıldığı için ölçümden önce boşta olduğu kontrol edilmiştir. Güç tüketimi ölçülememiştir (kartta güç ölçer yok).
 
 ## Demo videosu
@@ -141,7 +146,7 @@ Proje bu yarışma için geliştirilmiştir. Katkılar:
 - EfficientAD-S'nin TI TIDL 11.0 (`11_00_06_00`, `0x20250429`) hızlandırıcısında **tamamen** (22/22 düğüm) çalışan, CPU ile birebir eşdeğer biçimi: normalizasyonların ağırlıklara gömülmesi, 4×4 konvolüsyonların dolgusuz 5×5 + 260 piksel girdiyle yeniden yazılması, öğretmen–öğrenci farkının ayrık tutulması ve C7x donanım döngü profiliyle 227,2 ms'lik `AveragePool(1×1)` darboğazının 0,177 ms'lik vektörize `Add(b, a)` ile giderilerek **3,31 → 13,25 FPS** (**ARM CPU'ya göre 82,5×**) hızına çıkarılması (`training/tidl_uyumlu.py`).
 - EfficientAD-S'nin MVTec AD carpet üzerindeki başarımının 4 TOPS'luk uç kartta **INT8** ile sıfır doğruluk kaybıyla (**0,9926 AUROC**) korunduğunun gerçek donanım üzerinde ölçülmesi.
 - Kendi verisiyle yeniden eğitime hazır zincir: `training/veri_bol.py` (parça bazlı, sızıntı denetimli bölme), `training/mvtec_hazirla.py`, Colab defteri.
-- **Üretim hattına hazır uç (edge) entegrasyon özellikleri:** Yalnızca Python standart kütüphanesiyle çalışan internetsiz canlı web paneli (`src/demo.py --web-port 8765`, MJPEG akışı + PLC/SCADA uyumlu `/durum` JSON telemetrisi), otomatik kusur sınırlayıcı kutusu / alan yüzdesi (`kusur_ozeti`), kusur türü hata analizi (`training/analiz_grafik.py` → `docs/kusur_analizi.md`, `docs/grafikler.svg`) ve TIDL `0x20250429` ABI gerileme denetimi (`src/saglik_kontrol.py`).
+- **Üretim hattına hazır uç (edge) entegrasyon özellikleri:** Yalnızca Python standart kütüphanesiyle çalışan internetsiz 3 panelli (Ham Görüntü | Isı Haritası | Gerçek Çözünürlüklü Ham Kusur Yakın Çekimi) endüstriyel web konsolu (`src/demo.py --web-port 8765`, atomik `/kare/<no>.jpg` + `img.onload` sıfır-kayma senkronizasyonu, canlı SVG skor zaman grafiği, küçük resimli kusur günlüğü, PLC/SCADA uyumlu `/durum` ve `/rapor` JSON), otomatik kusur sınırlayıcı kutusu / alan yüzdesi (`kusur_ozeti`), kusur türü hata analizi (`training/analiz_grafik.py` → `docs/kusur_analizi.md`, `docs/grafikler.svg`), donanım ablasyonu ve çoklu-yüzey doğrulaması (`docs/ablasyon_ve_genelleme.md`) ile TIDL `0x20250429` ABI gerileme denetimi (`src/saglik_kontrol.py`).
 - T3-GEM-O1 için açık **performans profili ve topluluk sorun giderme rehberi**: aşama bazlı gecikme, C7x katman döngüleri, CPU, RAM, sıcaklık, TIDL INT8 / CPU karşılaştırması (`src/profil.py`, `docs/profil.json`, `docs/oturum_ve_forum_notlari.md`).
 
 ## Kullanılan yapay zekâ araçları
