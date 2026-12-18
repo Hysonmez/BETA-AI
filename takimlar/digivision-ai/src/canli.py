@@ -151,7 +151,7 @@ def main():
     ap.add_argument('--guven', type=float, default=0.2)
     ap.add_argument('--cekirdekler', default='1,2', help="C7x çekirdekleri; '1' = tek")
     ap.add_argument('--bicim', default='NV12', choices=['NV12', 'BGR'], help='kamera çıkışı renk çevirme yolu')
-    ap.add_argument('--kip', default='hibrit', choices=['canli', 'hassas', 'hibrit'],
+    ap.add_argument('--kip', default='canli', choices=['canli', 'hassas', 'hibrit'],
                     help='canli: tam kare, ardışık kareler iki C7x\'e dağıtılır; hassas: her karede 2x2 kesit '
                          '(iki C7x\'e ikişer); hibrit: C7x_1 her kareyi tam işler, C7x_2 her karede bir kesiti '
                          'sırayla tarar, kesit sonuçları 0,5 sn tutulup tam kare sonuçlarıyla birleşir')
@@ -192,14 +192,13 @@ def main():
                 no = sira % len(parcalar)
                 kk, ss, cc = det._parca_isle(kare, parcalar[no], 1)
                 with kilit:
-                    kesit_onbellek[no] = (time.perf_counter(), kk, ss, cc)
+                    kesit_onbellek[no] = (sira, kk, ss, cc)
                 continue
             else:
                 k, s, c = det.tespit(kare, i)
                 if a.kip == 'hibrit':
-                    simdi = time.perf_counter()
-                    with kilit:
-                        taze = [v for v in kesit_onbellek.values() if simdi - v[0] < 0.5]
+                    with kilit:  # en çok 2 kare eski kesit sonuçları (yavaş kartta süre ölçütü bayat kutu bırakıyordu)
+                        taze = [v for v in kesit_onbellek.values() if 0 <= sira - v[0] <= 2]
                     if taze:
                         k = np.concatenate([k] + [v[1] for v in taze]); s = np.concatenate([s] + [v[2] for v in taze])
                         c = np.concatenate([c] + [v[3] for v in taze])
@@ -216,14 +215,17 @@ def main():
                 durum['onceki'], durum['ms'] = simdi, 0.9 * durum['ms'] + 0.1 * ms
                 anlik = {0: sum(z['sinif'] == 0 for z in izler), 1: sum(z['sinif'] == 1 for z in izler)}
                 fps, mms, sayim = durum['fps'], durum['ms'], dict(trk.sayim)
-            # Yayın görüntüsü en çok 1280 genişlik: A53'te 1080p JPEG kodlaması pahalı.
-            olcek = min(1.0, 1280 / kare.shape[1])
+                # İzlerin bu karedeki hâli kilit içinde kopyalanır: çizim kilit dışında sürerken öteki
+                # işçi aynı iz nesnelerini bir sonraki karenin konumlarıyla güncelleyebilir (kayık kutular).
+                iz_kutu = np.array([z['kutu'] for z in izler], np.float32).reshape(-1, 4)
+                iz_sinif = np.array([z['sinif'] for z in izler]); iz_id = [z['id'] for z in izler]
+            # Yayın görüntüsü en çok 960 genişlik: A53'te büyük JPEG kodlaması pahalı.
+            olcek = min(1.0, 960 / kare.shape[1])
             if olcek < 1:
                 kare = cv2.resize(kare, (int(kare.shape[1] * olcek), int(kare.shape[0] * olcek)),
                                   interpolation=cv2.INTER_AREA)
-            if izler:
-                ciz(kare, np.array([z['kutu'] for z in izler]) * olcek, None,
-                    np.array([z['sinif'] for z in izler]), [z['id'] for z in izler])
+            if len(iz_kutu):
+                ciz(kare, iz_kutu * olcek, None, iz_sinif, iz_id)
             bilgi_ciz(kare, fps, mms, det.arka, sayim, anlik, a.kip)
             ok, j = cv2.imencode('.jpg', kare, [cv2.IMWRITE_JPEG_QUALITY, 75])
             if ok:

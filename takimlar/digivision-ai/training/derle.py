@@ -35,8 +35,8 @@ def main():
     ap.add_argument('--bit', type=int, default=8)
     ap.add_argument('--kare', type=int, default=32)
     ap.add_argument('--yineleme', type=int, default=25)
-    ap.add_argument('--bit16-katmanlar', default='oto',
-                    help="16-bit tutulacak çıkış adları (virgüllü); 'oto' = gövdenin ilk evrişimi + tüm tahmin "
+    ap.add_argument('--bit16-katmanlar', default='tahmin',
+                    help="16-bit tutulacak çıkış adları (virgüllü); 'tahmin' (varsayılan) = tüm tahmin evrişimleri; 'oto' = ilk evrişim + tahmin "
                          "(reg/obj/cls) evrişimleri; '' = tamamen 8 bit")
     ap.add_argument('--simetrik', action='store_true', help='asimetrik yerine simetrik (2^n) nicemleme')
     ap.add_argument('--mod', type=int, default=0, choices=[0, 2],
@@ -49,6 +49,13 @@ def main():
     import onnxruntime as rt
 
     onnx.shape_inference.infer_shapes_path(a.model, a.model)
+    if a.bit16_katmanlar == 'tahmin':
+        # Yalnız tahmin (reg/obj/cls) evrişimleri 16 bit. 18 Ara kart ölçümü: ilk evrişim 16 bit
+        # yapıldığında kartın TIDL çıktısı emülasyondan saptı (kutu korelasyonu 0,66, mAP -5 puan);
+        # yalnız tahmin katmanları 16 bitken kart ile emülasyon birebir aynı (korelasyon 1,0).
+        g = onnx.load(a.model)
+        a.bit16_katmanlar = ','.join(n.output[0] for n in g.graph.node if n.op_type == 'Conv' and '_preds' in n.name)
+        print('16 bit katmanlar (yalnız tahmin):', a.bit16_katmanlar.count(',') + 1)
     if a.bit16_katmanlar == 'oto':
         g = onnx.load(a.model)
         konv = [n for n in g.graph.node if n.op_type == 'Conv']

@@ -33,7 +33,7 @@ IMX219 (1920×1080 Bayer) ─CSI─► VPAC ISP (Bayer→NV12, 2A)  ─► VPAC 
 |---|---|---|
 | **canlı** | Her kare tam olarak bir kez işlenir | Ardışık kareler sırayla C7x_1 / C7x_2'ye gider (çıkarım hızı ~2 kat) |
 | **hassas** | Kare %15 örtüşmeli 2×2 parçaya bölünür; her parça 960×544'te işlenir (küçük insanlar ~1,7 kat büyük görünür) | 4 parça → her çekirdeğe 2 (gecikme ~yarıya iner) |
-| **hibrit** (canlı demo varsayılanı) | C7x_1 her kareyi tam işler; C7x_2 her karede 2×2 parçalardan birini sırayla tarar; parça sonuçları 0,5 sn tutulup tam kare sonuçlarıyla birleşir | Canlı hız korunur, küçük nesne taraması arka planda sürer |
+| **hibrit** (isteğe bağlı; A53 yükü yüksek, kartta 4 FPS) | C7x_1 her kareyi tam işler; C7x_2 her karede 2×2 parçalardan birini sırayla tarar; parça sonuçları 0,5 sn tutulup tam kare sonuçlarıyla birleşir | Canlı hız korunur, küçük nesne taraması arka planda sürer |
 
 **Takip ve benzersiz sayım** (`src/takip.py`, `src/kamera_hareketi.py`). Drone görüntüsünde insanlar 8–20 pikseldir. Bu boyutta 3 piksellik bir kayma bile iki kare arasındaki IoU'yu 0,3'ün altına düşürür; yalnız IoU ile eşleyen bir takipçi aynı kişiye yeni kimlik verir ve sayım şişer. İki önlem alındı:
 - **Kamera hareketi telafisi:** Arka plandaki köşe noktaları optik akışla izlenir, RANSAC ile kameranın kayması (dönme + ölçek + öteleme) bulunur ve izler eşlemeden önce bu kaymayla taşınır. Tespit kutuları maskelenir ki hareket eden taşıtlar kamera hareketi sanılmasın. Kod, takımın TıklaTakip tek hedef takip projesinden uyarlandı.
@@ -96,7 +96,7 @@ sudo python3 olcum/calistir.py --takim digivision-ai
 - **Eğitim süreci:** İki aşama, betikler `training/` altında (RTX 5070 Ti, fp16, yığın 32).
   1. **Ana eğitim (20 epok):** COCO ön-eğitimli YOLOX-s (Megvii, Apache-2.0) ağırlıklarından başlanarak lite yapıya uyarlandı; mozaik + mixup, 16:9 çoklu ölçek. 4K karelerden örtüşmeli 2×2 kesitler eğitime eklenerek küçük nesneler büyük ölçekte de gösterildi (48.748 eğitim görüntüsü).
   2. **Hassas kip için ince ayar (18 epok):** Hassas kip kareyi 2×2 parçaya bölüp her parçayı ~1,7 kat büyütür; ama 4K olmayan karelerde eğitimde bu ölçekte örnek yoktu. `training/ft_veri.py` bu karelerden hassas kiple aynı geometride (%15 örtüşmeli 2×2) 17.614 kesit üretti (toplam 66.362 görüntü). Mozaik ölçek aralığı yukarı kaydırıldı (0,5–1,8), öğrenme oranı yarıya indirildi. Doğrulama setinin tamamında mAP@0.5 0,748 → **0,760**. Teslim modeli bu aşamanın son epoku; seçim doğrulama setine göre yapıldı. Test setinde iki aşama arasındaki fark istatistiksel olarak anlamlı değildir (aşağıda).
-- **Hızlandırıcıya derleme:** edgeai-tidl-tools 11_00_06_00 (kartın PSDK 11.00.00.06 sürümüyle eşleşir), C7x firmware 11_00_00_00. INT8, asimetrik nicemleme; gövdenin ilk evrişimi ve tüm tahmin (reg/obj/cls) evrişimleri 16 bit (`training/derle.py`). TI'ın kendi ölçümünde YOLOX-s düz 8 bitte 5,8 AP kaybederken karma hassasiyetle kayıp 0,2 AP'ye iner; kendi modelimizdeki etkisi aşağıdaki tabloda.
+- **Hızlandırıcıya derleme:** edgeai-tidl-tools 11_00_06_00 (kartın PSDK 11.00.00.06 sürümüyle eşleşir), C7x firmware 11_00_00_00. INT8, asimetrik nicemleme; tüm tahmin (reg/obj/cls) evrişimleri 16 bit (`training/derle.py`). İlk evrişimin de 16 bit yapıldığı derleme kartta emülasyondan saptığı için kullanılmadı (Sonuçlar). TI'ın kendi ölçümünde YOLOX-s düz 8 bitte 5,8 AP kaybederken karma hassasiyetle kayıp 0,2 AP'ye iner; kendi modelimizdeki etkisi aşağıdaki tabloda.
 - **Hızlandırıcıda / CPU'da çalışan kısım:** ONNX grafiğinin **200 düğümünün 200'ü** tek bir TIDL alt grafiğinde C7x/MMA'da çalışır (uint8→float dönüşümü, gövde, FPN/PAN, başlık, sigmoid). CPU'da (A53) yalnız: görüntü okuma ve letterbox küçültme, ızgara kod çözme (numpy), sınıf bazlı NMS, hassas kipte kesit sonuçlarının birleştirilmesi ve takip.
 - **Hazır model kullanıldıysa:** YOLOX-s COCO ağırlıkları (Megvii-BaseDetection/YOLOX, Apache-2.0), yalnız başlangıç noktası olarak.
 
@@ -104,7 +104,7 @@ sudo python3 olcum/calistir.py --takim digivision-ai
 
 **Test seti** (`test-seti/`): 400 görüntü, **133 farklı video**, eğitimde ve doğrulamada hiç kullanılmamış. Video düzeyinde bölme tek başına yetmedi: görsel parmak izi denetimimiz (`training/sizinti_denetle.py`, 256 bitlik dHash) ilk test setimizde 22 görüntünün eğitimde neredeyse aynı kopyası olduğunu buldu. Nedenleri aynı videonun "ad (1)" adlı ikinci kopyası, farklı stok koduyla satılan aynı çekim ve tek tek numaralanmış komşu karelerdi. Test seti bu yüzden yeniden kuruldu (`training/test_seti_yap.py`). Herhangi bir karesi eğitim/doğrulamadaki bir görüntüye 36 bitten yakın olan, adı " (n)" eki atılınca ya da sayıları atılınca eğitimdeki bir adla eşleşen video grubu tümüyle dışlandı. Sonuç: test görüntülerinin eğitim+doğrulamadaki 51.062 görüntüye en yakın uzaklığı **en az 42, ortanca 81 bit**. Karşılaştırma için aynı videonun komşu kareleri tipik olarak 45 bit içindedir. Her test görüntüsünün en yakın uzaklığı `test-seti/kaynak.csv`'de yazılıdır.
 
-Doğruluk (teslim modeli, FP32, bilgisayarda; köşeli parantez: görüntü düzeyinde bootstrap %95 güven aralığı). Karta giden INT8 modelin FP32'ye göre kaybı 0,06 puandır (aşağıda).
+Doğruluk (teslim modeli, FP32, bilgisayarda; köşeli parantez: görüntü düzeyinde bootstrap %95 güven aralığı). Alttaki üç satır aynı test setinin **kartta**, resmî `olcum/calistir.py` ile ölçülen sonucudur (18 Aralık, T3 uzak erişim kartı o1-05; `docs/kart_juri_sonuc.json`): kartta INT8 sonuç FP32 ile aynıdır.
 
 | | Canlı kip (tam kare, 1 geçiş) | **Hassas kip (2×2, 4 geçiş)** | Çok ölçekli (2×2 + 3×3, 13 geçiş) |
 |---|---|---|---|
@@ -113,9 +113,26 @@ Doğruluk (teslim modeli, FP32, bilgisayarda; köşeli parantez: görüntü düz
 | İnsan AP@0.5 | 0,478 | 0,637 [0,573–0,687] | 0,673 |
 | Küçük nesne (<32×32 px) mAP@0.5 | | 0,730 | |
 | Kesinlik / duyarlılık (güven 0,25) | | 0,820 / 0,816 | |
-| FPS, gecikme ort. / p95 (ms), kart | (ölçülecek) | (ölçülecek) | |
+| **Kartta jüri betiği** (TIDL INT8, iki C7x): mAP@0.5 | **0,712** | **0,796** | |
+| Kartta jüri betiği: insan / taşıt AP@0.5 | | 0,643 / 0,949 | |
+| Kartta FPS, gecikme ort. / p95 (ms) | **15,6**, 64,3 / 104,1 | 6,5, 153,5 / – | 2,3 (430 ms) |
 
 İki eğitim aşamasının test setinde karşılaştırması (eşleştirilmiş bootstrap, aynı yeniden örneklemler): ince ayar − ana model = hassas kipte −0,3 puan [−1,1, +0,5], canlı kipte +0,5 puan [−0,4, +1,6]; fark anlamlı değil. Doğrulama setinde ince ayar +1,2 puan önde olduğu için teslim modeli odur.
+
+**Kartta hız** (T3 Gemstone O1, t3-gem-o1-edgeai 11.0-3, TIDL; `src/kart_olc.py`, ham çıktı `docs/kart_hiz_olcumu.json`, 1920×1080 test görüntüleri, ısınmadan sonra 50 tekrar ortalaması):
+
+| Ölçüm | Sonuç |
+|---|---|
+| Yalnız model (960×544, INT8), C7x_1 / C7x_2 | 36,7 / 36,8 ms |
+| İki C7x paralel (iki oturum, `core_number=1/2`) | **49,8 çıkarım/sn** (tek C7x: 27,2) → 1,83 kat |
+| Canlı kip, aşamalar (tek iş parçacığı) | ön işleme 10,0 + hızlandırıcı 36,9 + kod çözme/NMS 11,8 = **58,8 ms** |
+| Hassas kip (2×2): tek C7x → iki C7x | 229 → **152 ms** |
+| Çok ölçekli (2×2 + 3×3), iki C7x | 430 ms |
+| Düşük gecikme kipi (`inference_mode=2`, tek kare iki C7x'e bölünür) | **27,2 ms** (aynı modelin tek C7x süresi 36,8 ms) |
+| `high_resolution_optimization=1` | 43,9 ms (36,8'e göre yavaş; kullanılmadı) |
+| Canlı uygulama (`src/canli.py`), 1080p MP4 kaynağı, iki C7x | canlı kip **9,1 FPS**, hibrit kip 4,0 FPS (darboğaz A53: video çözme, çizim, JPEG; kamerada ISP/ölçekleyici donanımdadır) |
+
+**Kartta bulunan ve düzeltilen hata: 16 bit ilk katman.** PC emülasyonunda ilk evrişimi de 16 bit yapmak INT8 kaybını 0,34'ten 0,06 puana indiriyordu. Kartta ise bu derlemenin çıktısı emülasyondan saptı (aynı giriş tensörü için kutu korelasyonu 0,66) ve jüri betiği mAP'yi 0,745 ölçtü. Yalnız tahmin katmanları 16 bit olan derlemede kart ile emülasyon birebir aynı çıktı verdi (korelasyon 1,000). Teslim modeli bu ayarla derlendi. Ders: nicemleme ayarları kartta, aynı tensörle emülasyona karşı doğrulanmalı.
 
 **İnsan sınıfı neden zor? Boyut kırılımı** (test seti, 3.672 insan kutusu; kutu kenarı = √(genişlik×yükseklik), özgün çözünürlükte). İnsanların ortanca kenarı **18,7 piksel**; canlı kipte görüntü yarıya küçüldüğü için model onları ~9 piksel görür. Taşıtların ortanca kenarı 60 pikseldir.
 
@@ -151,8 +168,9 @@ Yalnız 2×2, tam kare eklemekle aynı sonucu verir ve 4 geçiş iki çekirdeğe
 
 | Model / derleme | Görüntü | FP32 | INT8 (karta giden) | Kayıp |
 |---|---|---|---|---|
-| **Teslim modeli: ince ayar, uint8 giriş, ilk evrişim + tahmin katmanları 16 bit** | test setinden 100 | 0,8535 | **0,8529** | **0,06 puan** |
-| Teslim modeli, **hassas kip** (2×2) | test setinden her 8. görüntü, 50 | 0,7007 (insan 0,451) | 0,6941 (insan 0,438) | 0,7 puan (insan 1,3) |
+| **Teslim modeli: ince ayar, uint8 giriş, tahmin katmanları 16 bit** | test setinden 100 | 0,8535 | **0,8513** (emülasyon) | 0,22 puan |
+| Teslim modeli, **kartta** (resmî jüri betiği, hassas kip) | test seti, 400 | 0,7934 | **0,7962** | kayıp yok |
+| İlk evrişim de 16 bit (kullanılmadı) | test setinden 100 / kartta 400 | 0,8535 / 0,7934 | 0,8529 emülasyon / **0,745 kart** | emülasyon 0,06, kart **4,8 puan** |
 | Ana model, float giriş (ilk evrişimin 16 bit ayarı ad uyuşmazlığı yüzünden uygulanmamıştı) | ilk test setinden 100 | 0,8229 | 0,8195 | 0,34 puan |
 | Epok 1 modeli | ilk test setinden 100 | 0,5701 | 0,5719 | yok |
 

@@ -22,13 +22,13 @@ class KameraHareketi:
         self.son_inlier = 0
 
     def _kucult(self, bgr):
-        gri = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY) if bgr.ndim == 3 else bgr
-        h, w = gri.shape[:2]
+        # önce küçült, sonra griye çevir: 1080p'de renk çevirme A53'te birkaç ms tutar
+        h, w = bgr.shape[:2]
         self._olcek = min(1.0, self.calisma_genisligi / float(w))
         if self._olcek < 1.0:
-            gri = cv2.resize(gri, (int(round(w * self._olcek)), int(round(h * self._olcek))),
+            bgr = cv2.resize(bgr, (int(round(w * self._olcek)), int(round(h * self._olcek))),
                              interpolation=cv2.INTER_AREA)
-        return gri
+        return cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY) if bgr.ndim == 3 else bgr
 
     def tahmin(self, bgr, kutular=None):
         """Önceki kareden bu kareye 2x3 dönüşüm (tam çözünürlük koordinatlarında); güvenilir değilse None.
