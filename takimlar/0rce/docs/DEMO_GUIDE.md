@@ -1,11 +1,11 @@
 # Demo videosu rehberi
 
-Son güncelleme: 2026-12-14. Durum: **demo videosu 2026-12-14'te uzaktan erişim kartında çekildi (64 s, tek çekim, okuma kipi `fifo`, geçersiz pencere 0;
+Son güncelleme: 2026-12-18 (§0.8 v2 planı). Durum: **demo videosu 2026-12-14'te uzaktan erişim kartında çekildi (64 s, tek çekim, okuma kipi `fifo`, geçersiz pencere 0;
 çekim günlüğü [`benchmarks/o1_2026-12-14/demo_cekim/`](../benchmarks/o1_2026-12-14/OZET.md)); YouTube (liste dışı):
 https://youtu.be/DUqiuAoEDVY.** İlk uzaktan erişim
 oturumunda (2026-12-11) otomatik prova ve `demo_remote.sh` + pano gerçek O1'de çalıştı
 ([`benchmarks/o1_2026-12-11/README.md`](../benchmarks/o1_2026-12-11/README.md) §6). Bir sonraki randevu için
-sıra: **§0.0 (oturum kontrol listesi)**; çekim ayrıntıları §0.1 (zamanlı), §0.3 (`demo_remote.sh --prepare` / `--show --auto-stimulus`), §0.5 (açıklama metni). Forumdaki resmî cevaba
+sıra: **§0.0 (oturum kontrol listesi)**; **v2 çekim planı (kanıt paneli, test verisi ayrımı): §0.8**; çekim ayrıntıları §0.1 (zamanlı), §0.3 (`demo_remote.sh --prepare` / `--show --auto-stimulus`), §0.5 (açıklama metni). Forumdaki resmî cevaba
 göre demo uzaktan erişim kartında çekilebilir ([/t/1049](https://community.t3gemstone.org/t/1049)). Belgelerle
 çelişki için bkz. [ADR-0013](adr/0013-remote-board-demo.md) ve [`BLOCKERS.md`](BLOCKERS.md) B5/B9.
 
@@ -446,6 +446,64 @@ python3 takimlar/0rce/scripts/sonuc_karsilastir.py --cikti <calistir --cikti kla
 
 Bu, ön kayıtlı kuralın ilk gerçekten ileriye dönük O1 veri noktasıdır; yalnız aracın yazdırdığı karar ve sayılar
 ADR-0032'nin "Sonuç" bölümüne yazılır. Yalnız bu araç için test setinde ayrıca koşu başlatılmaz.
+
+### 0.8 Demo videosu v2 (2026-12-18 randevusu için plan)
+
+Neden yeni çekim: v1 videosu (2026-12-14) kartı ve canlı çalışmayı gösteriyor, ama test verisinin modele avantaj
+sağlamadığını ekranda göstermiyordu. v2 bunu, kartta o an çalışan bir **kanıt paneliyle** açar. Kurallar
+değişmedi (§1): 30–90 s, kurgusuz canlı görüntü; anlatım ve altyazı serbest; uzaktan erişim kartında çekim
+serbest (forum /t/1049); kart fiziksel olarak uyarılamadığı için uyarım **simüle**dir ve öyle söylenir
+(ICM-20948 öz-testi; organizatör duyurusu: simüle veri, simüle olduğu belirtilerek kullanılabilir).
+
+**Kanıt paneli** (`scripts/demo_kanit.py`, yalnızca standart kütüphane, ~0,2 s; ana makine adı, IP ve kullanıcı
+adı yazılmaz, ev dizini `~` olarak kısaltılır):
+
+| Satır | Kaynak |
+|---|---|
+| kart, çekirdek, Edge AI | `/proc/device-tree/model`, `uname`, `dpkg-query t3-gem-o1-edgeai` |
+| model SHA256 = manifest; TIDL dosyaları 4/4 | `model/tinymotionnet.onnx`, `model/tidl/*` ↔ `model/manifest.json` |
+| tidl kartta: Offloaded Nodes - 14, Total Nodes - 14; resmî koşu `basarili` | en yeni `calistir.py` koşusunun kendi `calistirma.log` + `ozet.json` dosyaları (kartta bu randevuda koşulduysa o, yoksa depodaki arşiv; kaynak yolu ve koşu zamanı satırda yazar) |
+| test seti 480 dosya, 480/480 SHA256 | `test-seti/ornekler/` ↔ `test-seti/etiketler.csv` |
+| test uçuşları; eğitim/doğrulama uçuşları; kesişim = ∅ (AYRIK) | `test-seti/kaynak_bilgisi.json`, `training/configs/dataset_375hz.json` (uçuş düzeyinde bölme) |
+| model seçimi doğrulama verisiyle; kalibrasyon ve şiddet başı da | `model/manifest.json` |
+| eğitim verisi özeti (train/val SHA256 kısaltması) | `model/manifest.json`; ham eğitim verisi depoda yoktur (UAV-FD, CC BY 4.0; `training/prepare_data.py` yeniden üretir) ve panel bunu açıkça yazar |
+
+Son satır `denetim : TAMAM` ya da `DİKKAT` olur (çıkış kodu 0/1). Panel yalnızca depoya işlenmiş dosyaları ve
+kartın kendi dosyalarını okur; test setini çıkarım için açmaz, hiçbir seçim ya da ayar yapmaz.
+
+**Çekim komutu** (kamera dışı hazırlık §0.3 ile aynı: `sudo bash scripts/demo_remote.sh --prepare`):
+
+```bash
+sudo TINY_AERO_AUTO_TIMELINE="16 off,12 square 8,18 off" TINY_AERO_KANIT_S=18 \
+     bash scripts/demo_remote.sh --show --auto-stimulus --kanit
+```
+
+`--kanit` kimlik bloğunun yerine paneli basar (terminalin altına hizalı: panelin altında boş bant kalmaz), `TINY_AERO_KANIT_S` saniye (varsayılan 12)
+tutar (bu komutta 18 s), sonra kısa bir "canlı oturum" bloğu (zaman, açık kalma, SoC sıcaklığı, sensör, bu oturumun TIDL bölümleme
+satırı, commit; ana makine adı yok) ve canlı izleme gelir. `--show` başta pano kaydını boşaltır: önceki çekimin
+grafiği kamerada görünmez. `--kanit` olmadan her şey eskisi gibidir.
+
+**Zaman çizelgesi (~76 s, video saati yaklaşık; 2026-12-18 kuru provasından ve v1 çekiminden tahmin):**
+
+| Video | Ekranda | Anlatım (özet; her iddia çekim kaydından denetlenir) |
+|---|---|---|
+| 0–24 s | kanıt paneli (+ resmî `calistir.py` sonucu satırı) | sistem tanıtımı; model özeti manifestle aynı, 14/14 düğüm hızlandırıcıda, resmî değerlendirme bu kartta başarılı; test uçuşları eğitim/doğrulama uçuşlarından ayrı, test verisi model seçiminde kullanılmadı |
+| ~24–40 s | canlı izleme, kart dinlenmede, geçersiz pencere 0 | canlı veri hızlandırıcıda ~2 ms'de işleniyor; kart hareketsiz, normal |
+| ~40–52 s | öz-test AÇIK (8 Hz kare dalga), CİHAZ ANOMALİSİ (v1 çekiminde 0,29 s sonra) | uyarım SİMÜLE (karta dokunulamıyor); sapma saniyenin altında yakalanıyor |
+| ~52–76 s | öz-test kapalı, alarm biter, normal | alarm kendiliğinden bitiyor; sınıflandırıcı etiketi masadaki kart için teşhis değil (ADR-0018); çıkarım internetsiz, kartta |
+
+Anlatım kesintisiz akar (bir blok biter bitmez sonraki başlar); "tek çekim/kesintisiz" gibi ifadeler anlatımda
+kullanılmaz (bunu görüntünün kendisi gösterir; açıklama metni §0.5'te). Bir iddianın denetimi tutmazsa (örneğin
+TIDL değil CPU, geçersiz pencere > 0, gecikme 1,5–2,5 ms dışında, tespit 1 s'den uzun) o iddiayı taşımayan daha
+kısa bir cümle seçilir ya da o blok hiç okunmaz. Anlatım yerine (ya da yanında) Türkçe altyazı kullanılabilir;
+yumuşak altyazı izi görüntü akışını bit bit aynı bırakır, görüntüye gömülü altyazı aynı kareleri yeniden kodlar
+(kare sayısı denetlenir, hiçbir kare kesilmez).
+
+**Ekran düzeni:** yalnızca dizüstü bilgisayarın kendi ekranı kaydedilir (16:9, doğal piksel); solda terminal
+(genişliğin ~%56'sı, 12 pt eş aralıklı yazı: ~110 sütun, durum satırları kaydırılmaz; 1080p'de ~16 px), sağda
+pano aynı yükseklikte. Terminal penceresinin başlığı nötrdür (kullanıcı adı, SSH takma adı, komut görünmez),
+SSH `-q` ile çalışır (bağlantı kapanırken adres satırı basılmaz) ve kayıt, komut bittiğinde bilgisayarın kabuk
+istemi görünmeden durur.
 
 ## 1. Kurallar
 
