@@ -156,10 +156,10 @@ def demo(tmp_path):
     """Copy of the team scripts in a temp team folder + PATH shims; returns a runner."""
     team = tmp_path / "team"
     (team / "scripts").mkdir(parents=True)
-    for f in ("demo_remote.sh", "stimulus.sh", "live_ticker.py", "selftest_gate.py"):
+    for f in ("demo_remote.sh", "stimulus.sh", "live_ticker.py", "selftest_gate.py", "demo_kanit.py"):
         (team / "scripts" / f).write_text((ROOT / "scripts" / f).read_text())
-    (team / "src").symlink_to(ROOT / "src")
-    (team / "model").symlink_to(ROOT / "model")
+    for d in ("src", "model", "test-seti", "training", "benchmarks"):
+        (team / d).symlink_to(ROOT / d)
     fake = tmp_path / "bin"
     fake.mkdir()
     state = tmp_path / "state"
@@ -300,6 +300,27 @@ def test_show_identity_shows_the_cnn_the_tidl_partition_and_the_commit(demo):
     assert "tidl kartta : 1 alt-graf; Offloaded Nodes - 14, Total Nodes - 14" in out
     assert "commit      : bilinmiyor (git deposu değil)" in out  # the temp team folder is not a repository
     assert "arka uç     : TIDL" in out
+
+
+def test_show_kanit_prints_the_proof_panel_instead_of_the_identity_block(demo):
+    """--show --kanit (video v2): proof panel (demo_kanit.py), then a short live block; no host name, no
+    'makine' line, the board-session TIDL partition kept; the panel's hold time comes from TINY_AERO_KANIT_S."""
+    _board_state(demo, be="tidl")
+    st = demo.team / ".demo_remote_state"
+    st.write_text(st.read_text() + "TIDL_RUNTIME=1 alt-graf; Offloaded Nodes - 14, Total Nodes - 14\n")
+    t0 = time.monotonic()
+    r = demo("--show", "--seconds", "1", "--kanit", dry=False, uid=0, timeout=120, TINY_AERO_KANIT_S="0")
+    out = r.stdout
+    assert "== KANIT PANELİ" in out and "AYRIK (uçuş düzeyinde)" in out and "480/480 SHA256" in out
+    assert "== kimlik" not in out and "makine      :" not in out
+    assert socket.gethostname().split(".")[0] not in out
+    assert "== canlı oturum" in out and "commit      :" in out
+    assert "tidl kartta : 1 alt-graf; Offloaded Nodes - 14, Total Nodes - 14 (bu oturumun" in out
+    assert out.index("== KANIT PANELİ") < out.index("== canlı oturum") < out.index("arka uç     : TIDL")
+    assert time.monotonic() - t0 < 100
+    assert "--kanit" in demo("--help").stdout
+    r = demo("--show", "--kanit", dry=False, uid=0, TINY_AERO_KANIT_S="x")
+    assert r.returncode == 2 and "TINY_AERO_KANIT_S" in r.stdout
 
 
 def test_identity_commit_line_in_a_git_checkout(demo):
