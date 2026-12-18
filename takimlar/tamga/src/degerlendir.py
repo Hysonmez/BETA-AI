@@ -96,8 +96,12 @@ def on_isle(rgb: np.ndarray, b: dict):
     if b["giris_tipi"] == "uint8":
         x = np.ascontiguousarray(x.transpose(2, 0, 1)[None])
     else:
-        x = (x.astype(np.float32) - np.array(b["ortalama"], np.float32)) * np.array(b["olcek"], np.float32)
-        x = np.ascontiguousarray(x.transpose(2, 0, 1)[None])
+        # Önce uint8'de CHW'ye çevir, sonra tek geçişte float'a; ortalama 0 / ölçek 1 ise normalleştirme atlanır.
+        # Sonuç eskisiyle birebir aynı; kartın ARM çekirdeğinde 640 karede 81 → 16 ms (18 Ara 2026, o1-08).
+        x = np.ascontiguousarray(x.transpose(2, 0, 1)[None]).astype(np.float32)
+        o, s = np.array(b["ortalama"], np.float32), np.array(b["olcek"], np.float32)
+        if o.any() or (s != 1).any():
+            x = (x - o.reshape(1, 3, 1, 1)) * s.reshape(1, 3, 1, 1)
     return x, (rx, ry, dx, dy, w0, h0)
 
 
@@ -250,6 +254,9 @@ def oturum_ac(model_dizini: Path, saglayici: str):
     secenek = ort.SessionOptions()
     secenek.log_severity_level = 3
     if saglayici == "tidl":
+        # TIDL derlemesi eniyilenmemiş grafikle yapılır; ORT çıkarımda grafiği eniyilerse derlenen alt grafikle
+        # uyuşmaz ve oturum açılırken çöker (Segmentation fault, 17 Ara 2026'da benzetimde görüldü).
+        secenek.graph_optimization_level = ort.GraphOptimizationLevel.ORT_DISABLE_ALL
         if "TIDLExecutionProvider" not in mevcut:
             sys.exit(f"TIDLExecutionProvider yok (mevcut: {mevcut}); kartta Edge AI ortamı yüklü olmalı")
         ayar = {"artifacts_folder": str(artifacts), "debug_level": 0}

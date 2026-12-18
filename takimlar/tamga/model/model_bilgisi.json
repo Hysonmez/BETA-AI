@@ -1,0 +1,27 @@
+{
+ "giris": [
+  640,
+  640
+ ],
+ "giris_tipi": "float32",
+ "kanal_sirasi": "BGR",
+ "ortalama": [
+  0,
+  0,
+  0
+ ],
+ "olcek": [
+  1,
+  1,
+  1
+ ],
+ "boyutlandirma": "letterbox",
+ "dolgu": 114,
+ "dolgu_konumu": "sol_ust",
+ "cikti_bicimi": "dets_labels",
+ "kutu_olcegi": "giris",
+ "skor_esigi_map": 0.001,
+ "skor_esigi": 0.5,
+ "dron_sinifi": 0,
+ "test_dron_sinifi": 0
+}
