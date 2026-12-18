@@ -89,7 +89,7 @@ sudo python3 olcum/calistir.py --takim gemdenetim
 
 **Kart öncesi referans** (PC, ONNX Runtime FP32, aynı `src/degerlendir.py`, 117 test görüntüsü): AUROC **0,992**, AP 0,998; eşikte (0,710) F1 **0,977**, precision 1,00, recall 0,955 (89 kusurdan 85'i), yanlış alarm oranı 0 (28 sağlamdan 0). İlk eşikle (0,319) aynı model: F1 0,931, recall 0,989, yanlış alarm oranı 0,43. Gerçek donanım sonuçları aşağıdadır.
 
-`olcum/calistir.py` ile `test-seti/` üzerinde (gerçek `T3 Gemstone O1 Obsidian`, üç ayrı fiziksel kartta `o1-08`, `o1-02` ve `o1-05` doğrulandı; temiz git `commit_disi_degisiklik: false`, internetsiz, TIDL INT8, 22/22 düğüm C7x+MMA):
+`olcum/calistir.py` ile `test-seti/` üzerinde (gerçek `T3 Gemstone O1 Obsidian`, dört ayrı fiziksel kartta `o1-08`, `o1-02`, `o1-05` ve `o1-10` doğrulandı; temiz git `commit_disi_degisiklik: false`, internetsiz, TIDL INT8, 22/22 düğüm C7x+MMA):
 
 | | Değer |
 |---|---|
@@ -129,15 +129,16 @@ sudo python3 olcum/calistir.py --takim gemdenetim
 **Donanım ablasyonu ve sektörler arası genelleme kanıtı** (gerçek `o1-05` C7x+MMA ölçümleri, ayrıntı: [docs/ablasyon_ve_genelleme.md](docs/ablasyon_ve_genelleme.md)):
 - **Mimari / MMA döşeme ablasyonu (`PDN-Asym`, Rudolph vd. WACV 2023 esinli):** Öğrenci kanallarını yarıya indirerek (`64-128-128`) GMAC'ı `%33` (`46,1 → 30,9`) ve RAM'i `287 → 241 MB` düşürdük; ancak gerçek AM67A MMA'da döşeme verimliliği düştüğü için model gecikmesi `71,3 → 83,0 ms` (`11,43 FPS`) ve AUROC `0,9643` oldu → gerçek donanım ölçümüyle tam `PDN-S` korundu.
 - **Alan dayanımlı eğitim (`training/egitim.py --dayanim`) ve PatchCore `3×3` skorlama (Roth vd. CVPR 2022):** Odak kayması (`bulanik_3x3`) yanlış alarmı **`%21,4 → %0,0` (0/28)** ve AUROC `0,9837 → 0,9890` oldu; aynı `v1` INT8 haritasında `3×3` yerel ortalama (`<0,05 ms`) AUROC'u `0,9926 → 0,9930`'a yükseltti.
-- **Çoklu endüstriyel yüzey (MVTec AD *tile* — seramik karo, sıfır kod değişikliği):** Yalnızca 230 sağlam seramik görüntüsüyle eğitilip `11_00_06_00` INT8 derlenen model gerçek `o1-05` üzerinde **AUROC `0,9921`** (AP `0,9971`), F1 `0,950`, **0/33 yanlış alarm**, **13,19 FPS** (`71,4 ms`), **22/22 C7x+MMA** verdi.
+- **Çoklu endüstriyel yüzey (3 sektör, sıfır kod değişikliği):** Tekstil (`MVTec carpet`: **0,9926** INT8 AUROC, 0/28 FPR, 13,26 FPS), seramik karo (`MVTec tile`: **0,9921** INT8 AUROC, 0/33 FPR, 13,19 FPS) ve **gerçek fabrika üretim hattı** metal komütatör (`KolektorSDD2`, **1.004 görünmemiş fabrika test görüntüsü**: **0,9435** gerçek `o1-10` INT8 AUROC, %91,9 doğruluk, **13,66 FPS**, 22/22 C7x+MMA).
+- **C7x+MMA donanım verimliliği (`debug_level=1`, `o1-05`):** Etkin NPU verimi `%15,7 → %68,3` (**1,367 TOPS**, 4,35× artış; ağır `conv2` katmanlarında **`%91,2` tepe MMA doygunluğu**), ARM A53 CPU yükü yalnızca `%2,8`, RAM `%7,0`, termal pay `>58 °C` (`C7x_2` paralel 2. kamera hattı için serbest).
 
 Model boyutu: 5,39 M parametre, 61,2 GFLOPs (30,6 GMAC), ONNX 20,6 MB; TIDL'e uygun eşdeğeri 46,1 GMAC; derleme çıktıları 16-bit 17 MB, INT8 9 MB (`model/model_bilgisi.json`). Ölçümler T3 Vakfı uzaktan erişim kartında yapılmıştır; kart başka takımlarla ortak kullanıldığı için ölçümden önce boşta olduğu kontrol edilmiştir. Güç tüketimi ölçülememiştir (kartta güç ölçer yok).
 
 ## Demo videosu
 
-- **YouTube (Liste dışı, 85 sn, tek çekim / kesintisiz):** https://youtu.be/0MZu7HyFWCw
+- **YouTube (Liste dışı, tek çekim / kesintisiz):** https://youtu.be/PThbBr_jhlQ
 
-Kayıt, gerçek T3 Vakfı uzaktan erişim kartı (`T3 Gemstone O1`, `o1-02`, `aarch64`) terminalinde `src/demo.py --kaynak veri/demo --kare-hizi 0.5 --dongu --web-port 8765 --gosterme` komutunun çalıştırılmasını (`TIDLExecutionProvider`, 22/22 düğüm) ve eşzamanlı olarak yerel web panelinde canlı çıkarımı (ısı haritası, sınırlayıcı kutu, NORMAL/ANORMAL kararı, anomali skoru, FPS, gecikme, CPU, RAM) tek ekranda gösterir. Kamera girdisi **simülasyon verisidir** (eğitimde hiç kullanılmamış MVTec AD carpet test görüntüleri; kaynak eşlemesi `veri/bolme.csv` içindedir).
+Kayıt, gerçek T3 Vakfı uzaktan erişim kartı (`T3 Gemstone O1`, `o1-05`, `aarch64`) terminalinde `src/demo.py --kaynak veri/demo --kare-hizi 0.5 --dongu --web-port 8765 --gosterme` komutunun çalıştırılmasını (`TIDLExecutionProvider`, 22/22 düğüm) ve eşzamanlı olarak 3 panelli internetsiz endüstriyel web konsolunda (Ham Görüntü | Anomali Isı Haritası | Gerçek Çözünürlüklü Ham Kusur Yakın Çekimi, canlı SVG skor grafiği, küçük resimli kusur günlüğü, FPS, gecikme, CPU, RAM ve SoC sıcaklığı) canlı çıkarımı tek ekranda gösterir. Kamera girdisi **simülasyon verisidir** (eğitimde hiç kullanılmamış MVTec AD carpet test görüntüleri; kaynak eşlemesi `veri/bolme.csv` içindedir).
 
 ## Bu yarışmadaki katkı
 

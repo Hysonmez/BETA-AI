@@ -1,6 +1,6 @@
 {
   "donanim": "T3 Gemstone O1 (TI AM67A / J722S, 22/22 dugum C7x+MMA, t3-gem-o1-edgeai 11.0-3, TIDL 11_00_06_00 netVersion 0x20250429, INT8)",
-  "dogrulanan_kartlar": ["o1-08", "o1-02", "o1-05"],
+  "dogrulanan_kartlar": ["o1-08", "o1-02", "o1-05", "o1-10"],
   "mimari_ve_egitim_ablasyonu_carpet": [
     {
       "surum": "v1 (varsayilan)",
@@ -99,6 +99,45 @@
       "fps_uctan_uca": 13.19,
       "model_ms": 71.42,
       "dugum_hizlandirici": "22/22"
+    },
+    {
+      "sektor": "Gercek Fabrika Hatti — Metal Komutator (KolektorSDD2, Slovenya)",
+      "egitim_saglam": 2085,
+      "test_ornek": 1004,
+      "kusur_turleri": ["mikro_cizik", "yuzey_catlagi", "uretim_kusuru"],
+      "auroc_fp32_3x3": 0.9564,
+      "auroc_fp32_1x1": 0.9617,
+      "auroc_int8_o1": 0.9435,
+      "ap_int8_o1": 0.7651,
+      "f1_int8_o1": 0.6721,
+      "recall_int8_o1": 0.7545,
+      "fpr_int8_o1": 0.0604,
+      "dogruluk_int8_o1": 0.9193,
+      "fps_uctan_uca": 13.66,
+      "model_ms": 71.29,
+      "ram_tepe_mb": 285.0,
+      "soc_sicaklik_c": 45.9,
+      "dugum_hizlandirici": "22/22"
     }
-  ]
+  ],
+  "donanim_verimliligi_o1_05": {
+    "gmac": 46.112,
+    "gops_int8": 92.224,
+    "tek_cekirdek_tepe_tops": 2.0,
+    "c7x_toplam_dongu": 67478152,
+    "c7x_cekirdek_ms": 67.48,
+    "sicak_model_ms": 71.23,
+    "openvx_ipc_ek_yuk_ms": 3.75,
+    "etkin_tops_saf_c7x": 1.367,
+    "etkin_tops_uctan_uca_model": 1.295,
+    "npu_verimi_saf_yuzde": 68.3,
+    "npu_verimi_uctan_uca_yuzde": 64.7,
+    "optimizasyon_oncesi_verim_yuzde": 15.7,
+    "conv2_tepe_tops": 1.82,
+    "conv2_mma_verim_yuzde": 91.2,
+    "arm_cpu_kullanim_yuzde_toplam": 2.8,
+    "ram_kullanim_yuzde": 7.0,
+    "tidl_ddr_paylasimli_mib": 10.19,
+    "termal_pay_c": 58.9
+  }
 }
