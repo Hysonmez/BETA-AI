@@ -154,7 +154,7 @@ class Isleyici(BaseHTTPRequestHandler):
 
 SAYFA = """<!doctype html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Güneş Paneli Kirlenme Kaybı – T3-GEM-O1</title>
+<title>Güneş Paneli Kirlenme Kaynaklı Güç Kaybı – T3-GEM-O1</title>
 <style>
 :root{--bg:#14161a;--kart:#1d2026;--cizgi:#2c3038;--yazi:#e8eaed;--soluk:#9aa0a6;--yesil:#5fc06b;--turuncu:#f5a623;--kirmizi:#e5534b}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--yazi)}
@@ -177,7 +177,7 @@ canvas{width:100%;height:340px;display:block}.efsane{font-size:13px;color:var(--
 #yukleAlani{border:2px dashed var(--cizgi);border-radius:8px;padding:24px;text-align:center;color:var(--soluk);cursor:pointer;margin-top:12px}
 .gizli{display:none}
 </style></head><body>
-<header><h1>Güneş Paneli Kirlenme Kaybı Tahmini</h1><div id="durum">Bağlanıyor…</div></header>
+<header><h1>Güneş Paneli Kirlenme Kaynaklı Güç Kaybı Tahmini</h1><div id="durum">Bağlanıyor…</div></header>
 <div class="sekmeler"><button id="sAkis" class="aktif">Canlı akış</button><button id="sYukle">Görsel yükle</button></div>
 <main>
  <section class="kutu">

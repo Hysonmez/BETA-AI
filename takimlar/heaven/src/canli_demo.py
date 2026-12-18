@@ -91,7 +91,7 @@ def main() -> int:
             tuval = np.full((YUK, GEN, 3), 25, np.uint8)
             panel = cv2.resize(cv2.cvtColor(goruntu, cv2.COLOR_RGB2BGR), (480, 480), interpolation=cv2.INTER_NEAREST)
             tuval[80:560, 40:520] = panel
-            cv2.putText(tuval, "Gunes paneli kirlenme kaybi - T3-GEM-O1", (40, 45),
+            cv2.putText(tuval, "Kirlenme kaynakli guc kaybi - T3-GEM-O1", (40, 45),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.9, BEYAZ, 2)
             cv2.putText(tuval, kayit.zaman.strftime("%Y-%m-%d %H:%M:%S"), (40, 590),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.6, GRI, 1)
