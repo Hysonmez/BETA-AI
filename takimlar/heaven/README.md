@@ -1,4 +1,4 @@
-# Güneş Paneli Kirlenme Kaybı Tahmini
+# Güneş Paneli Kirlenme Kaynaklı Güç Kaybı Tahmini
 
 Güneş panelinin kamera görüntüsünden toz ve kirin yol açtığı güç kaybını (yüzde) T3-GEM-O1'in yapay zekâ hızlandırıcısında, internetsiz ve gerçek zamanlı tahmin eden bir sistem.
 
@@ -34,7 +34,7 @@ python3 src/web_demo.py --kareler ~/demo --model model
 # Masaüstü penceresiyle alternatif: python3 src/canli_demo.py --kareler ~/demo --model model
 
 # test-seti/ ile değerlendirme (repo kök dizininden; degerlendir.sh'ı çalıştırır)
-sudo python3 olcum/calistir.py --takim heaven
+sudo python3 olcum/calistir.py --takim haven
 ```
 
 Model derlenmiş halde (`model/model.onnx` ve `model/artifacts/`) repoda bulunur; kartta derleme yapılmaz. `src/cikarim.py`, `TIDLExecutionProvider` mevcutsa ve `model/artifacts/` varsa modeli hızlandırıcıda, değilse CPU'da çalıştırır ve hangi sağlayıcının kullanıldığını her çalıştırmada yazdırır.
@@ -122,9 +122,9 @@ Claude (Anthropic): proje fikrinin değerlendirilmesi, kod iskeletinin (veri haz
 - **Takım:** heaven
 - **Takım Kaptanı:** furkanmetin0
 - **Üyeler:**
-Alkm-askn
-efe12200
-rabiaocal
+Alkm-askn,
+efe12200,
+rabiaocal,
 Sadikismail
 - **Danışman:** yok
 - **Lisans:** Bu repodaki çalışmalar referans repodaki lisans koşullarına tabidir; [LICENSE](LICENSE) dosyasına bakın.
