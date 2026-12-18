@@ -37,7 +37,15 @@ python3 src/web_demo.py --kareler ~/demo --model model
 sudo python3 olcum/calistir.py --takim haven
 ```
 
-Model derlenmiş halde (`model/model.onnx` ve `model/artifacts/`) repoda bulunur; kartta derleme yapılmaz.
+Model derlenmiş halde (`model/model.onnx` ve `model/artifacts/`) repoda bulunur; kartta derleme yapılmaz. `src/cikarim.py`, `TIDLExecutionProvider` mevcutsa ve `model/artifacts/` varsa modeli hızlandırıcıda, değilse CPU'da çalıştırır ve hangi sağlayıcının kullanıldığını her çalıştırmada yazdırır.
+
+Edge AI paketi kurulu olmayan bir kartta (ör. uzaktan erişim kartları) yalnız CPU ile denemek için:
+
+```bash
+python3 -m pip install --target ~/ort-cpu onnxruntime numpy pillow   # yalnızca /home altına kurar
+PYTHONPATH=~/ort-cpu python3 src/degerlendir.py --test-seti test-seti --model model --sonuc cikti/sonuc_cpu.json --cpu
+PYTHONPATH=~/ort-cpu python3 src/web_demo.py --kareler ~/demo
+```
 
 ## Model
 
@@ -48,28 +56,58 @@ Model derlenmiş halde (`model/model.onnx` ve `model/artifacts/`) repoda bulunur
 - **Başarım metriği ve gerekçesi:** Ortalama mutlak hata (MAE, yüzde puan). Tahminin gerçek güç kaybını ortalama kaç puan ıskaladığını doğrudan söyler ve temizlik kararına çevrilebilir. Ek olarak RMSE, R², kaybın %10'un üstünde olduğu kritik örneklerde MAE ve "temizlik önerilir" kararının doğruluğu raporlanır.
 - **Eğitim verisi:** DeepSolarEye / Solar Panel Soiling Image Dataset (45.754 görüntü, 192×192). Etiketler fiziksel ölçümdür: kirletilen panelin gücü, yan yana duran temiz referans panelin gücüyle karşılaştırılarak yüzde kayıp hesaplanmıştır. Işınımı 0,1'in altındaki karanlık kareler atılmıştır. Veri günlere göre bölünmüştür; eğitim, doğrulama ve test farklı günlerden oluşur.
 - **Test verisi:** `test-seti/` eğitimde ve doğrulamada hiç kullanılmamış iki günden, kayıp aralığına göre katmanlı örneklenmiş en fazla 480 görüntüdür (`ornekler/`, `etiketler.csv`: `dosya_adi,deger`; değer yüzde güç kaybıdır). Her örneğin kaynak dosyası ve zamanı `meta.csv` dosyasındadır. Art arda kareler birbirine çok benzediği için rastgele değil, güne göre bölme yapılmıştır.
-- **Eğitim süreci:** `training/veri_hazirla.py` (güne göre bölme, test seti), `training/baseline.py` (klasik yöntem), `training/egit.py` (eğitim, test, ONNX). Huber kaybı, AdamW, OneCycle öğrenme oranı; her günden her 3. kare kullanılır. Ortam ve süre: sonuçlar kesinleşince eklenecek.
-- **Hızlandırıcıya derleme:** TI edgeai-tidl-tools 11_00_06_00, `c7x_firmware_version` 11_00_00_00, 8 bit, eğitim setinden kalibrasyon görüntüleriyle (`training/tidl_derle.py`).
-- **Hızlandırıcıda / CPU'da çalışan kısım:** Normalizasyon dahil tüm ağ TIDL'de çalışacak şekilde tasarlanmıştır; CPU'da yalnızca JPEG okuma ve eksen düzenleme kalır. Derleme günlüğüne göre kesin dağılım sonuçlarla birlikte eklenecek.
-- **Dağılım dışı görüntü tespiti:** Model yalnızca sabit kameradan yakın çekilmiş tek panel görüntüleriyle eğitildi; havadan santral fotoğrafı gibi bambaşka görüntülerde tahmin anlamsızdır. Model ikinci bir çıktı olarak 1280 boyutlu öznitelik vektörünü verir; kartta bu vektörün eğitim görüntülerinden oluşan 2.000 örneklik bankaya ortalama kosinüs benzerliği (en yakın 5) hesaplanır. Benzerlik, bankaya alınmayan eğitim karelerinin alt %0,5'lik eşiğinin altındaysa görüntü "desteklenmiyor" sayılır ve temizlik önerisi verilmez (`training/dagilim_disi.py`, `model/dagilim.npz`). Test setindeki MAE bu tespitten bağımsız olarak tüm örneklerle hesaplanır.
+- **Eğitim süreci:** `training/veri_hazirla.py` (güne göre bölme, test seti), `training/baseline.py` (klasik yöntem), `training/egit.py` (eğitim, test, ONNX). Huber kaybı, AdamW, OneCycle öğrenme oranı; her günden her 3. kare kullanılır. Son model, doğrulama günleri de eğitime katılarak (`--tum-veri --adim 4 --epok 5`) GPU'suz bir dizüstü bilgisayarın CPU'sunda eğitilmiştir. Test günlerine eğitim ve model seçimi sırasında hiç bakılmamış, test seti yalnızca bir kez, son modelin raporlanması için kullanılmıştır.
+- **Hızlandırıcıya derleme:** TI edgeai-tidl-tools 11_00_06_00, `c7x_firmware_version` 11_00_00_00, 8 bit, eğitim setinden rastgele seçilmiş 50 kalibrasyon görüntüsüyle (`training/tidl_derle.py`). Derleme kartta yapılamadığı için x86 Ubuntu 22.04 (WSL2) üzerinde yapılmıştır; giriş şekli derlemeden önce 1×3×192×192 olarak sabitlenmiştir (`training/sekil_duzelt.py`; hesabı değiştirmez, MAE aynı kalır). Üretilen `subgraph_0_tidl_net.bin` başlığı (`0x20250429`) 11.0 firmware ile uyumludur.
+- **Hızlandırıcıda / CPU'da çalışan kısım:**
+
+  | Birim | Çalışan kısım |
+  |---|---|
+  | C7x/MMA (TIDL) | Ağın tamamı, tek alt grafik: içe gömülü normalizasyon (1×1 konvolüsyon), MobileNetV2 gövdesi (Conv, Clip/ReLU6, Add), GlobalAveragePool, Flatten, Gemm, Sigmoid, ×100 çarpımı. Ayrıntılı liste: `model/artifacts/allowedNode.txt` |
+  | CPU (Arm Cortex-A53) | JPEG okuma ve 192×192'ye ölçekleme, eksen düzenleme; dağılım dışı tespit için 1280 boyutlu öznitelik vektörünün 2.000 örneklik bankayla kosinüs benzerliği (NumPy); web arayüzü |
+- **Dağılım dışı görüntü tespiti:** Model yalnızca sabit kameradan yakın çekilmiş tek panel görüntüleriyle eğitildi; havadan santral fotoğrafı gibi bambaşka görüntülerde tahmin anlamsızdır. Model ikinci bir çıktı olarak 1280 boyutlu öznitelik vektörünü verir; kartta bu vektörün eğitim görüntülerinden oluşan 2.000 örneklik bankaya ortalama kosinüs benzerliği (en yakın 5) hesaplanır. Eşik, günler birer birer bankadan çıkarılarak (leave-one-day-out) ölçülen benzerlik dağılımının alt ucundan seçilmiştir (ayrıntılar `model/dagilim_ozeti.json`). Benzerlik eşiğin altındaysa görüntü "desteklenmiyor" sayılır ve temizlik önerisi verilmez (`training/dagilim_disi.py`, `model/dagilim.npz`). Test setindeki MAE bu tespitten bağımsız olarak tüm örneklerle hesaplanır.
 - **Geniş çekim görüntüler için iki aşamalı analiz (deneysel):** Dağılım dışı tespit bir görüntüyü yakın çekim tek panel olarak tanımazsa (ör. havadan santral fotoğrafı), web arayüzünde ikinci bir hat çalışır: (1) panel yüzeyleri renk kuralları ve morfolojik işlemlerle ayrılır; toprak, bitki, gölge ve gökyüzü elenir, panelle çevrili kirli yamalar maskeye katılır; (2) yalnızca panel piksellerinde toz/toprak rengi ve beyaz leke oranı ölçülür (`src/panel_bolme.py`). Bu çıktı bir güç kaybı tahmini değil, doğrulanmamış bir görsel kirlilik indeksidir; bu tür görüntüler için ölçülmüş etiket bulunmadığından jüri değerlendirmesine katılmaz. Panel kenarına taşan ya da panelin tamamını kaplayan kir eksik ölçülür.
 - **Hazır model kullanıldıysa:** torchvision MobileNetV2 ImageNet ağırlıkları (BSD-3-Clause) başlangıç noktası olarak kullanılmış, model bu veri setiyle yeniden eğitilmiştir.
 
 ## Sonuçlar
 
-`olcum/calistir.py` ile `test-seti/` üzerinde elde edilen sonuçlar, kart üzerinde ölçüldükten sonra eklenecek.
+Tüm sonuçlar `test-seti/` (eğitimde ve doğrulamada kullanılmamış iki günden 480 görüntü) üzerindedir. Gecikme, görüntü okuma + ön işleme + çıkarımı kapsar; 10 ısınma turundan sonra ölçülmüştür.
 
-| | Değer |
+### Kart üzerinde (T3-GEM-O1, uzaktan erişim kartları, yalnız CPU)
+
+| | Kart o1-14 | Kart o1-09 |
+|---|---|---|
+| MAE (yüzde puan) | **13,06** | **13,06** |
+| RMSE / R² | 17,50 / 0,372 | 17,50 / 0,372 |
+| MAE, kayıp ≥ %10 / < %10 | 14,59 / 4,91 | 14,59 / 4,91 |
+| "Temizlik önerilir" (eşik %10) karar doğruluğu | %84,8 | %84,8 |
+| FPS | 7,36 | 7,41 |
+| Gecikme ortalama / p95 (ms) | 135,8 / 150,8 | 135,0 / 150,7 |
+| Sağlayıcı | CPUExecutionProvider | CPUExecutionProvider |
+
+İki farklı kartta sonuçlar birbirinin aynısıdır; ölçüm tekrarlanabilirdir.
+
+### Klasik yöntem ile karşılaştırma (aynı test seti)
+
+| Yöntem | MAE (yüzde puan) |
 |---|---|
-| MAE (yüzde puan) | Ölçülecek |
-| FPS | Ölçülecek |
-| Gecikme ortalama / p95 (ms) | Ölçülecek |
+| Elle tasarlanmış renk (HSV) öznitelikleri + doğrusal regresyon (`training/baseline.py`) | 16,61 |
+| **MobileNetV2 regresyon (bu proje)** | **13,06** (hatada %21 azalma) |
 
-Karşılaştırmalar (eklenecek): klasik yöntem ile sinir ağı; TIDL (8 bit) ile yalnız CPU (float) çalışmanın hız ve doğruluk farkı.
+### TIDL (C7x) durumu
+
+Model TIDL için derlenmiş ve repoya eklenmiştir (tek alt grafik, ağın tamamı C7x'te). Erişebildiğimiz uzaktan erişim kartlarında (o1-14, o1-01, o1-09) `t3-gem-o1-edgeai` paketi kurulu olmadığından (`/opt/t3-edgeai-env` yok) ve şartname uzak kartlarda sistem paketlerinin değiştirilmesini yasakladığından TIDL ölçümü yapılamamıştır. Referans ortamda (paket kurulu) kod `model/artifacts/` klasörünü otomatik olarak kullanır; kullanılan sağlayıcı `sonuc.json` içindeki `ek_metrikler.tidl_kullanildi` alanında görülür. 8 bit nicemlemenin doğruluğu bir miktar değiştirmesi, gecikmenin ise CPU'ya göre belirgin biçimde düşmesi beklenir; bu bir ölçüm değil, beklentidir.
+
+### Sınırlamalar
+
+- R² 0,37'dir: model temiz ve hafif kirli panelleri iyi ayırır (kayıp < %10 iken MAE 4,9), ağır kirlenmede hata büyür (MAE 14,6).
+- Model tek bir sabit kamera kurulumunun verisiyle eğitilmiştir; farklı panel tipi, açı ve ışıkta tahminler doğrulanmamıştır. Bu tür görüntüler dağılım dışı tespitle ayıklanmaya çalışılır, ancak tespit kusursuz değildir.
+- Gelecek çalışmalar: ardışık karelerde zamansal yumuşatma, farklı kurulumlardan veri, 16 bit TIDL derlemesiyle doğruluk/hız dengesi.
 
 ## Demo videosu
 
-Bağlantı eklenecek. Fiziksel kartımız bulunmadığından demo, T3 uzaktan erişim kartının masaüstünde çekilmiştir. Girdi olarak eğitimde kullanılmayan bir güne ait gerçek panel kamerası kareleri zaman sırasıyla gerçek zamanlı akış olarak verilmiş; tahmin edilen ve ölçülen güç kaybı aynı ekranda birlikte gösterilmiştir.
+Bağlantı: VIDEO_BAGLANTISI
+
+Fiziksel kartımız bulunmadığından demo, T3 uzaktan erişim kartında çekilmiştir (forumda uzaktan erişimle demo kaydına kısıtlama olmadığı belirtilmiştir). Web arayüzü kartta çalışır ve SSH tüneliyle görüntülenir; videoda kart terminali ve kullanılan çıkarım sağlayıcısı da gösterilir. Girdi olarak eğitimde ve doğrulamada kullanılmayan bir güne (22 Haziran 2017, test günü) ait gerçek panel kamerası kareleri zaman sırasıyla gerçek zamanlı akış olarak verilmiş; her karede tahmin edilen ve fiziksel olarak ölçülen güç kaybı aynı ekranda birlikte gösterilmiştir. Bu gün eğitimde kullanılmadığından modelin test verisinden avantaj sağlamadığı görülebilir. Uzak kartlarda Edge AI paketi bulunmadığından video CPU modunda çekilmiştir.
 
 ## Bu yarışmadaki katkı
 

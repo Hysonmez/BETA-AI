@@ -52,17 +52,29 @@ Eğitimden sonra ilk kez çalıştırılıyorsa `--agirlik <egitim>/en_iyi.pt` e
 Kart kendi modelini derleyemez. Windows'ta WSL2 + Ubuntu 22.04 içinde:
 
 ```bash
-git clone -b 11_00_06_00 https://github.com/TexasInstruments/edgeai-tidl-tools.git
-cd edgeai-tidl-tools
+sudo apt install -y git python3-pip python3-venv python3.10-venv
+# Windows'un pip/python'u araya karışmasın:
+export PATH=$(echo "$PATH" | tr ":" "\n" | grep -v "^/mnt/" | paste -sd:)
+
+python3 -m venv ~/tidl-venv && source ~/tidl-venv/bin/activate
+git clone https://github.com/TexasInstruments/edgeai-tidl-tools.git ~/edgeai-tidl-tools
+cd ~/edgeai-tidl-tools && git checkout 11_00_06_00
 export SOC=am67a
-source ./setup.sh            # TIDL araçlarını ve Python paketlerini kurar (TI README'sine bakın)
-export TIDL_TOOLS_PATH=$(pwd)/tidl_tools
+source ./setup.sh                      # 20-40 dk; Python paketleri ve TIDL araçları
+
+# Bu sürümde araçlar tools/AM67A/tidl_tools altına iner
+export TIDL_TOOLS_PATH=~/edgeai-tidl-tools/tools/AM67A/tidl_tools
 export LD_LIBRARY_PATH=$TIDL_TOOLS_PATH:$LD_LIBRARY_PATH
 
 cd <repo>/takimlar/haven
-python3 training/tidl_derle.py --onnx model/model.onnx \
-    --bolumler /mnt/c/veri/haven-calisma/bolumler.csv --cikti model/artifacts
+python3 training/sekil_duzelt.py       # girişi 1x3x192x192 sabitler, ara şekilleri ekler
+python3 training/tidl_derle.py --bolumler /mnt/c/veri/haven-calisma/bolumler.csv --cikti model/artifacts
+rm -rf model/artifacts/tempDir         # kartta gerekmez
 ```
 
-Betik, `tidl_net.bin` başlığının karttaki firmware ile uyumlu olduğunu (`0x20250429`) kontrol eder.
-`11_00_08_00` ile derlemeyin; kartta açılmıyor.
+- `sekil_duzelt.py` adımı atlanırsa derleyici her katman için "Unknown input dimension" der ve
+  hiçbir katmanı C7x'e atamaz. Bu adım modelin hesabını değiştirmez.
+- Betik, `tidl_net.bin` başlığının karttaki firmware ile uyumlu olduğunu (`0x20250429`) ve
+  alt grafik sayısını kontrol eder; 1 ise ağın tamamı hızlandırıcıdadır.
+- `11_00_08_00` ile derlemeyin; kartta açılmıyor.
+- `libcgraph.so.6` uyarıları yalnızca grafik çizimini etkiler, derleme sonucunu değil.
