@@ -206,7 +206,7 @@
    0,449 (SP2 IMU 1), tüm varyantlarda ≤ 0,60; "platform sınırı" yargısı korunuyor. Öğren ve izle SP2'de 0,74–0,90,
    SP1'de 0,58–0,66 verdi; arıza/oturum karışıklığı dışlanamadığı için bu, aktarılabilirliğin kanıtı değildir ve sabit
    eşikte arıza yakalama düşüktür (≤ %29) ([ADR-0019](adr/0019-external-validation-matched-chain.md),
-   `benchmarks/dis_dogrulama_dronepropa_v2.json`). Aynı araçta görülmemiş motorda da katman sınıflandırıcıyı geçmedi: md. 34.
+   `benchmarks/dis_dogrulama_dronepropa_v2.json`). Kendi aracımızda (UAV-FD) görülmemiş motorda ise katman sınıflandırıcıyı ön kayıtlı kurala göre geçmedi: md. 34.
 27. **Test başlığı tek motora dayanıyor ve iyimser (LOMO).** Test bölmesinde tek bir görülmemiş motor (M4) var.
    Test verisine dokunmadan yapılan bir-motor-dışarıda çapraz doğrulamada (ADR-0020 (a), 5 kat, tohum 1) gerçek veri
    F1'i resmî tanımla ortanca 0,5624 (0,3742–0,7440), 2 sınıf görünümüyle ortanca 0,7399 (0,4807–0,8437); havuzlanmış
@@ -353,7 +353,10 @@
    Her LOMO katında eşli sağlam uçuşun ilk 20 s'sinden cihaz tabanı öğrenildi (ADR-0009 ayarları, `bands`), kalanı o
    motorun arızalı uçuşlarıyla karşılaştırıldı; test verisi kullanılmadı. Eşikten bağımsız pencere AUROC'u yüksek
    (ortalama 0,9832, 0,9615–0,9999), ama aynı taban başka sağlam uçuşları da öğrenilen uçuşun kalanından iyi ayırıyor
-   (ortalama 0,8576; M1/M6 0,9457, M2 0,9604): skorun büyük kısmı arızaya değil "başka uçuş" olmasına tepki. Tabanın
+   (ortalama 0,8576). M1/M6/M2'de (AUROC_ctrl 0,9457 / 0,9457 / 0,9604) skor büyük ölçüde uçuş kimliğini yansıtıyor;
+   M3/M5'te AUROC_ctrl 0,7170 / 0,7194, başka sağlam ↔ arızalı AUROC 0,9706 / 0,8624, yani arızaya özgü bir bileşen
+   var. Ön kayıtlı fark koşulu bilgi olarak tuttu (ortalama AUROC − AUROC_ctrl 0,1256 ≥ 0,10), ama niteleyici yalnızca
+   DESTEKLENDİ durumunda uygulanır. Tabanın
    kendi eşiğinde (×1,5) öğrenilen uçuşun kalanında yanlış alarm yok, ama hafif arızalarda yakalama çok düşük
    (pencere düzeyinde M5 %3, M1 %10, M6 %15). Dengeli tespit CNN'i (aynı motor olmadan eğitilmiş, 3 tohum) yalnızca 2/5
    katta geçti (M1 0,5516 ↔ 0,5492, M2 0,8819 ↔ 0,7219); M3, M5, M6'da CNN daha iyi (0,8996 / 0,8007 / 0,7003 ↔

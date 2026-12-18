@@ -17,9 +17,12 @@ Tanımlar ve sınırlar ADR-0035'tedir. M1 ve M6 aynı sağlam uçuşu (NO_FAULT
 
 - Ön kayıtlı kural: ortalama AUROC ≥ 0,70 tuttu (0,9832), ama tabanın kendi eşiğindeki dengeli tespit CNN'i yalnızca
   2/5 katta geçti (M1 farkı 0,0024, M2 0,8819 ↔ 0,7219); 4/5 gerekiyordu → **DESTEKLENMEDİ**.
-- Eşikten bağımsız AUROC yüksek ama büyük ölçüde oturum farkını ölçüyor: aynı taban **başka sağlam uçuşları** da
-  öğrenilen uçuşun kalanından iyi ayırıyor (AUROC_ctrl ortalama 0,8576; M1/M6 0,9457, M2 0,9604). Başka sağlam
-  uçuşlar ↔ arızalı AUROC'u (bilgi amaçlı, karara girmez) M1 0,6612, M6 0,6665.
+- Eşikten bağımsız AUROC yüksek; uçuş kimliğinin payı kata göre değişiyor. M1/M6/M2'de aynı taban **başka sağlam
+  uçuşları** da öğrenilen uçuşun kalanından iyi ayırıyor (AUROC_ctrl 0,9457 / 0,9457 / 0,9604), skor büyük ölçüde uçuş
+  kimliğini yansıtıyor. M3/M5'te AUROC_ctrl 0,7170 / 0,7194; başka sağlam ↔ arızalı AUROC'u (bilgi amaçlı, karara
+  girmez) 0,9706 / 0,8624, yani arızaya özgü bir bileşen var (M1 0,6612, M6 0,6665, M2 0,9195).
+- Ön kayıtlı fark koşulu bilgi olarak tuttu: ortalama AUROC − AUROC_ctrl = 0,1256 ≥ 0,10 (`q1_gap_ge_0.10` = true);
+  niteleyici yalnızca DESTEKLENDİ durumunda uygulandığından karara girmedi.
 - Sabit eşikte (×1,5) yanlış alarm öğrenilen uçuşun kalanında 0, ama arıza yakalama M1 %10, M5 %3, M6 %15.
 - M3 katı ADR-0009 doğrulamasının yeniden üretimidir (AUROC 0,9922; alarm süresi %22,7 / %99,6, aynı).
 - CNN tarafı: üç tohumun 15 kontrol noktasında yeniden hesaplanan karışıklık matrisi commit'li matrisle birebir aynı.

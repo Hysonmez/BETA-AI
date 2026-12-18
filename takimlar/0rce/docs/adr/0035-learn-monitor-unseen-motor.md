@@ -1,7 +1,8 @@
 # ADR-0035: "Öğren ve izle" katmanı, sınıflandırıcının zayıf genellediği görülmemiş motorda yardımcı olur mu? (LOMO, ön kayıt)
 
-- Durum: Tamamlandı, **DESTEKLENMEDİ** (2026-12-18). Bu belge, analiz betiği yazılmadan ve **hiçbir sonuç üretilmeden önce** tek başına commit
-  edildi. "Karar" bölümündeki ölçüler, eşikler ve yorum kuralı sonuçlar görüldükten sonra değiştirilmez; sapma
+- Durum: Tamamlandı, **DESTEKLENMEDİ** (2026-12-18). Bu belge, analiz betiğinin commit'inden (`236ed45`) ve
+  kayıtlı tek koşudan önce tek başına commit edildi (`7689e9d`). `7689e9d` öncesinde sonuç üretilmedi; tek koşu JSON'da
+  kayıtlı olandır (`git_commit` `236ed45`, temiz çalışma ağacı). Git yalnızca commit sırasını gösterir. "Karar" bölümündeki ölçüler, eşikler ve yorum kuralı sonuçlar görüldükten sonra değiştirilmez; sapma
   olursa "Sonuç" bölümündeki "Plandan sapmalar"a gerekçesiyle yazılır.
 - İlgili: [ADR-0009](0009-device-baseline-learning.md) (öğren ve izle, cihaz tabanı), [ADR-0020](0020-in-domain-statistical-rigour.md)
   (a) LOMO katları ve (c2) oturumlar arası eşik, [ADR-0022](0022-lomo-classical-baseline.md) (B) (CNN tohum 2–3),
@@ -161,16 +162,24 @@ CNN AUROC'u bu yüzden raporlanır).
 - **Birincil karar: DESTEKLENMEDİ.** Ortalama AUROC 0,9832 ≥ 0,70 (koşul 1 tuttu), ama BAL_det > BAL_clf yalnızca
   2/5 katta (M1: 0,5516 ↔ 0,5492, fark 0,0024; M2: 0,8819 ↔ 0,7219); 4/5 gerekiyordu. Uçuş kimliği niteleyicisi
   kurala göre uygulanmadı (bilgi için: ortalama AUROC − AUROC_ctrl = 0,1256; BAL_x > BAL_clf yalnızca M2'de).
-- **Ne söylüyor.** Eşikten bağımsız AUROC yüksek, ama aynı taban başka sağlam uçuşları da öğrenilen uçuşun kalanından
-  iyi ayırıyor (AUROC_ctrl M1/M6 0,9457, M2 0,9604). Skorun büyük kısmı "bu uçuş, öğrenilen uçuştan farklı"
-  bilgisidir; arızaya özgü değildir. Başka sağlam uçuşlar ↔ arızalı AUROC'u (bilgi, karara girmez) M1 0,6612,
-  M6 0,6665, M2 0,9195, M3 0,9706, M5 0,8624. Tabanın kendi eşiğinde (×1,5) öğrenilen uçuşun kalanında yanlış alarm
+- **Ne söylüyor.** Eşikten bağımsız AUROC yüksek; uçuş kimliğinin payı kata göre değişiyor. M1, M6 ve M2'de aynı
+  taban başka sağlam uçuşları da öğrenilen uçuşun kalanından iyi ayırıyor (AUROC_ctrl 0,9457 / 0,9457 / 0,9604); bu
+  katlarda skor büyük ölçüde "bu uçuş, öğrenilen uçuştan farklı" bilgisini yansıtıyor. M3 ve M5'te AUROC_ctrl daha
+  düşük (0,7170 / 0,7194), başka sağlam uçuşlar ↔ arızalı AUROC'u ise 0,9706 / 0,8624; yani bu katlarda arızaya özgü
+  bir bileşen var. Başka sağlam ↔ arızalı AUROC'u (bilgi, karara girmez) M1 0,6612, M6 0,6665, M2 0,9195. Ön kayıtlı
+  fark koşulu (ortalama AUROC − AUROC_ctrl ≥ 0,10) bilgi olarak tuttu (0,1256; JSON `q1_gap_ge_0.10` = true), ama
+  niteleyici yalnızca DESTEKLENDİ durumunda uygulandığı için karara girmedi. Tabanın kendi eşiğinde (×1,5) öğrenilen uçuşun kalanında yanlış alarm
   yok, ama hafif arızalarda yakalama çok düşük (pencere düzeyinde M5 %3, M1 %10, M6 %15; FAULT_M1_5 %2,9,
   FAULT_M5_5 %0,9). Sınıflandırıcının en zayıf olduğu katta (M1) iki yöntem de şansa yakındır.
 - **Yeniden üretim:** M3 katı ADR-0009 doğrulamasıyla aynı sonucu verdi (AUROC 0,9922; bölüm düzeyi alarm süresi
   FAULT_M3_5 %22,7, FAULT_M3_10 %99,6).
 - İkincil (bölüm düzeyi, k = 4) sayılar uçuş başına JSON'dadır; başka sağlam uçuşlarda bölüm/dk 0–14,9
   (NO_FAULT1, M2 tabanına göre), ADR-0020 (c2)'nin oturumlar arası yanlış alarm bulgusuyla tutarlı.
+
+**Düzeltme notu (2026-12-18, sonuçlar ve kural değişmedi).** İlk yazımda "skorun büyük kısmı arızaya özgü
+değildir" ifadesi bütün katlara genellenmişti; yalnızca M1/M6/M2 için geçerli olduğundan kat bazında yazıldı ve
+bilgi amaçlı fark koşulunun (0,1256 ≥ 0,10) tuttuğu eklendi. Durum satırındaki sıralama ifadesi de git'in
+gösterdiğiyle sınırlandı.
 
 **Plandan sapmalar.** Yok. Kural, eşikler ve öznitelik türü değiştirilmedi. Uygulama notu: AUROC ve eşik
 karşılaştırmaları, ADR-0009'daki gibi doğrulayıcıdan ve boşta kapısından geçen (skorlanan) pencerelerle yapıldı.

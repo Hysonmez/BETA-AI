@@ -744,8 +744,10 @@ Kural (önceden): ortalama AUROC ≥ 0,70 **ve** en az 4/5 katta tabanın kendi 
 *Kaynak: `benchmarks/dogrulama_2026-12-18/ogren_izle_lomo/ogren_izle_lomo.json` (bu Mac, CPU; yeni eğitim yok).*
 
 **Sonuç: DESTEKLENMEDİ.** AUROC koşulu tuttu (ortalama 0,9832), ama taban CNN'i yalnızca 2/5 katta geçti (M1'de fark
-0,0024). Yüksek AUROC büyük ölçüde oturum farkıdır: taban başka sağlam uçuşları da öğrenilen uçuşun kalanından iyi
-ayırıyor (ortalama 0,8576). Sabit eşikte öğrenilen uçuşun kalanında yanlış alarm yok, ama hafif arızalarda yakalama çok
+0,0024). Yüksek AUROC'ta uçuş kimliğinin payı kata göre değişir: M1/M6/M2'de taban başka
+sağlam uçuşları da öğrenilen uçuşun kalanından iyi ayırıyor (AUROC_ctrl 0,95–0,96), skor büyük ölçüde uçuş kimliğini
+yansıtıyor; M3/M5'te AUROC_ctrl 0,72, başka sağlam ↔ arızalı AUROC 0,97 / 0,86, yani arızaya özgü bir bileşen var.
+Ön kayıtlı fark koşulu bilgi olarak tuttu (0,1256 ≥ 0,10), ama karar DESTEKLENMEDİ olduğu için uygulanmadı. Sabit eşikte öğrenilen uçuşun kalanında yanlış alarm yok, ama hafif arızalarda yakalama çok
 düşük (M5 %3, M1 %10, M6 %15). M3 katı ADR-0009 doğrulamasıyla aynı sonucu verdi. Sınır: motor başına tek %5 ve tek
 %10 uçuşu; M1 ve M6 aynı sağlam uçuşu paylaşır; taban ve CNN farklı pencere kümelerinde ölçüldü.
 

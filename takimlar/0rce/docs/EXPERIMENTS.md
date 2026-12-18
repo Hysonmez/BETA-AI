@@ -467,7 +467,9 @@ ortalaması; 15 kontrol noktasında yeniden hesap birebir aynı). Kontrol: başk
 
 - Kural: ortalama AUROC ≥ 0,70 **ve** en az 4/5 katta BAL_det > BAL_clf. Birinci koşul tuttu (0,9832), ikinci
   tutmadı (2/5) → **DESTEKLENMEDİ**.
-- Yüksek AUROC çoğunlukla oturum farkıdır: taban başka sağlam uçuşları da iyi ayırıyor (AUROC_ctrl ortalama 0,8576).
+- Uçuş kimliğinin payı kata göre değişiyor: M1/M6/M2'de taban başka sağlam uçuşları da iyi ayırıyor (AUROC_ctrl
+  0,9457 / 0,9457 / 0,9604), skor büyük ölçüde uçuş kimliği; M3/M5'te AUROC_ctrl 0,7170 / 0,7194 ve başka sağlam ↔
+  arızalı AUROC 0,9706 / 0,8624, arızaya özgü bileşen var. Fark koşulu bilgi olarak tuttu (0,1256 ≥ 0,10; karara girmez).
   Öğrenilen uçuşun kalanında yanlış alarm 0, ama başka sağlam uçuşlarda pencerelerin %0,2–13,1'i eşiği aşıyor.
 - M3 katı ADR-0009 doğrulamasının birebir yeniden üretimidir (AUROC 0,9922; alarm süresi %22,7 / %99,6).
 
