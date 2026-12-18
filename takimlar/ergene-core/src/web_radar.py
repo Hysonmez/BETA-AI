@@ -397,8 +397,8 @@ canvas#thumbCanvas{width:100%;height:auto;display:block;background:var(--screen)
     <div class="ctrl-strip eng-only">
       <div class="ctrl-item">
         <span>Güven eşiği</span>
-        <input id="conf-slider" type="range" min="0.10" max="0.80" step="0.05" value="0.30" oninput="onConfInput(this.value)">
-        <b class="num" id="conf-val">0.30</b>
+        <input id="conf-slider" type="range" min="0.10" max="0.80" step="0.05" value="0.25" oninput="onConfInput(this.value)">
+        <b class="num" id="conf-val">0.25</b>
       </div>
       <label class="chk-lbl" title="Kalibrasyon sonrası model eşiği altındaki yeni nesneleri UnknownFOD olarak yakala">
         <input id="hybrid-chk" type="checkbox" onchange="setHybrid(this.checked)">

@@ -235,13 +235,15 @@ def _extract_chams_contours(roi_bgr, box_orig_xyxy, orig_wh, bg_diff_map=None):
         m_edge = cv2.dilate(edges, k_edge, iterations=1)
         mask = cv2.bitwise_or(m_col, m_edge)
 
+    is_thin = (min(sw, sh) < 42) or (float(max(sw, sh)) / float(max(1, min(sw, sh))) >= 2.2)
     k_sz = max(3, min(11, (min(sw, sh) // 8) | 1))
     k_close = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k_sz, k_sz))
-    k_open = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))
     mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, k_close)
-    mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, k_open)
-    mask = cv2.GaussianBlur(mask, (5, 5), 0)
-    mask = (mask >= 110).astype(np.uint8) * 255
+    if not is_thin:
+        k_open = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))
+        mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, k_open)
+    mask = cv2.GaussianBlur(mask, (3, 3) if is_thin else (5, 5), 0)
+    mask = (mask >= (95 if is_thin else 110)).astype(np.uint8) * 255
 
     contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
     if not contours:
@@ -250,6 +252,11 @@ def _extract_chams_contours(roi_bgr, box_orig_xyxy, orig_wh, bg_diff_map=None):
     max_a = max(areas)
     if max_a < 8.0:
         return [], None, (0, 0, rw, rh)
+    # On large diagonal ROIs (e.g. Hammer), keep only the primary connected object so nearby FODs aren't painted over
+    if (rw * rh) >= (120 * 120) and len(contours) > 1:
+        best_i = int(np.argmax(areas))
+        contours = [contours[best_i]]
+        areas = [areas[best_i]]
     min_keep = max(8.0, max_a * 0.12)
     sx_up = float(rw) / float(sw)
     sy_up = float(rh) / float(sh)
@@ -408,7 +415,7 @@ def run_camera_demo(
     classes_file,
     use_tidl=True,
     artifacts_dir=None,
-    conf_th=0.30,
+    conf_th=0.25,
     min_hits=3,
     enhance_lowlight=False,
     save_video=None,
@@ -1220,7 +1227,7 @@ def main():
     use_tidl = not (args.no_delegate or args.cpu_only)
 
     if args.camera is not None:
-        cam_conf = args.conf if args.conf is not None else 0.30
+        cam_conf = args.conf if args.conf is not None else 0.25
         run_camera_demo(
             camera_src=args.camera,
             model_path=args.model,
