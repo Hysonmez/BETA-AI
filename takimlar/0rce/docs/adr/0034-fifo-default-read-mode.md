@@ -1,6 +1,7 @@
 # ADR-0034: Donanım FIFO'su canlı yolun varsayılan IMU okuma kipi (ön kayıt)
 
-- Durum: Kabul; **kart kabul protokolü bekliyor** (sonraki O1 oturumu). Ön kayıt (2026-12-18): bu belge, kodu
+- Durum: **KALDI, varsayılan geri alındı** (kart kabul protokolü 2026-12-18, gerçek O1: A KALDI, B GEÇTİ; varsayılan
+  okuma kipi ön kayıt gereği yeniden `poll`, `fifo` isteğe bağlı; ayrıntı "Sonuç"). Ön kayıt (2026-12-18): bu belge, kodu
   değiştiren commit'ten ve protokolün kart koşusundan **önce**, tek başına commit edildi. "Karar" ve "Kart kabul
   protokolü" bölümleri sonuçlar görüldükten sonra değiştirilmez; sapma olursa "Sonuç" bölümündeki "Plandan
   sapmalar"da gerekçesiyle yazılır.
@@ -157,12 +158,56 @@ da yazılır.
 
 ## Sonuç
 
-Henüz yok. Kart koşusu bekliyor (`sudo bash scripts/board_fifo_default_check.sh`).
+**2026-12-18, gerçek T3 Gemstone O1 (kart hareketsiz), repo `7898ee5`: KALDI** (A KALDI, B GEÇTİ). Komut
+`sudo bash scripts/board_fifo_default_check.sh`, 39 dk; puanlayıcı `scripts/fifo_default_score.py` değiştirilmeden.
+Ham sonuçlar: `benchmarks/o1_2026-12-18/fifo_varsayilan/` (`karar.json`, `OZET.md`); oturum özeti
+`benchmarks/o1_2026-12-18/OZET.md`. Geçerlilik koşullarının hepsi sağlandı (her iki günlükte `identity.imu_read_mode`
+`fifo`, `sensor_chain` `dlpf`, kaynak gerçek sensör, A'da `+inject`; `kart_olcumu` doğru).
+
+| Bölüm | Karar | Ayrıntı |
+|---|---|---|
+| A. ADR-0029 kapısı, FIFO ile yeni koşu | **KALDI** | K1 (dört arızanın dördü), K2 (her birinden sonra 1 pencerede dönüş), K4 geçti; K3 "önce" geçti (1.408 pencere: geçersiz 0, `SENSOR_INVALID` 0, tampon sıfırlama 0); **K3 "sonra" kaldı** (1.405 pencere: geçersiz 0, `SENSOR_INVALID` 0, **tampon sıfırlama 1**) |
+| B. Dinlenmede öğren-izle, 60 s + 1800 s | **GEÇTİ** | D1 (`summary.error` null), D2 (geçersiz pencere **0 / 21.093**, sınır %0,5), D3 (anomali geçişi 0, `DEVICE_ANOMALY` 0) geçti; süre 1.798,5 s |
+
+**Hangi bölüm kaldı (Ek not 3 gereği açıkça):** yalnızca **A**, ve A içinde yalnızca **K3'ün `window_reset`
+sayımı** yüzünden. ADR-0029 kapısının "sonra" dinlenme fazında (120 s) tek bir FIFO sıfırlaması pencereleyici
+tamponunu sıfırladı (`window_reset`, fazın ≈ 10,6. saniyesi); K3 her `window_reset`'i sensör alarmı sayar. Aynı fazda
+geçersiz pencere **0**, `SENSOR_INVALID` olayı **0**'dı; A koşusunun sürücü sayaçları FIFO sıfırlama 1, kayıp 16,
+geç 1, okuma hatası 0, hız arızası 0. Bu, Bağlam risk 3'te önceden yazılan durumdur (240 s'de en az bir sıfırlama
+olasılığı ≈ %44–%51). **B geçti.** Hata türü: hiçbir bölümde `summary.error` yoktu (A'nın kaldığı yer bir hata değil,
+ön kayıtlı K3 sayımıdır).
+
+B raporu (karara girmez): etkin hız 375,60 Hz; FIFO sıfırlama 4 (100 s'de 0,22), tampon sıfırlama 4; kayıp 64,
+geç 1, okuma hatası 0, hız arızası 0, yinelenen 0, zaman damgası yeniden bağlama 0; `SENSOR_INVALID` 0;
+`NOVEL_PATTERN` 0; çıkarım p99 1,96 ms (TIDL), uçtan uca p99 38,2 ms, en yüksek RSS 60,4 MB. Bu 30 dk'lık FIFO
+koşusu, kartta şimdiye kadarki en güçlü dinlenme kanıtıdır (0 geçersiz pencere, 0 sensör alarmı, 0 anomali alarmı);
+Bağlam risk 2'deki hız arızası işleme uzun koşuda ilk kez çalıştı ve hiç tetiklenmedi.
+
+**Ön kayıtlı sonuç uygulandı ("Sonuca göre ne olur", KALDI):** varsayılan okuma kipi ayrı ve gerekçeli bir commit'le
+`poll`'a geri alındı (CLI `DEFAULT_IMU_READ_MODE`, servis `imu_read_mode` varsayılanı, konsol satırları, betik
+açıklamaları, testler). `fifo` isteğe bağlı kip olarak aynen kalır (`--imu-read-mode fifo`,
+`TINY_AERO_IMU_READ_MODE=fifo`, servis yapılandırmasında `"imu_read_mode": "fifo"`); jüri yolu değişmedi. `poll`'un
+bilinen sorunu ve FIFO'nun neden kaldığı `docs/LIMITATIONS.md` md. 7'dedir.
+
+**Asimetri (Ek not 3):** geri dönülen `poll` kipi aynı protokolü kayıtlı kanıtla **daha geniş farkla geçemez**:
+A'da 2026-12-17 ADR-0029 koşusu (poll) K3'te KALDI verdi (dinlenme fazlarında 141 ve 27 geçersiz pencere, 36 ve 7
+`SENSOR_INVALID` olayı; `benchmarks/o1_2026-12-17/sensor_ariza/karar.json`); B'de 2026-12-17 poll öğren-izle
+dinlenme koşusunda geçersiz pencere %4,0'dı (1.269 / 31.640; D2 sınırı %0,5;
+`benchmarks/o1_2026-12-17/yanlis_alarm/izle.jsonl.gz`). Bu sonuç yoklama kipinin daha iyi olduğu anlamına gelmez;
+yalnızca FIFO için ön kayıtlı kabul koşulunun sağlanmadığı anlamına gelir. Geri almanın kendisini değiştirmek bu
+ADR'nin yeniden yazımıyla değil, ayrı ve gerekçeli yeni bir kararla yapılabilir; böyle bir karar alınmadı.
+
+ADR-0029'a etkisi: bu koşu ADR-0029 "Sonuç"una 2026-12-18 satırı olarak eklendi (KALDI); 2026-12-17 satırı aynen
+kalır.
+
+Resmî jüri betiği aynı oturumda: `olcum/calistir.py` basarili, macro F1 0,949904; sonuç karşılaştırıcı (ADR-0032)
+AYNI (`benchmarks/o1_2026-12-18/resmi_calistir/`).
 
 ## Plandan sapmalar
 
-Henüz yok. Kart koşusundan önce yazılan açıklamalar aşağıdaki "Ek notlar" bölümündedir; hiçbiri eşik, kural ya da
-sonuca göre yapılacak işi değiştirmez.
+Yok. Protokol ön kayıttaki tek komutla, varsayılan yolla, eşik ve kurallar değiştirilmeden koşuldu ve puanlandı.
+Kart koşusundan önce yazılan açıklamalar aşağıdaki "Ek notlar" bölümündedir; hiçbiri eşik, kural ya da sonuca göre
+yapılacak işi değiştirmez.
 
 ## Ek notlar (2026-12-18, kart koşusundan önce; kurallar değişmedi)
 

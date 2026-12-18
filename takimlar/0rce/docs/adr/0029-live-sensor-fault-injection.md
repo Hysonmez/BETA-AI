@@ -2,7 +2,9 @@
 
 - Durum: Kabul; sonuç **kısmen olumsuz**: benzeticide (adım 1) GEÇTİ, ARM64 kuru çalıştırmada (adım 2) KALDI
   (ana makine zamanlamasından gelen dinlenme boşlukları; ayrıntı "Sonuç"). Kart koşusu 2026-12-17: **KALDI** (K1, K2, K4
-  geçti; K3 dinlenmede `timestamp_gap` yüzünden kaldı; "Sonuç (2026-12-17 kart)"). Ön kayıt
+  geçti; K3 dinlenmede `timestamp_gap` yüzünden kaldı; "Sonuç (2026-12-17 kart)"). FIFO ile yeni kart koşusu
+  2026-12-18 (ADR-0034 A): **KALDI** (K1, K2, K4 ve K3 "önce" geçti; K3 "sonra" 1 tampon sıfırlaması yüzünden kaldı,
+  geçersiz pencere 0; "Sonuç (2026-12-18 kart, FIFO)"). Ön kayıt
   (2026-12-15): bu belge, kuralı yargılayacak hiçbir koşu (benzetici, kuru çalıştırma, kart)
   yapılmadan önce commit edildi. "Karar" bölümü sonuçlar görüldükten sonra değiştirilmez; sapma olursa "Sonuç"
   bölümündeki "Plandan sapmalar"da gerekçesiyle yazılır.
@@ -177,6 +179,27 @@ yine **simülasyon verisidir** (gerçek IMU örneklerine okunduktan sonra yazıl
 - Adım 2 (kuru çalıştırma) geçmediği için bu kart koşusu, K3 geçseydi bile, "kart dışı kapıdan geçmiş" bir sonuç
   olarak sunulmayacaktı. Kart sonucu enjeksiyon yolunun gerçek IMU akışında doğru nedeni bulduğunu (K1, K2) gösterir;
   dinlenmede yanlış sensör alarmı olmadığını göstermez.
+
+### Sonuç (2026-12-18 kart, FIFO)
+
+Yeni bir koşudur; 2026-12-17 kararı (yukarıda) aynen kayıtlı kalır ve bu koşuyla değişmez. ADR-0034 kart kabul
+protokolünün A bölümü olarak `scripts/board_fifo_default_check.sh` içinden `scripts/board_sensor_fault_check.sh`
+aynen koşuldu (zaman çizelgesi, enjeksiyonlar, puanlayıcı ve K1–K4 değişmeden); tek fark okuma kipidir: o günkü CLI
+varsayılanı `fifo` (günlükte `identity.imu_read_mode`). Gerçek O1, kart hareketsiz, kod `7898ee5`, 7 dk; kanıt
+[`benchmarks/o1_2026-12-18/fifo_varsayilan/sensor_ariza/`](../../benchmarks/o1_2026-12-18/fifo_varsayilan/sensor_ariza/OZET.md)
+(`karar.json`). Enjekte arızalar yine **simülasyon verisidir**.
+
+| Koşu | Okuma kipi | K1 | K2 | K3 önce / sonra | K4 | Karar |
+|---|---|---|---|---|---|---|
+| 2026-12-17 kart | poll | 4/4 | 4/4 | KALDI / KALDI | geçti | **KALDI** |
+| 2026-12-18 kart | fifo | 4/4 | 4/4 | geçti / KALDI | geçti | **KALDI** |
+
+- K3 "önce" (1.408 pencere): geçersiz pencere 0, `SENSOR_INVALID` 0, tampon sıfırlama 0 → geçti.
+- K3 "sonra" (1.405 pencere): geçersiz pencere 0, `SENSOR_INVALID` 0, **tampon sıfırlama 1** → KALDI. Bu tek
+  `window_reset` fazın ≈ 10,6. saniyesinde bir FIFO sıfırlamasıyla geldi (koşunun sürücü sayaçları: FIFO sıfırlama 1,
+  kayıp 16, geç 1, okuma hatası 0, hız arızası 0). K3 her `window_reset`'i sensör alarmı sayar; kural gevşetilmez.
+- Yoklama kipindeki 2026-12-17 koşusuyla karşılaştırma (bilgi): "önce" 141 → 0, "sonra" 27 → 0 geçersiz pencere;
+  karar yine KALDI'dır, çünkü K3 sıfırlamayı da alarm sayar.
 
 ### Öğrenilen (sonraki ADR için, bu kararı değiştirmez)
 
