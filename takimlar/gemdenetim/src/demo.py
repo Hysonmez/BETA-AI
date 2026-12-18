@@ -175,9 +175,14 @@ SARI = (0, 215, 255)
 
 def ciz(kare_bgr, harita, skor, esik, anormal, bilgi: dict, simulasyon: bool, etiket: str = VARSAYILAN_ETIKET,
         baslik: str = VARSAYILAN_BASLIK, ozet: dict | None = None,
-        alfa_ust: float = 0.60, kare_adi: str = "") -> np.ndarray:
-    """Sade üç eşit panel: ham görüntü | ısı haritası | ham yakın çekim. Sayısal değerler web panelindedir."""
-    y_img = UST + ALT_BASLIK
+        alfa_ust: float = 0.60, kare_adi: str = "", ust_serit: bool = True) -> np.ndarray:
+    """Sade üç eşit panel: ham görüntü | ısı haritası | ham yakın çekim.
+
+    Web panelinde başlık, skor ve karar kartları HTML'de olduğu için ust_serit=False ile
+    tekrarlanan metinler çizilmez (sıfır çift gösterim, daha düşük CPU ve daha hafif JPEG).
+    """
+    ust_h = UST if ust_serit else 6
+    y_img = ust_h + ALT_BASLIK
     x1 = KENAR
     x2 = x1 + PANEL + ARA
     x3 = x2 + PANEL + SKALA_W
@@ -186,25 +191,25 @@ def ciz(kare_bgr, harita, skor, esik, anormal, bilgi: dict, simulasyon: bool, et
     tuval = np.full((H, W, 3), ZEMIN, np.uint8)
     durum_renk = KIRMIZI if anormal else YESIL
 
-    # Üst şerit: başlık + karar rozeti + skor
-    cv2.rectangle(tuval, (0, 0), (W, UST), SERIT, -1)
-    cv2.line(tuval, (0, UST - 1), (W, UST - 1), CIZGI, 1)
-    yazi(tuval, ascii_yap(baslik), (KENAR + 2, 30), 0.62, (245, 248, 252), 1)
-    rozet = "ANORMAL" if anormal else "NORMAL"
-    (rw, _), _ = cv2.getTextSize(rozet, cv2.FONT_HERSHEY_SIMPLEX, 0.62, 2)
-    cv2.rectangle(tuval, (W - KENAR - rw - 28, 9), (W - KENAR, 37), durum_renk, -1)
-    yazi(tuval, rozet, (W - KENAR - rw - 14, 30), 0.62, (255, 255, 255), 2)
-    skor_metin = f"skor {skor:.3f} / esik {esik:.3f}"
-    (sw, _), _ = cv2.getTextSize(skor_metin, cv2.FONT_HERSHEY_SIMPLEX, 0.5, 1)
-    yazi(tuval, skor_metin, (W - KENAR - rw - 46 - sw, 29), 0.5, (190, 200, 214), 1)
+    if ust_serit:
+        cv2.rectangle(tuval, (0, 0), (W, UST), SERIT, -1)
+        cv2.line(tuval, (0, UST - 1), (W, UST - 1), CIZGI, 1)
+        yazi(tuval, ascii_yap(baslik), (KENAR + 2, 30), 0.62, (245, 248, 252), 1)
+        rozet = "ANORMAL" if anormal else "NORMAL"
+        (rw, _), _ = cv2.getTextSize(rozet, cv2.FONT_HERSHEY_SIMPLEX, 0.62, 2)
+        cv2.rectangle(tuval, (W - KENAR - rw - 28, 9), (W - KENAR, 37), durum_renk, -1)
+        yazi(tuval, rozet, (W - KENAR - rw - 14, 30), 0.62, (255, 255, 255), 2)
+        skor_metin = f"skor {skor:.3f} / esik {esik:.3f}"
+        (sw, _), _ = cv2.getTextSize(skor_metin, cv2.FONT_HERSHEY_SIMPLEX, 0.5, 1)
+        yazi(tuval, skor_metin, (W - KENAR - rw - 46 - sw, 29), 0.5, (190, 200, 214), 1)
 
     # Panel başlıkları
     ham_kare = kare_kirp(kare_bgr)
     roi_img, buyutme = yakin_cekim(ham_kare, ozet, PANEL) if anormal else (None, 1.0)
-    yazi(tuval, "HAM GORUNTU", (x1, UST + 18), 0.5, BASLIK_RENGI, 1)
-    yazi(tuval, "ANOMALI ISI HARITASI", (x2, UST + 18), 0.5, BASLIK_RENGI, 1)
+    yazi(tuval, "HAM GORUNTU", (x1, ust_h + 18), 0.5, BASLIK_RENGI, 1)
+    yazi(tuval, "ANOMALI ISI HARITASI", (x2, ust_h + 18), 0.5, BASLIK_RENGI, 1)
     yazi(tuval, f"KUSUR YAKIN CEKIM  {buyutme:.1f}x" if roi_img is not None else "KUSUR YAKIN CEKIM",
-         (x3, UST + 18), 0.5, BASLIK_RENGI, 1)
+         (x3, ust_h + 18), 0.5, BASLIK_RENGI, 1)
 
     # 1) Ham görüntü
     kare = cv2.resize(ham_kare, (PANEL, PANEL), interpolation=cv2.INTER_AREA)
@@ -334,7 +339,7 @@ svg.grafik{width:100%;height:168px;background:#0d1118;border:1px solid var(--lin
   </div>
 
   <div class="yayin-kutu ok" id="yayin_kutu">
-    <img src="/stream" alt="GemDenetim Canlı 3 Panelli Muayene Akışı">
+    <img id="ana_img" src="" alt="GemDenetim Canlı 3 Panelli Muayene Akışı">
   </div>
 
   <div class="kpi">
@@ -449,49 +454,66 @@ async function alfaGonder(v){
   document.getElementById('alfa_val').textContent = '%' + v;
   await fetch('/kontrol?alfa=' + (Number(v)/100).toFixed(2));
 }
+let sonYayinNo = -1;
+let yukleniyor = false;
+function ekraniUygula(d, imgSrc){
+  if(imgSrc) document.getElementById('ana_img').src = imgSrc;
+  const kutu = document.getElementById('yayin_kutu');
+  kutu.className = 'yayin-kutu ' + (d.anormal ? 'err' : 'ok');
+  const k = document.getElementById('karar');
+  k.textContent = d.anormal ? 'ANORMAL' : 'NORMAL';
+  k.className = 'deger ' + (d.anormal ? 'err' : 'ok');
+  document.getElementById('alan').textContent = 'Kusur alanı: %' + (d.kusur_alan_yuzde || 0).toFixed(1);
+  document.getElementById('skor').textContent = d.skor.toFixed(3) + ' / ' + d.esik.toFixed(3);
+  const pct = Math.min(100, (d.skor / Math.max(2 * d.esik, 1e-6)) * 100);
+  const bar = document.getElementById('skor_bar');
+  bar.style.width = pct.toFixed(1) + '%';
+  bar.style.background = d.anormal ? '#ef4444' : '#22c55e';
+  document.getElementById('hiz').textContent = d.model_ms.toFixed(1) + ' ms';
+  document.getElementById('kapasite').textContent = 'Kapasite: ' + d.kapasite_fps.toFixed(1) + ' FPS (toplam ' + d.toplam_ms.toFixed(1) + ' ms)';
+  const ramTxt = d.ram_mb != null ? d.ram_mb.toFixed(0) + ' MB' : '-';
+  document.getElementById('donanim').textContent = '%' + (d.cpu_yuzde || 0).toFixed(0) + ' · ' + ramTxt;
+  document.getElementById('sicaklik').textContent = 'SoC Sıcaklığı: ' + (d.sicaklik_c != null ? d.sicaklik_c.toFixed(1) + ' °C' : '-');
+  document.getElementById('sayac').textContent = d.toplam_kare + ' / ' + d.kusurlu_kare;
+  document.getElementById('oran').textContent = 'Kusur oranı: %' + d.kusur_orani_yuzde.toFixed(1);
+  document.getElementById('sag').textContent = d.saglayici;
+  document.getElementById('kare_adi').textContent = d.kare_adi ? ('Örnek: ' + d.kare_adi) : '-';
+  const kr = document.getElementById('kaynak_rozet');
+  kr.textContent = d.simulasyon ? 'SİMÜLASYON VERİSİ' : 'CANLI KAMERA';
+  if(Array.isArray(d.gecmis)) grafikCiz(d.gecmis, d.esik);
+  if(Array.isArray(d.kusur_gunlugu) && d.kusur_gunlugu.length){
+    window._gunluk = d.kusur_gunlugu;
+    const el = document.getElementById('kayitlar');
+    el.innerHTML = d.kusur_gunlugu.map((g, idx) => {
+      const src = 'data:image/jpeg;base64,' + g.kucuk_resim;
+      return `<div class="kayit" onclick="modalAcIdx(${idx})">
+        <img src="${src}" alt="Kusur #${g.kare_no}">
+        <div class="kayit-bilgi">
+          <div><strong style="color:#fca5a5">Kare #${g.kare_no}</strong> · ${g.zaman} · <span style="color:#93a4bc">${g.kare_adi}</span></div>
+          <div>Skor: <strong>${g.skor.toFixed(3)}</strong> · Alan: <strong>%${g.alan_yuzde.toFixed(1)}</strong> · Konum: (${g.konum[0].toFixed(2)}, ${g.konum[1].toFixed(2)})</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+}
 async function guncelle(){
+  if(yukleniyor) return;
+  yukleniyor = true;
   try{
-    const d = await (await fetch('/durum')).json();
-    const kutu = document.getElementById('yayin_kutu');
-    kutu.className = 'yayin-kutu ' + (d.anormal ? 'err' : 'ok');
-    const k = document.getElementById('karar');
-    k.textContent = d.anormal ? 'ANORMAL' : 'NORMAL';
-    k.className = 'deger ' + (d.anormal ? 'err' : 'ok');
-    document.getElementById('alan').textContent = 'Kusur alanı: %' + (d.kusur_alan_yuzde || 0).toFixed(1);
-    document.getElementById('skor').textContent = d.skor.toFixed(3) + ' / ' + d.esik.toFixed(3);
-    const pct = Math.min(100, (d.skor / Math.max(2 * d.esik, 1e-6)) * 100);
-    const bar = document.getElementById('skor_bar');
-    bar.style.width = pct.toFixed(1) + '%';
-    bar.style.background = d.anormal ? '#ef4444' : '#22c55e';
-    document.getElementById('hiz').textContent = d.model_ms.toFixed(1) + ' ms';
-    document.getElementById('kapasite').textContent = 'Kapasite: ' + d.kapasite_fps.toFixed(1) + ' FPS (toplam ' + d.toplam_ms.toFixed(1) + ' ms)';
-    const ramTxt = d.ram_mb != null ? d.ram_mb.toFixed(0) + ' MB' : '-';
-    document.getElementById('donanim').textContent = '%' + (d.cpu_yuzde || 0).toFixed(0) + ' · ' + ramTxt;
-    document.getElementById('sicaklik').textContent = 'SoC Sıcaklığı: ' + (d.sicaklik_c != null ? d.sicaklik_c.toFixed(1) + ' °C' : '-');
-    document.getElementById('sayac').textContent = d.toplam_kare + ' / ' + d.kusurlu_kare;
-    document.getElementById('oran').textContent = 'Kusur oranı: %' + d.kusur_orani_yuzde.toFixed(1);
-    document.getElementById('sag').textContent = d.saglayici;
-    document.getElementById('kare_adi').textContent = d.kare_adi ? ('Örnek: ' + d.kare_adi) : '-';
-    const kr = document.getElementById('kaynak_rozet');
-    kr.textContent = d.simulasyon ? 'SİMÜLASYON VERİSİ' : 'CANLI KAMERA';
-    if(Array.isArray(d.gecmis)) grafikCiz(d.gecmis, d.esik);
-    if(Array.isArray(d.kusur_gunlugu) && d.kusur_gunlugu.length){
-      window._gunluk = d.kusur_gunlugu;
-      const el = document.getElementById('kayitlar');
-      el.innerHTML = d.kusur_gunlugu.map((g, idx) => {
-        const src = 'data:image/jpeg;base64,' + g.kucuk_resim;
-        return `<div class="kayit" onclick="modalAcIdx(${idx})">
-          <img src="${src}" alt="Kusur #${g.kare_no}">
-          <div class="kayit-bilgi">
-            <div><strong style="color:#fca5a5">Kare #${g.kare_no}</strong> · ${g.zaman} · <span style="color:#93a4bc">${g.kare_adi}</span></div>
-            <div>Skor: <strong>${g.skor.toFixed(3)}</strong> · Alan: <strong>%${g.alan_yuzde.toFixed(1)}</strong> · Konum: (${g.konum[0].toFixed(2)}, ${g.konum[1].toFixed(2)})</div>
-          </div>
-        </div>`;
-      }).join('');
+    const d = await (await fetch('/durum', {cache:'no-store'})).json();
+    if(d.yayin_no && d.yayin_no !== sonYayinNo){
+      const url = '/kare/' + d.yayin_no + '.jpg';
+      await new Promise(resolve => {
+        const tmp = new Image();
+        tmp.onload = () => { sonYayinNo = d.yayin_no; ekraniUygula(d, url); resolve(); };
+        tmp.onerror = () => resolve();
+        tmp.src = url;
+      });
     }
   }catch(e){}
+  yukleniyor = false;
+  setTimeout(guncelle, 180);
 }
-setInterval(guncelle, 450);
 guncelle();
 </script>
 </body>
@@ -504,6 +526,7 @@ class WebYayin:
     def __init__(self, host: str, port: int):
         self._kilit = threading.Condition()
         self._jpeg: bytes | None = None
+        self._kareler: collections.OrderedDict[int, bytes] = collections.OrderedDict()
         self._kare_no = 0
         self.duraklatildi = False
         self.alfa_ust = 0.60
@@ -563,6 +586,22 @@ class WebYayin:
                     self.send_header("Content-Type", "application/json; charset=utf-8")
                     self.end_headers()
                     self.wfile.write(json.dumps(yanit).encode("utf-8"))
+                elif yol.startswith("/kare/") and yol.endswith(".jpg"):
+                    try:
+                        istenen = int(yol[6:-4])
+                    except ValueError:
+                        istenen = -1
+                    with yayin._kilit:
+                        veri = yayin._kareler.get(istenen) or yayin._jpeg
+                    if veri is None:
+                        self.send_error(404)
+                        return
+                    self.send_response(200)
+                    self.send_header("Content-Type", "image/jpeg")
+                    self.send_header("Cache-Control", "no-store")
+                    self.send_header("Content-Length", str(len(veri)))
+                    self.end_headers()
+                    self.wfile.write(veri)
                 elif yol == "/stream":
                     self.send_response(200)
                     self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=frame")
@@ -590,13 +629,19 @@ class WebYayin:
         self._ip.start()
 
     def guncelle(self, tuval: np.ndarray, durum: dict) -> None:
-        ok, buf = cv2.imencode(".jpg", tuval, [int(cv2.IMWRITE_JPEG_QUALITY), 88])
+        ok, buf = cv2.imencode(".jpg", tuval, [int(cv2.IMWRITE_JPEG_QUALITY), 82])
         if not ok:
             return
+        veri = buf.tobytes()
         with self._kilit:
-            self._jpeg = buf.tobytes()
-            self._durum = durum
             self._kare_no += 1
+            self._jpeg = veri
+            self._kareler[self._kare_no] = veri
+            while len(self._kareler) > 6:
+                self._kareler.popitem(last=False)
+            durum_kopya = dict(durum)
+            durum_kopya["yayin_no"] = self._kare_no
+            self._durum = durum_kopya
             self._kilit.notify_all()
 
     def kapat(self) -> None:
@@ -666,7 +711,7 @@ def main() -> int:
                     sk_kare, sk_harita, sk_skor, sk_anormal, sk_ozet, sk_ad = son_kare_durumu
                     son_alfa = web.alfa_ust
                     tuval = ciz(sk_kare, sk_harita, sk_skor, model.esik, sk_anormal, bilgi, kaynak.simulasyon,
-                                a.etiket, a.baslik, ozet=sk_ozet, alfa_ust=son_alfa, kare_adi=sk_ad)
+                                a.etiket, a.baslik, ozet=sk_ozet, alfa_ust=son_alfa, kare_adi=sk_ad, ust_serit=False)
                     web.guncelle(tuval, web._durum)
                 time.sleep(0.15)
                 continue
@@ -711,7 +756,7 @@ def main() -> int:
             son_alfa = alfa_ust
             son_kare_durumu = (kare, harita, karar_skoru, anormal, ozet, kaynak.son_ad)
             tuval = ciz(kare, harita, karar_skoru, model.esik, anormal, bilgi, kaynak.simulasyon,
-                        a.etiket, a.baslik, ozet=ozet, alfa_ust=alfa_ust, kare_adi=kaynak.son_ad)
+                        a.etiket, a.baslik, ozet=ozet, alfa_ust=alfa_ust, kare_adi=kaynak.son_ad, ust_serit=(web is None))
             if web is not None:
                 web.guncelle(tuval, {
                     "anormal": anormal, "skor": round(karar_skoru, 4), "esik": round(model.esik, 4),
