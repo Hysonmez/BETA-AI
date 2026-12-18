@@ -71,7 +71,7 @@ Her satırın kanıtı repoda commit'li bir dosyadır; sayılar o dosyalardaki d
 | Demo videosu | Gerçek O1'de tek çekim, 64 s: <https://youtu.be/DUqiuAoEDVY>. Uzaktan erişim oturumunun ekran kaydı; kart görüntüde görünmez; uyarım IMU öz-testidir ve ekranda "simüle" diye yazılıdır; cihaz anomalisi uyarım açılınca 0,29 s sonra | [Çekim özeti](benchmarks/o1_2026-12-14/OZET.md) |
 | Yük altında gerçek zamanlılık (ADR-0031) | 2026-12-17 yeniden koşusu **GEÇTİ** (FIFO kipi): 8/8 hücre geçerli, TIDL ve CPU'da R1–R4 geçti; örnek kaybı, geçersiz pencere, son tarih kaçırma 0; yükte pencere p99 TIDL 16,78 → **11,66 ms**, CPU 14,64 → 11,14 ms (varsayılan → sabitleme + RT; sınır 42,67 ms). 2026-12-16 koşusu **EKSİK**'ti (bir CPU hücresi geçersiz); o karar değişmez | [12-17 `rt_yuk/OZET.md`](benchmarks/o1_2026-12-17/rt_yuk/OZET.md), [12-16 `rt_yuk/OZET.md`](benchmarks/o1_2026-12-16/rt_yuk/OZET.md) |
 | Kart oturumu 2026-12-17 (diğer adımlar) | Öğren-izle 45,9 dk: anomali olayı **0**, ama 318 `SENSOR_INVALID` olayı / %4,0 geçersiz pencere (örnek kaybı / zaman boşluğu; bu koşunun okuma kipi kanıt dosyalarında kayıtlı değil). Sensör arızası kapısı (ADR-0029, varsayılan `poll` kipi) **KALDI**: dört simüle arızanın dördü yakalandı, dinlenmede yanlış sensör alarmı koşulu (K3, `timestamp_gap`) kaldı. Dinlenme tutarlılığı (ADR-0030; ön kayıtlı sonuç olumsuz, kart dışı; bu kart koşusu yalnız bilgi) 480 s'de 0 bayrak | [O1 2026-12-17 özeti](benchmarks/o1_2026-12-17/OZET.md) |
-| Test ve ön kayıt | 973 otomatik test geçiyor; 34 ADR (kararlar ve sonuç görülmeden yazılmış deney kuralları; olumsuz sonuçlar da yazılı) | [TESTING.md](docs/TESTING.md), [docs/adr/](docs/adr/README.md) |
+| Test ve ön kayıt | 979 otomatik test geçiyor; 35 ADR (kararlar ve sonuç görülmeden yazılmış deney kuralları; olumsuz sonuçlar da yazılı) | [TESTING.md](docs/TESTING.md), [docs/adr/](docs/adr/README.md) |
 
 Ön kayıtlı ek çalışmaların (ADR-0023 – ADR-0031) uzun özeti ve README'nin önceki "Bir bakışta" tablosu:
 [docs/EK_CALISMALAR_OZET.md](docs/EK_CALISMALAR_OZET.md).
@@ -325,7 +325,8 @@ ayıran şunlardır: ek sensör ya da donanım olmadan kartın kendi IMU'su kull
 grafiğin tamamı (14/14 düğüm) hızlandırıcıda koşar; bölme pencere değil uçuş bazlıdır ve iyimser test başlığının
 yanında görülmemiş motordaki (LOMO) daha düşük değer de verilir; etiketsiz öğren-izle katmanı cihazın kendi
 normalinden sapmayı işaretler (kartta öz-test uyarımıyla gösterildi; başka platformda zayıf kaldı,
-[LIMITATIONS md. 26](docs/LIMITATIONS.md)); jüri koşusu commit'li O1 referansıyla dosya dosya karşılaştırılabilir (ADR-0032); deney
+[LIMITATIONS md. 26](docs/LIMITATIONS.md); görülmemiş motorda sınıflandırıcıyı geçmedi, ön kayıtlı sonuç olumsuz,
+[md. 34](docs/LIMITATIONS.md), [ADR-0035](docs/adr/0035-learn-monitor-unseen-motor.md)); jüri koşusu commit'li O1 referansıyla dosya dosya karşılaştırılabilir (ADR-0032); deney
 kuralları sonuçtan önce yazılır ve olumsuz sonuçlar da yayımlanır.
 
 ## Kullanılan yapay zekâ araçları

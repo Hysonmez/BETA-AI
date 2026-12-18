@@ -206,7 +206,7 @@
    0,449 (SP2 IMU 1), tüm varyantlarda ≤ 0,60; "platform sınırı" yargısı korunuyor. Öğren ve izle SP2'de 0,74–0,90,
    SP1'de 0,58–0,66 verdi; arıza/oturum karışıklığı dışlanamadığı için bu, aktarılabilirliğin kanıtı değildir ve sabit
    eşikte arıza yakalama düşüktür (≤ %29) ([ADR-0019](adr/0019-external-validation-matched-chain.md),
-   `benchmarks/dis_dogrulama_dronepropa_v2.json`).
+   `benchmarks/dis_dogrulama_dronepropa_v2.json`). Aynı araçta görülmemiş motorda da katman sınıflandırıcıyı geçmedi: md. 34.
 27. **Test başlığı tek motora dayanıyor ve iyimser (LOMO).** Test bölmesinde tek bir görülmemiş motor (M4) var.
    Test verisine dokunmadan yapılan bir-motor-dışarıda çapraz doğrulamada (ADR-0020 (a), 5 kat, tohum 1) gerçek veri
    F1'i resmî tanımla ortanca 0,5624 (0,3742–0,7440), 2 sınıf görünümüyle ortanca 0,7399 (0,4807–0,8437); havuzlanmış
@@ -349,3 +349,14 @@
    sıfırlaması ve `rate_faults` 0. Bu yeni bir koşudur; 2026-12-16 kararı (EKSİK) değişmez. Yukarıdaki (a)–(d) sınırları
    aynen geçerlidir; özellikle R4 kazancı değil zarar vermemeyi sınar, sonuç tek koşu ve tek karttır ve 2026-12-16'daki
    ≈ 2 kat çerçeve hızının nedeni bilinmiyor (bu koşuda görülmedi).
+34. **"Öğren ve izle" katmanı, sınıflandırıcının zayıf genellediği görülmemiş motorda yardımcı olmadı (ADR-0035, LOMO, ön kayıt: DESTEKLENMEDİ).**
+   Her LOMO katında eşli sağlam uçuşun ilk 20 s'sinden cihaz tabanı öğrenildi (ADR-0009 ayarları, `bands`), kalanı o
+   motorun arızalı uçuşlarıyla karşılaştırıldı; test verisi kullanılmadı. Eşikten bağımsız pencere AUROC'u yüksek
+   (ortalama 0,9832, 0,9615–0,9999), ama aynı taban başka sağlam uçuşları da öğrenilen uçuşun kalanından iyi ayırıyor
+   (ortalama 0,8576; M1/M6 0,9457, M2 0,9604): skorun büyük kısmı arızaya değil "başka uçuş" olmasına tepki. Tabanın
+   kendi eşiğinde (×1,5) öğrenilen uçuşun kalanında yanlış alarm yok, ama hafif arızalarda yakalama çok düşük
+   (pencere düzeyinde M5 %3, M1 %10, M6 %15). Dengeli tespit CNN'i (aynı motor olmadan eğitilmiş, 3 tohum) yalnızca 2/5
+   katta geçti (M1 0,5516 ↔ 0,5492, M2 0,8819 ↔ 0,7219); M3, M5, M6'da CNN daha iyi (0,8996 / 0,8007 / 0,7003 ↔
+   0,8395 / 0,5153 / 0,5746). Ön kayıtlı kural 4/5 istiyordu. Sınırlar: her motor için tek %5 ve tek %10 uçuşu;
+   M1 ve M6 aynı sağlam uçuşu paylaşıyor; taban ve CNN aynı uçuşların farklı pencere kümelerinde ölçüldü
+   ([ADR-0035](adr/0035-learn-monitor-unseen-motor.md), `benchmarks/dogrulama_2026-12-18/ogren_izle_lomo/`).

@@ -448,6 +448,29 @@ için tohum 1 klasöründe arıyor, tohum 2–3'ü (ADR-0022 (B) gövdeleri) bul
   (M6) < 0,15; tohum değişkenliği katlar arası farktan çok küçük.
 - Uçuş kimliği karıştırıcısını çözmez (negatif kontrol 0,7219; LIMITATIONS md. 17).
 
+## Öğren ve izle katmanı görülmemiş motorda (ADR-0035; ön kayıtlı, test verisine dokunulmadı; sonuç olumsuz)
+
+Ön kayıt: [ADR-0035](adr/0035-learn-monitor-unseen-motor.md) (`7689e9d`, analizden önce tek başına commit'li). Ham çıktı:
+[`benchmarks/dogrulama_2026-12-18/ogren_izle_lomo/`](../benchmarks/dogrulama_2026-12-18/ogren_izle_lomo/README.md)
+(`python -m training.learn_monitor_lomo`, bu Mac, CPU, 33 s; yeni eğitim yok). Her LOMO katında eşli sağlam uçuşun
+ilk 20 s'sinden cihaz tabanı (ADR-0009 sabit ayarları, `bands`) öğrenildi; kalanı ↔ o motorun %5 ve %10 uçuşları.
+Karşılaştırma: aynı motor olmadan eğitilmiş CNN'in commit'li karışıklık matrislerinden dengeli tespit (3 tohum
+ortalaması; 15 kontrol noktasında yeniden hesap birebir aynı). Kontrol: başka sağlam uçuşlar.
+
+| Kat | AUROC (kalan ↔ arızalı) | AUROC_ctrl (kalan ↔ başka sağlam) | Tespit (eşikte) | BAL_det | BAL_clf (CNN) |
+|---|---|---|---|---|---|
+| M1 | 0,9863 | 0,9457 | 0,1032 | 0,5516 | 0,5492 |
+| M2 | 0,9999 | 0,9604 | 0,7639 | 0,8819 | 0,7219 |
+| M3 | 0,9922 | 0,7170 | 0,6790 | 0,8395 | 0,8996 |
+| M5 | 0,9615 | 0,7194 | 0,0305 | 0,5153 | 0,8007 |
+| M6 | 0,9761 | 0,9457 | 0,1492 | 0,5746 | 0,7003 |
+
+- Kural: ortalama AUROC ≥ 0,70 **ve** en az 4/5 katta BAL_det > BAL_clf. Birinci koşul tuttu (0,9832), ikinci
+  tutmadı (2/5) → **DESTEKLENMEDİ**.
+- Yüksek AUROC çoğunlukla oturum farkıdır: taban başka sağlam uçuşları da iyi ayırıyor (AUROC_ctrl ortalama 0,8576).
+  Öğrenilen uçuşun kalanında yanlış alarm 0, ama başka sağlam uçuşlarda pencerelerin %0,2–13,1'i eşiği aşıyor.
+- M3 katı ADR-0009 doğrulamasının birebir yeniden üretimidir (AUROC 0,9922; alarm süresi %22,7 / %99,6).
+
 ## Geniş model (ADR-0026; ön kayıtlı, yalnızca doğrulama, test verisine dokunulmadı; sonuç olumsuz)
 
 E08yfw tarifi, yalnızca genişlik değişti; tohum 1–3; derleme/eğitim sunucusunda Docker. Kaynak:

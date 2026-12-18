@@ -1,6 +1,6 @@
 # ADR-0035: "Öğren ve izle" katmanı, sınıflandırıcının zayıf genellediği görülmemiş motorda yardımcı olur mu? (LOMO, ön kayıt)
 
-- Durum: Ön kayıt. Bu belge, analiz betiği yazılmadan ve **hiçbir sonuç üretilmeden önce** tek başına commit
+- Durum: Tamamlandı, **DESTEKLENMEDİ** (2026-12-18). Bu belge, analiz betiği yazılmadan ve **hiçbir sonuç üretilmeden önce** tek başına commit
   edildi. "Karar" bölümündeki ölçüler, eşikler ve yorum kuralı sonuçlar görüldükten sonra değiştirilmez; sapma
   olursa "Sonuç" bölümündeki "Plandan sapmalar"a gerekçesiyle yazılır.
 - İlgili: [ADR-0009](0009-device-baseline-learning.md) (öğren ve izle, cihaz tabanı), [ADR-0020](0020-in-domain-statistical-rigour.md)
@@ -141,6 +141,40 @@ nice -n 10 python -m training.learn_monitor_lomo
 Çıktı: `benchmarks/dogrulama_2026-12-18/ogren_izle_lomo/ogren_izle_lomo.json` (+ README). Ön kayıt commit'i,
 kod commit'i, `test_flights_used: false`, kontrol noktası SHA256'ları ve kat verisi özetleri kaydedilir.
 
-## Sonuç
+## Sonuç (2026-12-18): DESTEKLENMEDİ
 
-(Analizden sonra doldurulacak.)
+Kaynak: [`ogren_izle_lomo.json`](../../benchmarks/dogrulama_2026-12-18/ogren_izle_lomo/ogren_izle_lomo.json) (ön kayıt
+`7689e9d`, kod `236ed45`). Bu Mac'te CPU, `nice -n 10`, 33 s. Test uçuşları ve `test-seti/` yüklenmedi
+(`test_flights_used: false`). Yeni eğitim yok; CNN tarafında 15 kontrol noktasının (5 kat × 3 tohum) SHA256'sı
+dosyadadır ve yeniden hesaplanan karışıklık matrislerinin **15'i de** commit'li matrislerle birebir aynıdır (ikincil
+CNN AUROC'u bu yüzden raporlanır).
+
+| Kat | AUROC (kalan ↔ arızalı) | AUROC_ctrl | Tespit (eşikte) | Yanlış alarm (kalan) | BAL_det | Yanlış alarm (başka sağlam) | BAL_x | BAL_clf (CNN, 3 tohum) | CNN AUROC (3 tohum) |
+|---|---|---|---|---|---|---|---|---|---|
+| M1 | 0,9863 | 0,9457 | 0,1032 | 0 | 0,5516 | 0,0603 | 0,5215 | 0,5492 | 0,6043 |
+| M2 | 0,9999 | 0,9604 | 0,7639 | 0 | **0,8819** | 0,1311 | 0,8164 | 0,7219 | 0,8479 |
+| M3 | 0,9922 | 0,7170 | 0,6790 | 0 | 0,8395 | 0,0021 | 0,8384 | **0,8996** | 0,9668 |
+| M5 | 0,9615 | 0,7194 | 0,0305 | 0 | 0,5153 | 0,0094 | 0,5106 | **0,8007** | 0,7714 |
+| M6 | 0,9761 | 0,9457 | 0,1492 | 0 | 0,5746 | 0,0603 | 0,5445 | **0,7003** | 0,9210 |
+| Ortalama | 0,9832 | 0,8576 | | | 0,6726 | | 0,6463 | 0,7343 | |
+
+- **Birincil karar: DESTEKLENMEDİ.** Ortalama AUROC 0,9832 ≥ 0,70 (koşul 1 tuttu), ama BAL_det > BAL_clf yalnızca
+  2/5 katta (M1: 0,5516 ↔ 0,5492, fark 0,0024; M2: 0,8819 ↔ 0,7219); 4/5 gerekiyordu. Uçuş kimliği niteleyicisi
+  kurala göre uygulanmadı (bilgi için: ortalama AUROC − AUROC_ctrl = 0,1256; BAL_x > BAL_clf yalnızca M2'de).
+- **Ne söylüyor.** Eşikten bağımsız AUROC yüksek, ama aynı taban başka sağlam uçuşları da öğrenilen uçuşun kalanından
+  iyi ayırıyor (AUROC_ctrl M1/M6 0,9457, M2 0,9604). Skorun büyük kısmı "bu uçuş, öğrenilen uçuştan farklı"
+  bilgisidir; arızaya özgü değildir. Başka sağlam uçuşlar ↔ arızalı AUROC'u (bilgi, karara girmez) M1 0,6612,
+  M6 0,6665, M2 0,9195, M3 0,9706, M5 0,8624. Tabanın kendi eşiğinde (×1,5) öğrenilen uçuşun kalanında yanlış alarm
+  yok, ama hafif arızalarda yakalama çok düşük (pencere düzeyinde M5 %3, M1 %10, M6 %15; FAULT_M1_5 %2,9,
+  FAULT_M5_5 %0,9). Sınıflandırıcının en zayıf olduğu katta (M1) iki yöntem de şansa yakındır.
+- **Yeniden üretim:** M3 katı ADR-0009 doğrulamasıyla aynı sonucu verdi (AUROC 0,9922; bölüm düzeyi alarm süresi
+  FAULT_M3_5 %22,7, FAULT_M3_10 %99,6).
+- İkincil (bölüm düzeyi, k = 4) sayılar uçuş başına JSON'dadır; başka sağlam uçuşlarda bölüm/dk 0–14,9
+  (NO_FAULT1, M2 tabanına göre), ADR-0020 (c2)'nin oturumlar arası yanlış alarm bulgusuyla tutarlı.
+
+**Plandan sapmalar.** Yok. Kural, eşikler ve öznitelik türü değiştirilmedi. Uygulama notu: AUROC ve eşik
+karşılaştırmaları, ADR-0009'daki gibi doğrulayıcıdan ve boşta kapısından geçen (skorlanan) pencerelerle yapıldı.
+
+**Belgelere etkisi.** Öğren ve izle katmanı, sınıflandırıcının zayıf genellediği motorlarda ölçülen bir iyileşme
+sağlamadı; README / LIMITATIONS bunu böyle yazar. Katman sınıflandırıcının kararını değiştirmez; varsayılanlar ve
+jüri yolu değişmedi.
