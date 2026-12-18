@@ -86,7 +86,7 @@ jüri modeli (~0,94 MMAC) bunun altında (aşağıda "Ön kayıtlı ek çalışm
 örnek kaçtı). Dakika başına çıkarım ortalaması 1,73–1,75 ms (ısınma ya da kayma yok), uçtan uca p95 15,5 ms, RSS
 sabit 59,8 MB, yanlış anomali alarmı 0. **255 pencere (%2,4) `timestamp_gap` ile geçersiz**; 54 kısa SENSOR_INVALID
 bölümü. Neden: o zamanki varsayılan `poll` kipinde sürücü sensörü donanım FIFO'su olmadan zamanlayıcıyla yokluyor.
-Donanım FIFO okuma kipi (o tarihte isteğe bağlı; 2026-12-18'den beri varsayılan, ADR-0034) 2026-12-14'te kartta denendi:
+Donanım FIFO okuma kipi (isteğe bağlı; 2026-12-18'de bir gün varsayılandı, ADR-0034 kabul protokolü KALDI ile geri alındı) 2026-12-14'te kartta denendi:
 240 s'de geçersiz pencere 0 (aşağıda "O1 oturumu 2026-12-14"; [LIMITATIONS.md](LIMITATIONS.md) md. 28,
 [SENSOR_INTEGRATION.md](SENSOR_INTEGRATION.md) §3b).
 
@@ -180,6 +180,27 @@ değildir, ama sahada kullanıcıya görünür. Çıkarım p99 2,35 ms, uçtan u
 Hareketsiz kart en kolay durumdur; titreşen gerçek bir makinedeki yanlış alarm oranını göstermez
 (`yanlis_alarm/izle.jsonl.gz`, `izle_konsol.txt`).
 
+## O1 oturumu 2026-12-18 (`benchmarks/o1_2026-12-18/`)
+
+Altıncı gerçek O1 oturumu (kart masada hareketsiz; repo `7898ee5`; özet
+[`OZET.md`](../benchmarks/o1_2026-12-18/OZET.md)). Resmî `olcum/calistir.py` (TIDL) `basarili`, macro F1 0,949904,
+`commit_disi_degisiklik: false`; ADR-0032 karşılaştırıcısı 2026-12-14 referansıyla **AYNI** (480/480, ΔF1 +0,000000,
+model SHA'ları eşleşiyor; `resmi_calistir/karsilastirma.txt`; aynı akşam ikinci bir koşu da AYNI bildirildi, ham
+çıktısı arşivde yok).
+
+**ADR-0034 kart kabul protokolü: KALDI** (`fifo_varsayilan/karar.json`; 39 dk). A ve B'nin ikisi de geçerli koşu
+(okuma kipi `fifo`, zincir `dlpf`, gerçek sensör).
+
+| Bölüm | Karar | Ölçüm |
+|---|---|---|
+| A. ADR-0029 kapısı, FIFO ile yeni koşu (≈ 435 s) | **KALDI** | K1 4/4, K2 4/4, K4 geçti; K3 "önce" 1.408 pencere: geçersiz 0, `SENSOR_INVALID` 0, tampon sıfırlama 0 (geçti); K3 "sonra" 1.405 pencere: geçersiz 0, `SENSOR_INVALID` 0, **tampon sıfırlama 1** (kaldı). Sürücü: FIFO sıfırlama 1, kayıp 16, geç 1, okuma hatası 0 |
+| B. Dinlenmede öğren-izle (60 s + 1.800 s) | **GEÇTİ** | 1.798,5 s, 21.093 pencere, geçersiz **0**, anomali geçişi 0, `DEVICE_ANOMALY` 0, `SENSOR_INVALID` 0; 375,60 Hz; FIFO sıfırlama 4 (100 s'de 0,22), kayıp 64, geç 1, okuma hatası 0, hız arızası 0; çıkarım p99 1,96 ms, uçtan uca p99 38,2 ms, RSS 60,4 MB |
+
+Ön kayıt gereği varsayılan okuma kipi `poll`'a geri alındı; `fifo` isteğe bağlı. Karşılaştırma (aynı kart, dinlenme,
+kayıtlı kanıt): 2026-12-17 `poll` 45,9 dk'da %4,0 geçersiz pencere ve 318 `SENSOR_INVALID`; 2026-12-18 `fifo` 30 dk'da
+0 ve 0. Yani geri alınan kip aynı protokolü daha geniş farkla geçemez (ADR-0034 Ek not 3); 30 dk'lık FIFO koşusu
+kartta şimdiye kadarki en güçlü dinlenme kanıtıdır.
+
 ## Ön kayıtlı ek çalışmalar (2026-12-15)
 
 Sekizi de ön kayıtlıdır (ADR-0028, ADR-0026'nın olumsuz sonucundan sonra tasarlanmış bir takiptir), test uçuşlarını
@@ -190,6 +211,7 @@ ve 2026-12-16'da eklenen ADR-0031 (yük altında gerçek zamanlılık) 2026-12-1
 (`benchmarks/o1_2026-12-16/`): ADR-0027 geçmedi, ADR-0031 EKSİK (bölümün sonunda). 2026-12-17'de O1'de
 (`benchmarks/o1_2026-12-17/`) ADR-0031 yeniden koşuldu ve GEÇTİ (2026-12-16 kararı değişmez), ADR-0029 kart kapısı
 KALDI, ADR-0030 kart betiği (bilgi) 0 bayrak verdi; ADR-0027 tek deneme kuralı gereği yeniden koşulmadı.
+2026-12-18'de ADR-0029 kapısı ADR-0034 protokolünün A bölümü olarak FIFO ile yeniden koşuldu: KALDI (yukarıda).
 
 **Yazılım sensör zinciri (ADR-0023; `benchmarks/dogrulama_2026-12-16/dlpf_zincir.json`).** "Yerine koyma"
 öykünmesinde (doğrulama pencereleri, dondurulmuş jüri ONNX'i, CPU FP32) gerçek veri F1 (2 sınıf); zincirsiz referans

@@ -14,10 +14,11 @@ Gerçek O1'de öğrenilen, olumsuz olanlar dahil (aynı kaynak):
   (CPU) kullandı (`cpu_kullanimi.json`). Hız ya da CPU kazancı iddia edilmez.
 - 15 dk TIDL dayanıklılık testinde pencerelerin %2,4'ü `timestamp_gap` ile geçersiz sayıldı (etkin hız
   372,0 Hz); neden, sensörün donanım FIFO'su yerine zamanlayıcıyla tek tek okunması. Yanlış alarm 0 (o1 README §9).
-  2026-12-14: o tarihte isteğe bağlı FIFO kipiyle 240 s'de geçersiz pencere 0 (`docs/BENCHMARKS.md`). 2026-12-18'den
-  beri varsayılan okuma kipi `fifo` (ADR-0034; `poll` için `--imu-read-mode poll` / `TINY_AERO_IMU_READ_MODE=poll`;
-  servis yapılandırmasında `"imu_read_mode"`). Kart kabul protokolü: `sudo bash scripts/board_fifo_default_check.sh`
-  (~42 dk; kurulum ve payla ~52 dk), henüz koşulmadı.
+  2026-12-14: o tarihte isteğe bağlı FIFO kipiyle 240 s'de geçersiz pencere 0 (`docs/BENCHMARKS.md`). Varsayılan
+  okuma kipi `poll`; FIFO isteğe bağlı (`--imu-read-mode fifo` / `TINY_AERO_IMU_READ_MODE=fifo`; servis
+  yapılandırmasında `"imu_read_mode": "fifo"`). ADR-0034 FIFO'yu 2026-12-18'de varsayılan yaptı, ama kart kabul
+  protokolü (`scripts/board_fifo_default_check.sh`) aynı gün KALDI (1 FIFO tampon sıfırlaması; 30 dk dinlenmede
+  0 / 21.093 geçersiz pencere) ve varsayılan geri alındı (`benchmarks/o1_2026-12-18/OZET.md`).
 
 İlgili belgeler: [`ARCHITECTURE.md`](ARCHITECTURE.md), [`SENSOR_INTEGRATION.md`](SENSOR_INTEGRATION.md),
 [`DEMO_GUIDE.md`](DEMO_GUIDE.md), [`SUBMISSION_CHECKLIST.md`](SUBMISSION_CHECKLIST.md),

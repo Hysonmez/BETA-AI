@@ -31,8 +31,8 @@ bağlıdır; kabul testi oradadır. Sahip: **Kaptan** = Takım Kaptanı (hesap, 
       pencere zaman boşluğu (B11) — No 2, 9, 34, B3
 - [x] (Yazılım) `benchmark --backend tidl/cpu` ve `calistir.py` sonuçları README "Sonuçlar" tablosuna, kaynak dosya
       yoluyla yazıldı (ARM64/emülasyon sayıları kart sonucu olarak yazılmadı) — No 9
-- [x] (Yazılım) Donanım FIFO okuma kipi uygulandı; 2026-12-18'den beri varsayılan (ADR-0034), `poll` isteğe bağlı (`--imu-read-mode poll` / `TINY_AERO_IMU_READ_MODE=poll`) — B11
-- [ ] (Kart) ADR-0034 FIFO varsayılanı kabul protokolü: `sudo bash scripts/board_fifo_default_check.sh` (~42 dk; ADR-0029 kapısı FIFO ile yeni koşu + 30 dk dinlenme öğren-izle)
+- [x] (Yazılım) Donanım FIFO okuma kipi uygulandı; isteğe bağlı (`--imu-read-mode fifo` / `TINY_AERO_IMU_READ_MODE=fifo`), varsayılan `poll` (ADR-0034 KALDI ile geri alındı) — B11
+- [x] (Kart) ADR-0034 FIFO varsayılanı kabul protokolü koşuldu (2026-12-18): **KALDI** (A: ADR-0029 kapısı FIFO ile, K3 "sonra" 1 tampon sıfırlaması; B: 30 dk dinlenme GEÇTİ, 0 / 21.093 geçersiz pencere); varsayılan `poll`'a geri alındı (`benchmarks/o1_2026-12-18/`)
 - [x] (Yazılım) FIFO kipi kartta doğrulandı (2026-12-14): 240 s TIDL testinde geçersiz pencere 0 (`poll`: %2,4), etkin hız 376,6 Hz; isteğe bağlı kalır; FIFO + öz-test demo çekiminde kartta çalıştı, 609 pencerede geçersiz 0 (`benchmarks/o1_2026-12-14/dayaniklilik_fifo/`, `demo_cekim/take_193452.*`) — B11
 - [x] (Yazılım) Temiz yeniden sertifikalama (2026-12-14): `main`'in temiz klonundan (`ea64bcf`) `calistir.py` → `basarili`, macro F1 0,949904, `tidl_aktif` 1, `commit_disi_degisiklik` false (`benchmarks/o1_2026-12-14/resmi_calistir_temiz/ozet.json`) — No 1, 36
 

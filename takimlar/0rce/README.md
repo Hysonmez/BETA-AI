@@ -17,17 +17,17 @@ ICM-20948 (SPI, 375 Hz) → doğrulayıcı + sensör sağlığı [A53] → TinyM
 
 **Kanıtlanan beş şey** (her biri commit'li bir dosyadan; ayrıntı aşağıdaki kanıt kutusunda):
 
-1. Resmî `olcum/calistir.py` gerçek O1'de 4 günde 5 kez `basarili`, macro F1 **0,949904**, 480/480 **AYNI** ([12-17 karşılaştırma](benchmarks/o1_2026-12-17/resmi_calistir/karsilastirma.txt)).
+1. Resmî `olcum/calistir.py` gerçek O1'de 5 günde 6 arşivli koşuda `basarili`, macro F1 **0,949904**, 480/480 **AYNI** ([12-18 karşılaştırma](benchmarks/o1_2026-12-18/resmi_calistir/karsilastirma.txt)).
 2. Sıfırdan eğitilmiş 24.254 parametrelik CNN, INT8 TIDL, **14/14 düğüm** C7x/MMA'da ([`calistirma.log`](benchmarks/o1_2026-12-17/resmi_calistir/0rce/calistirma.log)).
 3. Üç çekirdek meşgulken (FIFO kipi) son tarih kaçırma 0; ön kayıtlı ADR-0031 yeniden koşusu **GEÇTİ** ([`rt_yuk/OZET.md`](benchmarks/o1_2026-12-17/rt_yuk/OZET.md)).
-4. Hareketsiz kartta 45,9 dakikada (31.640 pencere) anomali alarmı **0** ([O1 2026-12-17](benchmarks/o1_2026-12-17/OZET.md)).
+4. Hareketsiz kartta 45,9 dakikada (31.640 pencere) anomali alarmı **0** ([O1 2026-12-17](benchmarks/o1_2026-12-17/OZET.md)); FIFO kipiyle 30 dakikada (21.093 pencere) geçersiz pencere de anomali alarmı da **0** ([O1 2026-12-18](benchmarks/o1_2026-12-18/OZET.md)).
 5. Canlı demo gerçek O1'de: 64 s tek çekim, 609 pencerede geçersiz 0 ([video](https://youtu.be/DUqiuAoEDVY), [çekim özeti](benchmarks/o1_2026-12-14/OZET.md)).
 
 **Üç dürüst sınır** (hepsi: [docs/LIMITATIONS.md](docs/LIMITATIONS.md)):
 
 1. Doğruluk başlığı iyimser: gerçek veri F1 0,925 tek motora ait; test verisine dokunmayan LOMO resmî tanımda 0,58.
 2. Kart fiziksel titreşim görmedi: demodaki uyarım sensör öz-testidir (simüle); hareketsiz kart en kolay durumdur.
-3. Sensör okuma zayıf halka ve C7x hız kazancı değil: o zamanki varsayılan `poll` kipli ADR-0029 kart koşusu örnek kaybından **KALDI** (aşağıda); 2026-12-18'den beri varsayılan FIFO ([ADR-0034](docs/adr/0034-fifo-default-read-mode.md)), kartta kabul koşusu bekliyor.
+3. Sensör okuma zayıf halka ve C7x hız kazancı değil: varsayılan `poll` kipli ADR-0029 kart koşusu örnek kaybından **KALDI**; FIFO'yu varsayılan yapan ön kayıtlı kabul protokolü de 2026-12-18'de **KALDI** (dinlenmede 1 FIFO tampon sıfırlaması, geçersiz pencere 0), bu yüzden varsayılan `poll` kaldı, FIFO isteğe bağlı ([ADR-0034](docs/adr/0034-fifo-default-read-mode.md)).
 
 ## Hızlandırıcı neden önemli?
 
@@ -63,14 +63,15 @@ Her satırın kanıtı repoda commit'li bir dosyadır; sayılar o dosyalardaki d
 
 | Ne | Doğrulanan | Kanıt |
 |---|---|---|
-| Resmî jüri betiği, gerçek O1 | `olcum/calistir.py` → `basarili`, macro F1 **0,949904**, TIDL etkin (`tidl_aktif=1`), 480 örnek, `commit_disi_degisiklik: false` | [2026-12-17 `ozet.json`](benchmarks/o1_2026-12-17/resmi_calistir/ozet.json), [2026-12-16 `ozet.json`](benchmarks/o1_2026-12-16/resmi_calistir/ozet.json) |
-| Aynı sonuç, tekrar tekrar | 4 ayrı günde 5 resmî O1 koşusu (2026-12-11 ×2, 12-14, 12-16, 12-17): diğer dördü 2026-12-14 referansıyla **AYNI**, 480/480 aynı tahmin, güven farkı 0 (`scripts/sonuc_karsilastir.py`). 2026-12-11 koşularında commit dışı değişiklik vardı (yalnız uyarı, tahminler aynı) | [12-17](benchmarks/o1_2026-12-17/resmi_calistir/karsilastirma.txt), [12-16](benchmarks/o1_2026-12-16/resmi_calistir/karsilastirma.txt), [12-11](benchmarks/dogrulama_2026-12-16/sonuc_karsilastir/o1_1211_vs_o1_1214.txt), [12-11 r2](benchmarks/dogrulama_2026-12-16/sonuc_karsilastir/o1_1211r2_vs_o1_1214.txt) |
+| Resmî jüri betiği, gerçek O1 | `olcum/calistir.py` → `basarili`, macro F1 **0,949904**, TIDL etkin (`tidl_aktif=1`), 480 örnek, `commit_disi_degisiklik: false` | [2026-12-18 `ozet.json`](benchmarks/o1_2026-12-18/resmi_calistir/ozet.json), [2026-12-17 `ozet.json`](benchmarks/o1_2026-12-17/resmi_calistir/ozet.json), [2026-12-16 `ozet.json`](benchmarks/o1_2026-12-16/resmi_calistir/ozet.json) |
+| Aynı sonuç, tekrar tekrar | 5 ayrı günde 6 arşivli resmî O1 koşusu (2026-12-11 ×2, 12-14, 12-16, 12-17, 12-18): diğer beşi 2026-12-14 referansıyla **AYNI**, 480/480 aynı tahmin, güven farkı 0 (`scripts/sonuc_karsilastir.py`; 2026-12-18'de ikinci bir koşu da AYNI bildirildi, ham çıktısı arşivde yok). 2026-12-11 koşularında commit dışı değişiklik vardı (yalnız uyarı, tahminler aynı) | [12-18](benchmarks/o1_2026-12-18/resmi_calistir/karsilastirma.txt), [12-17](benchmarks/o1_2026-12-17/resmi_calistir/karsilastirma.txt), [12-16](benchmarks/o1_2026-12-16/resmi_calistir/karsilastirma.txt), [12-11](benchmarks/dogrulama_2026-12-16/sonuc_karsilastir/o1_1211_vs_o1_1214.txt), [12-11 r2](benchmarks/dogrulama_2026-12-16/sonuc_karsilastir/o1_1211r2_vs_o1_1214.txt) |
 | Model | Sıfırdan bizim eğittiğimiz küçük CNN (TinyMotionNet-W), 24.254 parametre, 98 KB ONNX; hazır model yok | [Model kartı](docs/MODEL_CARD.md), [`training/`](training/) |
 | Hızlandırıcı | INT8 TIDL, 1 alt-graf, **14/14 düğüm** C7x/MMA'da ("Offloaded Nodes - 14, Total Nodes - 14") | [`calistirma.log`](benchmarks/o1_2026-12-16/resmi_calistir/0rce/calistirma.log), [`allowedNode.txt`](model/tidl/allowedNode.txt) |
 | Sensör | Kartın kendi ICM-20948 IMU'su (SPI), kartta 375,0 Hz ölçüldü; ek donanım yok | [`imu_ilk_okuma.txt`](benchmarks/o1_2026-12-11/imu_ilk_okuma.txt) |
 | Demo videosu | Gerçek O1'de tek çekim, 64 s: <https://youtu.be/DUqiuAoEDVY>. Uzaktan erişim oturumunun ekran kaydı; kart görüntüde görünmez; uyarım IMU öz-testidir ve ekranda "simüle" diye yazılıdır; cihaz anomalisi uyarım açılınca 0,29 s sonra | [Çekim özeti](benchmarks/o1_2026-12-14/OZET.md) |
 | Yük altında gerçek zamanlılık (ADR-0031) | 2026-12-17 yeniden koşusu **GEÇTİ** (FIFO kipi): 8/8 hücre geçerli, TIDL ve CPU'da R1–R4 geçti; örnek kaybı, geçersiz pencere, son tarih kaçırma 0; yükte pencere p99 TIDL 16,78 → **11,66 ms**, CPU 14,64 → 11,14 ms (varsayılan → sabitleme + RT; sınır 42,67 ms). 2026-12-16 koşusu **EKSİK**'ti (bir CPU hücresi geçersiz); o karar değişmez | [12-17 `rt_yuk/OZET.md`](benchmarks/o1_2026-12-17/rt_yuk/OZET.md), [12-16 `rt_yuk/OZET.md`](benchmarks/o1_2026-12-16/rt_yuk/OZET.md) |
 | Kart oturumu 2026-12-17 (diğer adımlar) | Öğren-izle 45,9 dk: anomali olayı **0**, ama 318 `SENSOR_INVALID` olayı / %4,0 geçersiz pencere (örnek kaybı / zaman boşluğu; bu koşunun okuma kipi kanıt dosyalarında kayıtlı değil). Sensör arızası kapısı (ADR-0029, varsayılan `poll` kipi) **KALDI**: dört simüle arızanın dördü yakalandı, dinlenmede yanlış sensör alarmı koşulu (K3, `timestamp_gap`) kaldı. Dinlenme tutarlılığı (ADR-0030; ön kayıtlı sonuç olumsuz, kart dışı; bu kart koşusu yalnız bilgi) 480 s'de 0 bayrak | [O1 2026-12-17 özeti](benchmarks/o1_2026-12-17/OZET.md) |
+| FIFO varsayılanı kabul protokolü (ADR-0034, 2026-12-18) | **KALDI**: A (ADR-0029 kapısı FIFO ile) yalnızca K3 "sonra" fazındaki **1 tampon sıfırlaması** yüzünden kaldı (geçersiz pencere 0, `SENSOR_INVALID` 0; K1, K2, K4 ve K3 "önce" geçti); B (30 dk dinlenme öğren-izle, FIFO) **GEÇTİ**: 0 / 21.093 geçersiz pencere, 0 anomali, 0 cihaz olayı, 375,60 Hz, 4 FIFO sıfırlaması. Ön kayıt gereği varsayılan `poll`'a geri alındı; FIFO isteğe bağlı. Kayıtlı kanıtla `poll` aynı protokolü daha geniş farkla geçemez (2026-12-17: K3 141 / 27 geçersiz pencere, dinlenmede %4,0) | [O1 2026-12-18 özeti](benchmarks/o1_2026-12-18/OZET.md), [ADR-0034](docs/adr/0034-fifo-default-read-mode.md) |
 | Test ve ön kayıt | 998 otomatik test geçiyor; 35 ADR (kararlar ve sonuç görülmeden yazılmış deney kuralları; olumsuz sonuçlar da yazılı) | [TESTING.md](docs/TESTING.md), [docs/adr/](docs/adr/README.md) |
 
 Ön kayıtlı ek çalışmaların (ADR-0023 – ADR-0031) uzun özeti ve README'nin önceki "Bir bakışta" tablosu:
@@ -159,12 +160,14 @@ sınırı anlatan [docs/LIMITATIONS.md](docs/LIMITATIONS.md) maddesini gösterir
 - **Kart:** T3 Gemstone O1 (TI AM67A / J722S), harici çevre birimi yok. Kart düz durur; düzlem içi açı serbest, ters olabilir (ADR-0007).
 - **Sensör:** kart üstü **InvenSense ICM-20948** IMU (ivmeölçer + jiroskop), SPI üzerinden `/dev/spidev0.3`.
   Ayar: ±8 g, ±2000 °/s, **375 Hz**; kartta 375,0 Hz örnekleme ölçüldü.
-- **Okuma kipi:** 2026-12-18'den beri varsayılan **donanım FIFO'su** (`fifo`,
-  [ADR-0034](docs/adr/0034-fifo-default-read-mode.md)); zamanlayıcıyla yoklama (`poll`) isteğe bağlıdır
-  (`--imu-read-mode poll` ya da `TINY_AERO_IMU_READ_MODE=poll`). O1'de FIFO koşularında (dinlenme, yük hücreleri) geçersiz pencere 0
-  (2026-12-14…17, ör. 240 s testte 0; demo çekiminde 609 pencerede 0), yoklama kipinde uzun koşularda %2,4 ve %4,0
-  (2026-12-11, 2026-12-17). FIFO varsayılanı kartta yalnızca bu koşularla doğrulandı; ön kayıtlı kabul protokolü
-  (`scripts/board_fifo_default_check.sh`) bekliyor ([docs/SENSOR_INTEGRATION.md](docs/SENSOR_INTEGRATION.md) §3b).
+- **Okuma kipi:** varsayılan zamanlayıcıyla yoklama (`poll`); **donanım FIFO'su** isteğe bağlıdır
+  (`--imu-read-mode fifo` ya da `TINY_AERO_IMU_READ_MODE=fifo`; demo çekimi FIFO'yu böyle açıkça seçer). FIFO
+  2026-12-18'de bir gün varsayılandı; ön kayıtlı kabul protokolü aynı gün **KALDI** (ADR-0029 kapısının dinlenme
+  fazında 1 FIFO tampon sıfırlaması, geçersiz pencere 0) ve varsayılan ön kayıt gereği `poll`'a geri alındı
+  ([ADR-0034](docs/adr/0034-fifo-default-read-mode.md)). O1'de FIFO koşularında geçersiz pencere 0 (2026-12-14…18;
+  en güçlüsü 2026-12-18'deki 30 dk dinlenme: 0 / 21.093, 0 alarm; demo çekiminde 609 pencerede 0), yoklama kipinde
+  uzun koşularda %2,4 ve %4,0 (2026-12-11, 2026-12-17); yani geri alınan kip kayıtlı kanıtla daha zayıftır
+  ([docs/SENSOR_INTEGRATION.md](docs/SENSOR_INTEGRATION.md) §3b).
 - **Sensör zinciri:** varsayılan `dlpf` (yonga DLPF'si 23,9 / 51,2 Hz). İsteğe bağlı `--sensor-chain ardupilot-1125`
   eğitim verisinin ArduPilot süzgecini (20 / 46 Hz) yazılımda kopyalar; öykünmede 0,79 → 0,90, ama 2026-12-15 kart
   denetimini geçmedi (FIFO sıfırlamaları ve okuma hatası; süreç CPU'su `dlpf`'den 36,6 puan fazla), bu yüzden
@@ -175,7 +178,8 @@ sınırı anlatan [docs/LIMITATIONS.md](docs/LIMITATIONS.md) maddesini gösterir
 - **Kart denetimleri:** bekleyen ön kayıtlı kart adımları 2026-12-16 ve 2026-12-17 oturumlarında koşuldu
   (`scripts/board_pending.sh`): ADR-0027 geçmedi (2026-12-16; tek deneme kuralı gereği yeniden koşulmaz), ADR-0031
   2026-12-16'da EKSİK, 2026-12-17 yeniden koşusunda GEÇTİ, ADR-0029 2026-12-17'de KALDI, ADR-0030 (bilgi) 0 bayrak
-  ([O1 2026-12-17](benchmarks/o1_2026-12-17/OZET.md)). Komutlar ve randevu planı:
+  ([O1 2026-12-17](benchmarks/o1_2026-12-17/OZET.md)); ADR-0034 kabul protokolü 2026-12-18'de KALDI (A KALDI, B
+  GEÇTİ; [O1 2026-12-18](benchmarks/o1_2026-12-18/OZET.md)). Komutlar ve randevu planı:
   [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md) §0.7.
 - **Demo düzeneği:** takımın kendi kartı yok; organizatörün uzaktan erişim kartı kullanılır. Karta dokunulamadığı
   için uyarım sensörün kendi öz-testiyle verilir ([ADR-0013](docs/adr/0013-remote-board-demo.md)).
@@ -218,7 +222,7 @@ Kart dışı değerlendirme, pano ve diğer komutlar: [docs/SONUCLAR_AYRINTI.md 
 - **Görev türü:** çok değişkenli zaman serisi sınıflandırma: `normal`, `abnormal_vibration`, `impact_or_shock`.
   Sensör arızaları (donma, doyma, zaman boşluğu) modelden ayrı, kural tabanlı bir doğrulayıcıyla yakalanır.
   Bu hattı sınamak için gerçek akışa etiketli, simüle arıza ekleyen bir araç (`live --stimulus inject-freeze`,
-  `inject-dropout`, `inject-saturate`, `inject-gyro-drift`; ADR-0029, kartta 2026-12-17'de koşuldu: KALDI) ve dinlenmede ivme ↔ jiroskop
+  `inject-dropout`, `inject-saturate`, `inject-gyro-drift`; ADR-0029, kartta 2026-12-17'de koşuldu: KALDI; 2026-12-18'de FIFO ile yeni koşu: KALDI) ve dinlenmede ivme ↔ jiroskop
   tutarlılığına bakan isteğe bağlı bir izleyici (`TINY_AERO_CONSISTENCY=1`, varsayılan kapalı; ADR-0030) vardır;
   ikisi de jüri yolunu ve varsayılanları değiştirmez.
 - **Başarım metriği ve gerekçesi:** **macro F1**, sonuçlar görülmeden önce seçildi. Her sınıfın F1'i eşit ağırlıkla

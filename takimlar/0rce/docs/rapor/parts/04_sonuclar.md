@@ -248,9 +248,13 @@ boşluğundandır: sürücü sensörü donanım FIFO'su olmadan zamanlayıcıyla
 geçer; ancak bu kayıp, sentetik kaynakla yapılan kart dışı uzun süreli testlerde görülemezdi. Düzeltme olarak
 isteğe bağlı donanım FIFO okuma kipi eklendi; 2026-12-14'te kartta 240 s'lik testte geçersiz pencere 0 (2812 pencere,
 376,6 Hz; `benchmarks/o1_2026-12-14/OZET.md`). O gün varsayılan `poll` kaldı; FIFO ile 15 dakikalık test yapılmadı.
-2026-12-18'den beri varsayılan okuma kipi `fifo`'dur (ADR-0034; 2026-12-17'de yoklama kipi 45,9 dk dinlenmede
-pencerelerin %4,0'ını geçersiz kıldı, `benchmarks/o1_2026-12-17/OZET.md`); bu varsayılan kartta yalnızca ADR-0034'te
-listelenen FIFO koşularıyla doğrulandı, ön kayıtlı kabul protokolü henüz koşulmadı.
+2026-12-17'de yoklama kipi 45,9 dk dinlenmede pencerelerin %4,0'ını geçersiz kıldı
+(`benchmarks/o1_2026-12-17/OZET.md`); bunun üzerine 2026-12-18'de varsayılan `fifo` yapıldı (ADR-0034), ama ön kayıtlı
+kart kabul protokolü aynı gün KALDI: ADR-0029 kapısının FIFO ile yeni koşusunda "sonra" dinlenme fazında 1 FIFO tampon
+sıfırlaması oldu (geçersiz pencere 0; K3 sıfırlamayı alarm sayar), 30 dakikalık FIFO dinlenme öğren-izle koşusu ise
+geçti (21.093 pencerede geçersiz 0, anomali 0, 375,60 Hz, 4 FIFO sıfırlaması; `benchmarks/o1_2026-12-18/OZET.md`).
+Ön kayıt gereği varsayılan `poll`'a geri alındı, FIFO isteğe bağlıdır. Kayıtlı kanıtla `poll` aynı protokolü daha
+geniş farkla geçemez; 30 dakikalık FIFO koşusu kartta şimdiye kadarki en güçlü dinlenme kanıtıdır.
 Oturumda ayrıca oturum betiğinin resmî betik çıktısını takım klasörünün içine yazdığı bir hata
 bulundu ve düzeltildi; düzeltilmiş betik aynı oturumda `basarili` verdi.
 
@@ -396,7 +400,8 @@ erişim kartı, kart hareketsiz, tek oturum) kart ölçümü yapıldı (`benchma
 kart dışındadır. (E) ve 2026-12-16'da eklenen (I) için 2026-12-16'da O1'de (dördüncü oturum, kart hareketsiz) kart
 ölçümü yapıldı (`benchmarks/o1_2026-12-16/`); (G) ve (H)'nin kart adımları o oturumda süre nedeniyle atlandı.
 2026-12-17'de (beşinci oturum, `benchmarks/o1_2026-12-17/`) (G) ve (H) kartta koşuldu, (I) yeniden koşuldu; (E)
-tek deneme kuralı gereği yeniden koşulmadı.
+tek deneme kuralı gereği yeniden koşulmadı. 2026-12-18'de (altıncı oturum, `benchmarks/o1_2026-12-18/`) (G) ADR-0034
+kabul protokolünün parçası olarak FIFO ile yeniden koşuldu (KALDI).
 
 **(A) Eğitim süzgecini kopyalayan sensör zinciri (ADR-0023).** Eğitim verisi ArduPilot'un 2. derece Butterworth
 süzgecinden (ivme 20 Hz, jiroskop 46 Hz) geçmiştir; canlı zincir ise yonganın DLPF'sini kullanır (Bölüm 4.9). İsteğe
@@ -623,8 +628,8 @@ boşluğu durum makinesini zaten `SENSOR_INVALID`'e almıştı. Donma, doyma, ji
 değiştirilmedi; ADR'nin "kart dışı kapı geçmeli" koşulu sağlanmadı. Sınırlar: kesintinin puanlamadaki başlangıcı
 boşluktan sonra teslim edilen ilk örnektir (gerçek etkinleşme ≈ 32 ms öncedir ve arşiv günlüklerinde yoktur); arşiv
 dosyaları koşuların commit'ini kaydetmez; kartta 600 s'lik temiz dinlenme kanıtı FIFO kipindedir, kart betiği ise
-o tarihte yoklama kipini kullanıyordu (2026-12-18'den beri varsayılan FIFO kipini kullanır ve kipi çıktısına yazar,
-ADR-0034). Kart koşusu (`scripts/board_sensor_fault_check.sh`, ~8 dk) 2026-12-16 oturumunda süre nedeniyle atlandı.
+o tarihte yoklama kipini kullanıyordu (2026-12-18'den beri kullandığı okuma kipini çıktısına yazar ve
+`--imu-read-mode` kabul eder, ADR-0034). Kart koşusu (`scripts/board_sensor_fault_check.sh`, ~8 dk) 2026-12-16 oturumunda süre nedeniyle atlandı.
 
 **Kart koşusu (O1, 2026-12-17): KALDI.** K1 4/4, K2 4/4, K4 geçti: dört simüle arızanın dördü gerçek IMU akışında
 beklenen nedenle yakalandı (jiroskop bayrağı eşik geçişinden 4,509 s sonra), her birinden sonra 1 pencerede dönüş.
@@ -632,6 +637,12 @@ K3 önce / sonra kaldı: 141 / 27 geçersiz pencere, 36 / 7 `SENSOR_INVALID` ola
 sürücü 4.751 örnek kaybı saydı, FIFO sıfırlama 0). Ön değerlendirme: betiğin okuma kipi (FIFO değil) örnek kaçırıyor;
 kesin neden incelenmedi. Kural gevşetilmedi.
 *Kaynak: `benchmarks/o1_2026-12-17/sensor_ariza/karar.json`, `benchmarks/o1_2026-12-17/OZET.md`.*
+
+**FIFO ile yeni kart koşusu (O1, 2026-12-18; ADR-0034 A): KALDI.** Aynı betik ve K1–K4, okuma kipi `fifo`. K1 4/4,
+K2 4/4, K4 ve K3 "önce" geçti (1.408 pencere: geçersiz 0, `SENSOR_INVALID` 0, sıfırlama 0). K3 "sonra" (1.405
+pencere) geçersiz pencere 0 ve `SENSOR_INVALID` 0 iken 1 tampon sıfırlaması (FIFO sıfırlamasından) yüzünden kaldı.
+2026-12-17 kararı değişmez; bu ayrı bir koşudur.
+*Kaynak: `benchmarks/o1_2026-12-18/fifo_varsayilan/sensor_ariza/karar.json`, `benchmarks/o1_2026-12-18/OZET.md`.*
 
 **(H) Dinlenmede sensörler arası tutarlılık (ADR-0030; kart dışı, olumsuz sonuç).** İsteğe bağlı `ConsistencyMonitor`
 (`TINY_AERO_CONSISTENCY=1`, varsayılan kapalı; yalnızca ek `health` çıktısı ve pano kartı; sınıflandırıcı, durum

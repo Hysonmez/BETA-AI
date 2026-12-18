@@ -80,7 +80,9 @@ randevu sonunda silinir. Edge AI paketi kurulumu ve tek yeniden başlatma bu yü
      satırı ve çıkış kodu olduğu gibi kaydedilir (0 AYNI, 1 BEKLENEN SAPMA, 2 FARKLI, 3 EKSİK).
    - [ ] Bu klonda başka hiçbir şey çalıştırılmaz (demo ve ölçümler takım klasörüne dosya yazar).
 3. **Video çekimi** (§0.1, §0.3, §0.5; bu adım `~/challenge-01` klonunda yapılır)
-   - [ ] Kamera dışı: `sudo bash scripts/demo_remote.sh --prepare` → son satır `READY backend=tidl ...`.
+   - [ ] Kamera dışı: `sudo TINY_AERO_IMU_READ_MODE=fifo bash scripts/demo_remote.sh --prepare` → son satır
+     `READY backend=tidl ... imu=fifo` (FIFO açıkça seçilir; CLI varsayılanı `poll`, ADR-0034 KALDI; `--show`
+     hazırlıktaki kipi kullanır).
    - [ ] Pano tüneli bilgisayarda; kayıt başlar → `sudo bash scripts/demo_remote.sh --show --auto-stimulus` →
      `özet:` satırı → kayıt durur. İyi bir kayıttan sonra bir yedek çekim.
    - [ ] Anlatım / açıklama noktaları (§0.5 metni bunları içerir):
@@ -123,7 +125,7 @@ canlı izleme sürdükçe bekler, bu yüzden "~60 s" model açılış süresi ka
 | önce | Bilgisayarda hazırlık | Ekran kaydedici (ör. OBS) 1920×1080, terminal yazı tipi büyük; §0.5'teki açıklama metni hazır |
 | 0–3 | Bağlan, repoyu güncelle | SSH; `cd ~/challenge-01/takimlar/0rce && git pull`; `PS1='$ '` |
 | 3–12 | Kurulum + tek yeniden başlatma | `sudo bash scripts/remote_session.sh --setup` → kod 10 ise `sudo systemctl reboot`, yeniden bağlan, `--setup` tekrar → `HAZIR` |
-| 12–14 | **Hazırlık (kamera dışı)** | `sudo bash scripts/demo_remote.sh --prepare` → son satır `READY backend=tidl stimulus=selftest ... dashboard=127.0.0.1:8765` |
+| 12–14 | **Hazırlık (kamera dışı)** | `sudo TINY_AERO_IMU_READ_MODE=fifo bash scripts/demo_remote.sh --prepare` → son satır `READY backend=tidl stimulus=selftest ... dashboard=127.0.0.1:8765 imu=fifo` |
 | 14–15 | Pano tüneli | Bilgisayarda ikinci terminal: `ssh -N -L 8765:127.0.0.1:8765 <kullanici>@<kart>`; tarayıcıda `http://127.0.0.1:8765/?view=demo` |
 | 15–30 | **Çekim (birkaç deneme)** | Kaydı başlat → `sudo bash scripts/demo_remote.sh --show --auto-stimulus` → ~60 s sonra `özet:` satırı → kaydı durdur. Her deneme ~2 dk; iyi bir kayıt olunca bir yedek daha |
 | 30–36 | Ölçüm paketi (zaman varsa) | `sudo bash scripts/demo_remote.sh --stop`, sonra `sudo bash scripts/remote_session.sh` (~4,5 dk) |
@@ -135,7 +137,7 @@ Kurulum hiç gerekmezse (paket zaten varsa `--setup` doğrudan "HAZIR" der) kaza
 
 **Yedek yollar (karar ağacı):**
 - `--setup` ikinci kez de TIDL açamazsa (kod 1, "yeniden başlatma zaten yapıldı"): ikinci kez yeniden
-  başlatılmaz. `sudo bash scripts/demo_remote.sh --prepare --cpu` → terminalde büyük
+  başlatılmaz. `sudo TINY_AERO_IMU_READ_MODE=fifo bash scripts/demo_remote.sh --prepare --cpu` → terminalde büyük
   **"TIDL BU OTURUMDA YOK - CPU ARKA UCU"** bandı, satırlar ve pano `CPU` der. Video açıklamasına §0.5'teki CPU
   notu eklenir. TIDL çalışırken `--cpu` reddedilir (kod 2).
 - `--prepare` "TIDL açılmadı" ile biterse (kod 2, en çok ~45 s): önce `--setup` (gerekirse yeniden başlatma),
@@ -144,7 +146,7 @@ Kurulum hiç gerekmezse (paket zaten varsa `--setup` doğrudan "HAZIR" der) kaza
   `READY ... stimulus=inject-vibration` yazar; çekimde etiket "yazılım enjeksiyonu" olur, açıklamaya §0.5'teki
   enjeksiyon notu eklenir. Elle zorlamak için: `--prepare --stimulus inject-vibration`.
 - Pano açılmazsa (`dashboard=YOK`, ör. port dolu): çekim yalnızca terminalle de geçerlidir; ya da
-  `sudo TINY_AERO_DASH_PORT=8766 bash scripts/demo_remote.sh --prepare` ve tünel 8766.
+  `sudo TINY_AERO_DASH_PORT=8766 TINY_AERO_IMU_READ_MODE=fifo bash scripts/demo_remote.sh --prepare` ve tünel 8766.
 - Otomatik takvim istenmezse (iki operatör): `sudo bash scripts/demo_remote.sh --show` ve ikinci SSH
   terminalinden `bash scripts/stimulus.sh square 8` / `off` (§0.3). `--show` Ctrl+C ile durur ve özet yazar.
 - Çekim kötü giderse: kaydı durdur, `--show --auto-stimulus` tekrar (hazırlık tekrarlanmaz; kart yeniden
@@ -211,8 +213,9 @@ Ekran düzeni (1920×1080 kayıt): solda kartın SSH terminali, sağda tarayıc�
 terminal istemi `PS1='$ '` ile sadeleştirilir. Tünel terminali kayıt alanının dışında tutulur.
 
 ```bash
-# kamera dışı, randevu başına bir kez (çekimler arasında tekrarlanmaz)
-sudo bash scripts/demo_remote.sh --prepare
+# kamera dışı, randevu başına bir kez (çekimler arasında tekrarlanmaz); FIFO açıkça seçilir (CLI varsayılanı poll)
+sudo TINY_AERO_IMU_READ_MODE=fifo bash scripts/demo_remote.sh --prepare
+# --show hazırlıktaki okuma kipini (fifo) durum dosyasından alır
 # KAYIT BAŞLAR -> tek komut -> ~60 s sonra "özet:" -> KAYIT DURUR
 sudo bash scripts/demo_remote.sh --show --auto-stimulus
 ```
@@ -289,19 +292,21 @@ sayıldı ve etkin hız 372,0 Hz oldu (beklenen 375). Neden: o zamanki varsayıl
 zamanlayıcıyla tek tek örnekliyor, donanım FIFO'su kullanılmıyor; süreç kısa süre beklediğinde örnek kaçıyor. Yanlış alarm 0'dı
 ([`benchmarks/o1_2026-12-11/README.md`](../benchmarks/o1_2026-12-11/README.md) §9).
 
-ICM-20948 donanım FIFO okuma kipi **2026-12-18'den beri varsayılandır** ([ADR-0034](adr/0034-fifo-default-read-mode.md));
-`demo_remote.sh`, `remote_session.sh` ve kart betikleri okuma kipini kendileri seçmedikçe onu kullanır. Eski yoklama
-kipi `--imu-read-mode poll` / `TINY_AERO_IMU_READ_MODE=poll` ile seçilir (ör. `sudo TINY_AERO_IMU_READ_MODE=poll bash
-scripts/demo_remote.sh --prepare`). FIFO varsayılanı kartta yalnızca ADR-0034'te listelenen koşularla doğrulandı;
-ön kayıtlı kabul protokolü `sudo bash scripts/board_fifo_default_check.sh` (~42 dk; kurulum ve payla ~52 dk) bir
-sonraki oturumda koşulacak.
+ICM-20948 donanım FIFO okuma kipi **isteğe bağlıdır**; canlı yolun varsayılanı yoklamadır (`poll`). FIFO 2026-12-18'de
+bir gün varsayılan oldu ([ADR-0034](adr/0034-fifo-default-read-mode.md)), ama ön kayıtlı kart kabul protokolü aynı gün
+**KALDI** (ADR-0029 kapısının "sonra" dinlenme fazında 1 FIFO tampon sıfırlaması, geçersiz pencere 0; 30 dk dinlenme
+öğren-izle bölümü geçti: 0 / 21.093 geçersiz pencere, 0 alarm; [`benchmarks/o1_2026-12-18/`](../benchmarks/o1_2026-12-18/OZET.md))
+ve varsayılan ön kayıt gereği `poll`'a geri alındı. **Demo çekimi FIFO'yu açıkça seçer:**
+`sudo TINY_AERO_IMU_READ_MODE=fifo bash scripts/demo_remote.sh --prepare` (`--show` hazırlıktaki kipi kullanır);
+`demo_remote.sh`, `remote_session.sh` ve kart betikleri okuma kipini kendileri seçmedikçe varsayılanı (`poll`) kullanır.
 **2026-12-14 sonucu:** 240 s TIDL testinde geçersiz pencere 0, etkin hız 376,6 Hz, yanlış alarm 0
 ([`benchmarks/o1_2026-12-14/dayaniklilik_fifo/`](../benchmarks/o1_2026-12-14/OZET.md), [`SENSOR_INTEGRATION.md`](SENSOR_INTEGRATION.md) §3b, S6).
 FIFO + öz-test uyarımı da aynı gün kartta çalıştı: yayımlanan demo çekimi `TINY_AERO_IMU_READ_MODE=fifo` ile yapıldı
 ve 609 pencerede geçersiz 0 verdi (`poll` kipli ilk çekimde 236; tek oturum,
 [`OZET.md`](../benchmarks/o1_2026-12-14/OZET.md)). O gün varsayılan `poll` kaldı; 2026-12-17'de yoklama kipi 45,9 dk
 dinlenmede pencerelerin %4,0'ını geçersiz kıldı ([`benchmarks/o1_2026-12-17/OZET.md`](../benchmarks/o1_2026-12-17/OZET.md)),
-bu yüzden varsayılan `fifo` yapıldı. Testi tekrarlamak için (`--imu-read-mode fifo` artık varsayılanla aynıdır):
+bu yüzden 2026-12-18'de varsayılan `fifo` yapıldı ve aynı gün kabul protokolü KALDI'yla geri alındı (yukarıda).
+Testi tekrarlamak için (`--imu-read-mode fifo` gerekir; varsayılan `poll`):
 ```bash
 # takım klasöründen; çift tırnak: $PWD ve $HOME sudo'dan önce, kullanıcının değerleriyle açılır
 sudo bash -c "set +u; source /opt/t3-edgeai-env; export PYTHONPATH=$PWD/src;
@@ -481,7 +486,7 @@ verisi avantaj sağlamadı" sonucunu kendisi denetlemez.
 yazılır; videonun anlatım denetimleri (resmî koşu, 14/14, AYRIK, TAMAM) çekimden sonra ikinci kez koşulan bir
 panelden değil, bu dosyadan okunur (izleyicinin gördüğü metin ile denetlenen metin aynıdır).
 
-**Çekim komutu** (kamera dışı hazırlık §0.3 ile aynı: `sudo bash scripts/demo_remote.sh --prepare`):
+**Çekim komutu** (kamera dışı hazırlık §0.3 ile aynı: `sudo TINY_AERO_IMU_READ_MODE=fifo bash scripts/demo_remote.sh --prepare`):
 
 ```bash
 sudo TINY_AERO_AUTO_TIMELINE="16 off,12 square 8,18 off" TINY_AERO_KANIT_S=18 \

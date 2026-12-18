@@ -36,7 +36,7 @@ Kart denetimindeki sorunlara yönelik sensör
 zinciri v2 simülatörde v1 ile birebir aynı çıkışı verir, ama 2026-12-16 kart denetimini de geçememiştir: 600 s'de
 6 FIFO sıfırlaması ve `dlpf`'ye göre +15,82 puan süreç CPU'su (sınır +10); varsayılan `dlpf` kalmıştır (ADR-0027). Canlı IMU akışına yazılımda simüle sensör arızası ekleyen yol benzetilmiş ICM-20948 ile (gerçek IMU verisi kullanılmadan) benzeticide ön kayıtlı kapıyı
 geçmiş, ARM64 konteynerdeki gerçek zamanlı kuru çalıştırmada ana makine zamanlamasından gelen zaman damgası boşlukları
-yüzünden kalmıştır; 2026-12-17'de kartta da kalmıştır: dört simüle arızanın dördü doğru nedenle yakalanmış, ama dinlenmede örnek kaybından gelen zaman damgası boşlukları yanlış sensör alarmı vermiştir (ADR-0029). İsteğe bağlı dinlenme tutarlılık izleyicisi ölçülebildiği yerde
+yüzünden kalmıştır; 2026-12-17'de kartta da kalmıştır: dört simüle arızanın dördü doğru nedenle yakalanmış, ama dinlenmede örnek kaybından gelen zaman damgası boşlukları yanlış sensör alarmı vermiştir (ADR-0029); 2026-12-18'de FIFO okuma kipiyle yeniden koşulduğunda dinlenmede geçersiz pencere hiç oluşmamış, ama tek bir FIFO tampon sıfırlaması yüzünden kapı yine kalmıştır (ADR-0034). İsteğe bağlı dinlenme tutarlılık izleyicisi ölçülebildiği yerde
 yanlış bayrak vermemiş ve 40 enjeksiyonun 40'ını yakalamıştır, ama ön kayıtlı üç IMU kapsama koşulu sağlanmadığı için
 sonuç olumsuzdur; izleyici varsayılan olarak kapalıdır (ADR-0030). Yük altında uçtan uca gerçek zamanlılık için
 isteğe bağlı çekirdek sabitleme ve `SCHED_FIFO` eklenmiş, bunu kartta CPU yükü altında ölçen matris ön kayda
@@ -179,7 +179,11 @@ oturumunda resmî betik yine `basarili` verdi ve sonuç karşılaştırıcısın
 (480/480); sensör zinciri v2 kart denetimi (ADR-0027) geçmedi ve yük altında gerçek zamanlılık matrisi (ADR-0031)
 EKSİK karar verdi (`benchmarks/o1_2026-12-16/`). 2026-12-17 oturumunda resmî betik yine AYNI çıktı, ADR-0031 yeniden
 koşusu GEÇTİ, ADR-0029 kart kapısı KALDI, ADR-0030 kart betiği (bilgi) 0 bayrak verdi ve 45,9 dakikalık yanlış alarm
-ölçümünde anomali olayı 0 oldu (`benchmarks/o1_2026-12-17/`). Hâlâ doğrulanmayanlar (`docs/LIMITATIONS.md`, madde 1, 3,
+ölçümünde anomali olayı 0 oldu (`benchmarks/o1_2026-12-17/`). 2026-12-18 oturumunda resmî betik yine AYNI çıktı ve
+FIFO'yu varsayılan okuma kipi yapan ön kayıtlı kabul protokolü (ADR-0034) KALDI: ADR-0029 kapısının FIFO ile yeni
+koşusu dinlenmenin "sonra" fazındaki 1 tampon sıfırlaması yüzünden kaldı (geçersiz pencere 0), 30 dakikalık FIFO
+dinlenme öğren-izle koşusu geçti (21.093 pencerede geçersiz 0, alarm 0); ön kayıt gereği varsayılan yeniden `poll`
+oldu (`benchmarks/o1_2026-12-18/`). Hâlâ doğrulanmayanlar (`docs/LIMITATIONS.md`, madde 1, 3,
 8, 10, 14, 28, 32 ve 33):
 
 - sensör filtrelerinin titreşim altındaki gerçek davranışı (kart hareketsizdi; yalnızca öykünme, Bölüm 4.9; eğitim
@@ -196,4 +200,4 @@ koşusu GEÇTİ, ADR-0029 kart kapısı KALDI, ADR-0030 kart betiği (bilgi) 0 b
   bağlı çekirdek sabitleme + `SCHED_FIFO`'nun etkisi: ön kayıtlı matris (ADR-0031) 2026-12-16'da EKSİK, 2026-12-17
   yeniden koşusunda GEÇTİ; ama yük çıkarım çekirdeğini boş bıraktığından RT'nin kazancı değil zarar vermediği sınandı
   ve sonuç tek koşudur (Bölüm 4.12 (I));
-- donanım FIFO'lu okumanın 15 dakikalık testi (FIFO kipi 2026-12-14'te kartta 240 s'de geçersiz pencere 0 verdi; 2026-12-18'den beri varsayılan okuma kipi `fifo`, ADR-0034, ön kayıtlı kart kabul protokolü henüz koşulmadı; FIFO + öz-test uyarımı da 2026-12-14 demo çekiminde kartta çalıştı, 609 pencerede geçersiz 0, tek oturum);
+- donanım FIFO'lu okumanın 15 dakikalık testi (FIFO kipi 2026-12-14'te kartta 240 s'de geçersiz pencere 0 verdi; 2026-12-18'de 30 dakikalık FIFO dinlenmede de 0; ama FIFO'yu varsayılan yapan ADR-0034 kabul protokolü tek bir tampon sıfırlaması yüzünden KALDI ve varsayılan `poll` kaldı; FIFO + öz-test uyarımı da 2026-12-14 demo çekiminde kartta çalıştı, 609 pencerede geçersiz 0, tek oturum);

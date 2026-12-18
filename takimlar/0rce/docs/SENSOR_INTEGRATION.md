@@ -1,15 +1,18 @@
 # Sensör entegrasyonu: kart üstü ICM-20948
 
-Son güncelleme: 2026-12-15.
+Son güncelleme: 2026-12-18 (ADR-0034 KALDI, varsayılan okuma kipi yeniden `poll`).
 
-> **Varsayılan okuma kipi (2026-12-18, [ADR-0034](adr/0034-fifo-default-read-mode.md)): donanım FIFO'su (`fifo`).**
-> Gerekçe: 2026-12-17'de yoklama kipi 45,9 dk dinlenmede pencerelerin %4,0'ını geçersiz kıldı (31.640 pencerede
-> 1.269, 318 `SENSOR_INVALID` olayı) ve ADR-0029 kapısını K3'te kaldırdı; aynı oturumda FIFO kipindeki 8 × 120 s
-> ADR-0031 hücresinde geçersiz pencere 0 (`benchmarks/o1_2026-12-17/OZET.md`). FIFO varsayılanı kartta **yalnızca
-> ADR-0034'teki tabloda listelenen koşularla** doğrulanmıştır (2026-12-14…17 FIFO koşuları: dinlenme ve ADR-0031
-> yük hücreleri, toplam ≈ 3.356 s, geçersiz pencere 0; ara sıra FIFO sıfırlaması); ön kayıtlı kart kabul protokolü
-> (`scripts/board_fifo_default_check.sh`) **henüz koşulmadı**. `poll` isteğe bağlı kalır:
-> `--imu-read-mode poll` / `TINY_AERO_IMU_READ_MODE=poll` / servis yapılandırmasında `"imu_read_mode": "poll"`.
+> **Varsayılan okuma kipi: yoklama (`poll`); donanım FIFO'su (`fifo`) isteğe bağlı** (`--imu-read-mode fifo` /
+> `TINY_AERO_IMU_READ_MODE=fifo` / servis yapılandırmasında `"imu_read_mode": "fifo"`). 2026-12-18'de
+> [ADR-0034](adr/0034-fifo-default-read-mode.md) ile varsayılan `fifo` yapıldı (gerekçe: 2026-12-17'de yoklama kipi
+> 45,9 dk dinlenmede pencerelerin %4,0'ını geçersiz kıldı ve ADR-0029 kapısını K3'te kaldırdı), ama ön kayıtlı kart
+> kabul protokolü aynı gün **KALDI** ve varsayılan ön kayıt gereği `poll`'a geri alındı
+> ([`benchmarks/o1_2026-12-18/`](../benchmarks/o1_2026-12-18/OZET.md)): A bölümünde (ADR-0029 kapısı FIFO ile yeni
+> koşu) K1, K2, K4 ve K3 "önce" geçti, K3 "sonra" fazında geçersiz pencere 0 iken **1 FIFO sıfırlaması pencereleyici
+> tamponunu sıfırladı** (K3 her `window_reset`'i alarm sayar); B bölümü (30 dk dinlenme öğren-izle, FIFO) **geçti**:
+> 0 / 21.093 geçersiz pencere, 0 anomali, 4 FIFO sıfırlaması, 375,60 Hz. Bu, kartta şimdiye kadarki en güçlü dinlenme
+> kanıtıdır. Geri alınan `poll` aynı protokolü kayıtlı kanıtla daha geniş farkla geçemez (2026-12-17: K3 141 / 27
+> geçersiz pencere; dinlenmede %4,0). Demo çekimi FIFO'yu açıkça seçer (`TINY_AERO_IMU_READ_MODE=fifo`).
 > Aşağıdaki tarihli durum notu ADR-0034'ten öncedir.
 >
 > **Durum (2026-12-14):** o zamanki varsayılan **yoklamalı okuma kipi (`poll`) gerçek O1 kartında çalıştırıldı**
@@ -18,8 +21,8 @@ Son güncelleme: 2026-12-15.
 > düştü ve pencerelerin %2,4'ü `timestamp_gap` ile geçersiz sayıldı (§9). Bunun için eklenen **donanım FIFO kipi
 > (`fifo`) 2026-12-14'te kartta doğrulandı**: 240 s TIDL testinde geçersiz pencere 0, etkin hız 376,6 Hz
 > ([`benchmarks/o1_2026-12-14/`](../benchmarks/o1_2026-12-14/OZET.md), §3b). FIFO isteğe bağlıdır
-> (`--imu-read-mode fifo` / `TINY_AERO_IMU_READ_MODE`); o tarihte varsayılan `poll` kaldı (2026-12-18'den beri
-> `fifo`, ADR-0034). **Öz-test uyarımı FIFO kipinde de 2026-12-14'te kartta çalıştı** (tek oturum; yayımlanan demo
+> (`--imu-read-mode fifo` / `TINY_AERO_IMU_READ_MODE`); o tarihte varsayılan `poll` kaldı (2026-12-18'de bir gün
+> `fifo`, ADR-0034 KALDI ile geri alındı). **Öz-test uyarımı FIFO kipinde de 2026-12-14'te kartta çalıştı** (tek oturum; yayımlanan demo
 > çekimi, 609 pencerede geçersiz 0; §3b "Öz-test"). DLPF seçimi ile eksen dönüşümü (§5, §6) hâlâ kartta
 > doğrulanmadı.
 
@@ -88,21 +91,21 @@ ardışık 10 SPI hatasında `SensorError`. Tümü 0xFF ya da 0x00 olan blok "ve
 | Nasıl | Ana makine zamanlayıcısı her periyotta (375 Hz'de 2,67 ms) 14 baytlık veri yazmaçlarını okur | Çip her örneği kendi 512 baytlık FIFO'suna yazar (12 bayt: ivme XYZ + jiroskop XYZ); sürücü her `fifo_drain_samples` periyotta (varsayılan 8 → 21,3 ms) tüm tam çerçeveleri boşaltır |
 | Python süreci bekletilirse | Bir periyottan uzun her bekleme örnek kaçırır (`stats.late`, `stats.dropped`) | FIFO 42 tam çerçeve (375 Hz'de 112 ms) tutar; daha kısa beklemeler kayıpsızdır |
 | Zaman damgası | Okuma anındaki saat | Nominal ODR'den yeniden kurulur (aşağıda) |
-| Kartta | **Çalıştırıldı** (O1 README §4, §9); 15 dk'da %2,4 geçersiz pencere | **Doğrulandı (2026-12-14):** 240 s, geçersiz pencere 0 (aşağıda) |
+| Kartta | **Çalıştırıldı** (O1 README §4, §9); 15 dk'da %2,4, 2026-12-17 45,9 dk'da %4,0 geçersiz pencere | **Doğrulandı (2026-12-14):** 240 s, geçersiz pencere 0; 2026-12-18 30 dk dinlenmede 0 / 21.093 (aşağıda); ADR-0034 kabulü KALDI (1 tampon sıfırlaması) |
 
 Neden: O1 dayanıklılık testinde (README §9) kayıplar, sürücünün zamanlayıcıyla tek tek okumasından geldi;
 Linux süreci kısa süre beklettiğinde örnek kaçıyordu. FIFO bu bekleme süresini 112 ms'ye kadar çipin
 tamponuna bırakır.
 
 Seçim: `live`, `record` ve `learn` için `--imu-read-mode poll|fifo`; verilmezse `TINY_AERO_IMU_READ_MODE`
-ortam değişkeni (betik değiştirmeden denemek için), o da yoksa **`fifo`** (2026-12-18'den beri,
-[ADR-0034](adr/0034-fifo-default-read-mode.md); önce `poll`'du). Servis (`serve`) için yapılandırma anahtarı
-`"imu_read_mode": "poll"|"fifo"` (varsayılan `fifo`; servis ortam değişkenine bakmaz). Kod: `cli.imu_read_mode`,
+ortam değişkeni (betik değiştirmeden denemek için), o da yoksa **`poll`** (2026-12-18'de bir gün `fifo`'ydu;
+[ADR-0034](adr/0034-fifo-default-read-mode.md) kabul protokolü KALDI, ön kayıt gereği geri alındı). Servis (`serve`)
+için yapılandırma anahtarı `"imu_read_mode": "poll"|"fifo"` (varsayılan `poll`; servis ortam değişkenine bakmaz). Kod: `cli.imu_read_mode`,
 `Icm20948Config.read_mode` (sürücü sınıfının kendi varsayılanı `poll` kalır; `selftest` ölçüm komutu onu kullanır).
 `live` ve `serve` günlüğünün `identity` kaydı kullanılan kipi (`imu_read_mode`) ve zinciri (`sensor_chain`) yazar;
-konsol da `IMU read mode: fifo|poll` satırını basar. FIFO varsayılanı kartta yalnızca ADR-0034 tablosundaki
-koşularla doğrulanmıştır; ön kayıtlı kabul protokolü (ADR-0029 kapısı FIFO ile yeni koşu + 30 dk dinlenme
-öğren-izle) bekliyor. Öz-test uyarımı (demo) FIFO kipinde kartta yalnızca bir oturumda sınandı (aşağıda "Öz-test").
+konsol da `IMU read mode: fifo|poll` satırını basar (FIFO satırı kipin isteğe bağlı olduğunu ve ADR-0034 KALDI'yı
+söyler). ADR-0034 kabul protokolü (ADR-0029 kapısı FIFO ile yeni koşu + 30 dk dinlenme öğren-izle) 2026-12-18'de
+KALDI (A: K3 "sonra" 1 tampon sıfırlaması, geçersiz pencere 0; B: GEÇTİ, 0 / 21.093 geçersiz pencere). Öz-test uyarımı (demo) FIFO kipinde kartta yalnızca bir oturumda sınandı (aşağıda "Öz-test").
 
 `fifo` kipinin ayrıntıları (`icm20948_spi.py`, `Icm20948Provider._drain_fifo`):
 
@@ -143,8 +146,8 @@ koşularla doğrulanmıştır; ön kayıtlı kabul protokolü (ADR-0029 kapısı
   sonsuza dek sıfırlamak yerine `SensorError` verir (`... drains without a sample`).
 - **Öz-test (ADR-0013). Durum: uygulandı, simülatörde sınandı, 2026-12-14'te kartta çalıştı (tek oturum).** `selftest`
   ölçüm komutu her zaman `poll` kullanır (go/no-go ölçümü O1'de çalıştırıldığı gibi kalır). Canlı öz-test
-  uyarımı (`live --stimulus selftest*`) okuma kipini diğer koşular gibi seçer: ADR-0034'ten beri varsayılan
-  FIFO kipidir (konsolda bir satırla bildirilir); `--imu-read-mode poll` ile yoklama kipinde çalışır. Kartta sonuç (2026-12-14, `benchmarks/o1_2026-12-14/demo_cekim/take_193452.*`):
+  uyarımı (`live --stimulus selftest*`) okuma kipini diğer koşular gibi seçer: varsayılan `poll`; FIFO kipi
+  `--imu-read-mode fifo` / `TINY_AERO_IMU_READ_MODE=fifo` ile seçilir (konsolda bir satırla bildirilir; demo çekimi böyle yapılır). Kartta sonuç (2026-12-14, `benchmarks/o1_2026-12-14/demo_cekim/take_193452.*`):
   go/no-go ölçümünde (`poll`) öz-test oranı ivme 478,5 / jiroskop 1709,9; FIFO kipindeki demo çekiminde 609 pencerede
   geçersiz 0, cihaz anomalisi 8 Hz uyarımda 0,29 s, 3 Hz'de 0,28 s sonra, her uyarım kapanınca normale dönüş,
   dinlenmede alarm yok (aynı gün `poll` kipli ilk çekimde 236 / 609 geçersiz pencere). FIFO kipinde (`Icm20948Provider._fifo_stimulus_step`):
@@ -191,7 +194,8 @@ uyarımı henüz yalnızca `poll` kipinde çalışıyordu; FIFO desteği sonrada
 çalıştı (§3b "Öz-test"). Yayımlanan demo videosu bu FIFO çekimidir (609 pencerede geçersiz 0; `poll` kipli ilk
 çekimde 236). Sonuç tek oturumluk olduğu ve 15 dk FIFO testi yapılmadığı için o gün varsayılan `fifo` yapılmadı, `poll`
 kaldı. 2026-12-18'de, 2026-12-17 oturumundaki yoklama kipi bulgularından sonra varsayılan `fifo` yapıldı
-([ADR-0034](adr/0034-fifo-default-read-mode.md); kart kabul protokolü bekliyor).
+([ADR-0034](adr/0034-fifo-default-read-mode.md)); kart kabul protokolü aynı gün KALDI ve varsayılan `poll`'a geri
+alındı (yukarıdaki not).
 
 S6 kart kontrol listesi (`fifo` kipinin DS-000189'a karşı yeniden doğrulanmamış varsayımları; kartta takılma
 ya da hiza sorunu görülürse ilk bakılacak yerler):
@@ -224,7 +228,7 @@ gerçek O1'de ölçüldü (2026-12-11, `benchmarks/o1_2026-12-11/`): 3 s ham oku
 aralığı medyan 2,67 ms, en çok 3,78 ms. 15 dakikalık TIDL testinde ise etkin hız 372,0 Hz'e indi (~%0,8 örnek kaçtı)
 ve pencerelerin %2,4'ü `timestamp_gap` ile geçersiz sayıldı: zamanlayıcıyla yoklama, Linux süreci kısa süre
 beklettiğinde örnek kaçırıyor (2026-12-17'de 45,9 dk'da %4,0). Düzeltme ICM-20948 donanım FIFO'su ile okumadır: `fifo` kipi
-2026-12-18'den beri varsayılandır (ADR-0034; `poll` için `--imu-read-mode poll`) ve 2026-12-14'te kartta 240 s'de 0 geçersiz pencere verdi (§3b, S6; [`LIMITATIONS.md`](LIMITATIONS.md) md. 28). Gerekirse saat 7 MHz'e kadar artırılabilir.
+isteğe bağlıdır (`--imu-read-mode fifo`; ADR-0034 ile 2026-12-18'de bir gün varsayılandı, kabul protokolü KALDI) ve 2026-12-14'te kartta 240 s'de, 2026-12-18'de 30 dk'da 0 geçersiz pencere verdi (§3b, S6; [`LIMITATIONS.md`](LIMITATIONS.md) md. 28). Gerekirse saat 7 MHz'e kadar artırılabilir.
 
 ## 5. Filtre ve ölçek seçimi (eğitim verisini taklit)
 
@@ -450,8 +454,8 @@ okur ve bitleri yalnızca durum değiştiğinde yazar (bank 2 → yaz → bank 0
 hareketi değildir. Yukarıdaki akış `poll` kipidir; FIFO kipinde bitler boşaltmalar arasında yazılır ve etiketler
 çerçeve zaman damgalarına göre verilir (§3b "Öz-test"; 2026-12-14 demo çekiminde kartta çalıştı).
 `scripts/demo_remote.sh`, `TINY_AERO_IMU_READ_MODE` tanımlıysa onu öğrenme ve canlı izlemeye
-`--imu-read-mode` olarak geçirir ve `--prepare` değerini `--show`'a taşır; tanımlı değilse CLI varsayılanı (`fifo`,
-ADR-0034) kullanılır.
+`--imu-read-mode` olarak geçirir ve `--prepare` değerini `--show`'a taşır; tanımlı değilse CLI varsayılanı (`poll`;
+ADR-0034 KALDI) kullanılır. Demo çekimi `TINY_AERO_IMU_READ_MODE=fifo` ile hazırlanır (DEMO_GUIDE §0.3).
 Simülatör: `training/sim_icm.py` (varsayılan büyüklükler), testler: `tests/test_stimulus.py`.
 
 ## 6c. Sensör sağlığı: arıza enjeksiyonu ve dinlenme tutarlılığı (ADR-0029, ADR-0030; kart dışı)
@@ -570,7 +574,7 @@ python -m pytest tests/test_sensor_chain.py -q # 2026-12-15: 35 passed
 | S3 | Eksen dönüşüm matrisi | §6 |
 | S4 | Kartta doğrulama | **Yapıldı (2026-12-11):** 375,0 Hz, 3 s'de 0 kayıp ve 0 okuma hatası, 25 s ve 15 dk canlı akış (`benchmarks/o1_2026-12-11/`). FIFO kipi 2026-12-14'te doğrulandı (S6). Açık: DLPF/eksen (§5, §6) |
 | S5 | Root gereksinimi | **Kontrol edildi:** `/dev/spidev0.3` root:spi 660; oturumda root ile çalışıldı (`oturum_olcumleri/on_kontrol.txt`) |
-| S6 | FIFO kipinin kartta doğrulanması | **Yapıldı (2026-12-14):** 240 s `live --imu-read-mode fifo`, geçersiz pencere 0 (`poll`: %2,4); §3b. 2026-12-18'den beri varsayılan `fifo` (ADR-0034; kart kabul protokolü bekliyor). FIFO + öz-test uyarımı 2026-12-14 demo çekiminde kartta çalıştı, 609 pencerede geçersiz 0 (tek oturum; §3b) |
+| S6 | FIFO kipinin kartta doğrulanması | **Yapıldı (2026-12-14):** 240 s `live --imu-read-mode fifo`, geçersiz pencere 0 (`poll`: %2,4); §3b. 2026-12-18'de bir gün varsayılan `fifo` (ADR-0034); kart kabul protokolü KALDI, varsayılan `poll`; aynı gün 30 dk FIFO dinlenme 0 / 21.093 geçersiz pencere. FIFO + öz-test uyarımı 2026-12-14 demo çekiminde kartta çalıştı, 609 pencerede geçersiz 0 (tek oturum; §3b) |
 | S7 | Eğitim süzgecini kopyalayan zincir (ADR-0023) | **Kart denetiminde olumsuz (2026-12-15):** kod, testler, öykünme (`ardupilot-1125` 0,79 → 0,90, kural 1'i geçti; `ardupilot-375` 0,62, geçmedi). O1 kart denetimi (`scripts/board_chain_check.sh`, §5b) kural 2'yi geçmedi: 3 FIFO sıfırlaması + 1 okuma hatası, süreç CPU'su `dlpf`'den 36,6 puan fazla. Varsayılan `dlpf` kalır; zincir isteğe bağlı |
 | S8 | Sensör zinciri v2 (ADR-0027) | **Kart denetiminde olumsuz (2026-12-16):** kart dışı E1 geçti (simülatörde v1 ile birebir aynı çıkış); O1'de 600 s'de 6 FIFO sıfırlaması, süreç CPU'su `dlpf`'den 15,82 puan fazla, öz-test çıkış 3 (§5b "v2"). Varsayılan `dlpf` kalır; v2 isteğe bağlı |
 | S9 | Sensör sağlığı katmanının kartta sınanması (ADR-0029, ADR-0030) | **Yalnızca kart dışı (2026-12-15):** §6c; 2026-12-16 kart oturumunda süre nedeniyle atlandı. **Açık:** `scripts/board_sensor_fault_check.sh` (~8 dk) ve isteğe bağlı `scripts/board_consistency_check.sh` (~9 dk, en çok 10) |
