@@ -73,20 +73,24 @@ _GAUSS_3X3 = torch.tensor([[1.0, 2.0, 1.0], [2.0, 4.0, 2.0], [1.0, 2.0, 1.0]]) /
 def dayanim_artir(x01: torch.Tensor) -> torch.Tensor:
     """Endüstriyel çevre dayanımı artırması (yalnızca eğitimde, [0, 1] RGB üzerinde, sızıntısız).
 
-    Gerçek T3-GEM-O1 ölçümünde tespit edilen parlaklık (+%20) ve odak kayması (3×3 bulanıklık)
-    yanlış alarmlarını gidermek için ışık, kontrast, optik odak ve sensör gürültüsü benzetimi.
+    Adımların %55'inde özgün keskin doku korunur; %45'inde gerçek üretim hattı LED/ortam ışığı,
+    kontrast, hafif optik odak kayması veya sensör gürültüsü uygulanır.
     """
+    if random.random() >= 0.45:
+        return x01
     y = x01
     if random.random() < 0.65:
-        y = y * random.uniform(0.78, 1.24)
-    if random.random() < 0.50:
-        ort = y.mean(dim=(2, 3), keepdim=True)
-        y = (y - ort) * random.uniform(0.78, 1.22) + ort
+        y = y * random.uniform(0.80, 1.22)
     if random.random() < 0.45:
+        ort = y.mean(dim=(2, 3), keepdim=True)
+        y = (y - ort) * random.uniform(0.82, 1.18) + ort
+    if random.random() < 0.40:
         k = _GAUSS_3X3.to(y.device, y.dtype).view(1, 1, 3, 3).expand(3, 1, 3, 3)
-        y = F.conv2d(F.pad(y, (1, 1, 1, 1), mode="reflect"), k, groups=3)
-    if random.random() < 0.35:
-        y = y + torch.randn_like(y) * random.uniform(0.004, 0.022)
+        bul = F.conv2d(F.pad(y, (1, 1, 1, 1), mode="reflect"), k, groups=3)
+        alfa = random.uniform(0.5, 1.0)
+        y = (1.0 - alfa) * y + alfa * bul
+    if random.random() < 0.30:
+        y = y + torch.randn_like(y) * random.uniform(0.004, 0.016)
     return y.clamp(0.0, 1.0)
 
 
