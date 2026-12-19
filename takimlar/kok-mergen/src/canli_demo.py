@@ -151,17 +151,30 @@ def run_stream_mode(
     source: int | str,
     show: bool,
     save_video: Path | None,
+    realtime: bool = False,
 ) -> None:
     cap = cv2.VideoCapture(source)
     if not cap.isOpened():
         raise RuntimeError(f"Video/kamera kaynağı açılamadı: {source}")
 
+    is_video_file = isinstance(source, str) and Path(source).is_file()
+    src_fps = cap.get(cv2.CAP_PROP_FPS) or 25.0
+    total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT)) if is_video_file else 0
+    duration_ms = (total_frames / src_fps * 1000.0) if (is_video_file and total_frames > 0 and src_fps > 0) else 0.0
+
     writer: cv2.VideoWriter | None = None
     ema_fps = 0.0
     prev_t = time.perf_counter()
+    start_t = prev_t
 
     try:
         while True:
+            if realtime and is_video_file:
+                elapsed_ms = (time.perf_counter() - start_t) * 1000.0
+                if duration_ms > 0 and elapsed_ms >= duration_ms:
+                    break
+                cap.set(cv2.CAP_PROP_POS_MSEC, elapsed_ms)
+
             ok, frame = cap.read()
             if not ok:
                 break
@@ -177,8 +190,7 @@ def run_stream_mode(
             if save_video is not None and writer is None:
                 save_video.parent.mkdir(parents=True, exist_ok=True)
                 h, w = vis.shape[:2]
-                src_fps = cap.get(cv2.CAP_PROP_FPS)
-                out_fps = src_fps if src_fps and src_fps > 1.0 else 20.0
+                out_fps = src_fps if (src_fps and src_fps > 1.0 and not realtime) else 10.0
                 writer = cv2.VideoWriter(str(save_video), cv2.VideoWriter_fourcc(*"mp4v"), out_fps, (w, h))
             if writer is not None:
                 writer.write(vis)
@@ -220,6 +232,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--cpu-only", action="store_true", help="TIDL yerine yalnızca CPU kullan")
     parser.add_argument("--save-video", type=Path, default=None, help="Çıktı video kayıt yolu (.mp4)")
     parser.add_argument("--no-display", action="store_true", help="Pencere açmadan (headless) çalıştır")
+    parser.add_argument("--realtime", action="store_true", help="Video dosyasında gerçek zamanlı (1x) kare senkronizasyonu")
     parser.add_argument("--delay-ms", type=int, default=800, help="Klasör modunda görsel başına bekleme (ms)")
     return parser.parse_args()
 
@@ -241,7 +254,13 @@ def main() -> int:
         run_folder_mode(pipeline, src_path, show=not args.no_display, save_video=args.save_video, delay_ms=args.delay_ms)
     else:
         source: int | str = int(args.source) if args.source.isdigit() else args.source
-        run_stream_mode(pipeline, source, show=not args.no_display, save_video=args.save_video)
+        run_stream_mode(
+            pipeline,
+            source,
+            show=not args.no_display,
+            save_video=args.save_video,
+            realtime=args.realtime,
+        )
     return 0
 
 
