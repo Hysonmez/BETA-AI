@@ -110,9 +110,9 @@ sudo python3 olcum/calistir.py --takim antares-vision
 
 | Kip | mAP@0.5 | Precision | Recall | FPS | Gecikme ort. / p95 (ms) |
 |---|---|---|---|---|---|
-| Ham görüntü (varsayılan) | **0,646** | 0,677 | 0,663 | 0,54 | 1847 / 2551 |
-| Uyarlamalı iyileştirme | 0,686 | 0,664 | 0,704 | 0,36 | 2749 / 4278 |
-| Ham + iyileştirilmiş birleşimi | 0,648 | 0,639 | 0,704 | 0,41 | 2428 / 4263 |
+| Ham görüntü (varsayılan) | **0,646** | 0,694 | 0,658 | 0,54 | 1858 / 2574 |
+| Uyarlamalı iyileştirme | 0,681 | 0,673 | 0,694 | 0,36 | 2750 / 4302 |
+| Ham + iyileştirilmiş birleşimi | 0,643 | 0,651 | 0,694 | 0,41 | 2435 / 4283 |
 
 FPS ve gecikme tam kare içindir (karolama, sis analizi, çıkarım ve NMS dahil). Değerlendirmenin tamamı yaklaşık
 10 dakika sürdü.
