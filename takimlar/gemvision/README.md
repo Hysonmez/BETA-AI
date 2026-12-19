@@ -196,7 +196,7 @@ Hızlandırıcı CPU'ya göre yaklaşık **40 kat** hızlıdır; 0,8 puanlık do
 
 ## Demo videosu
 
-YouTube bağlantısı: <!-- yükleme sonrası bağlantıyı buraya ekleyin -->
+YouTube bağlantısı: https://youtu.be/2F1aF3ZICc8
 
 Video, kartın, kameranın ve uygulamanın gerçek ortamda kesintisiz ve kurgusuz canlı çalışmasını göstermektedir. Videonun başında resmi değerlendirme betiği (`olcum/calistir.py`) test seti üzerinde kartta çalıştırılmaktadır.
 
