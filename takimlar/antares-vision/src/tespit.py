@@ -78,11 +78,12 @@ def karo_baslangiclari(uzunluk):
 
 
 def icerilenleri_sil(kutular, skorlar, icerme=0.6, alan_orani=0.65, skor_farki=0.15):
-    """NMS'in kaçırdığı kopya kutuları atar. Skoru yüksek olandan başlayarak bir kutu şu üç durumdan
+    """NMS'in kaçırdığı kopya kutuları atar. Skoru yüksek olandan başlayarak bir kutu şu dört durumdan
     birinde silinir:
     - parça: daha güçlü bir kutunun içinde, ondan belirgin küçük ve zayıf (ör. ayaklar),
     - kılıf: daha güçlü, küçük bir kutuyu neredeyse tamamen sarıyor ve belirgin zayıf,
     - grup: kendisinden güçlü en az iki ayrı kutuyu kaplıyor (iki insanı birden saran kutu).
+    - iç içe: daha güçlü bir kutuyla, küçük olanın %90'ından fazlası örtüşüyor (skoru ne olursa olsun),
     Dip dibe duran iki insanın kutuları benzer boyutta ve güvende olduğu için ikisi de kalır."""
     tutulan = []
     alan = (kutular[:, 2] - kutular[:, 0]) * (kutular[:, 3] - kutular[:, 1])
@@ -96,7 +97,8 @@ def icerilenleri_sil(kutular, skorlar, icerme=0.6, alan_orani=0.65, skor_farki=0
             parca = (kesisim > icerme * alan[i]) & (alan[i] < alan_orani * diger) & zayif
             kilif = (kesisim > 0.9 * diger) & (alan[i] > diger) & zayif
             grup = (kesisim > icerme * diger).sum() >= 2
-            if parca.any() or kilif.any() or grup:
+            icice = kesisim > 0.9 * np.minimum(alan[i], diger)
+            if parca.any() or kilif.any() or grup or icice.any():
                 continue
         tutulan.append(i)
     return kutular[tutulan], skorlar[tutulan]
