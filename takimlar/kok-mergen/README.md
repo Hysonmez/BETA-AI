@@ -77,7 +77,7 @@ Proje iskeleti, ön işleme/eğitim/çıkarım kodlarının hızlandırılması 
 
 - **Takım:** Kök-Mergen (`kok-mergen`)
 - **Takım Kaptanı:** `@Yusuff38`
-- **Üyeler:** `@Yusuff38` (2. üye GitHub kullanıcı adı teslim öncesi eklenecektir)
+- **Üyeler:** `@Yusuff38`, `@230449063-arch`
 - **Danışman:** Yok
 - **Lisans:** Bu repodaki çalışmalar referans repodaki lisans koşullarına tabidir; [LICENSE](LICENSE) dosyasına bakın.
 - **Üçüncü taraf model, veri seti ve kütüphaneler:** PyTorch & TorchVision (BSD-3-Clause), ONNXRuntime / t3-onnxruntime (MIT), OpenCV (Apache-2.0), NumPy (BSD-3-Clause), Albumentations (MIT), scikit-learn (BSD-3-Clause).
