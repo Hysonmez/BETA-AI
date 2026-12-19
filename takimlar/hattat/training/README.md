@@ -17,7 +17,8 @@ Eğitim verisi bu repoda yok; niteliği ana README'nin "Model" başlığındadı
 | --- | --- | --- |
 | 1 | `veri_hazirla.py <ham> <cikis>` | Roboflow dışa aktarımlarından COCO setleri ve `test-seti/` üretir. Bölme video bazlıdır. İzolatör için kartla aynı 2×2 karolama (1920×1080 → 1024×576 → 640×360). |
 | 2 | `egit.sh direk izolator` | İki modeli eğitir. Yapılandırmalar: `yolox_tiny_lite_direk.py`, `yolox_tiny_lite_izolator.py` (`yolox_tiny_lite_direk1280.py` 1280 girişli deneme). |
-| 3 | `disa_aktar_derle.sh direk izolator` | En iyi ağırlığı (doğrulama mAP@0.5) sabit girişli ONNX + prototxt olarak dışa aktarır, `derle.py` ile TIDL'e derler ve `model/<ad>/` altına yazar. |
+| 2b | `egit.sh direk_ince izolator_ince` | 2. adımın en iyi ağırlığından baştan sona mozaiksiz ince ayar (`yolox_tiny_lite_*_ince.py`). Repodaki modeller bu adımdan gelir. |
+| 3 | `disa_aktar_derle.sh direk_ince izolator_ince` | En iyi ağırlığı (doğrulama mAP@0.5) sabit girişli ONNX + prototxt olarak dışa aktarır, `derle.py` ile TIDL'e derler ve `model/<ad>/` altına yazar. |
 | 4 | `karsilastir.py model/<ad> <goruntuler> [--karo]` | Aynı görüntülerde CPU (ONNX Runtime) ile TIDL (x86 benzetimi) çıktısını karşılaştırır: kutu sayısı, IoU, skor farkı. |
 
 `derle.py`'nin modelde yaptığı tek değişiklik: TI dışa aktarımındaki `labels` çıkışı int64'tür;

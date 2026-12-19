@@ -68,8 +68,10 @@ Yapay zekâ ve otopilotun aynı kartta birlikte çalıştığı gösterim (ayrı
 ```bash
 cd takimlar/hattat
 bash sitl/baslat.sh &                                    # ArduPilot SITL, A53 (ikili dosya sitl/README.md'deki adımlarla üretilir)
-# hat takibi (root + Edge AI ortamında): yapay zekâ aracı sitl/hat.txt'deki hat boyunca götürür
-python3 src/canli.py --kaynak <video> --mavlink tcp:127.0.0.1:5762 --gorev-baslat --hat-takip sitl/hat.txt --dongu --kaynak-hizinda
+# hat takibi (root + Edge AI ortamında): yapay zekâ aracı sitl/hat.txt'deki hat boyunca götürür;
+# --pano: kamera + hat haritası + olay akışı tek ekranda, --kayit: panonun kareleri zaman damgasıyla diske
+python3 src/canli.py --kaynak <video> --mavlink tcp:127.0.0.1:5762 --gorev-baslat --hat-takip sitl/hat.txt --dongu --pano --kayit kayit/
+python3 src/kayit_videoya.py --klasor kayit/ --cikti demo.mp4 --sure 90               # kaydı gerçek zamanlı videoya çevirir
 python3 sitl/dongu_olc.py --sure 60 --etiket yapay_zeka_yuklu                       # otopilot gerçek zamana yetişiyor mu
 ```
 
@@ -103,9 +105,13 @@ Canlı tespit görüntüsü tarayıcıda `http://<kart-ip>:8765/` adresindedir.
   Betikler `training/` altında: `veri_hazirla.py` (video bazlı bölme, karolama, COCO biçimi),
   eğitim ayar dosyaları ve derleme betiği. Ortam: WSL Ubuntu 22.04, yalnız CPU (GPU yok).
   YOLOX'un olağan düzeniyle son turlarda mozaik artırımı kapatılır; iki modelde de doğrulama skoru
-  asıl bu son turlarda yükseldi.
-  - Direk: 640 giriş, en iyi ağırlık 75. tur (doğrulama mAP@0.5 0,29), ~40 dk.
-  - İzolatör: 640×360 karolar, 36 tur (doğrulama mAP@0.5 0,544, son tur), ~1,5 sa.
+  asıl bu son turlarda yükseldi. Bu yüzden ardından baştan sona mozaiksiz, düşük öğrenme oranlı bir
+  ince ayar yapıldı (`yolox_tiny_lite_*_ince.py`). Modeller doğrulama setine göre seçildi.
+  - Direk: 640 giriş, 80 tur (en iyi 75. tur, doğrulama mAP@0.5 0,29), ~40 dk. İnce ayar 30 tur;
+    en iyi 12. tur, doğrulama 0,311.
+  - İzolatör: 640×360 karolar, 36 tur (doğrulama mAP@0.5 0,544, son tur), ~1,5 sa. İnce ayarın
+    2. turunda doğrulama 0,551. Bilgisayar başka bir işle paylaşıldığı için ince ayar burada
+    durduruldu.
 - **Hızlandırıcıya derleme:** x86_64 Ubuntu 22.04 üzerinde `edgeai-tidl-tools 11_00_06_00`
   (`SOC=am67a`, `advanced_options:c7x_firmware_version=11_00_00_00`). 8 bit nicemleme; tespit
   başlığı çıkışları 16 bit (TI'nin YOLOX-lite ayarlarındaki gibi), `meta_arch_type: 6`. Tespit
@@ -162,24 +168,28 @@ betikle `--cpu` seçeneğiyle alındı.
 
 | | C7x/MMA (TIDL, 8 bit) | Yalnız CPU (4× A53) |
 |---|---|---|
-| mAP@0.5 (direk + izolatör ortalaması) | **0,516** | 0,484 |
-| AP@0.5 direk / izolatör | 0,378 / 0,654 | 0,396 / 0,571 |
-| Duyarlılık (recall) direk / izolatör | 0,467 / 0,710 | 0,567 / 0,660 |
+| mAP@0.5 (direk + izolatör ortalaması) | **0,537** | 0,514 |
+| AP@0.5 direk / izolatör | 0,418 / 0,657 | 0,455 / 0,573 |
+| Duyarlılık (recall) direk / izolatör | 0,533 / 0,716 | 0,533 / 0,655 |
 | FPS (bir kare = 1 direk + 4 izolatör karosu) | **4,3** | 0,22 |
-| Gecikme ortalama / p95 (ms) | 232 / 238 | 4.569 / 4.590 |
-| Tek ağ çalıştırması (ms) | 23 | 882 |
+| Gecikme ortalama / p95 (ms) | 231 / 239 | 4.533 / 4.589 |
+| Tek ağ çalıştırması (ms) | 23 | 876 |
 
 - **Hız:** Hızlandırıcı tek bir ağı yaklaşık 38 kat, bir karenin tamamını yaklaşık 20 kat hızlı
   işler. Kare süresinin yarısı ağlarda geçer (5 × 23 ms). Kalan yarısı işlemcide JPEG çözme,
   küçültme ve karoların birleştirilmesidir.
-- **Doğruluk:** Bu test setinde 8 bit nicemleme doğruluğu düşürmedi. Bilgisayardaki TIDL öykünmesi
-  kartla aynı sonucu verdi (0,5159).
-- **Hata analizi** (CPU tahminleriyle):
+- **Doğruluk:** Toplamda 8 bit TIDL, CPU'daki tam hassasiyetli modelden biraz daha yüksek. Sınıf
+  bazında izolatörde daha iyi (0,657'ye karşı 0,573), direkte daha düşük (0,418'e karşı 0,455; aynı
+  duyarlılık).
+  - Farkın kaynakları: nicemleme ve iki yolun kutu ayıklama (NMS) uygulamalarının farklı olması.
+  - Bilgisayardaki TIDL öykünmesi kartla birebir aynı sonucu veriyor; önceki modelde ikisi de 0,5159.
+- **Hata analizi** (ince ayar öncesi modelin CPU tahminleriyle):
   - İzolatörlerin %88'i bir kutuyla yakalanıyor, ancak yalnız %66'sının kutusu IoU 0,5'e
     oturuyor. İzolatörler küçük (ortanca 41×44 piksel) ve birkaç piksellik kayma eşiğin altına
     düşürüyor.
   - Direklerde kaçanlar çoğunlukla uzaktaki ince direklerdir (ortanca genişlik 32 piksel). 2024
-    videosundaki 11 direğin hepsi bulunurken 2026 videosunda 19 direğin 6'sı bulunuyor.
+    videosundaki 11 direğin hepsi bulunurken 2026 videosunda 19 direğin 6'sı bulunuyordu. Bu
+    videoda direkler çoğunlukla tepeden, küçük bir nokta ve kol olarak görünüyor.
   - Test setinde yalnız 30 direk olduğu için direk AP'si oynaktır: her direk yaklaşık 3 puan
     değiştirir.
 - **Denenip bırakılanlar:**
@@ -218,6 +228,15 @@ AUTO'ya döndürdü (60 sn'de dört inceleme).
 
 Video teslimden önce buraya eklenecek.
 
+Video, kartın canlı panosunun kesintisiz kaydıdır (`canli.py --pano --kayit`, `src/kayit_videoya.py`).
+Panonun bölümleri:
+- **Üst şerit:** kart, hızlandırıcı, FPS ve otopilot durumu.
+- **Sol:** C7x'teki tespitler.
+- **Sağ:** hat haritasında aracın konumu ve izi.
+- **Alt:** karar katmanının otopilota gönderdiği olaylar ve aynı kartta `calistir.py` ile ölçülen başarım.
+
+Her kare kartta üretildiği andan bir sonrakine kadar ekranda kalır, yani tarayıcıda izlenenin aynısıdır.
+
 ## Bu yarışmadaki katkı
 
 Veri seti ve etiketler takımın önceki çalışmasından gelmektedir: DJI kayıtlarından kareler çıkarılmış
@@ -232,7 +251,10 @@ ve Roboflow'da etiketlenmişti. Bu yarışma süresinde yapılanlar:
 - Aracı hat boyunca kendisi götüren hat takibi katmanı yazıldı ve kartta SITL ile denendi. Katman
   pure pursuit yönlendirmesi, görsel yanal düzeltme, direk başına inceleme ve gerekirse yeniden
   bakma adımlarından oluşur.
-- TIDL tespit eşiğinin mAP'i düşürdüğü bulunup düzeltildi (0,467 → 0,516).
+- TIDL tespit eşiğinin mAP'i düşürdüğü bulunup düzeltildi (0,467 → 0,516). Mozaiksiz ince ayarla
+  kartta mAP@0.5 0,537'ye çıktı.
+- Kartın canlı panosu (kamera + hat haritası + olay akışı) ve bundan kesintisiz demo videosu üreten
+  kayıt hattı yazıldı.
 
 ## Kullanılan yapay zekâ araçları
 

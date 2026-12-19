@@ -3,7 +3,7 @@
 # TIDL ile derler. Çıktı: <hattat>/model/{direk,izolator}/{model.onnx,model.prototxt,artifacts/}
 # Kalibrasyon eğitim görüntüleriyle yapılır (izolatör için eğitim karoları; karolar çıkarımdaki
 # 1024x576 -> 640x360 kırpmasıyla aynıdır).
-# Kullanım: bash disa_aktar_derle.sh [direk|direk1280] [izolator]
+# Kullanım: bash disa_aktar_derle.sh [direk|direk_ince|direk1280] [izolator|izolator_ince]
 set -e
 BURASI="$(cd "$(dirname "$0")" && pwd)"
 if [ -d "$BURASI/../src" ]; then HATTAT="$(cd "$BURASI/.." && pwd)"; else HATTAT="$(cd "$BURASI/../hattat" && pwd)"; fi
@@ -18,8 +18,8 @@ MODELLER=${*:-direk izolator}
 for m in $MODELLER; do
   case $m in
     direk1280) BOYUT="736 1280"; HEDEF=direk; VERI=direk ;;
-    direk)     BOYUT="384 640";  HEDEF=direk; VERI=direk ;;
-    izolator)  BOYUT="384 640";  HEDEF=izolator; VERI=izolator ;;
+    direk|direk_ince)        BOYUT="384 640"; HEDEF=direk; VERI=direk ;;
+    izolator|izolator_ince)  BOYUT="384 640"; HEDEF=izolator; VERI=izolator ;;
     *) echo "bilinmeyen model: $m"; exit 1 ;;
   esac
   ckpt=$(ls -t "$EGITIM/$m"/best_coco_bbox_mAP_50_epoch_*.pth | head -1)

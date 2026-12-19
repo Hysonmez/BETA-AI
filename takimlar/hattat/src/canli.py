@@ -14,6 +14,7 @@ Kararı veren katman iki türlüdür:
   python3 src/canli.py --kaynak video.mp4 --mavlink tcp:127.0.0.1:5762 --gorev-baslat --hat-takip sitl/hat.txt
 """
 import argparse
+import signal
 import sys
 import threading
 import time
@@ -28,10 +29,12 @@ from cikarim import Hattat  # noqa: E402
 from hat_takip import HatHaritasi, HatTakip, HatTakipAyarlari, hat_dosyasi_oku  # noqa: E402
 from karar import KararAyarlari, KararKatmani  # noqa: E402
 from mavlink_mini import MavlinkGonderici  # noqa: E402
+from pano import Pano  # noqa: E402
 
 RENK = {0: (60, 200, 255), 1: (80, 255, 80)}
 AD = {0: "direk", 1: "izolator"}
 son_jpeg = None
+kare_no = 0
 kilit = threading.Lock()
 
 
@@ -43,27 +46,32 @@ class Yayin(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=kare")
         self.end_headers()
+        gonderilen = -1
         try:
             while True:
                 with kilit:
-                    veri = son_jpeg
-                if veri:
+                    veri, no = son_jpeg, kare_no
+                if veri and no != gonderilen:  # yalnız yeni kareyi gönder (aynı kareyi tekrar yollayıp ağı doldurma)
                     self.wfile.write(b"--kare\r\nContent-Type: image/jpeg\r\n\r\n" + veri + b"\r\n")
-                time.sleep(0.05)
+                    gonderilen = no
+                time.sleep(0.03)
         except (BrokenPipeError, ConnectionResetError):
             pass
 
 
-def ciz(kare, tespitler, durum, komut, fps, tidl, ag_ms, alt_satir=None):
+def ciz(kare, tespitler, durum, komut, fps, tidl, ag_ms, alt_satir=None, serit_goster=True):
+    o = kare.shape[1] / 1280  # kare sonra 1280 genişliğe küçültülür; çizgi ve yazılar okunur kalsın
     for x1, y1, x2, y2, s, c in tespitler:
         if s < 0.3:
             continue
         p1, p2 = (int(x1), int(y1)), (int(x2), int(y2))
-        cv2.rectangle(kare, p1, p2, RENK[c], 2)
-        cv2.putText(kare, f"{AD[c]} {s:.2f}", (p1[0], max(12, p1[1] - 4)), cv2.FONT_HERSHEY_SIMPLEX, 0.5, RENK[c], 1)
-    serit = f"{'C7x/TIDL' if tidl else 'CPU'} | {fps:.1f} FPS | ag {ag_ms:.0f} ms | durum: {durum}"
-    cv2.rectangle(kare, (0, 0), (kare.shape[1], 28), (20, 20, 20), -1)
-    cv2.putText(kare, serit, (8, 20), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (230, 230, 230), 1)
+        cv2.rectangle(kare, p1, p2, RENK[c], max(2, round(2 * o)))
+        cv2.putText(kare, f"{AD[c]} {s:.2f}", (p1[0], max(int(16 * o), p1[1] - 6)), cv2.FONT_HERSHEY_SIMPLEX,
+                    0.55 * o, RENK[c], max(1, round(1.5 * o)), cv2.LINE_AA)
+    if serit_goster:
+        serit = f"{'C7x/TIDL' if tidl else 'CPU'} | {fps:.1f} FPS | ag {ag_ms:.0f} ms | durum: {durum}"
+        cv2.rectangle(kare, (0, 0), (kare.shape[1], 28), (20, 20, 20), -1)
+        cv2.putText(kare, serit, (8, 20), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (230, 230, 230), 1)
     if alt_satir:
         h = kare.shape[0]
         cv2.rectangle(kare, (0, h - 30), (kare.shape[1], h), (20, 20, 20), -1)
@@ -74,7 +82,7 @@ def ciz(kare, tespitler, durum, komut, fps, tidl, ag_ms, alt_satir=None):
 
 
 def main():
-    global son_jpeg
+    global son_jpeg, kare_no
     ap = argparse.ArgumentParser()
     ap.add_argument("--kaynak", default="0")
     ap.add_argument("--model-dizini", default=str(Path(__file__).resolve().parent.parent / "model"))
@@ -94,9 +102,18 @@ def main():
                     help="hat takibi: aracı bu dosyadaki direkler boyunca götür (ör. sitl/hat.txt; --mavlink gerekir)")
     ap.add_argument("--yan-mesafe", type=float, default=8.0, help="hat takibinde hattın sağında uzaklık (m)")
     ap.add_argument("--ucus-irtifa", type=float, default=25.0, help="hat takibinde uçuş irtifası (m, eve göre)")
+    ap.add_argument("--pano", action="store_true",
+                    help="yayında kamera + hat haritası + olay akışını tek karede göster (1920x1080)")
+    ap.add_argument("--juri-sonuc", default=None, metavar="SONUC_JSON",
+                    help="panoda gösterilecek, olcum/calistir.py'nin bu kartta ürettiği sonuc.json")
+    ap.add_argument("--kayit", default=None, metavar="KLASOR",
+                    help="yayınlanan her kareyi zaman damgasıyla JPEG olarak kaydet; src/kayit_videoya.py "
+                         "bunları gerçek zamanlı bir videoya çevirir (kartta ek kodlama yükü olmasın diye)")
     a = ap.parse_args()
     if a.hat_takip and not a.mavlink:
         sys.exit("--hat-takip için --mavlink gerekir")
+    # pkill/systemd durdurduğunda da kayıt dosyası ve TIDL oturumu düzgün kapansın
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     # hat takibi kalkışın bitmesini kendisi bekler (BEKLE durumu)
     karar_bekleme = a.karar_bekleme if a.karar_bekleme is not None else (
         25.0 if a.gorev_baslat and not a.hat_takip else 0.0)
@@ -121,8 +138,11 @@ def main():
                          HatTakipAyarlari(arac=a.arac, yan_mesafe=a.yan_mesafe, ucus_irtifa=a.ucus_irtifa), mav)
     else:
         karar = KararKatmani(KararAyarlari(arac=a.arac), mav)
+    pano = Pano(karar if a.hat_takip else None, mav, a.arac, a.juri_sonuc) if a.pano else None
     sunucu = ThreadingHTTPServer(("0.0.0.0", a.port), Yayin)
     threading.Thread(target=sunucu.serve_forever, daemon=True).start()
+    if a.kayit:
+        Path(a.kayit).mkdir(parents=True, exist_ok=True)
     print(f"yayın: http://<kart-ip>:{a.port}/  | TIDL: {hattat.tidl_aktif}", flush=True)
 
     son_kalp, son_komut, son_komut_zamani = 0.0, None, 0.0
@@ -148,6 +168,8 @@ def main():
             if komut:
                 son_komut, son_komut_zamani = komut, time.time()
                 print(f"{time.strftime('%H:%M:%S')} {durum}: {komut}", flush=True)
+                if pano:
+                    pano.olay(komut)
             if mav and time.time() - son_kalp > 1.0:
                 mav.heartbeat()
                 if a.hat_takip and mav.telemetri.ev_enlem is None:
@@ -156,12 +178,17 @@ def main():
             fps = len(sure_kuyrugu) / max(sum(sure_kuyrugu), 1e-6)
             ag_ms = np.mean(hattat.direk.sureler[-5:] + hattat.izolator.sureler[-20:]) if hattat.direk.sureler else 0
             goster = son_komut if time.time() - son_komut_zamani < 3 else None
-            alt_satir = karar.ozet() if a.hat_takip else None
-            kucuk = cv2.resize(ciz(kare, tespitler, durum, goster, fps, hattat.tidl_aktif, ag_ms, alt_satir),
-                               (1280, 720))
+            alt_satir = karar.ozet() if a.hat_takip and not pano else None
+            kucuk = cv2.resize(ciz(kare, tespitler, durum, goster, fps, hattat.tidl_aktif, ag_ms, alt_satir,
+                                   serit_goster=pano is None), (1280, 720))
+            if pano:
+                kucuk = pano.ciz(kucuk, durum, fps, ag_ms, hattat.tidl_aktif)
             ok, jpeg = cv2.imencode(".jpg", kucuk, [cv2.IMWRITE_JPEG_QUALITY, 75])
             with kilit:
                 son_jpeg = jpeg.tobytes()
+                kare_no += 1
+            if a.kayit:
+                (Path(a.kayit) / f"{kare_no:06d}_{time.time():.3f}.jpg").write_bytes(son_jpeg)
             if kare_araligi:
                 time.sleep(max(0.0, kare_araligi - (time.time() - son_kare)))
                 son_kare = time.time()
