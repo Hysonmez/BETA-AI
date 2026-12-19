@@ -160,7 +160,7 @@ def gosterim_hazirla(kare, bilgi, mod, genislik=1600):
 
 def bilgi_kutusu(resim, satirlar, sagda, olcek=None):
     """Sol ya da sağ üst köşeye yarı saydam zeminli kısa bilgi yazar."""
-    olcek = olcek or max(0.5, resim.shape[1] / 2000)
+    olcek = olcek or max(0.5, resim.shape[1] / 1400)
     kalinlik = max(1, int(round(2 * olcek)))
     yazi = cv2.FONT_HERSHEY_SIMPLEX
     bosluk, satir_y = int(12 * olcek), int(36 * olcek)
@@ -176,11 +176,15 @@ def bilgi_kutusu(resim, satirlar, sagda, olcek=None):
 
 def ciz(kare, kutular, skorlar, bilgi, yazi_olcek=None):
     cikti = kare.copy()
+    skor_olcek = max(0.5, cikti.shape[1] / 1600)
+    kalinlik = max(1, int(round(2 * skor_olcek)))
     for (x1, y1, x2, y2), s in zip(kutular, skorlar):
         renk = (0, 255, 255) if s >= KESIN_ESIGI else (0, 140, 255)     # sarı: insan, turuncu: şüpheli
         cv2.rectangle(cikti, (int(x1), int(y1)), (int(x2), int(y2)), renk, max(2, cikti.shape[1] // 800))
-        cv2.putText(cikti, "%.2f" % s, (int(x1), max(12, int(y1) - 4)),
-                    cv2.FONT_HERSHEY_SIMPLEX, 0.5, renk, 1)
+        # Skor yazısı görüntü genişliğiyle büyür; koyu dış çizgi açık ve sisli zeminde de okutur.
+        metin, konum = "%.2f" % s, (int(x1), max(int(24 * skor_olcek), int(y1) - 6))
+        for c, k in (((0, 0, 0), kalinlik + 3), (renk, kalinlik)):
+            cv2.putText(cikti, metin, konum, cv2.FONT_HERSHEY_SIMPLEX, skor_olcek, c, k, cv2.LINE_AA)
     # OpenCV yazı tipi Türkçe harfleri çizemediği için ekran yazıları ASCII'dir.
     sisli = bilgi["sisli"]
     ekran_iyi = bilgi.get("gosterim_iyi", bilgi["iyilestirildi"])
