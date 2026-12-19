@@ -1,4 +1,4 @@
-"""Kontrollü kesinti: yalnız t anında çıkarım; sonraki 30 okuma karşılaştırma için."""
+"""Kontrollü gizleme: t anında çıkarım; sonraki 30 okuma yalnız karşılaştırma için."""
 
 import argparse
 from collections import deque
@@ -9,6 +9,7 @@ from select import select
 import sys
 from time import sleep
 
+from src.akis import trend30, uyarilari_acikla
 from src.izleme import Olcum, Okuyucu, paket_oku, sabitle
 from src.kaynak import Dosya, Hdc2010
 
@@ -61,12 +62,22 @@ def ekrana(*satirlar):
     print(*satirlar[1:], sep="\n", flush=True)
 
 
+def girdiyi_temizle():
+    # Canlı mod yalnız Linux terminalinde. HAZIR öncesinde yazılanı kullanma.
+    import termios
+    try:
+        termios.tcflush(sys.stdin.fileno(), termios.TCIFLUSH)
+    except termios.error as hata:
+        raise OSError("Canlı terminal girişi hazırlanamadı.") from hata
+
+
 def enter():
     if not select([sys.stdin], [], [], 0)[0]:
         return False
-    if not sys.stdin.readline():
+    satir = sys.stdin.readline()
+    if not satir:
         raise EOFError("Terminal girişi kapandı.")
-    return True
+    return satir in ("\n", "\r\n")
 
 
 def gorunen(sabit, an, olcum=None):
@@ -79,20 +90,22 @@ def gorunen(sabit, an, olcum=None):
     return ("tahmin", tahmin) if tahmin is not None else ("bilinmiyor", None)
 
 
-def yaz(yol, kaynak, sabit, sakli):
+def yaz(yol, kaynak, sabit, sakli, *, trend, mesajlar):
     """Yalnız deney sonunda ve kullanıcı çıktı yolu seçmişse yaz."""
     with yol.open("x", encoding="utf-8", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
-        w.writerow(["kaynak", "t", "saniye", "durum", "rh", "alt", "ust", "son_referans"])
+        w.writerow(["kaynak", "t", "saniye", "durum", "rh", "alt", "ust", "son_referans",
+                    "trend30", "uyari"])
         durum = "yapay" if kaynak == YapayTest.kaynak else "gerçek"
-        w.writerow([kaynak, sabit.t, sabit.t, durum, sabit.son, "", "", ""])
+        w.writerow([kaynak, sabit.t, sabit.t, durum, sabit.son, "", "", "", "", ""])
         for h in range(1, 31):
             an = sabit.t + h
             tur, v = gorunen(sabit, an)
-            w.writerow([kaynak, sabit.t, an, tur, v, *sabit.araliklar[h-1], sabit.son])
+            w.writerow([kaynak, sabit.t, an, tur, v, *sabit.araliklar[h-1], sabit.son,
+                        trend if h == 30 else "", " / ".join(mesajlar)])
             o = sakli.get(an)
             w.writerow([kaynak, sabit.t, an, durum if o else "bilinmiyor",
-                        o.rh if o else "", "", "", ""])
+                        o.rh if o else "", "", "", "", "", ""])
 
 
 def demo(k: Okuyucu, paket, hizli=False, cikti=None):
@@ -109,40 +122,45 @@ def demo(k: Okuyucu, paket, hizli=False, cikti=None):
         o = oku()
         if gecmis and o.saniye != gecmis[-1].saniye + 1:
             raise ValueError("Ön veride boşluk veya yinelenen saniye; tahmin yok.")
+        if canli and len(gecmis) == 59:
+            girdiyi_temizle()
         gecmis.append(o)
         hazir = len(gecmis) == 60
         if not hizli:
             ekrana(baslik, f"{saat(o.saniye, canli)}  |  {o.temp:.2f} °C  |  ÖLÇÜM %RH",
                    buyuk(o.rh), f"Geçmiş: {len(gecmis)}/60 • 1 Hz",
-                   "HAZIR • 30 s kontrollü kesinti için ENTER" if hazir and canli
+                   "HAZIR • 30 s kontrollü gizleme için yalnız ENTER" if hazir and canli
                    else "Sıcaklık ve bağıl nem toplanıyor.")
         if hazir and (not canli or enter()):
             break
 
     # Beklerken kayan geçmiş; Enter'dan sonra yalnız bu çağrı tahmin üretir.
-    s = sabitle(tuple(gecmis), paket)
+    g = tuple(gecmis)
+    s = sabitle(g, paket)
+    trend = trend30(g)
+    mesajlar = tuple(uyarilari_acikla(g, s, paket, canli))
     alt, ust = s.araliklar[-1]
     sabit = [
         f"t: {saat(s.t, canli)}  |  SON ÖLÇÜM {s.son:.4f} %RH  •  {o.temp:.2f} °C",
         f"t+30: {saat(s.t + 30, canli)}  |  SABİT TAHMİN {s.rh30:.4f} %RH",
         buyuk(s.rh30),
-        f"Deneysel aralık {alt:.3f} – {ust:.3f}   |   Referans {s.son:.4f}",
-        *("UYARI • " + u for u in s.uyarilar),
+        f"Deneysel aralık {alt:.3f} – {ust:.3f}   |   +30 trend {trend:.4f} %RH",
+        *("UYARI • " + u for u in mesajlar),
     ]
     sakli = {}
     try:
         for h in range(1, 31):
             if not hizli or h == 1:
-                ekrana(baslik, "KONTROLLÜ KESİNTİ  |  Sonraki okumalar karşılaştırma için saklı",
+                ekrana(baslik, "KONTROLLÜ GİZLEME  |  Sonraki okumalar karşılaştırma için saklı",
                        *sabit, f"Kalan: {31-h:02} s  |  +{h:02} s TAHMİN {s.deger(s.t+h):.4f} %RH",
-                       "Karşılaştırma ve iki hata süre sonunda açılacak.")
+                       "Ölçümler ve üç mutlak hata süre sonunda açılacak.")
             gercek = oku()
             if gercek.saniye != s.t + h:
                 raise ValueError("Karşılaştırma saati atlandı; yerine değer konulmadı.")
             sakli[gercek.saniye] = gercek
     finally:
         if cikti:
-            yaz(cikti, k.kaynak, s, sakli)
+            yaz(cikti, k.kaynak, s, sakli, trend=trend, mesajlar=mesajlar)
 
     model_hata, son_hata = s.karsilastir(gercek)
     olculen = tuple(v.rh for v in sakli.values())
@@ -152,13 +170,14 @@ def demo(k: Okuyucu, paket, hizli=False, cikti=None):
         zaman.append(f"Okuma aralığı {k.en_kisa:.3f}–{k.en_uzun:.3f} s"
                      f"  |  En büyük saat sapması {k.en_buyuk_sapma*1000:.1f} ms")
     tur = "YAPAY" if isinstance(k, YapayTest) else "GERÇEK"
-    ekrana(baslik, "KONTROLLÜ KESİNTİ BİTTİ • 30 karşılaştırma değeri açıldı", *sabit,
+    ekrana(baslik, "KONTROLLÜ GİZLEME BİTTİ • 30 karşılaştırma değeri açıldı", *sabit,
            f"+30 {tur} ({k.kaynak})  {gercek.rh:.4f} %RH",
-           f"MODEL HATASI {hata_metni(model_hata)}   |   SON ÖLÇÜM HATASI {hata_metni(son_hata)} puan",
+           f"Mutlak hata (puan) • MODEL {hata_metni(model_hata)}  |  SON {hata_metni(son_hata)}"
+           f"  |  TREND {hata_metni(abs(trend - gercek.rh))}",
            f"1–30 s  •  Ortak ölçek {en_az:.3f} – {en_cok:.3f} %RH",
            f"{tur:<8}" + cizgi(olculen, en_az, en_cok),
            "TAHMİN  " + cizgi(s.egri, en_az, en_cok),
-           "30 s aşılırsa yeni ölçüme kadar: BİLİNMİYOR", *zaman)
+           "Tahmin ufku: 30 s. Gerçek okuma hatasında bu deney durur.", *zaman)
     return s, sakli
 
 
@@ -182,8 +201,16 @@ def main():
         if a.dosya:
             with a.dosya.open(encoding="utf-8", newline="") as f:
                 demo(Dosya(f), paket, a.hizli, a.cikti)
+        elif a.canli:
+            k = Hdc2010()
+            if not sys.stdin.isatty() or not sys.stdout.isatty():
+                raise OSError("Canlı gösterim için etkileşimli bir terminal gerekli.")
+            demo(k, paket, cikti=a.cikti)
+            # Ekran kaydı sürerken kabuk isteminde hesap adı görünmesin.
+            print("Sonuç ekranda. Çıkmak için Enter.", flush=True)
+            sys.stdin.readline()
         else:
-            demo(Hdc2010() if a.canli else YapayTest(), paket, a.hizli, a.cikti)
+            demo(YapayTest(), paket, a.hizli, a.cikti)
     except (OSError, ValueError, EOFError, csv.Error) as hata:
         p.exit(1, f"HATA • BİLİNMİYOR: {hata}\nGeçerli karşılaştırma yok. Kaynak değiştirilmedi.\n")
 
