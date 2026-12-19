@@ -1,0 +1,126 @@
+{
+  "engine": "cpu",
+  "seconds": 40,
+  "trials": [
+    {
+      "case": "baskin",
+      "closed": true,
+      "capacity": 0.0,
+      "frames": 200,
+      "read": 200,
+      "mae_cm": 0.06631,
+      "peak_cm": 15.5,
+      "capped": true,
+      "cross_s": 14.0,
+      "alarm_s": 14.2,
+      "delay_s": 0.2,
+      "loss_s": null,
+      "conditional_s": null,
+      "missing_air_s": 0.0,
+      "pump_s": 25.8,
+      "blind_pump_frames": 0,
+      "invalid_as_normal": 0,
+      "render_ms": [
+        29.7443,
+        31.5388,
+        31.9463
+      ],
+      "processing_ms": [
+        31.1266,
+        43.1146,
+        57.7301
+      ],
+      "over200": 0
+    },
+    {
+      "case": "baskin",
+      "closed": true,
+      "capacity": 0.4,
+      "frames": 200,
+      "read": 200,
+      "mae_cm": 0.06455,
+      "peak_cm": 15.5,
+      "capped": true,
+      "cross_s": 14.0,
+      "alarm_s": 14.2,
+      "delay_s": 0.2,
+      "loss_s": null,
+      "conditional_s": null,
+      "missing_air_s": 0.0,
+      "pump_s": 25.8,
+      "blind_pump_frames": 0,
+      "invalid_as_normal": 0,
+      "render_ms": [
+        29.68,
+        31.7455,
+        32.5253
+      ],
+      "processing_ms": [
+        30.3723,
+        44.5453,
+        47.8438
+      ],
+      "over200": 0
+    },
+    {
+      "case": "baskin",
+      "closed": true,
+      "capacity": 1.0,
+      "frames": 200,
+      "read": 200,
+      "mae_cm": 0.08517,
+      "peak_cm": 12.272,
+      "capped": false,
+      "cross_s": 14.0,
+      "alarm_s": 14.2,
+      "delay_s": 0.2,
+      "loss_s": null,
+      "conditional_s": null,
+      "missing_air_s": 0.0,
+      "pump_s": 21.0,
+      "blind_pump_frames": 0,
+      "invalid_as_normal": 0,
+      "render_ms": [
+        23.1073,
+        25.8406,
+        26.8866
+      ],
+      "processing_ms": [
+        31.4909,
+        50.7197,
+        53.0203
+      ],
+      "over200": 0
+    },
+    {
+      "case": "baskin",
+      "closed": true,
+      "capacity": 1.6,
+      "frames": 200,
+      "read": 200,
+      "mae_cm": 0.13761,
+      "peak_cm": 12.312,
+      "capped": false,
+      "cross_s": 14.0,
+      "alarm_s": 14.2,
+      "delay_s": 0.2,
+      "loss_s": null,
+      "conditional_s": null,
+      "missing_air_s": 0.0,
+      "pump_s": 13.2,
+      "blind_pump_frames": 0,
+      "invalid_as_normal": 0,
+      "render_ms": [
+        22.228,
+        26.0579,
+        26.9499
+      ],
+      "processing_ms": [
+        31.2359,
+        48.5715,
+        52.471
+      ],
+      "over200": 0
+    }
+  ]
+}

@@ -7,6 +7,7 @@ from contextlib import ExitStack
 from telemetri import Feed
 from cift import PairNet
 from panel6 import Diagnostics
+from deney73 import Conditional
 from cift_takip import PairTracker
 import threading
 import argparse
@@ -83,14 +84,18 @@ class Handler(BaseHTTPRequestHandler):
             if not 0 < size < 256:
                 raise ValueError()
             cfg = json.loads(self.rfile.read(size))
-            sid = (int(cfg['id']), str(cfg['case']), str(cfg['source']))
+            closed = cfg.get('closed',False)
+            capacity = float(cfg.get('capacity',1.))
+            if type(closed) is not bool or not 0 <= capacity <= 2:
+                raise ValueError('Pompa ayarı')
+            sid = (int(cfg['id']), str(cfg['case']), str(cfg['source']),closed,capacity)
             step = int(cfg['step'])
             with self.server.lock:
                 streams = self.server.lab
                 if step == 0:
                     if self.server.net is None:
                         self.server.net = Cnn()
-                    session = Scenario(*sid[1:], self.server.net)
+                    session = Scenario(*sid[1:3], self.server.net, closed=closed, capacity=capacity)
                     if len(streams) >= 8:
                         streams.pop(next(iter(streams)))
                     streams[sid] = session
@@ -166,14 +171,17 @@ class Handler(BaseHTTPRequestHandler):
                 elif phase == 'start':
                     raise ReferenceError('Yeni bir ölçüm oturumu aç.')
                 track,cam,recorder,ref,support,diag = streams[key]
-                problem = cam.check(rgb) if source=='camera' else ''
+                clock = time.monotonic()
+                problem = cam.check(rgb,clock) if source=='camera' else ''
                 collecting = phase in ('start','collect')
                 if (phase=='off') != (ref is None) or (ref and ref.ready == collecting):
                     raise ReferenceError('Referans aşaması uyuşmuyor. Baştan başla.')
-                if ref and problem:
+                if ref and problem and (collecting or not cam.is_frozen):
                     streams.pop(key)
                     raise ReferenceError(problem+' · Referans iptal edildi.')
-                if collecting:
+                if problem:
+                    r = dict(t=t,cm=None,state='unseen',note=problem,speed=None,eta=None,score=0.,ref=phase)
+                elif collecting:
                     try:
                         n = ref.add(rgb,t)
                     except ReferenceError:
@@ -195,12 +203,16 @@ class Handler(BaseHTTPRequestHandler):
                          else track.update(t,*obs))
                     r.update(ref=phase)
                 r['method'] = method if ref else 'standard'
-                if method in ('v5','v51','v57') and not collecting:
+                if method in ('v5','v51','v57') and not collecting and not problem:
                     r['surface'] = ref.info
                     if not paired:
                         r['ek_cm'] = support.observe(rgb,r,span,t,ref.info)
                 if not collecting:
-                    if paired:
+                    if source=='camera':
+                        if not hasattr(cam,'projection'):
+                            cam.projection=Conditional()
+                        r['advisory']=cam.projection.update(clock,r.get('cm'),limit,cam.since if cam.is_frozen else None)
+                    if paired and not problem:
                         r['kanit']={'oylar':ref.info.get('oylar',[])}
                     elif not ref and not problem:
                         r['kanit']=getattr(model,'evidence',{})

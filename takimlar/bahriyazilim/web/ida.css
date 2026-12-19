@@ -20,3 +20,16 @@ h3{margin:7px 0;font-size:17px;font-weight:550}footer{padding:20px 0;color:var(-
 @media(max-width:690px){main{padding:0 13px 15px}header{height:60px}.logo{font-size:13px;letter-spacing:.6px}.logo svg{width:26px}.logo span{display:none}a{font-size:12px}.body,.gauges{grid-template-columns:1fr}.heading{padding:17px 0}.toolbar{width:100%;display:grid;grid-template-columns:auto 1fr}label{min-width:0}select{width:100%;min-width:0;padding:0 5px;font-size:13px}#play{width:100%}.scene{min-height:295px}.tag{left:12px;gap:7px;font-size:11px}#clock{right:12px;font-size:12px}.legend{bottom:16px;left:14px;font-size:11px}.orient{bottom:44px;right:9px}aside{grid-template-columns:1fr 1fr;grid-template-rows:auto;gap:0 12px}.alert,.note{grid-column:1/-1}.action{display:block}.action,.alert,.note{padding:12px 0}.bottom{align-items:start;flex-wrap:wrap}.gauges{margin:9px 0}article canvas{height:40px}}
 
 #missing{font-size:12px;background:#ffc067;color:#171e24;padding:3px 6px;border-radius:5px}
+
+.controls{display:flex;align-items:center;gap:16px;padding:13px 18px;background:var(--pane);border:1px solid var(--line);border-radius:14px;margin-bottom:14px;flex-wrap:wrap}
+.controls label{display:flex;align-items:center;gap:9px}
+.controls select{height:34px;font-size:13px}
+.controls #balance{margin-left:auto;font-variant-numeric:tabular-nums;color:#b8d7e4}
+.controls #peak{color:var(--mint);font-weight:600}
+#hint73,#range73{color:#ffd397;font-size:13px;font-weight:550;line-height:1.45;margin-top:7px}
+.metric{border-top:1px solid var(--line);margin-top:12px;padding-top:10px;line-height:1.4;color:#d3e9f4}
+#truth{color:#7dd6ff}
+#missing:not([hidden]){display:inline-block;margin-top:6px}
+#origin{padding-top:10px}
+@media(max-width:950px){.controls #balance{margin:0}.controls{gap:10px;font-size:12px}.controls label{display:grid;min-width:0}.controls select{width:100%}.controls{display:grid;grid-template-columns:1fr 1fr}}
+@media(max-width:690px){.toolbar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.controls{padding:10px}.bottom{flex-wrap:wrap}.controls #balance{grid-column:1/-1}#peak{grid-column:1/-1}}

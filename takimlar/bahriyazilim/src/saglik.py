@@ -6,6 +6,7 @@ import numpy as np
 
 class Camera:
     def __init__(self):
+        self.is_frozen=False
         self.key=None
         self.since=None
         self.watch=Watch()
@@ -13,6 +14,7 @@ class Camera:
     def check(self,rgb,now=None):
         now=time.monotonic() if now is None else now
         frozen=self.frozen(rgb,now)
+        self.is_frozen=frozen
         brightness=float(rgb[::4,::4].mean())
         if brightness<14:return 'Kamera çok karanlık'
         if brightness>249:return 'Görüntü aşırı aydınlık'

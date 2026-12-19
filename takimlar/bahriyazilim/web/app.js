@@ -27,6 +27,8 @@ function instruments(r){
    'HDC2010 · Canlı ortam',num(air.temp,2)+' °C',num(air.rh,2)+' %BN',
    air.pred72?'Deneysel tahmin, 30 sn sonra '+num(air.pred72[0],2)+' °C · '+num(air.pred72[1],2)+' %BN':'Geçmiş birikiyor',
    (mode==='camera'?'Kamera':'Ortam ile eşzamanlı olmayan kaynak')+' · '+r.risk.title+(r.risk.missing?.length?' · '+r.risk.missing.join(' · '):''),
+   air.dew==null?'Çiy noktası —':'Çiy noktası '+num(air.dew,1)+' °C'+(air.near_saturation?' · Doyuma yakın':''),
+   air.in_range?'Eğitim aralığında':'Eğitim aralığı dışında',
    'Sanal fan '+(air.fan?'açık':'kapalı')
  ].join('   |   ');
  const p=r?.profil, a=r?.ongoru, pump=r?.pompa, sys=r?.sistem;
@@ -72,6 +74,8 @@ function status(r){
  $('speed').textContent=r?.speed!=null?num(r.speed,3)+' cm/sn':'—';
  $('status').textContent=r?.ek_cm!=null?'Yardımcı okuma · Alarm hesabı dışında':r?.note||'Ölçüm bekleniyor';
  $('status').dataset.state=r?.state||'';
+ const hint=r?.advisory;
+ if(hint)$('status').textContent+=' · Son hız sürerse '+(hint.possible?'eşik aşılmış olabilir':'eşiğe yaklaşık '+num(hint.remaining_s,1)+' sn')+' · Pompa askıda';
  if(r?.latched && r.state==='unseen'){
    $('status').textContent='Ana ölçüm yok · Önceki eşik uyarısı sürüyor';
    $('status').dataset.state='limit';

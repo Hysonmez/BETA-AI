@@ -1,4 +1,4 @@
-"""V7.1 · Görüntü ve ortam için ayrı zaman çizgileri. Aktüatör çıkışı yok."""
+"""V7.3 · Görüntü ve ortam için ayrı zaman çizgileri. Aktüatör çıkışı yok."""
 import math
 import threading
 import time
@@ -16,8 +16,12 @@ from iklim7.uyarlama import Cusum, Secici, nem_egilimi
 from saglik import Camera
 from statistics import median
 from pompa import Pump
+from deney73 import Conditional, environment
 
 CASES = ('seyir', 'sizinti', 'baskin', 'sicak', 'nem', 'dalga', 'kamera', 'donma', 'birlikte')
+EXPERIMENTS = CASES + ('sensor', 'donma_baskin', 'donma_dur', 'doygun')
+FLOW = {'sizinti': .19, 'baskin': .81, 'birlikte': .53, 'donma_baskin': .81, 'donma_dur': .81}
+FROZEN = ('donma', 'donma_baskin', 'donma_dur')
 Y, X = np.mgrid[:192, :160]
 BG = np.repeat((210 + X//20 + Y//30)[:, :, None], 3, axis=2)
 
@@ -30,6 +34,10 @@ def pixels(case, t):
         return None
     speed = {'sizinti': .19, 'baskin': .81, 'birlikte': .53}.get(case, 0)
     cm = min(14., 3.2 + speed*max(0., t-3))
+    return render_water(case,t,cm)
+
+
+def render_water(case,t,cm):
     slope = 2.4*math.sin(3*t) if case == 'dalga' else 0
     line = 192 - 12*cm + slope*(X-79.5)/16 + np.sin(t+X*.07)
     image = BG.copy()
@@ -40,6 +48,10 @@ def pixels(case, t):
 
 
 def climate_input(case, sec):
+    if case == 'sensor' and 20 <= sec < 35:
+        return None
+    if case == 'doygun':
+        return 25., min(97., 64.+sec*1.4)
     dt = max(0, sec-4)
     rise = min(10., .37*dt) if case in ('sicak', 'birlikte') else 0
     damp = min(39., 1.48*dt) if case in ('nem', 'birlikte') else 0
@@ -128,6 +140,7 @@ class Climate:
                     fan=self.fan, mismatch=bool(r['uyumsuz']),
                     note=note, cycle_proven=self.proven, warning=warning,
                     heating_event=bool(d.artis), rising=rising,
+                    **environment(temp,rh),
                     damp=bool(rh >= 80 or len(self.history)==31 and rh-self.history[0][1] >= 10))
 
 
@@ -192,7 +205,10 @@ def assess(water, climate, kinds=None):
         elif climate['rising']:
             causes.append('Isınma eğilimi')
         if climate['damp']:
-            causes.append('Nem artışı' if climate['rh'] < 80 else 'Yüksek nem')
+            if climate.get('near_saturation'):
+                causes.append('Yüksek nem · Doyuma yakın')
+            else:
+                causes.append('Nem artışı' if climate['rh'] < 80 else 'Yüksek nem')
     separate = water_risk and bool(kinds) and kinds[0] != kinds[1]
     title = ('Ayrı kaynaklarda risk' if len(causes) > 1 and separate else
              'Çoklu risk' if len(causes) > 1 else causes[0] if causes else
@@ -207,9 +223,13 @@ def archive():
 
 
 class Scenario:
-    def __init__(self, case, source, cnn=None):
-        if case not in CASES or source not in ('sim', 'hdc', 'archive'):
+    def __init__(self, case, source, cnn=None, *, closed=False, capacity=1.):
+        if case not in EXPERIMENTS or source not in ('sim','hdc','archive'):
             raise ValueError('Kaynak seçimi')
+        if type(closed) is not bool or not isinstance(capacity,(float,int)) or not 0 <= capacity <= 2:
+            raise ValueError('Pompa ayarı')
+        if case in ('sensor','doygun') and source!='sim':
+            raise ValueError('Bu deney yalnızca yapay ortamla çalışır')
         self.case, self.source = case, source
         self.step = -1
         self.air = Climate(cnn) if source != 'hdc' else None
@@ -217,11 +237,30 @@ class Scenario:
         self.pump = Pump()
         self.value = None
         self.camera = Camera()
+        self.advice = Conditional()
+        self.level = 3.2
+        self.closed, self.capacity = closed, float(capacity)
+        self.last_image = None
+        self.peak = self.level
+        self.saturated = False
+        self.discharged = 0.
 
     def tick(self, model, live=None):
         self.step += 1
         t, sec = self.step/5, self.step//5
-        image = pixels(self.case, t)
+        truth = self.level
+        started = time.perf_counter()
+        if self.case in FROZEN and 10 < t < 20:
+            image = self.last_image
+        elif self.case == 'kamera' and 6 <= t < 19:
+            image = None
+        elif self.closed or self.case in ('donma_baskin','donma_dur'):
+            image = render_water(self.case,t,truth)
+        else:
+            # Retain original open-loop input, including injectable faults.
+            image = pixels(self.case,t)
+        self.last_image = image
+        generated = time.perf_counter()
         if image is None:
             self.camera = Camera()
         frozen = image is not None and self.camera.frozen(image, t)
@@ -230,13 +269,36 @@ class Scenario:
         water = self.watcher.update(t, *obs)
         if image is None or frozen:
             water.update(cm=None, state='unseen', eta=None, note=obs[2])
-        pump = self.pump.update(water, 12)
+        hint = self.advice.update(t, water['cm'], 12, self.camera.since if frozen else None)
+        pump = self.pump.update(water,12)
+        flow = FLOW.get(self.case,0.) if t>=3 else 0.
+        if self.case=='donma_dur' and t>=10:
+            flow = 0.
+        drain = self.capacity if self.closed and pump['durum']=='çalışıyor' else 0.
+        # Model tank cross-section 200/3 cm² gives 4 L/min at 1 cm/s.
+        if self.closed:
+            pump['litre'] = round(self.discharged,3)
+            self.discharged += drain*.2/15
+        self.peak = max(self.peak,truth)
+        ceiling = 15.5 if self.closed or self.case in ('donma_baskin','donma_dur') else 14.
+        self.level = min(ceiling,max(0.,truth+.2*(flow-drain)))
+        self.saturated |= truth >= ceiling
         if self.source == 'hdc':
             self.value = live.get(time.monotonic()) if live else None
         elif self.step % 5 == 0:
             sample = archive()[sec] if self.source == 'archive' else climate_input(self.case, sec)
-            self.value = self.air.add(sample, self.source)
-        return dict(t=t, water={k:water.get(k) for k in ('cm','eta','state','note')},
-                    pump=pump, air=self.value, engine=model.mode, input=image is not None and not frozen,
-                    risk=assess(water, self.value,
-                                ('yapay', {'sim':'yapay','archive':'kayit','hdc':'canli'}[self.source])))
+            if sample is None:
+                if self.value is not None:
+                    self.air = Climate(self.air.tracker.cnn)
+                self.value = None
+            else:
+                self.value = self.air.add(sample, self.source)
+        risk = assess(water,self.value,('yapay',{'sim':'yapay','archive':'kayit','hdc':'canli'}[self.source]))
+        view = {k:water.get(k) for k in ('cm','eta','state','note')}
+        view.update(conditional=hint, true_cm=round(truth,4),
+                    error_cm=None if water['cm'] is None else round(abs(truth-water['cm']),4))
+        return dict(t=t,water=view,pump=pump,air=self.value,engine=model.mode,
+                    input=image is not None and not frozen,risk=risk,
+                    sim=dict(closed=self.closed,capacity=self.capacity,flow=flow,drain=drain,
+                             peak_cm=round(self.peak,4),capped=self.saturated),
+                    render_ms=round((generated-started)*1000,5))

@@ -1,4 +1,4 @@
-# Bahrirota AQUA V7.2
+# Bahrirota AQUA V7.3
 
 **bahriyazılım** · T3 Gemstone Challenge 1 · Edge AI
 
@@ -10,29 +10,29 @@ Kontrollü üç dolumda ilk ön uyarı, cetveldeki yaklaşık geçişten **7–1
 
 **Kartın kendi HDC2010 sensörüyle sıcaklık ve bağıl nemi canlı izliyoruz.** Aynı anda kayıtlı su görüntüsünü O1'de işliyoruz. İki kaynak ayrı. Su seviyesini boş kap görüntüsüyle karşılaştıran ağ ve optik takip birlikte hesaplıyor. Sensör modeli 30 saniye sonrasını tahmin ediyor. Sanal fan ve pompa ölçümleri kullanıyor.
 
-| [19 Aralık O1-11 deneyi](docs/v72/README.md) | Sonuç | Kapsam |
+| [V7.3 · 19 Aralık O1-11](docs/v73/README.md) | Sonuç | Kapsam |
 |---|---|---|
-| [Resmî betik](docs/v72/sonuc.json) | ±0,5 cm içinde 430/430, MAE 0,0812 cm | 500 yapay kare, 500 doğrulanmış TIDL8 çağrısı |
-| [Kayıtlı A3K ve canlı sensör](docs/v72/tidl.json) | 330/349 okuma, 42/42 etiket, MAE 0,1135 cm | Tek gerçek dolum, 10 kuru referans karesi |
+| [Resmî değerlendirme betiği](docs/v73/sonuc.json) | 430/430 görünür kare ±0,5 cm içinde, MAE 0,0812 cm | 500 yapay kare, 35,00 FPS, 500 doğrulanmış TIDL8 çağrısı |
+| [A3K ve eşzamanlı HDC2010](docs/v73/a3k.json) | 330/349 okuma, 42/42 etiket, MAE 0,1135 cm | Kayıtlı tek dolum, 71 canlı sensör örneği |
+| [Pompanın etkisi](docs/v73/debi-tidl8.json) | Tahliye yokken 15,50 cm üst sınırına ulaşıldı. 1 cm/sn tahliyede tepe 12,27 cm oldu | Aynı sanal tank, dört kapasite |
+| [Görüntü donduğunda](docs/v73/lab-tidl8.json) | Dolum sürerse kesin alarm 6,4 sn gecikti. Durursa pompa çalışmadı | İki senaryoda da 12. saniyede koşullu uyarı |
 | [Ağın ek katkısı](docs/v71/cift.json) | 0,1289 → 0,1137 cm MAE | Aynı takipte sabit −24 ve gerçek ağ çıktısı, CPU |
-| [CPU ve TIDL8](docs/v72/README.md) | 44,66 → 33,27 ms | İkişer turdaki ortanca işlem sürelerinin ortalaması |
-| Canlı HDC2010 eşzamanlı testi | 284 ölçüm, 167 sonuçlanmış tahmin | Son ölçüme göre sıcaklık hatası %4,8 düştü, nem hatası %11,6 arttı |
 
-[Ayrı üç dakikalık HDC2010 testi](docs/v72/sensor.json) 180 geçerli ölçüm ve 141 tahmin hedefi içerir. İki ısınma olayına da 2 saniye önce uyarı verildi. Kartın kaydettiği tahminler Mac üzerinde aynı hassasiyetle yeniden üretildi.
+**30 saniye sonraki sıcaklık ve nemi tahmin edebiliyor muyuz?** [Yeni üç dakikalık kayıtta](docs/v73/stats.json) 141 hedefte son ölçümü korumaya göre sıcaklık hatası %7,3, nem hatası %20,2 azaldı. İki farkın da yaklaşık %95 aralığı sıfırı içeriyor. 180 ölçümün tamamı eğitim aralığının dışındaydı. [V7.2 eşzamanlı deneyinde](docs/v72/README.md) nem hatası %11,6 artmıştı. Panel eğitim aralığından çıkıldığını gösteriyor. Nem tahminini pompa kararında kullanmıyoruz.
 
-**Nerede zorlanıyoruz?** Benekli kapta kuru referans olmadan standart yol güvenilir ölçüm üretemiyor. A3K tasarım sırasında kullanıldı. Gözlenen kazanımlar tekne üzerindeki bağımsız bir testle henüz doğrulanmadı. Nem tahmini deneyseldir. [Ölçümler, ham veriler ve sınırlar](docs/v72/README.md) · [Yayımlanmış su demosu](https://youtu.be/VI6B2zKe2Qo)
+**Nerede zorlanıyoruz?** Benekli kapta kuru referans olmadan standart yol güvenilir ölçüm üretemiyor. A3K tasarım sırasında kullanıldı. Gözlenen kazanımlar tekne üzerindeki bağımsız bir testle henüz doğrulanmadı. Nem tahmini deneyseldir. [Ölçümler, ham veriler ve sınırlar](docs/v73/README.md) · [Yayımlanmış su demosu](https://youtu.be/VI6B2zKe2Qo)
 
 ### Jüri için hızlı tekrar
 
 Python 3.11 ve [yerel bağımlılıklar](requirements-mac.txt) ile takım dizininde çalıştırın.
 
 ```bash
-python3 -B training/kanit72.py
+python3 -B training/kanit73.py
 python3 -B -m unittest discover -s tests
 python3 -B src/server.py --open --ida
 ```
 
-İlk komut, A3K üzerinde CPU çıkarımını ve yeni sensör ölçümlerinin tahminini tekrarlar. [Kartta canlı deney adımları](docs/v72/README.md) · [3D İDA ve veri kaynakları](docs/v7/README.md) · [Kamera donması ve ısınma uyarıları](docs/v71/README.md) · [Önceki üç dolum](docs/v6/README.md) · [Çift görüntü ağı](docs/cift/README.md)
+İlk komut A3K, sekiz senaryo, dört tahliye ayarı ve sensör tahminlerini CPU üzerinde tekrarlar. Kartta alınan TIDL8 kayıtlarını da denetler. [Kartta canlı deney adımları](docs/v73/README.md) · [3D İDA ve veri kaynakları](docs/v7/README.md) · [Kamera donması ve ısınma uyarıları](docs/v71/README.md) · [Önceki üç dolum](docs/v6/README.md) · [Çift görüntü ağı](docs/cift/README.md)
 
 3D İDA panelinde su simülasyondur. Ortam verisi simülasyon, geçmiş kayıt veya canlı sensörden seçilebilir. Kamera donması senaryosunda iki saniye değişmeyen görüntü geçersiz sayılır. Sensör kesintisinde eksik değerler yapay veriyle doldurulmaz. Panel fiziksel komut göndermez.
 
@@ -171,7 +171,7 @@ V5.6 paneli, V5.5 standart ölçüm kodunu ve ağı değiştirmedi. O1-03 üzeri
 
 ## Demo videosu
 
-Aşağıdaki bağlantı önceki B1 su sürümüne aittir. Yeni O1-11 deneyinin [çalıştırma adımları ve kayıtları](docs/v72/README.md) ayrıca sunulmuştur.
+Aşağıdaki bağlantı önceki B1 su sürümüne aittir. Yeni O1-11 deneyinin [çalıştırma adımları ve kayıtları](docs/v73/README.md) ayrıca sunulmuştur.
 
 [YouTube üzerinde demoyu izle](https://www.youtube.com/watch?v=VI6B2zKe2Qo)
 
@@ -179,7 +179,7 @@ Aşağıdaki bağlantı önceki B1 su sürümüne aittir. Yeni O1-11 deneyinin [
 
 ## Bu yarışmadaki katkı
 
-AQUA bu yarışma için geliştirildi. Takım sentetik veri üreticisini, AQUA-Net modelini, referanslı seviye takibini, paneli ve ölçüm araçlarını hazırladı. ONNX ağı O1’e taşındı ve TIDL8 için derlendi. Önceki sıcaklık çalışmasının ölçümleri kullanılmadı.
+AQUA bu yarışma için geliştirildi. Takım sentetik veri üreticisini, AQUA-Net modelini, referanslı seviye takibini, paneli ve ölçüm araçlarını hazırladı. ONNX ağı O1’e taşındı ve TIDL8 için derlendi. Ortam tahmininin [eğitim ve doğrulama dizilerini](training/iklim7/) yeni [O1 ölçümlerinden](docs/v73/sensor.jsonl) ayrı sunuyoruz.
 
 ## Kullanılan yapay zekâ araçları
 

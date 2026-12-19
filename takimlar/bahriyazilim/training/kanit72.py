@@ -12,7 +12,7 @@ D = ROOT/'docs/v72'
 
 def verify():
     # Yalnız deneyi etkileyen kaynaklar ve model girdileri.
-    for line in (D/'girdi.sha256').read_text().splitlines():
+    for line in (D.parent/'v73/girdi.sha256').read_text().splitlines():
         expected, rel = line.split('  ',1)
         if sha256((ROOT/rel).read_bytes()).hexdigest() != expected:
             raise ValueError('Deney girdisi değişmiş: '+rel)

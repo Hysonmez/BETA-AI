@@ -1,12 +1,17 @@
 <!doctype html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bahrirota AQUA · İDA Laboratuvarı</title><link rel="stylesheet" href="/ida.css"></head>
 <body><main>
-<header><div class="logo"><svg viewBox="0 0 46 40" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M4 23l19-19 19 19M3 29l10-4 10 4 10-4 10 4M3 36l10-4 10 4 10-4 10 4"/></svg>BAHRİROTA <em>AQUA</em><span>V7.2</span></div><a href="/">Kamera ve video ↗</a></header>
+<header><div class="logo"><svg viewBox="0 0 46 40" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M4 23l19-19 19 19M3 29l10-4 10 4 10-4 10 4M3 36l10-4 10 4 10-4 10 4"/></svg>BAHRİROTA <em>AQUA</em><span>V7.3</span></div><a href="/">Kamera ve video ↗</a></header>
 <section class="heading"><div><small>İNSANSIZ DENİZ ARACI</small><h1>İzleme ve simülasyon</h1></div>
 <div class="toolbar">
-<label>Senaryo<select id="case"><option value="seyir">Normal seyir</option><option value="sizinti">Yavaş sızıntı</option><option value="baskin">Ani su baskını</option><option value="sicak">Soğutma arızası</option><option value="nem">Nem artışı</option><option value="dalga">Dalgalı deniz</option><option value="kamera">Kamera kesintisi</option><option value="donma">Kamera donması</option><option value="birlikte" selected>Çoklu risk</option></select></label>
+<label>Senaryo<select id="case"><option value="seyir">Normal seyir</option><option value="sizinti">Yavaş sızıntı</option><option value="baskin">Ani su baskını</option><option value="sicak">Soğutma arızası</option><option value="nem">Nem artışı</option><option value="dalga">Dalgalı deniz</option><option value="kamera">Kamera kesintisi</option><option value="donma">Kamera donması</option><option value="donma_baskin">Donma · Dolum sürüyor</option><option value="donma_dur">Donma · Dolum duruyor</option><option value="sensor">Sensör kopması</option><option value="doygun">Doyuma yakın hava</option><option value="birlikte" selected>Çoklu risk</option></select></label>
 <label>Ortam verisi<select id="source"><option value="sim">Simülasyon</option><option value="archive">O1 kaydı · 600 sn</option><option value="hdc" disabled>HDC2010 · Bağlı değil</option></select></label>
 <button id="reset" title="Başa dön" aria-label="Başa dön">↺</button><button id="play">▶ Başlat</button></div></section>
+<section class="controls">
+<label>Su modeli<select id="loop"><option value="closed">Kapalı çevrim</option><option value="open">Sabit giriş · pompa etkisiz</option></select></label>
+<label>Tahliye hızı<select id="capacity"><option value="0">0,0 cm/sn · Arıza</option><option value="0.4">0,4 cm/sn</option><option value="1" selected>1,0 cm/sn</option><option value="1.6">1,6 cm/sn</option></select></label>
+<div id="balance">Giriş ve tahliye bekleniyor</div><span id="peak">Tepe ölçülmedi</span>
+</section>
 <div class="body">
 <section class="scene">
 <div class="tag"><span class="dot"></span><b>İDA 01</b><span> / </span><span id="kind">Kesit görünümü</span></div><span id="clock">00:00.0</span>
@@ -15,16 +20,16 @@
 <div class="orient"><button id="top" aria-label="Üstten bak">Üstten</button><button id="home">3D</button></div>
 </section>
 <aside>
-<section class="alert" role="status"><small>ORTAK DEĞERLENDİRME</small> <strong id="missing" hidden></strong><h2 id="verdict">Veri bekleniyor</h2><div id="why">Başlat ile deneyi çalıştır.</div></section>
+<section class="alert" role="status"><small>ORTAK DEĞERLENDİRME</small> <strong id="missing" hidden></strong><h2 id="verdict">Veri bekleniyor</h2><div id="hint73" hidden></div><div id="why">Başlat ile deneyi çalıştır.</div></section>
 <section class="action"><div><b>Sanal pompa</b><p>12 cm / 11 cm</p></div><strong id="pump">—</strong></section>
 <section class="action"><div><b>Sanal fan</b><p>42 °C / 40 °C</p></div><strong id="fan">—</strong></section>
 <div class="note" id="origin">Su görüntüsü ve ortam simülasyondur. Fiziksel komut gönderilmez.</div>
 </aside></div>
 <section class="gauges">
-<article><small>SİNTİNE SUYU</small><div class="value"><b id="level">—</b> cm</div><canvas id="water"></canvas><div id="eta">Eşik 12 cm</div></article>
-<article><small>ORTAM SICAKLIĞI</small><div class="value"><b id="temp">—</b> °C</div><canvas id="therm"></canvas><div id="tp">30 sn sonrası bekleniyor</div></article>
-<article><small>BAĞIL NEM</small><div class="value"><b id="rh">—</b> %</div><canvas id="wet"></canvas><div id="hp">30 sn sonrası bekleniyor</div></article>
+<article><small>SİNTİNE SUYU</small><div class="value"><b id="level">—</b> cm</div><canvas id="water"></canvas><div id="eta">Eşik 12 cm</div><div id="truth"></div></article>
+<article><small>ORTAM SICAKLIĞI</small><div class="value"><b id="temp">—</b> °C</div><canvas id="therm"></canvas><div id="tp">30 sn sonrası bekleniyor</div><div id="dew"></div></article>
+<article><small>BAĞIL NEM</small><div class="value"><b id="rh">—</b> %</div><canvas id="wet"></canvas><div id="hp">30 sn sonrası bekleniyor</div><div id="gap"></div></article>
 </section>
-<section class="bottom"><div><small>ORTAM MODELİ</small><h3 id="story">Ölçüm birikiyor</h3><div id="err">30 sn tahmini için en az 10 ölçüm gerekir.</div></div><button id="save" disabled>Verileri indir ↓</button></section>
+<section class="bottom"><div><small>ORTAM MODELİ</small><div id="range73" hidden></div><h3 id="story">Ölçüm birikiyor</h3><div id="err">30 sn tahmini için en az 10 ölçüm gerekir.</div></div><button id="save" disabled>Verileri indir ↓</button></section>
 <footer><span id="engine">Su · AQUA-Net &nbsp; / &nbsp; Ortam · ONNX CPU</span><span>Deneysel prototip · Eşikler laboratuvar içindir.</span></footer>
 </main><script src="/tekne.js"></script><script src="/ida.js"></script></body></html>

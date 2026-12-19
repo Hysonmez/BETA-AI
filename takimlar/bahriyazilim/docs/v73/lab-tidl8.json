@@ -1,0 +1,278 @@
+{
+  "engine": "tidl8",
+  "seconds": 40,
+  "range_c_rh": {
+    "egitim": [
+      [
+        36.754608,
+        37.054214
+      ],
+      [
+        16.73584,
+        17.64679
+      ]
+    ],
+    "dogrulama": [
+      [
+        36.860352,
+        37.029037
+      ],
+      [
+        16.169739,
+        16.5802
+      ]
+    ],
+    "kalibrasyon420": [
+      [
+        36.865387,
+        37.102051
+      ],
+      [
+        15.951538,
+        16.680908
+      ]
+    ]
+  },
+  "trials": [
+    {
+      "case": "baskin",
+      "closed": false,
+      "capacity": 1.0,
+      "frames": 200,
+      "read": 200,
+      "mae_cm": 0.05912,
+      "peak_cm": 14.0,
+      "capped": true,
+      "cross_s": 14.0,
+      "alarm_s": 14.2,
+      "delay_s": 0.2,
+      "loss_s": null,
+      "conditional_s": null,
+      "missing_air_s": 0.0,
+      "pump_s": 25.8,
+      "blind_pump_frames": 0,
+      "invalid_as_normal": 0,
+      "render_ms": [
+        23.3838,
+        24.8549,
+        25.3144
+      ],
+      "processing_ms": [
+        18.5719,
+        36.1745,
+        44.2276
+      ],
+      "over200": 0
+    },
+    {
+      "case": "baskin",
+      "closed": true,
+      "capacity": 1.0,
+      "frames": 200,
+      "read": 200,
+      "mae_cm": 0.08511,
+      "peak_cm": 12.272,
+      "capped": false,
+      "cross_s": 14.0,
+      "alarm_s": 14.2,
+      "delay_s": 0.2,
+      "loss_s": null,
+      "conditional_s": null,
+      "missing_air_s": 0.0,
+      "pump_s": 21.0,
+      "blind_pump_frames": 0,
+      "invalid_as_normal": 0,
+      "render_ms": [
+        21.2228,
+        22.7411,
+        23.7233
+      ],
+      "processing_ms": [
+        19.0724,
+        36.806,
+        40.668
+      ],
+      "over200": 0
+    },
+    {
+      "case": "donma_baskin",
+      "closed": true,
+      "capacity": 1.0,
+      "frames": 200,
+      "read": 158,
+      "mae_cm": 0.10759,
+      "peak_cm": 15.5,
+      "capped": true,
+      "cross_s": 14.0,
+      "alarm_s": 20.4,
+      "delay_s": 6.4,
+      "loss_s": 12.0,
+      "conditional_s": 12.0,
+      "missing_air_s": 0.0,
+      "pump_s": 19.6,
+      "blind_pump_frames": 0,
+      "invalid_as_normal": 0,
+      "render_ms": [
+        20.7827,
+        26.0348,
+        26.8144
+      ],
+      "processing_ms": [
+        18.4895,
+        36.4795,
+        40.0461
+      ],
+      "over200": 0
+    },
+    {
+      "case": "donma_dur",
+      "closed": true,
+      "capacity": 1.0,
+      "frames": 200,
+      "read": 160,
+      "mae_cm": 0.04408,
+      "peak_cm": 8.87,
+      "capped": false,
+      "cross_s": null,
+      "alarm_s": null,
+      "delay_s": null,
+      "loss_s": 12.0,
+      "conditional_s": 12.0,
+      "missing_air_s": 0.0,
+      "pump_s": 0.0,
+      "blind_pump_frames": 0,
+      "invalid_as_normal": 0,
+      "render_ms": [
+        18.9796,
+        20.0299,
+        21.4771
+      ],
+      "processing_ms": [
+        18.9681,
+        36.8783,
+        41.1213
+      ],
+      "over200": 0
+    },
+    {
+      "case": "sensor",
+      "closed": true,
+      "capacity": 1.0,
+      "frames": 200,
+      "read": 200,
+      "mae_cm": 0.01246,
+      "peak_cm": 3.2,
+      "capped": false,
+      "cross_s": null,
+      "alarm_s": null,
+      "delay_s": null,
+      "loss_s": null,
+      "conditional_s": null,
+      "missing_air_s": 15.0,
+      "pump_s": 0.0,
+      "blind_pump_frames": 0,
+      "invalid_as_normal": 0,
+      "render_ms": [
+        14.2247,
+        14.9235,
+        15.873
+      ],
+      "processing_ms": [
+        20.5282,
+        33.6713,
+        35.7448
+      ],
+      "over200": 0
+    },
+    {
+      "case": "doygun",
+      "closed": true,
+      "capacity": 1.0,
+      "frames": 200,
+      "read": 200,
+      "mae_cm": 0.01246,
+      "peak_cm": 3.2,
+      "capped": false,
+      "cross_s": null,
+      "alarm_s": null,
+      "delay_s": null,
+      "loss_s": null,
+      "conditional_s": null,
+      "missing_air_s": 0.0,
+      "pump_s": 0.0,
+      "blind_pump_frames": 0,
+      "invalid_as_normal": 0,
+      "render_ms": [
+        14.0018,
+        14.3709,
+        14.8119
+      ],
+      "processing_ms": [
+        19.746,
+        38.7224,
+        39.8547
+      ],
+      "over200": 0
+    },
+    {
+      "case": "kamera",
+      "closed": true,
+      "capacity": 1.0,
+      "frames": 200,
+      "read": 135,
+      "mae_cm": 0.01233,
+      "peak_cm": 3.2,
+      "capped": false,
+      "cross_s": null,
+      "alarm_s": null,
+      "delay_s": null,
+      "loss_s": 6.0,
+      "conditional_s": null,
+      "missing_air_s": 0.0,
+      "pump_s": 0.0,
+      "blind_pump_frames": 0,
+      "invalid_as_normal": 0,
+      "render_ms": [
+        13.8259,
+        14.3493,
+        14.7447
+      ],
+      "processing_ms": [
+        18.6832,
+        37.1511,
+        38.6034
+      ],
+      "over200": 0
+    },
+    {
+      "case": "birlikte",
+      "closed": true,
+      "capacity": 1.0,
+      "frames": 200,
+      "read": 200,
+      "mae_cm": 0.08955,
+      "peak_cm": 12.216,
+      "capped": false,
+      "cross_s": 19.8,
+      "alarm_s": 19.8,
+      "delay_s": 0.0,
+      "loss_s": null,
+      "conditional_s": null,
+      "missing_air_s": 0.0,
+      "pump_s": 11.2,
+      "blind_pump_frames": 0,
+      "invalid_as_normal": 0,
+      "render_ms": [
+        20.897,
+        22.7901,
+        23.2323
+      ],
+      "processing_ms": [
+        19.4873,
+        36.9685,
+        40.2749
+      ],
+      "over200": 0
+    }
+  ]
+}
