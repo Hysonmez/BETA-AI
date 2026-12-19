@@ -2,7 +2,8 @@
 
 Beş bağımsız, salt okunur inceleme. Satırlar inceleme başlangıcındaki
 `f3c6958` sürümüne aittir. Ortak kontroller tek oturumda yapıldı.
-**Gerçek O1, 1 Hz, çevrimdışı jüri ve canlı hata ölçümleri bekleniyor.**
+Bu denetim kart ölçümünden önce yapıldı. Sonraki `62b952e` sürümünün
+[gerçek O1 provası ve çevrimdışı tekrarı](o1-sonuclar.md) ayrı raporlandı.
 
 1. **Zaman ve seçim** — `training/veri.py:67–70,114–130`,
    `training/README.md:21–45`, `bagimsiz.py:34–51,63–76`.
@@ -27,6 +28,8 @@ Beş bağımsız, salt okunur inceleme. Satırlar inceleme başlangıcındaki
    Bu geriye dönük bir gruptur. +30 kapsaması **%89,17**, nokta bazında
    **%90,35**, 30 noktanın birlikte kapsanması **%69,69**. Garanti yok.
    Tam test yeniden çalıştırılmadı; pencere bazında galibiyet kaydedilmemiş.
+   417 HDC2010 uyarısı, kartın tipik doğruluk koşullarının SHT35 kayıtlarına
+   varsayımsal uygulanmasından kaynaklanır. Uyarılı pencereler puana dahildir.
 
    **480 örnekte tekrar:** MAE sırasıyla 0,5567 / 0,6312 / 0,4940 / 0,2002.
    Üç basit yöntem bağımsız formülle kontrol edildi. Modelin P95'i 0,6564.
@@ -41,8 +44,8 @@ Beş bağımsız, salt okunur inceleme. Satırlar inceleme başlangıcındaki
    son nemin %48,2231–84,5258. **Yapay**, 60 sabit girdiyle +30:
    20 °C ve %60 → %60,0713 (+0,0713 puan); 36,7 °C ve %17 → %17,1011
    (+0,1011 puan). İlkinde yalnız iki yayılım sıfır olup eğitim dışında;
-   ikincide son seviyeler de dışarıda. İkinci koşul eski gözlemden alınmıştır,
-   güncel ölçüm yok. %17 fiziksel olarak mümkün. [TI §6.5](https://www.ti.com/document-viewer/HDC2010/datasheet/GUID-XXXXXXXX-SF0T-XXXX-XXXX-000000227336)
+   ikincide son seviyeler de dışarıda. İkinci yapay koşul için eski bir
+   gözlem kullanıldı. %17 fiziksel olarak mümkün. [TI §6.5](https://www.ti.com/document-viewer/HDC2010/datasheet/GUID-XXXXXXXX-SF0T-XXXX-XXXX-000000227336)
    yoğuşmasız 0–60 °C ve %20–80 RH için tipik ±2 puan belirtir.
    Sınırlar dahildir; uygulama sınırda da uyarır. Bu uyarı SHT35 dosyalarında
    varsayımsaldır. Düzeltme: cihaz ağacı kimliği, ölçek, ofset ve iki saat

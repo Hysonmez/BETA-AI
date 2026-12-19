@@ -27,10 +27,11 @@ süresidir; dosya açma ve puanlama hariç, 30 ufuk ve uyarılar dahil.
   iki kanalı sırayla okur. Okuma bitişinin hem monotonik hedefe hem de
   sistem saatindeki tam saniyeye sapması en çok 250 ms olabilir (tasarım
   kararı). Bu kontrol fiziksel örneğin yaşını, iki kanalın eşzamanlılığını
-  veya saat eşitlemesini kanıtlamaz. Kartın kurulu sürücüsü, IIO erişimi
-  ve gerçek 1 Hz kararlılığı **DOĞRULANMADI**.
+  veya saat eşitlemesini kanıtlamaz. [İlk O1 provasında](../docs/o1-sonuclar.md)
+  HDC2010 kimliği ve IIO erişimi doğrulandı. 899 okuma aralığı
+  0,9988–1,0012 s arasındaydı. Fiziksel dönüşüm hızı ayrıca ölçülmedi.
 
-## O1 provası — sonuç bekleniyor
+## O1 provası
 
 [Dört komut](../README.md#kurulum-ve-çalıştırma) yetkili kartın repo kökünde
 çalışır. Karttaki kopyada `takimlar/team1010/kart.py` bulunduğunu kontrol edin.
@@ -57,6 +58,22 @@ süresidir; dosya açma ve puanlama hariç, 30 ufuk ve uyarılar dahil.
    hatasından hesaplanır. Deneysel kapsama paydaları sırasıyla geçerli
    pencere sayısı, bunun 30 katı ve 30 noktanın birlikte sınandığı pencere
    sayısıdır. Uyarılı geçerli pencereler puandadır. On pencere bir ön provadır.
+
+## Hazır test ve yerel oynatma
+
+- Hazır teste ait `ozet.csv`, `team1010/durum.json` ve `team1010/cikti/`
+  altındaki `sonuc.json` ile `tahminler.csv` dosyalarını kontrol edin.
+  Çıkış 0, durum `basarili` ve 480 örnek beklenir. Prova ve hazır test
+  çıktılarını ayrı ayrı, depo dışında saklayın.
+- Bilgisayarda [önceden üretilen](../training/README.md) 90 satırlık
+  `oynat.csv` ile `py -B takimlar/team1010/demo.py --dosya "oynat.csv"`
+  çalışır. Dosya yolunu gerektiğinde değiştirin. `--hizli` beklemeyi atlar.
+  Bu mod `DOSYA OYNATMA` olarak görünür. `--yapay-test` yalnız işlev testi
+  içindir. İki mod da canlı gösterim için kullanılamaz.
+- [Windows şablon denetimi](../docs/denetim.md), birim testleri için
+  `py -B -m unittest discover -s takimlar/team1010` ve temiz commit'ten
+  yerel tekrar için `py -B takimlar/team1010/paket_kontrol.py`.
+  Tüm birim testleri masaüstü eğitim bağımlılıklarını gerektirir.
 
 ## Gerçek okuma kaybı
 

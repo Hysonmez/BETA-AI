@@ -25,7 +25,7 @@ ve belirtilen koşullarda tipik ±2 puan doğruluğa sahip. Kazanç sayısal ad�
 büyük, mutlak doğruluk ölçeğinden küçük. Aynı sensörün gelecekteki okumasını
 öngörmek, gerçek havanın nemini bu doğrulukta bildiğimizi göstermez.
 
-**DOĞRULANMADI:** kartta okuma, 1 Hz kararlılığı, sera performansı, forum üyeliği
-ve KYS başlığı. Tekrar: `py -B takimlar/team1010/egit.py` ve
-`py -B -m unittest discover -s takimlar/team1010`. Sonraki aşama: 1–30 s ve
-29 Aralık aralık kalibrasyonu. Bu belge ilk karar anını kaydeder.
+Bu belge yalnız ilk model seçimi anını kaydeder. Sonraki [O1 ölçümünde](o1-sonuclar.md)
+1 Hz okuma doğrulandı. Kartın çevresindeki 10 pencerede en düşük ortalama
+hatayı son ölçümü korumak verdi. Sera performansı ölçülmedi.
+[Güncel teslim durumu](teslim.md#teslim-kontrolü).

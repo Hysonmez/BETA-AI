@@ -1,78 +1,88 @@
-# Gösterim ve teslim taslağı
+# Kayıp Pencere | Canlı gösterim ve teslim
 
-## Tek çekim, yaklaşık 65–70 saniye
+## Çekimden önce
 
-Yalnız kart erişimi ve kayıt izni olduğunda: geniş bir terminalde yazı boyutunu
-artırın. Kişisel kullanıcı adı, bildirim, ağ adresi, komut geçmişi veya hesap
-bilgisi görünmesin. Terminal istemi de anonim olsun. [Ön kontrol, prova ve
-jüri çalışması](../README.md#kurulum-ve-çalıştırma) sonrasında
-`python3 -B takimlar/team1010/demo.py --canli` komutuyla
-önce 60 saniyeyi canlı toplayın. Ekranda CANLI, O1, HDC2010 ve HAZIR yazmasını,
-ölçüm ve saatin yenilenmesini bekleyin. Kesintisiz çekime bundan sonra geçilir.
-Kaynak DOSYA veya YAPAY TEST ise canlı demo yapılamaz.
+Yalnız yetkili O1 oturumunda ve kayıt izniyle çalışın. Bildirimler, hesap
+bilgileri, komut geçmişi ve bağlantı adresleri görünmesin. Yazıyı, sonuç
+satırları ve uyarılar aynı ekranda okunacak kadar büyütün. Karttaki proje
+kökünde tek komut:
 
-**0–15 s, canlı ekran:** “Team1010’un Kayıp Pencere projesi, kısa bir iletişim
-kesintisinde nemin nasıl değişebileceğini tahmin ediyor. Burada O1’in üzerindeki
-sensör kartın çevresini ölçüyor. Son bir dakikanın sıcaklık ve nem değerlerini
-canlı topladık.”
+```bash
+python3 -B takimlar/team1010/demo.py --canli
+```
 
-**15. saniye, Enter'a bir kez basın. 15–45 s:** “Önümüzdeki otuz saniyenin
-ölçümlerini modelden gizliyoruz. Sensör çalışmaya devam ediyor. Kart, son
-bir dakikadan otuz sabit tahmin üretti. Karşılaştırma için son değeri ve
-son otuz ölçümün doğrusal trendini de kaydettik. Aralıklar deneysel.
-Eğitim ve test farklı günlere ait. Bu canlı pencere eğitimde yok.
-Hesabın tamamı kartın işlemcisinde yapılıyor.”
+Kayıttan önce **60 ardışık gerçek okuma** biriksin. `CANLI`, `HDC2010`,
+`O1`, `60/60` ve `HAZIR` görünsün. `DOSYA OYNATMA` ve `YAPAY TEST` yalnız
+prova içindir. İlk hazır ekranda çekime başlayın. Enter anını önceden
+belirleyin; eğriye veya sonuca göre daha iyi bir pencere aramayın.
 
-**45–70 s, sonuç ekranı:** “Şimdi gerçek ölçümler açıldı. Üstteki eğri sensörden,
-alttaki tahminden geliyor. Otuzuncu saniyede modelin hatası …, son değerin
-hatası …, trendin hatası … yüzde puan. Bu denemede … daha yakın çıktı.
-Tek pencere genel başarıyı göstermez. Sistem seraya komut vermez.”
+## Tek çekim anlatımı (hedef 65–70 saniye)
 
-Boşlukları yalnız ekrandaki anlık sonuçla doldurun. Eşitlik varsa belirtin.
-Uyarı varsa okuyun. “Eğitim aralığı dışında” görülürse bu koşullarda
-güvenilirliğin doğrulanmadığını söyleyin. Gerçek okuma hatasında demo durur.
-Sonuç ekranından **kayıt bittikten sonra** Enter ile çıkın. Kayıt 30–90 s,
-kesintisiz, kurgusuz olmalı. Gerçek süre henüz ölçülmedi.
+**0–15 s · Canlı ekran**
+
+“Team1010, Kayıp Pencere. O1 üzerindeki HDC2010 sensörü kartın yakın
+çevresini ölçüyor. Sera koşullarını sınamıyoruz. Son bir dakikadır
+sıcaklık ve nemi her saniye kaydediyoruz.”
+
+**15. saniyede bir kez Enter · Geri sayım boyunca**
+
+“Sensör çalışmaya devam ediyor. Önümüzdeki otuz saniyenin ölçümlerini
+modelden gizliyoruz. Büyük sayı, otuz saniye sonrası için nem tahmini.
+Son ölçümü korursak ne olacağını ve son otuz ölçümün eğilimini de
+karşılaştırıyoruz. Üç tahmin şimdiden sabit. Hesap kartın işlemcisinde
+yapılıyor. Model yetiştirme odası verisiyle eğitildi. Bu canlı ölçümleri
+eğitimde görmedi.”
+
+**Yaklaşık 45–70 s · Sonuç açılınca**
+
+“Üstte gerçek ölçümler, altta modelin tahminleri var. Otuzuncu saniyede
+nem yüzde … çıktı. Mutlak hata modelde …, son değerde …, trendde …
+yüzde puan. Bu pencerede … en yakın sonucu verdi. Tek deneme genel
+başarıyı göstermez.”
+
+- Sayıları o anda ekrandan okuyun. Model kaybederse: **“Bu pencerede
+  [son ölçüm / trend] gerçek neme modelden daha yakındı.”** Eşitlik varsa
+  eşitliği belirtin. Ekran hassasiyeti yetmiyorsa kazanan ilan etmeyin.
+- Eğitim aralığı uyarısında “Bu koşullarda modelin güvenilirliği henüz
+  doğrulanmadı” deyin. Diğer uyarıları da görünür tutun. Okuma hatasında
+  demo durur; yarım kalan denemeyi başarılı saymayın.
+- Sonuç ekranını **çekim bittikten sonra** Enter ile kapatın. Çekim
+  kesintisiz ve kurgusuz olmalı. Süreler anlatım planıdır; video henüz yok.
 
 ## Jürinin sorabileceği üç soru
 
-1. **Son nemi korumak neden yetmiyor?** Değişim doğrusal kalmayabiliyor.
-   Ağaçlar geçmiş eğim ve sıcaklığa göre farklı düzeltmeler öğreniyor.
-   Bağımsız testte son değer 0,5992, trend 0,5041, model 0,2232 puan MAE
-   verdi. Çok kısa bir saniyelik boşlukta son değere göre fark yalnız
-   0,0104 puan. Her tekil kesintide kazanç beklenemez.
-2. **Gelecek bilgisi veya kolay örnek seçimi var mı?** Yayıncının satır
-   sırasından ürettiği nominal 1 Hz zamanlar önce bölündü. 90 s boşluk,
-   sabit ızgara ve ayrı kalibrasyon günü kullanıldı. Jüri tahmin süreci
-   yalnız 60 satırlık girdileri alıyor.
-   Her dördüncü test penceresini içeren alt kümede 0,2002 puan ölçüldü;
-   tam testin 0,2232 puanını da bu yüzden açıklıyoruz.
-3. **Sera ve O1 için ne kadar güvenilir?** Çalışma tek yetiştirme odasındaki
-   SHT35 verisiyle sınırlı. HDC2010 kartın ısısından ve farklı koşullardan
-   etkilenebilir. Yüksek değişimde P95 2,4182 puana çıkıyor. +30 kapsaması
-   testte %89,17. Sahada yeni bir ölçüm kampanyası gerekir. CPU tercihi
-   küçük ağaçlarla 1 Hz hedefinden geliyor; kartta süre ve kararlılık açık.
+1. **Hangi yöntem daha iyi?** SHT35'in ayrılmış iki gününde en düşük MAE
+   modeldeydi. [İlk HDC2010 provasında](o1-sonuclar.md) en düşük MAE son
+   değerdeydi. Model 10 pencerenin hepsinde yüksek tahmin verdi.
+2. **Test nasıl seçildi?** Tarihler pencere oluşturmadan ayrıldı. 480 girdi,
+   1.920 pencereden her dördüncüsüdür. Tahmin süreci yalnız 60 satırı okur.
+   Etiketler ayrı bir süreçte puanlanır.
+3. **Sensör gerçekten kesildi mi?** Bağlantı açıktı. Ölçümlerin saklanması
+   sayesinde hatayı hesaplayabildik. Fiilî kayıp için `kart.py --izle`
+   ayrı bir akıştır; kayıp saniyelerin gerçek değerleri bilinemez.
 
 ## Teslim kontrolü
 
-- [ ] Katılımcı, KYS başlığını ve gerekiyorsa konu değişikliği onayını,
-      tek takım kuralını, forum üyeliğini ve profil bağlantısını doğrulasın.
-- [ ] Yetki sonrası O1'de IIO, 1 Hz, saat, canlı çıkarım, referans ortamda
-      çevrimdışı jüri sonucu ve kayıtlar doğrulansın. Paylaşımlı kartta
-      imaj, overlay ve sistem paketleri değiştirilmesin.
-- [ ] Gerçek video çekilip uygun YouTube görünürlüğü seçilsin. Bağlantı
-      önce Türkçe README'ye girilsin; kişisel bilgi kontrolü yapılsın.
-- [ ] Kullanıcı onayından sonra fork üzerinden ana depoya PR açılsın.
-      Başvuru formundaki güncel alanlar ve teslim durumu ayrıca doğrulansın.
-      Şartname v1.3 s.3 ve s.6 ile [17 Aralık açıklaması](https://community.t3gemstone.org/t/1101/2)
-      birlikte kontrol edilsin. Son tarih:
-      [20 Aralık 2026, 23.59 TSİ](https://docs.t3gemstone.org/tr/competitions/t3-gemstone-challenge/edge-ai/evaluation).
-      İlk teslimin uzaktan ekran kaydı açıklaması final donanım şartını kaldırmaz.
+**[Son başvuru ve teslim: 20 Aralık 2026, 23.59 TSİ](https://docs.t3gemstone.org/tr/competitions/t3-gemstone-challenge/edge-ai/evaluation).**
+
+- [x] Katılımcı KYS takım ve başvuru bilgilerini güncellediğini bildirdi.
+      Bireysel katılım, danışman yok.
+- [x] `62b952e` ile gerçek O1'de 1 Hz prova ve resmî betikle çevrimdışı
+      CPU tekrarı yapıldı. Edge AI ortamı eksikti. Tam referans imaj
+      eşdeğerliği doğrulanmadı. Kod veya model değişirse yeniden ölçün.
+- [ ] Konu değişikliği onayını ve [zorunlu forum üyeliğini](https://github.com/t3gemstone/challenge-01)
+      doğrulayın. Formda profil bağlantısı isteniyorsa kontrol edin.
+- [ ] [Uzak O1 gösterimi](https://community.t3gemstone.org/t/1110/2) için
+      gerçek canlı çıktıyı tek çekimde kaydedin. 30–90 saniyelik videoyu
+      YouTube'a liste dışı veya herkese açık yükleyin. Aynı bağlantıyı
+      [README'ye](../README.md#demo-videosu) ve başvuru formuna ekleyin.
+- [ ] İzin sonrasında yalnız takım klasörünü fork'ta yayımlayın ve
+      [ana depoya PR açın](https://community.t3gemstone.org/t/1101/2).
+      Formdaki repo ve video bağlantılarını, ardından teslim durumunu doğrulayın.
+      Ham kayıtlar ve yerel kanıt arşivi paylaşım dışında kalmalı.
 
 **PR taslağı:** `Team1010 — Kayıp Pencere: kısa nem kesintilerinde otuz saniyelik tahmin`
 
-> Değişiklikler `takimlar/team1010/` ile sınırlıdır. Son 60 sıcaklık ve
-> bağıl nem çiftiyle 1–30 s tahmin üretilir. Ana metrik +30 s MAE, düşük
-> değer daha iyidir. Jüri kümesi zaman sırasıyla ayrılmış 480 örnek içerir.
-> Veri lisansı CC BY 4.0'dır. Gerçek kart ölçümü ve video bağlantısı teslim
-> öncesinde doğrulanacaktır.
+> Team1010, 60 sıcaklık ve nem çiftinden sonraki 30 saniyeyi O1 CPU'da
+> tahmin eder. Resmî betikle 480 hazır örnekte +30 s MAE 0,2002 puandı.
+> İlk HDC2010 provasında en düşük MAE son değerdeydi. Veri lisansı CC BY 4.0.
