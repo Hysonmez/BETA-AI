@@ -94,6 +94,19 @@ Video başına:
 | uav_000404 | 373 | 0,234 | 0,335 |
 | uav_000412 | 900 | 0,443 | 0,200 |
 
+**Hedef boyutuna göre** (test seti, hedefin görünür olduğu 5.093 kare; boy = kutunun uzun kenarı; `training/boy_analizi.py`). Dedektör sütunları: o karede hedefi IoU ≥ 0,5 ile örten bir tespit var mı. Takip sütunları: kartın kare kare kutularında IoU ≥ 0,5 olan karelerin oranı.
+
+| Hedef boyu | Kare | Dedektör, güven ≥ 0,3 | Dedektör, güven ≥ 0,5 | Takipçi tek başına | Sistem |
+|---|---|---|---|---|---|
+| < 8 px | 407 | %0,7 | %0,0 | %0,2 | %0,2 |
+| 8–16 px | 945 | %25,0 | %15,1 | %9,5 | %30,1 |
+| 16–32 px | 803 | %66,0 | %58,3 | %56,0 | %69,9 |
+| 32–64 px | 1.192 | %78,4 | %69,8 | %50,3 | %84,1 |
+| > 64 px | 1.746 | %42,5 | %39,1 | %35,2 | %43,0 |
+| Hepsi | 5.093 | %48,0 | %41,7 | %34,5 | %51,0 |
+
+8 px'in altındaki hedefler bulunamıyor. Büyük hedeflerde (> 64 px) dedektör zayıf: test setindeki büyük hedeflerin çoğu yerde duran ya da kadrajdan taşan araçlar, eğitim parçalarında az bulunan bir görünüş. Örnek kareler (yeşil gerçek kutu, sarı tespit): [docs/boy_ornekler.png](docs/boy_ornekler.png).
+
 **Hızlandırıcı / yalnız CPU.** Aynı hat hızlandırıcı kapalıyken (`--cpu`, dedektör onnxruntime ile A53'te) bir test videosunda (uav_000042) ölçüldü: dedektör parça başına 2.440 ms (C7x'te 34 ms, ~71 kat), modül çağrısı 17,1 sn (C7x'le 0,32 sn), sistem 0,57 FPS (C7x'le 12,8 FPS). Bu videoda AUC iki durumda da aynı (0,239). Takipçi her iki durumda da A53'te çalışır (kare başına ~42 ms). Jürinin betiğinin kartta yazdığı sonuç: [docs/kart_sonuc.json](docs/kart_sonuc.json).
 
 Bilgisayarda aynı test setinde, nicemlenmemiş (kayan noktalı) modelle sistem 0,362, takipçi tek başına 0,211 verdi; INT8 nicemlemenin sistem başarımına etkisi küçük (0,362 → 0,359).
