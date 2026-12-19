@@ -113,9 +113,16 @@ def isleyici_olustur(yayin):
 
         def do_GET(self):
             if self.path == "/":
-                sayfa = (b"<html><head><title>CorvusAI</title></head>"
-                         b"<body style='margin:0;background:#111'>"
-                         b"<img src='/yayin' style='display:block;margin:auto;max-width:100%;max-height:100vh'></body></html>")
+                # Goruntu ekrani doldurur (oran korunur); cift tiklama tam ekran ac/kapa.
+                sayfa = (b"<html><head><title>CorvusAI</title>"
+                         b"<meta name='viewport' content='width=device-width,initial-scale=1'>"
+                         b"<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}"
+                         b"img{display:block;width:100vw;height:100vh;object-fit:contain;cursor:zoom-in}</style></head>"
+                         b"<body><img id='g' src='/yayin' title='Tam ekran icin cift tiklayin'>"
+                         b"<script>document.getElementById('g').ondblclick=function(){"
+                         b"if(document.fullscreenElement){document.exitFullscreen();}"
+                         b"else{document.documentElement.requestFullscreen();}};</script>"
+                         b"</body></html>")
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.send_header("Content-Length", str(len(sayfa)))
