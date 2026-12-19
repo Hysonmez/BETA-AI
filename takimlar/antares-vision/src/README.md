@@ -6,6 +6,7 @@ internet bağlantısı kullanılmaz. Çalıştırma komutları ana [README](../R
 | Dosya | Görevi |
 |---|---|
 | `pipeline.py` | Uçtan uca uygulama: görüntü, klasör, video, akış ya da kamera → sis analizi → karolu tespit → ekran/dosya çıktısı |
+| `canli.py` | Kamera takılı kartta canlı tespit: tarayıcıdan izlenir, insan bulunan kareler `cikti/kayit/` içine yazılır |
 | `tespit.py` | ONNX modeliyle karolu tespit ve kopya kutu ayıklama; TIDL derleme çıktısı varsa hızlandırıcı, yoksa CPU |
 | `analiz.py` | Karenin sisli olup olmadığını ve sis yoğunluğunu ölçer |
 | `iyilestirme.py` | Fast DCP ile sis giderme |
