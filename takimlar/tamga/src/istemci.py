@@ -74,6 +74,7 @@ def main():
     ap.add_argument("--en", type=int, default=640, help="karta yollanan kare eni; oran korunur")
     ap.add_argument("--kalite", type=int, default=90, help="JPEG kalitesi; 70 küçük dronlarda başarıyı belirgin düşürüyor"); ap.add_argument("--havada", type=int, default=2, help="yanıtı beklenen en çok kare")
     ap.add_argument("--kaydet"); ap.add_argument("--kayit", help="kare başına JSON satırı"); ap.add_argument("--ekransiz", action="store_true")
+    ap.add_argument("--pencere", help="pencere boyu ve konumu: GENxYUK+X+Y (ör. 1600x1200+40+40)")
     a = ap.parse_args()
     h, p = a.adres.rsplit(":", 1); s = socket.create_connection((h, int(p)), 10); s.settimeout(30)
     s.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
@@ -114,6 +115,11 @@ def main():
                     vid, boy = cv2.VideoWriter(a.kaydet, cv2.VideoWriter_fourcc(*"mp4v"), 15, k.shape[1::-1]), k.shape
                 vid.write(k if k.shape == boy else cv2.resize(k, boy[1::-1]))
             if not a.ekransiz:
+                if a.pencere and not getattr(a, "_pencere_kuruldu", False):
+                    import re
+                    g, y, x0, y0 = map(int, re.match(r"(\d+)x(\d+)\+(-?\d+)\+(-?\d+)", a.pencere).groups())
+                    cv2.namedWindow("tamga - dron tespiti", cv2.WINDOW_NORMAL); cv2.resizeWindow("tamga - dron tespiti", g, y); cv2.moveWindow("tamga - dron tespiti", x0, y0)
+                    a._pencere_kuruldu = True
                 cv2.imshow("tamga - dron tespiti", k)
                 if cv2.waitKey(1) & 0xFF == ord("q"):
                     break
