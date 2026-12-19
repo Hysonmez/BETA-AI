@@ -1,6 +1,7 @@
 """Repo kökünden: py -B takimlar/team1010/egit.py"""
 
 import argparse
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -11,6 +12,7 @@ for degisken in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ[degisken] = "1"
 
 from training.deney import ilk_olcum, yukle
+from training.ufuklar import tam_egit
 from training.veri import dogrula, dosya_bul
 
 
@@ -22,6 +24,7 @@ def yaz(yol, icerik):
 def main():
     p = argparse.ArgumentParser(description="Kilitli teste dokunmadan +30 s katkısını ölç.")
     p.add_argument("--veri", help="processed-data.csv yolu")
+    p.add_argument("--tam", action="store_true", help="DEVAM ise 1–30 s modelini ve aralıkları hazırla")
     args = p.parse_args()
     yol = dosya_bul(args.veri)
     basla = perf_counter()
@@ -40,6 +43,15 @@ def main():
             if isinstance(v, dict):
                 print(f"  {k:12} MAE {v['mae']:.6f}  P95 {v['p95']:.6f}")
     print(f"\n{rapor['karar']} | {rapor['secim']} | Ayrıntılar: {cikti}")
+    if args.tam and rapor["karar"] == "DEVAM":
+        kal = yukle(yol, "kalibrasyon")
+        dosya = cikti / "nem.json"
+        tam = tam_egit(e, kal, d, rapor, model, dosya)
+        tam["sure_sn"] = round(perf_counter() - basla, 2)
+        tam["model_sha256"] = sha256(dosya.read_bytes()).hexdigest()
+        yaz(cikti / "dogrulama.json", tam)
+        print(f"1–30 s MAE: {tam['tum_mae']} | SHA256: {tam['model_sha256']}")
+        print("Model ve ölçüm dosyaları:", cikti)
 
 
 if __name__ == "__main__":

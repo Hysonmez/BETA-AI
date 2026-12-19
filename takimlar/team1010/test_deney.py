@@ -16,6 +16,8 @@ class DeneyTesti(unittest.TestCase):
         self.dizi = [(20.0, 10 + i / 10) for i in range(180)]
         self.olcum = [Olcum(i, temp, rh) for i, (temp, rh) in enumerate(self.dizi)]
         self.model = {"sabit": 0.5, "katsayi": [0.0] * 20}
+        self.paket = {"modeller": [self.model] * 30, "yari_genislik": [1] * 30,
+                      "min": [-100] * 20, "max": [100] * 20, "yayilim99": [30, 30]}
 
     def test_t59_t89_ve_ortusmeme(self):
         (i, g, y), (j, g2, _) = pencereler(self.dizi, 90)
@@ -68,16 +70,27 @@ class DeneyTesti(unittest.TestCase):
             dizi = self.olcum[:60]
             dizi[29] = Olcum(i, 20, 30)
             with self.assertRaises(ValueError):
-                sabitle(dizi, self.model)
+                sabitle(dizi, self.paket)
 
     def test_karsilastirma_yalniz_t30(self):
-        k = sabitle(self.olcum[:60], self.model)
+        k = sabitle(self.olcum[:60], self.paket)
         self.assertEqual((k.t, k.son), (59, 15.9))
         with self.assertRaises(ValueError):
             k.karsilastir(self.olcum[88])
         a, b = k.karsilastir(self.olcum[89])
         self.assertAlmostEqual(a, 2.5)
         self.assertAlmostEqual(b, 3)
+
+    def test_sabit_egri_ve_vazgecme(self):
+        k = sabitle(self.olcum[:60], self.paket)
+        self.olcum[60:] = []
+        self.assertEqual(len(k.egri), 30)
+        self.assertIsNone(k.deger(59))
+        self.assertAlmostEqual(k.deger(60), 16.4)
+        self.assertEqual(k.deger(89), k.rh30)
+        self.assertIsNone(k.deger(90))
+        self.assertTrue(k.uyarilar)
+        self.assertAlmostEqual(k.araliklar[29][1] - k.araliklar[29][0], 2)
 
     def test_bolumlerin_sonunda_90_saniye_bosluk(self):
         self.assertEqual(TEST, date(2020, 1, 1))

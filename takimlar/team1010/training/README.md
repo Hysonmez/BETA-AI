@@ -43,3 +43,26 @@ interpolasyon görünmüyor. `time`, başlangıca satır başına bir saniye ekl
    Seçim ve test verisinden aralık öğrenme. Dondurmadan sonra kilitli iki günü
    bir kez değerlendir. Jüri alt kümesi her gün gece yarısından başlayıp
    360 saniyede bir (her dördüncü pencere, en çok 480). Başarıya göre eleme yok.
+
+## Yeniden eğitim
+
+Windows'ta repo kökünde `py -B takimlar/team1010/egit.py --tam`. İlk karar için
+`--tam` seçeneğini çıkarın. Dosya İndirilenler'de veya komutun çalıştığı yerde
+aranır; başka bir konum için `--veri "dosya yolu"` ekleyin. Betik ağı kullanmaz.
+Yeni masaüstü ortamında Python 3.15.1 ve buradaki `requirements.txt` sürümleriyle
+çalışın (`py -m pip install -r takimlar/team1010/training/requirements.txt`).
+Kartta bu bağımlılıklara gerek yoktur.
+
+Eğitimden alınan 20 özellik: sıcaklık ve RH için ayrı ayrı son değer, son
+10 ortalamadan sapma, 5/15/30/59 s fark, 10/30/60 örnekte eğim, 60 örnekte
+en büyük ile en küçük arasındaki fark. Ridge α=100; veriyi yalnız eğitim
+ortalaması ve standart sapmasıyla dönüştürür. Ağaçlar: 96 adım, en çok 15 yaprak,
+yaprakta en az 80 örnek, öğrenme oranı 0,09, tohum 1010, erken durdurma yok.
+Her ufuk için kendi fark hedefi vardır; hiçbir tahmin sonraki girişe eklenmez.
+
+`karar.json`, `model30.json` ve tam çalışmada `nem.json`, `dogrulama.json`
+ekrana yazılan ayrı bir geçici klasöre çıkar. Depodaki modeli değiştirmez.
+`dogrulama.json` her saniyenin üç basit yöntemle kıyasını, kapsama ve
+genişliklerini içerir. Kaydedilen modeli yeniden açıp bütün doğrulama
+çıktılarıyla karşılaştırır. Zaman bağımlılığı ve tek oda nedeniyle %90
+hedefi, yeni bir sensörde kapsama garantisi sağlamaz.

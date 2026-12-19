@@ -30,16 +30,20 @@ class Kume:
 
 def yukle(yol, ad):
     sayac = Counter(eksik_saniye=0, aday=0, kullanilan=0)
+    return matris(bolum(yol, ad, sayac), sayac, ad == "egitim")
+
+
+def matris(kayitlar, sayac, egitim=False):
     x, son, hedef, gun, gecmis = [], [], [], [], []
-    for tarih, _, g, y in bolum(yol, ad, sayac):
+    for tarih, _, g, y in kayitlar:
         x.append(ozellik(g))
         son.append(g[-1][1])
         hedef.append(y)
-        if ad != "egitim":
+        if not egitim:
             gun.append(tarih)
             gecmis.append(g)
     if not x:
-        raise ValueError(f"{ad} için tam pencere yok.")
+        raise ValueError("Tam pencere yok.")
     return Kume(np.array(x), np.array(son), np.array(hedef), np.array(gun), gecmis, dict(sayac))
 
 
