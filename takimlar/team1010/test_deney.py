@@ -8,6 +8,7 @@ import numpy as np
 from src.izleme import Olcum, sabitle
 from src.tahmin import basitler, cikar, ozellik
 from training.deney import goreli, karar, ozet
+from training.ufuklar import yaricap
 from training.veri import AYRIM, GUN, TEST, pencereler, sinirlar
 
 
@@ -97,6 +98,12 @@ class DeneyTesti(unittest.TestCase):
         for _, bitis in AYRIM.values():
             self.assertLessEqual(bitis, TEST)
             self.assertEqual(sinirlar(bitis - GUN, bitis)[1], 86400 - 90)
+
+    def test_ayri_ufuk_kalibrasyonu(self):
+        y = np.array([[i, 2*i] for i in range(1, 20)])
+        self.assertEqual(yaricap(y, np.zeros_like(y)), [18, 36])
+        with self.assertRaises(ValueError):
+            yaricap(y[:3], y[:3])
 
 
 if __name__ == "__main__":

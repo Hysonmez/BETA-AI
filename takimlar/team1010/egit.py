@@ -1,6 +1,7 @@
 """Repo kökünden: py -B takimlar/team1010/egit.py"""
 
 import argparse
+import csv
 from hashlib import sha256
 import json
 import os
@@ -11,9 +12,10 @@ from time import perf_counter
 for degisken in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
     os.environ[degisken] = "1"
 
+from src.kaynak import BASLIK
 from training.deney import ilk_olcum, yukle
 from training.ufuklar import tam_egit
-from training.veri import dogrula, dosya_bul
+from training.veri import AYRIM, dogrula, dosya_bul, gun_oku
 
 
 def yaz(yol, icerik):
@@ -50,6 +52,12 @@ def main():
         tam["sure_sn"] = round(perf_counter() - basla, 2)
         tam["model_sha256"] = sha256(dosya.read_bytes()).hexdigest()
         yaz(cikti / "dogrulama.json", tam)
+        # Önceden seçilmiş ilk doğrulama penceresi yalnız akış provası içindir.
+        _, _, gun = next(gun_oku(yol, *AYRIM["dogrulama"]))
+        with (cikti / "oynat.csv").open("x", encoding="utf-8", newline="") as f:
+            w = csv.writer(f, lineterminator="\n")
+            w.writerow(BASLIK)
+            w.writerows((i, *o) for i, o in enumerate(gun[:90]))
         print(f"1–30 s MAE: {tam['tum_mae']} | SHA256: {tam['model_sha256']}")
         print("Model ve ölçüm dosyaları:", cikti)
 

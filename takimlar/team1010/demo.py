@@ -1,0 +1,192 @@
+"""Kontrollü kesinti: yalnız t anında çıkarım; sonraki 30 okuma karşılaştırma için."""
+
+import argparse
+from collections import deque
+import csv
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from select import select
+import sys
+from time import sleep
+
+from src.izleme import Olcum, Okuyucu, paket_oku, sabitle
+from src.kaynak import Dosya, Hdc2010
+
+TSI = timezone(timedelta(hours=3))
+RAKAM = {
+    "0": "75557", "1": "26227", "2": "71747", "3": "71717", "4": "55711",
+    "5": "74717", "6": "74757", "7": "71111", "8": "75757", "9": "75717", ".": "00002",
+}
+
+
+class YapayTest:
+    kaynak = "YAPAY TEST • SENSÖR YOK"
+    kart = "birim testi"
+
+    def __init__(self):
+        self.an = iter(range(90))
+
+    def oku(self):
+        sn = next(self.an)
+        return Olcum(sn, 21.0, 60.0 + abs(sn % 40 - 20) / 20)
+
+
+def buyuk(rh):
+    sayi = f"{rh:.2f}"
+    return "\n".join("  " + "  ".join(
+        "".join("█" if int(RAKAM[c][i]) & bit else " " for bit in (4, 2, 1))
+        for c in sayi) for i in range(5))
+
+
+def cizgi(degerler, alt, ust):
+    return "".join("▁▂▃▄▅▆▇█"[round(7 * (v - alt) / (ust - alt)) if ust > alt else 3]
+                   for v in degerler)
+
+
+def saat(sn, canli):
+    if canli:
+        return datetime.fromtimestamp(sn, TSI).strftime("%H:%M:%S TSİ")
+    return f"{sn:03} s"
+
+
+def hata_metni(deger):
+    return "<0.0001" if 0 < deger < 0.0001 else f"{deger:.4f}"
+
+
+def ekrana(*satirlar):
+    if sys.stdout.isatty():
+        print("\033[2J\033[H\033[1m" + satirlar[0] + "\033[0m")
+    else:
+        print(satirlar[0])
+    print(*satirlar[1:], sep="\n", flush=True)
+
+
+def enter():
+    if not select([sys.stdin], [], [], 0)[0]:
+        return False
+    if not sys.stdin.readline():
+        raise EOFError("Terminal girişi kapandı.")
+    return True
+
+
+def gorunen(sabit, an, olcum=None):
+    """Kesinti anında gerçek değer iletme. Sonradan da tahmini ölçüm diye döndürme."""
+    if olcum is not None:
+        if olcum.saniye != an:
+            raise ValueError("Ölçüm saati uyuşmuyor.")
+        return "gerçek", olcum.rh
+    tahmin = sabit.deger(an)
+    return ("tahmin", tahmin) if tahmin is not None else ("bilinmiyor", None)
+
+
+def yaz(yol, kaynak, sabit, sakli):
+    """Yalnız deney sonunda ve kullanıcı çıktı yolu seçmişse yaz."""
+    with yol.open("x", encoding="utf-8", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["kaynak", "t", "saniye", "durum", "rh", "alt", "ust", "son_referans"])
+        durum = "yapay" if kaynak == YapayTest.kaynak else "gerçek"
+        w.writerow([kaynak, sabit.t, sabit.t, durum, sabit.son, "", "", ""])
+        for h in range(1, 31):
+            an = sabit.t + h
+            tur, v = gorunen(sabit, an)
+            w.writerow([kaynak, sabit.t, an, tur, v, *sabit.araliklar[h-1], sabit.son])
+            o = sakli.get(an)
+            w.writerow([kaynak, sabit.t, an, durum if o else "bilinmiyor",
+                        o.rh if o else "", "", "", ""])
+
+
+def demo(k: Okuyucu, paket, hizli=False, cikti=None):
+    canli = isinstance(k, Hdc2010)
+    baslik = f"KAYIP PENCERE  |  {k.kaynak}  |  {k.kart}"
+    gecmis = deque(maxlen=60)
+
+    def oku():
+        if not canli and not hizli:
+            sleep(1)
+        return k.oku()
+
+    while True:
+        o = oku()
+        if gecmis and o.saniye != gecmis[-1].saniye + 1:
+            raise ValueError("Ön veride boşluk veya yinelenen saniye; tahmin yok.")
+        gecmis.append(o)
+        hazir = len(gecmis) == 60
+        if not hizli:
+            ekrana(baslik, f"{saat(o.saniye, canli)}  |  {o.temp:.2f} °C  |  ÖLÇÜM %RH",
+                   buyuk(o.rh), f"Geçmiş: {len(gecmis)}/60 • 1 Hz",
+                   "HAZIR • 30 s kontrollü kesinti için ENTER" if hazir and canli
+                   else "Sıcaklık ve bağıl nem toplanıyor.")
+        if hazir and (not canli or enter()):
+            break
+
+    # Beklerken kayan geçmiş; Enter'dan sonra yalnız bu çağrı tahmin üretir.
+    s = sabitle(tuple(gecmis), paket)
+    alt, ust = s.araliklar[-1]
+    sabit = [
+        f"t: {saat(s.t, canli)}  |  SON ÖLÇÜM {s.son:.4f} %RH  •  {o.temp:.2f} °C",
+        f"t+30: {saat(s.t + 30, canli)}  |  SABİT TAHMİN {s.rh30:.4f} %RH",
+        buyuk(s.rh30),
+        f"Deneysel aralık {alt:.3f} – {ust:.3f}   |   Referans {s.son:.4f}",
+        *("UYARI • " + u for u in s.uyarilar),
+    ]
+    sakli = {}
+    try:
+        for h in range(1, 31):
+            if not hizli or h == 1:
+                ekrana(baslik, "KONTROLLÜ KESİNTİ  |  Sonraki okumalar karşılaştırma için saklı",
+                       *sabit, f"Kalan: {31-h:02} s  |  +{h:02} s TAHMİN {s.deger(s.t+h):.4f} %RH",
+                       "Karşılaştırma ve iki hata süre sonunda açılacak.")
+            gercek = oku()
+            if gercek.saniye != s.t + h:
+                raise ValueError("Karşılaştırma saati atlandı; yerine değer konulmadı.")
+            sakli[gercek.saniye] = gercek
+    finally:
+        if cikti:
+            yaz(cikti, k.kaynak, s, sakli)
+
+    model_hata, son_hata = s.karsilastir(gercek)
+    olculen = tuple(v.rh for v in sakli.values())
+    en_az, en_cok = min(olculen + s.egri), max(olculen + s.egri)
+    zaman = []
+    if canli:
+        zaman.append(f"Okuma aralığı {k.en_kisa:.3f}–{k.en_uzun:.3f} s"
+                     f"  |  En büyük saat sapması {k.en_buyuk_sapma*1000:.1f} ms")
+    tur = "YAPAY" if isinstance(k, YapayTest) else "GERÇEK"
+    ekrana(baslik, "KONTROLLÜ KESİNTİ BİTTİ • 30 karşılaştırma değeri açıldı", *sabit,
+           f"+30 {tur} ({k.kaynak})  {gercek.rh:.4f} %RH",
+           f"MODEL HATASI {hata_metni(model_hata)}   |   SON ÖLÇÜM HATASI {hata_metni(son_hata)} puan",
+           f"1–30 s  •  Ortak ölçek {en_az:.3f} – {en_cok:.3f} %RH",
+           f"{tur:<8}" + cizgi(olculen, en_az, en_cok),
+           "TAHMİN  " + cizgi(s.egri, en_az, en_cok),
+           "30 s aşılırsa yeni ölçüme kadar: BİLİNMİYOR", *zaman)
+    return s, sakli
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    grup = p.add_mutually_exclusive_group(required=True)
+    grup.add_argument("--canli", action="store_true", help="Yalnız O1 ve gerçek HDC2010")
+    grup.add_argument("--dosya", type=Path, help="90 ardışık satır: saniye,temp,rh")
+    grup.add_argument("--yapay-test", action="store_true", help="Sadece küçük işlev testi")
+    p.add_argument("--hizli", action="store_true", help="Dosyada/testte saniye bekleme")
+    p.add_argument("--cikti", type=Path, help="İsteğe bağlı yeni CSV; depo dışına yazın")
+    a = p.parse_args()
+    if a.canli and a.hizli:
+        p.error("Canlı okumada hızlandırma kapalı.")
+    takim = Path(__file__).resolve().parent
+    kok = takim.parents[1] if takim.parent.name == "takimlar" else takim
+    if a.cikti and (a.cikti.exists() or a.cikti.resolve().is_relative_to(kok)):
+        p.error("Depo dışında, mevcut olmayan bir CSV adı seçin.")
+    try:
+        paket = paket_oku()
+        if a.dosya:
+            with a.dosya.open(encoding="utf-8", newline="") as f:
+                demo(Dosya(f), paket, a.hizli, a.cikti)
+        else:
+            demo(Hdc2010() if a.canli else YapayTest(), paket, a.hizli, a.cikti)
+    except (OSError, ValueError, EOFError, csv.Error) as hata:
+        p.exit(1, f"HATA • BİLİNMİYOR: {hata}\nGeçerli karşılaştırma yok. Kaynak değiştirilmedi.\n")
+
+
+if __name__ == "__main__":
+    main()
