@@ -40,6 +40,18 @@ ZOR_NEGATIF_KAYNAKLARI = {"fsd50k", "own", "own_bg"}      # oversampled backgrou
 # Our USB mic on the O1 (kendi_veri_hazirla.py). hall_b is test/demo only and must never reach training.
 KENDI_MIC_KAYNAKLARI = {"own", "own_bg", "own_rerecord", "hall_a"}
 SADECE_TEST_KAYNAKLARI = {"hall_b"}
+# 18 Dec two-device sessions: source = <place>_<device>, e.g. icsalon_iphone / icsalon_dji (one source per device, so
+# --kaynak-denge balances per source AND per device). acikhava_* (outdoor) is test-only, never training/threshold.
+KENDI_MIC_ONEKLERI = ("icsalon_",)
+SADECE_TEST_ONEKLERI = ("acikhava",)
+
+
+def kendi_mic(kaynak: str) -> bool:
+    return kaynak in KENDI_MIC_KAYNAKLARI or kaynak.startswith(KENDI_MIC_ONEKLERI)
+
+
+def sadece_test(kaynak: str) -> bool:
+    return kaynak in SADECE_TEST_KAYNAKLARI or kaynak.startswith(SADECE_TEST_ONEKLERI)
 
 
 # ----------------------------------------------------------------------------- data
@@ -179,6 +191,50 @@ def mikrofon_transfer(rng, x: np.ndarray) -> np.ndarray:
     return np.fft.irfft(X * h * 10 ** (egim / 20.0), len(x)).astype(np.float32)
 
 
+def cihaz_tepkisi(rng, x: np.ndarray) -> np.ndarray:
+    """Stronger synthetic DEVICE response (stand-in for device-impulse-response augmentation; no freely licensed
+    device-IR set was used): random band limit (high-pass 40-600 Hz, low-pass 2.5-7.5 kHz, slopes 1-4), 2-5 random
+    peaks/notches (+-10 dB, Q 0.7-6), a broad tilt (+-4 dB/oct) and, rarely, a soft limiter (cheap-preamp
+    compression). Training only; features and the on-board graph are unchanged."""
+    X = np.fft.rfft(x)
+    f = np.maximum(np.fft.rfftfreq(len(x), 1.0 / ozellik.SR), 1.0)
+    lf = np.log2(f)
+    fh, fl = np.exp(rng.uniform(np.log(40), np.log(600))), rng.uniform(2500, 7500)
+    h_db = -10 * np.log10(1.0 + (fh / f) ** (2 * rng.integers(1, 5))) - 10 * np.log10(1.0 + (f / fl) ** (2 * rng.integers(1, 5)))
+    for _ in range(rng.integers(2, 6)):
+        fc = np.log2(rng.uniform(100, 6000))
+        bw = 1.0 / rng.uniform(0.7, 6.0)                       # bandwidth in octaves ~ 1/Q
+        h_db += rng.uniform(-10, 10) * np.exp(-0.5 * ((lf - fc) / bw) ** 2)
+    h_db += rng.uniform(-4, 4) * (lf - np.log2(1000.0))
+    h_db = np.clip(h_db, -40, 12)
+    y = np.fft.irfft(X * 10 ** (h_db / 20.0), len(x))
+    y = y * rms(x) / max(rms(y), 1e-9)
+    if rng.random() < 0.15:
+        k = rng.uniform(2, 8)
+        tepe = max(float(np.abs(y).max()), 1e-6)
+        y = np.tanh(k * y / tepe)
+        y = y * rms(x) / max(rms(y), 1e-9)
+    return y.astype(np.float32)
+
+
+def freq_mixstyle(xb: torch.Tensor, p: float, alfa: float = 0.3, eps: float = 1e-6) -> torch.Tensor:
+    """Freq-MixStyle (Schmid et al., DCASE 2022): per-sample, per-MEL-BIN statistics over time are mixed with those
+    of a random other sample in the batch (Beta(alfa, alfa)), for a random subset (prob p) of samples. Input
+    (B, 1, T=96, F=64) normalised log-mel. Removes device/channel colouring from what the network can rely on."""
+    if p <= 0:
+        return xb
+    B = xb.size(0)
+    mu = xb.mean(dim=2, keepdim=True)                          # (B,1,1,F)
+    sig = (xb.var(dim=2, keepdim=True) + eps).sqrt()
+    xn = (xb - mu) / sig
+    lam = torch.distributions.Beta(alfa, alfa).sample((B, 1, 1, 1)).to(xb.device)
+    perm = torch.randperm(B, device=xb.device)
+    mu2 = lam * mu + (1 - lam) * mu[perm]
+    sig2 = lam * sig + (1 - lam) * sig[perm]
+    uygula = (torch.rand(B, 1, 1, 1, device=xb.device) < p).float()
+    return uygula * (xn * sig2 + mu2) + (1 - uygula) * xb
+
+
 def perde_kaydir(rng, x: np.ndarray, en_fazla_yarim_ton: float = 1.0) -> np.ndarray:
     """Small pitch shift (+-1 semitone) by resampling with linear interpolation (also changes rotor rate/duration
     slightly, which is the variation we want)."""
@@ -204,8 +260,10 @@ class EgitimKumesi(Dataset):
     """Infinite-style sampler: index only seeds the RNG (deterministic, worker-independent)."""
 
     def __init__(self, drone: Havuz, arka: Havuz, norm, n_ornek: int, tohum: int, artirma: bool = True,
-                 kendi_arka: Havuz | None = None, kendi_karisim: float = 0.0, denge: dict | None = None):
+                 kendi_arka: Havuz | None = None, kendi_karisim: float = 0.0, denge: dict | None = None,
+                 cihaz_aug: float = 0.0):
         self.drone, self.arka, self.norm, self.n, self.tohum, self.artirma = drone, arka, norm, n_ornek, tohum, artirma
+        self.cihaz_aug = cihaz_aug        # prob. of the stronger device-response augmentation (0 = old behaviour)
         self.kendi_arka, self.kendi_karisim = kendi_arka, kendi_karisim   # our-mic backgrounds for noise mixing
         self.epok = 0
         # per-source balance (--kaynak-denge): choose the SOURCE first (weights = denge), then 50/50 drone/background
@@ -282,6 +340,8 @@ class EgitimKumesi(Dataset):
                 x = rastgele_eq(rng, x)
             if rng.random() < 0.3:
                 x = rastgele_rir(rng, x)
+            if self.cihaz_aug > 0 and rng.random() < self.cihaz_aug:
+                x = cihaz_tepkisi(rng, x)
             x = np.clip(x, -1.0, 1.0)
         return x.astype(np.float32), etiket
 
@@ -377,6 +437,11 @@ def main() -> int:
                          "with >= --esik-min-negatif negatives (also used for best-epoch selection)")
     ap.add_argument("--esik-min-negatif", type=int, default=100)
     ap.add_argument("--val-pencere", type=int, default=20, help="max fixed windows per val clip (test stays 20)")
+    ap.add_argument("--freq-mixstyle", type=float, default=0.0,
+                    help="probability per sample of Freq-MixStyle (training only; 0 = off, e.g. 0.6)")
+    ap.add_argument("--mixstyle-alfa", type=float, default=0.3)
+    ap.add_argument("--cihaz-aug", type=float, default=0.0,
+                    help="probability of the stronger synthetic device-response augmentation (0 = off, e.g. 0.5)")
     ap.add_argument("--kendi-karisim", type=float, default=0.5,
                     help="probability that the SNR-mixing background comes from our mic (if such clips exist)")
     args = ap.parse_args()
@@ -410,12 +475,12 @@ def main() -> int:
         for k in klipler:
             w.writerow([k.dosya, k.etiket, k.split, k.grup, k.kaynak])
 
-    sizinti = [k.dosya for k in klipler if k.kaynak in SADECE_TEST_KAYNAKLARI and k.split != "test"]
+    sizinti = [k.dosya for k in klipler if sadece_test(k.kaynak) and k.split != "test"]
     if sizinti:
-        raise ValueError(f"test-only sources (hall B) outside the test split: {sizinti[:3]}")
+        raise ValueError(f"test-only sources (hall B / acikhava) outside the test split: {sizinti[:3]}")
     if args.asama == 1:
         # stage 1 = zero-shot model: public data only; our-mic clips may be EVALUATED (val/test) but never trained on
-        kendi_egitim = [k.dosya for k in klipler if k.split == "train" and k.kaynak in KENDI_MIC_KAYNAKLARI]
+        kendi_egitim = [k.dosya for k in klipler if k.split == "train" and kendi_mic(k.kaynak)]
         if kendi_egitim:
             raise ValueError(f"stage 1 must not train on our-mic data ({len(kendi_egitim)} clips, e.g. {kendi_egitim[0]})")
     elif not args.baslangic:
@@ -436,12 +501,13 @@ def main() -> int:
         if any(":" in a for a in ek_agirlik):
             raise ValueError("--kaynak-denge takes plain per-source weights (label balance is fixed at 50/50 per source)")
         denge = {s: ek_agirlik.get(s, 1.0) for s in {k.kaynak for k in tr}}
-    kendi_arka = [k for k in tr_a if k.kaynak in KENDI_MIC_KAYNAKLARI]
+    kendi_arka = [k for k in tr_a if kendi_mic(k.kaynak)]
     log(f"[veri] stage {args.asama}; source weights drone {drone_agirlik} background {arka_agirlik}; "
         f"our-mic backgrounds for mixing: {len(kendi_arka)} clips (p={args.kendi_karisim})")
     kume = EgitimKumesi(Havuz(tr_d, drone_agirlik, args.klip_tavan_s), Havuz(tr_a, arka_agirlik, args.klip_tavan_s), None,
                         args.ornek_epok, args.tohum, kendi_arka=Havuz(kendi_arka, None, args.klip_tavan_s) if kendi_arka else None,
-                        kendi_karisim=args.kendi_karisim, denge=denge)
+                        kendi_karisim=args.kendi_karisim, denge=denge, cihaz_aug=args.cihaz_aug)
+    log(f"[artirma] freq-mixstyle p={args.freq_mixstyle} alfa={args.mixstyle_alfa}; device-response aug p={args.cihaz_aug}")
     log(f"[veri] sampling {'per-source balanced' if denge else 'label-first'}; clip cap {args.klip_tavan_s} s; "
         f"expected training share per source:label {kume.etiket_paylari()}")
 
@@ -508,6 +574,7 @@ def main() -> int:
         for xb, yb in yukleyici:
             xb, yb = xb.to(cihaz, non_blocking=True), yb.to(cihaz)
             hedef = F.one_hot(yb, 2).float()
+            xb = freq_mixstyle(xb, args.freq_mixstyle, args.mixstyle_alfa)
             if beta is not None:
                 lam = float(beta.sample())
                 perm = torch.randperm(xb.size(0), device=cihaz)

@@ -1,13 +1,14 @@
 # KulakNöbet — kısa teknik rapor
 
-Sürüm: 17 Aralık 2026 · Model `kn-20261216203751-s1234-a1` · Bu rapordaki bütün sayılar ölçülmüştür; ölçülmeyenler
-"bekliyor" olarak işaretlidir. Kart (T3-GEM-O1) henüz elimizde olmadığından doğruluk sayıları PC'de, INT8 için TI'nin
-TIDL host emülasyonuyla alınmıştır.
+Sürüm: 19 Aralık 2026 (ara sürüm) · Model `kn-20261219125238-s1234-a2` (2. aşama, `stage2_02`) · Bu rapordaki bütün
+sayılar ölçülmüştür; ölçülmeyenler "bekliyor" olarak işaretlidir. Kart (T3-GEM-O1) henüz elimizde olmadığından
+doğruluk sayıları PC'de, INT8 için TI'nin TIDL host emülasyonuyla alınmıştır.
 
 ## 1. Problem ve yaklaşım
 Küçük dronelar için ucuz, kart üzerinde çalışan, internetsiz bir akustik erken uyarı sensörü. Tek bir USB mikrofon;
 her 0,25 saniyede son 0,96 saniyelik ses penceresi "drone / arka plan" olarak sınıflandırılır; k-of-n + histerezis
 alarm mantığı tekil hataları süzer. Ses yalnızca RAM'deki 4 saniyelik halka tamponda tutulur, diske yazılmaz.
+Hedef: modelin belirli bir mikrofona bağlı olmaması (kendi kayıtlarımız iki farklı cihazla alındı).
 
 ## 2. Sistem
 | Aşama | Nerede | Ayrıntı |
@@ -19,49 +20,90 @@ alarm mantığı tekil hataları süzer. Ses yalnızca RAM'deki 4 saniyelik halk
 
 Model: 4 aşamalı düz CNN (32/64/128/256 kanal, Conv3×3-BN-ReLU ×2 + MaxPool), GlobalAveragePool, Gemm; ~1,17 M
 parametre, ~0,31 GMAC. ONNX opset 13, statik giriş 1×1×96×64. Derleme: edgeai-tidl-tools 11_00_06_00, `SOC=am67a`,
-INT8, 200 gerçek kalibrasyon penceresi.
+INT8, 200 gerçek kalibrasyon penceresi. Derleme günlüğünden:
 
-## 3. Veri ve bölümleme
-Eğitim: ITU ARIS (CC BY 4.0), DJI Flip 16 kanallı veri seti (CC BY 4.0, kayıt başına 2 kanal), FSD50K'nın CC0/CC-BY,
-konuşma/müzik içermeyen zor negatifleri. Toplam eğitim: drone ≈ 7,9 sa, arka plan ≈ 21,6 sa (18,7 sa FSD50K).
-Bölümleme kayıt/grup bazındadır; aynı kayıt veya oturum iki bölüme düşmez. Eşik yalnızca doğrulama kümesinde
-belirlenir (yanlış pozitif bütçesi %2, her kaynak ayrı ayrı sağlamalı) ve test kümelerinde ayarlanmaz.
+```
+|          Core           |      No. of Nodes       |   Number of Subgraphs   |
+-------------------------------------------------------------------------------
+| C7x                     |                      23 |                       1 |
+| CPU                     |                       0 |                       x |
+-------------------------------------------------------------------------------
+[derle] fed 200 calibration frames in 542.1 s
+[derle] subgraphs=1 offloaded=23 total=23 header={'subgraph_0_tidl_net.bin': '20250429'} exit=0
+```
+
+## 3. Veri, etiketleme ve bölümleme
+- **Kamuya açık:** ITU ARIS (CC BY 4.0), DJI Flip 16 kanallı veri seti (CC BY 4.0, kayıt başına 2 kanal), FSD50K'nın
+  CC0/CC-BY, konuşma/müzik içermeyen zor negatifleri (yalnızca eğitim).
+- **Kendi kayıtlarımız (18.12.2026, DJI Mini 5 Pro):** iki cihaz aynı anda — DJI kablosuz mikrofon (gürültü
+  engelleme kapalı) ve iPhone 14 Pro (Sesli Notlar; salon-1 AAC, diğerleri ALAC kayıpsız). Boş kapalı salon
+  (`icsalon`, 2 oturum, 37 dk) → yalnızca 2. aşama eğitimi + doğrulama; açık hava (`acikhava`, 15,6 dk) → yalnızca
+  test. Etiketleme modelle yapılmadı: pervane harmonik tarağı (f0 ≈ 180–220 Hz) iki cihazda da görünmeli; konuşma
+  (Silero VAD) ve belirsiz bölümler atıldı; her geçişin ±3 s çevresi atıldı; açık hava bantları kaydı alan kişi
+  tarafından doğrulandı. Etiketli süre: salon drone 21,2 dk / arka plan 8,7 dk (cihaz başına), açık hava drone
+  2,3 dk (DJI) / 1,3 dk (iPhone), arka plan 4,4 dk (cihaz başına).
+- **Bölümleme:** kayıt/grup bazında; salon kayıtları 60 s'lik zaman bloklarına ayrıldı ve bir bloğun iki cihazdaki
+  kopyası daima aynı bölümde (sızıntı yok). Eşik yalnızca doğrulama kümesinde belirlenir (yanlış pozitif bütçesi %2,
+  her doğrulama kaynağı ayrı ayrı sağlamalı) ve test kümelerinde ayarlanmaz.
+- **Eğitim:** 1. aşama `full_02` (yalnızca kamuya açık veri, kaynak dengeli), 2. aşama `stage2_02` (12 epok, kaynak
+  ve cihaz dengeli örnekleme, Freq-MixStyle p 0,6, sentetik cihaz tepkisi artırması p 0,5). Öznitelikler ve kart
+  üzerindeki grafik değişmedi.
 
 ## 4. Sonuçlar
-**Jüri test seti** (`test-seti/`, yalnızca ITU ARIS: 190 pencere + 3 sürekli klip; INT8 emülasyon):
-F1 0,989, kesinlik 1,000, duyarlılık 0,978; olay tespiti 3/3, yanlış alarm 0, ortalama tespit gecikmesi 1,36 s.
+Jüri test seti `test-seti/` (490 pencere: ITU ARIS 190, DJI Flip 160, açık hava 140 = cihaz başına 35 drone + 35
+arka plan; + 3 sürekli ITU klibi). "Önce" = 1. aşama `full_02` (FP32, t_on 0,659), "sonra" = `stage2_02` (INT8,
+TIDL emülasyonu, t_on 0,590). YP = arka plan pencerelerinde yanlış pozitif oranı.
 
-**Kaynağa göre** (eğitim betiğinin test bölümü, FP32, t_on 0,659):
+| Kaynak | F1 önce → sonra | Duyarlılık önce → sonra | YP önce → sonra |
+|---|---|---|---|
+| ITU ARIS (yayımlanmış temel çalışmayla karşılaştırma) | 0,994 → 0,960 | 0,989 → 0,922 | %0 → %0 |
+| DJI Flip | 0,795 → 0,735 | 0,800 → 0,763 | %21 → %31 |
+| Açık hava, DJI mikrofon | 0,000 → 0,714 | 0 → 0,857 | %0 → %54 |
+| Açık hava, iPhone | 0,000 → 0,683 | 0 → 0,800 | %0 → %54 |
+| **Tümü (başlık)** | 0,746 → **0,800** | 0,637 → 0,842 | %7 → %25 |
 
-| Kaynak | Drone / arka plan pencere | F1 | Duyarlılık | Arka planda yanlış pozitif |
-|---|---|---|---|---|
-| ITU ARIS | 177 / 150 | 0,991 | 0,983 | %0 (0/150) |
-| DJI Flip | 1.200 / 200 | 0,878 | 0,803 | %15,5 (31/200; %95 GA %11–21) |
+Olay düzeyi (sürekli klipler): 3/3 tespit, 0 yanlış alarm, ortalama tespit gecikmesi 1,28 s. TIDL etkin,
+yapılandırma uyumlu. Uzak menzil dilimi (başlığa dahil değil, cihaz başına 6 pencere): 2. aşama DJI 6/6, iPhone 0/6.
+Salon doğrulaması (iki cihaz): duyarlılık 1,00, YP %0 → açık havada 0,80–0,86 / %54.
 
-**FP32 ↔ INT8** (ITU ARIS test, 501 pencere): F1 0,9957 / 0,9943, logit kosinüs 0,9965, karar uyumu %99,8.
+**FP32 ↔ INT8:** derleme kapısı (ITU ARIS test bölümü, 501 pencere) F1 0,9826 / 0,9797 (fark 0,30 puan ≤ 2),
+logit kosinüs 0,9993, karar uyumu %99,6 → geçti. Jüri setinde kaynak başına F1 farkı ≤ 1,4 puan; açık hava arka
+planında YP FP32 %46 / INT8 %54 (pencereler eşiğe yakın).
+
+**Sürekli açık hava ölçümü** (`training/etiket/akis_olcum.py`, FP32, gerçek alarm mantığı; ayar girdisi değil):
+drone kapalı 6 dk'da 2. aşama zamanın %63–67'sinde alarmda (saatte 180–210 alarm), uçuşlarda drone süresinin
+%60–100'ünde alarm; 1. aşama uçuşlarda hiç alarm vermedi, drone kapalıyken ≤ %3.
 
 ## 5. Bulgular ve dürüst değerlendirme
-- **Mekân kısayolu.** İlk tam modelde (full_01) DJI Flip arka plan pencerelerinin %50'si yanlış pozitifti.
-  Spektrogramlarda bu pencerelerde pervane harmoniği yoktu; model "o mekânın trafik/rüzgâr sesi = drone"
-  öğrenmişti. Nedenleri: etiket önce örnekleme (DJI arka planı az çekiliyordu), kısa tekrar kliplerinin ağırlığı,
-  havuzlanmış eşik. Düzeltme (kaynak dengeli örnekleme, kaynağa duyarlı eşik) ile %15,5'e indi; hedef %2'nin hâlâ
-  üstünde. Eşik yalnızca 4 DJI doğrulama arka plan kaydında belirlendi ve genellenmedi (doğrulamada %1,9).
-  Yanlış pozitifler iki oturumda toplanıyor (kampüs kapısı 5/120, tarihsiz oturumlar 18/40 ve 8/40). Bilgi amaçlı
-  eşik taraması (eşik test kümesinde SEÇİLMEZ): DJI arka planında %2'nin altına inmek için t_on ≈ 0,90 gerekir; o
-  zaman DJI drone duyarlılığı 0,803'ten 0,642'ye düşer (0,80: %5,0 / 0,733; 0,85: %3,0 / 0,698).
-- **Jüri test seti kolay kaynaktan.** Şu anki `test-seti/` yalnızca ITU ARIS; asıl zorluk yeni mekân ve mikrofona
-  genellemedir. Bu yüzden DJI Flip sonuçlarını ayrıca raporluyoruz.
-- **Sonraki adım (yeniden eğitim yok):** kendi salonumuzda, aynı mikrofon ve kazançla uçuş öncesi drone kapalı
-  kayıtla eşik kalibrasyonu; uçuş sonrası kayıtla ayrı tutulmuş yanlış alarm ölçümü (ölçüt ≤ %2); uçuşlarda
-  duyarlılık. Bu kural ölçümden önce yazıldı. Başka bir mekândaki (eğitimde kullanılmayan) kayıtlar yalnızca test
-  ve demo içindir.
+- **Sıfır atış başarısızlığı.** Yalnızca kamuya açık veriyle eğitilen model (`full_02`) bizim drone'umuzu (DJI Mini
+  5 Pro) iki mikrofonda da tanımadı: salon ve açık hava uçuşlarında drone olasılığı 0,1–0,3; açık hava test
+  pencerelerinde 70 drone penceresinden 0'ı. Kazanç sorunu değil (+30 dB'de de aynı). 2. aşama bunu düzeltti
+  (açık havada duyarlılık 0,77).
+- **Ama açık havada yanlış alarm çok yüksek.** 2. aşama modeli, bilerek drone kapalı kaydedilen açık hava
+  bölümünde (6 dk, iki cihaz) zamanın %63–67'sinde alarm durumunda (saatte 180–210 alarm; ölçüm, ayar girdisi
+  değil). Olası neden: eğitimdeki tek kendi-mikrofon arka planı sessiz kapalı salondu; açık havanın rüzgâr/trafik
+  sesleri bu mikrofonlarla hiç "arka plan" olarak görülmedi. Salon doğrulamasındaki %0 yanlış pozitif / %100
+  duyarlılık aynı oturumların komşu bloklarından geldiği için genellemenin kanıtı değildir.
+- **Kamuya açık kaynaklarda bedel.** ITU ARIS F1 0,994 → 0,960, DJI Flip 0,795 → 0,735 (FP32, test-seti).
+- **Mekân kısayolu (önceki bulgu).** full_01'de DJI Flip arka planının %50'si yanlış pozitifti (pervane harmoniği
+  olmayan trafik/rüzgâr); kaynak dengeli örnekleme ve kaynağa duyarlı eşikle full_02'de %15,5'e indi.
+- **Açık hava testi kısa ve korelasyonlu.** Cihaz başına 35 drone + 35 arka plan penceresi; iki cihaz aynı oturumu
+  kaydetti (pencereler farklı 0,96 s yuvalarından seçildi, yine de bağımsız değil) → geniş hata payı.
 
-## 6. Bekleyen ölçümler
+## 6. Sınırlılıklar
+Tek drone modeli (DJI Mini 5 Pro); kendi eğitim verimiz yalnızca kapalı salonda (yankılı, yakın alan); açık hava
+testi kısa (tek oturum); açık havada yüksek yanlış alarm; uzak menzil dilimi yalnızca 6 s. Hukuki not: kapalı
+alandaki uçuşlar SHT-İHA 2026 Madde 2(2)(b) kapsamında yapılmıştır. Ocak finali için fikirler: açık hava drone
+kapalı kayıtlarını (iki cihaz) eğitime eklemek, kayan ortalama / kepstral ortalama normalizasyonu (TIDL yeniden
+doğrulamasıyla).
+
+## 7. Bekleyen ölçümler
 Kart üzerinde: pencere başına gecikme (öznitelik / model / uçtan uca, ortalama-p95-p99), TIDL ve yalnız CPU
-karşılaştırması, `olcum/calistir.py` süresi, kart ve PC tahminlerinin aynılığı (`training/kart_kontrol.sh`).
-Kendi kayıtlarımızda: salon yanlış alarm oranı, mesafeye göre tespit, demo videosu.
+karşılaştırması, `olcum/calistir.py` süresi, kart ve PC tahminlerinin aynılığı (`training/kart_kontrol.sh`), DJI
+alıcısıyla canlı demo.
 
-## 7. Yeniden üretim
-`training/` altındaki betikler: veri hazırlama, eğitim (`egit.py`, Colab), derleme (`derle.py`), FP32/INT8 kapısı
-(`tidl_karsilastir.py`), kurulum (`model_kur.py`), kaynak bazlı test (`test_skorlari.py`), salon kalibrasyonu
-(`salon_kalibrasyon.py`), kart kapısı (`kart_kontrol.sh`, `kart_gecikme.py`). Canlı uygulama: `src/canli.py`.
+## 8. Yeniden üretim
+`training/` altındaki betikler: veri hazırlama, etiketleme (`etiket/`), eğitim (`egit.py`, Colab), derleme
+(`derle.py`), FP32/INT8 kapısı (`tidl_karsilastir.py`), kurulum (`model_kur.py`), test seti (`test_seti_olustur.py
+--own18`), kaynak bazlı test (`test_skorlari.py`), kart kapısı (`kart_kontrol.sh`, `kart_gecikme.py`). Canlı
+uygulama: `src/canli.py`.

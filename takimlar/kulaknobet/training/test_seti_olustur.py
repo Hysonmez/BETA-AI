@@ -35,7 +35,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ozellik  # noqa: E402
 
 W = ozellik.PENCERE
-YASAK_KAYNAK = {"fsd50k", "dads", "al_emadi", "droneaudioset", "own_rerecord", "hall_a"}  # + training-only own data
+YASAK_KAYNAK = {"fsd50k", "dads", "al_emadi", "droneaudioset", "own_rerecord", "hall_a", "icsalon_dji",
+                "icsalon_iphone", "acikhava_dji_far", "acikhava_iphone_far"}  # + training-only own data
 AD = re.compile(r"^[a-z0-9_-]+$")
 
 
@@ -152,6 +153,31 @@ def own_ekle(y: Yazici, kayit: Path, n_drone: int, n_arka: int, mekan: str = "ha
     return etiketler
 
 
+def own18_ekle(y: Yazici, kok: Path, n_drone: int, n_arka: int) -> None:
+    """18 Dec OUTDOOR session (acikhava_*; test-only, never training / threshold) from manifest_yap.py output. Both
+    devices recorded the same moments: on the shared 0.96 s grid of the reference (DJI) clock the DJI takes even and
+    the iPhone odd slots, so no two test windows cover the same moment. Far-range slice (*_far) is excluded."""
+    satirlar = [r for r in oku_csv(kok / "manifest.csv") if r["split"] == "test" and r["source"].startswith("acikhava")
+                and not r["source"].endswith("_far")]
+    adaylar = defaultdict(list)
+    for r in sorted(satirlar, key=lambda r: (r["source"], float(r["ref_start_s"]))):
+        uz = len(y.ses(kok / r["file"]))
+        r0 = float(r["ref_start_s"])
+        g0 = int(np.ceil(r0 / (W / ozellik.SR)))          # first grid slot fully inside the clip
+        tek = r["source"].endswith("iphone")
+        for g in range(g0, g0 + uz // W + 1):
+            if (g % 2 == 1) != tek:
+                continue
+            bas = int(round((g * W / ozellik.SR - r0) * ozellik.SR))
+            if 0 <= bas and bas + W <= uz:
+                adaylar[(r["source"], r["label"])].append((r, bas))
+    for (src, etiket), liste in sorted(adaylar.items()):
+        n = n_drone if etiket == "drone" else n_arka
+        for r, bas in esit_aralikli(liste, n):
+            ad = f"{src}_{guvenli(Path(r['file']).stem)}_{bas:07d}"
+            y.pencere(etiket, ad, kok / r["file"], bas, {"kaynak": src, "lisans": "MIT", "grup": r["group"]})
+
+
 def surekli_olustur(y: Yazici, itu: Path, s_d: list, s_a: list, gruplar: dict, on_arka_s: float = 8.0) -> list[list]:
     """Constructed continuous clips: bg snippets + full drone interval + bg snippets (20 ms crossfades)."""
     arka = [itu / r["file"] for g in s_a for r in sorted(gruplar[("arka_plan", g)], key=lambda r: r["file"])]
@@ -202,8 +228,10 @@ KulakNöbet test verisi (ses; resmî biçimlerden "Diğer" kapsamında, biçim b
 - `kaynaklar.csv`: her dosyanın kaynağı, lisansı ve özgün dosyadaki konumu. `atif.md`: atıflar.
 
 Bütün veri eğitimde ve doğrulamada KULLANILMAYAN bölümlerden gelir (ITU ARIS `split_interval_disjoint.json`
-test bölümü; DJI Flip kayıt bazında ayrılmış test kayıtları, kayıt başına tek mikrofon kanalı; varsa kendi salon B
-oturumumuz, eğitimde hiç kullanılmayan mekân). Konuşma/insan sesi içermez. FSD50K kullanılmaz.
+test bölümü; DJI Flip kayıt bazında ayrılmış test kayıtları, kayıt başına tek mikrofon kanalı; kendi açık hava
+oturumumuz `acikhava`: 18.12.2026, DJI Mini 5 Pro, DJI kablosuz mikrofon + iPhone 14 Pro; eğitimde ve eşik
+seçiminde hiç kullanılmadı; iki cihaz aynı anları kaydettiği için DJI çift, iPhone tek sıradaki 0,96 s yuvalarından
+seçildi). Konuşma/insan sesi içermez. FSD50K kullanılmaz.
 {gecici}
 """
 
@@ -225,7 +253,11 @@ ATIF_SATIR = {
                  "Ground-Based Monitoring of Small Drones* (v1.1.0). Zenodo. https://doi.org/10.5281/zenodo.23613504",
                  "CC BY 4.0"),
     "own": ("KulakNöbet takımı kayıtları", "MIT"),
-    "hall_b": ("KulakNöbet takımı kayıtları: eğitimde hiç kullanılmayan salon B oturumu (Boya BY-LM40)", "MIT"),
+    "hall_b": ("KulakNöbet takımı kayıtları: eğitimde hiç kullanılmayan salon B oturumu", "MIT"),
+    "acikhava_dji": ("KulakNöbet takımı kayıtları: açık hava oturumu 18.12.2026, DJI kablosuz mikrofon (gürültü "
+                     "engelleme kapalı), DJI Mini 5 Pro; eğitimde ve eşik seçiminde hiç kullanılmadı", "MIT"),
+    "acikhava_iphone": ("KulakNöbet takımı kayıtları: aynı açık hava oturumu, iPhone 14 Pro Sesli Notlar (Kayıpsız, "
+                        "Mono); eğitimde ve eşik seçiminde hiç kullanılmadı", "MIT"),
 }
 
 
@@ -243,6 +275,9 @@ def main() -> int:
     ap.add_argument("--own-kayit", type=Path, help="raw recordings folder (sessions.csv) holding HALL B takes")
     ap.add_argument("--own-drone", type=int, default=60)
     ap.add_argument("--own-arka", type=int, default=60)
+    ap.add_argument("--own18", type=Path, help="manifest_yap.py output (own18/): adds the OUTDOOR acikhava_* windows")
+    ap.add_argument("--own18-drone", type=int, default=35, help="per device")
+    ap.add_argument("--own18-arka", type=int, default=35, help="per device")
     ap.add_argument("--sil", action="store_true", help="replace an existing generated test-seti (asks nothing)")
     args = ap.parse_args()
 
@@ -260,6 +295,8 @@ def main() -> int:
     if args.dji and (args.dji / "manifest.csv").is_file():
         dji_ekle(y, args.dji, args.dji_drone, args.dji_arka)
     etiketler = surekli_olustur(y, args.itu, s_d, s_a, gruplar) if s_d and s_a else []
+    if args.own18:
+        own18_ekle(y, args.own18, args.own18_drone, args.own18_arka)
     if args.own_kayit:
         etiketler += own_ekle(y, args.own_kayit, args.own_drone, args.own_arka)
     if etiketler:
@@ -291,7 +328,7 @@ def main() -> int:
                     "20 ms geçişlerle birleştirilmesi (kurgulanmış sürekli klip)") if etiketler else ""
     (kok / "atif.md").write_text(ATIF.format(satirlar=satirlar, surekli_notu=surekli_notu), encoding="utf-8", newline="\n")
     gecici = ("\n**Geçici sürüm:** kendi kayıtlarımız eklenene kadar yalnızca kamuya açık veriler; `surekli/` klipleri "
-              "kurgulanmıştır (bkz. `atif.md`).\n") if "hall_b" not in kaynaklar else ""
+              "kurgulanmıştır (bkz. `atif.md`).\n") if not any(k == "hall_b" or k.startswith("acikhava") for k in kaynaklar) else ""
     (kok / "README.md").write_text(README_TR.format(gecici=gecici), encoding="utf-8", newline="\n")
 
     n_d = sum(1 for r in y.kayit if r["sinif"] == "drone")

@@ -1,0 +1,17 @@
+# etiket/ — labelling pipeline for the 18 Dec 2026 two-device recordings
+
+The model is NOT the labeller. Order (run from the staging working folder, `KN_STAGING=<folder>`; raw audio is not in
+the repo):
+
+1. `analiz.py <in> <name> <out>` — ffprobe metadata, peak/clipping, 16 kHz copy (project resampler), Welch spectra;
+   full_01/full_02 FP32 scores stored only as a plotted hint.
+2. `hizala.py <ref_16k> <other_16k>` — device offset (envelope + waveform cross-correlation at start and end → drift).
+3. `etiketle.py` — harmonic-comb strength (`harmonik.py`) per 0.5 s on both devices; a frame is labelled only if both
+   devices agree; Silero VAD speech is dropped. Outdoor bands were then set by hand from both spectrograms (indoor
+   thresholds do not transfer) and confirmed by the recordist → `labels_20261218.json`.
+4. `ciz.py` — one spectrogram PNG per file with the bands (review by the recordist before training).
+5. `manifest_yap.py labels.json <analiz> <out>` — ±3 s guard around every transition / drop, 60 s time blocks shared
+   by both devices (same split), icsalon → train/val (every 5th block val), acikhava → test only; far-range slice →
+   separate report-only manifest. Summary: `ozet_tablo_20261218.md`.
+6. `kaynak_skor.py`, `akis_olcum.py` — per-source window metrics and continuous outdoor alarm measurement
+   (measurement only, never a tuning input).

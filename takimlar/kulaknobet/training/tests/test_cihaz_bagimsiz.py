@@ -1,0 +1,46 @@
+"""Mic-independence training changes (19 Dec): Freq-MixStyle, device-response augmentation, per-device sources,
+test-only guard for the outdoor (acikhava) recordings. All training-only: features / graph unchanged."""
+import numpy as np
+import pytest
+
+torch = pytest.importorskip("torch")
+import egit  # noqa: E402
+
+
+def test_freq_mixstyle_off_is_identity_and_shape_kept():
+    x = torch.randn(8, 1, 96, 64)
+    assert torch.equal(egit.freq_mixstyle(x, 0.0), x)
+    y = egit.freq_mixstyle(x, 1.0)
+    assert y.shape == x.shape and torch.isfinite(y).all()
+
+
+def test_freq_mixstyle_mixes_per_mel_bin_statistics():
+    torch.manual_seed(0)
+    # two "devices": same content, different per-bin colouring
+    base = torch.randn(1, 1, 96, 64)
+    a = base + torch.linspace(-3, 3, 64)
+    b = base - torch.linspace(-3, 3, 64)
+    x = torch.cat([a.repeat(16, 1, 1, 1), b.repeat(16, 1, 1, 1)])
+    y = egit.freq_mixstyle(x, 1.0, alfa=0.3)
+    # per-bin time means move towards each other (mixing), time pattern after per-bin standardisation is kept
+    gap_before = (x[:16].mean(2) - x[16:].mean(2)).abs().mean()
+    gap_after = (y[:16].mean(2) - y[16:].mean(2)).abs().mean()
+    assert gap_after < gap_before
+    z = lambda t: (t - t.mean(2, keepdim=True)) / t.std(2, keepdim=True)
+    assert torch.allclose(z(y), z(x), atol=1e-3)
+
+
+def test_cihaz_tepkisi_keeps_length_level_and_finite():
+    rng = np.random.default_rng(1)
+    x = (np.sin(2 * np.pi * 230 * np.arange(egit.W) / 16000) * 0.1).astype(np.float32)
+    for _ in range(50):
+        y = egit.cihaz_tepkisi(rng, x)
+        assert y.shape == x.shape and y.dtype == np.float32 and np.isfinite(y).all()
+        assert 0.4 < egit.rms(y) / egit.rms(x) < 2.5      # level-matched (soft limiter may change it a bit)
+
+
+def test_source_groups():
+    assert egit.kendi_mic("icsalon_iphone") and egit.kendi_mic("icsalon_dji") and egit.kendi_mic("hall_a")
+    assert not egit.kendi_mic("dji_flip")
+    assert egit.sadece_test("acikhava_iphone") and egit.sadece_test("acikhava_dji") and egit.sadece_test("hall_b")
+    assert not egit.sadece_test("icsalon_dji")

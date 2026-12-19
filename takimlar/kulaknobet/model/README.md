@@ -8,8 +8,8 @@ Dosyalar `training/model_kur.py` tarafından yazılır; elle değiştirmeyin.
 
 | | |
 |---|---|
-| model_kimligi | `kn-20261216203751-s1234-a1` |
+| model_kimligi | `kn-20261219125238-s1234-a2` |
 | Alt grafik / aktarılan düğüm | 1 / 23 of 23 |
-| F1 FP32 / INT8 (host emülasyonu, test, n=501) | 0.9957 / 0.9943 (fark 0.14 puan) |
-| Logit kosinüs | 0.9965 |
+| F1 FP32 / INT8 (host emülasyonu, test, n=501) | 0.9826 / 0.9797 (fark 0.30 puan) |
+| Logit kosinüs | 0.9993 |
 | Toplam boyut | 7.39 MB |
