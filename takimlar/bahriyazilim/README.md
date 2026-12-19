@@ -2,7 +2,7 @@
 
 **Bir insansız deniz aracı ölçümü hemen mi yapmalı, yoksa biraz beklemeli mi?** STABIL, son iki saniyenin jiroskop verisinden on kısa ölçüm aralığındaki dönüş hızını tahmin eder. O1 kartında bir zaman seçer ve tahmindeki belirsizliği hesaba katarak o anı kullanmayı önerir veya kararı operatöre bırakır.
 
-[Karar paneli](STABIL-V10.html) · [Kurulum](#kurulum-ve-çalıştırma) · [Kart sonuçları](#sonuçlar) · [Yedi yöntemin karşılaştırması](docs/deney10.md#yapay-zekânın-katkısı) · [Demo](#demo-videosu)
+[**STABIL demosunu izle · 76 sn**](https://youtu.be/mQza_kA8VuE) · [Karar paneli](STABIL-V10.html) · [Kurulum](#kurulum-ve-çalıştırma) · [Kart sonuçları](#sonuçlar) · [Yedi yöntemin karşılaştırması](docs/deney10.md#yapay-zekânın-katkısı)
 
 | Deney | Bulgular |
 |---|---|
@@ -135,7 +135,7 @@ Yeni kesitlerde öneri başına hata iki sürümde de %4,76. Bir seyirde 7 öner
 
 ## Demo videosu
 
-**O1-05 üzerinde 76 saniyelik kesintisiz uygulama kaydı** hazırlandı. YouTube bağlantısı henüz yayımlanmadı.
+[**Bahrirota STABIL’i YouTube’da izle**](https://youtu.be/mQza_kA8VuE) · O1-05 · 76 saniyelik kesintisiz uygulama kaydı
 
 - **Sol panel** sabit O1-05’in ICM-20948 sensöründen canlı jiroskop verisini gösterir.
 - **Sağ panel** CANOE 20-16-07 seyrinin ilk 15 test isteğini aynı kartta sırayla işler. Tekne çizimi jiroskobun bağıl dönüşünü gösterir.
