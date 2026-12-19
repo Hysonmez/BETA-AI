@@ -97,7 +97,7 @@ Proje bu yarışma için geliştirilmiştir.
 
 ## Kullanılan yapay zekâ araçları
 
-Geliştirme sürecinde kod iskeletinin oluşturulması, TIDL uyumlu ONNX aktarım/denetim betiklerinin yazılması, çok-bölgeli Zero-Shot DINOv2 bilgi damıtma + zor negatifli InfoNCE eğitim boru hattının tasarımı, galeri beyazlatma / yönlü optik akışlı Bayesci takipçi geliştirilmesi ve dokümantasyonun hazırlanması için Google Antigravity yapay zekâ asistanından yararlanılmıştır.
+Geliştirme sürecinde kod iskeletinin oluşturulması, TIDL uyumlu ONNX aktarım/denetim betiklerinin yazılması, çok-bölgeli Zero-Shot DINOv2 bilgi damıtma + zor negatifli InfoNCE eğitim boru hattının tasarımı ve galeri beyazlatma / yönlü optik akışlı Bayesci takipçi geliştirilmesi için Google Antigravity yapay zekâ asistanından yararlanılmıştır.
 
 ## Takım ve lisans
 
