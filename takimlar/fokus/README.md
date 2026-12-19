@@ -102,8 +102,8 @@ Geliştirme sürecinde kod iskeletinin oluşturulması, TIDL uyumlu ONNX aktarı
 ## Takım ve lisans
 
 - **Takım:** Fokus (`takimlar/fokus`)
-- **Takım Kaptanı:** `@IlkeAsan`
-- **Üyeler:** `@IlkeAsan` (bireysel katılım)
+- **Takım Kaptanı:** `@ozgeuzunharman`
+- **Üyeler:** `@ozgeuzunharman`, `@IlkeAsan`
 - **Danışman:** Yok
 - **Lisans:** Bu repodaki çalışmalar referans repodaki lisans koşullarına tabidir; [LICENSE](LICENSE) dosyasına bakın.
 - **Üçüncü taraf model, veri seti ve kütüphaneler:**
