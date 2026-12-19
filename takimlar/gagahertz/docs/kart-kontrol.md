@@ -1,8 +1,8 @@
 # Kart üstü ölçüm kontrol listesi
 
 Kartta (T3 Gemstone O1) sırayla izlenir. 16 Aralık 2026'da 1–4. adımlar yapıldı; TIDL
-kartta PC emülasyonuyla aynı sonucu veriyor (README, "TIDL bulgusu"). 5. adım yalnız
-ağdan gelen sesle (`canli.py --stdin`) denendi, 6–7. adımlar denenmedi; her
+kartta PC emülasyonuyla aynı sonucu veriyor (README, "TIDL bulgusu"). 5. adım 16 Aralık'ta
+ağdan gelen sesle, 19 Aralık'ta karta takılı USB mikrofonla denendi; 6–7. adımlar denenmedi; her
 adım yapılınca sonucu README'ye işleyin, olmayanı "ölçülemedi" diye yazın. Komutlar aksi belirtilmedikçe kartta,
 takım klasöründe (`takimlar/gagahertz`) çalışır.
 
@@ -82,10 +82,17 @@ Kart sonucu buna yakın olmalı; belirgin sapma varsa derleme sürümünü (adı
 
 ## 5. Mikrofon ve canlı demo
 
+Referans imajda `arecord` yoktur; ses GStreamer ile alınıp `--stdin` ile verilir. Mikrofon (`/dev/snd`, yalnız `audio`
+grubu) ve TIDL root ister: 2. adımdaki gibi root kabuğunda çalıştırın.
+
 ```bash
-arecord -l                                                          # kart/cihaz numarasını bul
-python3 src/canli.py --cihaz plughw:<kart>,<cihaz> --gunluk /tmp/tespit.csv
+cat /proc/asound/cards                                              # USB ses kartının numarası (ör. 1)
+gst-launch-1.0 -q alsasrc device=plughw:1,0 ! audioconvert ! audioresample \
+    ! audio/x-raw,format=S16LE,channels=1,rate=32000 ! fdsink fd=1 \
+    | python3 src/canli.py --stdin --tarayici 8000 --gunluk /tmp/tespit.csv
 ```
+
+Sayfayı PC'den izlemek için PC'de `ssh -L 8000:127.0.0.1:8000 gemstone@kart` açın ve http://localhost:8000 adresine gidin.
 
 Hoparlörden bilinen bir kayıt çalın; çıktıda tür ve olasılık, ayrıca `/tmp/tespit.csv` dosyasında satırlar görünmeli.
 Yumuşatma varsayılan olarak kapalıdır; sahada tek pencerelik yanlış tespit görülürse `--yumusatma 3` deneyin. Not: sürekli çalışma sırasında işlemcinin 5 sn'lik pencereye yetişip yetişmediğine bakın
@@ -151,7 +158,7 @@ kurulamazsa ya da 4 GB bellek yetmezse "ölçülemedi" ve nedenini yazın.
 - [x] `sudo python3 olcum/calistir.py --takim gagahertz` başarılı; `tidl_kullanildi` = 1, AUC 0,968
 - [x] README (b) ve (c) satırları kart sonuçlarıyla dolduruldu (AUC, top-1, F1, gecikme, hızlandırıcı dökümü)
 - [x] CPU ve TIDL karşılaştırması yapıldı: CPU PC ile, TIDL PC emülasyonuyla aynı (403/403 tahmin)
-- [ ] `arecord -l` ve `canli.py` mikrofonla karta takılı mikrofonla denendi (16 Aralık: yalnız `--stdin` ile, ses PC mikrofonundan)
+- [x] `canli.py` karta takılı mikrofonla denendi (19 Aralık, GStreamer + `--stdin`, TIDL; 5 türün 5'i bulundu, README Canlı demo)
 - [ ] Güç ölçer ile 5 koşul ölçüldü, tablo dolduruldu (ya da "ölçülemedi")
 - [ ] Perch v2 kart CPU gecikmesi ölçüldü ya da "ölçülemedi" yazıldı
 - [x] docs/README.md "Donanım" bölümündeki "doğrulanmadı" notu güncellendi

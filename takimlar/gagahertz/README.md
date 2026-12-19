@@ -188,7 +188,19 @@ python3 src/canli.py --cihaz plughw:1,0 --tarayici 8000 \
     --gunluk tespitler.csv                                  # sayfa: http://localhost:8000
 ```
 
-Son 5 sn her saniye yeniden sınıflanır. Mikrofon için `arecord` (alsa-utils) gerekir; referans imajda yoktur.
+Son 5 sn her saniye yeniden sınıflanır. `--cihaz` için `arecord` (alsa-utils) gerekir; referans imajda yoktur.
+
+**Kartta, karta takılı USB mikrofonla.** Referans imajda `arecord` yoktur ama GStreamer vardır; ses `--stdin` ile verilir.
+Mikrofon (`/dev/snd`) ve TIDL root ister; kartta root kabuğunda (`sudo -s`, `source /opt/t3-edgeai-env`):
+
+```bash
+gst-launch-1.0 -q alsasrc device=plughw:1,0 ! audioconvert ! audioresample \
+    ! audio/x-raw,format=S16LE,channels=1,rate=32000 ! fdsink fd=1 \
+    | python3 src/canli.py --stdin --tarayici 8000 --gunluk /tmp/tespit.csv
+```
+
+`plughw:1,0`, `/proc/asound/cards`'taki kart numarasına göre değişir. Sayfayı PC'den görmek için kartın portu SSH ile
+aktarılır (`ssh -L 8000:127.0.0.1:8000 gemstone@kart`, sonra PC'de http://localhost:8000); sayfa ağa açılmaz.
 
 **Ses ağdan (`--stdin`).** Karta mikrofon takmadan, başka bir bilgisayarın mikrofonu kullanılabilir: ham akış (32 kHz,
 mono, S16_LE) SSH ile karta gider, ön işleme ve çıkarım kartta yapılır, kartta `arecord` gerekmez. PC'de:
@@ -239,7 +251,26 @@ karta geldi. Log-mel, TIDL'li CNN ve karar kartta çalıştı: pencere başına 
 
 1 dk 15 sn boyunca yanlış tür tespiti olmadı. Tek tekrardır: hattın kartta çalıştığını gösterir, doğruluk ölçümü değildir.
 Bu denemede ses karta geçici bir ara betikle verildi; `--stdin` sonradan eklendi ve kartta dosyadan akıtılan sesle denendi.
-**Karta doğrudan takılı mikrofon henüz denenmedi.**
+
+**Kartta deneme, karta takılı mikrofon (19 Aralık 2026):** karta USB ses kartı (C-Media) ve mikrofon takıldı; ses yukarıdaki
+GStreamer komutuyla alındı, log-mel, TIDL'li CNN ve karar kartta çalıştı, sonuç PC'den web sayfasında izlendi. 5 türün
+kaydı telefon hoparlöründen sırayla çalındı. Pencere başına ~31 ms (TIDL), ses seviyesi ~−30 dBFS (adım 1 sn, eşik 0,5,
+yumuşatma kapalı). Sayılar günlükten (`--gunluk`): günlük yalnız eşiği geçen pencereleri yazar, bu yüzden eşiğin altında
+kalan ve "kuş yok" denen pencereler tabloda yoktur.
+
+| Çalınan tür | Kartın kararı | Eşiği geçen pencere | Doğru tür | En yüksek olasılık |
+| --- | --- | ---: | ---: | ---: |
+| Kukumav | Kukumav; 4 pencere Kamışbülbülü | 11 | 7 | %95 |
+| Kamışbülbülü | Kamışbülbülü | 8 | 8 | %94 |
+| Büyük baştankara | Büyük baştankara | 50 | 50 | %99 |
+| Kızılgerdan | Kızılgerdan | 24 | 24 | %99,9 |
+| İspinoz | İspinoz | 22 | 22 | %99,8 |
+
+Beş türün beşi bulundu; eşiği geçen 115 pencerenin 111'i doğru türdü. Tek karışma kukumav kaydı sırasındaki 4 pencerelik
+Kamışbülbülü kararıdır (biri %94, üçü %54–65; `--esik 0.8` ile bunlardan biri kalır). Kayıtta arka planda başka kuş olup
+olmadığı denetlenemedi, ses kaydedilmedi. Kayıtlar arasındaki sessizlikte kart "kuş yok" dedi, yanlış tür yazılmadı. Tek
+tekrardır ve kayıtlar telefondan çalındı: hattın karta takılı mikrofonla uçtan uca çalıştığını gösterir, saha doğruluğu ölçümü
+değildir. Kayıtların hangi sette olduğu (eğitim/test dışı olup olmadığı) bu denemede kontrol edilmedi.
 
 **Kartta uzun deneme, kuşsuz oda (16 Aralık 2026):** aynı düzenek (`--stdin`, web sayfası) ~20 dk açık kaldı. Oda öncekinden
 gürültülüydü (pencere ortalaması −27 dBFS). Kuş sesi çalınmayan 1218 pencerenin 353'ünde (%29) eşik 0,5 aşıldı ve yanlış tür
@@ -272,7 +303,7 @@ Proje bu yarışma için geliştirilmiştir.
 - Kartta ek paket gerektirmeyen saf numpy ön işleme ve metrikler; eğitimle birebir aynı kod.
 - Canlı çalışma: mikrofondan 5 sn'lik kayan pencereyle tahmin, isteğe bağlı zamansal yumuşatma, terminal ve yerel web sayfası,
   ham ses yazmayan tespit günlüğü ([src/canli.py](src/canli.py)). PC'de ve
-  kartta denendi; kartta ses PC mikrofonundan ağ üzerinden geldi.
+  kartta denendi; kartta hem PC mikrofonundan ağ üzerinden gelen sesle hem karta takılı USB mikrofonla.
 - Hata analizi: tür bazında duyarlılık ve kesinlik, en sık karışan çiftler, olasılık eşiğinin etkisi
   ([docs/hata-analizi.md](docs/hata-analizi.md)).
 

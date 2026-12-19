@@ -12,4 +12,5 @@
 ## Donanım
 
 Hedef kart T3 Gemstone O1. Kart üstü ölçüm 16 Aralık 2026'da yapıldı (README, Sonuçlar); canlı demo
-kartta PC mikrofonundan ağ üzerinden gelen sesle denendi. Karta doğrudan takılı mikrofon denenmedi (doğrulanmadı).
+kartta PC mikrofonundan ağ üzerinden gelen sesle (16 Aralık) ve karta takılı USB mikrofonla (19 Aralık, GStreamer ile;
+README, Canlı demo) denendi.
