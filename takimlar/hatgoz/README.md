@@ -6,7 +6,7 @@
 
 **HATGÖZ, su altı aracının kamerasında boru hattını bulur, yönünü ve görüntü merkezine uzaklığını hesaplar.** Under Pressure olarak hedefimiz, aracın deniz tabanındaki bir hattı yüzeyden komut beklemeden takip edebilmesi. Bunun için görüntüyü doğrudan **T3 Gemstone O1** üzerinde işliyoruz.
 
-[Kurulum ve çalıştırma](#kurulum-ve-çalıştırma) · [Model](#model) · [Sonuçlar](#sonuçlar) · [Demo videosu](#demo-videosu) · [Takım ve lisans](#takım-ve-lisans)
+[Kurulum ve çalıştırma](#kurulum-ve-çalıştırma) · [Model](#model) · [Sonuçlar](#sonuçlar) · [Demo videosu](#demo-videosu) · [Final etabı](#final-etabı-geliştirme-planı) · [Takım ve lisans](#takım-ve-lisans)
 
 ## Problem ve kullanım senaryosu
 
@@ -21,7 +21,7 @@ Araç su altındayken hem borunun hangi yöne uzandığını hem de görüntün�
 
 Model, her pikseli boru veya arka plan olarak sınıflandırır. [Canlı demo](src/canli_demo.py) boru olarak işaretlenen piksellere bir doğru uydurur. Ekrandaki **mavi alan** modelin bulduğu boruyu, **sarı çizgi** ise tahmin edilen yönü gösterir. Boru maskesi görüntünün %0,5’ini aşmadığında demo açı ve uzaklık göstermez.
 
-**Otonom takibe ne kadar yakınız?** HATGÖZ bu iki ölçümü canlı görüntüden üretiyor. Ancak boru merkezden aynı miktarda sağa veya sola kaydığında ekrandaki uzaklık değeri aynı kalıyor. Sıradaki adımımız, sapmanın yönünü de kontrol yazılımına aktarmak ve aracın hattı kadrajda ne kadar süre tutabildiğini su altında ölçmek.
+**Otonom takibe ne kadar yakınız?** HATGÖZ bu iki ölçümü canlı görüntüden üretiyor. Ancak boru merkezden aynı miktarda sağa veya sola kaydığında ekrandaki uzaklık değeri aynı kalıyor. Sıradaki adımımız, sapmanın yönünü de kontrol yazılımına aktarmak ve aracın hattı kadrajda ne kadar süre tutabildiğini su altında ölçmek. Final etabında bu görsel ölçümleri DVL ve diğer navigasyon sensörleriyle birleştirerek otonom hat takibine geçmeyi hedefliyoruz.
 
 ### Görüntüyü neden araçta işliyoruz?
 
@@ -320,6 +320,23 @@ Under Pressure olarak daha önce otonom su altı aracımızın kontrol sistemi �
 1. SubPipeMini görüntülerini çekim sırasına göre ayırdık. Su altında ışığın ve görüş mesafesinin değişimini taklit eden veri artırma yöntemlerini karşılaştırdık.
 2. MobileNetV2 tabanlı hafif bir DeepLabV3+ modeli eğittik. Modeli ONNX biçiminde dışa aktardık ve TIDL ile derledik. İlk INT8 derlemesinde düşen boru IoU değerini, kanal başına ölçekleme ve kalibrasyon ayarlarını değiştirerek 0,4254’ten <!--O:boru_iou-->0,6632<!--/O-->’ye çıkardık.
 3. Kartta değerlendirme betiğini, USB kameradan gelen görüntüde hat açısını ve uzaklığını hesaplayan uygulamayı ve sonuçları gösteren tarayıcı panelini geliştirdik.
+
+## Final etabı geliştirme planı
+
+İlk etapta HATGÖZ'ün görsel algılama katmanına odaklandık: boru hattını T3 Gemstone O1 üzerinde gerçek zamanlı olarak bölütlüyor, yönünü ve görüntü merkezine uzaklığını hesaplıyoruz. Final etabında hedefimiz bu algılama katmanını, aracın konum ve hareket bilgisini de kullanabilen otonom bir hat takip sistemine dönüştürmek.
+
+Bunun için [SubPipeMini](https://zenodo.org/records/12666132) bölütleme görüntülerinin ötesine geçerek [SubPipe'ın tam veri setindeki](https://github.com/remaro-network/SubPipe-dataset) zaman damgalı kamera ve navigasyon kayıtlarını kullanacağız.
+
+| Veri | Final etabında kullanım amacı |
+|---|---|
+| DVL (Doppler Velocity Log) | Aracın deniz tabanına göre hızını uygun ölçüm koşullarında kestirmek, yanal sürüklenmeyi izlemek ve hareket kestirimini desteklemek. |
+| Ataletsel navigasyon (INS; ivme, açısal hız ve yönelim) | Aracın hareketini ve yönünü takip etmek, DVL ile görsel ölçümleri ortak bir koordinat sisteminde birleştirmek. |
+| Derinlik ve tabandan yükseklik | Aracın boruyu görüntüleyebileceği çalışma mesafesini korumaya yönelik kontrolü desteklemek. |
+| Diğer kamera dizileri ve yan taramalı sonar (SSS) | Görüntü tabanlı takibi farklı koşullarda değerlendirmek ve borunun kamera görüntüsünde seçilemediği durumlarda akustik algılama olanağını araştırmak. |
+
+Zaman eşleştirmesi yapılmış verilerle sensör füzyonunu önce kayıtlar üzerinde geliştireceğiz. Kameradan elde edilen hat açısını ve işaretli yanal sapmayı hareket kestirimiyle birleştirip PX4 tabanlı araç kontrol sistemine aktaracağız. Özellikle akıntının aracı hattan uzaklaştırdığı veya borunun kısa süreliğine görüş alanından çıktığı senaryolarda takibin sürekliliğini ölçmek istiyoruz. Görüntü çıkarımını Gemstone'un C7x + MMA hızlandırıcısında, navigasyon ve takip hesaplarını kart üzerinde yürüterek yüzey bağlantısına ihtiyaç duymayan bir sistem hedefliyoruz.
+
+**Bu çalışmalar final etabı hedeflerimizdir; mevcut teslimdeki model, TIDL derlemesi ve bildirilen ölçümler yalnızca kamera tabanlı bölütleme görevine aittir.** DVL ve diğer sensör verilerinin entegrasyonu henüz gerçekleştirilmemiştir. Yeni çalışmaların eğitim, doğrulama ve test bölümlerini birbirinden ayırarak değerlendirme verilerinin eğitim veya kalibrasyona sızmasını önleyeceğiz.
 
 ## Kullanılan yapay zekâ araçları
 
