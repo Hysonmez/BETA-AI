@@ -1,0 +1,1 @@
+# Sistem paketi gerekmez: GStreamer ve TI'ın tiovx eklentileri Edge AI paketiyle gelir.
