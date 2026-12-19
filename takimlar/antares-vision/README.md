@@ -13,8 +13,11 @@ kart üzerinde yapılır: sunucuya görüntü göndermek gerekmez.
 
 ```
 kare ──> sis analizi ──┬─ temiz ──> karolara böl ──> tespit ──> kutular ──> ekran: ham görüntü
-                       └─ sisli ──> karolara böl ──> tespit ──> kutular ──> ekran: iyileştirilmiş görüntü
+                       └─ sisli ──> karolara böl ──> tespit ──> kutular ──> ekran: ham görüntü
 ```
+
+Varsayılan kipte tespit ve ekran ham görüntüdedir. İyileştirme isteğe bağlıdır: `--iyilestirme` tespitte,
+`--gosterim uyarlamali` sisli karede yalnızca ekranda uygular.
 
 ## Donanım düzeneği
 

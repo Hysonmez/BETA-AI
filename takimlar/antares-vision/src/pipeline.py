@@ -213,8 +213,8 @@ def main():
     ap.add_argument("--esik", type=float, default=TESPIT_ESIGI)
     ap.add_argument("--olcek", type=float, nargs="+", default=list(OLCEKLER),
                     help="tespit ölçekleri (yüksek irtifada: 1.0)")
-    ap.add_argument("--gosterim", choices=("uyarlamali", "ham"), default="uyarlamali",
-                    help="ekrandaki/kaydedilen görüntü: sisli karede iyileştirilmiş ya da ham")
+    ap.add_argument("--gosterim", choices=("uyarlamali", "ham"), default="ham",
+                    help="ekrandaki/kaydedilen görüntü: ham (varsayılan) ya da sisli karede iyileştirilmiş")
     ap.add_argument("--ekran-genislik", type=int, default=1600,
                     help="gösterilen/kaydedilen görüntünün en büyük genişliği (0: küçültme yok)")
     ap.add_argument("--goster", action="store_true", help="sonucu pencerede göster (q ile çıkılır)")
