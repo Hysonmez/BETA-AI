@@ -179,7 +179,7 @@ Geliştirme sürecinde Claude (Anthropic) yoğun olarak kullanıldı: kodun ve b
 - **Takım:** tamga (bireysel katılım, danışmanlı)
 - **Takım Kaptanı:** dwifk0
 - **Üyeler:** dwifk0
-- **Danışman:** Buğra Öztürk
+- **Danışman:** var
 - **Lisans:** Bu repodaki çalışmalar referans repodaki lisans koşullarına tabidir; [LICENSE](LICENSE) dosyasına bakın.
 - **Üçüncü taraf model, veri seti ve kütüphaneler:**
   - Başlangıç ağırlığı: TI `edgeai-modelzoo` `yolox_nano_lite_416x416` (COCO), Texas Instruments.
