@@ -31,16 +31,21 @@ function show(r){
  const t=r?.t??0;
  txt('clock',String(Math.floor(t/60)).padStart(2,'0')+':'+(t%60).toFixed(1).padStart(4,'0'));
  txt('verdict',risk?.title||'Veri bekleniyor');
- txt('why',risk?.details.join(' · ')||(r?'Deney eşiklerinin altında':'Başlat ile deneyi çalıştır.'));
+ const missing=risk?.missing||[];
+ el('missing').hidden=!missing.length;
+ txt('missing',missing.join(' · '));
+ txt('why',risk?.details.filter(v=>!missing.includes(v)).join(' · ')||(missing.length?'Eksik kanalda karar verilemiyor.':r?'Deney eşiklerinin altında':'Başlat ile deneyi çalıştır.'));
  document.documentElement.style.setProperty('--accent',['#5ce1c1','#ffc067','#ff8c75'][risk?.severity||0]);
  txt('level',f(w?.cm));txt('temp',f(a?.temp));txt('rh',f(a?.rh));
  txt('eta',w?.eta!=null?(w.eta===0?'12 cm eşiği aşıldı':'Eşiğe yaklaşık '+f(w.eta,1)+' sn'):w?.note||'Eşik 12 cm');
- txt('tp',a?.pred?'30 sn sonra '+f(a.pred[2],3)+' °C':'30 sn tahmini bekleniyor');
- txt('hp',a?.pred?'30 sn sonra %'+f(a.pred[3],3):'30 sn tahmini bekleniyor');
+ txt('tp',a?.pred72?'30 sn sonra '+f(a.pred72[0],3)+' °C':'30 sn tahmini bekleniyor');
+ txt('hp',a?.pred72?'Deneysel · 30 sn sonra %'+f(a.pred72[1],3):'30 sn tahmini bekleniyor');
  status('fan',a?.fan);status('pump',!r||r.pump.durum==='askıda'?null:r.pump.durum==='çalışıyor');
- txt('story',a?.mismatch?'Tahmin uyumsuzluğu · '+a.note:(a?.note||'Ortam ölçümü bekleniyor'));
- txt('err',a?.mae?a.n+' hedefte ortalama mutlak hata · '+f(a.mae[0],3)+' °C / '+f(a.mae[1],3)+' yüzde puan. Son değeri koruyan yöntem · '+f(a.baseline[0],3)+' °C / '+f(a.baseline[1],3)+' yüzde puan.':
-   a?.pred?'30 saniyelik tahminler hedef zamanda karşılaştırılır.':'İlk tahmin için 10 ardışık ölçüm gerekir.');
+ const lagging=a?.mae72 && a.mae72[1]>a.baseline[1];
+ txt('story',lagging?'Nem tahmininde son ölçüm daha başarılı':a?.mismatch?'Tahmin uyumsuzluğu · '+a.note:(a?.note||'Ortam ölçümü bekleniyor'));
+ const pair=v=>f(v[0],3)+' °C / '+f(v[1],3)+' puan';
+ txt('err',a?.mae72?a.n+' hedefte ortalama mutlak hata · Uyarlamalı '+pair(a.mae72)+' · V7 '+pair(a.mae)+' · Son ölçüm '+pair(a.baseline):
+   a?.pred?'Uyarlamalı tahmin 30 saniye sonra ölçümle karşılaştırılır.':'İlk tahmin için 10 ardışık ölçüm gerekir.');
  txt('origin','Su görüntüsü yapay. '+({hdc:'Ortam O1 sensöründen canlı. ',sim:'Ortam simülasyonu. ',archive:'Ortam önceki O1 kaydından. '}[el('source').value])+(el('source').value!=='sim'?'Senaryo ortamı değiştirmez. ':'')+'Fiziksel komut gönderilmez.');
  txt('engine','AQUA-Net · '+(r?.engine?.toUpperCase()||'Beklemede')+'   /   Ortam · ONNX CPU   /   Grafikler · Son 60 sn');
  el('save').disabled=!series.length;

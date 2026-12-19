@@ -1,0 +1,48 @@
+"""Kart gerektirmeyen doğrulama. Yeni O1 sensör kaydını ve gerçek su testini yeniden çalıştır."""
+import json
+from pathlib import Path
+from hashlib import sha256
+from sensor72 import check
+from oturum72 import read
+from cift_kiyas import PairNet, predict, load, metrics, summary
+
+ROOT = Path(__file__).resolve().parents[1]
+D = ROOT/'docs/v72'
+
+
+def verify():
+    # Yalnız deneyi etkileyen kaynaklar ve model girdileri.
+    for line in (D/'girdi.sha256').read_text().splitlines():
+        expected, rel = line.split('  ',1)
+        if sha256((ROOT/rel).read_bytes()).hexdigest() != expected:
+            raise ValueError('Deney girdisi değişmiş: '+rel)
+    data = ROOT/'test-seti/gercek'
+    clip = load(data/'a3k.npz')
+    net = PairNet('cpu')
+    rows = predict(clip, net, 'hizli')
+    labels = json.loads((data/'cetvel.json').read_text())
+    m = metrics(rows, labels, clip[2])
+    trace = summary(rows)
+    session = check(D/'sensor.jsonl')
+    sessions = {}
+    for tag in ('cpu','tidl','tidl2'):
+        ref = json.loads((D/(tag+'.json')).read_text())
+        r = read(D/(tag+'.jsonl'))
+        if r['gecerli'] != ref['ortam_ozet']['gecerli'] or r['kaynak']!='hdc':
+            raise ValueError('Sensör kaydı uyuşmuyor')
+        sessions[tag] = r
+        for trial in ref['turlar']:
+            if trial['cagri'] != net.calls or trial['kare'] != len(rows):
+                raise ValueError('Kare veya çağrı sayısı farklı')
+            if tag=='cpu' and (trial['okuma'] != trace['okuma'] or
+                               abs(trial['mae_cm']-m['mae_cm'])>.001 or
+                               trial['isabet_05cm'] != m['isabet_05cm']):
+                raise ValueError('Su sonucu kart CPU referansından farklı')
+    return dict(su=dict(kare=len(rows),okuma=trace['okuma'],mae_cm=m['mae_cm'],
+                        isabet=m['isabet_05cm'],etiket=len(labels['cm']),
+                        ilk_on_uyari=trace['ilk_on_uyari_sn'],ilk_esik=trace['ilk_esik_sn']),
+                ortam=session,eszamanli=sessions)
+
+
+if __name__=='__main__':
+    print(json.dumps(verify(),indent=2,allow_nan=False))

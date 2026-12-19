@@ -37,6 +37,7 @@ class Evre(Dongu):
         tahmin = list(self.v3)
         self.skor = 0.
         self.kaynak = 'kısa geçmiş'
+        self.cevrimsiz30 = self.baz30
         karar = False
         if len(t)>=30:
             x = np.asarray(sekil(t))
@@ -56,6 +57,8 @@ class Evre(Dongu):
             if destek==0:
                 self.kaynak = 'zayıf eşleşme'
             pay = (.90 if hizali else .40)*destek
+            # Sıfır çevrim ve sıfır olay değişimiyle aynı aday, ikinci ağ çağrısı olmadan.
+            self.cevrimsiz30 = (float((1-pay)*self.baz30[0]+pay*simdi), self.baz30[1])
             tahmin[0] = float((1-pay)*tahmin[0]+pay*(simdi+degisim))
             karar = max(t[-30:])-min(t[-30:])>=.02 and self.skor >= (.60 if hizali else .55) and degisim>.035
         # İlk olayda zaman çıpası yok. Güçlü profil eşleşmesini kısa kopmalara dayanıklı say.

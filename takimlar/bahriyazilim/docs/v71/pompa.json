@@ -1,0 +1,50 @@
+{
+ "sizinti": {
+  "askiya_al": {
+   "en_yuksek_cm": 12.26,
+   "esik_ustu_sn": 2.8,
+   "kayipta_pompa_acik_sn": 0,
+   "pompa_ilk_sn": 49.6,
+   "son_seviye_cm": 11.57
+  },
+  "deney_10sn": {
+   "en_yuksek_cm": 12.05,
+   "esik_ustu_sn": 0.4,
+   "kayipta_pompa_acik_sn": 6.0,
+   "pompa_ilk_sn": 49.6,
+   "son_seviye_cm": 11.33
+  }
+ },
+ "birlikte": {
+  "askiya_al": {
+   "en_yuksek_cm": 14.83,
+   "esik_ustu_sn": 16.2,
+   "kayipta_pompa_acik_sn": 0,
+   "pompa_ilk_sn": 19.8,
+   "son_seviye_cm": 11.63
+  },
+  "deney_10sn": {
+   "en_yuksek_cm": 12.21,
+   "esik_ustu_sn": 6.6,
+   "kayipta_pompa_acik_sn": 6.0,
+   "pompa_ilk_sn": 19.8,
+   "son_seviye_cm": 11.63
+  }
+ },
+ "baskin": {
+  "askiya_al": {
+   "en_yuksek_cm": 17.07,
+   "esik_ustu_sn": 29.8,
+   "kayipta_pompa_acik_sn": 0,
+   "pompa_ilk_sn": 14.2,
+   "son_seviye_cm": 11.03
+  },
+  "deney_10sn": {
+   "en_yuksek_cm": 12.32,
+   "esik_ustu_sn": 12.4,
+   "kayipta_pompa_acik_sn": 6.0,
+   "pompa_ilk_sn": 14.2,
+   "son_seviye_cm": 11.03
+  }
+ }
+}

@@ -217,7 +217,8 @@ class Handler(BaseHTTPRequestHandler):
                 if live is not None:
                     from ida import assess
                     r['air'] = live.get(time.monotonic())
-                    r['risk'] = assess(r, r['air'])
+                    # Kamera ve O1 sensörü farklı yerlerde olabilir.
+                    r['risk'] = assess(r, r['air'], ({'camera':'kamera','file':'kayit','sample':'yapay'}[source], 'canli'))
                 feed = getattr(self.server, 'feed', None)
                 if feed and not collecting:
                     feed.write(key[0], source, limit, r, track.conditional, track.latch)

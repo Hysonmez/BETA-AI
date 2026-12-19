@@ -12,14 +12,17 @@ from ida import Live, Scenario
 
 
 def compare(rows):
-    errors, last = [], []
+    errors, last, adapt = [], [], []
     for old, now in zip(rows, rows[30:]):
         if not old or not now or not old['pred'] or now['index'] != old['index']+30:
             continue
         errors.append([abs(now[k]-old['pred'][j+2]) for j,k in enumerate(('temp','rh'))])
         last.append([abs(now[k]-old[k]) for k in ('temp','rh')])
+        if old.get('pred_adaptive'):
+            adapt.append([abs(now[k]-old['pred_adaptive'][j]) for j,k in enumerate(('temp','rh'))])
     return dict(n=len(errors), mae=np.mean(errors, axis=0).tolist() if errors else None,
-                persistence=np.mean(last, axis=0).tolist() if last else None)
+                persistence=np.mean(last, axis=0).tolist() if last else None,
+                adaptive=np.mean(adapt, axis=0).tolist() if adapt else None)
 
 
 def run(engine, secs, path, live):
@@ -28,6 +31,8 @@ def run(engine, secs, path, live):
     scenario = Scenario('birlikte','hdc' if live else 'archive')
     begin = time.monotonic()
     rows, times, count, fan, pump = [], [], 0, 0, 0
+    diffs, first = [], None
+    crossing = 3 + (12-3.2)/.53
     with path.open('x') as out:
         for i in range(secs*5):
             if live:
@@ -39,6 +44,11 @@ def run(engine, secs, path, live):
             times.append((time.monotonic()-start)*1000)
             if i%5 == 0:
                 rows.append(r['air'])
+            truth = min(14., 3.2 + .53*max(0., r['t']-3))
+            if r['water']['cm'] is not None:
+                diffs.append(abs(r['water']['cm']-truth))
+            if first is None and r['water']['state'] == 'limit':
+                first = r['t']
             count += int(r['water']['cm'] is not None)
             fan += int(bool(r['air'] and r['air']['fan']))
             pump += int(r['pump']['durum']=='çalışıyor')
@@ -46,6 +56,9 @@ def run(engine, secs, path, live):
             if i%5 == 0:
                 out.flush()
     return dict(source=scenario.source, water='sim', engine=model.mode, frames=len(times),
+                water_mae_cm=float(np.mean(diffs)) if diffs else None,
+                threshold_s=crossing, first_limit_s=first,
+                delay_s=None if first is None else first-crossing,
                 reads=count, samples=sum(x is not None for x in rows),
                 seconds=round(time.monotonic()-begin,3), ms=np.percentile(times,[50,95,100]).tolist(),
                 over200=sum(v>200 for v in times), fan_frames=fan, pump_frames=pump,

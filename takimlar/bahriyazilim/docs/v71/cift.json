@@ -1,0 +1,147 @@
+{
+ "kollar": {
+  "optik(SurfaceTracker)": {
+   "okuma": 323,
+   "isabet_05cm": 42,
+   "isabet_03cm": 39,
+   "mae_cm": 0.1289,
+   "p95_cm": 0.3084,
+   "ilk_on_uyari_sn": 40.0,
+   "ilk_esik_sn": 53.6,
+   "on_uyari_kare": 67,
+   "duraklamada_uyari": 0
+  },
+  "v59": {
+   "okuma": 323,
+   "isabet_05cm": 42,
+   "isabet_03cm": 39,
+   "mae_cm": 0.138,
+   "p95_cm": 0.3092,
+   "ilk_on_uyari_sn": 40.0,
+   "ilk_esik_sn": 53.6,
+   "on_uyari_kare": 67,
+   "duraklamada_uyari": 0
+  },
+  "cift": {
+   "okuma": 330,
+   "isabet_05cm": 42,
+   "isabet_03cm": 41,
+   "mae_cm": 0.1137,
+   "p95_cm": 0.257,
+   "ilk_on_uyari_sn": 41.6,
+   "ilk_esik_sn": 50.2,
+   "on_uyari_kare": 43,
+   "duraklamada_uyari": 0
+  },
+  "cift_ag_sifir": {
+   "okuma": 323,
+   "isabet_05cm": 42,
+   "isabet_03cm": 39,
+   "mae_cm": 0.1289,
+   "p95_cm": 0.3084,
+   "ilk_on_uyari_sn": 40.0,
+   "ilk_esik_sn": 53.6,
+   "on_uyari_kare": 67,
+   "duraklamada_uyari": 0
+  },
+  "cift_ag_notr": {
+   "okuma": 323,
+   "isabet_05cm": 42,
+   "isabet_03cm": 40,
+   "mae_cm": 0.1292,
+   "p95_cm": 0.2832,
+   "ilk_on_uyari_sn": 40.0,
+   "ilk_esik_sn": 49.2,
+   "on_uyari_kare": 46,
+   "duraklamada_uyari": 0
+  },
+  "cift_gecikme_1": {
+   "okuma": 326,
+   "isabet_05cm": 42,
+   "isabet_03cm": 41,
+   "mae_cm": 0.1139,
+   "p95_cm": 0.2472,
+   "ilk_on_uyari_sn": 40.0,
+   "ilk_esik_sn": 50.4,
+   "on_uyari_kare": 52,
+   "duraklamada_uyari": 0
+  },
+  "cift_gecikme_5": {
+   "okuma": 326,
+   "isabet_05cm": 42,
+   "isabet_03cm": 40,
+   "mae_cm": 0.1198,
+   "p95_cm": 0.2357,
+   "ilk_on_uyari_sn": 40.0,
+   "ilk_esik_sn": 51.0,
+   "on_uyari_kare": 55,
+   "duraklamada_uyari": 0
+  },
+  "cift_gecikme_10": {
+   "okuma": 326,
+   "isabet_05cm": 42,
+   "isabet_03cm": 39,
+   "mae_cm": 0.1265,
+   "p95_cm": 0.3161,
+   "ilk_on_uyari_sn": 40.0,
+   "ilk_esik_sn": 52.2,
+   "on_uyari_kare": 61,
+   "duraklamada_uyari": 0
+  },
+  "cift_gecikme_25": {
+   "okuma": 325,
+   "isabet_05cm": 42,
+   "isabet_03cm": 37,
+   "mae_cm": 0.1382,
+   "p95_cm": 0.3526,
+   "ilk_on_uyari_sn": 40.0,
+   "ilk_esik_sn": 53.8,
+   "on_uyari_kare": 65,
+   "duraklamada_uyari": 0
+  },
+  "cift_gecikme_50": {
+   "okuma": 327,
+   "isabet_05cm": 41,
+   "isabet_03cm": 39,
+   "mae_cm": 0.1154,
+   "p95_cm": 0.3074,
+   "ilk_on_uyari_sn": 40.0,
+   "ilk_esik_sn": 54.6,
+   "on_uyari_kare": 67,
+   "duraklamada_uyari": 0
+  }
+ },
+ "eslesik_bootstrap": {
+  "cift-optik(SurfaceTracker)": {
+   "n": 42,
+   "ortalama_fark_cm": -0.0152,
+   "ci95_cm": [
+    -0.0313,
+    -0.0018
+   ],
+   "daha_iyi_etiket": 23,
+   "daha_kotu_etiket": 18
+  },
+  "cift-v59": {
+   "n": 42,
+   "ortalama_fark_cm": -0.0243,
+   "ci95_cm": [
+    -0.0436,
+    -0.0058
+   ],
+   "daha_iyi_etiket": 23,
+   "daha_kotu_etiket": 19
+  },
+  "cift-cift_ag_sifir": {
+   "n": 42,
+   "ortalama_fark_cm": -0.0152,
+   "ci95_cm": [
+    -0.0306,
+    -0.0016
+   ],
+   "daha_iyi_etiket": 23,
+   "daha_kotu_etiket": 18
+  }
+ },
+ "not_": "Etiketler tek dolumdan 42 görsel tahmin. Ardışık etiketler bağımsız değil; aralıklar iyimserdir."
+}

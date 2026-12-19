@@ -1,4 +1,4 @@
-"""V7 · Görüntü ve ortam için ayrı zaman çizgileri. Aktüatör çıkışı yok."""
+"""V7.1 · Görüntü ve ortam için ayrı zaman çizgileri. Aktüatör çıkışı yok."""
 import math
 import threading
 import time
@@ -12,15 +12,20 @@ from dogrulama import BoundaryTracker
 from iklim7.iklim import sensor, kontrol, csv_oku
 from iklim7.izle import Takip, modeller
 from iklim7.motor import Cnn
+from iklim7.uyarlama import Cusum, Secici, nem_egilimi
+from saglik import Camera
+from statistics import median
 from pompa import Pump
 
-CASES = ('seyir', 'sizinti', 'baskin', 'sicak', 'nem', 'dalga', 'kamera', 'birlikte')
+CASES = ('seyir', 'sizinti', 'baskin', 'sicak', 'nem', 'dalga', 'kamera', 'donma', 'birlikte')
 Y, X = np.mgrid[:192, :160]
 BG = np.repeat((210 + X//20 + Y//30)[:, :, None], 3, axis=2)
 
 
 def pixels(case, t):
     """Generate only the camera input. No level or scenario label goes to the network."""
+    if case == 'donma' and 10 <= t < 20:
+        t = 10.
     if case == 'kamera' and 6 <= t < 19:
         return None
     speed = {'sizinti': .19, 'baskin': .81, 'birlikte': .53}.get(case, 0)
@@ -42,17 +47,66 @@ def climate_input(case, sec):
 
 
 class Climate:
-    def __init__(self, net=None):
+    def __init__(self, net=None, fan=False):
         self.tracker = Takip(modeller(), net)
-        self.fan = False
+        self.select = Secici(('v7', 'v7_cevrimsiz', 'medyan5'), 'v7_cevrimsiz')
+        self.cusum = Cusum()
+        self.raw = None
+        self.last_warning = -100
+        self.proven = False
+        self.fan = bool(fan)
         self.history = deque(maxlen=31)
         self.base = [0., 0.]
+        self.adapt = [0, 0., 0.]
+        self.pending = deque()
+        self.rh_pending = deque()
+        self.rh_error = 0.
 
     def add(self, sample, source):
         temp, rh = kontrol(*sample)
         r = self.tracker.ekle((temp, rh))
         pred = r['tahmin']
         self.history.append((temp, rh))
+        recent = list(self.history)[-5:]
+        cands = None if not pred else {
+            'v7': pred[2:4], 'v7_cevrimsiz': self.tracker.dongu.cevrimsiz30,
+            'medyan5': tuple(median(v[j] for v in recent) for j in range(2))}
+        adaptive = self.select.ekle((temp, rh), cands)
+        if len(self.pending) == 30:
+            old = self.pending.popleft()
+            if old is not None:
+                self.adapt[0] += 1
+                for j in range(2):
+                    self.adapt[j+1] += abs((temp, rh)[j]-old[j])
+        self.pending.append(adaptive)
+        humidity, drift = nem_egilimi(self.history, adaptive[1]) if adaptive else (None, False)
+        if len(self.rh_pending) == 30:
+            past = self.rh_pending.popleft()
+            if past is not None:
+                self.rh_error += abs(past-rh)
+        self.rh_pending.append(humidity)
+        # Isınma: CUSUM her zaman; çevrim ön uyarısı yalnız oturumda kanıtlandıysa.
+        d = self.tracker.dongu
+        change = self.cusum.ekle(temp)
+        if self.raw is not None:
+            age = d.an - self.raw
+            if d.artis and 0 < age <= 30:
+                self.proven, self.raw = True, None
+            elif age >= 30:
+                self.proven, self.raw = False, None
+        if d.uyari:
+            self.raw = d.an
+        warning = bool((change or (self.proven and d.uyari)) and
+                       d.an-self.last_warning > 30 and d.an-d.son_artis > 30)
+        if warning:
+            self.last_warning = d.an
+        active = self.last_warning > d.son_artis and d.an-self.last_warning < 30
+        rising = active or 0 <= d.an-d.son_artis < 5
+        note = r['durum']
+        if active:
+            note = 'Ön uyarı · sıcaklık'
+        elif r['kalan'] and not self.proven:
+            note = 'Çevrim tahmini doğrulanmadı'
         if temp >= 42:
             self.fan = True
         elif temp <= 40:
@@ -65,8 +119,15 @@ class Climate:
                     pred=[round(float(x), 4) for x in pred] if pred else None,
                     n=n, baseline=[round(b/n, 5) for b in self.base] if n else None,
                     mae=[round(et/n, 5), round(eh/n, 5)] if n else None,
-                    fan=self.fan, note=r['durum'], mismatch=bool(r['uyumsuz']),
-                    rising=bool(r['artis'] or r['kalan'] or r['durum']=='Isınma eğilimi'),
+                    pred72=[round(float(adaptive[0]), 4),round(float(humidity),4)] if adaptive else None,
+                    humidity_trend=drift, cnn_calls=self.tracker.cnn.sayac,
+                    mae72=[round(self.adapt[1]/n,5),round(self.rh_error/n,5)] if n else None,
+                    pred_adaptive=[round(float(x), 4) for x in adaptive] if adaptive else None,
+                    choice=list(self.select.secim) if adaptive else None,
+                    mae_adaptive=[round(self.adapt[1]/self.adapt[0], 5), round(self.adapt[2]/self.adapt[0], 5)] if self.adapt[0] else None,
+                    fan=self.fan, mismatch=bool(r['uyumsuz']),
+                    note=note, cycle_proven=self.proven, warning=warning,
+                    heating_event=bool(d.artis), rising=rising,
                     damp=bool(rh >= 80 or len(self.history)==31 and rh-self.history[0][1] >= 10))
 
 
@@ -78,13 +139,19 @@ class Live:
         self.stop = threading.Event()
         self.last = (0, None)
         self.model = None
+        self.fan = False
+        self.valid_stamp = None
 
     def step(self, stamp):
         prev, _ = self.last
         if self.model is None or not .5 <= stamp-prev <= 1.5:
-            self.model = Climate(self.net)
+            # Tahmin geçmişi sıfırlanır, fan histerezisi korunur.
+            recent = self.valid_stamp is not None and 0 < stamp-self.valid_stamp <= 3
+            self.model = Climate(self.net, fan=recent and self.fan)
         try:
             result = self.model.add(self.read(), 'hdc')
+            self.fan = result['fan']
+            self.valid_stamp = stamp
         except (ValueError, OSError, RuntimeError):
             self.model = None
             result = None
@@ -102,8 +169,10 @@ class Live:
         return v if 0 <= now-stamp <= 1.6 else None
 
 
-def assess(water, climate):
-    """Advisory combination. No inference that one channel caused the other."""
+def assess(water, climate, kinds=None):
+    """Advisory combination. No inference that one channel caused the other.
+    kinds=(su_kaynagi, ortam_kaynagi): 'yapay', 'kayit' veya 'canli'. Türler farklıysa
+    iki neden tek bir fiziksel olay gibi 'Çoklu risk' başlığında birleştirilmez."""
     causes, missing = [], []
     critical = False
     if not water or water.get('cm') is None:
@@ -113,6 +182,7 @@ def assess(water, climate):
         critical = True
     elif water['state'] in ('rising','near'):
         causes.append('Su yükseliyor')
+    water_risk = bool(causes)
     if climate is None:
         missing.append('Sensör verisi yok')
     else:
@@ -123,10 +193,12 @@ def assess(water, climate):
             causes.append('Isınma eğilimi')
         if climate['damp']:
             causes.append('Nem artışı' if climate['rh'] < 80 else 'Yüksek nem')
-    title = ('Çoklu risk' if len(causes) > 1 else causes[0] if causes else
+    separate = water_risk and bool(kinds) and kinds[0] != kinds[1]
+    title = ('Ayrı kaynaklarda risk' if len(causes) > 1 and separate else
+             'Çoklu risk' if len(causes) > 1 else causes[0] if causes else
              'Eksik veri' if missing else 'Olağan seyir')
     return dict(title=title, severity=2 if critical else int(bool(causes or missing)),
-                details=causes+missing)
+                details=causes+missing, missing=missing, kinds=list(kinds) if kinds else None)
 
 
 @lru_cache(maxsize=1)
@@ -144,15 +216,20 @@ class Scenario:
         self.watcher = BoundaryTracker(12)
         self.pump = Pump()
         self.value = None
+        self.camera = Camera()
 
     def tick(self, model, live=None):
         self.step += 1
         t, sec = self.step/5, self.step//5
         image = pixels(self.case, t)
-        obs = (None, 0., 'Görüntü yok') if image is None else model.measure(image, 16)
-        water = self.watcher.update(t, *obs)
         if image is None:
-            water.update(cm=None, state='unseen', eta=None)
+            self.camera = Camera()
+        frozen = image is not None and self.camera.frozen(image, t)
+        obs = ((None, 0., 'Görüntü yok') if image is None else
+               (None, 0., 'Görüntü donmuş') if frozen else model.measure(image, 16))
+        water = self.watcher.update(t, *obs)
+        if image is None or frozen:
+            water.update(cm=None, state='unseen', eta=None, note=obs[2])
         pump = self.pump.update(water, 12)
         if self.source == 'hdc':
             self.value = live.get(time.monotonic()) if live else None
@@ -160,5 +237,6 @@ class Scenario:
             sample = archive()[sec] if self.source == 'archive' else climate_input(self.case, sec)
             self.value = self.air.add(sample, self.source)
         return dict(t=t, water={k:water.get(k) for k in ('cm','eta','state','note')},
-                    pump=pump, air=self.value, engine=model.mode, input=image is not None,
-                    risk=assess(water, self.value))
+                    pump=pump, air=self.value, engine=model.mode, input=image is not None and not frozen,
+                    risk=assess(water, self.value,
+                                ('yapay', {'sim':'yapay','archive':'kayit','hdc':'canli'}[self.source])))

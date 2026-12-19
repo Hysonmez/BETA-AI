@@ -23,10 +23,10 @@ function duration(seconds){
 function instruments(r){
  const air=r?.air, strip=$('air');
  strip.hidden=!r?.risk;
- strip.textContent=!air?'Canlı HDC2010 · Ölçüm yok':[
+ strip.textContent=!air?'Canlı HDC2010 · Ölçüm yok · '+(r?.risk?.title||'') :[
    'HDC2010 · Canlı ortam',num(air.temp,2)+' °C',num(air.rh,2)+' %BN',
-   air.pred?'30 sn sonra '+num(air.pred[2],2)+' °C · '+num(air.pred[3],2)+' %BN':'Geçmiş birikiyor',
-   (mode==='camera'?'Kamera':'Ortam ile eşzamanlı olmayan kaynak')+' · '+r.risk.title,
+   air.pred72?'Deneysel tahmin, 30 sn sonra '+num(air.pred72[0],2)+' °C · '+num(air.pred72[1],2)+' %BN':'Geçmiş birikiyor',
+   (mode==='camera'?'Kamera':'Ortam ile eşzamanlı olmayan kaynak')+' · '+r.risk.title+(r.risk.missing?.length?' · '+r.risk.missing.join(' · '):''),
    'Sanal fan '+(air.fan?'açık':'kapalı')
  ].join('   |   ');
  const p=r?.profil, a=r?.ongoru, pump=r?.pompa, sys=r?.sistem;

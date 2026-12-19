@@ -1,0 +1,36 @@
+{
+  "makine": "aarch64",
+  "python": "3.10.12",
+  "su_motor": "tidl8",
+  "su_kaynak": "A3K gerçek kesit (kayıtlı, anonim)",
+  "ortam": "hdc",
+  "not_": "Su kaydı ve ortam ölçümü aynı fiziksel olay değildir.",
+  "gercek_zaman": true,
+  "turlar": [
+    {
+      "tur": 1,
+      "kare": 349,
+      "cagri": 349,
+      "ms_p50_p95_maks": [
+        33.46,
+        54.97,
+        61.15
+      ],
+      "gec_kare": 0,
+      "okuma": 330,
+      "isabet_05cm": 42,
+      "mae_cm": 0.1135,
+      "ilk_on_uyari_sn": 41.6,
+      "ilk_esik_sn": 50.4
+    }
+  ],
+  "ortam_ozet": {
+    "ornek": 71,
+    "gecerli": 71,
+    "ms_p50_p95_maks": [
+      25.07,
+      29.1,
+      30.27
+    ]
+  }
+}

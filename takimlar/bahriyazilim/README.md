@@ -1,4 +1,4 @@
-# Bahrirota AQUA V7.0
+# Bahrirota AQUA V7.2
 
 **bahriyazılım** · T3 Gemstone Challenge 1 · Edge AI
 
@@ -6,31 +6,35 @@
 
 Kontrollü üç dolumda ilk ön uyarı, cetveldeki yaklaşık geçişten **7–15,2 saniye önce** geldi. Bunlar geliştirme gözlemleridir. Açık pakette yedi yapay dizi ve ayrıca tek bir gerçek dolumun anonim kesiti bulunur. Gerçek ortamda güvenilirlik henüz doğrulanmadı.
 
-### V7.0 · İDA, ortam tahmini ve ortak uyarı
+## O1 üzerinde neyi doğruladık?
 
-[3D İDA ve deney kılavuzu](docs/v7/README.md) · [Sıcaklık ve bağıl nem ölçümleri](docs/v7/ortam.json)
+**Kartın kendi HDC2010 sensörüyle sıcaklık ve bağıl nemi canlı izliyoruz.** Aynı anda kayıtlı su görüntüsünü O1'de işliyoruz. İki kaynak ayrı. Su seviyesini boş kap görüntüsüyle karşılaştıran ağ ve optik takip birlikte hesaplıyor. Sensör modeli 30 saniye sonrasını tahmin ediyor. Sanal fan ve pompa ölçümleri kullanıyor.
 
-Su görüntüsüne ek olarak O1 üzerindeki HDC2010 sensöründen alınan sıcaklık ile bağıl nemi izliyoruz. 30 saniyelik tahmini hedef anındaki ölçümle ve son değeri koruyan yöntemle karşılaştırıyoruz. 3D simülasyonda su görüntüsü yapaydır. Ortam verisi simülasyon, kayıt veya canlı sensör olarak ayrı seçilir. Sensör kaybolduğunda yapay veriyle tamamlanmaz. Pompa ve fan sanaldır. Jüri betiği su seviyesi görevini ölçmeye devam eder.
+| [19 Aralık O1-11 deneyi](docs/v72/README.md) | Sonuç | Kapsam |
+|---|---|---|
+| [Resmî betik](docs/v72/sonuc.json) | ±0,5 cm içinde 430/430, MAE 0,0812 cm | 500 yapay kare, 500 doğrulanmış TIDL8 çağrısı |
+| [Kayıtlı A3K ve canlı sensör](docs/v72/tidl.json) | 330/349 okuma, 42/42 etiket, MAE 0,1135 cm | Tek gerçek dolum, 10 kuru referans karesi |
+| [Ağın ek katkısı](docs/v71/cift.json) | 0,1289 → 0,1137 cm MAE | Aynı takipte sabit −24 ve gerçek ağ çıktısı, CPU |
+| [CPU ve TIDL8](docs/v72/README.md) | 44,66 → 33,27 ms | İkişer turdaki ortanca işlem sürelerinin ortalaması |
+| Canlı HDC2010 eşzamanlı testi | 284 ölçüm, 167 sonuçlanmış tahmin | Son ölçüme göre sıcaklık hatası %4,8 düştü, nem hatası %11,6 arttı |
 
-**[O1-11 CPU deneyi](docs/v7/o1-cpu.json)** sırasında 600 yapay su karesi ve 120 canlı sıcaklık-nem ölçümü işlendi. Ortanca işlem 59,13 ms, en uzun işlem 106,92 ms sürdü. Bu kısa oturumda iki kanalda da son değeri korumak daha düşük tahmin hatası verdi. Fan ve pompa yalnız ölçüm eşiklerini kullanır.
+[Ayrı üç dakikalık HDC2010 testi](docs/v72/sensor.json) 180 geçerli ölçüm ve 141 tahmin hedefi içerir. İki ısınma olayına da 2 saniye önce uyarı verildi. Kartın kaydettiği tahminler Mac üzerinde aynı hassasiyetle yeniden üretildi.
 
-Mac üzerinde `python3 -B src/server.py --open --ida` ile paneli açın. O1 üzerinde `python3 -B src/server.py --hdc --ida --port 8765 --uzak` ile canlı sensörü çalıştırın. Gerçek kamera veya kayıt için **Kamera ve video** bağlantısını kullanın. Mevcut YouTube demosu önceki su izleme sürümüne aittir.
+**Nerede zorlanıyoruz?** Benekli kapta kuru referans olmadan standart yol güvenilir ölçüm üretemiyor. A3K tasarım sırasında kullanıldı. Gözlenen kazanımlar tekne üzerindeki bağımsız bir testle henüz doğrulanmadı. Nem tahmini deneyseldir. [Ölçümler, ham veriler ve sınırlar](docs/v72/README.md) · [Yayımlanmış su demosu](https://youtu.be/VI6B2zKe2Qo)
 
-### V6.0 · Panel ve ikinci tahmin
+### Jüri için hızlı tekrar
 
-[O1-11 ölçümleri ve sınırlar](docs/v6/README.md) · [Resmî betik sonucu](docs/v6/sonuc.json) · [Kamera, süre ve dalga deneyleri](docs/v6/sentetik.json)
+Python 3.11 ve [yerel bağımlılıklar](requirements-mac.txt) ile takım dizininde çalıştırın.
 
-Panelde 10 şeridin ağ puanları, sol ve sağ kenar seviyeleri, görüntü eğimi, son 10 saniyeyi kullanan ek süre tahmini ve bir sanal pompa var. V5.9 standart değerlendirmesi ve eşik kararları korundu. Ek tahmin yalnız gözlem amaçlıdır. Gerçek bir dolumun yazılım bildirimine göre sabit hız tahmini daha düşük hataya sahipti.
+```bash
+python3 -B training/kanit72.py
+python3 -B -m unittest discover -s tests
+python3 -B src/server.py --open --ida
+```
 
-O1-11 üzerinde çift görüntü yolunda 849 ölçümlük üçer turda CPU 37,10 ms, TIDL8 25,72 ms ortanca işleme süresi verdi. Resmî betik ayrı bir iş yükünde, takımın 500 yapay karesinin seviye görünen 430’unda ±0,5 cm içinde sonuç verdi. Yeni çekimler geliştirme verisidir. Ham özel kayıtlar depoya eklenmedi.
+İlk komut, A3K üzerinde CPU çıkarımını ve yeni sensör ölçümlerinin tahminini tekrarlar. [Kartta canlı deney adımları](docs/v72/README.md) · [3D İDA ve veri kaynakları](docs/v7/README.md) · [Kamera donması ve ısınma uyarıları](docs/v71/README.md) · [Önceki üç dolum](docs/v6/README.md) · [Çift görüntü ağı](docs/cift/README.md)
 
-### Başlangıç görüntüsünü de kullanan yeni model
-
-**Deneysel seçenek** · [Karşılaştırma, kurulum ve sınırlar](docs/cift/README.md). Aynı A3 kısa kesitinde 349 kareden 330’unda ölçüm aldık. Cetvelden tahmin edilen 42 seviyede ortalama mutlak hata 0,138 cm’den 0,114 cm’ye düştü. Eşik bildirimi 53,6 sn’den 50,2 sn’ye geldi. İlk ön uyarı ise 1,6 sn gecikti. Bunlar geliştirme kaydındaki Mac CPU sonuçlarıdır. Yeni modelin TIDL8 çıktısı TI benzeticisinde çalıştı. Çift görüntü yolu ayrıca O1-11’de üç kayıtla sınandı.
-
-[Dolum durduğunda ön uyarı deneyi](docs/cift/DURAKLAMA.md). Yaklaşık 10 cm’de duran kayıtta çift görüntü seçeneğinin toplam ön uyarı süresi 14,4 sn’den 10,6 sn’ye indi. İki ön uyarı da oluştu.
-
-Panelde ölçüm alanını seçip **Çift görüntü modeli** kutusunu işaretleyin. Ardından başlangıca uygun referans düğmesini seçin. V5.9 varsayılan kalır. Aşağıdaki ana deneyler ve yarışma betiği standart modele aittir.
+3D İDA panelinde su simülasyondur. Ortam verisi simülasyon, geçmiş kayıt veya canlı sensörden seçilebilir. Kamera donması senaryosunda iki saniye değişmeyen görüntü geçersiz sayılır. Sensör kesintisinde eksik değerler yapay veriyle doldurulmaz. Panel fiziksel komut göndermez.
 
 ### AQUA-Net hangi koşullarda işe yarıyor?
 
@@ -51,7 +55,7 @@ V5.9, ağın tahmin ettiği satırı eğitimdeki koordinata geri çevirirken bir
 
 Panel ve çevrimdışı değerlendirmede döngü tahmini kapalı başlar. Açıldığında son dolumu iptal edilen 20 yapay dizinin 20’sinde yanlış koşullu ön uyarı oluştu. Hiçbirinde eşik bildirimi verilmedi. [Varsayılan ayar, iptaller, stres testi ve tekrar komutları](docs/v59/README.md) · [Önceki V5.8 deneyleri](docs/v58/README.md)
 
-### Gerçek dolumu kendi bilgisayarınızda tekrarlayın
+### Önceki optik yöntemi karşılaştırın
 
 ![AQUA ile cetvel ölçümlerinin karşılaştırması](docs/a3k/dolum.svg)
 
@@ -166,6 +170,8 @@ V5.6 paneli, V5.5 standart ölçüm kodunu ve ağı değiştirmedi. O1-03 üzeri
 **Referanslı deneyler · V5.1 arşivi.** Üç fiziksel dolum, bir kuru kontrol ve dolumlardan birinin kısa kurgusu kullanıldı. O1-03 üzerinde önceki üç turda 1.695 ölçüm/tur için CPU 31,32 ms, TIDL8 19,01 ms ortalama verdi. 30 dakikalık CPU testi bu önceki sürümde yapıldı. V5.5 kopyasıyla aynı beş kayıt Mac’te tekrar işlendi. 1.695 zaman, seviye, durum ve tahmin satırı önceki kart CPU izleriyle eşleşti. Bu modlar bağımsız referans yöntemlerini kullanır. Yeni optik filtreye ait gerçek ortam ölçümü olarak sayılamaz. [Ayrıntılar](docs/o1-03/README.md).
 
 ## Demo videosu
+
+Aşağıdaki bağlantı önceki B1 su sürümüne aittir. Yeni O1-11 deneyinin [çalıştırma adımları ve kayıtları](docs/v72/README.md) ayrıca sunulmuştur.
 
 [YouTube üzerinde demoyu izle](https://www.youtube.com/watch?v=VI6B2zKe2Qo)
 

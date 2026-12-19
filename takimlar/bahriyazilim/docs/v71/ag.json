@@ -1,0 +1,50 @@
+{
+ "o1_11": {
+  "oran_son_deger": {
+   "v7": [
+    1.084,
+    1.14
+   ],
+   "aglar_yerine_medyan": [
+    1.157,
+    1.151
+   ],
+   "yalniz_ridge": [
+    1.113,
+    1.142
+   ],
+   "yalniz_cnn": [
+    1.122,
+    1.14
+   ],
+   "yalniz_lstm": [
+    1.084,
+    1.135
+   ]
+  }
+ },
+ "arsiv_oda": {
+  "oran_son_deger": {
+   "v7": [
+    0.658,
+    0.973
+   ],
+   "aglar_yerine_medyan": [
+    0.664,
+    0.979
+   ],
+   "yalniz_ridge": [
+    0.666,
+    0.969
+   ],
+   "yalniz_cnn": [
+    0.658,
+    0.973
+   ],
+   "yalniz_lstm": [
+    0.658,
+    0.97
+   ]
+  }
+ }
+}

@@ -70,6 +70,8 @@ class Dongu:
             baz_t = (1-pay)*(.6*anlik+.4*eski[k])+pay*median(blok)
             baz_h = (1-pay)*(.5*median(nem)+.5*eski[k+1])+pay*median(nem)
             baz_h = nem_karar*baz_h+(1-nem_karar)*nem[0]
+            if ileri == 30:
+                self.baz30 = (baz_t, baz_h)
             c=self.uyum
             dtahmin += [(1-c)*baz_t+c*median(y_t),
                         (1-.55*c*nem_karar)*baz_h+.55*c*nem_karar*median(y_h)]
