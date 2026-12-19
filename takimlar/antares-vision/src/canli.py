@@ -11,9 +11,11 @@ import argparse
 import os
 import threading
 import time
+import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import cv2
+import numpy as np
 
 from pipeline import EN_BUYUK_KUTU, KESIN_ESIGI, TESPIT_ESIGI, Hat, ciz, gosterim_hazirla
 
@@ -32,11 +34,45 @@ SAYFA = (b"<!doctype html><meta charset=utf-8><title>ANTARES Vision</title>"
          b"<body style='margin:0;background:#000'><img src=/akis style='width:100%'>")
 
 
+class Mjpeg:
+    """HTTP MJPEG akışı (telefon kamerası uygulamaları). OpenCV bu akışlarda açılışta takılabildiği
+    için JPEG kareleri bayt akışından doğrudan ayıklanır. cv2.VideoCapture gibi kullanılır."""
+
+    def __init__(self, adres):
+        try:
+            self.yanit = urllib.request.urlopen(adres, timeout=10)
+        except OSError:
+            self.yanit = None
+        self.tampon = b""
+
+    def isOpened(self):
+        # Uygulama meşgulken akış yerine HTML sayfası döner.
+        return self.yanit is not None and "multipart" in self.yanit.headers.get("Content-Type", "")
+
+    def read(self):
+        while True:
+            bas = self.tampon.find(b"\xff\xd8")
+            son = self.tampon.find(b"\xff\xd9", bas + 2) if bas >= 0 else -1
+            if son >= 0:
+                veri, self.tampon = self.tampon[bas:son + 2], self.tampon[son + 2:]
+                kare = cv2.imdecode(np.frombuffer(veri, np.uint8), cv2.IMREAD_COLOR)
+                if kare is not None:
+                    return True, kare
+                continue
+            try:
+                parca = self.yanit.read1(65536)
+            except OSError:
+                parca = b""
+            if not parca or len(self.tampon) > 20_000_000:
+                return False, None
+            self.tampon += parca
+
+
 class SonKare:
     """Bir iş parçacığı kaynağı sürekli okur; işleyen taraf yalnızca en yeni kareyi alır."""
 
     def __init__(self, kaynak):
-        self.akis = cv2.VideoCapture(kaynak)
+        self.akis = Mjpeg(kaynak) if kaynak.startswith("http") else cv2.VideoCapture(kaynak)
         if not self.akis.isOpened():
             raise SystemExit("Kaynak açılamadı: " + kaynak)
         self.kare, self.bitti, self.yeni = None, False, threading.Event()
