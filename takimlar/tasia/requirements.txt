@@ -1,0 +1,1 @@
+# Ek paket gerekmez: onnxruntime (TIDL destekli), numpy ve OpenCV referans ortamda hazır gelir.
