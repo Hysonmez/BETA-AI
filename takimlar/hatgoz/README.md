@@ -57,12 +57,11 @@ C7x bağlantısını kontrol etmek için `dmesg | grep -E "rpmsg host is online|
 
 ### Neden DeepLabV3+ ve MobileNetV2?
 
-Sağa ve sola eğimli iki boru görüntüde aynı dikdörtgeni kaplayabilir. Hattın açısını bulmak için boruya ait pikselleri belirliyor ve bu piksellere bir doğru uyduruyoruz.
+Model seçiminde [Texas Instruments’ın AM67A için yayımladığı bölütleme örneğini](https://software-dl.ti.com/jacinto7/esd/processor-sdk-linux-am67a/11_00_00/exports/edgeai-docs/common/edgeai_dataflows.html) referans aldık. TI bu örnekte DeepLabV3-Lite ile MobileNetV2’yi birlikte kullanıyor. Biz de HATGÖZ için **MobileNetV2 omurgalı hafif bir DeepLabV3+** geliştirip SubPipeMini üzerinde eğittik.
 
-- **DeepLabV3+** ile boruyu arka plandan piksel düzeyinde ayırıyoruz. Araç yükseldikçe boru görüntüde inceliyor. Bu yüzden görüntüyü farklı ölçeklerde inceleyip kenar ayrıntılarını da hesaba katan bu mimariyi seçtik.
-- **MobileNetV2**, aynı modelin görüntüden özellik çıkaran omurgası. Gemstone’un her kareyi daha az işlemle analiz edebilmesi için bu hafif yapıyı kullandık.
+Araç yükseldikçe boru görüntüde inceliyor. DeepLabV3+ farklı ölçeklerdeki ayrıntıları birleştirerek boruyu piksel düzeyinde ayırmamızı sağlıyor. MobileNetV2 ise bu iş için gereken hesap yükünü düşük tutuyor.
 
-[Modeli](training/model.py) TIDL’nin desteklediği işlemlerle kurduk. Böylece 128 ONNX düğümünün tamamı C7x + MMA üzerinde çalışıyor. A53 çekirdekleri görüntüyü hazırlıyor, model çıktısından maskeyi oluşturuyor ve hat açısını hesaplıyor.
+Gemstone O1’de bu mimariyi seçmemizin en önemli nedeni **C7x + MMA uyumuydu**. [Modeli](training/model.py) yalnızca [TIDL’nin desteklediği işlemlerle](https://github.com/TexasInstruments/edgeai-tidl-tools/blob/11_00_06_00/docs/supported_ops_rts_versions.md) kurduk. Böylece **128 ONNX düğümünün tamamı** arada CPU’ya iş aktarmadan hızlandırıcıda çalışıyor. A53 çekirdekleri görüntüyü hazırlıyor, maskeyi oluşturuyor ve boru piksellerine bir doğru uydurarak hattın açısını ve merkeze uzaklığını hesaplıyor.
 
 ### Eğitim ve değerlendirme
 
