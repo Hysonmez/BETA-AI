@@ -1,25 +1,25 @@
 """
 İniş noktası seçimi: segmentasyon maskesinden drone için en güvenli iniş noktasını bulur.
 
-Fikir:
+Yöntem:
   1) Güvenli sınıflar (0 düz zemin, 1 çim) dışındaki her piksel "tehlike"dir.
   2) Her piksel için en yakın tehlikeye olan uzaklık hesaplanır (OpenCV distanceTransform).
      Bazı sınıflar daha tehlikeli olduğu için onlara ek pay (margin) eklenir:
      canlı/araç > yapı/engel > su > bitki örtüsü. Görüntü kenarı da tehlike sayılır
-     (kenarın ötesini göremiyoruz).
+     (kenarın ötesi gözlemlenemez).
   3) Bu "boşluk" (clearance) değeri en büyük olan nokta seçilir; merkeze yakın noktalar
      hafifçe tercih edilir (drone'un daha az yana kayması için).
   4) Boşluk, istenen en küçük yarıçaptan (drone boyutu + güvenlik payı) küçükse
      güvenli nokta yok denir (None).
 
-Kullanım (kod içinden, ör. cikarim.py):
+Kullanım (modül olarak, ör. canli.py ve degerlendir.py):
     from inis_noktasi import inis_noktasi_sec, ciz
     sonuc = inis_noktasi_sec(maske)            # maske: (H, W) uint8 sınıf numaraları
     if sonuc is not None:
         print(sonuc.x, sonuc.y, sonuc.yaricap, sonuc.skor)
     goruntu_ciz = ciz(goruntu_bgr, maske, sonuc)   # demo videosu için
 
-Kullanım (komut satırı, maske klasörü üzerinde deneme ve süre ölçümü):
+Kullanım (komut satırı, maske klasörü üzerinde çalıştırma ve süre ölçümü):
     python3 inis_noktasi.py --maskeler cikti/ --goruntuler <jpg klasörü> --cikti inis_cikti/
 
 Bağımlılık: yalnızca numpy ve OpenCV (cv2).
@@ -234,7 +234,7 @@ def main():
     ap.add_argument("--goruntuler", default=None, help="isteğe bağlı: aynı adlı JPG/PNG görüntüler (çizim için)")
     ap.add_argument("--cikti", default=None, help="isteğe bağlı: çizimlerin ve inis.json'un yazılacağı klasör")
     ap.add_argument("--boyut", type=int, default=512,
-                    help="maskeyi kartta modelin verdiği boyuta (512x512) getirip öyle ölç; 0 = olduğu gibi")
+                    help="maskeyi verilen kare boyuta (ör. modelin 128x128 çıkışı) getirerek ölç; 0 = olduğu gibi")
     ap.add_argument("--min-yaricap-orani", type=float, default=0.06)
     ap.add_argument("--merkez-agirligi", type=float, default=0.05)
     ap.add_argument("--isleme-boyutu", type=int, default=256, help="hız için iç küçültme; 0 = kapalı (tam çözünürlük)")

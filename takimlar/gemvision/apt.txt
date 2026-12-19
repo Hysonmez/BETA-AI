@@ -3,8 +3,7 @@
 # Örnek:
 # zbar-tools=0.23.92-4build2
 
-# GemVision: 2026-12-08'de referans kartta (t3-gem-o1-edgeai 11.0, Ubuntu 22.04) ölçüldü.
-# Pillow kartta kurulu gelmediği için kod ona bağımlı değildir (her şey OpenCV ile yapılır);
-# bu yüzden apt.txt'de yoktur. Kuruluysa degerlendir.py yalnızca yedek olarak kullanır.
-# OpenCV kartta kurulu geldi (canli.py için şart); sürüm sabitlensin diye yazıldı.
+# GemVision: sürümler referans kart imajında (t3-gem-o1-edgeai 11.0, Ubuntu 22.04) doğrulanmıştır.
+# Görüntü işlemleri yalnızca OpenCV ile yapılır; Pillow gerekmez ve bu nedenle listede yer almaz.
+# OpenCV referans imajda kurulu gelir; tekrarlanabilirlik için sürümü burada sabitlenmiştir.
 python3-opencv=4.5.4+dfsg-9ubuntu4

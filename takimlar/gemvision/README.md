@@ -1,199 +1,222 @@
-# Drone İniş Bölgesi Segmentasyonu (GemVision)
+# GemVision: Drone İniş Bölgesi Segmentasyonu
 
-Drone kamerasından gelen görüntüyü kart üzerinde 6 sınıfa ayırarak güvenli iniş alanlarını (düz zemin, çim) engellerden, sudan ve canlılardan ayıran gerçek zamanlı semantik segmentasyon uygulaması.
+Aşağı bakan bir kameradan gelen görüntüyü T3-GEM-O1 üzerinde, C7x/MMA hızlandırıcısında gerçek zamanlı olarak altı sınıfa ayıran ve bu segmentasyon haritasından en güvenli iniş noktasını seçen uçta çalışan (edge) bir sistem.
 
 ## Problem ve kullanım senaryosu
 
-Bir drone'un acil ya da otonom inişte nereye güvenle inebileceğini bilmesi gerekir. Model her pikseli şu sınıflardan birine atar:
+Acil durum ya da otonom iniş sırasında bir insansız hava aracının (İHA) altındaki alanın inişe uygun olup olmadığını kendi başına değerlendirebilmesi gerekir. Bu çalışmada problem iki aşamada ele alınmıştır:
 
+1. **Semantik segmentasyon:** Her piksel aşağıdaki altı sınıftan birine atanır.
+2. **İniş noktası seçimi:** Segmentasyon haritasından, tehlikeli bölgelere en uzak ve yeterince geniş güvenli alanın merkezi seçilir (bkz. "İniş noktası seçimi" bölümü).
 
-| Kod | Sınıf                                          | İniş için            |
-| --- | ------------------------------------------------ | ----------------------- |
-| 0   | Düz zemin (asfalt, toprak, çakıl vb.)         | Uygun                   |
-| 1   | Çim                                             | Uygun                   |
-| 2   | Bitki örtüsü (ağaç, çalı)                 | Uygun değil            |
-| 3   | Su                                               | Uygun değil            |
-| 4   | Yapı / engel (bina, duvar, direk, çit vb.)     | Uygun değil            |
-| 5   | Canlı ve araç (insan, hayvan, araba, bisiklet) | Kesinlikle uygun değil |
+| Kod | Sınıf | İniş için |
+| --- | --- | --- |
+| 0 | Düz zemin (asfalt, toprak, çakıl vb.) | Uygun |
+| 1 | Çim | Uygun |
+| 2 | Bitki örtüsü (ağaç, çalı) | Uygun değil |
+| 3 | Su | Uygun değil |
+| 4 | Yapı / engel (bina, duvar, direk, çit vb.) | Uygun değil |
+| 5 | Canlı ve araç (insan, hayvan, araba, bisiklet) | Kesinlikle uygun değil |
 
-Uçta (kart üzerinde) çalışmanın gerekçesi: İniş kararı uçuş sırasında, milisaniyeler içinde verilmelidir; havada internet bağlantısı güvenilir değildir ve görüntüyü buluta gönderip yanıt beklemek hem gecikme hem de bağlantı kopması riski yaratır. Ayrıca yerdeki insanların görüntüsü cihaz dışına çıkmadığı için gizlilik korunur. T3-GEM-O1'in C7x/MMA hızlandırıcısı modeli düşük güçle gerçek zamanlı çalıştırmaya yeter.
+**Uçta çalışmanın gerekçesi:** İniş kararı uçuş sırasında, milisaniyeler mertebesinde verilmelidir. Havada internet bağlantısı güvenilir değildir; görüntünün buluta gönderilip yanıt beklenmesi hem gecikmeye hem de bağlantı kopması durumunda karar verilememesine yol açar. Ayrıca yerdeki kişilerin görüntüsü cihaz dışına çıkmadığından gizlilik korunur. T3-GEM-O1'in C7x/MMA hızlandırıcısı, modeli düşük güç tüketimiyle gerçek zamanlı çalıştırmaya yeterlidir.
 
 ## Donanım düzeneği
 
-- **Kart:** T3-GEM-O1
-- **Kamera:** Logitech C270, USB
+- **Kart:** T3-GEM-O1 (TI AM67A)
+- **Kamera:** Logitech C270, USB (V4L2, MJPG)
+- **Görüntüleme:** Kartın ürettiği çizimli görüntü, aynı ağdaki bir bilgisayarın tarayıcısına MJPEG akışı olarak verilir (`canli.py --web`); kartta ekran gerekmez.
 
-![Düzenek](docs/duzenek.jpg) <!-- TODO: docs/duzenek.jpg fotoğrafını ekleyin -->
+![Düzenek](docs/duzenek.jpg)
 
 ## Kurulum ve çalıştırma
 
 Referans ortam: T3 Gemstone OS Minimal v2026.1 (Ubuntu 22.04) + t3-gem-o1-edgeai 11.0.
 
-Kurulum tamamlandıktan sonra uygulama internet bağlantısı olmadan çalışır. Derlenmiş model (`model/`) repoda olduğu için ayrıca indirme gerekmez.
+Derlenmiş model (`model/`) repoda bulunduğundan ayrıca indirme gerekmez ve kurulumdan sonra uygulama internet bağlantısı olmadan çalışır. Ek Python paketi gerekmez: `requirements.txt` boştur; `apt.txt`'deki `python3-opencv` ile `numpy` ve TIDL destekli `onnxruntime` referans ortamda hazır gelir.
 
 ```bash
-# Kurulum: ek paket gerekmez. requirements.txt boştur; apt.txt'deki python3-opencv ve
-# numpy, onnxruntime (TIDL'li) referans ortamda hazır gelir. Yine de şablon gereği:
+# Kurulum (şablon gereği; ek paket kurulmaz)
 pip install -r requirements.txt
 
 # Kartta, takım klasöründen, root olarak (TIDL ortamı /opt/t3-edgeai-env ile yüklenir)
 sudo su
 source /opt/t3-edgeai-env
 
-# Canlı uygulama: kamera -> segmentasyon -> iniş noktası, çizim ve FPS
-# (/dev/video2 örnektir; kamerayı `v4l2-ctl --list-devices` ile bulun)
-python3 src/canli.py --kaynak /dev/video2              # canli_cikti/canli.mp4 + ozet.json kaydeder
-python3 src/canli.py --kaynak /dev/video2 --goster     # ekran bağlıysa pencerede de gösterir
-python3 src/canli.py --kaynak /dev/video2 --web 8080   # ekran yoksa: aynı ağdaki bilgisayarın tarayıcısında http://<kart-ip>:8080
-python3 src/canli.py --kaynak ornek.mp4                # kamerasız deneme: video dosyası ya da görüntü klasörü
-# Durdurmak için q ya da Ctrl+C (model işini bitirip düzgün kapanır; kill -9 kullanmayın).
+# Canlı uygulama: kamera -> segmentasyon -> iniş noktası -> çizim
+# (kamera aygıtı `v4l2-ctl --list-devices` ile bulunur; /dev/video2 örnektir)
+python3 src/canli.py --kaynak /dev/video2              # canli_cikti/canli.mp4 ve ozet.json kaydeder
+python3 src/canli.py --kaynak /dev/video2 --goster     # karta ekran bağlıysa pencerede gösterir
+python3 src/canli.py --kaynak /dev/video2 --web 8080   # aynı ağdaki bilgisayarda http://<kart-ip>:8080
+python3 src/canli.py --kaynak ornek.mp4                # kamerasız çalışma: video dosyası ya da görüntü klasörü
+# Durdurmak için q ya da Ctrl+C (çalışan çıkarım tamamlanıp uygulama düzgün kapanır).
 
-# Görüntü klasörü üzerinde hızlı deneme; --cpu ile hızlandırıcısız karşılaştırma
+# Görüntü klasörü üzerinde çıkarım ve süre ölçümü; --cpu ile hızlandırıcısız karşılaştırma
 python3 src/kartta_dene.py --paket model --goruntuler <jpg klasörü> --cikti cikti/ [--cpu]
 
 # test-seti/ ile değerlendirme (repo kök dizininden; degerlendir.sh'ı çalıştırır)
 sudo python3 olcum/calistir.py --takim gemvision
 ```
 
-## Kartta tek komutla demo (`kur_ve_calistir.sh`)
+### Tek komutla kurulum ve demo (`kur_ve_calistir.sh`)
 
-Kartı açtıktan sonra canlı demoya yaklaşık 5 dakikada geçmek için. Kartta, takım klasöründe:
+Kart açıldıktan sonra canlı demoyu başlatmak için gereken adımları tek betikte toplar:
 
 ```bash
-cd takimlar/gemvision          # reponun kartta bulunduğu yere göre
+cd takimlar/gemvision
 sudo bash kur_ve_calistir.sh
 ```
 
-Betik sırayla şunları yapar ve her adımda Türkçe olarak ne olduğunu yazar:
+Betik sırasıyla şunları yapar ve her adımın sonucunu yazdırır:
 
-1. Root yetkisini alır ve Edge AI ortamını (`/opt/t3-edgeai-env`) kendi içinde yükler. Ayrıca `sudo su` ya da `source` yazmanız gerekmez.
-2. Hızlandırıcının (C7x) hazır olduğunu denetler. Edge AI paketi ya da firmware kurulduktan sonra kart yeniden başlatılmadıysa durur ve `sudo reboot` demenizi ister (yoksa model açılırken `Unable to create TX channels for CPU [c7x_1]` hatası gelir).
-3. İnterneti denetler. İnternet var ama adresler çözülmüyorsa (`Could not resolve host`) DNS olarak 8.8.8.8'i ekler. İnternet yoksa güncellemeyi atlar; demo internetsiz de çalışır.
-4. `git pull` ile kodu günceller. Başarısız olursa karttaki kodla devam eder.
-5. USB kamera sürücüsü (`uvcvideo`) yüklü değilse küçük `kernel-module-uvcvideo-<çekirdek>` paketini kurar ve yükler. Büyük paketleri (ör. 370 MB'lık `t3-gem-o1-edgeai`) yeniden kurmaz.
-6. Kamerayı kendisi bulur (`/dev/video0` ve `video1` kartın video kodlayıcısınındır; C270 genelde `video2` olur ama numaraya güvenmez).
-7. Canlı uygulamayı başlatır ve dizüstü bilgisayarda Chrome'da açılacak adresi yazar, ör. `http://192.168.1.42:8080`. Bilgisayar kartla aynı Wi-Fi'de olmalıdır. Durdurmak için Ctrl+C'ye bir kez basıp kapanmasını bekleyin.
+1. Root yetkisini alır ve Edge AI ortamını (`/opt/t3-edgeai-env`) yükler.
+2. Hızlandırıcının (C7x) hazır olduğunu denetler. Edge AI paketi ya da firmware kurulduktan sonra kart yeniden başlatılmadıysa durur ve yeniden başlatmayı önerir (aksi hâlde model açılırken `Unable to create TX channels for CPU [c7x_1]` hatası alınır).
+3. İnternet ve DNS erişimini denetler. Ad çözümlemesi çalışmıyorsa mevcut `/etc/resolv.conf` dosyasını yedekleyip 8.8.8.8 sunucusunu ekler. İnternet yoksa güncelleme adımını atlar; demo internetsiz çalışır.
+4. `git pull --ff-only` ile kodu günceller; başarısız olursa karttaki sürümle devam eder.
+5. USB kamera sürücüsü (`uvcvideo`) yüklü değilse `kernel-module-uvcvideo-<çekirdek>` paketini kurar ve yükler.
+6. Kamera aygıtını sürücüsüne bakarak bulur (`/dev/video0` ve `video1` kartın video kodlayıcısına aittir).
+7. Canlı uygulamayı `--web` ile başlatır ve tarayıcıda açılacak adresi yazdırır.
 
-Diğer kullanımlar:
+Not: 3. ve 5. adımlar sistem ayarlarına dokunur (DNS yapılandırması, çekirdek modülü); bu adımlar yalnızca demo betiğinde vardır, `olcum/calistir.py` ile yapılan resmi değerlendirmede kullanılmaz.
 
 ```bash
-sudo bash kur_ve_calistir.sh --olcum            # resmi ölçüm: olcum/calistir.py --takim gemvision
-sudo bash kur_ve_calistir.sh --kontrol          # yalnızca kontroller, demo başlamaz
-sudo bash kur_ve_calistir.sh --kaynak /dev/video4   # kamerayı elle seç (ya da bir video dosyası)
-sudo bash kur_ve_calistir.sh --port 8081        # 8080 doluysa
-sudo bash kur_ve_calistir.sh --guncelleme-yok   # git pull yapma
+sudo bash kur_ve_calistir.sh --olcum              # resmi ölçüm: olcum/calistir.py --takim gemvision
+sudo bash kur_ve_calistir.sh --kontrol            # yalnızca denetimler, demo başlatılmaz
+sudo bash kur_ve_calistir.sh --kaynak /dev/video4 # kamerayı ya da video dosyasını elle seçer
+sudo bash kur_ve_calistir.sh --port 8081          # farklı port
+sudo bash kur_ve_calistir.sh --guncelleme-yok     # git pull yapılmaz
 ```
-
-**Güvenlik:** Kartta yanık kokusu gelirse **hemen fişini çekin** ve kartı soğumadan yeniden açmayın. 11 Aralık'ta yanık kokusundan sonra kartta disk okuma/yazma (I/O) hataları görüldü. Kartı iletken olmayan bir yüzeye koyun ve havalandırmasını kapatmayın.
 
 ## Canlı uygulama (`src/canli.py`)
 
-Kameradan (USB / V4L2 ya da `--gst` ile GStreamer boru hattı) gelen her kare:
+Kameradan (USB / V4L2 ya da `--gst` ile GStreamer boru hattı) gelen her kare için:
 
-1. 512×512'ye `cv2.resize` (INTER_LINEAR) ile küçültülür ve RGB'ye çevrilir (`model/param.yaml` ile aynı ön işleme),
-2. C7x/MMA hızlandırıcısında TIDL ile segmente edilir,
-3. maske görüntünün en-boy oranına geri getirilip `src/inis_noktasi.py` ile iniş noktası seçilir (önceki karenin noktası korunarak, zıplamasın diye),
-4. renkli maske, iniş dairesi, FPS ve gecikme görüntünün üstüne çizilip ekrana verilir / `canli_cikti/canli.mp4` olarak kaydedilir.
+1. Kare `cv2.resize` (INTER_LINEAR) ile 512×512'ye ölçeklenir ve RGB'ye çevrilir (`model/param.yaml` ile aynı ön işleme).
+2. C7x/MMA hızlandırıcısında TIDL ile segmente edilir.
+3. 128×128 sınıf haritası görüntünün en-boy oranına büyütülür ve `src/inis_noktasi.py` ile iniş noktası seçilir; kararlılık için önceki karenin noktası, hâlâ yeterince iyiyse korunur.
+4. Renkli maske, iniş dairesi, FPS ve gecikme görüntünün üzerine çizilir; sonuç ekrana, tarayıcıya ya da `canli_cikti/canli.mp4` dosyasına verilir.
 
-Okuma, model, iniş noktası ve çizim/kayıt ayrı iş parçacıklarında çalışır; böylece model C7x'te çalışırken CPU diğer kareleri hazırlar ve uçtan uca hız model süresine yaklaşır. Canlı kamerada yalnızca en son kare işlenir, gecikme birikmez. Çıkışta `canli_cikti/ozet.json` uçtan uca FPS'i (kameradan okumadan çizimin bitmesine kadar) ve her aşamanın süresini (ortalama, medyan, p95) verir. Bilgisayarda ölçülen model dışı iş kare başına iniş noktası için yaklaşık 4 ms, çizim için yaklaşık 6 ms; bunlar modelle aynı anda çalıştığı için FPS'i model süresi belirler. Kartta ölçülen uçtan uca hız **26,6 FPS** (2026-12-08; kaynak kartla gelen 1280×768 test videosu `/opt/edgeai-test-data/videos/left-1280x768.h264`, görünüm 640×384; kare başına ortalama okuma 21 ms, ön işleme 16 ms, model 29 ms, iniş noktası 18 ms, çizim 31 ms, kare yakalamadan çizime gecikme ortalama 96 ms). TODO: USB kamerayla ölçün.
+Okuma, çıkarım, iniş noktası seçimi ve çizim/kayıt ayrı iş parçacıklarında yürütülür; böylece model C7x'te çalışırken CPU sonraki kareyi hazırlar ve uçtan uca hız model süresine yaklaşır. Canlı kaynakta yalnızca en son kare işlenir, dolayısıyla gecikme birikmez. Çıkışta `canli_cikti/ozet.json` dosyası uçtan uca FPS'i (kare yakalamadan çizimin bitmesine kadar) ve her aşamanın süresini (ortalama, medyan, p95) içerir.
+
+Kartta, 1280×768 boyutlu bir video kaynağıyla (`/opt/edgeai-test-data/videos/left-1280x768.h264`, görüntüleme boyutu 640×384) uçtan uca **26,6 FPS** ölçülmüştür. Kare başına ortalama süreler: okuma 21 ms, ön işleme 16 ms, model 29 ms, iniş noktası 18 ms, çizim 31 ms; kare yakalamadan çizime ortalama gecikme 96 ms. Aşamalar eşzamanlı çalıştığı için FPS'i en yavaş aşama belirler.
 
 ## Model
 
-- **Mimari:** DeepLabV3+ (MobileNetV2 omurga, TI "edgeailite" sürümü: `deeplabv3plus_mobilenetv2_tv_edgeailite`), giriş boyutu 512×512
-- **Model biçimi:** ONNX + TIDL derlenmiş artifacts (8-bit)
-- **Model dosyaları:** `model/model/model_best.onnx`, `model/artifacts/` (TIDL), `model/param.yaml`. Modelin son büyütme (Resize) katmanı çıkarılmıştır: model 128×128 sınıf haritası verir, betikler bunu en yakın komşu ile görüntü boyutuna büyütür (`training/son_resize_cikar.py`, gerekçesi "Sonuçlar" başlığında).
-- **Görev türü:** Semantik segmentasyon (6 sınıf)
-- **Başarım metriği ve gerekçesi:** mIoU (sınıflar üzerinden ortalama kesişim/birleşim). İniş güvenliği için az görülen ama kritik sınıfların (su, canlı/araç) da iyi bulunması gerekir; piksel doğruluğu büyük alanlı sınıflara (zemin, çim) ağırlık verdiği için yanıltıcı olur, mIoU her sınıfa eşit ağırlık verir. Ek olarak 8-bit nicemlemenin (quantization) getirdiği doğruluk kaybını, aynı modelin bilgisayardaki (float) ve kartta/TIDL öykünmesindeki mIoU farkıyla raporluyoruz.
-- **Eğitim verisi:** TU Graz Semantic Drone Dataset: 400 adet yüksek çözünürlüklü, nadir (tepeden) çekilmiş drone görüntüsü, piksel düzeyinde 24 sınıf etiketli (her görüntü için sınıf numaralı PNG maske). Bu 24 sınıfı yukarıdaki 6 sınıfa biz eşledik (`training/donustur_tugraz.py`, COCO biçimine dönüştürme). Kendi eğitim/doğrulama ayrımımızı yaptık: 318 eğitim, 82 doğrulama görüntüsü (adları `training/bolme_*.txt`; sınıf eşlemesi `training/class_mapping.json`). Veri seti lisansı gereği yeniden dağıtılamadığı için repoya konmamıştır (lisans aşağıda).
-- **Test verisi:** `test-seti/` içindeki 30 görüntü ve elle etiketlenmiş 30 maske (biçim: [Test Seti Biçimleri](https://docs.t3gemstone.org/tr/competitions/t3-gemstone-challenge/edge-ai/test-set-formats)). TU Graz'dan değildir ve eğitimde hiç kullanılmamıştır: takım üyelerinin Aralık 2026'da bina pencere ve balkonlarından çektiği 26 fotoğraf (gündüz, gece, kar, bulanık) ve drone videolarından alınmış 4 kare. Etiketler modelin ön tahmininden başlanıp piksel düzeyinde elle düzeltildi, emin olunamayan bölgeler 255 (yok say) bırakıldı. Ayrıntılar `test-seti/README.md`'de.
-- **Eğitim süreci:** T3/TI edgeai-tensorlab ModelMaker ile, Windows + WSL2 Ubuntu 22.04 üzerinde NVIDIA GPU'da eğitildi. 150 epoch, batch size 8, öğrenme oranı 0,001 (cosine planı, 1 epoch ısınma), weight decay 0,0001, ImageNet ön eğitimli MobileNetV2 omurgasından ince ayar. Eğitim ve ModelMaker derlemesi NVIDIA RTX 4070'te yaklaşık 50 dakika sürdü. Ayar dosyası: `training/config_segmentation_drone.yaml`; ModelMaker'a yaptığımız küçük ekler `training/edgeai_tensorlab.patch`. Yeniden üretme adımları `training/README.md`'de.
-- **Hızlandırıcıya derleme:** ModelMaker'ın derleme adımı (TIDL, 8-bit, kalibrasyon görüntüleri eğitim kümesinden). Kartın SDK'sı 11_00_00 olduğu için TIDL araçlarının **11_00_06_00** sürümü kullanıldı; 11_00_08 ile derlenen artifacts kartta çalışmadı. Son Resize katmanı `training/son_resize_cikar.py` ile çıkarıldıktan sonra model `training/derle_kart11.py` ile yeniden derlendi; grafik değiştiği için ModelMaker'ın nicemleme parametreleri kullanılmadı, kalibrasyon eğitim kümesinden baştan yapıldı (`NOPROTO=1`). Adımlar `training/README.md`'de. Not: `model/param.yaml` ModelMaker derlemesinden kalmıştır ve ön işleme ayarlarını (cv2, INTER_LINEAR, 512×512, RGB) belgelemek için repodadır; içindeki araç sürümü (11.1), alt grafik sayısı (16) ve çıkış boyutu (512×512) bilgileri o derlemeye aittir. Kartta çalışan `model/artifacts/` 11_00_06_00 ile tek alt grafik olarak derlenmiştir ve kod param.yaml'ı okumaz.
-- **Hızlandırıcıda / CPU'da çalışan kısım:** Modelin tüm katmanları (123/123 düğüm, tek TIDL alt grafiği; `model/artifacts/allowedNode.txt`) C7x/MMA hızlandırıcısında çalışır. CPU'da yalnızca görüntü okuma, 512×512'ye yeniden boyutlandırma, 128×128 maskenin görüntü boyutuna büyütülmesi, iniş noktası seçimi ve çizim kalır.
-- **Hazır model kullanıldıysa:** TI edgeai-tensorlab model zoo'daki `deeplabv3plus_mobilenetv2_tv_edgeailite` mimarisi, ImageNet ön eğitimli omurgadan başlanarak kendi verimizle eğitildi (lisanslar aşağıda).
+- **Mimari:** DeepLabV3+ (MobileNetV2 omurga, TI "edgeailite" sürümü: `deeplabv3plus_mobilenetv2_tv_edgeailite`), giriş boyutu 512×512.
+- **Model biçimi:** ONNX + TIDL ile derlenmiş artifacts (8-bit).
+- **Model dosyaları:** `model/model/model_best.onnx`, `model/artifacts/` (TIDL), `model/param.yaml`. Modelin son büyütme (Resize) katmanı çıkarılmıştır: model 128×128 sınıf haritası verir ve betikler bu haritayı en yakın komşu yöntemiyle görüntü boyutuna büyütür (`training/son_resize_cikar.py`; gerekçesi "Sonuçlar" bölümündedir).
+- **Görev türü:** Semantik segmentasyon (6 sınıf).
+- **Başarım metriği ve gerekçesi:** mIoU (sınıflar üzerinden ortalama kesişim/birleşim oranı). İniş güvenliği açısından az görülen ancak kritik sınıfların (su, canlı/araç) doğru bulunması gerekir. Piksel doğruluğu büyük alan kaplayan sınıflara (zemin, çim) ağırlık verdiği için yanıltıcıdır; mIoU ise her sınıfa eşit ağırlık verir. Uygulamaya özgü ek metrikler olarak güvensiz pikselin güvenli sınıflandırılma oranı ve seçilen iniş dairesinin gerçekte tamamen güvenli olma oranı da raporlanır. 8-bit nicemlemenin (quantization) etkisi, aynı modelin float (PC) ve kart/TIDL sonuçları karşılaştırılarak ölçülmüştür.
+- **Eğitim verisi:** TU Graz Semantic Drone Dataset: nadir (tepeden) açıyla çekilmiş 400 yüksek çözünürlüklü drone görüntüsü, piksel düzeyinde 24 sınıf etiketli (sınıf numaralı PNG maskeler). 24 sınıf yukarıdaki 6 sınıfa eşlenmiş ve veri ModelMaker'ın beklediği COCO biçimine dönüştürülmüştür (`training/donustur_tugraz.py`, `training/class_mapping.json`). Veri 318 eğitim ve 82 doğrulama görüntüsüne ayrılmıştır (`training/bolme_*.txt`). Veri seti lisansı yeniden dağıtıma izin vermediğinden repoda bulunmaz (bkz. "Takım ve lisans" bölümü).
+- **Test verisi:** `test-seti/` içindeki 30 görüntü ve piksel düzeyinde etiketlenmiş 30 maske ([Test Seti Biçimleri](https://docs.t3gemstone.org/tr/competitions/t3-gemstone-challenge/edge-ai/test-set-formats)). Görüntülerin hiçbiri TU Graz veri setinden değildir ve eğitimde kullanılmamıştır: 26'sı Aralık 2026'da bina pencere ve balkonlarından çekilmiş fotoğraflar (gündüz, gece, kar, hareket bulanıklığı), 4'ü bir takım arkadaşının izniyle kullanılan drone videolarından alınmış karelerdir. Etiketleme modelin ön tahmininden başlatılmış ve her kare piksel düzeyinde elle düzeltilmiştir; emin olunamayan bölgeler 255 (yok say) bırakılmıştır. Ayrıntılar `test-seti/README.md` dosyasındadır.
+- **Eğitim süreci:** T3/TI edgeai-tensorlab ModelMaker ile, Windows + WSL2 Ubuntu 22.04 üzerinde NVIDIA RTX 4070 GPU'da eğitilmiştir. ImageNet ön eğitimli MobileNetV2 omurgasından başlanarak 150 epoch ince ayar yapılmıştır: batch size 8, öğrenme oranı 0,001 (cosine planı, 1 epoch ısınma), weight decay 0,0001. Eğitim ve ModelMaker derlemesi yaklaşık 50 dakika sürmüştür. Ayar dosyası `training/config_segmentation_drone.yaml`, ModelMaker'a yapılan eklemeler `training/edgeai_tensorlab.patch` dosyasındadır. Yeniden üretme adımları `training/README.md` dosyasındadır.
+- **Hızlandırıcıya derleme:** Kartın SDK'sı 11_00_00 olduğundan TIDL araçlarının **11_00_06_00** sürümü kullanılmıştır (11_00_08 ile derlenen artifacts kartta yüklenmemektedir). Son Resize katmanı `training/son_resize_cikar.py` ile çıkarıldıktan sonra model `training/derle_kart11.py` ile 8-bit olarak yeniden derlenmiştir. Grafik değiştiği için ModelMaker'ın nicemleme parametreleri kullanılmamış, kalibrasyon eğitim kümesinden yeniden yapılmıştır (`NOPROTO=1`). `model/param.yaml` ModelMaker derlemesinden alınmıştır ve ön işleme ayarlarını (cv2, INTER_LINEAR, 512×512, RGB) belgeler; içindeki araç sürümü (11.1), alt grafik sayısı (16) ve çıkış boyutu (512×512) o derlemeye aittir. Kartta çalışan `model/artifacts/` 11_00_06_00 ile tek alt grafik olarak derlenmiştir; kod `param.yaml` dosyasını okumaz.
+- **Hızlandırıcıda / CPU'da çalışan kısım:** Modelin tüm katmanları (123/123 düğüm, tek TIDL alt grafiği; `model/artifacts/allowedNode.txt`) C7x/MMA hızlandırıcısında çalışır. CPU'da yalnızca görüntü okuma, 512×512'ye ölçekleme, 128×128 haritanın görüntü boyutuna büyütülmesi, iniş noktası seçimi ve çizim yapılır.
+- **Hazır model kullanıldıysa:** TI edgeai-tensorlab model zoo'daki `deeplabv3plus_mobilenetv2_tv_edgeailite` mimarisi kullanılmış, ImageNet ön eğitimli omurgadan başlanarak yukarıdaki veriyle eğitilmiştir (lisanslar aşağıdadır).
 
 ## İniş noktası seçimi
 
-Segmentasyon maskesinden drone'un inebileceği en güvenli noktayı `src/inis_noktasi.py` seçer (yalnızca numpy + OpenCV, kartta CPU'da çalışır):
+Segmentasyon haritasından en güvenli iniş noktasını `src/inis_noktasi.py` seçer (yalnızca numpy ve OpenCV; kartta CPU'da çalışır):
 
-1. Düz zemin (0) ve çim (1) güvenli, diğer her şey (bitki örtüsü, su, yapı, canlı/araç, bilinmeyen) tehlike sayılır. Görüntü kenarı da tehlikedir, çünkü ötesi görünmez.
-2. Her piksel için en yakın tehlikeye uzaklık (OpenCV `distanceTransform`) hesaplanır. Daha riskli sınıflardan ek pay istenir (kısa kenara oranla): canlı/araç %8, yapı/engel %3, su %2.
-3. Bu boşluğun en büyük olduğu nokta seçilir; merkeze yakın noktalar hafifçe tercih edilir. Boşluk, en küçük güvenli yarıçaptan (varsayılan kısa kenarın %6'sı; irtifa biliniyorsa `metreden_piksele()` ile hesaplanır) küçükse "güvenli nokta yok" denir.
-4. Videoda nokta kareden kareye zıplamasın diye önceki karenin noktası, hâlâ yeterince iyiyse korunur.
+1. Düz zemin (0) ve çim (1) güvenli; diğer tüm sınıflar (bitki örtüsü, su, yapı, canlı/araç, bilinmeyen) tehlikeli kabul edilir. Görüntünün ötesi bilinmediği için görüntü kenarı da tehlike sayılır.
+2. Her piksel için en yakın tehlikeye uzaklık OpenCV `distanceTransform` ile hesaplanır. Daha riskli sınıflar için kısa kenara oranla ek güvenlik payı uygulanır: canlı/araç %8, yapı/engel %3, su %2.
+3. Bu güvenli uzaklığın en büyük olduğu nokta seçilir; görüntü merkezine yakın noktalar hafifçe tercih edilir. En büyük uzaklık, en küçük güvenli yarıçaptan (varsayılan olarak kısa kenarın %6'sı; irtifa biliniyorsa `metreden_piksele()` ile hesaplanır) küçükse güvenli nokta bulunmadığı bildirilir.
+4. Video akışında noktanın kareden kareye sıçramaması için önceki karenin noktası, hâlâ yeterince iyiyse korunur.
 
 ```python
 from inis_noktasi import inis_noktasi_sec, ciz
 sonuc = inis_noktasi_sec(maske, onceki=onceki_sonuc)   # maske: (H, W) sınıf numaraları
-# sonuc: InisNoktasi(x, y, yaricap, skor) ya da None. skor = yaricap / min_yaricap
-goruntu_ciz = ciz(goruntu_bgr, maske, sonuc)            # demo videosu için çizim
+# sonuc: InisNoktasi(x, y, yaricap, skor) ya da None; skor = yaricap / min_yaricap
+goruntu_ciz = ciz(goruntu_bgr, maske, sonuc)            # görselleştirme
 ```
 
 ```bash
-# Maske klasörü üzerinde deneme ve süre ölçümü
+# Maske klasörü üzerinde iniş noktası seçimi ve süre ölçümü
 python3 src/inis_noktasi.py --maskeler cikti/ --goruntuler <jpg klasörü> --cikti inis_cikti/
 ```
 
-İniş noktası hem canlı uygulamada (`src/canli.py`) hem de test seti değerlendirmesinde (`src/degerlendir.py`) çalışır. Değerlendirmede her tahmin maskesinde seçilen noktanın çevresindeki güvenli daire gerçek maskeyle denetlenir ve `sonuc.json`'a `inis_noktasi_bulunan_orani`, `inis_dairesi_tamamen_guvenli_orani` (dairede gerçekte hiç güvensiz piksel olmayan noktaların oranı) ve `inis_dairesi_guvensiz_piksel_orani_ort` yazılır.
+İniş noktası seçimi hem canlı uygulamada hem de test seti değerlendirmesinde (`src/degerlendir.py`) çalışır. Değerlendirmede her tahmin haritasında seçilen noktanın çevresindeki güvenli daire gerçek maskeyle karşılaştırılır ve `sonuc.json` dosyasına `inis_noktasi_bulunan_orani`, `inis_dairesi_tamamen_guvenli_orani` (dairede gerçekte hiç güvensiz piksel bulunmayan noktaların oranı) ve `inis_dairesi_guvensiz_piksel_orani_ort` yazılır.
 
-Süre (512×512 maske, doğrulama kümesinin 80 maskesi, PC'de tek çekirdek): medyan **1,1 ms**, p95 1,5 ms. Tam çözünürlükte hesaplatınca (`--isleme-boyutu 0`) medyan 4,6 ms. Kartta, canlı uygulamada (`--isleme-boyutu 128`, 640×384 görünüm) kare başına ortalama 18 ms; modelle aynı anda ayrı iş parçacığında çalıştığı için FPS'i düşürmez.
+Hesaplama süresi PC'de tek çekirdekte, 512×512 maskede medyan 1,1 ms (p95 1,5 ms); kartta canlı uygulamada (`--isleme-boyutu 128`, 640×384 görüntü) kare başına ortalama 18 ms'dir. Bu aşama model ile eşzamanlı, ayrı bir iş parçacığında çalıştığı için FPS'i düşürmez.
 
 ## Sonuçlar
 
-Doğrulama kümesi (82 görüntü, eğitimde kullanılmadı) sonuçları; kart ölçümü `olcum/calistir.py` ile alındı. Kendi test setimizin sonuçları tablonun altında.
+### Test seti (`test-seti/`, 30 kare, eğitim dağılımı dışı)
 
-
-| | Değer |
-|---|---|
-| mIoU, kartta (C7x hızlandırıcı, 8-bit, son model) | **%82,9** |
-| mIoU, PC TIDL öykünmesi (8-bit, son model) | %82,9 (kartla aynı) |
-| mIoU, PC (float, Resize çıkarılmadan önceki model) | %83,9 |
-| FPS (kartta, C7x, yalnız model süresi) | 38,5 |
-| Gecikme ortalama / p95 (ms) | 25,97 / 26,07 |
-| Canlı uygulama, uçtan uca (kartta, 1280×768 test videosu) | 26,6 FPS |
-| İniş dairesi gerçekte tamamen güvenli (kartta) | %96,3 (82 görüntünün 79'u; nokta her görüntüde bulundu) |
-| Güvensiz pikseli güvenli sanma oranı (kartta) | %10,1 |
-
-**Kendi test setimiz (`test-seti/`, 30 kare, eğitim alanı dışı):**
+Jüri değerlendirmesi bu set üzerinde `olcum/calistir.py` ile yapılır. Kart üzerindeki resmi ölçümde (8-bit, C7x) **mIoU 0,2892** elde edilmiştir; bu ölçüm demo videosunun başında gösterilmektedir. Aşağıdaki ayrıntılı değerler aynı modelin PC'de float olarak çalıştırılmasıyla elde edilmiştir; kart ile PC arasındaki fark 0,5 puanın altındadır.
 
 | | Değer |
 |---|---|
-| mIoU (6 sınıf) | **%29,4** |
+| mIoU (6 sınıf), kart (8-bit, C7x) | **%28,9** |
+| mIoU (6 sınıf), PC (float) | %29,4 |
 | mIoU, gündüz (17 kare) / gece (9 kare) | %34,9 / %16,6 |
 | mIoU, drone video kareleri (4 kare) | %20,4 |
 | Piksel doğruluğu | %56,6 |
 | İniş noktası bulunan kare | 27/30 |
 | İniş dairesi gerçekte tamamen güvenli | 20/27 |
 
-Bu değerler aynı modelle PC'de (float) ölçüldü; kartta `olcum/calistir.py` ile alınan `sonuc.json` değerleri TODO. Sınıf bazında IoU: düz zemin %43,5, çim %17,2, bitki örtüsü %61,0, su %0,3, yapı/engel %39,1, canlı/araç %15,4. Düşüşün nedeni test setinin eğitim verisinden bilerek farklı seçilmesidir: TU Graz yalnızca gündüz ve tepeden çekilmiş drone görüntüsü içerir; bizim setimizde bina pencerelerinden eğik açı, gece, kar, sokak lambası ışığı ve sıkıştırılmış telefon görüntüsü var. En sık hatalar: gece çimin su sanılması, pervaz/çatı gibi düz gri yüzeylerin zemin, parke taşının yapı sanılması ve eğik açıdaki araçların yapı sanılması. Test verisinin modele avantaj sağlamadığını göstermek için bu seti eğitimden tamamen ayrı tuttuk ve zorlandığı kareleri de bilerek dahil ettik.
+Sınıf bazında IoU: düz zemin %43,5, çim %17,2, bitki örtüsü %61,0, su %0,3, yapı/engel %39,1, canlı/araç %15,4.
 
-**Etiketsiz ek örnekler (`ek-veri/`, 100 kare):** Test setine girmeyen 62 fotoğraf ve 7 drone videosundan 38 kare. Maske olmadığı için mIoU yok; modelin seçtiği iniş dairesi her karede gözle kontrol edildi. Fotoğrafların 57'sinde nokta bulundu, bunların 37'si doğru yerde, 16'sı yanlış (çoğu pervaz, duvar ya da çatı), 4'ü belirsiz; 5'inde nokta bulunamadı. Drone video karelerinin 38'inde de daire açık arazide. Ayrıntılar ve tüm kareler `ek-veri/README.md`'de. Bu bir gözle değerlendirmedir, etiketli test setindeki ölçümün yerine geçmez.
+Doğrulama kümesine göre belirgin düşüş, test setinin eğitim dağılımından bilinçli olarak farklı seçilmesinden kaynaklanır. TU Graz veri seti yalnızca gündüz ve nadir açıyla çekilmiş drone görüntüleri içerirken test setinde bina pencerelerinden eğik açı, gece, kar, sokak aydınlatması ve sıkıştırılmış telefon görüntüleri bulunur. Başlıca hata türleri: gece çimin su olarak sınıflandırılması, pervaz ve çatı gibi düz gri yüzeylerin zemin olarak sınıflandırılması, parke taşının yapı olarak sınıflandırılması ve eğik açıdaki araçların yapı olarak sınıflandırılmasıdır. Test verisinin modele avantaj sağlamaması için set eğitimden tamamen ayrı tutulmuş ve modelin zorlandığı kareler bilinçli olarak dahil edilmiştir.
 
-FPS ve gecikme `degerlendir.py`'de yalnızca model çalışma süresidir (ön işleme, iniş noktası ve kayıt hariç). Kamera dahil uçtan uca FPS `canli.py`'nin `ozet.json`'unda ayrıca raporlanır.
+### Doğrulama kümesi (TU Graz, 82 görüntü, eğitimde kullanılmadı)
 
-**Hızlandırıcı ile yalnız CPU karşılaştırması (kartta, `kartta_dene.py`, aynı 20 doğrulama görüntüsü, 150 epoch model):** Hızlandırıcıda (son model, 8-bit) 35,8 FPS ve mIoU %81,6; yalnız CPU'da (aynı modelin Resize çıkarılmamış float hali) 0,9 FPS ve mIoU %82,4. Hızlandırıcı yaklaşık **40 kat** hızlı, doğruluk farkı 0,8 puan (8-bit nicemleme). Ara bir deneme olarak yalnız Resize katmanlarını CPU'da çalıştırmak 8,8 FPS ve %82,0 verdi; son Resize'ı çıkarmak hem hızı hem doğruluğu korudu.
+Kart ölçümü `olcum/calistir.py` ile alınmıştır.
 
-**Kart ile PC arasındaki fark ve çözümü:** İlk ölçümlerde kartta mIoU, aynı artifacts ile PC'deki TIDL öykünmesinden düşük çıktı. Araç sürümü (11_00_06 ve 11_00_00 aynı sonucu verdi) ve ön işleme (bütün betiklerde `param.yaml` ile aynı: cv2, INTER_LINEAR, RGB) neden değildi. Farkı, modelin sonundaki iki büyütme (Resize) katmanının birlikte C7x'te çalışması yaratıyordu (150 epoch modelde kart %78,8, PC yaklaşık %82). Son Resize katmanını çıkarıp sınıf kararını (ArgMax) 128×128'de almak farkı kapattı ve modeli hızlandırdı: kart ve PC artık aynı sonucu (%82,9) veriyor, model süresi ilk ölçümdeki 34,5 FPS'ten 38,5 FPS'e çıktı.
+| | Değer |
+|---|---|
+| mIoU, kartta (C7x, 8-bit) | **%82,9** |
+| mIoU, PC TIDL öykünmesi (8-bit) | %82,9 |
+| mIoU, PC float (Resize katmanı çıkarılmadan önceki model) | %83,9 |
+| FPS (kartta, C7x, yalnızca model süresi) | 38,5 |
+| Gecikme ortalama / p95 (ms) | 25,97 / 26,07 |
+| İniş dairesi gerçekte tamamen güvenli (kartta) | %96,3 (82 görüntünün 79'u; nokta her görüntüde bulundu) |
+| Güvensiz pikselin güvenli sınıflandırılma oranı (kartta) | %10,1 |
+
+`degerlendir.py` FPS ve gecikmeyi yalnızca model çalışma süresi olarak ölçer (ön işleme, iniş noktası ve kayıt hariç). Kamera dahil uçtan uca hız "Canlı uygulama" bölümünde verilmiştir.
+
+### Etiketsiz ek örnekler (`ek-veri/`, 100 kare)
+
+Test setinde kullanılmayan 62 fotoğraf ve 7 drone videosundan 38 kare. Maske bulunmadığı için mIoU hesaplanamaz; modelin seçtiği iniş dairesi her karede gözle incelenmiştir. Fotoğrafların 57'sinde nokta bulunmuş; bunların 37'si doğru yerde, 16'sı yanlış yerde (çoğunlukla pervaz, duvar ya da çatı), 4'ü belirsizdir; 5 fotoğrafta nokta bulunamamıştır. 38 drone video karesinin tamamında daire açık arazi üzerindedir; ancak bu kareler yalnızca 7 videodan alındığı için birbirinden bağımsız değildir. Bu değerlendirme nitel bir gözlemdir ve etiketli test setindeki ölçümün yerine geçmez. Ayrıntılar `ek-veri/README.md` dosyasındadır.
+
+### Hızlandırıcı ve CPU karşılaştırması
+
+Kartta, aynı 20 doğrulama görüntüsü üzerinde `kartta_dene.py` ile ölçülmüştür:
+
+| | FPS | mIoU |
+|---|---|---|
+| C7x hızlandırıcı (8-bit, son model) | 35,8 | %81,6 |
+| Yalnızca CPU (float, Resize katmanı çıkarılmadan önceki model) | 0,9 | %82,4 |
+| C7x, Resize katmanları CPU'da (ara deneme) | 8,8 | %82,0 |
+
+Hızlandırıcı CPU'ya göre yaklaşık **40 kat** hızlıdır; 0,8 puanlık doğruluk farkı 8-bit nicemlemeden kaynaklanır.
+
+### Kart ile PC arasındaki farkın giderilmesi
+
+İlk ölçümlerde kartta elde edilen mIoU, aynı artifacts ile PC'deki TIDL öykünmesinden düşük çıkmıştır (150 epoch modelde kart %78,8, PC yaklaşık %82). TIDL araç sürümü (11_00_06 ve 11_00_00 aynı sonucu vermiştir) ve ön işleme (tüm betiklerde `param.yaml` ile aynı: cv2, INTER_LINEAR, RGB) incelenmiş ve farkın kaynağı olmadığı görülmüştür. Farkın, modelin sonundaki iki ardışık büyütme (Resize) katmanının birlikte C7x'te çalışmasından kaynaklandığı belirlenmiştir. Son Resize katmanı çıkarılıp sınıf kararı (ArgMax) 128×128 çözünürlükte alınarak fark giderilmiş ve model hızlanmıştır: kart ve PC aynı sonucu (%82,9) vermekte, model süresi 34,5 FPS'ten 38,5 FPS'e çıkmaktadır.
 
 ## Demo videosu
 
-YouTube bağlantısı (30–90 sn, kesintisiz, kurgusuz canlı çalışma; test verisinin avantaj sağlamadığı gösterilmeli).
+YouTube bağlantısı: <!-- yükleme sonrası bağlantıyı buraya ekleyin -->
+
+Video, kartın, kameranın ve uygulamanın gerçek ortamda kesintisiz ve kurgusuz canlı çalışmasını göstermektedir. Videonun başında resmi değerlendirme betiği (`olcum/calistir.py`) test seti üzerinde kartta çalıştırılmaktadır.
 
 ## Bu yarışmadaki katkı
 
-Proje bu yarışma için geliştirilmiştir. 
+Proje bu yarışma için geliştirilmiştir.
 
 ## Kullanılan yapay zekâ araçları
 
-Geliştirmede yapay zekâ asistanı olarak Claude (Anthropic) kullanıldı: ortam kurulumundaki hataların ayıklanması, veri dönüştürme, değerlendirme ve uygulama betiklerinin yazılmasına yardım, README taslağının hazırlanması. Model eğitimi, deneyler, kart üzerindeki ölçümler ve kararlar takım tarafından yapıldı.
+Geliştirme sürecinde yapay zekâ asistanı olarak Claude (Anthropic) kullanılmıştır: ortam kurulumundaki hataların ayıklanması, veri dönüştürme, değerlendirme ve uygulama betiklerinin yazımına destek, dokümantasyonun hazırlanması ve düzenlenmesi. Model eğitimi, deneyler, veri toplama ve etiketleme, kart üzerindeki ölçümler ve tasarım kararları takım tarafından yürütülmüştür.
 
 ## Takım ve lisans
 
 - **Takım:** GemVision
 - **Takım Kaptanı:** halegnclr
-- **Üyeler:** hadiceerdil, IkbalMeryemKaya 
+- **Üyeler:** hadiceerdil, IkbalMeryemKaya
 - **Danışman:** yok
-- **Lisans:** Bu repodaki çalışmalar referans repodaki lisans koşullarına tabidir; [LICENSE](LICENSE) dosyasına bakın. **Not:** Model ağırlıkları (`model/`) TU Graz Semantic Drone Dataset ile eğitildiği için o veri setinin ticari olmayan kullanım koşuluna da tabidir; ticari amaçla kullanılamaz.
+- **Lisans:** Bu repodaki çalışmalar referans repodaki lisans koşullarına tabidir; [LICENSE](LICENSE) dosyasına bakın. Model ağırlıkları (`model/`) TU Graz Semantic Drone Dataset ile eğitildiğinden ayrıca bu veri setinin ticari olmayan kullanım koşuluna tabidir ve ticari amaçla kullanılamaz.
 - **Üçüncü taraf model, veri seti ve kütüphaneler:**
-  - TU Graz Semantic Drone Dataset, Graz University of Technology, Institute of Computer Graphics and Vision ([https://ivc.tugraz.at/tu\_ivc\_researchproj/semantic-drone-dataset](https://ivc.tugraz.at/tu_ivc_researchproj/semantic-drone-dataset)): yalnızca ticari olmayan amaçlarla (akademik araştırma, eğitim vb.) kullanılabilir, yeniden dağıtılamaz. Repoda bulunmaz; repodaki hiçbir görüntü (docs/, test-seti/) bu veri setinden değildir.
+  - TU Graz Semantic Drone Dataset, Graz University of Technology, Institute of Computer Graphics and Vision ([https://ivc.tugraz.at/tu\_ivc\_researchproj/semantic-drone-dataset](https://ivc.tugraz.at/tu_ivc_researchproj/semantic-drone-dataset)): yalnızca ticari olmayan amaçlarla (akademik araştırma, eğitim vb.) kullanılabilir, yeniden dağıtılamaz. Repoda bulunmaz; repodaki hiçbir görüntü (`docs/`, `test-seti/`, `ek-veri/`) bu veri setinden değildir.
   - TI / T3 edgeai-tensorlab (ModelMaker, edgeai-benchmark, model zoo; https://github.com/t3gemstone/edgeai-tensorlab): BSD-3-Clause.
   - TIDL araçları ve onnxruntime-tidl (Texas Instruments): TI lisansı.
   - ImageNet ön eğitimli MobileNetV2 ağırlıkları (torchvision): BSD-3-Clause.

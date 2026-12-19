@@ -4,6 +4,7 @@
 # numpy==1.26.4
 # opencv-python-headless==4.10.0.84
 
-# GemVision: pip ile ek paket gerekmiyor (2026-12-08'de referans kartta denendi).
-# numpy ve onnxruntime (TIDL'li sürüm) kartta hazır gelir; onnxruntime'ı buraya YAZMAYIN, TIDL desteği bozulur.
-# OpenCV, pip yerine sistem paketi olarak apt.txt'de sürümüyle yazılıdır (referans kartta hazır gelir). Pillow gerekmez.
+# GemVision: pip ile ek paket gerekmez (referans kart imajında doğrulanmıştır).
+# numpy ve TIDL destekli onnxruntime referans imajda hazır gelir. onnxruntime bu dosyaya eklenmemelidir;
+# pip sürümü TIDL desteği olmayan paketi kurarak hızlandırıcı desteğini devre dışı bırakır.
+# OpenCV sistem paketi olarak apt.txt'de sürümüyle belirtilmiştir. Pillow gerekmez.

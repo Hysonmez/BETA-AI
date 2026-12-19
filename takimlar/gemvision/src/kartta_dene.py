@@ -1,5 +1,5 @@
 """
-Kartta (T3 Gemstone O1) ilk deneme: ModelMaker'ın derlediği paketi TIDL ile çalıştırır.
+Kartta (T3 Gemstone O1) çıkarım ve süre ölçümü: ModelMaker'ın derlediği paketi TIDL ile çalıştırır.
 
 Ne yapar?
   1) Paket klasöründeki model (.onnx) ve TIDL artifacts klasörünü bulur.
@@ -9,7 +9,7 @@ Ne yapar?
   5) Maske klasörü verilirse mIoU hesaplar (255 = yok say).
 
 Not: test-seti/ üzerinde resmi ölçüm degerlendir.py (degerlendir.sh) ile yapılır; bu betik
-kartta hızlı deneme ve --cpu karşılaştırması içindir.
+ayrıntılı süre ölçümü ve hızlandırıcı/CPU (--cpu) karşılaştırması içindir.
 
 Kullanım (kartta, root olarak):
   sudo su
@@ -100,7 +100,7 @@ def main():
     yollar = sorted(glob.glob(os.path.join(args.goruntuler, "*.jpg")) + glob.glob(os.path.join(args.goruntuler, "*.png")))
     assert yollar, "Görüntü bulunamadı"
 
-    # Isınma: ilk çalıştırmalar (bellek ayırma vb.) yavaş olur, ölçüme katmıyoruz
+    # Isınma: ilk çalıştırmalar (bellek ayırma vb.) yavaş olur, ölçüme katılmaz
     x0, _ = on_isle(yollar[0])
     for _ in range(args.isinma):
         sess.run(None, {giris_adi: x0})

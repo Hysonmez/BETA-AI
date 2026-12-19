@@ -10,16 +10,16 @@ Ne yapar?
        <cikti>/images/000.jpg               küçültülmüş görüntü
        <cikti>/masks/000.png                tek kanallı 8 bit maske (değer = sınıf, 255 = yok say)
        <cikti>/annotations/instances.json   COCO (tüm görüntüler)
-       <cikti>/annotations/instances_train.json, instances_val.json  (bizim ayırdığımız bölme)
+       <cikti>/annotations/instances_train.json, instances_val.json  (eğitim / doğrulama bölmesi)
 
-Bölme: modelimiz 318 eğitim / 82 doğrulama görüntüsüyle eğitildi. Doğrulama görüntülerinin
+Bölme: model 318 eğitim / 82 doğrulama görüntüsüyle eğitilmiştir. Doğrulama görüntülerinin
 adları bolme_dogrulama.txt dosyasındadır (eğitimdekiler bolme_egitim.txt) ve betik bu listeyi
 varsayılan olarak kullanır; böylece aynı bölme yeniden üretilir. Liste yoksa ya da
 --dogrulama-listesi "" verilirse son %20'lik ardışık blok doğrulamaya ayrılır.
 
 Kullanım (training/ klasöründen):
   python donustur_tugraz.py --zip semantic_drone_dataset.zip --esleme class_mapping.json --cikti ~/data/tugraz_coco
-  (deneme için: --limit 3)
+  (hızlı kontrol için: --limit 3)
 
 Gereken paketler: numpy, Pillow
 """
@@ -107,7 +107,7 @@ def main():
     ap.add_argument("--val-orani", type=float, default=0.2, help="liste yoksa: son blokta doğrulama oranı")
     ap.add_argument("--dogrulama-listesi", default=os.path.join(BURASI, "bolme_dogrulama.txt"),
                     help="doğrulama görüntü adları (uzantısız, satır başına bir ad); \"\" = ardışık blok")
-    ap.add_argument("--limit", type=int, default=None, help="deneme için ilk N görüntü")
+    ap.add_argument("--limit", type=int, default=None, help="yalnızca ilk N görüntüyü işle (hızlı kontrol için)")
     args = ap.parse_args()
 
     lut, siniflar, cfg = renk_tablosu_olustur(args.esleme)

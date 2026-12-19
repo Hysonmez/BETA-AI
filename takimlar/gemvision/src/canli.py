@@ -21,7 +21,7 @@ Kullanım (kartta, root olarak, takım klasöründen):
   # Kartta ekran yoksa: görüntüyü aynı ağdaki bilgisayarın tarayıcısına ver
   # (tarayıcıda http://<kartın-ip-adresi>:8080 açın):
   python3 src/canli.py --kaynak /dev/video2 --web 8080
-  # Kamera yoksa / PC'de deneme: video dosyası ya da görüntü klasörü
+  # Kamera yoksa ya da PC'de çalıştırırken: video dosyası ya da görüntü klasörü
   python3 src/canli.py --kaynak ornek.mp4
   # GStreamer boru hattı (ör. CSI kamera). appsink ile bitmeli, BGR vermeli:
   python3 src/canli.py --gst "v4l2src device=/dev/video2 ! videoconvert ! video/x-raw,format=BGR ! appsink drop=true max-buffers=1"
@@ -204,7 +204,7 @@ def model_dongusu(sess, giris_adi, kaynak, sonuclar, dur):
             t0 = time.perf_counter()
             cikis = sess.run(None, {giris_adi: oge["x"]})[0]
             oge["model_ms"] = (time.perf_counter() - t0) * 1000
-            oge["maske"] = np.squeeze(cikis).astype(np.uint8)       # (512, 512) sınıf numaraları
+            oge["maske"] = np.squeeze(cikis).astype(np.uint8)       # (128, 128) sınıf numaraları (son Resize modelden çıkarıldı)
             del oge["x"]
             while not dur.is_set():
                 try:
@@ -319,8 +319,8 @@ def fps_yazisi_ciz(goruntu, satirlar):
     adim = int(32 * olcek) + 6
     y = h - 10 - adim * (len(satirlar) - 1)
     for s in satirlar:
-        cv2.putText(goruntu, s, (10, y), cv2.FONT_HERSHEY_SIMPLEX, olcek, (0, 0, 0), kalinlik + 3, cv2.LINE_8)   # LINE_AA kartta ~3 kat yavaş
-        cv2.putText(goruntu, s, (10, y), cv2.FONT_HERSHEY_SIMPLEX, olcek, (255, 255, 255), kalinlik, cv2.LINE_8)   # LINE_AA kartta ~3 kat yavaş
+        cv2.putText(goruntu, s, (10, y), cv2.FONT_HERSHEY_SIMPLEX, olcek, (0, 0, 0), kalinlik + 3, cv2.LINE_8)   # LINE_AA kenar yumuşatma kartta belirgin biçimde yavaş
+        cv2.putText(goruntu, s, (10, y), cv2.FONT_HERSHEY_SIMPLEX, olcek, (255, 255, 255), kalinlik, cv2.LINE_8)   # LINE_AA kenar yumuşatma kartta belirgin biçimde yavaş
         y += adim
 
 
@@ -419,7 +419,7 @@ def main():
     ap.add_argument("--sure", type=float, default=0, help="bu kadar saniye sonra dur (0 = sınırsız)")
     ap.add_argument("--min-yaricap-orani", type=float, default=0.06)
     ap.add_argument("--isleme-boyutu", type=int, default=128,
-                    help="iniş noktası hesabında iç küçültme (kısa kenar); kartta 256: 28 ms, 128: 8 ms (2026-12-08 ölçümü); 0 = kapalı")
+                    help="iniş noktası hesabında iç küçültme (kısa kenar); kartta 256: 28 ms, 128: 8 ms; 0 = kapalı")
     ap.add_argument("--isinma", type=int, default=3, help="kaynak açılmadan önce modelin boş çalıştırma sayısı")
     args = ap.parse_args()
 
@@ -545,7 +545,7 @@ def main():
     finally:
         dur.set()
         # Önce model iş parçacığının elindeki işi bitirmesini bekle (C7x yarıda kesilmesin).
-        # Kuyrukları boşaltıyoruz ki "bitti" işaretini koyarken kimse takılmasın.
+        # Kuyruklar boşaltılır; böylece "bitti" işareti eklenirken hiçbir iş parçacığı bloklanmaz.
         while any(t.is_alive() for t in is_parcaciklari):
             for k in (maskeler, sonuclar):
                 try:
