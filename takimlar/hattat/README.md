@@ -154,10 +154,24 @@ aşamanın hedefidir.
 **Neden tel segmentasyonu değil (şimdilik)?** Hattı doğrudan görüntüden izlemek için tellerin piksel
 düzeyinde bulunması gerekir: UNet tipi bir segmentasyon modeli. Bu model tamamı C7x'te çalışacak
 işlemlerden oluşur. Ancak elimizde tel etiketi yok, test karelerimizde de yol çizgileri tellerden
-belirgin. Klasik çizgi bulma (Canny + Hough) bu yüzden tel yerine yolu buluyor. İkinci aşamada
-TTPLA (Apache-2.0, drone'dan direk ve tel etiketli görüntüler) ve kendi etiketlerimizle bir tel
-segmentasyon modeli eğitilecek. Model kartın ikinci C7x çekirdeğinde çalışacak ve görsel düzeltmenin
-kaynağı direklerden tellere geçecek.
+belirgin. Klasik çizgi bulma (Canny + Hough) bu yüzden tel yerine yolu buluyor.
+
+İlk deneme yapıldı ama teslime eklenmedi:
+- **Veri:** TTPLA (Apache-2.0, drone'dan tel etiketli 1.242 görüntü).
+- **Model:** MobileNetV2 omurgalı küçük bir UNet (`training/tel_egit.py`, 2,1 M parametre).
+- **Doğrulama:** Ayrı videolardan oluşan doğrulama setinde tel IoU 0,58.
+- **Derleme:** 115 düğümün tamamı C7x'te. TIDL ile kayan noktalı maskeler 0,90–0,94 IoU ile örtüşüyor.
+- **Hız:** Kartta tel maskesi ön işleme dahil kare başına ~150–190 ms.
+- **Sorun:** Kendi karelerimizde direğe giden ve çimen üstündeki telleri buluyor, ama yol şerit
+  çizgilerini de tel sanıyor. TTPLA'da yol boyası yok; boyanın kenarını ayıklayan kara şapka süzgeci
+  bunu azaltıyor ama yetmiyor.
+
+İkinci aşamanın planı:
+- Kendi karelerimizden tel etiketleriyle ince ayar.
+- 8 bitlik girişle daha hızlı ön işleme.
+- Modelin kartın ikinci C7x çekirdeğinde tespitle paralel çalışması.
+
+Bunlar tamamlanınca görsel düzeltmenin kaynağı direklerden tellere geçecek.
 
 ## Sonuçlar
 

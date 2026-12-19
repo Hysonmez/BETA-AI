@@ -20,6 +20,7 @@ Eğitim verisi bu repoda yok; niteliği ana README'nin "Model" başlığındadı
 | 2b | `egit.sh direk_ince izolator_ince` | 2. adımın en iyi ağırlığından baştan sona mozaiksiz ince ayar (`yolox_tiny_lite_*_ince.py`). Repodaki modeller bu adımdan gelir. |
 | 3 | `disa_aktar_derle.sh direk_ince izolator_ince` | En iyi ağırlığı (doğrulama mAP@0.5) sabit girişli ONNX + prototxt olarak dışa aktarır, `derle.py` ile TIDL'e derler ve `model/<ad>/` altına yazar. |
 | 4 | `karsilastir.py model/<ad> <goruntuler> [--karo]` | Aynı görüntülerde CPU (ONNX Runtime) ile TIDL (x86 benzetimi) çıktısını karşılaştırır: kutu sayısı, IoU, skor farkı. |
+| İkinci aşama | `ttpla_akis.py`, `tel_egit.py`, `derle_tel.py` | Tel segmentasyonu denemesi (henüz uygulamada kullanılmıyor, bkz. ana README "Hat takibi"). `ttpla_akis.py` TTPLA zip'ini (4,2 GB) HTTP Range ile diske indirmeden okuyup tel maskeleri üretir. `tel_egit.py` MobileNetV2-UNet'i eğitir ve boyutları yazılmış ONNX'e aktarır (TIDL bunu ister). `derle_tel.py` TIDL derlemesini yapar. |
 
 `derle.py`'nin modelde yaptığı tek değişiklik: TI dışa aktarımındaki `labels` çıkışı int64'tür;
 TIDL çıkışında bu, skorların tam sayıya kesilmesine (hepsi 0) yol açıyordu. Çıkışa `Cast(FLOAT)`
