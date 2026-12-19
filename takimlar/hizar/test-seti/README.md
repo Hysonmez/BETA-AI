@@ -19,7 +19,7 @@ test-seti/
 - **Toplam:** 500 resim, 6.975 araç kutusu, 334 farklı araç (takip numarası). Boş resim yok.
 - **Araç ne sayıldı:** yol bölgesindeki (şeritteki) her otomobil, taksi, minibüs, otobüs ve kamyon. Trafikte durmuş araçlar da sayıldı (yoksa kilitli trafikte sayım sıfır çıkar).
 - **Sayılmayanlar:** motosiklet ve bisiklet; otoparktaki ve yol kenarına park etmiş araçlar; yol bölgesi dışında kalan araçlar.
-- **Yol bölgesi (ROI):** her klip için yolu kapsayan çokgenler [`../model/roi.json`](../model/roi.json) içindedir. Bir araç, kutusunun alt orta noktası (yere değdiği yer) çokgenin içindeyse sayılır. Modelin çıktısına da aynı bölge uygulanır, böylece puan ile demo aynı kuralı kullanır.
+- **Yol bölgesi (ROI):** her klip için yolu kapsayan çokgenler [`../model/roi.json`](../model/roi.json) içindedir. Bir araç, kutusunun alt orta noktası (yere değdiği yer) çokgenin içindeyse sayılır. Değerlendirmede modelin çıktısına aynı bölge uygulanır. Demoda bölge filtresi kullanılmadı; kamera yalnızca yolu görecek şekilde konumlandırıldı.
 
 ## Resimler nereden geldi
 

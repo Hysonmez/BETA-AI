@@ -51,7 +51,7 @@ python3 src/degerlendir.py --test-seti test-seti --cikti cikti-gt --gt-tespit
 
 ## Model değişirse
 
-Şu an model: `model/` içindeki yolox_nano_lite paketi (`kurulum.sh` açar). Yeni model için:
+Şu an model: `model/` içindeki `s640_ft` paketi (`yolox_s_lite`, 640×640; `kurulum.sh` açar). Yeni model için:
 
 1. Yeni paketi `model/` içine koyun (100 MB'tan büyükse HuggingFace'e yükleyip `model/indir.txt` yazın).
 2. `model/model.json` içinde `"dosya"` alanına ONNX dosyasının yolunu yazın.
