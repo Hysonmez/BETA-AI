@@ -1,0 +1,24 @@
+{
+ "siniflar": [
+  "ortam",
+  "telefon",
+  "kamera"
+ ],
+ "oznitelikler": [
+  "genel_seviye",
+  "cizgi_hp",
+  "cizgi_medyan"
+ ],
+ "esleme": {
+  "ortam": "ortam",
+  "bosta": "telefon",
+  "cpu": "telefon",
+  "ekran_kapali": "telefon",
+  "kamera_arka": "kamera"
+ },
+ "egitim_oturumlari": [
+  "veri/oturum_a_20261218_0802/kesif",
+  "veri/oturum_b_20261218_1611/kesif"
+ ],
+ "egitim_kayit_sayisi": 30
+}
