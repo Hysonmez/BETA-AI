@@ -58,6 +58,10 @@ Hızlandırıcıyı kullanan komutlar `sudo su` ve `source /opt/t3-edgeai-env` s
 (`olcum/calistir.py` ortamı kendisi yükler).
 
 ```bash
+# Repoyu karta alın ve takım klasörüne geçin
+git clone https://github.com/berkevnl/challenge-01.git
+cd challenge-01/takimlar/antares-vision
+
 # Kurulum (requirements.txt, apt.txt, varsa model dosyalarının indirilmesi ve kurulum.sh)
 python3 -m pip install -r requirements.txt
 
