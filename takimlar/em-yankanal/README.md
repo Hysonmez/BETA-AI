@@ -74,8 +74,8 @@ Geliştirmede bir yapay zekâ asistanı (Claude) veri toplama arayüzünün yaz�
 ## Takım ve lisans
 
 - **Takım:** em-yankanal
-- **Takım Kaptanı:** GitHub kullanıcı adı eklenecek
-- **Üyeler:** GitHub kullanıcı adları eklenecek
-- **Danışman:** yok
+- **Takım Kaptanı:** [@yusuf3846](https://github.com/yusuf3846)
+- **Üyeler:** [@yusuf3846](https://github.com/yusuf3846)
+- **Danışman:** [@suleymanburcin](https://github.com/suleymanburcin)
 - **Lisans:** Bu repodaki çalışmalar referans repodaki lisans koşullarına tabidir; [LICENSE](LICENSE) dosyasına bakın.
 - **Üçüncü taraf model, veri seti ve kütüphaneler:** Hazır model ve veri seti yok. Kütüphaneler: numpy (BSD-3-Clause), ONNX Runtime (MIT), onnx (Apache-2.0), scikit-learn (BSD-3-Clause, yalnızca eğitim), rtl-sdr / rtl_power (GPL-2.0, yalnızca canlı gösterimde ayrı bir program olarak çağrılır).
