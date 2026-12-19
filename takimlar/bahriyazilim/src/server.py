@@ -26,6 +26,8 @@ from aqua import Detector, ROOT, Tracker
 
 FILES = {'/geometri.js': ('geometri.js','application/javascript'), '/': ('index.html','text/html'), '/app.js': ('app.js','application/javascript'),
          '/style.css': ('style.css','text/css')}
+FILES.update({'/ida': ('ida.html','text/html'), '/ida.css':('ida.css','text/css'),
+              '/ida.js':('ida.js','application/javascript'), '/tekne.js':('tekne.js','application/javascript')})
 SIZE = 320*288*4
 SMALL = 160*192*3
 
@@ -48,6 +50,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = urlsplit(self.path).path
+        if path == '/kaynak' and self.headers.get('Host') == self.server.host:
+            return self.reply(200, {'hdc':getattr(self.server,'live',None) is not None})
         if path == '/favicon.ico':
             return self.reply(204,b'')
         if path not in FILES or self.headers.get('Host') != self.server.host:
@@ -65,7 +69,37 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         self.connection.settimeout(4)
+        if self.path == '/ida':
+            return self.process_scenario()
         self.process_frame()
+
+    def process_scenario(self):
+        if (self.headers.get('Host') != self.server.host
+                or self.headers.get('Origin') != 'http://'+self.server.host):
+            return self.reply(403,{})
+        from ida import Scenario, Cnn
+        try:
+            size = int(self.headers.get('Content-Length', 0))
+            if not 0 < size < 256:
+                raise ValueError()
+            cfg = json.loads(self.rfile.read(size))
+            sid = (int(cfg['id']), str(cfg['case']), str(cfg['source']))
+            step = int(cfg['step'])
+            with self.server.lock:
+                streams = self.server.lab
+                if step == 0:
+                    if self.server.net is None:
+                        self.server.net = Cnn()
+                    session = Scenario(*sid[1:], self.server.net)
+                    if len(streams) >= 8:
+                        streams.pop(next(iter(streams)))
+                    streams[sid] = session
+                if sid not in streams or step != streams[sid].step+1 or step >= 3000:
+                    return self.reply(409,{'error':'Deneyi yeniden başlat'})
+                r = streams[sid].tick(self.server.detector, self.server.live)
+            return self.reply(200,r)
+        except (ValueError, KeyError, TypeError, OverflowError):
+            return self.reply(400,{'error':'Deney ayarları geçersiz'})
 
     def process_frame(self):
         if (self.path != '/frame' or self.headers.get('Host') != self.server.host
@@ -179,6 +213,11 @@ class Handler(BaseHTTPRequestHandler):
                     r['pair_calls'] = model.calls
                 r['conditional'] = track.conditional
                 r['latched'] = track.latch
+                live = getattr(self.server,'live',None)
+                if live is not None:
+                    from ida import assess
+                    r['air'] = live.get(time.monotonic())
+                    r['risk'] = assess(r, r['air'])
                 feed = getattr(self.server, 'feed', None)
                 if feed and not collecting:
                     feed.write(key[0], source, limit, r, track.conditional, track.latch)
@@ -205,6 +244,8 @@ if __name__ == '__main__':
     parser.add_argument('--kaydet',type=Path,metavar='DIZIN',help='Kırpılmış panel görüntülerini ve alarm geçmişini sakla')
     parser.add_argument('--telemetri', type=Path, metavar='YENI_DOSYA',
                         help='Görüntüsüz yerel JSONL akışı oluştur')
+    parser.add_argument('--ida',action='store_true',help='3D paneli aç')
+    parser.add_argument('--hdc', action='store_true', help='HDC2010 sensöründen canlı ortam takibi')
     args = parser.parse_args()
     if args.kaydet:args.kaydet.mkdir(mode=0o700,parents=True,exist_ok=True)
     with ExitStack() as stack, HTTPServer(('127.0.0.1',args.port),Handler) as app:
@@ -217,7 +258,17 @@ if __name__ == '__main__':
         app.detector = Detector()
         app.lock = threading.Lock()
         app.streams = {}
+        app.lab, app.net, app.live = {}, None, None
+        if args.hdc:
+            from ida import Live
+            app.live = Live()
+            worker = threading.Thread(target=app.live.run, daemon=True)
+            worker.start()
+            stack.callback(worker.join, 2)
+            stack.callback(app.live.stop.set)
         url = 'http://'+app.host+'/'
+        if args.ida:
+            url += 'ida'
         print('Bahrirota AQUA',url,'  |  Çıkış: Ctrl+C',flush=True)
         if args.open:
             webbrowser.open(url)

@@ -21,6 +21,14 @@ function duration(seconds){
  return seconds>120?num(seconds/60)+' dk':num(seconds)+' sn';
 }
 function instruments(r){
+ const air=r?.air, strip=$('air');
+ strip.hidden=!r?.risk;
+ strip.textContent=!air?'Canlı HDC2010 · Ölçüm yok':[
+   'HDC2010 · Canlı ortam',num(air.temp,2)+' °C',num(air.rh,2)+' %BN',
+   air.pred?'30 sn sonra '+num(air.pred[2],2)+' °C · '+num(air.pred[3],2)+' %BN':'Geçmiş birikiyor',
+   (mode==='camera'?'Kamera':'Ortam ile eşzamanlı olmayan kaynak')+' · '+r.risk.title,
+   'Sanal fan '+(air.fan?'açık':'kapalı')
+ ].join('   |   ');
  const p=r?.profil, a=r?.ongoru, pump=r?.pompa, sys=r?.sistem;
  $('motion').textContent=r?.hareket||'—';
  $('sides').textContent=p?.available?p.side.map(v=>num(v,2)).join('  ·  ')+' cm':'Sol · Orta · Sağ';

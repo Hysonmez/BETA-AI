@@ -1,10 +1,18 @@
-# Bahrirota AQUA V6.0
+# Bahrirota AQUA V7.0
 
 **bahriyazılım** · T3 Gemstone Challenge 1 · Edge AI
 
 **Sintinedeki su yükselirken ne kadar önce haber verebiliriz?** AQUA, sabit kamera görüntüsündeki su çizgisini izler. Seviye, yükselme hızı ve hız korunursa deney eşiğine kalan süreyi gösterir.
 
 Kontrollü üç dolumda ilk ön uyarı, cetveldeki yaklaşık geçişten **7–15,2 saniye önce** geldi. Bunlar geliştirme gözlemleridir. Açık pakette yedi yapay dizi ve ayrıca tek bir gerçek dolumun anonim kesiti bulunur. Gerçek ortamda güvenilirlik henüz doğrulanmadı.
+
+### V7.0 · İDA, ortam tahmini ve ortak uyarı
+
+[3D İDA ve deney kılavuzu](docs/v7/README.md) · [Sıcaklık ve bağıl nem ölçümleri](docs/v7/ortam.json)
+
+Su görüntüsüne ek olarak O1 üzerindeki HDC2010 sensöründen alınan sıcaklık ile bağıl nemi izliyoruz. 30 saniyelik tahmini hedef anındaki ölçümle ve son değeri koruyan yöntemle karşılaştırıyoruz. 3D simülasyonda su görüntüsü yapaydır. Ortam verisi simülasyon, kayıt veya canlı sensör olarak ayrı seçilir. Sensör kaybolduğunda yapay veriyle tamamlanmaz. Pompa ve fan sanaldır. Jüri betiği su seviyesi görevini ölçmeye devam eder.
+
+Mac üzerinde `python3 -B src/server.py --open --ida` ile paneli açın. O1 üzerinde `python3 -B src/server.py --hdc --ida --port 8765 --uzak` ile canlı sensörü çalıştırın. Gerçek kamera veya kayıt için **Kamera ve video** bağlantısını kullanın. Mevcut YouTube demosu önceki su izleme sürümüne aittir.
 
 ### V6.0 · Panel ve ikinci tahmin
 

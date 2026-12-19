@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bahrirota • AQUA V6.0 · İzleme</title><link rel="stylesheet" href="/style.css"></head>
+<title>Bahrirota • AQUA V7.0 · İzleme</title><link rel="stylesheet" href="/style.css"></head>
 <body><main>
-<header><div class="brand"><svg width="43" height="43" viewBox="0 0 42 42" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 22Q13 15 21 22T37 22M5 30Q13 23 21 30T37 30M10 15L21 5l11 10"/></svg><div>BAHRİROTA <b>AQUA</b><small>V6.0 · Sintine izleme paneli</small></div></div><div class="device"><i></i> Yerel işlem <span id="device">Model bekleniyor</span></div></header>
+<header><div class="brand"><svg width="43" height="43" viewBox="0 0 42 42" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 22Q13 15 21 22T37 22M5 30Q13 23 21 30T37 30M10 15L21 5l11 10"/></svg><div>BAHRİROTA <b>AQUA</b><small>V7.0 · Sintine izleme paneli</small></div></div><a href="/ida" class="labLink">3D İDA →</a><div class="device"><i></i> Yerel işlem <span id="device">Model bekleniyor</span></div></header>
 <section class="bar">
 <div id="tabs"><button id="sample" class="active">Yapay deney</button><button id="file">Video seç</button><button id="camera">Kamera aç</button><input id="pick" type="file" accept="video/*" hidden></div><button id="save" disabled>CSV indir ↓</button></section>
 <div class="grid"><section class="card monitor">
@@ -24,6 +24,7 @@
 <div class="inputs flow"><label>İç taban (cm²)<input id="area" type="number" min="0" max="100000" placeholder="İsteğe bağlı"></label><div>Net değişim<b id="flow">—</b></div></div>
 <p id="quality" title="Su bulunma olasılığı değildir."></p><p id="timing">Ölçüm bekleniyor</p><p id="how">Üstteki süre sabit hız varsayar. Eğim fiziksel tekne açısı değildir. Net hacim değişimi yalnız dik kenarlı kap için geçerlidir.</p>
 </aside></div>
+<section id="air" class="card" hidden></section>
 <section class="deck" aria-label="Karar ayrıntıları">
 <article class="card"><div class="label">YÜZEY PROFİLİ</div><strong id="motion">—</strong><div id="sides">Sol · Orta · Sağ</div><small id="angle">Görüntü düzlemindeki eğim</small></article>
 <article class="card"><div class="label">10 ŞERİTTE AĞ DESTEĞİ</div><div id="votes" aria-label="Ağ oyları"></div><div id="counts">Kare bekleniyor</div><small>Turuncu optik ret · Puan olasılık değildir</small></article>
