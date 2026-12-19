@@ -36,14 +36,14 @@ sudo python3 olcum/calistir.py --takim tasia
 
 - **Mimari:** UNet, MobileNetV2 kodlayıcı (segmentation_models_pytorch), giriş 256×256 RGB, çıkış 3 sınıf logit
 - **Model biçimi:** ONNX (opset 11, sabit giriş boyutu)
-- **Model dosyaları:** [`model/model.onnx`](model/model.onnx), TIDL derleme çıktıları `model/tidl/`
+- **Model dosyaları:** [`model/model.onnx`](model/model.onnx) (onnxsim ile sadeleştirilmiş), TIDL derleme çıktıları `model/tidl/`
 - **Görev türü:** semantik segmentasyon + kural tabanlı geçiş kararı (SOL / ORTA / SAG / DUR)
 - **Başarım metriği ve gerekçesi:** mIoU (ortalama kesişim/birleşim). Karar katmanı şeritlerdeki ENGEL ve RİSKLİ piksel oranlarına dayandığı için her sınıfın piksel düzeyinde doğru bulunması gerekir; piksel doğruluğu baskın GÜVENLİ sınıfı yüzünden yanıltıcı olur, mIoU ise her sınıfa eşit ağırlık verir. Güvenlik açısından kritik olan ENGEL sınıfının IoU ve recall değerleri ek metrik olarak ayrıca raporlanır.
 - **Eğitim verisi:** AI4Mars (NASA JPL, Curiosity/Opportunity/Spirit Mars yüzeyi görüntüleri, insan etiketli; HuggingFace `hassanjbara/AI4MARS`). Eşleme: toprak ve ana kaya → GÜVENLİ, kum → RİSKLİ, büyük kaya → ENGEL, etiketsiz → 255 (yok sayılır). 3000 kare, 256×256'ya ölçeklendi; %90 eğitim / %10 doğrulama.
 - **Test verisi:** `test-seti/` klasöründeki görüntüler takımın kendi kurduğu ay yüzeyi maketinden çekilmiş, elle maskelenmiş karelerdir. Bu kareler eğitimde ve TIDL kalibrasyonunda kullanılmamıştır; model maket görüntülerini ilk kez test sırasında görür. Biçim: segmentasyon (`goruntuler/*.jpg`, `maskeler/*.png`, `siniflar.txt`).
 - **Eğitim süreci:** Google Colab, T4 GPU; ImageNet ön-eğitimli kodlayıcıyla 10 epoch ince ayar, AdamW (lr 3e-4), kosinüs öğrenme oranı, çapraz entropi (255 yok sayılır), yatay çevirme ve parlaklık artırımı. Betik: [`training/egit.py`](training/egit.py).
-- **Hızlandırıcıya derleme:** TI edgeai-tidl-tools (SDK 11.0) ile ONNX Runtime `TIDLCompilationProvider`, 8 bit nicemleme, maket dışı kalibrasyon kareleri. Betik: [`training/tidl_derle.py`](training/tidl_derle.py).
-- **Hızlandırıcıda / CPU'da çalışan kısım:** [derleme sonrası doldurulacak]
+- **Hızlandırıcıya derleme:** TI edgeai-tidl-tools 11_00_08_00 (SDK 11.0, AM67A/J722S), x86 Ubuntu üzerinde ONNX Runtime `TIDLCompilationProvider`. PyTorch'tan alınan ONNX önce `onnxsim` ile sadeleştirildi (Resize öncesindeki Shape/Slice/Concat zincirleri sabitlendi; bu yapılmadan TIDL katmanları "bilinmeyen boyut" diyerek reddediyordu). 8 bit nicemleme, `accuracy_level=1`, 24 kalibrasyon karesi × 5 iterasyon. Kalibrasyon kareleri test setinden ve maketten bağımsızdır (scikit-image örnek görüntülerinden — ay yüzeyi, çakıl vb. — rastgele kırpılmış kareler). Derleme çıktıları `model/tidl/` altındadır. x86 emülasyonunda 8 bit TIDL çıktısı ile float model arasında piksel düzeyinde ortalama %95,9 uyum ölçüldü. Betik: [`training/tidl_derle.py`](training/tidl_derle.py).
+- **Hızlandırıcıda / CPU'da çalışan kısım:** Modelin tamamı (127 düğüm: 63 Conv, 35 Clip/ReLU6, 10 ReLU, 10 Add, 5 Resize, 4 Concat) tek alt-grafik olarak C7x/MMA hızlandırıcısında çalışır; CPU'da kalan katman yoktur. CPU'da yalnızca ön işleme (yeniden boyutlandırma, normalizasyon), argmax ve şerit kararı yapılır. `model/tidl/` bulunamaz ya da açılamazsa uygulama otomatik olarak CPUExecutionProvider'a geçer.
 - **Hazır model kullanıldıysa:** Yalnızca ImageNet ön-eğitimli MobileNetV2 kodlayıcı ağırlıkları (torchvision, BSD-3-Clause); segmentasyon modeli takım tarafından eğitilmiştir.
 
 ## Sonuçlar

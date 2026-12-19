@@ -1,7 +1,7 @@
 """model.onnx'i TIDL hızlandırıcısı için derler (TI edgeai-tidl-tools, SDK 11.0, x86 Linux / Docker).
 
 TIDL derlemesi TI'nin x86 araçlarıyla yapılır; çıktı klasörü (model/tidl/) karta kopyalanır.
-Kalibrasyon için eğitimde KULLANILMAYAN test-seti dışı birkaç maket/AI4Mars karesi verin.
+Kalibrasyon için test setinden bağımsız kareler verin (biz scikit-image örnek görüntülerinden kırpılmış 24 kare kullandık).
 
   export TIDL_TOOLS_PATH=/.../edgeai-tidl-tools/tidl_tools   # SDK 11.0 sürümü
   python3 training/tidl_derle.py --kalibrasyon kalibrasyon_kareleri/ --cikti model/tidl
@@ -40,10 +40,17 @@ def main():
         "advanced_options:calibration_frames": len(yollar),
         "advanced_options:calibration_iterations": 5,
     }
+    # PyTorch dışa aktarımındaki Shape/Slice/Concat zincirlerini sabitle (yoksa TIDL "Unknown input dimension" der)
+    import onnx
+    from onnxsim import simplify
+    m, ok = simplify(onnx.load(a.model), overwrite_input_shapes={"input": [1, 3, 256, 256]})
+    sade = str(Path(a.cikti).parent / "model_sade.onnx")
+    onnx.save(onnx.shape_inference.infer_shapes(m), sade)
+    print("onnxsim:", ok, "->", sade, "(bunu model/model.onnx olarak kullanın)")
     so = ort.SessionOptions()
     so.graph_optimization_level = ort.GraphOptimizationLevel.ORT_DISABLE_ALL
     oturum = ort.InferenceSession(
-        a.model, providers=["TIDLCompilationProvider", "CPUExecutionProvider"],
+        sade, providers=["TIDLCompilationProvider", "CPUExecutionProvider"],
         provider_options=[secenekler, {}], sess_options=so,
     )
     girdi = oturum.get_inputs()[0].name
