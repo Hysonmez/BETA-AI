@@ -290,7 +290,8 @@ olasılıklardan sayıldı; ses kaydedilmediği için odanın içeriği sonradan
 
 ## Demo videosu
 
-Yarışma videosu için canlı USB mikrofon düzeneği ve fiziksel O1 testi planlanıyor.
+Demo videosu çekildi (19 Aralık 2026): O1 kartına takılı USB mikrofon, kartta canlı log-mel + TIDL çıkarımı ve
+PC'den izlenen web sayfası. YouTube bağlantısı: *yüklendikten sonra buraya eklenecek.*
 
 ## Bu yarışmadaki katkı
 
