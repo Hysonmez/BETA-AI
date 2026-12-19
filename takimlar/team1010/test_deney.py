@@ -1,7 +1,9 @@
 """Küçük yapay diziler; gerçek doğrulama sonuçlarına katılmaz."""
 
 from datetime import date
+from io import BytesIO
 import unittest
+from unittest.mock import Mock
 
 import numpy as np
 
@@ -9,7 +11,7 @@ from src.izleme import Olcum, sabitle
 from src.tahmin import basitler, cikar, ozellik
 from training.deney import goreli, karar, ozet
 from training.ufuklar import yaricap
-from training.veri import AYRIM, GUN, TEST, pencereler, sinirlar
+from training.veri import AYRIM, GUN, TEST, gun_oku, pencereler, sinirlar
 
 
 class DeneyTesti(unittest.TestCase):
@@ -104,6 +106,23 @@ class DeneyTesti(unittest.TestCase):
         self.assertEqual(yaricap(y, np.zeros_like(y)), [18, 36])
         with self.assertRaises(ValueError):
             yaricap(y[:3], y[:3])
+
+    def test_ham_saat_boslugu_ve_cift_kayit(self):
+        yol = Mock()
+        yol.open.return_value = BytesIO(
+            b"indeks,rh,temp,time\n"
+            b"1,50,22,2019-12-31 00:00:00\n"
+            b"2,51,21,2019-12-31 00:00:02\n"
+            b"3,53,21,2019-12-31 00:00:02\n"
+            b"4,53,21,2019-12-31 00:00:03\n"
+            b"5,,21,2019-12-31 00:00:04\n"
+            # Sınırda yalnız zaman var. Sensör sütunları çözülürse test düşer.
+            b",2020-01-01 00:00:00\n")
+        (gun, _, dizi), = gun_oku(yol, TEST - GUN, TEST)
+        self.assertEqual(gun, TEST - GUN)
+        self.assertEqual(dizi[:5], [(22, 50), None, None, (21, 53), None])
+        self.assertEqual(len(dizi), 86400 - 90)
+        self.assertFalse(list(pencereler(dizi, 90)))
 
 
 if __name__ == "__main__":

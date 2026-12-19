@@ -52,6 +52,8 @@ python3 -B takimlar/team1010/demo.py --canli
   `PATH` içinde olmalı). Birim testleri: `py -B -m unittest discover -s takimlar/team1010`.
   Temiz commit'ten paket kontrolü: `py -B takimlar/team1010/paket_kontrol.py`.
   Sonuncusu geçici bir ortam kurup yalnız depodaki jüri örneklerini kullanır.
+  Python süreçlerinde ağ soketini engeller. Bu yerel kontrolden sonra O1'de
+  resmî ağ yalıtımıyla ayrıca doğrulama gerekir.
 - O1'de `sonuclar/` altındaki yeni tarihli dizinde `ozet.csv` durumunu,
   `team1010/durum.json`, `kurulum.log`, `calistirma.log`, `cikti/sonuc.json`
   ve `cikti/tahminler.csv` dosyalarını kontrol edin. `basarili` ve 480 örnek

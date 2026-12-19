@@ -60,8 +60,11 @@ ortalaması ve standart sapmasıyla dönüştürür. Ağaçlar: 96 adım, en ço
 yaprakta en az 80 örnek, öğrenme oranı 0,09, tohum 1010, erken durdurma yok.
 Her ufuk için kendi fark hedefi vardır; hiçbir tahmin sonraki girişe eklenmez.
 
-`karar.json`, `model30.json` ve tam çalışmada `nem.json`, `dogrulama.json`
+`karar.json`, `model30.json` ve tam çalışmada `nem.json`, `dogrulama.json`, `oynat.csv`
 ekrana yazılan ayrı bir geçici klasöre çıkar. Depodaki modeli değiştirmez.
+`oynat.csv` zaman sırasındaki ilk 90 saniyelik doğrulama penceresidir;
+sonraki 30 okuma yalnız akış provasında karşılaştırma içindir. Bu dosyayı ve
+çıktılarını paylaşırken kaynak verinin CC BY 4.0 atfını koruyun.
 `dogrulama.json` her saniyenin üç basit yöntemle kıyasını, kapsama ve
 genişliklerini içerir. Kaydedilen modeli yeniden açıp bütün doğrulama
 çıktılarıyla karşılaştırır. Zaman bağımlılığı ve tek oda nedeniyle %90

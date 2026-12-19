@@ -67,7 +67,10 @@ def tekrar():
         "with Path(__file__).with_name('denetim.txt').open('a', encoding='utf8') as f:\n"
         "    print(sys.prefix, file=f)\n", encoding="utf-8")
     env["PYTHONPATH"] = str(alan)
-    calistir("bash", takim / "degerlendir.sh")
+    bash = shutil.which("bash", path=env["PATH"])
+    if not bash:
+        raise RuntimeError("Bash bulunamadı. Windows için Git Bash gereklidir.")
+    calistir(bash, (takim / "degerlendir.sh").as_posix())
     surecler = (alan / "denetim.txt").read_text(encoding="utf-8").splitlines()
     if len(surecler) != 2 or any(Path(ad).resolve() != sanal.resolve() for ad in surecler):
         raise RuntimeError("İki jüri sürecinin de temiz ortamda çalıştığı doğrulanamadı.")

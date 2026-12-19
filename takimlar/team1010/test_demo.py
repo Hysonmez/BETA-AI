@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from demo import demo, gorunen, hata_metni
 from src.izleme import Olcum, paket_oku, sabitle
-from src.kaynak import Dosya
+from src.kaynak import Dosya, Hdc2010
 
 
 def akis(son, adet=90):
@@ -43,3 +43,18 @@ class DemoTesti(TestCase):
     def test_sifira_yuvarlanan_hata(self):
         self.assertEqual(hata_metni(0), "0.0000")
         self.assertEqual(hata_metni(0.000001), "<0.0001")
+
+    def test_enter_beklerken_gecmis_guncellenir(self):
+        # Donanım veya terminal açmadan 60 s ön veri, 2 s bekleme, 30 s doğrulama.
+        with (patch("src.kaynak.kart_adi", return_value="YAPAY TEST"),
+              patch("src.kaynak.aygit_bul"), patch("demo.ekrana"),
+              patch("demo.enter", side_effect=[False, False, True]) as tus,
+              patch.object(Hdc2010, "oku", side_effect=[Olcum(i, 21, 60 + i/100)
+                                                        for i in range(92)]) as oku):
+            k = Hdc2010()
+            k.en_kisa = k.en_uzun = 1.0
+            s, sakli = demo(k, self.paket)
+        self.assertEqual(tus.call_count, 3)
+        self.assertEqual(oku.call_count, 92)
+        self.assertEqual((s.t, s.son), (61, 60.61))
+        self.assertEqual(list(sakli), list(range(62, 92)))
