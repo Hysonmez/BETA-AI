@@ -1,0 +1,2 @@
+# Referans ortamın NumPy, OpenCV ve TIDL destekli ONNX Runtime paketleri kullanılır.
+# PyPI üzerinden onnxruntime kurmak kartın sağlayıcısını gizleyebilir.
