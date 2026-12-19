@@ -1,6 +1,6 @@
 # Kart sonuçları
 
-T3 Gemstone O1 (uzaktan erişim kartı), 18 Aralık 2026. Özet tablolar ana [README](../../README.md) içindedir.
+T3 Gemstone O1. `sonuc.json`, `ozet.csv` ve görseller fiziksel karttaki koşudan (19 Aralık 2026); diğer loglar uzaktan erişim kartından (18 Aralık 2026). Özet tablolar ana [README](../../README.md) içindedir.
 
 | Dosya | İçerik |
 |---|---|

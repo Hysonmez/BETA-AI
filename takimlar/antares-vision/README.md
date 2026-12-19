@@ -1,12 +1,13 @@
 # Sisli İHA Görüntülerinde Adaptif İyileştirme ve Derin Öğrenmeyle İnsan Tespiti
 
-Sisli havada İHA görüntülerinden insan tespiti: sistem sisi algılar, gerekirse görüntüyü iyileştirir ve çıkarımı T3 Gemstone O1 kartında yapar.
+Sisli havada İHA görüntülerinden insan tespiti: sisli veriyle eğitilmiş model T3 Gemstone O1 kartında çalışır, sistem sisi algılar ve istenirse görüntüyü iyileştirir.
 
 ## Problem ve kullanım senaryosu
 
 Arama kurtarmada İHA görüntülerinde insanlar çok küçük görünür (çoğunlukla 30–110 piksel) ve sis kontrastı
 düşürerek onları daha da zor seçilir hale getirir. Sistem, gelen karede sis olup olmadığını ve yoğunluğunu
-ölçer, sisli karede görüntüyü iyileştirir ve insanları işaretler.
+ölçer ve insanları işaretler. Varsayılan kipte tespit, hız için ham görüntüde yapılır; sis iyileştirme
+isteğe bağlı bir kiptir ve etkisi aşağıdaki sonuçlarda karşılaştırılır.
 
 Arama bölgeleri çoğu zaman bağlantının zayıf ya da hiç olmadığı arazilerdir. Bu yüzden çıkarımın tamamı
 kart üzerinde yapılır: sunucuya görüntü göndermek gerekmez.
@@ -21,7 +22,7 @@ Varsayılan kipte tespit ve ekran ham görüntüdedir. İyileştirme isteğe ba�
 
 ## Donanım düzeneği
 
-- **Kart:** T3 Gemstone O1 (TI AM67A). Geliştirmede T3'ün uzaktan erişim kartı kullanılıyor.
+- **Kart:** T3 Gemstone O1 (TI AM67A). Geliştirmede T3'ün uzaktan erişim kartı ve fiziksel kart kullanıldı.
 - **Görüntü kaynağı:** telefon kamerasının ağ üzerinden karta aktarılan canlı görüntüsü (`--kaynak <akış adresi>`).
   Uygulama USB kamera, video dosyası ve görüntü klasörü de kabul eder.
 
@@ -104,13 +105,13 @@ sudo python3 olcum/calistir.py --takim antares-vision
 
 ### Kart üzerinde (T3 Gemstone O1, TIDL, 8 bit)
 
-**Test seti** (`olcum/calistir.py`, internet kapalı, 50 görüntü, 196 insan, güven 0,35; 18 Aralık 2026):
+**Test seti** (`olcum/calistir.py`, internet kapalı, 50 görüntü, 196 insan, güven 0,35; 19 Aralık 2026):
 
 | Kip | mAP@0.5 | Precision | Recall | FPS | Gecikme ort. / p95 (ms) |
 |---|---|---|---|---|---|
-| Ham görüntü (varsayılan) | **0,646** | 0,677 | 0,663 | 0,54 | 1859 / 2571 |
-| Uyarlamalı iyileştirme | 0,686 | 0,664 | 0,704 | 0,36 | 2763 / 4297 |
-| Ham + iyileştirilmiş birleşimi | 0,648 | 0,639 | 0,704 | 0,41 | 2449 / 4273 |
+| Ham görüntü (varsayılan) | **0,646** | 0,677 | 0,663 | 0,54 | 1847 / 2551 |
+| Uyarlamalı iyileştirme | 0,686 | 0,664 | 0,704 | 0,36 | 2749 / 4278 |
+| Ham + iyileştirilmiş birleşimi | 0,648 | 0,639 | 0,704 | 0,41 | 2428 / 4263 |
 
 FPS ve gecikme tam kare içindir (karolama, sis analizi, çıkarım ve NMS dahil). Değerlendirmenin tamamı yaklaşık
 10 dakika sürdü.
