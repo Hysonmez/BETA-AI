@@ -1,0 +1,142 @@
+{
+ "aday": 114830,
+ "video": 403,
+ "roc_auc_cv": 0.9057,
+ "roc_auc_cv_dogrulanamayan": 0.8744,
+ "R": 0.1,
+ "esik_tablosu": [
+  {
+   "R": 0.05,
+   "kurtarma": 0.4272,
+   "bozma": 0.543,
+   "gecis": 15097,
+   "iou_kazanci": 4810.5
+  },
+  {
+   "R": 0.1,
+   "kurtarma": 0.4164,
+   "bozma": 0.4251,
+   "gecis": 13547,
+   "iou_kazanci": 4755.9
+  },
+  {
+   "R": 0.15,
+   "kurtarma": 0.4016,
+   "bozma": 0.3538,
+   "gecis": 12321,
+   "iou_kazanci": 4621.4
+  },
+  {
+   "R": 0.2,
+   "kurtarma": 0.3862,
+   "bozma": 0.2899,
+   "gecis": 11287,
+   "iou_kazanci": 4458.4
+  },
+  {
+   "R": 0.25,
+   "kurtarma": 0.3703,
+   "bozma": 0.2334,
+   "gecis": 10379,
+   "iou_kazanci": 4284.9
+  },
+  {
+   "R": 0.3,
+   "kurtarma": 0.3553,
+   "bozma": 0.1966,
+   "gecis": 9640,
+   "iou_kazanci": 4116.1
+  },
+  {
+   "R": 0.35,
+   "kurtarma": 0.3412,
+   "bozma": 0.1695,
+   "gecis": 8987,
+   "iou_kazanci": 3957.5
+  },
+  {
+   "R": 0.4,
+   "kurtarma": 0.3256,
+   "bozma": 0.1425,
+   "gecis": 8309,
+   "iou_kazanci": 3766.3
+  },
+  {
+   "R": 0.45,
+   "kurtarma": 0.3081,
+   "bozma": 0.1302,
+   "gecis": 7652,
+   "iou_kazanci": 3552.3
+  },
+  {
+   "R": 0.5,
+   "kurtarma": 0.2914,
+   "bozma": 0.1179,
+   "gecis": 7041,
+   "iou_kazanci": 3348.6
+  },
+  {
+   "R": 0.55,
+   "kurtarma": 0.2713,
+   "bozma": 0.1007,
+   "gecis": 6392,
+   "iou_kazanci": 3111.7
+  },
+  {
+   "R": 0.6,
+   "kurtarma": 0.2488,
+   "bozma": 0.0909,
+   "gecis": 5688,
+   "iou_kazanci": 2847.9
+  },
+  {
+   "R": 0.65,
+   "kurtarma": 0.2228,
+   "bozma": 0.0639,
+   "gecis": 4981,
+   "iou_kazanci": 2555.7
+  },
+  {
+   "R": 0.7,
+   "kurtarma": 0.1942,
+   "bozma": 0.0467,
+   "gecis": 4235,
+   "iou_kazanci": 2224.4
+  },
+  {
+   "R": 0.75,
+   "kurtarma": 0.1603,
+   "bozma": 0.0393,
+   "gecis": 3405,
+   "iou_kazanci": 1834.5
+  },
+  {
+   "R": 0.8,
+   "kurtarma": 0.1202,
+   "bozma": 0.0197,
+   "gecis": 2508,
+   "iou_kazanci": 1380.7
+  },
+  {
+   "R": 0.85,
+   "kurtarma": 0.0733,
+   "bozma": 0.0123,
+   "gecis": 1512,
+   "iou_kazanci": 848.2
+  },
+  {
+   "R": 0.9,
+   "kurtarma": 0.03,
+   "bozma": 0.0,
+   "gecis": 603,
+   "iou_kazanci": 347.4
+  },
+  {
+   "R": 0.95,
+   "kurtarma": 0.0035,
+   "bozma": 0.0,
+   "gecis": 76,
+   "iou_kazanci": 40.8
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+{
+  "metrik_adi": "Basari AUC (takip, OPE; VitTrack + kurtarma modulu)",
+  "metrik_degeri": 0.3586,
+  "fps": 12.77,
+  "gecikme_ort_ms": 78.33,
+  "gecikme_p95_ms": 326.07,
+  "ornek_sayisi": 12,
+  "ek_metrikler": {
+    "auc_takipci_tek": 0.2175,
+    "auc_kazanc": 0.1411,
+    "kayip_kare_orani_sistem": 0.2831,
+    "kayip_kare_orani_takipci": 0.4748,
+    "hassasiyet_20px_sistem": 0.6717,
+    "hassasiyet_20px_takipci": 0.4732,
+    "kare_sayisi": 5501,
+    "modul_cagri": 541,
+    "kurtarma": 88,
+    "yeniden_baslatma": 66,
+    "dedektor_ms_parca": 34.36,
+    "takipci_ms": 40.73,
+    "modul_ms": 316.15,
+    "tidl_aktif": 1
+  }
+}
