@@ -1,0 +1,3 @@
+Bu klasördeki kayıtlar SENTETİKTİR (src/sentetik.py). Yalnızca calistir.py / degerlendir.sh boru hattını
+denemek içindir. Gerçek test paneli kaydedilince "python egitim/etiketle.py --test-panel N" klasördeki
+WAV ve CSV dosyalarını yenileriyle değiştirir. Teslimden önce bu dosyayı ve sentetik kayıtları silin.

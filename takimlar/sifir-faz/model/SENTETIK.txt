@@ -1,0 +1,3 @@
+model/ içindeki tapcnn.onnx, normalizasyon.json, kalibrasyon.npy ve egitim_raporu.json SENTETİK veriyle
+eğitilmiş yer tutuculardır: yalnızca TIDL derleme zincirini (8 Aralık) ve calistir.py boru hattını denemek için.
+Gerçek veriyle "python egitim/egit.py" çalıştırılınca üzerine yazılır; teslimden önce bu dosyayı silin.

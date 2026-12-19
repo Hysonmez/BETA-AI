@@ -1,0 +1,6 @@
+veri/
+cikti/
+sonuc.json
+__pycache__/
+*.pyc
+model/tidl/tempDir/

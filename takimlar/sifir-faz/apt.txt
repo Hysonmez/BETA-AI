@@ -1,0 +1,2 @@
+# Canlı demo ve kayıt (arecord). degerlendir.sh için gerekmez.
+alsa-utils=1.2.6-1ubuntu1
