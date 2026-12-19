@@ -1,0 +1,22 @@
+# 2026-12-18 18:08:47 video_ekran_t01
+$ rtl_power -f 389M:390M:2k -g 40 -p 22 -c 20% -d 0 -i 10 -e 110 /home/gemstone/oturumlar/20261218_180840_ucak_tekli/tekli/video_ekran_t01.csv
+Found 1 device(s):
+  0:  Realtek, RTL2838UHIDIR, SN: 00000001
+
+Using device 0: Generic RTL2832U OEM
+Number of frequency hops: 1
+Dongle bandwidth: 1250000Hz
+Downsampling by: 1x
+Cropping by: 20.00%
+Total FFT bins: 1024
+Logged FFT bins: 819
+FFT bin size: 1220.70Hz
+Buffer size: 16384 bytes (6.55ms)
+Reporting every 10 seconds
+Found Rafael Micro R820T tuner
+Tuner gain set to 40.20 dB.
+Tuner error set to 22 ppm.
+Exact sample rate is: 1250000.002070 Hz
+[R82XX] PLL not locked!
+
+User cancel, exiting...
