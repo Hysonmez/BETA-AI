@@ -37,7 +37,7 @@ def main():
     yazici = cv2.VideoWriter(a.cikti, cv2.VideoWriter_fourcc(*"mp4v"), a.fps, (w, h))
     i, yazilan, gecerli, gecerli_yol = 0, 0, None, None
     t = t0
-    while t <= t_son:
+    while t < t_son - 1e-9:  # bitiş hariç: --sure 90 tam 900 kare (10 fps) yazar, 901 değil
         while i + 1 < len(kareler) and kareler[i + 1][0] <= t:
             i += 1
         if kareler[i][1] != gecerli_yol:
