@@ -87,13 +87,13 @@ def _tespit_video(d):
 
 def _ayar_video(arg):
     from degerlendir import auc, video_isle
-    d, tespitler, R, kutu, a_akisi = arg
+    d, tespitler, R, kutu = arg
     d = Path(d)
     gt, gor = gt_oku(d)
     _d["secici"].R = R
     s = video_isle(next(d.glob("*.mp4")), gt, gor, None, _d["ag"], _d["secici"], kutu_en_az=kutu,
-                   tespit=lambda kare, j: tespitler[j], a_akisi=a_akisi)
-    return d.name, auc(s["a_iou"]) if a_akisi else None, auc(s["b_iou"]), s["kurtarma"], s["yeniden"]
+                   tespit=lambda kare, j: tespitler[j])
+    return d.name, auc(s["iou"]), s["kurtarma"], s["yeniden"]
 
 
 def main():
@@ -130,21 +130,17 @@ def main():
     print("%d ayar videosu" % len(adlar), flush=True)
     sonuclar = []
     with ctx.Pool(a.isci, initializer=_baslat, initargs=(a.model, saglayicilar, a.is_parcacigi, a.secici)) as h:
-        a_auc = None
         for R in R_IZGARA:
             for kutu in KUTU_IZGARA:
                 bas = time.time()
-                isler = [(str(Path(a.kaynak) / ad), onbellek[ad], R, kutu, a_auc is None) for ad in adlar]
+                isler = [(str(Path(a.kaynak) / ad), onbellek[ad], R, kutu) for ad in adlar]
                 r = list(h.imap_unordered(_ayar_video, isler))
-                if a_auc is None:
-                    a_auc = float(np.mean([x[1] for x in r]))
-                    print("takipçi tek başına: %.4f" % a_auc, flush=True)
-                b = float(np.mean([x[2] for x in r]))
-                sonuclar.append((R, kutu, b, sum(x[3] for x in r), sum(x[4] for x in r)))
-                print("R=%.2f  KUTU_EN_AZ=%.2f  sistem %.4f (%+.4f)  kurtarma %d  yeniden başlatma %d  %.1f dk" % (
-                    R, kutu, b, b - a_auc, sonuclar[-1][3], sonuclar[-1][4], (time.time() - bas) / 60), flush=True)
+                b = float(np.mean([x[1] for x in r]))
+                sonuclar.append((R, kutu, b, sum(x[2] for x in r), sum(x[3] for x in r)))
+                print("R=%.2f  KUTU_EN_AZ=%.2f  AUC %.4f  kurtarma %d  yeniden başlatma %d  %.1f dk" % (
+                    R, kutu, b, sonuclar[-1][3], sonuclar[-1][4], (time.time() - bas) / 60), flush=True)
     en_iyi = max(sonuclar, key=lambda x: x[2])
-    print("EN İYİ: R=%.2f KUTU_EN_AZ=%.2f sistem %.4f (takipçi %.4f)" % (en_iyi[0], en_iyi[1], en_iyi[2], a_auc))
+    print("EN İYİ: R=%.2f KUTU_EN_AZ=%.2f AUC %.4f" % (en_iyi[0], en_iyi[1], en_iyi[2]))
 
 
 if __name__ == "__main__":

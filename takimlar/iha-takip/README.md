@@ -33,7 +33,7 @@ sudo apt install -y t3-gem-o1-edgeai   # referans ortamda yoksa
 # Uygulamayı çalıştırma (root: TIDL aygıtları için)
 sudo su
 source /opt/t3-edgeai-env
-python3 src/canli.py --kaynak test-seti/girdi/uav_000098.mp4 --hedef test-seti/hedef/uav_000098.txt --yan-yana --kaynak-hizinda
+python3 src/canli.py --kaynak test-seti/girdi/uav_000098.mp4 --hedef test-seti/hedef/uav_000098.txt --kaynak-hizinda
 # tarayıcı: http://<kart-ip>:8766/   (canlı kamera: --kaynak 0)
 
 # test-seti/ ile değerlendirme (repo kök dizininden; degerlendir.sh'ı çalıştırır)
@@ -49,7 +49,7 @@ sudo python3 olcum/calistir.py --takim iha-takip
 - **Model biçimi:** ONNX + TIDL derlemesi (dedektör), ONNX (takipçi), numpy dizileri (seçici, `secici.npz`; kartta scikit-learn gerekmez).
 - **Model dosyaları:** `model/` altında.
 - **Görev türü:** Tek nesne takibi (hedef ilk karede verilir), tespitle desteklenir.
-- **Başarım metriği ve gerekçesi:** Başarı AUC'si (OPE). Tek nesne takibinin standart ölçüsüdür (OTB, LaSOT, UAV-Anti-UAV). IoU eşiği 0'dan 1'e 21 adımda taranır; her eşikte IoU'su eşiği geçen karelerin oranı alınır ve ortalanır. Video başına hesaplanır, videolar üzerinden ortalanır. Yalnız hedefin görünür olduğu kareler sayılır. Tek bir IoU eşiğine bağlı kalmaz: hem hedefin bulunup bulunmadığını hem kutunun ne kadar oturduğunu ölçer. `sonuc.json` aynı çalıştırmada takipçinin tek başına AUC'sini de verir (`auc_takipci_tek`). Böylece modülün katkısı ayrı bir deneye gerek kalmadan aynı ölçümde görülür. Ek ölçüler: kayıp kare oranı (IoU < 0,1) ve 20 px merkez hatası içindeki karelerin oranı.
+- **Başarım metriği ve gerekçesi:** Başarı AUC'si (OPE). Tek nesne takibinin standart ölçüsüdür (OTB, LaSOT, UAV-Anti-UAV). IoU eşiği 0'dan 1'e 21 adımda taranır; her eşikte IoU'su eşiği geçen karelerin oranı alınır ve ortalanır. Video başına hesaplanır, videolar üzerinden ortalanır. Yalnız hedefin görünür olduğu kareler sayılır. Tek bir IoU eşiğine bağlı kalmaz: hem hedefin bulunup bulunmadığını hem kutunun ne kadar oturduğunu ölçer. Ek ölçüler (`ek_metrikler`): kayıp kare oranı (IoU < 0,1), IoU ≥ 0,5 olan karelerin oranı ve 20 px merkez hatası içindeki karelerin oranı.
 - **Eğitim verisi:** UAV-Anti-UAV (arXiv 2512.07385), havadan havaya İHA takip veri seti. Dedektör, Train bölümündeki 1.400 videonun karelerinden kesilen 320×320 parçalarla eğitildi: 1.194 videodan 19.537 eğitim parçası, ayrı 134 videodan 1.853 doğrulama parçası. Her 60. kare kullanıldı, hedef kutuları veri setinin kendi etiketleri. Seçici, Test bölümünün test setine girmeyen 408 videosunda, kart hattının kendi koduyla çıkarılan adaylarla eğitildi (`training/secici_veri.py`).
 - **Test verisi:** `test-seti/` = UAV-Anti-UAV Test bölümünden 12 video, her birinin ilk 900 karesi (toplam 5.501 kare, 30 kare/sn, 856×480 / 1280×720 / 720×480). Seçim kuralı sonuca bakılmadan sabitlendi: Test bölümünün 420 videosu ad sırasına dizilir, 20261220 tohumuyla karıştırılır, hedefin ilk karede görünür ve en az 4×4 px olduğu ilk 12 video alınır (`training/test_seti_hazirla.py`). Dedektör yalnız Train bölümünü, seçici yalnız bu 12 video dışındaki Test videolarını gördü. Kareler kaynaktakiyle bit bit aynıdır (yeniden kodlamadan kesildi). Biçim: `girdi/<ad>.mp4` ve `hedef/<ad>.txt`; hedef dosyasında her satır bir karedir: `x,y,genişlik,yükseklik,görünür`.
 - **Eğitim süreci:** Dedektör, OpenMMLab'ın COCO'da eğitilmiş YOLOX-s ağırlığından başlatıldı (etkinleştirmeler ReLU'ya çevrildi, sınıf başlığı tek sınıf için yeniden) ve bu veriyle 30 tur eğitildi. Ortam: RTX 5070 Laptop GPU (8 GB), torch 2.11 + CUDA 12.8, TI edgeai-mmdetection r11 yapılandırması (`training/egit_win.py`; TI'ın torch 2.4'e sabit ortamı bu GPU'yu desteklemediği için). Toplu boyut 16, karma duyarlık, SGD; 2 tur ısınma, kosinüs öğrenme hızı, son 5 tur veri artırmasız. Veri artırma: Mosaic, 0,75–1,75 ölçekli rastgele afin, HSV, yatay çevirme, 512–768 arası çok ölçekli eğitim; küçük hedefi silikleştirdiği için MixUp kullanılmadı. Süre ~3,2 saat. Doğrulama mAP@0.5'in turlara göre seyri: `training/egitim_s_dogrulama.csv`. En iyi doğrulama mAP@0.5: 0,679 (tur 30). Seçici: HistGradientBoosting (400 ağaç, 31 yaprak); kart hattının kendi koduyla 408 videodan çıkarılan adaylar üzerinde video bazlı 5 katlı çapraz doğrulamada ROC-AUC 0,906. Kabul eşikleri, test setine dokunmadan, seçici verisinden ayrılmış 102 ayar videosunda geri beslemeli hattın kendisiyle seçildi (`training/hat_ayar.py`).
@@ -59,67 +59,62 @@ sudo python3 olcum/calistir.py --takim iha-takip
 
 ## Sonuçlar
 
-Kartta `olcum/calistir.py` ile `test-seti/` üzerinde (12 video, 5501 kare), dedektör TIDL ile C7x/MMA'da:
-
-| | Takipçi tek başına (VitTrack) | Takipçi + kurtarma modülü (sistem) |
-|---|---|---|
-| **Başarı AUC (metrik)** | 0,217 | **0,359** |
-| Kayıp kare oranı (IoU < 0,1) | %47,5 | %28,3 |
-| 20 px içindeki kareler | %47,3 | %67,2 |
+Kartta (O1, TIDL açık) `sudo python3 olcum/calistir.py --takim iha-takip` ile `test-seti/` üzerinde: **basarili**. Jürinin betiğinin yazdığı sonuç: [docs/kart_sonuc.json](docs/kart_sonuc.json).
 
 | | Değer |
 |---|---|
-| Başarı AUC (sistem) | 0,359 |
-| FPS (sistem: video çözme + takip + modül) | 12,6 |
-| Gecikme ortalama / p95 (ms) | 79,5 / 325,1 |
+| **Başarı AUC (metrik)** | **0,359** |
+| Hedefin üzerinde olunan kareler (IoU ≥ 0,5) | %51,0 |
+| Kayıp kare oranı (IoU < 0,1) | %28,3 |
+| 20 px içindeki kareler (merkez hatası) | %67,2 |
+| FPS (video çözme + takip + modül) | 12,5 |
+| Gecikme ortalama / p95 (ms) | 80,0 / 333,5 |
 | Dedektör, parça başına (C7x) | 34,4 ms |
-| Takipçi, kare başına (A53) | 41,8 ms |
-| Modül çağrısı (10 karede bir: tüm kare arama + seçici) | 316,5 ms |
-| Modül çağrısı / kurtarma / yeniden başlatma | 541 / 88 / 66 |
+| Takipçi, kare başına (A53) | 38,9 ms |
+| Modül çağrısı (10 karede bir: tüm kare arama + seçici) | 323 ms |
+| Test seti | 12 video, 5501 kare; değerlendirme ~7 dk |
 
-Video başına:
+p95 gecikmesi modül karelerinden gelir (10 karede bir tüm kare taranır); aradaki kareler yalnız takipçiyle işlenir.
 
-| Video | Kare | Takipçi tek başına | Sistem |
-|---|---|---|---|
-| uav_000016 | 900 | 0,320 | 0,636 |
-| uav_000019 | 608 | 0,275 | 0,637 |
-| uav_000042 | 142 | 0,034 | 0,239 |
-| uav_000073 | 177 | 0,101 | 0,236 |
-| uav_000074 | 130 | 0,015 | 0,316 |
-| uav_000098 | 463 | 0,194 | 0,314 |
-| uav_000218 | 148 | 0,030 | 0,293 |
-| uav_000230 | 900 | 0,361 | 0,448 |
-| uav_000286 | 160 | 0,039 | 0,013 |
-| uav_000348 | 600 | 0,565 | 0,636 |
-| uav_000404 | 373 | 0,234 | 0,335 |
-| uav_000412 | 900 | 0,443 | 0,200 |
+**Hedef boyutuna göre** (hedefin görünür olduğu 5.093 kare; boy = kutunun uzun kenarı; `training/boy_analizi.py`). Dedektör sütunları: o karede hedefi IoU ≥ 0,5 ile örten bir tespit var mı. Sistem sütunu: kartın kare kare kutularında IoU ≥ 0,5 olan karelerin oranı.
 
-**Hedef boyutuna göre** (test seti, hedefin görünür olduğu 5.093 kare; boy = kutunun uzun kenarı; `training/boy_analizi.py`). Dedektör sütunları: o karede hedefi IoU ≥ 0,5 ile örten bir tespit var mı. Takip sütunları: kartın kare kare kutularında IoU ≥ 0,5 olan karelerin oranı.
+| Hedef boyu | Kare | Dedektör, güven ≥ 0,3 | Dedektör, güven ≥ 0,5 | Sistem |
+|---|---|---|---|---|
+| < 8 px | 407 | %0,7 | %0,0 | %0,2 |
+| 8–16 px | 945 | %25,0 | %15,1 | %30,1 |
+| 16–32 px | 803 | %66,0 | %58,3 | %69,9 |
+| 32–64 px | 1.192 | %78,4 | %69,8 | %84,1 |
+| > 64 px | 1.746 | %42,5 | %39,1 | %43,0 |
+| Hepsi | 5.093 | %48,0 | %41,7 | %51,0 |
 
-| Hedef boyu | Kare | Dedektör, güven ≥ 0,3 | Dedektör, güven ≥ 0,5 | Takipçi tek başına | Sistem |
-|---|---|---|---|---|---|
-| < 8 px | 407 | %0,7 | %0,0 | %0,2 | %0,2 |
-| 8–16 px | 945 | %25,0 | %15,1 | %9,5 | %30,1 |
-| 16–32 px | 803 | %66,0 | %58,3 | %56,0 | %69,9 |
-| 32–64 px | 1.192 | %78,4 | %69,8 | %50,3 | %84,1 |
-| > 64 px | 1.746 | %42,5 | %39,1 | %35,2 | %43,0 |
-| Hepsi | 5.093 | %48,0 | %41,7 | %34,5 | %51,0 |
+Örnek kareler (yeşil gerçek kutu, sarı tespit): [docs/boy_ornekler.png](docs/boy_ornekler.png).
 
-8 px'in altındaki hedefler bulunamıyor. Büyük hedeflerde (> 64 px) dedektör zayıf: test setindeki büyük hedeflerin çoğu yerde duran ya da kadrajdan taşan araçlar, eğitim parçalarında az bulunan bir görünüş. Örnek kareler (yeşil gerçek kutu, sarı tespit): [docs/boy_ornekler.png](docs/boy_ornekler.png).
+Video başına başarı AUC'si:
 
-**Hızlandırıcı / yalnız CPU.** Aynı hat hızlandırıcı kapalıyken (`--cpu`, dedektör onnxruntime ile A53'te) bir test videosunda (uav_000042) ölçüldü: dedektör parça başına 2.440 ms (C7x'te 34 ms, ~71 kat), modül çağrısı 17,1 sn (C7x'le 0,32 sn), sistem 0,57 FPS (C7x'le 12,8 FPS). Bu videoda AUC iki durumda da aynı (0,239). Takipçi her iki durumda da A53'te çalışır (kare başına ~42 ms). Jürinin betiğinin kartta yazdığı sonuç: [docs/kart_sonuc.json](docs/kart_sonuc.json).
+| Video | Kare | Başarı AUC |
+|---|---|---|
+| uav_000016 | 900 | 0,636 |
+| uav_000019 | 608 | 0,637 |
+| uav_000042 | 142 | 0,239 |
+| uav_000073 | 177 | 0,236 |
+| uav_000074 | 130 | 0,316 |
+| uav_000098 | 463 | 0,314 |
+| uav_000218 | 148 | 0,293 |
+| uav_000230 | 900 | 0,448 |
+| uav_000286 | 160 | 0,013 |
+| uav_000348 | 600 | 0,636 |
+| uav_000404 | 373 | 0,335 |
+| uav_000412 | 900 | 0,200 |
 
-Bilgisayarda aynı test setinde, nicemlenmemiş (kayan noktalı) modelle sistem 0,362, takipçi tek başına 0,211 verdi; INT8 nicemlemenin sistem başarımına etkisi küçük (0,362 → 0,359).
+**Sınırlar.** 8 px'in altındaki hedefler bulunamıyor. Büyük hedeflerde (> 64 px) dedektör zayıf: test setindeki büyük hedeflerin çoğu yerde duran ya da kadrajdan taşan araçlar, eğitim parçalarında az bulunan bir görünüş; en düşük iki video da bu türden (uav_000412: yerde, tepeden görülen 136 px'lik araç; uav_000286: 5 px, karelerin yarısında görünmüyor).
 
-**Modül neyi düzeltiyor, nerede bozuyor.** 12 videonun 10'unda sistem takipçiden iyi; hedefin birkaç piksel olduğu videolarda takipçi ilk saniyelerde kaybolup yanlış nesneye kilitleniyor (uav_000074: 0,015 → 0,316; uav_000218: 0,030 → 0,293). İki videoda kötüleşme var: uav_000412'de hedef büyük (ortanca 136 px) ve yerde, kamera tepeden bakıyor; 10 yeniden başlatma takipçinin kalıbını dedektörün kutusuyla değiştiriyor ve iz bozuluyor (0,443 → 0,200); olası neden, büyük hedefte dedektör kutusunun boyutu takipçininkinden kötü oturuyor (doğrulanmadı). uav_000286'da hedef 5 px ve görüntünün yarısında görünmüyor (0,039 → 0,013).
-
-**Geri beslemenin payı.** Eşikler test setine dokunmadan, seçici verisinden ayrılan 102 ayar videosunda seçildi (`training/hat_ayar.py`): orada takipçi tek başına 0,205, modül geri beslemesiz 0,240 (+0,035), geri beslemeli 0,423 (+0,218). Kazancın büyük kısmı, kurtarılan kutuyla takipçinin yeniden başlatılmasından geliyor.
+**Hızlandırıcı / yalnız CPU.** Aynı hat hızlandırıcı kapalıyken (`--cpu`, dedektör onnxruntime ile A53'te) bir test videosunda (uav_000042) ölçüldü: dedektör parça başına 2.440 ms (C7x'te ~34 ms, ~71 kat), modül çağrısı 17,1 sn (C7x'le ~0,3 sn), sistem 0,57 FPS. Bu videoda başarı AUC'si iki durumda da aynı (0,239). Bilgisayarda nicemlenmemiş (kayan noktalı) modelle test setinde başarı AUC'si 0,362; INT8 nicemlemenin etkisi küçük.
 
 ## Demo videosu
 
 YouTube: @@VIDEO_BAGLANTISI@@
 
-Videoda kart üzerinde `src/canli.py --yan-yana` çalışır. Solda sistem (takipçi + kurtarma modülü), sağda aynı takipçinin tek başına hali görünür; üst şeritte dedektörün C7x/TIDL'de çalıştığı ve FPS yazar. Oynatılan video test setindendir (`test-seti/`): eğitimde hiç kullanılmamış, sabit kuralla seçilmiş bir UAV-Anti-UAV Test videosu. İşlem kartta canlı yapılır, sonuç tarayıcıya yayınlanır.
+Videoda kart üzerinde `src/canli.py` çalışır: hedefin kutusu, modülün durumu (doğrulandı / kurtarıldı) ve üst şeritte dedektörün C7x/TIDL'de çalıştığı ile FPS görünür. Oynatılan video test setindendir (`test-seti/`): eğitimde hiç kullanılmamış, sabit kuralla seçilmiş bir UAV-Anti-UAV Test videosu. İşlem kartta canlı yapılır, sonuç tarayıcıya yayınlanır.
 
 ## Bu yarışmadaki katkı
 

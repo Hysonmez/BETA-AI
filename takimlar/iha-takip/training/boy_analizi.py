@@ -1,9 +1,9 @@
-"""Hedef boyutuna göre başarım: dedektör tek başına ve takip sistemi (test-seti/).
+"""Hedef boyutuna göre başarım (test-seti/).
 
 1. Dedektör: hedefin görünür olduğu her karede tüm kare aranır (kartla aynı parça düzeni). Hedefi
    IoU >= 0,5 ile örten bir tespit var mı? Güven eşiği 0,3 ve 0,5 (doğrulama eşiği) için ayrı sayılır.
-2. Takip: kartta alınan kare kare kutular (degerlendir.py çıktısı, kutular_<ad>.csv) gerçek kutuyla
-   karşılaştırılır; IoU >= 0,5 olan karelerin oranı (takipçi tek başına / sistem).
+2. Sistem: kartta alınan kare kare kutular (degerlendir.py çıktısı, kutular_<ad>.csv) gerçek kutuyla
+   karşılaştırılır; IoU >= 0,5 olan karelerin oranı.
 Boy = max(genişlik, yükseklik), piksel.
 
 Kullanım:
@@ -55,9 +55,8 @@ def main():
             boy = max(g[2], g[3])
             iou = iou_dizi(kutular, np.repeat(g[None], len(kutular), 0)) if len(kutular) else np.zeros(0)
             en_iyi = float(guven[iou >= 0.5].max()) if (iou >= 0.5).any() else 0.0
-            a_iou = float(iou_dizi(kt[j:j + 1, 1:5], g[None])[0]) if j < len(kt) else 0.0
-            b_iou = float(iou_dizi(kt[j:j + 1, 5:9], g[None])[0]) if j < len(kt) else 0.0
-            satirlar.append((v.stem, j, boy, en_iyi, a_iou, b_iou))
+            s_iou = float(iou_dizi(kt[j:j + 1, 1:5], g[None])[0]) if j < len(kt) else 0.0
+            satirlar.append((v.stem, j, boy, en_iyi, s_iou))
             bant = next(b[2] for b in BANTLAR if b[0] <= boy < b[1])
             if a.ornek and len(ornekler[bant]) < 4 and j % 37 == 5:
                 k = np.argmax(np.where(iou >= 0.5, guven, -1)) if len(iou) and (iou >= 0.5).any() else None

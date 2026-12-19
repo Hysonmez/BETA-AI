@@ -4,12 +4,11 @@ Kaynak: kamera numarası (0), video dosyası ya da ağ akışı (ör. telefondan
 Yayın: http://<kart-ip>:8766/  (kartın ekranı olmadığı için sonuç dizüstünde izlenir)
 
 Hedef ilk karede --kutu (ya da test videosunda --hedef) ile verilir; verilmezse dedektör tüm kareyi
-arar ve en güvenli tespiti hedef olarak alır. --yan-yana ile takipçinin tek başına davranışı da sağda gösterilir: aynı
-kare, aynı takipçi, yalnız kurtarma modülü yok.
+arar ve en güvenli tespiti hedef olarak alır.
 
 Örnek:
   sudo su; source /opt/t3-edgeai-env
-  python3 src/canli.py --kaynak test-seti/girdi/uav_000019.mp4 --hedef test-seti/hedef/uav_000019.txt --yan-yana --kaynak-hizinda
+  python3 src/canli.py --kaynak test-seti/girdi/uav_000019.mp4 --hedef test-seti/hedef/uav_000019.txt --kaynak-hizinda
   python3 src/canli.py --kaynak 0 --kutu 300,200,40,24
 """
 import argparse
@@ -92,7 +91,6 @@ def main():
     ap.add_argument("--hedef", default=None,
                     help="test-seti/hedef/<ad>.txt: hedef bu dosyanın ilk satırından alınır (değerlendirmedeki gibi)")
     ap.add_argument("--bulma-esigi", type=float, default=0.5)
-    ap.add_argument("--yan-yana", action="store_true", help="sağda takipçinin tek başına halini de göster")
     ap.add_argument("--port", type=int, default=8766)
     ap.add_argument("--kayit", default=None, help="çıktıyı ayrıca bu video dosyasına yaz")
     ap.add_argument("--cpu", action="store_true")
@@ -116,7 +114,7 @@ def main():
     print(f"yayın: http://<kart-ip>:{a.port}/  | dedektör: {birim}", flush=True)
 
     kare_araligi = 1.0 / (cap.get(cv2.CAP_PROP_FPS) or 30.0) if a.kaynak_hizinda else 0.0
-    yazici, b_tk, a_tk, modul = None, None, None, None
+    yazici, tk, modul = None, None, None
     j, kurtarma, durum, sureler = 0, 0, "HEDEF ARANIYOR", []
     son_kare = 0.0
     try:
@@ -125,41 +123,36 @@ def main():
             if not ok:
                 if a.dongu and isinstance(kaynak, str):
                     cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
-                    b_tk = a_tk = None
+                    tk = None
                     continue
                 break
             bas = time.perf_counter()
             adaylar = None
-            if b_tk is None:                                   # başlatma
+            if tk is None:                                     # başlatma
                 kutu = (np.array([float(v) for v in a.kutu.split(",")]) if a.kutu and j == 0
                         else hedef_bul(dedektor, kare, a.bulma_esigi))
                 if kutu is not None:
                     kt = tuple(int(round(v)) for v in kutu)
-                    b_tk, a_tk = VitTakipci(ag), VitTakipci(ag)
-                    b_tk.init(kare, kt)
-                    a_tk.init(kare, kt)
+                    tk = VitTakipci(ag)
+                    tk.init(kare, kt)
                     modul = Kurtarma(secici, kare, kutu)
-                    b_kutu, a_kutu, j, durum = np.array(kt, float), np.array(kt, float), 0, "TAKIP"
+                    kutu, j, durum = np.array(kt, float), 0, "TAKIP"
             else:
                 j += 1
-                ok_b, k = b_tk.update(kare)
-                if ok_b:
-                    b_kutu = np.array(k, float)
-                if a.yan_yana:
-                    ok_a, k = a_tk.update(kare)
-                    if ok_a:
-                        a_kutu = np.array(k, float)
+                b, k = tk.update(kare)
+                if b:
+                    kutu = np.array(k, float)
                 if j % ADIM == 0:
                     kutular, guven = dedektor.ara(kare)
                     adaylar = kutular[guven >= 0.10]
                     once = modul.dogrulama
-                    b_kutu, degisti, g = modul.karar(kare, j // ADIM, b_kutu, kutular, guven)
+                    kutu, degisti, g = modul.karar(kare, j // ADIM, kutu, kutular, guven)
                     if degisti:
                         kurtarma += 1
                         durum = "KURTARILDI"
                         if g >= secici.kutu_en_az:
-                            b_tk = VitTakipci(ag)
-                            b_tk.init(kare, tuple(int(round(v)) for v in b_kutu))
+                            tk = VitTakipci(ag)
+                            tk.init(kare, tuple(int(round(v)) for v in kutu))
                     elif modul.dogrulama > once:
                         durum = "DOGRULANDI"
                     else:
@@ -167,23 +160,16 @@ def main():
             sureler = (sureler + [time.perf_counter() - bas])[-30:]
             fps = len(sureler) / max(sum(sureler), 1e-6)
 
-            sol = kare.copy()
+            cikti = kare.copy()
             if adaylar is not None:
                 for k in adaylar:
-                    kutu_ciz(sol, k, GRI, 1)
-            if b_tk is not None:
+                    kutu_ciz(cikti, k, GRI, 1)
+            if tk is not None:
                 renk = TURUNCU if durum == "KURTARILDI" else (YESIL if durum != "DOGRULANAMADI" else KIRMIZI)
-                kutu_ciz(sol, b_kutu, renk, 2, "IHA")
+                kutu_ciz(cikti, kutu, renk, 2, "IHA")
             ded_ms = float(np.mean(dedektor.sureler[-20:])) if dedektor.sureler else 0.0
-            serit(sol, f"Takipci + kurtarma | {birim} | {fps:.1f} FPS | dedektor {ded_ms:.0f} ms/parca",
+            serit(cikti, f"IHA takibi | dedektor {birim} {ded_ms:.0f} ms/parca | {fps:.1f} FPS",
                   f"durum: {durum} | kurtarma: {kurtarma}")
-            cikti = sol
-            if a.yan_yana:
-                sag = kare.copy()
-                if a_tk is not None:
-                    kutu_ciz(sag, a_kutu, (255, 200, 80), 2, "IHA")
-                serit(sag, "Takipci tek basina (VitTrack)", "kurtarma modulu yok")
-                cikti = np.hstack([sol, sag])
             jpeg = cv2.imencode(".jpg", cikti, [cv2.IMWRITE_JPEG_QUALITY, 80])[1].tobytes()
             with kilit:
                 son_jpeg = jpeg
