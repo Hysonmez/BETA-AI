@@ -17,7 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import cv2
 import numpy as np
 
-from pipeline import EN_BUYUK_KUTU, KESIN_ESIGI, TESPIT_ESIGI, Hat, ciz, gosterim_hazirla
+from pipeline import EN_BUYUK_KUTU, KESIN_ESIGI, OLCEKLER, TESPIT_ESIGI, Hat, ciz, gosterim_hazirla
 
 AYGIT = "/dev/video-imx708-cam0"
 # IMX708 -> donanım ISP'si -> BGR. Renk dönüşümü CPU'da olduğu için önce kare hızı düşürülür.
@@ -149,6 +149,8 @@ def main():
     ap.add_argument("--model", default=os.path.join(kok, "model", "model.onnx"))
     ap.add_argument("--tidl", default=os.path.join(kok, "model", "tidl"))
     ap.add_argument("--esik", type=float, default=TESPIT_ESIGI)
+    ap.add_argument("--olcek", type=float, nargs="+", default=list(OLCEKLER),
+                    help="tespit ölçekleri (insanlar küçük görünüyorsa 1.0)")
     ap.add_argument("--en-buyuk", type=float, default=EN_BUYUK_KUTU,
                     help="en büyük kutu boyu / görüntü genişliği (yakın çekimde 0: kapalı)")
     ap.add_argument("--adres", default="192.168.7.2", help="yayın adresi (varsayılan: yalnızca USB ağı)")
@@ -159,7 +161,7 @@ def main():
     if not a.kaynak and not os.path.exists(AYGIT):
         raise SystemExit("Kamera bulunamadı (%s). Kart kapalıyken CSI0'a takıp yeniden açın." % AYGIT)
 
-    hat = Hat(a.model, a.tidl, "yok", a.esik, en_buyuk=a.en_buyuk)
+    hat = Hat(a.model, a.tidl, "yok", a.esik, a.olcek, en_buyuk=a.en_buyuk)
     print("sağlayıcı:", hat.tespitci.saglayici)
     kaynak = SonKare(a.kaynak or KAMERA)
     yayin = Yayin(a.adres, a.port)
