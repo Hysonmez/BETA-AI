@@ -14,6 +14,8 @@ T3 Gemstone O1 (T3-GEM-O1) üzerinde internet ve GNSS (GPS) sinyali olmadan, aş
 - **Çevre birimi:** Aşağı bakan USB kamera (Logitech Webcam C270, UVC, 1280×720 MJPG; V4L2 50 Hz şebeke titreme önleme, sabit enstantane `exposure_dynamic_framerate=0` ve otomatik oda ışığı beyaz dengesi kilidi, merkez kare kırpımı -> 224×224)
 - **Canlı test yüzeyi:** Parlamayı önlemek için mat kâğıda büyük boy (60×60 cm / A3, eksiz) basılmış uydu ortofotosu (eğitimde hiç kullanılmamış bölge; repodaki açık lisanslı USGS referans haritası `docs/uydu_haritasi.jpg`)
 
+![T3 Gemstone O1, Logitech C270 USB kamera, eksiz mat baskı uydu haritası ve çevrimdışı canlı takip arayüzü](docs/duzenek.jpg)
+
 ![Hiç görülmemiş haritada Zero-Shot yörünge takibi, hata analizi ve 14 şehir damıtma eğrisi](docs/prototip_sonuc.png)
 
 ## Kurulum ve çalıştırma
