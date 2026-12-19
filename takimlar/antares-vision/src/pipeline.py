@@ -39,8 +39,23 @@ KESIN_ESIGI = 0.50     # altı ekranda "şüpheli" gösterilir (silinmez)
 OLCEKLER = (0.75,)
 
 
+# Havadan görüntüde insan için kutu boyu (alanın karekökü) / görüntü genişliği üst sınırı. Test setindeki en
+# büyük insan 0,030; araç gibi büyük nesneler bunun üstünde kalır. Yakın çekimde 0 verilerek kapatılır.
+EN_BUYUK_KUTU = 0.04
+
+
+def buyukleri_sil(kutular, skorlar, genislik, sinir):
+    if not sinir:
+        return kutular, skorlar
+    boy = np.sqrt(np.prod(kutular[:, 2:] - kutular[:, :2], axis=1))
+    kalan = boy <= sinir * genislik
+    return kutular[kalan], skorlar[kalan]
+
+
 class Hat:
-    def __init__(self, model, tidl=None, iyilestirme="yok", esik=TESPIT_ESIGI, olcekler=OLCEKLER):
+    def __init__(self, model, tidl=None, iyilestirme="yok", esik=TESPIT_ESIGI, olcekler=OLCEKLER,
+                 en_buyuk=EN_BUYUK_KUTU):
+        self.en_buyuk = en_buyuk
         self.tespitci = Tespitci(model, tidl)
         self.mod, self.esik, self.olcekler = iyilestirme, esik, olcekler
 
@@ -90,6 +105,7 @@ class Hat:
             kutular, skorlar = nms(*(np.concatenate(p) for p in zip(*parcalar)))
         if birlestir:
             bilgi["ikinci_tarama_karo"] = aday_karo
+        kutular, skorlar = buyukleri_sil(kutular, skorlar, kare.shape[1], self.en_buyuk)
         kutular, skorlar = icerilenleri_sil(kutular, skorlar)
         bilgi.update(iyilestirildi=iyilestir or birlestir, birlesim=birlestir,
                      sure_ms=(time.perf_counter() - t0) * 1000)
@@ -213,6 +229,8 @@ def main():
     ap.add_argument("--esik", type=float, default=TESPIT_ESIGI)
     ap.add_argument("--olcek", type=float, nargs="+", default=list(OLCEKLER),
                     help="tespit ölçekleri (yüksek irtifada: 1.0)")
+    ap.add_argument("--en-buyuk", type=float, default=EN_BUYUK_KUTU,
+                    help="en büyük kutu boyu / görüntü genişliği (yakın çekimde 0: kapalı)")
     ap.add_argument("--gosterim", choices=("uyarlamali", "ham"), default="ham",
                     help="ekrandaki/kaydedilen görüntü: ham (varsayılan) ya da sisli karede iyileştirilmiş")
     ap.add_argument("--ekran-genislik", type=int, default=1600,
@@ -221,7 +239,7 @@ def main():
     ap.add_argument("--kaydet", help="kutuları çizilmiş kareleri bu klasöre yaz")
     a = ap.parse_args()
 
-    hat = Hat(a.model, a.tidl, a.iyilestirme, a.esik, a.olcek)
+    hat = Hat(a.model, a.tidl, a.iyilestirme, a.esik, a.olcek, a.en_buyuk)
     print("sağlayıcı:", hat.tespitci.saglayici)
     if a.kaydet:
         os.makedirs(a.kaydet, exist_ok=True)

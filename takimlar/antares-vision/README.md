@@ -71,7 +71,8 @@ sudo python3 olcum/calistir.py --takim antares-vision
 - **Model dosyaları:** `model/model.onnx`; hızlandırıcı için TIDL derleme çıktısı `model/tidl/`
 - **Görev türü:** nesne tespiti
 - **Tespit düzeni:** kare 0,75 oranında küçültülür, 640×640 karolara bölünür (2688×1512 için 8 karo), tespit ham
-  görüntüde yapılır. Güven eşiği 0,35; 0,50'nin altı "şüpheli" olarak gösterilir.
+  görüntüde yapılır. Kutu boyu görüntü genişliğinin %4'ünü aşan tespitler (araç vb.) atılır; yakın çekimde
+  `--en-buyuk 0` ile kapatılır. Güven eşiği 0,35; 0,50'nin altı "şüpheli" olarak gösterilir.
 - **Başarım metriği ve gerekçesi:** mAP@0.5. Arama kurtarmada önemli olan insanın yerinin bulunmasıdır; küçük
   nesnelerde birkaç piksellik kayma daha sıkı IoU eşiklerini gereksiz yere cezalandırır. Yanında **recall**
   (kaçırılan insanın bedeli yüksektir) ve **precision** (sık yanlış uyarı operatörün güvenini düşürür) raporlanır.
