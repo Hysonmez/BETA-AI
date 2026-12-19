@@ -62,7 +62,8 @@ Model boyutu `42.63 MB` (`model/decoy_classifier.onnx`, ResNet18, opset=12, sabi
 
 ## Demo videosu
 
-30–90 saniyelik kesintisiz canlı çalışma demo videosunun YouTube bağlantısı teslim öncesi buraya eklenecektir.
+T3 Gemstone O1 (`o1-05`) üzerinde kesintisiz canlı çalışma demo videosu:
+- **YouTube:** [https://youtu.be/ts4uKkyemxc](https://youtu.be/ts4uKkyemxc)
 
 ## Bu yarışmadaki katkı
 
