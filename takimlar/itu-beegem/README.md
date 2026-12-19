@@ -143,7 +143,7 @@ el ve zaman modelleri A53 üzerinde float çalışırken (el kırpması yine C7x
 
 ## Demo videosu
 
-https://youtu.be/KsjVEMzjIGs
+https://youtu.be/ADcSDvUH6bo
 
 ## Bu yarışmadaki katkı
 
