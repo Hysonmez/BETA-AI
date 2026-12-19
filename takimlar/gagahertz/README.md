@@ -1,7 +1,7 @@
 # Gagahertz
 
 T3 Gemstone O1 (TI AM67A) üzerinde, 5 saniyelik ses pencerelerinden **kuş türü tespiti**: Türkiye'de
-yaygın 50 tür + "kuş yok" (`kus_yok`). Karta giden model küçük bir CNN'dir (öğrenci) ; 8-bit TIDL ile
+yaygın 50 tür + "kuş yok" (`kus_yok`). Karta giden model küçük bir CNN'dir (öğrenci); 8-bit TIDL ile
 C7x/MMA hızlandırıcısında çalışır. Google Perch v2 yalnız PC'de öğretmen olarak kullanılır.
 
 ## Problem ve kullanım senaryosu
@@ -284,11 +284,13 @@ sınırını (−60 dBFS) aştığı tüm pencerelerdir; sesin başladığı ve 
   ilk sıraya koyduğunu gösterir ([docs/hata-analizi.md](docs/hata-analizi.md)). Karabaş ötleğen ve Mavi baştankara bu
   denemede test setindekinden belirgin biçimde iyi çıktı. Olası açıklama, YouTube kayıtlarının test setindeki iNaturalist
   saha kayıtlarından daha temiz ve tek türlü olmasıdır.
-- **Sınırlar:** tek tekrardır ve ses hoparlörden mikrofona verildi. YouTube kayıtlarının modelin eğitim setinde ya da
-  öğretmen modelin (Perch 2.0) eğitim verisinde olup olmadığı doğrulanamadı; bu kanallardaki kayıtlar Xeno-canto'dan alınmış
+- **Sınırlar:** tek tekrardır ve ses hoparlörden mikrofona verildi. Alakarga dışındaki YouTube kayıtlarının modelin
+  eğitim setinde, hiçbirinin de öğretmen modelin (Perch 2.0) eğitim verisinde olup olmadığı doğrulanamadı; bu kanallardaki kayıtlar Xeno-canto'dan alınmış
   olabilir. Saka videosu büyük olasılıkla kafes kuşu eğitim kaydıdır. Videolar bölümlerin süresi boyunca çalındı, yalnız
   kuş sesi olan kısımlar seçilmedi. Bu yüzden deneme, hattın karta takılı mikrofonla gerçek zamanlı ve kararlı çalıştığını
   gösterir; saha doğruluğu ölçümü değildir.
+- **Kayıt kaynağı denetimi:** Alakarga videosunun açıklaması kaynak olarak Xeno-canto XC281706 ve XC281707'yi (Peter Boesman)
+  gösteriyor; ikisi de eğitim, doğrulama ve test listelerimizde yok. Diğer yedi videonun sayfasında kayıt numarası bulunamadı.
 - **Aynı gün yapılan diğer denemeler:** kaynakları not edilmeden telefondan çalınan 5 türün (Kukumav, Kamışbülbülü, Büyük
   baştankara, Kızılgerdan, İspinoz) beşi de bulundu. Eşiği geçen 115 pencerenin 111'i doğru türdü; tek karışma, kukumav
   sırasında 4 pencerede verilen Kamışbülbülü kararıydı.
@@ -311,8 +313,9 @@ olasılıklardan sayıldı; ses kaydedilmediği için odanın içeriği sonradan
 
 ## Demo videosu
 
-Demo videosu çekildi (19 Aralık 2026): O1 kartına takılı USB mikrofon, kartta canlı log-mel + TIDL çıkarımı ve
-PC'den izlenen web sayfası. YouTube bağlantısı: *yüklendikten sonra buraya eklenecek.*
+Video, karta takılı USB ses kartı ve mikrofonla canlı çalışmayı gösterir: ses GStreamer ile alınıp `canli.py --stdin`'e
+verilir, log-mel CPU'da, CNN TIDL ile hızlandırıcıda çalışır. Sonuç, PC tarayıcısında SSH tüneli üzerinden izlenir; video
+tek çekimdir, kurgu yoktur.
 
 ## Bu yarışmadaki katkı
 

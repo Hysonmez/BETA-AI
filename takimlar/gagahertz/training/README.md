@@ -60,8 +60,8 @@ Test seti (en çok 500 adet 5 sn klip) bu kayıtlardan kesilir: `test_seti_yap.p
 
 **"Kuş yok" sınıfı (`kus_yok`):** altı ülke ve dünya genelindeki çekirge, kurbağa, yarasa ve kara
 memelisi kayıtları (arka planında başka tür işaretli olanlar ve 10 dakikadan uzunlar hariç; gruplar
-arasında dengeli en çok 800 kayıt). Ayrıca öğretmen etiketlemesinden sonra kuş kayıtlarının kuşsuz
-kesitleri eklenecek.
+arasında dengeli en çok 800 kayıt). Kuş kayıtlarının kuşsuz kesitleri ayrı
+örnek olarak eklenmedi; bu pencerelerde öğretmen hedefi olasılığı `kus_yok`'a kaydırır (`training/ogrenci/egit.py`).
 
 Sunucuda artık bulunmayan kayıtlar (404) `haric.txt`'ye yazılır ve seçimde atlanır.
 

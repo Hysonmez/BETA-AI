@@ -5,7 +5,7 @@
   Ham ses repoya girmez; test kliplerinin dışındaki kayıtlar indirme betiğiyle yeniden alınır.
 - [hata-analizi.md](hata-analizi.md): test setinde tür bazında hatalar (`training/analiz/hata_analizi.py` üretir).
 - [tur-adlari.csv](tur-adlari.csv): türlerin Türkçe adları (canlı demoda kullanılır).
-- [kart-kontrol.md](kart-kontrol.md): kart elimize geçince izlenecek ölçüm adımları ve kontrol listesi
+- [kart-kontrol.md](kart-kontrol.md): kart üstü ölçüm adımları ve yapılanların kontrol listesi
   (TIDL sürümü, resmî ölçüm, CPU/TIDL kıyası, mikrofon, enerji, Perch kart gecikmesi).
 - [../src/yuk_testi.py](../src/yuk_testi.py): enerji ölçümü için sabit yük (`--saglayici bos|cpu|tidl`, `--sure`, `--yalniz-model`).
 
