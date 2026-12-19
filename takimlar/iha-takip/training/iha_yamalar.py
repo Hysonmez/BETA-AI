@@ -1,6 +1,6 @@
 """GPU egitim ortami icin yama (yalniz yolox_s_lite_iha.py yukler).
 
-GPU ortaminda mmcv yalniz CPU islemleriyle derlendi (bkz. gpu_ortam_kur.sh).
+mmcv derlenmis islemleri olmadan (ya da yalniz CPU islemleriyle) kurulan ortamlarda
 Dogrulamadaki NMS GPU tensoru alinca "cuda icin gerceklenmemis" hatasi verir.
 nms burada torchvision'in NMS'ine yonlendiriliyor; offset=0 ile tanim ayni
 (kutu genisligine +1 eklenmez), donus bicimi de mmcv'ninkiyle ayni: (dets, keep).

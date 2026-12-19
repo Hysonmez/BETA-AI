@@ -2,7 +2,7 @@
 # Giris 640x640: egitim karolari 320x320, yani karo 2 kat buyutulerek giriyor. Kartta da
 # 320x320 parcalar 640'a buyutulup veriliyor; kucuk hedefin (8-16 px) basligin en ince
 # katmaninda (adim 8) en az 2-4 hucreye dusmesi icin.
-# Ortam degiskenleri: TENSORLAB, IHA_VERI, IHA_ONEGITIM (egit_gpu.sh tanimlar).
+# Ortam degiskenleri: TENSORLAB, IHA_VERI, IHA_ONEGITIM (egit_win.py tanimlar).
 _base_ = '{{$TENSORLAB:/root/edgeai-tensorlab}}/edgeai-mmdetection/configs_edgeailite/yolox/yolox_s_lite.py'
 
 # GPU ortaminda mmcv yalniz CPU islemleriyle derlendi; NMS yamasi (iha_yamalar.py)
