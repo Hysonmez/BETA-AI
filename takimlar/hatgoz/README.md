@@ -4,60 +4,50 @@
 
 # HATGÖZ
 
-Su altındaki boru hattını kamera görüntüsünde piksel piksel bulan ve çıkarımın tamamını T3 Gemstone O1'in C7x + MMA hızlandırıcısında yapan anlamsal bölütleme modeli.
+**HATGÖZ, su altı aracının kamerasında boru hattını bulur, yönünü ve görüntü merkezine uzaklığını hesaplar.** Under Pressure olarak hedefimiz, aracın deniz tabanındaki bir hattı yüzeyden komut beklemeden takip edebilmesi. Bunun için görüntüyü doğrudan **T3 Gemstone O1** üzerinde işliyoruz.
 
-![C7x + MMA](https://img.shields.io/badge/C7x_%2B_MMA-128%2F128_d%C3%BC%C4%9F%C3%BCm-b8bb26?style=flat-square&labelColor=3c3836)
-![subgraph](https://img.shields.io/badge/TIDL-1_subgraph-83a598?style=flat-square&labelColor=3c3836)
-![CPU](https://img.shields.io/badge/CPU'ya_d%C3%BC%C5%9Fen-0_d%C3%BC%C4%9F%C3%BCm-8ec07c?style=flat-square&labelColor=3c3836)
-![INT8](https://img.shields.io/badge/nicemleme-INT8-fabd2f?style=flat-square&labelColor=3c3836)
-![SoC](https://img.shields.io/badge/SoC-TI_AM67A-fe8019?style=flat-square&labelColor=3c3836)
-![SDK](https://img.shields.io/badge/edgeai--tidl--tools-11__00__06__00-d3869b?style=flat-square&labelColor=3c3836)
-![Lisans](https://img.shields.io/badge/lisans-MIT-a89984?style=flat-square&labelColor=3c3836)
-
-| Hızlı bakış | |
-|---|---|
-| Görev | Anlamsal bölütleme, iki sınıf: arka plan ve boru |
-| Model | DeepLabV3+ (hafif), MobileNetV2 omurga, 3,99 M parametre, 512×512 giriş |
-| Hızlandırıcı | TI C7x DSP + MMA, TIDL ile INT8, kanal başına asimetrik ölçek. ONNX grafiğinin 128 düğümünün 128'i tek subgraph olarak C7x'te; CPU'ya düşen düğüm yok |
-| Bildirilen metrik | **mIoU <!--O:miou-->0,7868<!--/O-->**, boru sınıfı IoU <!--O:boru_iou-->0,6632<!--/O--> (kartta, INT8, 110 karelik test seti); aynı modelin float32 mIoU'su 0,7876 |
-| Alan dışı test | Eğitimde hiç görülmemiş bir sahnede (kendi küvetimiz, SJ4000, 20 kare, kendi etiketimiz) kartta mIoU <!--O:kuvet_miou-->0,8340<!--/O-->, boru IoU <!--O:kuvet_boru_iou-->0,7323<!--/O-->; ayrıntılar Sonuçlar'da |
-| Nicemleme | TI'nin önerdiği ayarlarla INT8'in float32'ye göre boru IoU kaybı 0,239'dan 0,001'e indi; C7x maskesi CPU'daki float32 maskeyle piksellerin %99,5'inde aynı |
-| Çıkarım | <!--O:gecikme_ort-->49,12<!--/O--> ms, <!--O:fps-->20,4<!--/O--> fps (C7x + MMA) |
-| Aynı model yalnız CPU'da | <!--O:cpu_ms-->2006<!--/O--> ms; C7x <!--O:hizlanma-->40,8<!--/O--> kat hızlı |
-| Eğitim | Fizik tabanlı sualtı augmentasyonu; zamansal bölme, sınırlarda 20'şer kare tampon |
-| Canlı çalışma | SJ4000 USB kamera → C7x → boru mavi, hat yönü sarı; tarayıcıda gerçek zamanlı |
-
-![HATGÖZ iş akışı](docs/akis.svg)
+[Kurulum ve çalıştırma](#kurulum-ve-çalıştırma) · [Model](#model) · [Sonuçlar](#sonuçlar) · [Demo videosu](#demo-videosu) · [Takım ve lisans](#takım-ve-lisans)
 
 ## Problem ve kullanım senaryosu
 
-Denizaltı boru hatları ve kabloları düzenli muayene ister. Bugün bu muayene büyük ölçüde bir ROV ya da AUV ile çekilen saatlerce videonun sonradan insanlar tarafından izlenmesiyle yapılıyor. Aracın boruyu kendisi takip edebilmesi, yani kamerayı hattın üstünde tutup boyunca ilerleyebilmesi için her karede borunun görüntüde nerede olduğunu bilmesi gerekir.
+Bir boru hattını denetlerken araç doğru yönde ilerlese bile akıntı onu yana sürükleyebilir. Kamera kayda devam eder ama boru kadrajdan çıkar. Bunu dalış bittikten sonra fark edersek eksik bölümü görüntülemek için aynı güzergâha geri dönmemiz gerekebilir.
 
-HATGÖZ bu soruyu piksel düzeyinde cevaplar. Her kare için bir boru maskesi üretir ve maskeden iki kontrol büyüklüğü çıkarır: hattın görüntü dikeyine göre **açısı** ve görüntü merkezine **uzaklığı**. Bunlar bir hat takip denetleyicisinin doğrudan kullanabileceği hata sinyalleridir.
+Araç su altındayken hem borunun hangi yöne uzandığını hem de görüntünün merkezine ne kadar yakın olduğunu bilmek istiyoruz. Bu iki ölçümü ayrı ayrı ele alıyoruz.
 
-Çıkarımın aracın içindeki kartta yapılması bir tercih değil, zorunluluk:
+| Kamerada ne görüyoruz? | HATGÖZ ne ölçüyor? |
+|---|---|
+| Boru görüntünün ortasından geçiyor ama çapraz uzanıyor. | **Hat açısı** borunun görüntüdeki dikey eksene göre eğimini derece cinsinden verir. |
+| Boru dikey uzanıyor ama görüntünün kenarına kaymış. | **Merkeze uzaklık** görüntü merkezinden hat doğrusuna olan en kısa mesafeyi, görüntünün yarı köşegenine oranla yüzde olarak verir. |
 
-- **Su altında bulut yok.** Akustik modemler saniyede birkaç ile birkaç on kilobit taşır; canlı video yüzeye çıkamaz, karar araçta verilmek zorunda.
-- **Hat takibi kapalı çevrim bir kontrol problemi.** Karar kamera hızında ve sabit gecikmeyle gelmeli. Kartta çıkarım ortalama <!--O:gecikme_ort-->49,12<!--/O--> ms, p95 <!--O:gecikme_p95-->49,96<!--/O--> ms; p95 ile ortalama arasındaki fark 1 ms'nin altında.
-- **Araç bataryayla çalışır.** Ağ, A53 çekirdeklerinde değil AM67A'nın derin öğrenme hızlandırıcısında koşar; A53'ler kamera çözme, çizim ve kontrol için boş kalır.
+Model, her pikseli boru veya arka plan olarak sınıflandırır. [Canlı demo](src/canli_demo.py) boru olarak işaretlenen piksellere bir doğru uydurur. Ekrandaki **mavi alan** modelin bulduğu boruyu, **sarı çizgi** ise tahmin edilen yönü gösterir. Boru maskesi görüntünün %0,5’ini aşmadığında demo açı ve uzaklık göstermez.
+
+**Otonom takibe ne kadar yakınız?** HATGÖZ bu iki ölçümü canlı görüntüden üretiyor. Ancak boru merkezden aynı miktarda sağa veya sola kaydığında ekrandaki uzaklık değeri aynı kalıyor. Sıradaki adımımız, sapmanın yönünü de kontrol yazılımına aktarmak ve aracın hattı kadrajda ne kadar süre tutabildiğini su altında ölçmek.
+
+### Görüntüyü neden araçta işliyoruz?
+
+Yüzeyle bağlantı sınırlıyken her kareyi bir bilgisayara gönderip yanıt beklemek hat takibini aksatabilir. HATGÖZ’de görüntü kameradan USB ile karta gelir. Karttaki A53 çekirdekleri görüntüyü hazırlar, C7x ve MMA modelin **128 ONNX düğümünün tamamını** çalıştırır. A53 çekirdekleri de çıkan maskeden hat yönünü hesaplar. Yerel ağ bağlantısını yalnızca denemeyi tarayıcıdan izlemek için kullanıyoruz.
+
+| T3 Gemstone O1 üzerinde ne ölçtük? | Sonuç |
+|---|---|
+| SubPipeMini’den ayırdığımız 110 karede iki sınıfın ortalama IoU değeri | **<!--O:miou-->0,7868<!--/O--> mIoU** |
+| Yalnızca boru sınıfının IoU değeri | **<!--O:boru_iou-->0,6632<!--/O-->** |
+| Kare başına model çıkarımı | Ortalama **<!--O:gecikme_ort-->49,12<!--/O--> ms**, p95 **<!--O:gecikme_p95-->49,96<!--/O--> ms** |
+| Modelin çıkarım hızı | **<!--O:fps-->20,4<!--/O--> kare/sn** |
+
+Süreyi, hazır görüntüyü modele verdiğimiz andan çıktıyı aldığımız ana kadar ölçtük. Kamera aktarımı, görüntü hazırlama ve çizim bu süreye dahil değil. [Sonuçlar](#sonuçlar) bölümünde aynı modeli yalnızca CPU’da çalıştırdığımızda ne değiştiğini ve farklı bir ortamda yaptığımız denemeyi paylaşıyoruz.
 
 ## Donanım düzeneği
 
-| Bileşen | Ayrıntı |
+| Bileşen | Denemede kullandığımız yapılandırma |
 |---|---|
-| Kart | T3 Gemstone O1, TI AM67A: 4× Arm Cortex-A53 1,4 GHz; iki derin öğrenme hızlandırıcısı (her biri C7x DSP + MMA), TI'ye göre toplam 4 TOPS'a kadar; 4 GB LPDDR4 |
-| Kamera | SJCAM SJ4000 aksiyon kamerası, USB üzerinden UVC kamera (cihazda "PC Camera" kipi), MJPEG 1280×720 @ 30 fps, `/dev/video2`. Kartta ölçülen kare aralığı 33,3 ms |
-| Bağlantı | USB, Linux `uvcvideo` sürücüsü |
-| Test ortamı | Su dolu küvet; boru yerine suya batırılmış metal duş hortumu. SJ4000 USB kablosuyla karta bağlı, hortumu görecek biçimde sabitlenir |
-| Gösterim | Aynı yerel ağdaki bir dizüstünün tarayıcısı. Yalnızca görüntüler, hiçbir hesap yapmaz |
+| Kart | T3 Gemstone O1, TI AM67A, 4 × Arm Cortex-A53 (1,4 GHz), 4 GB LPDDR4 |
+| Hızlandırıcı | Karttaki iki C7x DSP + MMA biriminden birini kullandık. Modeli TIDL ile INT8 olarak derledik. |
+| Kamera | SJCAM SJ4000, USB üzerinden UVC, “PC Camera” modu |
+| Görüntü | 1280 × 720 MJPEG, 30 kare/sn. Kartta iki kamera karesi arasında 33,3 ms ölçtük. |
+| Bağlantı | Linux `uvcvideo` sürücüsü, denememizde `/dev/video2` |
+| İzleme | Kartın hazırladığı MJPEG akışı ve ölçümler aynı ağdaki bilgisayarın tarayıcısında görüntülenir. |
 
-![Düzenek](docs/duzenek.jpg)
-
-```
-SJ4000 ──USB (UVC, MJPEG)──▶ T3 Gemstone O1 ──yerel ağ (MJPEG akışı)──▶ tarayıcı
-                             ├─ A53       : MJPEG çözme, 512×512, normalizasyon, çizim
-                             └─ C7x + MMA : 128 / 128 düğüm, INT8
-```
+![Eğitim ve derlemeden T3 Gemstone O1 üzerinde kamera görüntüsünün işlenmesine kadar HATGÖZ iş akışı](docs/akis.svg)
 
 ## Kurulum ve çalıştırma
 
@@ -104,21 +94,27 @@ TIDL `/dev/mem` ve rpmsg aygıtlarını kullandığı için demo root ister; roo
 | `--kaydet dosya.avi` | İşlenmiş görüntüyü kaydeder |
 | `--cpu` | Yalnızca geliştirme: C7x yerine CPU. Ekranda kırmızı "CPU · TEST KİPİ" yazar |
 
-Tarayıcı sayfası canlı görüntünün yanında çıkarım süresini, p95'i, hat ve kamera hızını, kart içi gecikmeyi, A53 yükünü, SoC sıcaklığını, hat açısını ve merkeze uzaklığı yarım saniyede bir günceller. Aynı bilgiler görüntünün içine de gömülüdür; yalnızca video akışı gösterilse bile modelin C7x'te çalıştığı görünür.
+Tarayıcı panelinde açı ve uzaklıkla birlikte kamera hızı, çıkarım süresi, kart içi gecikme, A53 yükü ve yonga sıcaklığını izleyebilirsiniz.
+
+Kameranız yoksa aynı paneli kartta, depodaki [SubPipeMini test görüntüleri](test-seti/README.md) ile deneyebilirsiniz. Aşağıdaki komutu `takimlar/hatgoz` dizininde çalıştırın. Bu seçenek kayıtlı kareleri gösterir.
+
+```bash
+sudo -E python3 src/canli_demo.py --kaynak test-seti/goruntuler
+```
 
 ### Eğitimi ve derlemeyi yeniden üretmek (kart dışında)
 
 ```bash
 # Mac (Apple M2, MPS) ya da CUDA'lı bir Linux; training/ içinde
-V=<SubPipeMini>/DATA/Segmentation
-python3 egit.py --veri $V --cikti calismalar/augmentasyonlu
-python3 egit.py --veri $V --cikti calismalar/augmentasyonsuz --augment-yok    # ablasyon
-python3 olcum.py --ckpt calismalar/augmentasyonlu/en_iyi.pt --veri $V --bol test
+V="/veri/SubPipeMini/DATA/Segmentation"  # Kendi veri dizininize göre değiştirin
+python3 egit.py --veri "$V" --cikti calismalar/augmentasyonlu
+python3 egit.py --veri "$V" --cikti calismalar/augmentasyonsuz --augment-yok    # ablasyon
+python3 olcum.py --ckpt calismalar/augmentasyonlu/en_iyi.pt --veri "$V" --bol test
 python3 disa_aktar.py --ckpt calismalar/augmentasyonlu/en_iyi.pt              # ONNX, tek dosya, IR 9
-python3 test_seti_olustur.py --veri $V                                       # test-seti/
+python3 test_seti_olustur.py --veri "$V"                                       # test-seti/
 
 # x86 Linux, edgeai-tidl-tools 11_00_06_00 kurulu ve setup.sh source edilmiş (SOC=am67a)
-python3 kalibrasyon_sec.py --veri $V --kare 20 --cikti kalibrasyon           # yalnız eğitim bölümü
+python3 kalibrasyon_sec.py --veri "$V" --kare 20 --cikti kalibrasyon           # yalnız eğitim bölümü
 python3 derle.py --onnx model.onnx --kalibrasyon kalibrasyon --kare 20 --dongu 10 --olcek-tipi 4 --cikti artifacts
 ```
 
@@ -152,10 +148,11 @@ SubPipeMini tek ve kesintisiz bir dalış. Ardışık kareler aynı sahneyi, ayn
 
 ### Neden bu metrik
 
-- Anlamsal bölütlemenin alan standardı **mIoU**: sınıf başına IoU'ların ortalaması. Cityscapes, PASCAL VOC ve ADE20K karşılaştırmaları bununla yapılır.
-- IoU hem kaçırılan boru piksellerini hem de boruya fazladan boyanan pikselleri cezalandırır. Hat takibinde ikisi de önemlidir: kaçırılan piksel hattı kaybettirir, fazla boyama hattın yönünü saptırır.
-- Metrikleri **toplu** hesaplıyoruz: tüm karelerin kesişim ve birleşimi toplanıp bir kez bölünür. Kare başına IoU borusuz karelerde 0/0 olur ve ortalamayı bozar. Değeri 255 olan maske pikselleri, test seti biçimine uygun olarak yok sayılır.
-- Boru pikselleri görüntünün yalnızca yüzde 16'sı; mIoU arka plan sınıfıyla yukarı çekilir. Bu yüzden **boru sınıfının IoU'sunu ve Dice skorunu her zaman yanında veriyoruz** ve `sonuc.json` içinde de ek metrik olarak yazıyoruz.
+Test görüntülerindeki piksellerin yaklaşık %16’sı boruya ait. Her piksele “arka plan” diyen bir model bile yaklaşık %84 piksel doğruluğuna ulaşabilir. Oysa bu durumda araç tek bir karede bile borunun yönünü bulamaz.
+
+**IoU**, tahmin edilen alan ile etiketli alanın kesişimini birleşimine böler. Böylece hem gözden kaçan boru parçaları hem de yanlışlıkla boru sayılan zemin skoru düşürür. İki sınıfın IoU değerlerinin ortalamasını (**mIoU**) yarışma metriği olarak bildiriyoruz. Hattı ne kadar iyi ayırdığımızı görebilmek için **boru IoU** ve **boru Dice** değerlerini ayrıca veriyoruz.
+
+Her sınıf için kesişim ve birleşim alanlarını tüm test karelerinde toplayıp tek bir oran hesaplıyoruz. Böylece borunun hem etikette hem tahminde bulunmadığı bir karede sıfıra bölme sorunu oluşmuyor. Maske değeri 255 olan pikselleri hesaba katmıyoruz. Bu skorlar piksel düzeyindeki örtüşmeyi ölçüyor. Açı hatasını ve aracın izlediği rotayı ayrıca değerlendirmek gerekiyor.
 
 ### TI belgelerine göre derleme
 
@@ -214,7 +211,7 @@ oturum acildi. bagli saglayicilar: ['TIDLExecutionProvider', 'CPUExecutionProvid
 
 ## Sonuçlar
 
-### Kartta, test setinde
+### T3 Gemstone O1 üzerinde 110 karelik test
 
 `sudo python3 olcum/calistir.py --takim hatgoz` çıktısı (`sonuc.json`); T3 Gemstone O1, INT8, C7x + MMA, 110 kare.
 
@@ -230,7 +227,7 @@ oturum acildi. bagli saglayicilar: ['TIDLExecutionProvider', 'CPUExecutionProvid
 
 Gecikme ve FPS, hazır girdi tensöründen çıktıya kadar geçen model çıkarımıdır. 4 megapiksellik JPEG'in diskten okunup çözülmesini de içeren uçtan uca süre `sonuc.json` içinde ek metrik olarak yazılır; canlı kamerada bu adım 1280×720 MJPEG için çok daha kısadır.
 
-### Hızlandırıcı ile yalnız CPU
+### Aynı model CPU’da ne kadar sürüyor?
 
 | | C7x + MMA (TIDL, INT8) | 4× Cortex-A53 (ONNX Runtime, float32) |
 |---|---|---|
@@ -268,7 +265,7 @@ Aynı model, aynı 20 kalibrasyon karesi, aynı test seti; kartta `olcum/calisti
 | Boru Dice | 0,7983 |
 | Piksel doğruluğu | 0,9242 |
 
-### Ablasyon: fizik tabanlı augmentasyon
+### Veri artırmanın doğrulama skoruna etkisi
 
 Aynı tohum, aynı bölme, aynı mimari; tek fark augmentasyon.
 
@@ -277,11 +274,11 @@ Aynı tohum, aynı bölme, aynı mimari; tek fark augmentasyon.
 | En iyi doğrulama boru IoU | **0,8461** (19. epok) | 0,8255 (11. epok) |
 | Son eğitim kaybı | yaklaşık 0,30 | 0,045 |
 
-Augmentasyonsuz model eğitim setini ezberliyor: kaybı 0,045'e iniyor, doğrulama IoU'su ise erken zirve yapıp salınıyor. Augmentasyon doğrulamada 0,021 kazandırıyor. Asıl katkısını alan dışında göstermesini bekliyoruz; canlı testi bu yüzden eğitim verisine hiç benzemeyen bir ortamda yapıyoruz.
+Veri artırma kullandığımızda en iyi doğrulama boru IoU değeri 0,0206 arttı. Bu farkı aynı dalışın doğrulama bölümünde ölçtük. Farklı bir deniz sahasında ne kadar kazanç sağlayacağını henüz bilmiyoruz.
 
-### Alan dışı test: kendi küvetimiz, SJ4000 ile (20 kare)
+### Alan dışı test (SJ4000, 20 kare)
 
-Resmi test seti SubPipe'tan geliyor ve eğitimle aynı dalıştan. Modelin hiç görmediği bir ortamda nasıl davrandığını sayıyla göstermek için ikinci, küçük bir set hazırladık: canlı demoda kullandığımız SJ4000 ile, suyla dolu küvete yerleştirilmiş tek bir metal spiral duş hortumunun 26 fotoğrafı. Bu set eğitimde, eşik seçiminde ya da model seçiminde **hiç kullanılmadı**; yalnız burada raporlanıyor.
+Resmi test seti SubPipe'tan geliyor ve eğitimle aynı dalıştan. Farklı bir ortamı denemek için SJ4000 ile su dolu küvetteki metal duş hortumunun 26 fotoğrafını çektik. Etiketlerini kontrol ettikten sonra 20 kareyi değerlendirdik. Bu görüntüleri eğitim, eşik seçimi veya model seçimi için kullanmadık.
 
 | | Küvet seti, kartta (INT8) |
 |---|---|
@@ -293,39 +290,47 @@ Resmi test seti SubPipe'tan geliyor ve eğitimle aynı dalıştan. Modelin hiç 
 
 - **Etiketler modelden bağımsız.** Maskeler klasik görüntü işlemeyle yarı otomatik üretildi ([`training/kuvet_etiketle.py`](training/kuvet_etiketle.py): halka dokusu ve koyuluk, GrabCut, kenarlara sağlam polinom) ve takım tarafından tek tek gözden geçirildi. Model etiket üretiminde hiç çalıştırılmadı; aksi halde model kendini ölçmüş olurdu.
 - **Dışarıda kalan 6 kare, model çalıştırılmadan önce belirlendi.** Seçim yalnız etiket kalitesine bakılarak yapıldı: 5 karede gider tıpası klasik yöntemin maskesine karıştı ya da maske hiç çıkmadı, 1 kare ise geniş açılı bir küvet görüntüsü. Bu yüzden sette metal tıpanın kadrajda olduğu kareler yok.
-- **Hata dengeli.** Model alanın yüzde 18,2'sini boru diyor, etikette yüzde 17,1; piksellerin yüzde 3,3'ü yanlış pozitif, yüzde 2,2'si yanlış negatif.
+- **Hataların dağılımı.** Model piksellerin %18,2’sini, etiketler ise %17,1’ini boru olarak gösteriyor. Tüm piksellerin %3,3’ü yanlış pozitif, %2,2’si yanlış negatif.
 - **Ölçüm resmi değerlendiriciyle aynı.** Aynı `src/degerlendir.py`, aynı 512×512 çözünürlük ve aynı toplu IoU; tek fark `TEST_SETI` ortam değişkeni. Kaynak dosya eşlemesi [`kuvet-seti/kaynak_eslesme.csv`](kuvet-seti/kaynak_eslesme.csv) içinde.
 
 ### Doğrulama ile test arasındaki fark ve sınırlar
 
-- **Fark nicemlemeden değil, verinin kendisinden.** Float32 modelde boru IoU doğrulamada 0,8461, testte 0,6643. Model doğrulamada yüzde 22,7 alan tahmin ediyor (gerçek yüzde 22,1); testte yüzde 21,2 tahmin ediyor ama gerçek yüzde 16,4. Dalışın son bölümünde boru kadrajda küçülüyor, model ise eğitimde gördüğü oranı korumaya devam ediyor. Eşiği doğrulama setinde 0,30 ile 0,90 arasında taradık ve en iyisi zaten 0,50 çıktı; yani sorun eşik değil, dağılım kayması. Eşiği test setinde ayarlamadık.
+- **Dalışın sonunda boru kadrajda daha az yer kaplıyor.** Float32 modelin boru IoU değeri doğrulamada 0,8461, testte 0,6643. Doğrulamada boru piksellerinin gerçek oranı %22,1 ve modelin tahmini %22,7. Testte gerçek oran %16,4’e düşerken model hâlâ %21,2 tahmin ediyor. Doğrulama kümesinde 0,30 ile 0,90 arasında denediğimiz eşiklerden en iyi sonucu 0,50 verdi. Test için bu eşiği değiştirmedik.
 - **Tek dalış, tek alan dışı sahne.** Eğitim verisinin tamamı tek bir dalıştan. Başka bir sahadaki genellemeyi yalnız 20 karelik küvet setinde ölçtük; bu set küçük, gerçek deniz koşullarının yerini tutmuyor.
 - **İki hızlandırıcıdan biri kullanılıyor.** AM67A'da iki C7x + MMA var; model `num_cores` 1 ile derlendi. TI'nin çok çekirdekli düşük gecikme kipi (`inference_mode` 2, [çok çekirdekli çıkarım](https://github.com/TexasInstruments/edgeai-tidl-tools/blob/11_00_06_00/docs/tidl_fsg_multi_c7x.md)) ikincisini de kullanabilir; `training/derle.py --cekirdek 2 --gecikme-modu` bunu destekliyor, ölçülmedi.
 - **Kalibrasyon karesi sayısı.** TI, `accuracy_level` 1'de *"using 50 or more number of images gives considerable accuracy boost"* diyor ([nicemleme](https://github.com/TexasInstruments/edgeai-tidl-tools/blob/11_00_06_00/docs/tidl_fsg_quantization.md)). 20 kareyle float32'nin 0,001 yakınına geldiğimiz için buradan beklenen kazanç sınırlı. `training/kalibrasyon_sec.py --kare 50` ve `training/derle.py --kare 50` bunu destekliyor.
 
 ## Demo videosu
 
-YouTube: <!--O:video-->⏳<!--/O-->
+**YouTube** · <!--O:video-->⏳ Demo bağlantısı eklenecek.<!--/O-->
 
-![Canlı demodan bir kare](docs/demo.jpg)
+| Deniz tabanındaki boru | Canlı denemede kullandığımız metal hortum |
+|---|---|
+| ![SubPipeMini test kümesinde deniz tabanındaki boru](test-seti/goruntuler/ornek_101.jpg) | ![SJ4000 ile küvette çektiğimiz metal hortum](kuvet-seti/goruntuler/ornek_008.jpg) |
+| [SubPipeMini](https://zenodo.org/records/12666132) · Oceanscan-MST · CC BY 4.0 | [Under Pressure küvet deneyi](kuvet-seti/README.md) |
 
-Tek ve kesintisiz çekimde kart, kameranın bağlı olduğu düzenek ve küvet aynı anda görünür; tarayıcıda canlı görüntü akar. Modelin boru dediği pikseller mavi, hattın yönü sarı çizilir. Görüntünün üstündeki şeritte "C7x + MMA · TIDL" durum çipi ve çıkarım süresi, alt panelde A53 yükü ve hat açısı canlı güncellenir.
+Yukarıdaki iki kare kameradan gelen işlenmemiş görüntülerdir. Soldaki kare, modelin eğitiminde kullandığımız dalışın test için ayırdığımız bölümünden. Sağdaki kareyi ise kendi kameramızla çektik. Küvet görüntülerini eğitime, kalibrasyona veya model seçimine katmadık.
 
-**Test verisinin avantaj yaratmadığını nasıl gösteriyor:** canlı sahne eğitim ve test verisiyle hiçbir şey paylaşmıyor. SubPipe'ta deniz tabanında kumla kısmen örtülü bir boru var; videoda beyaz bir küvet ve parlak metal bir duş hortumu var. Su, ışık, malzeme ve kamera farklı. Kamera canlıdır, hortumun konumu çekim sırasında değiştirilir ve model bu sahneyi ilk kez görür.
+Canlı denemede SJ4000’i sabit tutup suyun içindeki hortumun yerini ve açısını değiştirdik. Tarayıcıda mavi maskenin hortumu ne kadar kapladığını ve sarı çizginin hortumla birlikte nasıl döndüğünü izledik. Hortumun görüntü merkezinden uzaklaşmasıyla paneldeki uzaklık değeri değişiyor. Bu deneme, farklı bir kamera ve ortamda görüntü işleme akışını sınamamızı sağladı. Deniz akıntısında araç kontrolünü sınamak için ayrıca saha testi gerekiyor.
 
 ## Bu yarışmadaki katkı
 
-Proje bu yarışma için geliştirilmiştir. Yarışma süresinde yapılanlar: veri analizi ve zamansal bölme, fizik tabanlı augmentasyon, TIDL uyumlu model tasarımı ve eğitimi, ONNX dışa aktarım (IR 9, tek dosya), TI araçlarıyla INT8 derleme ve tek subgraph doğrulaması, kartta değerlendirme betiği, SJ4000 ile canlı demo ve tarayıcı paneli.
+Under Pressure olarak daha önce otonom su altı aracımızın kontrol sistemi üzerinde çalıştık ve T3 Gemstone O1 üzerinde PX4’ü çalıştırdık. **HATGÖZ’ü bu yarışma için geliştirdik.** Önceki araç deneyimimizden yola çıkarak boruyu kadrajda tutmak için gereken görsel ölçümlere odaklandık.
+
+1. SubPipeMini görüntülerini çekim sırasına göre ayırdık. Su altında ışığın ve görüş mesafesinin değişimini taklit eden veri artırma yöntemlerini karşılaştırdık.
+2. MobileNetV2 tabanlı hafif bir DeepLabV3+ modeli eğittik. Modeli ONNX biçiminde dışa aktardık ve TIDL ile derledik. İlk INT8 derlemesinde düşen boru IoU değerini, kanal başına ölçekleme ve kalibrasyon ayarlarını değiştirerek 0,4254’ten <!--O:boru_iou-->0,6632<!--/O-->’ye çıkardık.
+3. Kartta değerlendirme betiğini, USB kameradan gelen görüntüde hat açısını ve uzaklığını hesaplayan uygulamayı ve sonuçları gösteren tarayıcı panelini geliştirdik.
 
 ## Kullanılan yapay zekâ araçları
 
-- **Claude (Anthropic):** eğitim, derleme, değerlendirme ve canlı demo betiklerinin yazımı ve hata ayıklama; TI belgelerinin ve yarışma şartnamesinin taranması; bu README'nin taslağı. Eğitim, derleme ve kart ölçümlerinin tamamı takım tarafından çalıştırıldı; sonuçlar bu çalıştırmaların çıktılarından alındı.
+Betiklerin yazımı ve hata ayıklama, TI belgelerinin ve yarışma şartnamesinin incelenmesi ve README’nin ilk taslağı için Claude’dan (Anthropic) yararlandık. README’yi düzenlerken ChatGPT’den (OpenAI) destek aldık. Modeli ekip olarak eğitip derledik ve karttaki ölçümleri kendimiz yaptık.
 
 ## Takım ve lisans
 
-- **Takım:** HATGÖZ
+- **Takım:** Under Pressure
+- **Proje:** HATGÖZ
 - **Takım Kaptanı:** fkuyumcu
-- **Üyeler:** fkuyumcu
+- **Üyeler:** fkuyumcu, plnalaca, eceakdeemir, tuncayarda, Clas0512
 - **Danışman:** yok
 - **Lisans:** Bu repodaki çalışmalar referans repodaki lisans koşullarına tabidir; [LICENSE](LICENSE) dosyasına bakın.
 - **Üçüncü taraf model, veri seti ve kütüphaneler:**
