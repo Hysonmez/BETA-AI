@@ -21,7 +21,7 @@
  "cikti_bicimi": "dets_labels",
  "kutu_olcegi": "giris",
  "skor_esigi_map": 0.001,
- "skor_esigi": 0.5,
+ "skor_esigi": 0.4,
  "dron_sinifi": 0,
  "test_dron_sinifi": 0
 }
