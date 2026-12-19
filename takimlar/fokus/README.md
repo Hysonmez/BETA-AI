@@ -85,7 +85,9 @@ Eğitimde ve doğrulamada **hiç görülmemiş** San Francisco bölgesindeki 160
 
 ## Demo videosu
 
-T3-GEM-O1 kartı, Logitech C270 USB kamera ve eksiz mat baskı uydu haritası üzerinde 16-bit TIDL NPU ile (~25 FPS canlı kamera + Web HUD akışı) %100 çevrimdışı (GPS ve internet olmadan) çalışan 30–90 saniyelik kesintisiz ve kurgusuz canlı çalışma videosunun YouTube bağlantısı final tesliminden önce bu bölüme eklenecektir.
+- **Canlı Çalışma Videosu (YouTube):** https://youtu.be/H4HHgrZElY8
+
+Videoda T3 Gemstone O1 (`T3-GEM-O1`) kartı, aşağı bakan Logitech C270 USB kamera ve modelin eğitim/test setlerinde **hiç görmediği** eksiz mat baskı uydu haritası üzerinde 16-bit TIDL NPU ile (~25 FPS canlı akış + yerel Web HUD) %100 çevrimdışı (GPS ve internet olmadan) kesintisiz Zero-Shot görsel konumlandırma gösterilmektedir.
 
 ## Bu yarışmadaki katkı
 
