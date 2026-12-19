@@ -1,0 +1,15 @@
+{
+  "surum": "2.1",
+  "zaman": "2026-12-18 17:09:32",
+  "kosul": "ucak",
+  "mod": "kesif",
+  "cihaz": "SM-J730F",
+  "simulate": false,
+  "ppm": 22,
+  "gain": "40",
+  "aralik": "300M:450M:300k",
+  "integrasyon": 25,
+  "sure_sn": 110,
+  "bilgisayar": "gemstone",
+  "python": "3.10.12"
+}
