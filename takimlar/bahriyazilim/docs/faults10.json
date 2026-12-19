@@ -1,0 +1,27 @@
+{
+  "gap": {
+    "detected": 20,
+    "median_resume_s": 3.999999999999999,
+    "max_resume_s": 4.0
+  },
+  "range": {
+    "detected": 20,
+    "median_resume_s": 4.0,
+    "max_resume_s": 4.000000000000001
+  },
+  "nan": {
+    "detected": 20,
+    "median_resume_s": 4.0,
+    "max_resume_s": 4.000000000000001
+  },
+  "freeze": {
+    "detected": 20,
+    "median_resume_s": 4.0,
+    "max_resume_s": 4.000000000000001
+  },
+  "clock": {
+    "detected": 20,
+    "median_resume_s": 4.01,
+    "max_resume_s": 4.010000000000001
+  }
+}

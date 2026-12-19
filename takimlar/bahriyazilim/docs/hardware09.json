@@ -1,0 +1,43 @@
+{
+  "n": 3286,
+  "external": 173,
+  "teacher": {
+    "metrik_adi": "ilk_firsata_gore_acisal_hiz_azalmasi_yuzde",
+    "metrik_degeri": 9.718164821256536,
+    "ornek_sayisi": 3286,
+    "gecikme_ort_ms": 10.758583231588558,
+    "gecikme_p95_ms": 27.9410175,
+    "ek_metrikler": {
+      "mean_wait_s": 0.27780369390211973,
+      "unseen_gain": 10.741531558512474,
+      "legacy_gain": 8.507508964284726,
+      "coverage": 0.9175289105295191
+    }
+  },
+  "student": {
+    "cpu": {
+      "network_p95": 0.95904525,
+      "request_p95": 22.842258249999997,
+      "gain": 9.828970617026378,
+      "mae": 0.0,
+      "changed": 0,
+      "teacher_diff": 1289
+    },
+    "tidl8": {
+      "network_p95": 1.515387,
+      "request_p95": 28.548246499999998,
+      "gain": 10.25551037125252,
+      "mae": 0.020255672594066708,
+      "changed": 634,
+      "teacher_diff": 1404
+    },
+    "tidl16": {
+      "network_p95": 1.435995,
+      "request_p95": 28.2945365,
+      "gain": 9.827027948479827,
+      "mae": 0.001042659650556743,
+      "changed": 33,
+      "teacher_diff": 1292
+    }
+  }
+}

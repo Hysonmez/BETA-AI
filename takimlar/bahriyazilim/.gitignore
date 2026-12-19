@@ -1,0 +1,4 @@
+/run/
+/oturum*.jsonl
+/.venv/
+.DS_Store

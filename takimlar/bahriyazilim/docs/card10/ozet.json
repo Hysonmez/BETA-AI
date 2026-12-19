@@ -1,0 +1,52 @@
+{
+  "ortam": {
+    "baslangic": "2026-12-19T23:22:13+03:00",
+    "bitis": "2026-12-19T23:23:01+03:00",
+    "makine": "o1-05",
+    "mimari": "aarch64",
+    "cekirdek": "6.12.24-ti",
+    "isletim_sistemi": "Ubuntu 22.04.5 LTS",
+    "python": "3.10.12",
+    "root": true,
+    "edgeai_paketleri": {
+      "t3-gem-o1-edgeai": "11.0-3~ubuntu22.04",
+      "t3-edgeai-dev": null,
+      "arm-tidl-j722s": "11.0.0-2~ubuntu22.04",
+      "t3-onnxruntime": "1.15.0-3~ubuntu22.04"
+    },
+    "edgeai_ortami": "/opt/t3-edgeai-env",
+    "olcum_commit": null,
+    "internetsiz": true,
+    "zaman_asimi_sn": 1800,
+    "kurulum_zaman_asimi_sn": 3600
+  },
+  "takimlar": [
+    {
+      "takim": "bahriyazilim",
+      "durum": "basarili",
+      "hata": null,
+      "commit": null,
+      "commit_disi_degisiklik": null,
+      "baslangic": "2026-12-19T23:22:13+03:00",
+      "kurulum_sn": 0.37,
+      "calistirma_sn": 46.38,
+      "sonuc": {
+        "metrik_adi": "ilk_firsata_gore_acisal_hiz_azalmasi_yuzde",
+        "metrik_degeri": 9.718164821256536,
+        "gecikme_ort_ms": 12.355463395617772,
+        "gecikme_p95_ms": 32.384848500000004,
+        "ornek_sayisi": 3286,
+        "ek_metrikler": {
+          "mean_wait_s": 0.27780369390211973,
+          "unseen_gain": 10.741531558512474,
+          "legacy_gain": 8.507508964284726,
+          "approved": 1675,
+          "wrong": 50,
+          "missed": 923,
+          "coverage": 0.9132684114424833
+        }
+      },
+      "bitis": "2026-12-19T23:23:01+03:00"
+    }
+  ]
+}

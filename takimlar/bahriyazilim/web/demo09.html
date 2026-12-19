@@ -1,0 +1,128 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><title>STABIL · O1 hareket laboratuvarı</title>
+<style>body{margin:0;background:#051222}canvas{width:100%;display:block}</style>
+<canvas width="1600" height="900"></canvas>
+<script>
+const canvas=document.querySelector('canvas'), c=canvas.getContext('2d');
+const bg='#061321',card='#0d2033',ink='#f3f7fc',dim='#abc2d6',aqua='#53e8cb',gold='#ffca78',grid='#274057',blue='#91bfff',coral='#ff967f';
+function box(x,y,w,h,col,r=0){c.fillStyle=col;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
+function txt(x,y,s,n=24,col=ink,b=500,align='left',mono=false){
+ c.font=b+' '+n+'px '+(mono?'Menlo':'"Helvetica Neue",Arial');c.fillStyle=col;c.textAlign=align;c.fillText(s,x,y);
+}
+function line(x,y,X,Y,color=grid,width=1){c.strokeStyle=color;c.lineWidth=width;c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke()}
+const num=(n,d=2)=>Number.isFinite(n)?n.toFixed(d).replace('.',','):'—',pad=n=>String(n).padStart(2,'0');
+let row=null,stamp=0,history=[],last=null,started=null,preview=false;
+const captions=[
+[0,'Bir İDA, ölçüm için en fazla 0,9 saniye bekleyebilir.','STABIL, tekne daha az dönerken ölçüm yapabilmek için bu süre içinde bir an önerir.'],
+[9,'Solda O1’in dahili jiroskobu canlı çalışıyor.','Sabit karttan saniyede 100 örnek alıyoruz. Kartın işlemcisi her 10 örneği birleştiriyor.'],
+[18,'Sağda gerçek bir teknenin kayıtlı hareketi var.','Kart aynı modeli CANOE seyrinde de çalıştırıyor. İki akış birbirinden bağımsız.'],
+[27,'GRU, son iki saniyeden on aday anın hızını tahmin ediyor.','Mavi çizgi ilk tahmini, sütunlar sonradan ölçülen hızı gösteriyor. Düşük hız daha iyi.'],
+[36,'İlk aday yeterince sakinse ölçüm zamanı seçiliyor.','Karar verilene kadar her 100 ms’de yeni veriyle tahmin yenileniyor. Sarı sütun seçilen an.'],
+[45,'Ölçüm zamanı ile güven kararı ayrı.','Üst tahmin 1,5 °/s bütçesini aşarsa sistem temkinli davranıyor. Hiçbir cihaz tetiklenmiyor.'],
+[54,'Sağ altta üç yöntemi aynı isteklerde karşılaştırıyoruz.','İlk an, basit hız eşiği ve GRU. Bazı isteklerde beklemek hareketi artırabilir.'],
+[63,'Bu örnekler bir seyrin ilk kesitleri.','3.286 isteğin tamamında ortalama açısal hız ilk ana göre %9,72 azaldı.'],
+[71,'Amaç, ölçüm sırasındaki dönüşü azaltmak.','Hızın azalması, her sensörün daha doğru ölçüm yaptığı anlamına gelmez.']];
+function ingest(r){
+ if(!r||(!preview&&(r.source!=='ICM-20948'||r.board!=='o1-14'))||r.seq!==(row?row.seq+1:1))throw Error('Akış');
+ row=r;stamp=performance.now();if(started===null)started=stamp;
+ history.push(r.rms);if(history.length>90)history.shift();
+ if(r.event.state==='selected')last=r.event;
+}
+function vessel(x,y,rotation){
+ // Orthographic projection of a twin hull, in the relative gyro frame of the current clip.
+ const [a,b,d]=rotation.map(v=>v*Math.PI/180),si=Math.sin,co=Math.cos;
+ function proj([u,v,w]){
+  let m=v*co(a)-w*si(a),n=w*co(a)+v*si(a),p=u*co(b)+n*si(b),q=n*co(b)-u*si(b),k=d-.61;
+  let X=p*co(k)-m*si(k),Y=m*co(k)+p*si(k);
+  return [x+X*1.05,y+.50*Y-q,Y+.50*q]
+ }
+ c.save();c.beginPath();c.rect(x-135,y-92,270,168);c.clip();
+ for(let j=-6;j<7;j++){
+  line(x-133,y+14*j,x+133,y+14*j-36,'#17354c');
+  line(x+25*j-70,y-69,x+25*j+70,y+65,'#17354c');
+ }
+ let faces=[];
+ function face(points,color){
+  const z=points.map(proj);faces.push([z.reduce((s,p)=>s+p[2],0)/z.length,z,color]);
+ }
+ function prism(p,z,h,top,side){
+  let base=p.map(([u,v])=>[u,v,z]),deck=p.map(([u,v])=>[u,v,z+h]);
+  face(deck,top);
+  for(let j=0;j<p.length;j++){let k=(j+1)%p.length;face([base[j],base[k],deck[k],deck[j]],side[j%side.length])}
+ }
+ for(let j of [-1,1]){
+   let v=32*j;
+   prism([[-92,v-10],[60,v-10],[106,v],[60,v+10],[-92,v+10]],0,14,'#a7f5ea',['#147f85','#28909a','#306b85','#287a87']);
+ }
+ function deck(l,r,w,z,h,top,side){prism([[l,-w],[r,-w],[r,w],[l,w]],z,h,top,side)}
+ deck(-60,49,35,14,6,'#d9e8f0',['#628eac','#7ca8ba']);
+ deck(-37,24,23,20,14,'#77dcca',['#2b5069','#376e82']);
+ deck(-28,15,17,34,4,'#203b55',['#335369']);
+ deck(-12,-7,2,38,34,'#ddf7ff',['#a1c2d6']);
+ deck(-21,3,4,72,4,gold,['#c4904c']);
+ for(let [,points,color] of faces.sort((a,b)=>a[0]-b[0])){
+  c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();
+  c.fillStyle=color;c.fill();c.lineWidth=.75;c.strokeStyle='#102d41';c.stroke();
+ }
+ c.restore();
+}
+function right(x,y,t,n=22,col=dim,b=500){txt(x,y,t,n,col,b,'right')}
+function paint(){
+ box(0,0,1600,900,bg);
+ for(let i=0;i<3;i++){line(55,47+i*11,74,38+i*11,aqua,5);line(74,38+i*11,94,47+i*11,aqua,5)}
+ txt(113,68,'STABIL',42,ink,800);txt(282,66,'/   Bahrirota',25,dim);
+ txt(795,65,'İDA ölçüm zamanlaması',30,ink,600,'center');
+ let elapsed=started===null?0:(performance.now()-started)/1000;
+ right(1545,65,'O1-14   /   GRU   /   CPU      '+pad(Math.floor(elapsed/60))+':'+pad(Math.floor(elapsed%60)),22);
+ if(!row){txt(800,452,'İlk sensör verisi bekleniyor',30,ink,500,'center');return}
+ let r=row,s=r.recorded,q=s.choice,stale=performance.now()-stamp>900;
+ box(52,106,630,596,card,25);box(703,106,845,596,card,25);
+ box(83,139,14,14,stale?coral:aqua,7);txt(110,153,stale?'VERİ GECİKTİ':'CANLI IMU',22,stale?coral:aqua,700);
+ right(651,153,'ICM-20948   /   Sabit kart',21);
+ box(733,139,14,14,gold,3);txt(762,153,'KAYITLI SEYİR',22,gold,700);
+ right(1516,153,'CANOE    /    Kesit '+pad(s.index+1),21);
+ line(82,178,650,178);line(734,178,1517,178);
+ txt(82,220,'Açısal hız  ·  RMS',22,dim);
+ txt(81,284,num(r.rms,3)+' °/s',51,ink,600);
+ right(652,224,'Blok   '+String(r.seq).padStart(4,'0'),21,blue);
+ right(652,264,num(r.t,1)+' s    /    10 Hz',21,blue);
+ let max=Math.max(.15,Math.ceil(Math.max(...history)*10)/10);
+ for(let j=0;j<3;j++){let y=315+52*j;line(83,y,575,y);right(651,y+6,num(max*(2-j)/2),18)}
+ c.lineWidth=3;c.strokeStyle=aqua;c.beginPath();
+ history.forEach((v,j)=>{let x=575-(history.length-1-j)*5.5,y=419-104*v/max;j?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();
+ box(569,413-104*r.rms/max,12,12,aqua,6);
+ txt(82,451,'Son 9 saniye',18,dim);right(651,451,'°/s',18);
+ line(82,475,651,475);
+ let status=stale?'Askıda':!last?'Geçmiş toplanıyor':last.decision==='oner'?'Ölçüm önerildi':'Temkinli';
+ txt(82,514,'Son canlı karar',21,dim);right(651,514,status,23,stale?coral:aqua,600);
+ txt(82,555,'Bekleme',21,dim);right(651,555,last?num(last.slot*.1,1)+' s':'—');
+ txt(82,593,'Üst tahmin',21,dim);right(651,593,last?num(last.upper,3)+' °/s':'—');
+ let h=r.health;
+ box(79,620,575,56,'#143047',12);txt(94,656,'CPU '+num(h.cpu,1)+'%    •    '+num(h.ram,1)+' MiB    •    '+num(h.temp,1)+' °C',20,ink);
+ right(640,656,'p95  '+num(h.p95,1)+' ms',19,aqua);
+ txt(733,218,'Seçilen bekleme',22,dim);
+ txt(732,281,q?'+'+num(q.slot/10,1)+' s':'—',53,gold,600);
+ txt(734,323,!q?(s.step<19?'Geçmiş okunuyor':'Tahmin güncelleniyor'):q.decision==='oner'?'Ölçüm önerildi':'Temkinli',23,q?.decision==='temkinli'?coral:ink,600);
+ vessel(1090,267,s.rotation);txt(1090,333,'3D  /  Bağıl dönüş',16,dim,500,'center');
+ right(1516,217,'Üst tahmin',21);
+ right(1516,257,q?num(q.upper)+' °/s':'—',28,ink,600);
+ right(1516,316,'Bütçe   1,5 °/s',20);
+ line(733,350,1517,350);txt(734,385,'Ölçülen hız  ·  °/s',21,dim);right(1517,385,'━   İlk GRU tahmini',20,blue);
+ const peak=Math.max(.25,...s.values,...(s.forecast||[]))*1.08;
+ let xpos=i=>774+i*78;
+ for(let i=0;i<10;i++){
+  let x=xpos(i),v=s.values[i],select=i===q?.slot;
+  box(x-28,423,56,95,'#18344a',7);
+  if(v!==undefined){let height=95*v/peak;box(x-28,518-height,56,height,select?gold:'#4b889c',5);txt(x,414,num(v),18,select?gold:ink,500,'center')}
+  if(select)box(x-28,524,56,4,gold,2);
+  txt(x,552,num(i/10,1),18,select?gold:dim,500,'center');
+ }
+ if(s.forecast) s.forecast.forEach((v,i)=>{let x=xpos(i),y=518-95*v/peak;if(i)line(x-78,518-95*s.forecast[i-1]/peak,x,y,blue,3);box(x-4,y-4,8,8,blue,4)});
+ right(1516,578,'Bekleme  ·  saniye',17);
+ line(735,593,1516,593);txt(735,623,'Tamamlanan '+s.done+' kesitin ortalaması',20,dim);
+ for(let [x,l,v,col] of [[735,'İlk',s.avg0,ink],[975,'Eşik',s.rule,blue],[1250,'GRU',s.avg1,gold]])txt(x,669,l+'   '+num(v,3)+' °/s',24,col,600);
+ let [,title,desc]=captions.filter(x=>x[0]<=elapsed).pop();
+ box(53,742,5,82,aqua,2);txt(80,772,title,33,ink,600);txt(80,819,desc,25,dim);
+ txt(55,877,'bahriyazılım     /     STABIL  v0.9',19,dim);right(1546,877,preview?'ÖN İZLEME':'T3 Gemstone Challenge     /     Edge AI',19);
+}
+setInterval(paint,40);paint();
+</script></html>

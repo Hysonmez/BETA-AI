@@ -1,0 +1,14 @@
+# Hareketli ölçüm zamanlaması
+
+Pohang Canal Dataset, KAIST MORIN Lab, Dongha Chung, Jonghwi Kim, Changyu Lee ve Jinwhan Kim (2023). [Kaynak](https://github.com/dhchung/pohang_canal_dataset) · [Makale](https://doi.org/10.1177/02783649231191145) · [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). MIT kapsamına girmez. Kaynak sahibinin proje onayı ima edilmez.
+
+04 ve 05 kayıtlarından her birinde eşit aralıklı, örtüşmeyen 96 kesit. Aynı ada sahip ornekler ve hedef NPZ dosyaları eşleştirilir. 100 Hz ham ölçümler onlu bloklarda özetlenir. GPS ve mutlak zaman çıkarılmıştır. Girdi offset başlangıç bloğunu, t göreli saniyeyi, v iki açı, üç açısal hız ve üç ivmeyi, g ise karar akışında derece/s cinsinden jiroskop ortalamalarını taşır. Açı modeli yalnız 0–191 bloklarını görür. Karar anı 191. bloktur. Jiroskop 172. bloktan seçime kadar okunur. Seçimden sonra bir hazırlık bloğu vardır. Hedef speed dizisi on olası blok için üç eksenin toplam kare hızının kök ortalamasıdır. delta ise 201. blok ile 191. blok arasındaki açı değişimidir. Dosyalar biçim kontrolü için önceden okunur. Bir isteğin hedefi o isteğin seçimi kesinleştikten sonra puanlama ve sonraki isteklerin kalibrasyonu için kullanılır. 00–02 eğitim, 03 kural seçimi ve üst sınır kalibrasyonunda kullanıldı. 04–05 önceki geliştirmelerde görülmüştür.
+
+V0.8 görev deneyinde yalnızca t dizisinin son 29 bloğu, g ve speed kullanılır. İlk 192 kesit için kayıt biçimi yukarıda açıklanmıştır. canoe/ klasöründe ayrıca sekiz CANOE seyrinin ix (göreli blok), t (göreli saniye), g (girdi) ve speed (hedef) dizileri vardır. Ham satırlardan 100 Hz jiroskop onlu bloklara çevrilir. İlk ve seçilen anın aynı 100 ms RMS büyüklüğü karşılaştırılır. Her karar kendi hedefinden önce kesinleşir. Yalnız önceki isteklerin ölçülmüş hatası sonraki belirsizlik tahminlerine girebilir. Kaynak, lisans ve birim varsayımı için NOTICE.md dosyasına bakınız.
+
+## V0.9
+Önceki 1.686 isteğe ek olarak dört suffix dosyası 400'er istek içerir. Her istekte g alanındaki 29 blok yalnızca 20'şer blokluk geçmiş olarak sırayla okunur. speed, turn, path etiketleri karardan sonra açılır. İlk on hedef standart kıyastadır. Fazladan dört hedef uzun süreli görev analizi için ayrılmıştır. İkinci İDA için data/dm09 dosyalarında bulunan 173 istek ayrı deneydir. -1 değeri eksik ikincil sensör eşleşmesini gösterir. Birincil RMS hesaplamasında eksi değer yoktur.
+
+## V1.0
+
+Ana 3.286 görev ve geleceği görmeden seçim kuralı korunur. Yeni dört CANOE zaman aralığındaki 481 ek istek, data/blind10-*.npz dosyalarındadır. ix göreli blok, t göreli zaman, g üç eksen ortalamaları ve speed on adayın RMS hedeflerini içerir. Bu kayıtlar aynı teknenin daha sonraki zamanlarından gelir. Ayrı olarak training.validate10 modülüyle puanlanır. [Sınama planı](../docs/plan10.md) · [Kesitler](../docs/sources10.json)
