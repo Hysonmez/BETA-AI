@@ -32,7 +32,7 @@ IMX219 (1920×1080 Bayer) ─CSI─► VPAC ISP (Bayer→NV12, 2A)  ─► VPAC 
 | Kip | Ne yapar | Çekirdek kullanımı |
 |---|---|---|
 | **canlı** | Her kare tam olarak bir kez işlenir | Ardışık kareler sırayla C7x_1 / C7x_2'ye gider (çıkarım hızı ~2 kat) |
-| **hassas** | Kare %15 örtüşmeli 2×2 parçaya bölünür; her parça 960×544'te işlenir (küçük insanlar ~1,7 kat büyük görünür) | 4 parça → her çekirdeğe 2 (gecikme ~yarıya iner) |
+| **hassas** | Kare %15 örtüşmeli 2×2 parçaya bölünür; her parça 960×544'te işlenir (küçük insanlar ~1,7 kat büyük görünür) | Jüri değerlendirmesinde 4 parça → her çekirdeğe 2 (gecikme ~yarıya iner); canlı uygulamada her çekirdek ayrı kareyi işler (kare düzeyinde boru hattı, verim daha yüksek) |
 | **hibrit** (isteğe bağlı; A53 yükü yüksek, kartta 4 FPS) | C7x_1 her kareyi tam işler; C7x_2 her karede 2×2 parçalardan birini sırayla tarar; parça sonuçları 0,5 sn tutulup tam kare sonuçlarıyla birleşir | Canlı hız korunur, küçük nesne taraması arka planda sürer |
 
 **Takip ve benzersiz sayım** (`src/takip.py`, `src/kamera_hareketi.py`). Drone görüntüsünde insanlar 8–20 pikseldir. Bu boyutta 3 piksellik bir kayma bile iki kare arasındaki IoU'yu 0,3'ün altına düşürür; yalnız IoU ile eşleyen bir takipçi aynı kişiye yeni kimlik verir ve sayım şişer. İki önlem alındı:
@@ -87,7 +87,9 @@ source /opt/t3-edgeai-env
 python3 takimlar/digivision-ai/src/canli.py --kaynak imx219 \
   --model takimlar/digivision-ai/model/yolox_s_lite_960.onnx \
   --artifacts takimlar/digivision-ai/model/artifacts
-# USB kamera: --kaynak /dev/video2 | video dosyası: --kaynak deneme.mp4 | --kip canli (varsayılan) / hassas / hibrit
+# USB kamera: --kaynak /dev/video2 | video dosyası: --kaynak deneme.mp4 (kısa klipte --bellek: kareler önceden
+# çözülür, A53'te yazılım H.264 çözme tespitle yarışmaz) | --kip canli (varsayılan) / hassas / hibrit
+# --cizim tespit (varsayılan: her karenin tüm tespitleri + iz no) / iz (yalnız onaylı izler)
 # Kapatmak için Ctrl+C ya da SIGTERM (kill -9 kullanmayın: hızlandırıcı iletişimi yarıda kalır)
 ```
 
@@ -122,7 +124,7 @@ Doğruluk (teslim modeli, FP32, bilgisayarda; köşeli parantez: görüntü düz
 | Kesinlik / duyarlılık (güven 0,25) | | 0,820 / 0,816 | |
 | **Kartta jüri betiği** (TIDL INT8, iki C7x): mAP@0.5 | **0,712** | **0,796** | |
 | Kartta jüri betiği: insan / taşıt AP@0.5 | | 0,643 / 0,949 | |
-| Kartta FPS, gecikme ort. / p95 (ms) | **15,6**, 64,3 / 104,1 | 6,5, 153,5 / – | 2,3 (430 ms) |
+| Kartta FPS, gecikme ort. / p95 (ms) | **16,7**, 59,8 / 99,7 | 7,5, 133,1 / – | 2,3 (430 ms) |
 
 İki eğitim aşamasının test setinde karşılaştırması (eşleştirilmiş bootstrap, aynı yeniden örneklemler): ince ayar − ana model = hassas kipte −0,3 puan [−1,1, +0,5], canlı kipte +0,5 puan [−0,4, +1,6]; fark anlamlı değil. Doğrulama setinde ince ayar +1,2 puan önde olduğu için teslim modeli odur.
 
@@ -137,7 +139,20 @@ Doğruluk (teslim modeli, FP32, bilgisayarda; köşeli parantez: görüntü düz
 | Çok ölçekli (2×2 + 3×3), iki C7x | 430 ms |
 | Düşük gecikme kipi (`inference_mode=2`, tek kare iki C7x'e bölünür) | **27,2 ms** (aynı modelin tek C7x süresi 36,8 ms) |
 | `high_resolution_optimization=1` | 43,9 ms (36,8'e göre yavaş; kullanılmadı) |
-| Canlı uygulama (`src/canli.py`), 1080p MP4 kaynağı, iki C7x | canlı kip **9,1 FPS**, hibrit kip 4,0 FPS (darboğaz A53: video çözme, çizim, JPEG; kamerada ISP/ölçekleyici donanımdadır) |
+| Canlı uygulama (`src/canli.py`), 1080p kaynak, iki C7x | canlı kip **14,9 FPS**, hassas kip **7,1 FPS** (ilk sürüm: 9,1 / 3,9; ayrıntı aşağıda) |
+
+**Kartta hız iyileştirmesi (A53 darboğazı).** İlk kart kaydında hassas kip 3,9 FPS'te kaldı. Kartta aşama aşama ölçüp şu değişiklikleri yaptık; hepsinde tespit çıktısı bit düzeyinde aynı kaldı (jüri mAP'si 0,7962 değişmedi):
+
+| Değişiklik | Kartta etkisi |
+|---|---|
+| Kod çözmede nesnellik ön süzgeci (skor = nesnellik × sınıf olasılığı ≤ nesnellik; yalnız nesnelliği eşiği geçen çapalar çözülür) | kod çözme 11,8 → **1,0 ms**/geçiş |
+| Letterbox: küçültme doğrudan iş parçacığına özel dolgulu tuvale, HWC→CHW `cv2.split` ile | ön işleme 12,4 → 10,5 ms/kesit |
+| Kesit ön işleme boru hattı: bir kesit C7x'te çalışırken sıradakiler CPU'da hazırlanır | jüri hassas kip 6,5 → 7,5 FPS, canlı kip 15,6 → 16,7 FPS |
+| Canlı uygulamada hassas kip: iki C7x ayrı kareleri işler (önce her kare iki çekirdeği bekliyordu) | saf tespit verimi 7,0 → 9,5 kare/sn |
+| Kamera hareketi küçültmesi: 1080p'den doğrudan INTER_AREA yerine 2 kat doğrusal + gri + alan (gri düzeyde en çok 1 fark; takip deneyi sonuçları ±1 sayım) | 32,6 → **9,3 ms** |
+| Tespit, takip ve çizim/JPEG ayrı iş parçacıklarında (C7x işçisi CPU işini beklemez) | canlı uygulama hassas 5,9 → **7,1 FPS**, canlı 12,6 → **14,9 FPS** |
+
+Ekranda artık her karenin tüm tespitleri (skor ≥ 0,3) çizilir, onaylı bir izle eşleşenlere iz numarası yazılır. Önceden yalnız 3 karede doğrulanmış izler çiziliyordu; yeni görünen ya da hızlı hareket eden nesneler birkaç kare kutusuz kalıyordu. Kart üzerindeki çizim, jüri değerlendirmesindeki tespitlerle aynıdır.
 
 **Kartta bulunan ve düzeltilen hata: 16 bit ilk katman.** PC emülasyonunda ilk evrişimi de 16 bit yapmak INT8 kaybını 0,34'ten 0,06 puana indiriyordu. Kartta ise bu derlemenin çıktısı emülasyondan saptı (aynı giriş tensörü için kutu korelasyonu 0,66) ve jüri betiği mAP'yi 0,745 ölçtü. Yalnız tahmin katmanları 16 bit olan derlemede kart ile emülasyon birebir aynı çıktı verdi (korelasyon 1,000). Teslim modeli bu ayarla derlendi. Ders: nicemleme ayarları kartta, aynı tensörle emülasyona karşı doğrulanmalı.
 
