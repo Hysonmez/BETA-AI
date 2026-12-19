@@ -15,3 +15,8 @@ the repo):
    separate report-only manifest. Summary: `ozet_tablo_20261218.md`.
 6. `kaynak_skor.py`, `akis_olcum.py` — per-source window metrics and continuous outdoor alarm measurement
    (measurement only, never a tuning input).
+7. 20 Dec (three devices: dji + iphone + usbc): `salon20_hazirla.py <dir> <out>` runs steps 1-4 for one hall session
+   recorded by any number of devices (a frame is labelled only if ALL devices agree) and marks the last 180 s of
+   labelled drone as a test-only tail (`test_after_s` in labels.json, honoured by `manifest_yap.py`);
+   `arka_manifest.py <dir> <out> --test <place> [--val <place>]` turns drone-off background recordings
+   (`arka-<place>-<device>.*`) into per-device own-mic negatives split by place.

@@ -1,6 +1,6 @@
 # KulakNöbet — kısa teknik rapor
 
-Sürüm: 19 Aralık 2026 (ara sürüm) · Model `kn-20261219125238-s1234-a2` (2. aşama, `stage2_02`) · Bu rapordaki bütün
+Sürüm: 20 Aralık 2026 (ara sürüm) · Model `kn-20261219194702-s1234-a2` (2. aşama, `stage2b_01`) · Bu rapordaki bütün
 sayılar ölçülmüştür; ölçülmeyenler "bekliyor" olarak işaretlidir. Kart (T3-GEM-O1) henüz elimizde olmadığından
 doğruluk sayıları PC'de, INT8 için TI'nin TIDL host emülasyonuyla alınmıştır.
 
@@ -28,7 +28,7 @@ INT8, 200 gerçek kalibrasyon penceresi. Derleme günlüğünden:
 | C7x                     |                      23 |                       1 |
 | CPU                     |                       0 |                       x |
 -------------------------------------------------------------------------------
-[derle] fed 200 calibration frames in 542.1 s
+[derle] fed 200 calibration frames in 623.7 s
 [derle] subgraphs=1 offloaded=23 total=23 header={'subgraph_0_tidl_net.bin': '20250429'} exit=0
 ```
 
@@ -45,46 +45,50 @@ INT8, 200 gerçek kalibrasyon penceresi. Derleme günlüğünden:
 - **Bölümleme:** kayıt/grup bazında; salon kayıtları 60 s'lik zaman bloklarına ayrıldı ve bir bloğun iki cihazdaki
   kopyası daima aynı bölümde (sızıntı yok). Eşik yalnızca doğrulama kümesinde belirlenir (yanlış pozitif bütçesi %2,
   her doğrulama kaynağı ayrı ayrı sağlamalı) ve test kümelerinde ayarlanmaz.
-- **Eğitim:** 1. aşama `full_02` (yalnızca kamuya açık veri, kaynak dengeli), 2. aşama `stage2_02` (12 epok, kaynak
-  ve cihaz dengeli örnekleme, Freq-MixStyle p 0,6, sentetik cihaz tepkisi artırması p 0,5). Öznitelikler ve kart
-  üzerindeki grafik değişmedi.
+- **Eğitim:** 1. aşama `full_02` (yalnızca kamuya açık veri, kaynak dengeli). 2. aşama iki deneme, aynı veri:
+  `stage2_02` (12 epok, lr 3e-4, yığının %55'i kendi verimiz, Freq-MixStyle p 0,6, sentetik cihaz tepkisi p 0,5) ve
+  kurulu `stage2b_01` (en fazla 8 epok, lr 1e-4, yığının %67'si kamuya açık veri = tekrar; kendi mikrofon
+  pencerelerinin %60'ı FSD50K / DJI Flip / ITU arka planlarına −10…+20 dB SNR ile karıştırılır; epok seçimi bütün
+  doğrulama drone kaynaklarının ortalama duyarlılığıyla). Öznitelikler ve kart üzerindeki grafik değişmedi.
 
 ## 4. Sonuçlar
 Jüri test seti `test-seti/` (490 pencere: ITU ARIS 190, DJI Flip 160, açık hava 140 = cihaz başına 35 drone + 35
-arka plan; + 3 sürekli ITU klibi). "Önce" = 1. aşama `full_02` (FP32, t_on 0,659), "sonra" = `stage2_02` (INT8,
-TIDL emülasyonu, t_on 0,590). YP = arka plan pencerelerinde yanlış pozitif oranı.
+arka plan; + 3 sürekli ITU klibi). Hücre: F1 / duyarlılık / YP (arka plan pencerelerinde yanlış pozitif).
+`full_02` FP32 (t_on 0,659); `stage2_02` INT8 (t_on 0,590); `stage2b_01` INT8, kurulu (t_on 0,617).
 
-| Kaynak | F1 önce → sonra | Duyarlılık önce → sonra | YP önce → sonra |
+| Kaynak | full_02 | stage2_02 | **stage2b_01** |
 |---|---|---|---|
-| ITU ARIS (yayımlanmış temel çalışmayla karşılaştırma) | 0,994 → 0,960 | 0,989 → 0,922 | %0 → %0 |
-| DJI Flip | 0,795 → 0,735 | 0,800 → 0,763 | %21 → %31 |
-| Açık hava, DJI mikrofon | 0,000 → 0,714 | 0 → 0,857 | %0 → %54 |
-| Açık hava, iPhone | 0,000 → 0,683 | 0 → 0,800 | %0 → %54 |
-| **Tümü (başlık)** | 0,746 → **0,800** | 0,637 → 0,842 | %7 → %25 |
+| ITU ARIS (yayımlanmış temel çalışmayla karşılaştırma) | 0,994 / 0,989 / %0 | 0,960 / 0,922 / %0 | **0,977 / 0,956 / %0** |
+| DJI Flip | 0,795 / 0,800 / %21 | 0,735 / 0,763 / %31 | **0,750 / 0,713 / %19** |
+| Açık hava, DJI mikrofon | 0,000 / 0 / %0 | 0,714 / 0,857 / %54 | **0,720 / 0,771 / %37** |
+| Açık hava, iPhone | 0,000 / 0 / %0 | 0,683 / 0,800 / %54 | **0,758 / 0,714 / %17** |
+| **Tümü (başlık)** | 0,746 / 0,637 / %7 | 0,800 / 0,842 / %25 | **0,832 / 0,813 / %14** |
 
-Olay düzeyi (sürekli klipler): 3/3 tespit, 0 yanlış alarm, ortalama tespit gecikmesi 1,28 s. TIDL etkin,
-yapılandırma uyumlu. Uzak menzil dilimi (başlığa dahil değil, cihaz başına 6 pencere): 2. aşama DJI 6/6, iPhone 0/6.
-Salon doğrulaması (iki cihaz): duyarlılık 1,00, YP %0 → açık havada 0,80–0,86 / %54.
+Kurulu model: kesinlik 0,852, dengeli doğruluk 0,838, ROC AUC 0,917. Olay düzeyi (sürekli klipler): 3/3 tespit, 0
+yanlış alarm, ortalama tespit gecikmesi 1,36 s. TIDL etkin, yapılandırma uyumlu. Uzak menzil dilimi (başlığa dahil
+değil, cihaz başına 6 pencere, FP32): DJI 6/6, iPhone 1/6. Salon doğrulaması (iki cihaz): duyarlılık 1,00, YP %0.
 
-**FP32 ↔ INT8:** derleme kapısı (ITU ARIS test bölümü, 501 pencere) F1 0,9826 / 0,9797 (fark 0,30 puan ≤ 2),
-logit kosinüs 0,9993, karar uyumu %99,6 → geçti. Jüri setinde kaynak başına F1 farkı ≤ 1,4 puan; açık hava arka
-planında YP FP32 %46 / INT8 %54 (pencereler eşiğe yakın).
+**FP32 ↔ INT8:** derleme kapısı (ITU ARIS test bölümü, 501 pencere) F1 0,9782 / 0,9782 (fark 0,00 puan ≤ 2),
+logit kosinüs 0,9994, karar uyumu %99,6 → geçti. Jüri setinde tüm set F1 FP32 0,835 / INT8 0,832.
 
 **Sürekli açık hava ölçümü** (`training/etiket/akis_olcum.py`, FP32, gerçek alarm mantığı; ayar girdisi değil):
-drone kapalı 6 dk'da 2. aşama zamanın %63–67'sinde alarmda (saatte 180–210 alarm), uçuşlarda drone süresinin
-%60–100'ünde alarm; 1. aşama uçuşlarda hiç alarm vermedi, drone kapalıyken ≤ %3.
+drone kapalı 6 dk'da kurulu model zamanın %53'ünde (DJI) / %41'inde (iPhone) alarmda (stage2_02: %67 / %63;
+full_02: ≤ %3, ama uçuşlarda hiç alarm yok); uçuşlarda drone süresinin %69–100'ünde alarm.
 
 ## 5. Bulgular ve dürüst değerlendirme
 - **Sıfır atış başarısızlığı.** Yalnızca kamuya açık veriyle eğitilen model (`full_02`) bizim drone'umuzu (DJI Mini
-  5 Pro) iki mikrofonda da tanımadı: salon ve açık hava uçuşlarında drone olasılığı 0,1–0,3; açık hava test
-  pencerelerinde 70 drone penceresinden 0'ı. Kazanç sorunu değil (+30 dB'de de aynı). 2. aşama bunu düzeltti
-  (açık havada duyarlılık 0,77).
-- **Ama açık havada yanlış alarm çok yüksek.** 2. aşama modeli, bilerek drone kapalı kaydedilen açık hava
-  bölümünde (6 dk, iki cihaz) zamanın %63–67'sinde alarm durumunda (saatte 180–210 alarm; ölçüm, ayar girdisi
-  değil). Olası neden: eğitimdeki tek kendi-mikrofon arka planı sessiz kapalı salondu; açık havanın rüzgâr/trafik
-  sesleri bu mikrofonlarla hiç "arka plan" olarak görülmedi. Salon doğrulamasındaki %0 yanlış pozitif / %100
-  duyarlılık aynı oturumların komşu bloklarından geldiği için genellemenin kanıtı değildir.
-- **Kamuya açık kaynaklarda bedel.** ITU ARIS F1 0,994 → 0,960, DJI Flip 0,795 → 0,735 (FP32, test-seti).
+  5 Pro) iki mikrofonda da tanımadı: drone olasılığı 0,1–0,3; açık hava test pencerelerinde 70 drone penceresinden
+  0'ı. Kazanç sorunu değil (+30 dB'de de aynı).
+- **İlk 2. aşama (stage2_02): unutma + kısayol.** Açık hava duyarlılığı 0,83'e çıktı, ama ITU ARIS 0,994 → 0,960,
+  DJI Flip YP %21 → %31 ve açık hava arka planında YP %54. Koddaki nedenler: yığının çoğu kendi verimizdi ve
+  öğrenme oranı yüksekti (unutma); kendi mikrofon pencerelerimiz gerçek gürültüyle nadiren, çoğunlukla sessiz
+  salonla karıştırılıyordu ("bizim mikrofon + sessiz değil = drone" kısayolu). Kaynak içi 50/50 denge ve geniş
+  doğrulamada kaynak bazlı eşik zaten vardı; sorun bunlar değildi.
+- **stage2b_01 (kurulu):** tekrar + düşük öğrenme oranı + kendi pencerelerimizi kamuya açık gürültüye karıştırma.
+  Aynı veriyle açık hava YP %54 → %37 / %17, ITU ve DJI Flip kısmen geri geldi; açık hava duyarlılığı 0,83 → 0,74.
+- **Hâlâ çözülmedi.** Açık havada drone yokken zamanın %41–53'ünde alarm: hedefin (%2) çok üstünde. Doğrulamada
+  kendi mikrofonlarımızla açık hava arka planı yok, bu yüzden hata doğrulamada görünmüyor; eşik teste bakılarak
+  değiştirilmedi, tek yapılandırma denendi.
 - **Mekân kısayolu (önceki bulgu).** full_01'de DJI Flip arka planının %50'si yanlış pozitifti (pervane harmoniği
   olmayan trafik/rüzgâr); kaynak dengeli örnekleme ve kaynağa duyarlı eşikle full_02'de %15,5'e indi.
 - **Açık hava testi kısa ve korelasyonlu.** Cihaz başına 35 drone + 35 arka plan penceresi; iki cihaz aynı oturumu
@@ -95,7 +99,8 @@ Tek drone modeli (DJI Mini 5 Pro); kendi eğitim verimiz yalnızca kapalı salon
 testi kısa (tek oturum); açık havada yüksek yanlış alarm; uzak menzil dilimi yalnızca 6 s. Hukuki not: kapalı
 alandaki uçuşlar SHT-İHA 2026 Madde 2(2)(b) kapsamında yapılmıştır. Ocak finali için fikirler: açık hava drone
 kapalı kayıtlarını (iki cihaz) eğitime eklemek, kayan ortalama / kepstral ortalama normalizasyonu (TIDL yeniden
-doğrulamasıyla).
+doğrulamasıyla). Sıradaki adım (3. aşama): test mekânından farklı yerlerde drone kapalı arka plan kayıtları, cihaz
+başına ayrı kaynak; bir mekân yalnızca doğrulama, bir mekân yalnızca test.
 
 ## 7. Bekleyen ölçümler
 Kart üzerinde: pencere başına gecikme (öznitelik / model / uçtan uca, ortalama-p95-p99), TIDL ve yalnız CPU

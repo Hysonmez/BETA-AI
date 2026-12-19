@@ -44,3 +44,24 @@ def test_source_groups():
     assert not egit.kendi_mic("dji_flip")
     assert egit.sadece_test("acikhava_iphone") and egit.sadece_test("acikhava_dji") and egit.sadece_test("hall_b")
     assert not egit.sadece_test("icsalon_dji")
+
+
+def test_kendi_gurultu_genel_arka_plana_karisir():
+    """Stage 2b: our-mic windows (both labels) are mixed into PUBLIC backgrounds; public clips are untouched."""
+    rng = np.random.default_rng(3)
+    sr = egit.ozellik.SR
+
+    def klip(kaynak, etiket, genlik):
+        ses = (rng.standard_normal(3 * sr) * genlik * 32767).astype(np.int16)
+        return egit.Klip(ses, etiket, "train", kaynak + str(etiket), kaynak, kaynak + ".wav")
+
+    kd, ka = klip("icsalon_dji", 1, 0.05), klip("icsalon_dji", 0, 0.001)
+    gd, ga = klip("itu_aris", 1, 0.05), klip("fsd50k", 0, 0.05)
+    kume = egit.EgitimKumesi(egit.Havuz([kd, gd]), egit.Havuz([ka, ga]), None, 10, 1, artirma=True,
+                             genel_arka=egit.Havuz([ga]), kendi_gurultu=1.0)
+    x = egit.kirp(rng, egit.f32(ka))
+    g = kume.genel_gurultu(rng, x, ka)
+    assert g is not None and g.shape == x.shape and egit.rms(g) > 1.2 * egit.rms(x)   # noise was added
+    assert kume.genel_gurultu(rng, egit.kirp(rng, egit.f32(gd)), gd) is None          # public clip: rule not applied
+    kume.kendi_gurultu = 0.0
+    assert kume.genel_gurultu(rng, x, ka) is None                                     # 0 = old behaviour

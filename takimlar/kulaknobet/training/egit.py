@@ -42,7 +42,7 @@ KENDI_MIC_KAYNAKLARI = {"own", "own_bg", "own_rerecord", "hall_a"}
 SADECE_TEST_KAYNAKLARI = {"hall_b"}
 # 18 Dec two-device sessions: source = <place>_<device>, e.g. icsalon_iphone / icsalon_dji (one source per device, so
 # --kaynak-denge balances per source AND per device). acikhava_* (outdoor) is test-only, never training/threshold.
-KENDI_MIC_ONEKLERI = ("icsalon_",)
+KENDI_MIC_ONEKLERI = ("icsalon_", "arka_")     # arka_<device>: stage-3 drone-off backgrounds (own mics)
 SADECE_TEST_ONEKLERI = ("acikhava",)
 
 
@@ -261,10 +261,15 @@ class EgitimKumesi(Dataset):
 
     def __init__(self, drone: Havuz, arka: Havuz, norm, n_ornek: int, tohum: int, artirma: bool = True,
                  kendi_arka: Havuz | None = None, kendi_karisim: float = 0.0, denge: dict | None = None,
-                 cihaz_aug: float = 0.0):
+                 cihaz_aug: float = 0.0, genel_arka: Havuz | None = None, kendi_gurultu: float = 0.0):
         self.drone, self.arka, self.norm, self.n, self.tohum, self.artirma = drone, arka, norm, n_ornek, tohum, artirma
         self.cihaz_aug = cihaz_aug        # prob. of the stronger device-response augmentation (0 = old behaviour)
         self.kendi_arka, self.kendi_karisim = kendi_arka, kendi_karisim   # our-mic backgrounds for noise mixing
+        # stage 2b: with probability kendi_gurultu an OUR-mic clip (drone AND background) is mixed into a PUBLIC
+        # background (FSD50K / DJI Flip / ITU) at SNR -10..+20 dB. Our only own-mic negatives are a quiet hall, so
+        # without this the model can learn "our mic + not silent = drone"; here our mic + loud real noise is seen
+        # with both labels, and only the propeller comb separates them. 0 = old behaviour (RNG stream unchanged).
+        self.genel_arka, self.kendi_gurultu = genel_arka, kendi_gurultu
         self.epok = 0
         # per-source balance (--kaynak-denge): choose the SOURCE first (weights = denge), then 50/50 drone/background
         # inside every source that has both labels (background-only sources give background). A source/site/mic can
@@ -316,6 +321,13 @@ class EgitimKumesi(Dataset):
     def __len__(self):
         return self.n
 
+    def genel_gurultu(self, rng, x: np.ndarray, klip) -> np.ndarray | None:
+        """Our-mic window mixed into a public background (see __init__), or None when the rule does not apply."""
+        if not (self.artirma and self.kendi_gurultu > 0 and self.genel_arka is not None and klip is not None
+                and kendi_mic(klip.kaynak) and len(x) == W and rng.random() < self.kendi_gurultu):
+            return None
+        return snr_karistir(rng, x, arka_plan_penceresi(rng, self.genel_arka), rng.uniform(-10, 20))
+
     def pencere(self, rng) -> tuple[np.ndarray, int]:
         etiket, klip = self.etiket_ve_klip(rng)
         if etiket:
@@ -324,13 +336,19 @@ class EgitimKumesi(Dataset):
             if self.artirma and rng.random() < 0.3:
                 x = perde_kaydir(rng, x)
             x = x[:W]
-            if len(x) < W:
+            g = self.genel_gurultu(rng, x, klip)
+            if g is not None:
+                x = g
+            elif len(x) < W:
                 x = yerlestir(rng, x, self.karisim_yatagi(rng))
             elif self.artirma and rng.random() < 0.5:
                 x = snr_karistir(rng, x, self.karisim_yatagi(rng), rng.uniform(-10, 20))
         else:
             x = kirp(rng, f32(klip)) if klip is not None else arka_plan_penceresi(rng, self.arka)
-            if self.artirma and rng.random() < 0.3:
+            g = self.genel_gurultu(rng, x, klip)
+            if g is not None:
+                x = g
+            elif self.artirma and rng.random() < 0.3:
                 x = x + self.karisim_yatagi(rng) * rng.uniform(0.1, 1.0)
         if self.artirma:
             x = x * 10 ** (rng.uniform(-12, 12) / 20.0)
@@ -444,6 +462,15 @@ def main() -> int:
                     help="probability of the stronger synthetic device-response augmentation (0 = off, e.g. 0.5)")
     ap.add_argument("--kendi-karisim", type=float, default=0.5,
                     help="probability that the SNR-mixing background comes from our mic (if such clips exist)")
+    ap.add_argument("--kendi-gurultu", type=float, default=0.0,
+                    help="probability that an our-mic training window (drone or background) is mixed into a PUBLIC "
+                         "background at SNR -10..+20 dB (needs --kaynak-denge for the background side)")
+    ap.add_argument("--secim", choices=("f1", "makro"), default="f1",
+                    help="model selection on val: f1 = pooled F1 at the budget threshold; makro = mean recall over "
+                         "ALL val drone sources at the threshold that keeps every background source within budget "
+                         "(forgetting a public source costs as much as missing our own drone)")
+    ap.add_argument("--sabir", type=int, default=0, help="early stopping: epochs without a better val score (0 = off)")
+    ap.add_argument("--dondur", type=int, default=0, help="freeze the first N CNN stages (weights + BN statistics)")
     args = ap.parse_args()
 
     args.cikis.mkdir(parents=True, exist_ok=True)
@@ -502,11 +529,17 @@ def main() -> int:
             raise ValueError("--kaynak-denge takes plain per-source weights (label balance is fixed at 50/50 per source)")
         denge = {s: ek_agirlik.get(s, 1.0) for s in {k.kaynak for k in tr}}
     kendi_arka = [k for k in tr_a if kendi_mic(k.kaynak)]
+    genel_arka = [k for k in tr_a if not kendi_mic(k.kaynak)]
     log(f"[veri] stage {args.asama}; source weights drone {drone_agirlik} background {arka_agirlik}; "
         f"our-mic backgrounds for mixing: {len(kendi_arka)} clips (p={args.kendi_karisim})")
     kume = EgitimKumesi(Havuz(tr_d, drone_agirlik, args.klip_tavan_s), Havuz(tr_a, arka_agirlik, args.klip_tavan_s), None,
                         args.ornek_epok, args.tohum, kendi_arka=Havuz(kendi_arka, None, args.klip_tavan_s) if kendi_arka else None,
-                        kendi_karisim=args.kendi_karisim, denge=denge, cihaz_aug=args.cihaz_aug)
+                        kendi_karisim=args.kendi_karisim, denge=denge, cihaz_aug=args.cihaz_aug,
+                        genel_arka=Havuz(genel_arka, arka_agirlik, args.klip_tavan_s) if genel_arka else None,
+                        kendi_gurultu=args.kendi_gurultu)
+    if args.kendi_gurultu > 0:
+        log(f"[artirma] our-mic windows mixed into public backgrounds p={args.kendi_gurultu} "
+            f"({len(genel_arka)} clips from {sorted({k.kaynak for k in genel_arka})})")
     log(f"[artirma] freq-mixstyle p={args.freq_mixstyle} alfa={args.mixstyle_alfa}; device-response aug p={args.cihaz_aug}")
     log(f"[veri] sampling {'per-source balanced' if denge else 'label-first'}; clip cap {args.klip_tavan_s} s; "
         f"expected training share per source:label {kume.etiket_paylari()}")
@@ -552,7 +585,14 @@ def main() -> int:
     if args.asama == 2 and ckpt is None:
         model.load_state_dict(torch.load(args.baslangic / "model.pt", map_location=cihaz, weights_only=True))
     log(f"[model] params {parametre_sayisi(model)}")
-    opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.wd)
+    donuk = list(model.govde[:args.dondur]) if args.dondur > 0 else []
+    for asama in donuk:
+        for prm in asama.parameters():
+            prm.requires_grad_(False)
+    if donuk:
+        log(f"[model] frozen: first {len(donuk)} stage(s), trainable params "
+            f"{sum(q.numel() for q in model.parameters() if q.requires_grad)}")
+    opt = torch.optim.AdamW([q for q in model.parameters() if q.requires_grad], lr=args.lr, weight_decay=args.wd)
     adim_epok = math.ceil(args.ornek_epok / args.batch)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=args.epok * adim_epok)
     yukleyici = DataLoader(kume, batch_size=args.batch, shuffle=False, num_workers=args.isci,
@@ -570,6 +610,8 @@ def main() -> int:
     for epok in range(bas_epok, args.epok):
         kume.epok = epok
         model.train()
+        for asama in donuk:
+            asama.eval()               # frozen stages keep their BatchNorm running statistics
         t0, kayip_top, n = time.time(), 0.0, 0
         for xb, yb in yukleyici:
             xb, yb = xb.to(cihaz, non_blocking=True), yb.to(cihaz)
@@ -592,15 +634,17 @@ def main() -> int:
         esik = esik_bul(yv, pv)
         m = ozet_metrikler(yv, pv, esik)
         vk = kaynak_raporu(yv, pv, kv, esik)
+        makro = float(np.mean([v["duyarlilik"] for v in vk.values() if v["duyarlilik"] is not None]))
         satir = {"epok": epok, "kayip": kayip_top / max(n, 1), "val_f1_butce": m["f1"], "val_esik": esik,
                  "val_fpr": m["yanlis_pozitif_orani"], "val_duyarlilik": m["duyarlilik"], "val_auc": m["roc_auc"],
-                 "sure_s": round(time.time() - t0, 1),
+                 "val_makro_duyarlilik": makro, "sure_s": round(time.time() - t0, 1),
                  # source-level check: per val source [FPR, recall] at this epoch's threshold
                  "val_kaynak": {k: [v["fpr"], v["duyarlilik"]] for k, v in vk.items()}}
         gecmis.append(satir)
         log("[epok] " + json.dumps({k: (round(v, 4) if isinstance(v, float) else v) for k, v in satir.items()}))
-        if (m["f1"], m["roc_auc"]) > en_iyi:
-            en_iyi = (m["f1"], m["roc_auc"])
+        puan = (makro, m["roc_auc"]) if args.secim == "makro" else (m["f1"], m["roc_auc"])
+        if puan > en_iyi:
+            en_iyi = puan
             en_iyi_durum = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
             en_iyi_epok = epok
         gecici = ckpt_yolu.with_suffix(".tmp")
@@ -609,6 +653,9 @@ def main() -> int:
                     "gecmis": gecmis, "en_iyi": list(en_iyi), "en_iyi_durum": en_iyi_durum,
                     "en_iyi_epok": en_iyi_epok, "args": vars(args)}, gecici)
         gecici.replace(ckpt_yolu)      # atomic: a disconnect never leaves a half-written checkpoint
+        if args.sabir > 0 and epok - en_iyi_epok >= args.sabir:
+            log(f"[erken] no better val score for {args.sabir} epochs (best epoch {en_iyi_epok}); stopping")
+            break
 
     model.load_state_dict(en_iyi_durum)
     torch.save(en_iyi_durum, args.cikis / "model.pt")

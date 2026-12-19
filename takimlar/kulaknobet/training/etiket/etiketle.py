@@ -6,7 +6,11 @@ iPhone mapped with the measured offset (hizala.py). A frame is labelled only if 
 disagreeing frames and Silero-VAD speech (either device) are dropped; manifest_yap.py then drops +-3 s around every
 band edge and every drop interval. full_01/02 scores are NOT used here (plotted only, as a secondary hint).
 
-usage: python etiketle.py <analiz_dir> <out labels.json> <out plot_labels.json>
+20 Dec: any number of devices (e.g. dji + iphone + usbc): a frame is labelled only if ALL devices agree. Sessions can
+come from a JSON file {"<session>": {"place": "...", "files": {"<dev>": ["<analiz name>", offset_s], ...}}}; the
+device with offset 0 is the reference clock.
+
+usage: python etiketle.py <analiz_dir> <out labels.json> <out plot_labels.json> [sessions.json]
 """
 import json
 import sys
@@ -58,7 +62,8 @@ def kosular(maske, t):
 def main():
     d, out, out_plot = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
     labels, plot, ozet = {"sessions": {}}, {}, {}
-    for ses, s in OTURUMLAR.items():
+    oturumlar = json.loads(Path(sys.argv[4]).read_text(encoding="utf-8")) if len(sys.argv) > 4 else OTURUMLAR
+    for ses, s in oturumlar.items():
         durum, konus, sure = {}, [], {}
         for dev, (ad, off) in s["files"].items():
             z = np.load(d / f"{ad}.npz")
@@ -75,13 +80,15 @@ def main():
             i = np.clip(((t + off) / HOP).round().astype(int), 0, len(hs) - 1)
             v = hs[i]
             lab[dev] = np.where(v >= ON_DB, 1, np.where(v <= OFF_DB, 0, -1))
-        a, b = lab["dji"], lab["iphone"]
-        drone = (a == 1) & (b == 1)
-        arka = (a == 0) & (b == 0)
+        M = np.stack(list(lab.values()))                     # devices x frames
+        belli = (M >= 0).all(0)
+        drone = (M == 1).all(0)
+        arka = (M == 0).all(0)
+        farkli = belli & (M.max(0) != M.min(0))
         bands = [[round(x, 1), round(y, 1), "drone"] for x, y in kosular(drone, t) if y - x >= MIN_BAND]
         bands += [[round(x, 1), round(y, 1), "arka"] for x, y in kosular(arka, t) if y - x >= MIN_BAND]
         bands.sort()
-        ayrisma = kosular(((a != b) & (a >= 0) & (b >= 0)), t)
+        ayrisma = kosular(farkli, t)
         drop = [[round(x, 2), round(y, 2), "konusma"] for x, y in konus]
         drop += [[round(x, 1), round(y, 1), "ayrisma"] for x, y in ayrisma]
         labels["sessions"][ses] = {"place": s["place"],
@@ -91,10 +98,10 @@ def main():
             plot[ad] = {"offset_s": off, "bands": [[x, y, k] for x, y, k in bands] +
                         [[x, y, "konusma" if k == "konusma" else "drop"] for x, y, k in drop]}
         ozet[ses] = {"agree_drone_min": round(drone.sum() * HOP / 60, 2), "agree_bg_min": round(arka.sum() * HOP / 60, 2),
-                     "disagree_min": round(((a != b) & (a >= 0) & (b >= 0)).sum() * HOP / 60, 2),
-                     "uncertain_min": round(((a < 0) | (b < 0)).sum() * HOP / 60, 2),
+                     "disagree_min": round(farkli.sum() * HOP / 60, 2),
+                     "uncertain_min": round((~belli).sum() * HOP / 60, 2),
                      "speech_segments": len(konus), "speech_s": round(sum(y - x for x, y in konus), 1),
-                     "dji_on_frac": round(float((a == 1).mean()), 3), "iphone_on_frac": round(float((b == 1).mean()), 3)}
+                     **{f"{dev}_on_frac": round(float((v == 1).mean()), 3) for dev, v in lab.items()}}
     out.write_text(json.dumps(labels, indent=1), encoding="utf-8")
     out_plot.write_text(json.dumps(plot, indent=1), encoding="utf-8")
     print(json.dumps(ozet, indent=1))

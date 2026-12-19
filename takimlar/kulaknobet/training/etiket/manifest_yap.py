@@ -10,6 +10,9 @@ device time = reference time + offset_s. Rules (user, 19 Dec): drop +-GUARD s ar
 interval; time blocks of BLOK s in the reference clock are shared by both devices (same group, same split).
 icsalon -> train/val by block (every VAL_MOD-th block -> val); acikhava -> test only. Source = <place>_<device>.
 
+20 Dec: optional per-session "test_after_s": T (reference clock) -> everything after T is TEST ONLY for every device
+(held-out tail of the flight; +-GUARD around T is dropped), whatever the place.
+
 usage: python manifest_yap.py labels.json <analiz_dir> <out_dir>
 """
 import csv
@@ -56,6 +59,9 @@ def main():
     for ses_ad, s in lab["sessions"].items():
         place = s["place"]
         drop = [(a - GUARD, b + GUARD) for a, b, *_ in s.get("drop", [])]
+        test_sonra = s.get("test_after_s")
+        if test_sonra is not None:
+            drop.append((test_sonra - GUARD, test_sonra + GUARD))
         for a, b, k in s["bands"]:
             ozet[(place, "labelled_" + k)] += b - a
         for dev, fi in s["files"].items():
@@ -86,7 +92,8 @@ def main():
                         i0, i1 = int(round((c0 + off) * sr)), int(round((c1 + off) * sr))
                         if i0 < 0 or i1 > len(x):
                             continue
-                        split = "test" if place == "acikhava" else ("val" if blk % VAL_MOD == VAL_KALAN else "train")
+                        split = "test" if place == "acikhava" or (test_sonra is not None and c0 >= test_sonra) \
+                            else ("val" if blk % VAL_MOD == VAL_KALAN else "train")
                         grup = f"{ses_ad}_b{blk:03d}"
                         rel = f"audio/{src}/{grup}_{ETIKET[k]}_{int(c0 * 10):06d}.wav"
                         (out / rel).parent.mkdir(parents=True, exist_ok=True)
