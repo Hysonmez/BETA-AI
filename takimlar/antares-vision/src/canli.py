@@ -75,7 +75,7 @@ class SonKare:
         if kaynak.startswith("http"):
             self.akis = Mjpeg(kaynak)
         elif kaynak.startswith("rtsp"):     # FFmpeg ve TCP: kayıp paketten bozulan kare olmaz
-            os.environ.setdefault("OPENCV_FFMPEG_CAPTURE_OPTIONS", "rtsp_transport;tcp")
+            os.environ.setdefault("OPENCV_FFMPEG_CAPTURE_OPTIONS", "rtsp_transport;tcp|fflags;nobuffer|flags;low_delay")
             self.akis = cv2.VideoCapture(kaynak, cv2.CAP_FFMPEG)
         else:
             self.akis = cv2.VideoCapture(kaynak)
