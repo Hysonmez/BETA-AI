@@ -1,0 +1,242 @@
+{
+  "A1": {
+    "net": {
+      "total": 257,
+      "read": 0,
+      "near": 0,
+      "limits": 0,
+      "first_limit": null
+    },
+    "off": {
+      "total": 257,
+      "read": 0,
+      "near": 0,
+      "limits": 0,
+      "first_limit": null
+    },
+    "neutral": {
+      "total": 257,
+      "read": 0,
+      "near": 0,
+      "limits": 0,
+      "first_limit": null
+    },
+    "past": {
+      "total": 257,
+      "read": 0,
+      "near": 0,
+      "limits": 0,
+      "first_limit": null
+    }
+  },
+  "A2": {
+    "net": {
+      "total": 501,
+      "read": 444,
+      "near": 1,
+      "limits": 12,
+      "first_limit": 77.6
+    },
+    "off": {
+      "total": 501,
+      "read": 441,
+      "near": 1,
+      "limits": 15,
+      "first_limit": 77.6
+    },
+    "neutral": {
+      "total": 501,
+      "read": 443,
+      "near": 1,
+      "limits": 13,
+      "first_limit": 77.2
+    },
+    "past": {
+      "total": 501,
+      "read": 443,
+      "near": 2,
+      "limits": 12,
+      "first_limit": 77.4
+    }
+  },
+  "A3": {
+    "net": {
+      "total": 446,
+      "read": 363,
+      "near": 1,
+      "limits": 1,
+      "first_limit": 63.8
+    },
+    "off": {
+      "total": 446,
+      "read": 355,
+      "near": 1,
+      "limits": 2,
+      "first_limit": 66.6
+    },
+    "neutral": {
+      "total": 446,
+      "read": 362,
+      "near": 1,
+      "limits": 1,
+      "first_limit": 62.2
+    },
+    "past": {
+      "total": 446,
+      "read": 358,
+      "near": 1,
+      "limits": 2,
+      "first_limit": 66.8
+    }
+  },
+  "V1": {
+    "net": {
+      "total": 118,
+      "read": 0,
+      "near": 0,
+      "limits": 0,
+      "first_limit": null
+    },
+    "off": {
+      "total": 118,
+      "read": 0,
+      "near": 0,
+      "limits": 0,
+      "first_limit": null
+    },
+    "neutral": {
+      "total": 118,
+      "read": 0,
+      "near": 0,
+      "limits": 0,
+      "first_limit": null
+    },
+    "past": {
+      "total": 118,
+      "read": 0,
+      "near": 0,
+      "limits": 0,
+      "first_limit": null
+    }
+  },
+  "V2": {
+    "net": {
+      "total": 375,
+      "read": 349,
+      "near": 3,
+      "limits": 2,
+      "first_limit": 64.2
+    },
+    "off": {
+      "total": 375,
+      "read": 341,
+      "near": 3,
+      "limits": 6,
+      "first_limit": 64.2
+    },
+    "neutral": {
+      "total": 375,
+      "read": 350,
+      "near": 3,
+      "limits": 2,
+      "first_limit": 64.2
+    },
+    "past": {
+      "total": 375,
+      "read": 342,
+      "near": 3,
+      "limits": 6,
+      "first_limit": 64.2
+    }
+  },
+  "V3": {
+    "net": {
+      "total": 356,
+      "read": 332,
+      "near": 2,
+      "limits": 0,
+      "first_limit": null
+    },
+    "off": {
+      "total": 356,
+      "read": 332,
+      "near": 2,
+      "limits": 0,
+      "first_limit": null
+    },
+    "neutral": {
+      "total": 356,
+      "read": 333,
+      "near": 2,
+      "limits": 0,
+      "first_limit": null
+    },
+    "past": {
+      "total": 356,
+      "read": 332,
+      "near": 2,
+      "limits": 0,
+      "first_limit": null
+    }
+  },
+  "B1": {
+    "net": {
+      "total": 303,
+      "read": 299,
+      "near": 1,
+      "limits": 1,
+      "first_limit": 58.4
+    },
+    "off": {
+      "total": 303,
+      "read": 299,
+      "near": 1,
+      "limits": 1,
+      "first_limit": 59.0
+    },
+    "neutral": {
+      "total": 303,
+      "read": 299,
+      "near": 1,
+      "limits": 1,
+      "first_limit": 58.4
+    },
+    "past": {
+      "total": 303,
+      "read": 299,
+      "near": 1,
+      "limits": 1,
+      "first_limit": 58.6
+    }
+  },
+  "B2": {
+    "net": {
+      "total": 188,
+      "read": 185,
+      "near": 1,
+      "limits": 1,
+      "first_limit": 36.4
+    },
+    "off": {
+      "total": 188,
+      "read": 185,
+      "near": 1,
+      "limits": 1,
+      "first_limit": 36.8
+    },
+    "neutral": {
+      "total": 188,
+      "read": 185,
+      "near": 1,
+      "limits": 1,
+      "first_limit": 36.8
+    },
+    "past": {
+      "total": 188,
+      "read": 185,
+      "near": 1,
+      "limits": 1,
+      "first_limit": 36.6
+    }
+  }
+}

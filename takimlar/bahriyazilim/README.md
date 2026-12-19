@@ -4,7 +4,17 @@
 
 **Sintinedeki su yükselirken ne kadar önce haber verebiliriz?** AQUA, sabit kamera görüntüsündeki su çizgisini izler. Seviye, yükselme hızı ve hız korunursa deney eşiğine kalan süreyi gösterir.
 
-Kontrollü üç dolumda ilk ön uyarı, cetveldeki yaklaşık geçişten **7–15,2 saniye önce** geldi. Bunlar geliştirme gözlemleridir. Açık pakette yedi yapay dizi ve ayrıca tek bir gerçek dolumun anonim kesiti bulunur. Gerçek ortamda güvenilirlik henüz doğrulanmadı.
+Kontrollü üç dolumda ilk ön uyarı, cetveldeki yaklaşık geçişten **7–15,2 saniye önce** geldi. Bunlar geliştirme gözlemleridir. Ana ölçüm setinde yedi yapay dizi var. Ayrıca tek gerçek dolumun anonim kesitini ve yeni senaryo üreticisini paylaşıyoruz. Gerçek ortamda güvenilirlik henüz doğrulanmadı.
+
+## [30 dakika yanlış alarm testi ve ağın katkısı](docs/v74/README.md)
+
+O1-11 üzerinde 30 dakika boyunca eşiği aşmayan 9.000 yapay kareyi gerçek zamanlı işledik. **0 yanlış kesin alarm, 0 sanal pompa başlangıcı ve 1 karşılıksız ön uyarı** gözledik. Uyarı 14,2 sn açık kaldı. Ayrı 60 çift yapay senaryoda TIDL8 ile 60 geçişin tamamını yakaladık. Eşik altındaki 60 duruşun hepsinde ön uyarı verildi, hiçbirinde kesin alarm oluşmadı. Duruştan sonra uyarılar ortanca 2,0 sn içinde geri çekildi.
+
+Aynı senaryoları yerel CPU’da da çalıştırdık. Ağ katkısını kapattığımızda ±0,5 cm içindeki isabet sayısı 10.800 karede 10.134’ten 9.917’ye düştü. Nötr çıktıya göre kazanç yalnız 8 kare ve nötr çıktının ortalama hatası daha düşük. TIDL8 üzerinde gerçek A3K kesitinde 42 etiketin tamamı her kolda tolerans içinde. Ağ, okuma sayısını 323’ten 330’a çıkardı. A3K geliştirme verisidir. Bağımsız gerçek su testi henüz yok.
+
+30 dakikalık akış sırasında HDC2010'dan 1.800 yeni canlı ölçüm aldık. 1.761 hedefte son değeri korumaya göre 30 saniyelik nem tahmin hatası %19,6 azaldı, sıcaklık hatası %4,3 arttı. Tüm örnekler eğitim aralığı dışındaydı. Bu ileriye dönük sınama yalnız aynı kartın yeni zaman dilimini kapsıyor.
+
+[Deney planı](docs/v74/plan.md) · [Kart ve CPU sonuçları](docs/v74/ozet.json) · [Yarım saatlik grafik](docs/v74/akis.svg) · [Yansıma örneği](docs/v74/deney26.svg)
 
 ## O1 üzerinde neyi doğruladık?
 
@@ -18,7 +28,7 @@ Kontrollü üç dolumda ilk ön uyarı, cetveldeki yaklaşık geçişten **7–1
 | [Görüntü donduğunda](docs/v73/lab-tidl8.json) | Dolum sürerse kesin alarm 6,4 sn gecikti. Durursa pompa çalışmadı | İki senaryoda da 12. saniyede koşullu uyarı |
 | [Ağın ek katkısı](docs/v71/cift.json) | 0,1289 → 0,1137 cm MAE | Aynı takipte sabit −24 ve gerçek ağ çıktısı, CPU |
 
-**30 saniye sonraki sıcaklık ve nemi tahmin edebiliyor muyuz?** [Yeni üç dakikalık kayıtta](docs/v73/stats.json) 141 hedefte son ölçümü korumaya göre sıcaklık hatası %7,3, nem hatası %20,2 azaldı. İki farkın da yaklaşık %95 aralığı sıfırı içeriyor. 180 ölçümün tamamı eğitim aralığının dışındaydı. [V7.2 eşzamanlı deneyinde](docs/v72/README.md) nem hatası %11,6 artmıştı. Panel eğitim aralığından çıkıldığını gösteriyor. Nem tahminini pompa kararında kullanmıyoruz.
+**30 saniye sonraki sıcaklık ve nemi tahmin edebiliyor muyuz?** [Önceki üç dakikalık kayıtta](docs/v73/stats.json) 141 hedefte son ölçümü korumaya göre sıcaklık hatası %7,3, nem hatası %20,2 azaldı. İki farkın da yaklaşık %95 aralığı sıfırı içeriyor. 180 ölçümün tamamı eğitim aralığının dışındaydı. [V7.2 eşzamanlı deneyinde](docs/v72/README.md) nem hatası %11,6 artmıştı. Panel eğitim aralığından çıkıldığını gösteriyor. Nem tahminini pompa kararında kullanmıyoruz.
 
 **Nerede zorlanıyoruz?** Benekli kapta kuru referans olmadan standart yol güvenilir ölçüm üretemiyor. A3K tasarım sırasında kullanıldı. Gözlenen kazanımlar tekne üzerindeki bağımsız bir testle henüz doğrulanmadı. Nem tahmini deneyseldir. [Ölçümler, ham veriler ve sınırlar](docs/v73/README.md) · [Yayımlanmış su demosu](https://youtu.be/VI6B2zKe2Qo)
 
@@ -28,11 +38,12 @@ Python 3.11 ve [yerel bağımlılıklar](requirements-mac.txt) ile takım dizini
 
 ```bash
 python3 -B training/kanit73.py
+python3 -B training/kanit74.py
 python3 -B -m unittest discover -s tests
 python3 -B src/server.py --open --ida
 ```
 
-İlk komut A3K, sekiz senaryo, dört tahliye ayarı ve sensör tahminlerini CPU üzerinde tekrarlar. Kartta alınan TIDL8 kayıtlarını da denetler. [Kartta canlı deney adımları](docs/v73/README.md) · [3D İDA ve veri kaynakları](docs/v7/README.md) · [Kamera donması ve ısınma uyarıları](docs/v71/README.md) · [Önceki üç dolum](docs/v6/README.md) · [Çift görüntü ağı](docs/cift/README.md)
+İlk komut A3K, sekiz senaryo, dört tahliye ayarı ve sensör tahminlerini CPU üzerinde tekrarlar. Kartta alınan TIDL8 kayıtlarını da denetler. İkinci komut 30 dakikalık akışı, eşli deneyleri ve yeni sensör tahminlerini kontrol eder. Yerel görüntü deneyini de sıfırdan çalıştırmak için `python3 -B training/kanit74.py --cpu` kullanın. [Kartta canlı deney adımları](docs/v73/README.md) · [3D İDA ve veri kaynakları](docs/v7/README.md) · [Kamera donması ve ısınma uyarıları](docs/v71/README.md) · [Önceki üç dolum](docs/v6/README.md) · [Çift görüntü ağı](docs/cift/README.md)
 
 3D İDA panelinde su simülasyondur. Ortam verisi simülasyon, geçmiş kayıt veya canlı sensörden seçilebilir. Kamera donması senaryosunda iki saniye değişmeyen görüntü geçersiz sayılır. Sensör kesintisinde eksik değerler yapay veriyle doldurulmaz. Panel fiziksel komut göndermez.
 

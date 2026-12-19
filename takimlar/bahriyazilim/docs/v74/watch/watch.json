@@ -1,0 +1,9 @@
+{
+  "engine": "tidl8",
+  "live_hdc": true,
+  "elapsed": 1800.0002398239994,
+  "seconds": 1800,
+  "frames": 9000,
+  "images_sha256": "e995f308b90453fff9c316615cc0dc6251820ccd02556c33b88ea98b1aeed9ef",
+  "cnn_air": 1791
+}

@@ -1,0 +1,1421 @@
+{
+  "watch": {
+    "duration": 1800.0002398239994,
+    "near": [
+      1216.0
+    ],
+    "alarm": [],
+    "pump": [],
+    "interval_s": [
+      0.2,
+      0.20004,
+      0.20155
+    ],
+    "parts": [
+      {
+        "start": 0.0,
+        "states": {
+          "unseen": 1500
+        },
+        "dry_reads": 0,
+        "water": {
+          "frames": 0,
+          "read": 0,
+          "missed": 0,
+          "hit05": 0,
+          "hit03": 0,
+          "mae": null,
+          "p95": null
+        }
+      },
+      {
+        "start": 300.0,
+        "states": {
+          "unseen": 2,
+          "wait": 20,
+          "steady": 1267,
+          "rising": 211
+        },
+        "dry_reads": 0,
+        "water": {
+          "frames": 1500,
+          "read": 1498,
+          "missed": 2,
+          "hit05": 1498,
+          "hit03": 1498,
+          "mae": 0.047377,
+          "p95": 0.1323
+        }
+      },
+      {
+        "start": 600.0,
+        "states": {
+          "steady": 23,
+          "irregular": 1477
+        },
+        "dry_reads": 0,
+        "water": {
+          "frames": 1500,
+          "read": 1500,
+          "missed": 0,
+          "hit05": 1500,
+          "hit03": 1427,
+          "mae": 0.147154,
+          "p95": 0.29914
+        }
+      },
+      {
+        "start": 900.0,
+        "states": {
+          "irregular": 37,
+          "steady": 1463
+        },
+        "dry_reads": 0,
+        "water": {
+          "frames": 1500,
+          "read": 1500,
+          "missed": 0,
+          "hit05": 1500,
+          "hit03": 1500,
+          "mae": 0.059149,
+          "p95": 0.082
+        }
+      },
+      {
+        "start": 1200.0,
+        "states": {
+          "steady": 1374,
+          "rising": 55,
+          "near": 71
+        },
+        "dry_reads": 0,
+        "water": {
+          "frames": 1500,
+          "read": 1500,
+          "missed": 0,
+          "hit05": 1500,
+          "hit03": 1500,
+          "mae": 0.051415,
+          "p95": 0.139
+        }
+      },
+      {
+        "start": 1500.0,
+        "states": {
+          "steady": 1500
+        },
+        "dry_reads": 0,
+        "water": {
+          "frames": 1500,
+          "read": 1500,
+          "missed": 0,
+          "hit05": 1500,
+          "hit03": 1500,
+          "mae": 0.086319,
+          "p95": 0.19705
+        }
+      }
+    ],
+    "wet": {
+      "frames": 7500,
+      "read": 7498,
+      "missed": 2,
+      "hit05": 7498,
+      "hit03": 7425,
+      "mae": 0.078291,
+      "p95": 0.23905
+    },
+    "processing_ms": [
+      29.181,
+      35.74305,
+      46.032
+    ],
+    "end_to_end_ms": [
+      44.5185,
+      80.41315,
+      92.375
+    ],
+    "over200": 0
+  },
+  "cpu_watch": {
+    "net": {
+      "wet": {
+        "frames": 7500,
+        "read": 7498,
+        "missed": 2,
+        "hit05": 7498,
+        "hit03": 7425,
+        "mae": 0.077625,
+        "p95": 0.23882
+      },
+      "dry_reads": 0,
+      "near": [
+        1216.0
+      ],
+      "alarm": [],
+      "pump": []
+    },
+    "off": {
+      "wet": {
+        "frames": 7500,
+        "read": 7498,
+        "missed": 2,
+        "hit05": 7497,
+        "hit03": 7199,
+        "mae": 0.085095,
+        "p95": 0.27633
+      },
+      "dry_reads": 0,
+      "near": [
+        1216.0
+      ],
+      "alarm": [],
+      "pump": []
+    },
+    "neutral": {
+      "wet": {
+        "frames": 7500,
+        "read": 7498,
+        "missed": 2,
+        "hit05": 7498,
+        "hit03": 7221,
+        "mae": 0.096313,
+        "p95": 0.267
+      },
+      "dry_reads": 0,
+      "near": [
+        1216.0
+      ],
+      "alarm": [],
+      "pump": []
+    },
+    "past": {
+      "wet": {
+        "frames": 7500,
+        "read": 7498,
+        "missed": 2,
+        "hit05": 7488,
+        "hit03": 7311,
+        "mae": 0.080862,
+        "p95": 0.255
+      },
+      "dry_reads": 0,
+      "near": [
+        1216.0
+      ],
+      "alarm": [],
+      "pump": []
+    }
+  },
+  "air": {
+    "samples": 1800,
+    "missing": 0,
+    "targets": 1761,
+    "replay_max": 0.0,
+    "sample_interval": [
+      1.0,
+      1.00002,
+      1.0002
+    ],
+    "outside": 1800,
+    "methods": {
+      "panel": {
+        "mae": [
+          0.132375,
+          0.147375
+        ],
+        "delta": [
+          0.0,
+          0.0
+        ],
+        "ci95": null
+      },
+      "last": {
+        "mae": [
+          0.126943,
+          0.183216
+        ],
+        "delta": [
+          0.005432,
+          -0.035841
+        ],
+        "ci95": [
+          [
+            -0.003968,
+            0.013258
+          ],
+          [
+            -0.06556,
+            -0.003235
+          ]
+        ]
+      },
+      "median5": {
+        "mae": [
+          0.13238,
+          0.192617
+        ],
+        "delta": [
+          -5e-06,
+          -0.045242
+        ],
+        "ci95": [
+          [
+            -0.009222,
+            0.007682
+          ],
+          [
+            -0.077447,
+            -0.010036
+          ]
+        ]
+      },
+      "no_horizon": {
+        "mae": [
+          0.133138,
+          0.146884
+        ],
+        "delta": [
+          -0.000763,
+          0.000491
+        ],
+        "ci95": [
+          [
+            -0.002229,
+            0.000759
+          ],
+          [
+            -0.000559,
+            0.001415
+          ]
+        ]
+      },
+      "v7": {
+        "mae": [
+          0.129031,
+          0.206342
+        ],
+        "delta": [
+          0.003344,
+          -0.058967
+        ],
+        "ci95": [
+          [
+            -0.001535,
+            0.008537
+          ],
+          [
+            -0.090618,
+            -0.021868
+          ]
+        ]
+      }
+    },
+    "events": {
+      "eslesme": [
+        [
+          109,
+          110
+        ],
+        [
+          192,
+          194
+        ],
+        [
+          349,
+          350
+        ],
+        [
+          400,
+          406
+        ],
+        [
+          534,
+          544
+        ],
+        [
+          716,
+          718
+        ],
+        [
+          827,
+          832
+        ],
+        [
+          933,
+          958
+        ],
+        [
+          1056,
+          1078
+        ],
+        [
+          1123,
+          1124
+        ],
+        [
+          1301,
+          1304
+        ],
+        [
+          1499,
+          1500
+        ],
+        [
+          1682,
+          1684
+        ],
+        [
+          1770,
+          1779
+        ]
+      ],
+      "kacan": [
+        437
+      ],
+      "karsiliksiz": [
+        474,
+        594,
+        681,
+        998,
+        1200,
+        1338,
+        1441
+      ],
+      "tamamlanmadi": []
+    },
+    "min": [
+      34.9192,
+      17.29736
+    ],
+    "max": [
+      36.03706,
+      20.03937
+    ]
+  },
+  "cpu": {
+    "engine": "cpu",
+    "a3k": {
+      "net": {
+        "frames": 42,
+        "read": 42,
+        "missed": 0,
+        "hit05": 42,
+        "hit03": 41,
+        "mae": 0.113667,
+        "p95": 0.257,
+        "all_read": 330,
+        "near": 41.6,
+        "limit": 50.2
+      },
+      "off": {
+        "frames": 42,
+        "read": 42,
+        "missed": 0,
+        "hit05": 42,
+        "hit03": 39,
+        "mae": 0.128881,
+        "p95": 0.3084,
+        "all_read": 323,
+        "near": 40.0,
+        "limit": 53.6
+      },
+      "neutral": {
+        "frames": 42,
+        "read": 42,
+        "missed": 0,
+        "hit05": 42,
+        "hit03": 40,
+        "mae": 0.129214,
+        "p95": 0.2832,
+        "all_read": 323,
+        "near": 40.0,
+        "limit": 49.2
+      },
+      "past": {
+        "frames": 42,
+        "read": 42,
+        "missed": 0,
+        "hit05": 42,
+        "hit03": 39,
+        "mae": 0.125286,
+        "p95": 0.3084,
+        "all_read": 326,
+        "near": 40.0,
+        "limit": 53.6
+      }
+    },
+    "total": {
+      "net": {
+        "frames": 10800,
+        "read": 10560,
+        "missed": 240,
+        "hit05": 10134,
+        "hit03": 4238,
+        "mae": 0.29818,
+        "p95": 0.49237,
+        "positive": 60,
+        "detected": 60,
+        "miss": 0,
+        "pre_cross_limit": 0,
+        "early_only": 0,
+        "positive_near": 60,
+        "detected_with_near": 60,
+        "negative": 60,
+        "false_limit": 0,
+        "negative_near": 60,
+        "shared_near": 60,
+        "still_near": 0,
+        "last_near_end_after_stop_s": [
+          2.0,
+          2.41,
+          3.2
+        ],
+        "delay_s": [
+          0.6,
+          0.8,
+          1.0
+        ],
+        "failures": []
+      },
+      "off": {
+        "frames": 10800,
+        "read": 10552,
+        "missed": 248,
+        "hit05": 9917,
+        "hit03": 4250,
+        "mae": 0.305333,
+        "p95": 0.51071,
+        "positive": 60,
+        "detected": 60,
+        "miss": 0,
+        "pre_cross_limit": 0,
+        "early_only": 0,
+        "positive_near": 60,
+        "detected_with_near": 60,
+        "negative": 60,
+        "false_limit": 1,
+        "negative_near": 60,
+        "shared_near": 60,
+        "still_near": 0,
+        "last_near_end_after_stop_s": [
+          2.0,
+          2.8,
+          3.2
+        ],
+        "delay_s": [
+          0.8,
+          1.0,
+          1.0
+        ],
+        "failures": [
+          [
+            26,
+            "negative_limit"
+          ]
+        ]
+      },
+      "neutral": {
+        "frames": 10800,
+        "read": 10552,
+        "missed": 248,
+        "hit05": 10126,
+        "hit03": 4727,
+        "mae": 0.287236,
+        "p95": 0.48845,
+        "positive": 60,
+        "detected": 60,
+        "miss": 0,
+        "pre_cross_limit": 0,
+        "early_only": 0,
+        "positive_near": 60,
+        "detected_with_near": 60,
+        "negative": 60,
+        "false_limit": 1,
+        "negative_near": 60,
+        "shared_near": 60,
+        "still_near": 0,
+        "last_near_end_after_stop_s": [
+          2.0,
+          2.8,
+          4.8
+        ],
+        "delay_s": [
+          0.6,
+          0.8,
+          1.0
+        ],
+        "failures": [
+          [
+            26,
+            "negative_limit"
+          ]
+        ]
+      },
+      "past": {
+        "frames": 10800,
+        "read": 10555,
+        "missed": 245,
+        "hit05": 9286,
+        "hit03": 3721,
+        "mae": 0.329085,
+        "p95": 0.5584,
+        "positive": 60,
+        "detected": 60,
+        "miss": 0,
+        "pre_cross_limit": 0,
+        "early_only": 0,
+        "positive_near": 60,
+        "detected_with_near": 60,
+        "negative": 60,
+        "false_limit": 1,
+        "negative_near": 60,
+        "shared_near": 60,
+        "still_near": 0,
+        "last_near_end_after_stop_s": [
+          2.0,
+          2.6,
+          3.2
+        ],
+        "delay_s": [
+          0.8,
+          1.0,
+          1.2
+        ],
+        "failures": [
+          [
+            26,
+            "negative_limit"
+          ]
+        ]
+      }
+    },
+    "conditions": {
+      "plain": {
+        "net": {
+          "frames": 2700,
+          "read": 2640,
+          "missed": 60,
+          "hit05": 2577,
+          "hit03": 1127,
+          "mae": 0.297504,
+          "p95": 0.48655,
+          "positive": 15,
+          "detected": 15,
+          "miss": 0,
+          "pre_cross_limit": 0,
+          "early_only": 0,
+          "positive_near": 15,
+          "detected_with_near": 15,
+          "negative": 15,
+          "false_limit": 0,
+          "negative_near": 15,
+          "shared_near": 15,
+          "still_near": 0,
+          "last_near_end_after_stop_s": [
+            2.0,
+            2.06,
+            2.2
+          ],
+          "delay_s": [
+            0.6,
+            0.86,
+            1.0
+          ],
+          "failures": []
+        },
+        "off": {
+          "frames": 2700,
+          "read": 2640,
+          "missed": 60,
+          "hit05": 2536,
+          "hit03": 1115,
+          "mae": 0.298982,
+          "p95": 0.49574,
+          "positive": 15,
+          "detected": 15,
+          "miss": 0,
+          "pre_cross_limit": 0,
+          "early_only": 0,
+          "positive_near": 15,
+          "detected_with_near": 15,
+          "negative": 15,
+          "false_limit": 0,
+          "negative_near": 15,
+          "shared_near": 15,
+          "still_near": 0,
+          "last_near_end_after_stop_s": [
+            2.0,
+            2.26,
+            2.4
+          ],
+          "delay_s": [
+            0.6,
+            0.86,
+            1.0
+          ],
+          "failures": []
+        },
+        "neutral": {
+          "frames": 2700,
+          "read": 2640,
+          "missed": 60,
+          "hit05": 2589,
+          "hit03": 1223,
+          "mae": 0.286095,
+          "p95": 0.48002,
+          "positive": 15,
+          "detected": 15,
+          "miss": 0,
+          "pre_cross_limit": 0,
+          "early_only": 0,
+          "positive_near": 15,
+          "detected_with_near": 15,
+          "negative": 15,
+          "false_limit": 0,
+          "negative_near": 15,
+          "shared_near": 15,
+          "still_near": 0,
+          "last_near_end_after_stop_s": [
+            2.0,
+            2.26,
+            2.4
+          ],
+          "delay_s": [
+            0.6,
+            0.86,
+            1.0
+          ],
+          "failures": []
+        },
+        "past": {
+          "frames": 2700,
+          "read": 2640,
+          "missed": 60,
+          "hit05": 2404,
+          "hit03": 962,
+          "mae": 0.320499,
+          "p95": 0.52519,
+          "positive": 15,
+          "detected": 15,
+          "miss": 0,
+          "pre_cross_limit": 0,
+          "early_only": 0,
+          "positive_near": 15,
+          "detected_with_near": 15,
+          "negative": 15,
+          "false_limit": 0,
+          "negative_near": 15,
+          "shared_near": 15,
+          "still_near": 0,
+          "last_near_end_after_stop_s": [
+            2.0,
+            2.64,
+            3.2
+          ],
+          "delay_s": [
+            0.6,
+            0.86,
+            1.0
+          ],
+          "failures": []
+        }
+      },
+      "wave": {
+        "net": {
+          "frames": 2700,
+          "read": 2640,
+          "missed": 60,
+          "hit05": 2561,
+          "hit03": 1011,
+          "mae": 0.293619,
+          "p95": 0.48395,
+          "positive": 15,
+          "detected": 15,
+          "miss": 0,
+          "pre_cross_limit": 0,
+          "early_only": 0,
+          "positive_near": 15,
+          "detected_with_near": 15,
+          "negative": 15,
+          "false_limit": 0,
+          "negative_near": 15,
+          "shared_near": 15,
+          "still_near": 0,
+          "last_near_end_after_stop_s": [
+            2.0,
+            2.78,
+            3.2
+          ],
+          "delay_s": [
+            0.6,
+            0.8,
+            0.8
+          ],
+          "failures": []
+        },
+        "off": {
+          "frames": 2700,
+          "read": 2636,
+          "missed": 64,
+          "hit05": 2494,
+          "hit03": 1054,
+          "mae": 0.299576,
+          "p95": 0.5052,
+          "positive": 15,
+          "detected": 15,
+          "miss": 0,
+          "pre_cross_limit": 0,
+          "early_only": 0,
+          "positive_near": 15,
+          "detected_with_near": 15,
+          "negative": 15,
+          "false_limit": 0,
+          "negative_near": 15,
+          "shared_near": 15,
+          "still_near": 0,
+          "last_near_end_after_stop_s": [
+            2.0,
+            2.92,
+            3.2
+          ],
+          "delay_s": [
+            0.6,
+            0.8,
+            0.8
+          ],
+          "failures": []
+        },
+        "neutral": {
+          "frames": 2700,
+          "read": 2636,
+          "missed": 64,
+          "hit05": 2545,
+          "hit03": 1145,
+          "mae": 0.282757,
+          "p95": 0.48071,
+          "positive": 15,
+          "detected": 15,
+          "miss": 0,
+          "pre_cross_limit": 0,
+          "early_only": 0,
+          "positive_near": 15,
+          "detected_with_near": 15,
+          "negative": 15,
+          "false_limit": 0,
+          "negative_near": 15,
+          "shared_near": 15,
+          "still_near": 0,
+          "last_near_end_after_stop_s": [
+            2.0,
+            3.54,
+            4.8
+          ],
+          "delay_s": [
+            0.6,
+            0.8,
+            0.8
+          ],
+          "failures": []
+        },
+        "past": {
+          "frames": 2700,
+          "read": 2640,
+          "missed": 60,
+          "hit05": 2331,
+          "hit03": 948,
+          "mae": 0.323786,
+          "p95": 0.56513,
+          "positive": 15,
+          "detected": 15,
+          "miss": 0,
+          "pre_cross_limit": 0,
+          "early_only": 0,
+          "positive_near": 15,
+          "detected_with_near": 15,
+          "negative": 15,
+          "false_limit": 0,
+          "negative_near": 15,
+          "shared_near": 15,
+          "still_near": 0,
+          "last_near_end_after_stop_s": [
+            2.0,
+            2.46,
+            2.6
+          ],
+          "delay_s": [
+            0.6,
+            0.92,
+            1.2
+          ],
+          "failures": []
+        }
+      },
+      "glare": {
+        "net": {
+          "frames": 2700,
+          "read": 2640,
+          "missed": 60,
+          "hit05": 2523,
+          "hit03": 1090,
+          "mae": 0.296263,
+          "p95": 0.49437,
+          "positive": 15,
+          "detected": 15,
+          "miss": 0,
+          "pre_cross_limit": 0,
+          "early_only": 0,
+          "positive_near": 15,
+          "detected_with_near": 15,
+          "negative": 15,
+          "false_limit": 0,
+          "negative_near": 15,
+          "shared_near": 15,
+          "still_near": 0,
+          "last_near_end_after_stop_s": [
+            2.0,
+            2.38,
+            2.8
+          ],
+          "delay_s": [
+            0.8,
+            0.8,
+            0.8
+          ],
+          "failures": []
+        },
+        "off": {
+          "frames": 2700,
+          "read": 2636,
+          "missed": 64,
+          "hit05": 2446,
+          "hit03": 1070,
+          "mae": 0.307513,
+          "p95": 0.51795,
+          "positive": 15,
+          "detected": 15,
+          "miss": 0,
+          "pre_cross_limit": 0,
+          "early_only": 0,
+          "positive_near": 15,
+          "detected_with_near": 15,
+          "negative": 15,
+          "false_limit": 1,
+          "negative_near": 15,
+          "shared_near": 15,
+          "still_near": 0,
+          "last_near_end_after_stop_s": [
+            1.8,
+            2.8,
+            2.8
+          ],
+          "delay_s": [
+            0.8,
+            0.8,
+            0.8
+          ],
+          "failures": [
+            [
+              26,
+              "negative_limit"
+            ]
+          ]
+        },
+        "neutral": {
+          "frames": 2700,
+          "read": 2636,
+          "missed": 64,
+          "hit05": 2506,
+          "hit03": 1182,
+          "mae": 0.291778,
+          "p95": 0.49894,
+          "positive": 15,
+          "detected": 15,
+          "miss": 0,
+          "pre_cross_limit": 0,
+          "early_only": 0,
+          "positive_near": 15,
+          "detected_with_near": 15,
+          "negative": 15,
+          "false_limit": 1,
+          "negative_near": 15,
+          "shared_near": 15,
+          "still_near": 0,
+          "last_near_end_after_stop_s": [
+            2.0,
+            2.8,
+            2.8
+          ],
+          "delay_s": [
+            0.8,
+            0.8,
+            0.8
+          ],
+          "failures": [
+            [
+              26,
+              "negative_limit"
+            ]
+          ]
+        },
+        "past": {
+          "frames": 2700,
+          "read": 2635,
+          "missed": 65,
+          "hit05": 2341,
+          "hit03": 945,
+          "mae": 0.32586,
+          "p95": 0.54547,
+          "positive": 15,
+          "detected": 15,
+          "miss": 0,
+          "pre_cross_limit": 0,
+          "early_only": 0,
+          "positive_near": 15,
+          "detected_with_near": 15,
+          "negative": 15,
+          "false_limit": 1,
+          "negative_near": 15,
+          "shared_near": 15,
+          "still_near": 0,
+          "last_near_end_after_stop_s": [
+            1.8,
+            2.66,
+            2.8
+          ],
+          "delay_s": [
+            0.8,
+            0.8,
+            0.8
+          ],
+          "failures": [
+            [
+              26,
+              "negative_limit"
+            ]
+          ]
+        }
+      },
+      "dim": {
+        "net": {
+          "frames": 2700,
+          "read": 2640,
+          "missed": 60,
+          "hit05": 2473,
+          "hit03": 1010,
+          "mae": 0.305334,
+          "p95": 0.52129,
+          "positive": 15,
+          "detected": 15,
+          "miss": 0,
+          "pre_cross_limit": 0,
+          "early_only": 0,
+          "positive_near": 15,
+          "detected_with_near": 15,
+          "negative": 15,
+          "false_limit": 0,
+          "negative_near": 15,
+          "shared_near": 15,
+          "still_near": 0,
+          "last_near_end_after_stop_s": [
+            2.0,
+            2.12,
+            2.4
+          ],
+          "delay_s": [
+            0.6,
+            0.86,
+            1.0
+          ],
+          "failures": []
+        },
+        "off": {
+          "frames": 2700,
+          "read": 2640,
+          "missed": 60,
+          "hit05": 2441,
+          "hit03": 1011,
+          "mae": 0.315254,
+          "p95": 0.55683,
+          "positive": 15,
+          "detected": 15,
+          "miss": 0,
+          "pre_cross_limit": 0,
+          "early_only": 0,
+          "positive_near": 15,
+          "detected_with_near": 15,
+          "negative": 15,
+          "false_limit": 0,
+          "negative_near": 15,
+          "shared_near": 15,
+          "still_near": 0,
+          "last_near_end_after_stop_s": [
+            2.0,
+            2.26,
+            2.4
+          ],
+          "delay_s": [
+            0.8,
+            1.0,
+            1.0
+          ],
+          "failures": []
+        },
+        "neutral": {
+          "frames": 2700,
+          "read": 2640,
+          "missed": 60,
+          "hit05": 2486,
+          "hit03": 1177,
+          "mae": 0.288316,
+          "p95": 0.52381,
+          "positive": 15,
+          "detected": 15,
+          "miss": 0,
+          "pre_cross_limit": 0,
+          "early_only": 0,
+          "positive_near": 15,
+          "detected_with_near": 15,
+          "negative": 15,
+          "false_limit": 0,
+          "negative_near": 15,
+          "shared_near": 15,
+          "still_near": 0,
+          "last_near_end_after_stop_s": [
+            2.0,
+            2.26,
+            2.4
+          ],
+          "delay_s": [
+            0.6,
+            0.86,
+            1.0
+          ],
+          "failures": []
+        },
+        "past": {
+          "frames": 2700,
+          "read": 2640,
+          "missed": 60,
+          "hit05": 2210,
+          "hit03": 866,
+          "mae": 0.34619,
+          "p95": 0.58487,
+          "positive": 15,
+          "detected": 15,
+          "miss": 0,
+          "pre_cross_limit": 0,
+          "early_only": 0,
+          "positive_near": 15,
+          "detected_with_near": 15,
+          "negative": 15,
+          "false_limit": 0,
+          "negative_near": 15,
+          "shared_near": 15,
+          "still_near": 0,
+          "last_near_end_after_stop_s": [
+            2.0,
+            2.32,
+            2.6
+          ],
+          "delay_s": [
+            0.8,
+            1.0,
+            1.0
+          ],
+          "failures": []
+        }
+      }
+    },
+    "net_minus": {
+      "off": {
+        "hit05": {
+          "extra": 217,
+          "pp": 2.009259,
+          "ci95_pp": [
+            1.166667,
+            2.981481
+          ],
+          "wins": 27,
+          "losses": 1,
+          "ties": 32
+        },
+        "common": 10552,
+        "pairs": 60,
+        "delta": -0.00718,
+        "ci95": [
+          -0.010351,
+          -0.004365
+        ]
+      },
+      "neutral": {
+        "hit05": {
+          "extra": 8,
+          "pp": 0.074074,
+          "ci95_pp": [
+            -0.453704,
+            0.675926
+          ],
+          "wins": 8,
+          "losses": 15,
+          "ties": 37
+        },
+        "common": 10552,
+        "pairs": 60,
+        "delta": 0.010917,
+        "ci95": [
+          0.007746,
+          0.013672
+        ]
+      },
+      "past": {
+        "hit05": {
+          "extra": 848,
+          "pp": 7.851852,
+          "ci95_pp": [
+            6.490509,
+            9.212963
+          ],
+          "wins": 56,
+          "losses": 0,
+          "ties": 4
+        },
+        "common": 10555,
+        "pairs": 60,
+        "delta": -0.030893,
+        "ci95": [
+          -0.034346,
+          -0.027691
+        ]
+      }
+    }
+  },
+  "tidl8": {
+    "engine": "tidl8",
+    "a3k": {
+      "net": {
+        "frames": 42,
+        "read": 42,
+        "missed": 0,
+        "hit05": 42,
+        "hit03": 41,
+        "mae": 0.113452,
+        "p95": 0.25795,
+        "all_read": 330,
+        "near": 41.6,
+        "limit": 50.4
+      },
+      "off": {
+        "frames": 42,
+        "read": 42,
+        "missed": 0,
+        "hit05": 42,
+        "hit03": 39,
+        "mae": 0.128881,
+        "p95": 0.3084,
+        "all_read": 323,
+        "near": 40.0,
+        "limit": 53.6
+      },
+      "neutral": {
+        "frames": 42,
+        "read": 42,
+        "missed": 0,
+        "hit05": 42,
+        "hit03": 40,
+        "mae": 0.129214,
+        "p95": 0.2832,
+        "all_read": 323,
+        "near": 40.0,
+        "limit": 49.2
+      },
+      "past": {
+        "frames": 42,
+        "read": 42,
+        "missed": 0,
+        "hit05": 42,
+        "hit03": 39,
+        "mae": 0.125,
+        "p95": 0.3084,
+        "all_read": 326,
+        "near": 40.0,
+        "limit": 53.6
+      }
+    },
+    "total": {
+      "net": {
+        "frames": 10800,
+        "read": 10560,
+        "missed": 240,
+        "hit05": 10134,
+        "hit03": 4243,
+        "mae": 0.298165,
+        "p95": 0.49236,
+        "positive": 60,
+        "detected": 60,
+        "miss": 0,
+        "pre_cross_limit": 0,
+        "early_only": 0,
+        "positive_near": 60,
+        "detected_with_near": 60,
+        "negative": 60,
+        "false_limit": 0,
+        "negative_near": 60,
+        "shared_near": 60,
+        "still_near": 0,
+        "last_near_end_after_stop_s": [
+          2.0,
+          2.41,
+          3.2
+        ],
+        "delay_s": [
+          0.6,
+          0.8,
+          1.0
+        ],
+        "failures": []
+      }
+    },
+    "conditions": {
+      "plain": {
+        "net": {
+          "frames": 2700,
+          "read": 2640,
+          "missed": 60,
+          "hit05": 2577,
+          "hit03": 1130,
+          "mae": 0.297552,
+          "p95": 0.48655,
+          "positive": 15,
+          "detected": 15,
+          "miss": 0,
+          "pre_cross_limit": 0,
+          "early_only": 0,
+          "positive_near": 15,
+          "detected_with_near": 15,
+          "negative": 15,
+          "false_limit": 0,
+          "negative_near": 15,
+          "shared_near": 15,
+          "still_near": 0,
+          "last_near_end_after_stop_s": [
+            2.0,
+            2.06,
+            2.2
+          ],
+          "delay_s": [
+            0.6,
+            0.86,
+            1.0
+          ],
+          "failures": []
+        }
+      },
+      "wave": {
+        "net": {
+          "frames": 2700,
+          "read": 2640,
+          "missed": 60,
+          "hit05": 2561,
+          "hit03": 1011,
+          "mae": 0.293621,
+          "p95": 0.48395,
+          "positive": 15,
+          "detected": 15,
+          "miss": 0,
+          "pre_cross_limit": 0,
+          "early_only": 0,
+          "positive_near": 15,
+          "detected_with_near": 15,
+          "negative": 15,
+          "false_limit": 0,
+          "negative_near": 15,
+          "shared_near": 15,
+          "still_near": 0,
+          "last_near_end_after_stop_s": [
+            2.0,
+            2.78,
+            3.2
+          ],
+          "delay_s": [
+            0.6,
+            0.8,
+            0.8
+          ],
+          "failures": []
+        }
+      },
+      "glare": {
+        "net": {
+          "frames": 2700,
+          "read": 2640,
+          "missed": 60,
+          "hit05": 2523,
+          "hit03": 1094,
+          "mae": 0.296245,
+          "p95": 0.49401,
+          "positive": 15,
+          "detected": 15,
+          "miss": 0,
+          "pre_cross_limit": 0,
+          "early_only": 0,
+          "positive_near": 15,
+          "detected_with_near": 15,
+          "negative": 15,
+          "false_limit": 0,
+          "negative_near": 15,
+          "shared_near": 15,
+          "still_near": 0,
+          "last_near_end_after_stop_s": [
+            2.0,
+            2.38,
+            2.8
+          ],
+          "delay_s": [
+            0.8,
+            0.8,
+            0.8
+          ],
+          "failures": []
+        }
+      },
+      "dim": {
+        "net": {
+          "frames": 2700,
+          "read": 2640,
+          "missed": 60,
+          "hit05": 2473,
+          "hit03": 1008,
+          "mae": 0.305242,
+          "p95": 0.52021,
+          "positive": 15,
+          "detected": 15,
+          "miss": 0,
+          "pre_cross_limit": 0,
+          "early_only": 0,
+          "positive_near": 15,
+          "detected_with_near": 15,
+          "negative": 15,
+          "false_limit": 0,
+          "negative_near": 15,
+          "shared_near": 15,
+          "still_near": 0,
+          "last_near_end_after_stop_s": [
+            2.0,
+            2.12,
+            2.4
+          ],
+          "delay_s": [
+            0.6,
+            0.86,
+            1.0
+          ],
+          "failures": []
+        }
+      }
+    },
+    "net_minus": {}
+  },
+  "identical_water_bytes": true,
+  "identical_pairs": 119
+}

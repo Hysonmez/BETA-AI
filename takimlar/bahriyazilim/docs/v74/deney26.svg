@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 670" width="1240" height="670" role="img" aria-labelledby="caption">
+<title id="caption">Yansımada duran ve yükselen iki dolumun CPU karşılaştırması</title>
+<rect width="1240" height="670" rx="24" fill="#0a1e2c"/>
+<g font-family="Arial, sans-serif">
+<text x="46" y="48" font-size="17" font-weight="700" text-anchor="start" fill="#64ecd1">BAHRİROTA   /   AQUA     •     CPU     /     YAPAY DENEY 26</text>
+<text x="46" y="96" font-size="34" font-weight="700" text-anchor="start" fill="#f1f8fc">Yansıma varken seviye 12 cm’yi geçti mi?</text>
+<path d="M47 142 L89 142" stroke="#64ecd1" stroke-width="4"/>
+<text x="104" y="149" font-size="21" font-weight="600" text-anchor="start" fill="#64ecd1">Güncel ağ</text>
+<path d="M291 142 L333 142" stroke="#ffad84" stroke-width="4"/>
+<text x="348" y="149" font-size="21" font-weight="600" text-anchor="start" fill="#ffad84">Ağ katkısı kapalı</text>
+<path d="M604 142 L646 142" stroke="#83c8ff" stroke-width="4" stroke-dasharray="7 6"/>
+<text x="661" y="149" font-size="21" font-weight="600" text-anchor="start" fill="#83c8ff">Sanal seviye</text>
+<path d="M886 142 L928 142" stroke="#aec7d3" stroke-width="4" stroke-dasharray="3 6"/>
+<text x="943" y="149" font-size="21" font-weight="600" text-anchor="start" fill="#aec7d3">12 cm eşiği</text>
+<text x="91" y="210" font-size="25" font-weight="700" text-anchor="start" fill="#f1f8fc">Dolum duruyor</text>
+<path d="M91 481 L578 481" stroke="#314958" stroke-width="1"/>
+<text x="77" y="487" font-size="17" font-weight="400" text-anchor="end" fill="#aec7d3">8</text>
+<path d="M91 439 L578 439" stroke="#314958" stroke-width="1"/>
+<text x="77" y="445" font-size="17" font-weight="400" text-anchor="end" fill="#aec7d3">9</text>
+<path d="M91 397 L578 397" stroke="#314958" stroke-width="1"/>
+<text x="77" y="403" font-size="17" font-weight="400" text-anchor="end" fill="#aec7d3">10</text>
+<path d="M91 355 L578 355" stroke="#314958" stroke-width="1"/>
+<text x="77" y="361" font-size="17" font-weight="400" text-anchor="end" fill="#aec7d3">11</text>
+<path d="M91 313 L578 313" stroke="#aec7d3" stroke-width="2" stroke-dasharray="3 6"/>
+<text x="77" y="319" font-size="17" font-weight="400" text-anchor="end" fill="#aec7d3">12</text>
+<path d="M91 271 L578 271" stroke="#314958" stroke-width="1"/>
+<text x="77" y="277" font-size="17" font-weight="400" text-anchor="end" fill="#aec7d3">13</text>
+<path d="M91 229 L578 229" stroke="#314958" stroke-width="1"/>
+<text x="77" y="235" font-size="17" font-weight="400" text-anchor="end" fill="#aec7d3">14</text>
+<text x="49" y="216" font-size="15" font-weight="400" text-anchor="start" fill="#aec7d3">cm</text>
+<text x="91.0" y="511" font-size="17" font-weight="400" text-anchor="middle" fill="#aec7d3">10</text>
+<text x="190.39" y="511" font-size="17" font-weight="400" text-anchor="middle" fill="#aec7d3">12</text>
+<text x="289.78" y="511" font-size="17" font-weight="400" text-anchor="middle" fill="#aec7d3">14</text>
+<text x="389.16" y="511" font-size="17" font-weight="400" text-anchor="middle" fill="#aec7d3">16</text>
+<text x="488.55" y="511" font-size="17" font-weight="400" text-anchor="middle" fill="#aec7d3">18</text>
+<text x="578.0" y="511" font-size="17" font-weight="400" text-anchor="middle" fill="#aec7d3">19,8</text>
+<text x="578.0" y="541" font-size="16" font-weight="400" text-anchor="end" fill="#aec7d3">Zaman (sn)</text>
+<path d="M279.84 228 L279.84 481" stroke="#314958" stroke-width="2" stroke-dasharray="5 4"/>
+<path d="M91.0,448.74 L100.94,443.28 L110.88,443.16 L120.82,430.77 L130.76,428.46 L140.69,426.32 L150.63,423.42 L160.57,410.82 L170.51,409.14 L180.45,408.0 L190.39,403.8 L200.33,390.32 L210.27,389.06 L220.2,384.15 L230.14,369.45 L240.08,368.73 L250.02,364.37 L259.96,350.25 L269.9,350.17 L279.84,347.48 L289.78,344.63 L299.71,343.62 L309.65,331.4 L319.59,331.31 L329.53,331.27 L339.47,331.14 L349.41,331.1 L359.35,330.89 L369.29,330.72 L379.22,330.43 L389.16,330.05 L399.1,329.88 L409.04,329.59 L418.98,329.59 L428.92,329.59 L438.86,329.88 L448.8,330.26 L458.73,330.26 L468.67,330.26 L478.61,310.4 L488.55,310.35 L498.49,310.35 L508.43,310.35 L518.37,310.44 L528.31,310.48 L538.24,310.65 L548.18,310.82 L558.12,310.9 L568.06,311.11 L578.0,311.36" stroke="#ffad84" stroke-width="3.6" fill="none"/>
+<path d="M91.0,448.2 L100.94,443.45 L110.88,443.45 L120.82,431.73 L130.76,427.37 L140.69,423.75 L150.63,423.5 L160.57,410.23 L170.51,407.25 L180.45,404.69 L190.39,404.01 L200.33,389.44 L210.27,387.0 L220.2,384.32 L230.14,370.75 L240.08,368.02 L250.02,364.87 L259.96,352.69 L269.9,351.09 L279.84,348.45 L289.78,344.96 L299.71,343.2 L309.65,330.93 L319.59,330.81 L329.53,330.81 L339.47,330.68 L349.41,330.68 L359.35,330.51 L369.29,330.35 L379.22,330.14 L389.16,329.84 L399.1,329.72 L409.04,329.55 L418.98,329.55 L428.92,329.55 L438.86,329.8 L448.8,330.01 L458.73,330.01 L468.67,330.18 L478.61,330.51 L488.55,330.6 L498.49,330.6 L508.43,330.93 L518.37,330.93 L528.31,330.93 L538.24,331.02 L548.18,331.02 L558.12,331.06 L568.06,331.06 L578.0,331.14" stroke="#64ecd1" stroke-width="3.6" fill="none"/>
+<path d="M91.0,432.9 L100.94,427.6 L110.88,422.29 L120.82,416.99 L130.76,411.69 L140.69,406.38 L150.63,401.08 L160.57,395.78 L170.51,390.47 L180.45,385.17 L190.39,379.87 L200.33,374.56 L210.27,369.26 L220.2,363.96 L230.14,358.65 L240.08,353.35 L250.02,348.05 L259.96,342.74 L269.9,337.44 L279.84,332.14 L289.78,332.14 L299.71,332.14 L309.65,332.14 L319.59,332.14 L329.53,332.14 L339.47,332.14 L349.41,332.14 L359.35,332.14 L369.29,332.14 L379.22,332.14 L389.16,332.14 L399.1,332.14 L409.04,332.14 L418.98,332.14 L428.92,332.14 L438.86,332.14 L448.8,332.14 L458.73,332.14 L468.67,332.14 L478.61,332.14 L488.55,332.14 L498.49,332.14 L508.43,332.14 L518.37,332.14 L528.31,332.14 L538.24,332.14 L548.18,332.14 L558.12,332.14 L568.06,332.14 L578.0,332.14" stroke="#83c8ff" stroke-width="3.6" fill="none" stroke-dasharray="7 6"/>
+<text x="91" y="581" font-size="22" font-weight="700" text-anchor="start" fill="#ffad84">Ağ kapalıyken yanlış alarm  ·  17,8 sn</text>
+<text x="687" y="210" font-size="25" font-weight="700" text-anchor="start" fill="#f1f8fc">Dolum sürüyor</text>
+<path d="M687 481 L1174 481" stroke="#314958" stroke-width="1"/>
+<text x="673" y="487" font-size="17" font-weight="400" text-anchor="end" fill="#aec7d3">8</text>
+<path d="M687 439 L1174 439" stroke="#314958" stroke-width="1"/>
+<text x="673" y="445" font-size="17" font-weight="400" text-anchor="end" fill="#aec7d3">9</text>
+<path d="M687 397 L1174 397" stroke="#314958" stroke-width="1"/>
+<text x="673" y="403" font-size="17" font-weight="400" text-anchor="end" fill="#aec7d3">10</text>
+<path d="M687 355 L1174 355" stroke="#314958" stroke-width="1"/>
+<text x="673" y="361" font-size="17" font-weight="400" text-anchor="end" fill="#aec7d3">11</text>
+<path d="M687 313 L1174 313" stroke="#aec7d3" stroke-width="2" stroke-dasharray="3 6"/>
+<text x="673" y="319" font-size="17" font-weight="400" text-anchor="end" fill="#aec7d3">12</text>
+<path d="M687 271 L1174 271" stroke="#314958" stroke-width="1"/>
+<text x="673" y="277" font-size="17" font-weight="400" text-anchor="end" fill="#aec7d3">13</text>
+<path d="M687 229 L1174 229" stroke="#314958" stroke-width="1"/>
+<text x="673" y="235" font-size="17" font-weight="400" text-anchor="end" fill="#aec7d3">14</text>
+<text x="645" y="216" font-size="15" font-weight="400" text-anchor="start" fill="#aec7d3">cm</text>
+<text x="687.0" y="511" font-size="17" font-weight="400" text-anchor="middle" fill="#aec7d3">10</text>
+<text x="786.39" y="511" font-size="17" font-weight="400" text-anchor="middle" fill="#aec7d3">12</text>
+<text x="885.78" y="511" font-size="17" font-weight="400" text-anchor="middle" fill="#aec7d3">14</text>
+<text x="985.16" y="511" font-size="17" font-weight="400" text-anchor="middle" fill="#aec7d3">16</text>
+<text x="1084.55" y="511" font-size="17" font-weight="400" text-anchor="middle" fill="#aec7d3">18</text>
+<text x="1174.0" y="511" font-size="17" font-weight="400" text-anchor="middle" fill="#aec7d3">19,8</text>
+<text x="1174.0" y="541" font-size="16" font-weight="400" text-anchor="end" fill="#aec7d3">Zaman (sn)</text>
+<path d="M875.84 228 L875.84 481" stroke="#314958" stroke-width="2" stroke-dasharray="5 4"/>
+<path d="M687.0,448.74 L696.94,443.28 L706.88,443.16 L716.82,430.77 L726.76,428.46 L736.69,426.32 L746.63,423.42 L756.57,410.82 L766.51,409.14 L776.45,408.0 L786.39,403.8 L796.33,390.32 L806.27,389.06 L816.2,384.15 L826.14,369.45 L836.08,368.73 L846.02,364.37 L855.96,350.25 L865.9,350.17 L875.84,347.48 L885.78,344.63 L895.71,343.62 L905.65,331.4 L915.59,327.7 L925.53,324.97 L935.47,313.46 L945.41,311.24 L955.35,305.4 L965.29,305.36 L975.22,292.92 L985.16,290.82 L995.1,285.66 L1005.04,285.36 L1014.98,272.68 L1024.92,270.66 L1034.86,265.37 L1044.8,253.78 L1054.73,249.5 L1064.67,249.08 L1074.61,246.3 L1084.55,246.3 L1094.49,246.3 L1104.43,246.3 L1114.37,246.3 L1124.31,246.3 L1134.24,246.3 L1144.18,246.3 L1154.12,246.3 L1164.06,246.35 L1174.0,246.35" stroke="#ffad84" stroke-width="3.6" fill="none"/>
+<path d="M687.0,448.2 L696.94,443.45 L706.88,443.45 L716.82,431.73 L726.76,427.37 L736.69,423.75 L746.63,423.5 L756.57,410.23 L766.51,407.25 L776.45,404.69 L786.39,404.01 L796.33,389.44 L806.27,387.0 L816.2,384.32 L826.14,370.75 L836.08,368.02 L846.02,364.87 L855.96,352.69 L865.9,351.09 L875.84,348.45 L885.78,344.96 L895.71,343.2 L905.65,330.93 L915.59,327.2 L925.53,325.18 L935.47,314.72 L945.41,310.44 L955.35,305.23 L965.29,305.19 L975.22,293.72 L985.16,289.65 L995.1,285.83 L1005.04,284.06 L1014.98,272.34 L1024.92,269.53 L1034.86,265.12 L1044.8,255.21 L1054.73,250.29 L1064.67,249.08 L1074.61,246.6 L1084.55,246.6 L1094.49,246.6 L1104.43,246.6 L1114.37,246.6 L1124.31,246.6 L1134.24,246.51 L1144.18,246.47 L1154.12,246.47 L1164.06,246.47 L1174.0,246.47" stroke="#64ecd1" stroke-width="3.6" fill="none"/>
+<path d="M687.0,432.9 L696.94,427.6 L706.88,422.29 L716.82,416.99 L726.76,411.69 L736.69,406.38 L746.63,401.08 L756.57,395.78 L766.51,390.47 L776.45,385.17 L786.39,379.87 L796.33,374.56 L806.27,369.26 L816.2,363.96 L826.14,358.65 L836.08,353.35 L846.02,348.05 L855.96,342.74 L865.9,337.44 L875.84,332.14 L885.78,326.83 L895.71,321.53 L905.65,316.23 L915.59,310.92 L925.53,305.62 L935.47,300.32 L945.41,295.01 L955.35,289.71 L965.29,284.4 L975.22,279.1 L985.16,273.8 L995.1,268.49 L1005.04,263.19 L1014.98,257.89 L1024.92,252.58 L1034.86,247.28 L1044.8,243.7 L1054.73,243.7 L1064.67,243.7 L1074.61,243.7 L1084.55,243.7 L1094.49,243.7 L1104.43,243.7 L1114.37,243.7 L1124.31,243.7 L1134.24,243.7 L1144.18,243.7 L1154.12,243.7 L1164.06,243.7 L1174.0,243.7" stroke="#83c8ff" stroke-width="3.6" fill="none" stroke-dasharray="7 6"/>
+<text x="687" y="581" font-size="22" font-weight="700" text-anchor="start" fill="#64ecd1">İki yöntemde de alarm  ·  15,2 sn</text>
+<text x="48" y="637" font-size="19" font-weight="400" text-anchor="start" fill="#aec7d3">İlk 13,8 saniye ortak. Sonuçlar görüldükten sonra seçilen bu örnek 60 çiftin tamamını temsil etmez.</text>
+</g>
+</svg>

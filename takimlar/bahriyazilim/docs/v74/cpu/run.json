@@ -1,0 +1,11 @@
+{
+  "engine": "cpu",
+  "calls": 11149,
+  "pairs": 60,
+  "modes": [
+    "net",
+    "off",
+    "neutral",
+    "past"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "arms": [
+    "net",
+    "off",
+    "neutral",
+    "past"
+  ],
+  "images_sha256": "e995f308b90453fff9c316615cc0dc6251820ccd02556c33b88ea98b1aeed9ef",
+  "frames": 9000
+}
