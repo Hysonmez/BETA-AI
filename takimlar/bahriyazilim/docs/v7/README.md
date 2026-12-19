@@ -53,3 +53,13 @@ python3 training/iklim7/dongu_egit.py yeniden/dongu.json
 python3 training/iklim7/uzun_egit.py yeniden/ufuk.json
 python3 training/iklim7/onnx_kontrol.py yeniden/cnn-dense.onnx
 ```
+
+## O1-11 üzerinde eşzamanlı CPU deneyi · 19 Aralık 2026
+
+[Koşu özeti](o1-cpu.json) ikinci ve ayrı bir 120 saniyelik çalışmadır. `a14d81f` sürümünün dosya özetleri kartta doğrulandı. NumPy 1.26.4, TI ONNX Runtime 1.15.0 ve Edge AI 11.0 kullanıldı. İki model CPU üzerinde çalıştı. V6 hızlandırıcı sonuçları bu deney için geçerli değildir.
+
+- Canlı HDC2010 üzerinde 120 ölçüm alındı. Kart çevresinde 35,1433–35,5889 °C ve %18,3670–19,2505 bağıl nem gözlendi. Sanal fan hiç çalışmadı.
+- Aynı anda yapay su dizisinde 600 karenin tümünde ölçüm üretildi. Bu sayı kapsama oranını gösterir. Sanal pompa 501 karede açıktı.
+- Ortanca, 95. yüzdelik ve en uzun işlem sırasıyla 59,13 ms, 86,18 ms, 106,92 ms. 200 ms üzerinde işlem yok. Bu süre görüntü üretimi, ölçüm ve karar aşamalarını kapsar. Tarayıcı çizimi, aktarım ve dosyaya yazma hariçtir.
+- 30 saniyelik 81 hedefte ortalama mutlak hata sıcaklıkta 0,1571 °C, nemde 0,2927 yüzde puan. Son değeri korumak sırasıyla 0,1406 °C ve 0,2562 yüzde puan hata verdi. Bu oturumda model iki kanalda da geride kaldı. Tahminler yalnızca operatör bilgisi içindir.
+- Ayrıca kartta panel sunucusunun canlı sensör modunda 11. ölçümde sıcaklık ve nem tahminlerini döndürdüğü denetlendi. Karttaki geçici kopyalar temizlendi. Bu ikinci koşunun yalnızca terminal özetini sakladık. İlk koşunun ham değerleri yukarıda yer alır.

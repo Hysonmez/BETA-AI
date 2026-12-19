@@ -12,6 +12,8 @@ Kontrollü üç dolumda ilk ön uyarı, cetveldeki yaklaşık geçişten **7–1
 
 Su görüntüsüne ek olarak O1 üzerindeki HDC2010 sensöründen alınan sıcaklık ile bağıl nemi izliyoruz. 30 saniyelik tahmini hedef anındaki ölçümle ve son değeri koruyan yöntemle karşılaştırıyoruz. 3D simülasyonda su görüntüsü yapaydır. Ortam verisi simülasyon, kayıt veya canlı sensör olarak ayrı seçilir. Sensör kaybolduğunda yapay veriyle tamamlanmaz. Pompa ve fan sanaldır. Jüri betiği su seviyesi görevini ölçmeye devam eder.
 
+**[O1-11 CPU deneyi](docs/v7/o1-cpu.json)** sırasında 600 yapay su karesi ve 120 canlı sıcaklık-nem ölçümü işlendi. Ortanca işlem 59,13 ms, en uzun işlem 106,92 ms sürdü. Bu kısa oturumda iki kanalda da son değeri korumak daha düşük tahmin hatası verdi. Fan ve pompa yalnız ölçüm eşiklerini kullanır.
+
 Mac üzerinde `python3 -B src/server.py --open --ida` ile paneli açın. O1 üzerinde `python3 -B src/server.py --hdc --ida --port 8765 --uzak` ile canlı sensörü çalıştırın. Gerçek kamera veya kayıt için **Kamera ve video** bağlantısını kullanın. Mevcut YouTube demosu önceki su izleme sürümüne aittir.
 
 ### V6.0 · Panel ve ikinci tahmin
