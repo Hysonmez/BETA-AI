@@ -98,9 +98,7 @@ Karşılaştırma (aynı 32 kare, nicemlenmemiş `model/merged_best.onnx`, `conf
 
 ## Demo videosu
 
-DEMO_VIDEOSU_GUNCELLENECEK
-
-Şartname gereksinimleri: 30-90 saniye, kesintisiz ve kurgusuz canlı çalışma çekimi; kartın, düzeneğin ve gerçek ortamda gerçek zamanlı çalışmanın görünmesi; test verisinin model başarımında avantaj yaratmadığının gösterilmesi; YouTube'da liste dışı ya da herkese açık bağlantı.
+[IndoorGuard AI – T3 Gemstone O1 Demo Videosunu İzle](https://youtube.com/shorts/S00_vndcMbI)
 
 ## Bu yarışmadaki katkı
 
@@ -112,9 +110,9 @@ Geliştirme sürecinde kod yazımı, TIDL derleme hata ayıklaması, model dön�
 
 ## Takım ve lisans
 
-- **Takım:** IndoorGuard
-- **Takım Kaptanı:** [aysgp](https://github.com/aysgp)
-- **Üyeler:** aysgp
+- **Takım:** LODOS
+- **Takım Kaptanı:** [Buse Kayhan](https://github.com/busekayhan)
+- **Üyeler:** [busekayhan](https://github.com/busekayhan), [aysgp](https://github.com/aysgp), [carianstillcntcode](https://github.com/carianstillcntcode), [MullberrySich](https://github.com/MullberrySich)
 - **Danışman:** yok
 - **Lisans:** Bu repodaki çalışmalar referans repodaki lisans koşullarına tabidir; [LICENSE](LICENSE) dosyasına bakın.
 - **Üçüncü taraf model, veri seti ve kütüphaneler:**
