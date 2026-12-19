@@ -1,0 +1,2 @@
+# Ek sistem paketi gerekmez. Çıkarım, referans ortamdaki t3-gem-o1-edgeai 11.0 paketinin
+# onnxruntime (TIDL) kurulumunu kullanır; canlı kamera hattı aynı paketin GStreamer eklentileriyle çalışır.
