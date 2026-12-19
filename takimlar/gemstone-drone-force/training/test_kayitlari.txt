@@ -1,0 +1,11 @@
+# Test için bütün olarak ayrılan kayıtlar (satır başına bir dosya adı, uzantısız).
+# Kural (17 Aralık 2026, eğitimden önce, sonuçlara bakılmadan): 17 Aralık'ta ayrı bir günde, art arda alınan
+# 8 kaydın hepsi test. Eğitim = 14-15 Aralık kayıtları. Gevşek ve pervanesiz kayıtlar ne eğitimde ne testte.
+1217_siyah_m0_g30-40-50_r7
+1217_bant_m2_g30-40-50_r2
+1217_siyah_m0_g30-40-50_r8
+1217_yipranmis_m3_g30-40-50_r3
+1217_siyah_m0_g30-40-50_r9
+1217_bant_m4_g30-40-50_r2
+1217_siyah_m0_g30-40-50_r10
+1217_yipranmis_m2_g30-40-50_r4
