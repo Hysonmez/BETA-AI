@@ -1,4 +1,5 @@
-# Varsa sistem paketleri: her satırda bir paket, sürümüyle (paket=sürüm). # ile başlayan satırlar yok sayılır.
-# Sürümü kartta `apt-cache policy paket` komutuyla görebilirsiniz. Gerekmiyorsa dosyayı boş bırakın.
-# Örnek:
-# zbar-tools=0.23.92-4build2
+# CorvusAI'nin kullandığı sistem paketleri (paket=sürüm).
+# İkisi de t3-gem-o1-edgeai paketinin bağımlılığı olarak referans ortamda zaten kurulu gelir;
+# burada yalnızca kurulumda denetlensin diye yazılıdır.
+python3-numpy=1:1.21.5-1ubuntu22.04.1
+python3-opencv=4.5.4+dfsg-9ubuntu4

@@ -1,27 +1,20 @@
 #!/usr/bin/env bash
-# Değerlendirme betiği. olcum/calistir.py bu dosyayı takım klasöründe çalıştırır
-# (ayrıntılar: olcum/README.md). Betik internet bağlantısı olmadan çalışır; gereken her şey
-# kurulum aşamasında (requirements.txt, apt.txt, model/indir.txt, kurulum.sh) hazırlanmış olmalıdır.
+# CorvusAI - Jüri Heyeti'nin olcum/calistir.py ile çalıştırdığı değerlendirme betiği.
 #
-# Tanımlı ortam değişkenleri:
-#   TAKIM_DIZINI   takım klasörünün çalışma kopyası (betik bu klasörde başlar)
-#   TEST_SETI      test-seti/ klasörünün yolu
-#   CIKTI_DIZINI   sonuçların yazılacağı klasör
+# calistir.py bu betiği root olarak, /opt/t3-edgeai-env yüklüyken ve internet kapalıyken
+# çalıştırır ve şu ortam değişkenlerini verir:
+#   TAKIM_DIZINI  takimlar/corvusai klasörü
+#   TEST_SETI     test-seti klasörü
+#   CIKTI_DIZINI  sonuc.json'un yazılacağı klasör
 #
-# Betik, modeli TEST_SETI'ndeki veriyle çalıştırıp CIKTI_DIZINI/sonuc.json dosyasını yazmalıdır:
-#   {
-#     "metrik_adi": "mAP@0.5",                 zorunlu
-#     "metrik_degeri": 0.71,                   zorunlu, sayı
-#     "fps": 24.3,                             isteğe bağlı
-#     "gecikme_ort_ms": 41.2,                  isteğe bağlı
-#     "gecikme_p95_ms": 55.0,                  isteğe bağlı
-#     "ornek_sayisi": 500,                     isteğe bağlı
-#     "ek_metrikler": {"precision": 0.80}      isteğe bağlı
-#   }
+# Model, kartın NPU'sunda (C7x, TIDL) çalışır; ayrıntılar src/degerlendir.py içinde.
 set -euo pipefail
 
-# Örnek:
-# python3 src/degerlendir.py --test-seti "$TEST_SETI" --sonuc "$CIKTI_DIZINI/sonuc.json"
+: "${TAKIM_DIZINI:?TAKIM_DIZINI tanımlı değil}"
+: "${TEST_SETI:?TEST_SETI tanımlı değil}"
+: "${CIKTI_DIZINI:?CIKTI_DIZINI tanımlı değil}"
 
-echo "degerlendir.sh henüz doldurulmadı" >&2
-exit 1
+python3 "$TAKIM_DIZINI/src/degerlendir.py" \
+    --model-dizini "$TAKIM_DIZINI/model" \
+    --test-seti "$TEST_SETI" \
+    --cikti "$CIKTI_DIZINI/sonuc.json"

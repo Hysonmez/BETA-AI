@@ -1,5 +1,4 @@
-# Ek Python paketleri, sürümleriyle (paket==sürüm). Referans ortamda hazır gelen paketleri yazmanıza gerek yoktur.
-# Jüri Heyeti projeyi kurarken bu dosyayı `pip install -r requirements.txt` ile kurar; komutu README'deki kurulum adımlarına da yazın.
-# Örnek:
-# numpy==1.26.4
-# opencv-python-headless==4.10.0.84
+# CorvusAI: ek Python paketi gerekmiyor.
+# Kullanılan paketlerin hepsi referans ortamda (T3 Gemstone OS + t3-gem-o1-edgeai 11.0) hazır gelir:
+#   onnxruntime (TIDL'li sürüm, t3-gem-o1-edgeai ile), numpy ve OpenCV (apt.txt'deki sistem paketleri).
+# Sanal ortamın sistemdeki onnxruntime-tidl'i ezmemesi için bilerek boş bırakıldı.

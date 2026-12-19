@@ -1,0 +1,2781 @@
+
+INFO:20261218-055605: starting - od-8210
+
+INFO:20261218-055605: running - od-8210
+
+INFO:20261218-055605: pipeline_config - {'task_type': 'detection', 'dataset_category': 'coco', 'calibration_dataset': <edgeai_benchmark.datasets.modelmaker_datasets.ModelMakerDetectionDataset object at 0x75e608b751e0>, 'input_dataset': <edgeai_benchmark.datasets.modelmaker_datasets.ModelMakerDetectionDataset object at 0x75e608b5a4a0>, 'preprocess': <edgeai_benchmark.preprocess.PreProcessTransforms object at 0x75e6089e25c0>, 'session': <edgeai_benchmark.sessions.onnxrt_session.ONNXRTSession object at 0x75e5f8ea7fa0>, 'postprocess': <edgeai_benchmark.postprocess.PostProcessTransforms object at 0x75e5a6785a50>, 'metric': {'label_offset_pred': 1}, 'model_info': {'metric_reference': {'accuracy_ap[.5:.95]%': None}, 'model_shortlist': 20, 'compact_name': 'yolox-tiny-lite-mmdet-coco-416x416', 'shortlisted': True}}
+
+INFO:20261218-055605: import  - od-8210 - this may take some time...
+INFO:20261218-055605: model_path - /home/workdir/edgeai-modelmaker/data/projects/dfire_full/run/20261218-16bit/yolox_tiny_lite/training/model.onnx
+INFO:20261218-055605: model_file - /home/workdir/edgeai-modelmaker/data/projects/dfire_full/run/20261218-16bit/yolox_tiny_lite/compilation/work/od-8210/model/model.onnx
+INFO:20261218-055605: quant_file - /home/workdir/edgeai-modelmaker/data/projects/dfire_full/run/20261218-16bit/yolox_tiny_lite/compilation/work/od-8210/model/model_qparams.prototxt
+Downloading 1/1: /home/workdir/edgeai-modelmaker/data/projects/dfire_full/run/20261218-16bit/yolox_tiny_lite/training/model.onnx
+Download done for /home/workdir/edgeai-modelmaker/data/projects/dfire_full/run/20261218-16bit/yolox_tiny_lite/training/model.onnx
+Downloading 1/1: /home/workdir/edgeai-modelmaker/data/projects/dfire_full/run/20261218-16bit/yolox_tiny_lite/training/model.onnx
+Download done for /home/workdir/edgeai-modelmaker/data/projects/dfire_full/run/20261218-16bit/yolox_tiny_lite/training/model.onnx
+========================= [Model Compilation Started] =========================
+
+Model compilation will perform the following stages:
+1. Parsing
+2. Graph Optimization
+3. Quantization & Calibration
+4. Memory Planning
+
+============================== [Version Summary] ==============================
+
+-------------------------------------------------------------------------------
+|          TIDL Tools Version          |              11_00_00_00             |
+-------------------------------------------------------------------------------
+|         C7x Firmware Version         |              11_00_00_00             |
+-------------------------------------------------------------------------------
+|            Runtime Version           |                1.15.0                |
+-------------------------------------------------------------------------------
+|          Model Opset Version         |                  17                  |
+-------------------------------------------------------------------------------
+
+============================== [Parsing Started] ==============================
+
+yolox is meta arch name 
+yolox
+Number of OD backbone nodes = 189 
+Size of odBackboneNodeIds = 189 
+
+------------------------- Subgraph Information Summary -------------------------
+-------------------------------------------------------------------------------
+|          Core           |      No. of Nodes       |   Number of Subgraphs   |
+-------------------------------------------------------------------------------
+| C7x                     |                     271 |                       1 |
+| CPU                     |                       0 |                       x |
+-------------------------------------------------------------------------------
+============================= [Parsing Completed] =============================
+
+TIDL Meta pipeLine (proto) file  : /home/workdir/edgeai-modelmaker/data/projects/dfire_full/run/20261218-16bit/yolox_tiny_lite/compilation/work/od-8210/model/model.prototxt  
+yolox
+yolox
+==================== [Optimization for subgraph_0 Started] ====================
+
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+[TIDL Import] [PARSER] WARNING: Requested output data convert layer is not added to the network, It is currently not optimal
+[TIDL Import] [PARSER] WARNING: Requested output data convert layer is not added to the network, It is currently not optimal
+----------------------------- Optimization Summary -----------------------------
+-------------------------------------------------------------------------------------
+|            Layer           | Nodes before optimization | Nodes after optimization |
+-------------------------------------------------------------------------------------
+| TIDL_OdOutputReformatLayer |                         0 |                        2 |
+| TIDL_DetectionOutputLayer  |                         0 |                        1 |
+| TIDL_EltWiseLayer          |                         7 |                        7 |
+| TIDL_ConcatLayer           |                        16 |                       16 |
+| TIDL_ReLULayer             |                        74 |                        0 |
+| TIDL_ResizeLayer           |                         2 |                        2 |
+| TIDL_ConvolutionLayer      |                        84 |                       84 |
+| TIDL_PoolingLayer          |                         6 |                        6 |
+-------------------------------------------------------------------------------------
+
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+Invalid Layer Name  1033
+Invalid Layer Name  711
+Invalid Layer Name  712
+Invalid Layer Name  713
+Invalid Layer Name  727
+Invalid Layer Name  728
+Invalid Layer Name  728
+Invalid Layer Name  743
+Invalid Layer Name  744
+Invalid Layer Name  745
+=================== [Optimization for subgraph_0 Completed] ===================
+
+The soft limit is 10240
+The hard limit is 10240
+MEM: Init ... !!!
+MEM: Init ... Done !!!
+ 0.0s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_INFO
+ 0.20s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_ERROR
+ 0.21s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_WARNING
+ 0.105s:  VX_ZONE_INFO: [ownAddTargetKernelInternal:189] registered kernel vx_tutorial_graph.phase_rgb on target DSP_C7-1
+ 0.118s:  VX_ZONE_INFO: [ownAddTargetKernelInternal:189] registered kernel vx_tutorial_graph.phase_rgb on target DSP_C7-2
+ 0.763s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-0 
+ 0.798s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-1 
+ 0.836s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-2 
+ 0.929s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-3 
+ 0.1006s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-1 
+ 0.1085s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-1_PRI_2 
+ 0.1175s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-1_PRI_3 
+ 0.1254s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-1_PRI_4 
+ 0.1330s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-1_PRI_5 
+ 0.1399s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-1_PRI_6 
+ 0.1473s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-1_PRI_7 
+ 0.1553s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-1_PRI_8 
+ 0.1633s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-2 
+ 0.1692s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-2_PRI_2 
+ 0.1791s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-2_PRI_3 
+ 0.1830s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-2_PRI_4 
+ 0.1892s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-2_PRI_5 
+ 0.1929s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-2_PRI_6 
+ 0.1995s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-2_PRI_7 
+ 0.2076s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-2_PRI_8 
+ 0.2149s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MCU2-0 
+ 0.2210s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target VPAC_LDC1 
+ 0.2242s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target VPAC_MSC1 
+ 0.2279s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target VPAC_MSC2 
+ 0.2339s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target VPAC_VISS1 
+ 0.2383s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target CAPTURE1 
+ 0.2416s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target CAPTURE2 
+ 0.2488s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target CAPTURE3 
+ 0.2556s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target CAPTURE4 
+ 0.2624s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DISPLAY1 
+ 0.2709s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DISPLAY2 
+ 0.2765s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target CSITX 
+ 0.2833s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target CSITX2 
+ 0.2910s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DMPAC_SDE 
+ 0.2940s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DMPAC_DOF 
+ 0.2971s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target VPAC_FC 
+ 0.3034s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MCU1-0 
+ 0.3035s:  VX_ZONE_INFO: [tivxInit:152] Initialization Done !!!
+ 0.3037s:  VX_ZONE_INFO: Globally Disabled VX_ZONE_INFO
+============= [Quantization & Calibration for subgraph_0 Started] ===========[=========>                                                                   ] 12 %
+[===================>                                                         ] 25 %
+[============================>                                                ] 37 %
+[======================================>                                      ] 50 %
+[================================================>                            ] 62 %
+[=========================================================>                   ] 75 %
+[===================================================================>         ] 87 %
+[=============================================================================] 100 %
+[=========>                                                                   ] 12 %
+[===================>                                                         ] 25 %
+[============================>                                                ] 37 %
+[======================================>                                      ] 50 %
+[================================================>                            ] 62 %
+[=========================================================>                   ] 75 %
+[===================================================================>         ] 87 %
+[=============================================================================] 100 %
+[=========>                                                                   ] 12 %
+[===================>                                                         ] 25 %
+[============================>                                                ] 37 %
+[======================================>                                      ] 50 %
+[================================================>                            ] 62 %
+[=========================================================>                   ] 75 %
+[===================================================================>         ] 87 %
+[=============================================================================] 100 %
+[=========>                                                                   ] 12 %
+[===================>                                                         ] 25 %
+[============================>                                                ] 37 %
+[======================================>                                      ] 50 %
+[================================================>                            ] 62 %
+[=========================================================>                   ] 75 %
+[===================================================================>         ] 87 %
+[=============================================================================] 100 %
+[=========>                                                                   ] 12 %
+[===================>                                                         ] 25 %
+[============================>                                                ] 37 %
+[======================================>                                      ] 50 %
+[================================================>                            ] 62 %
+[=========================================================>                   ] 75 %
+[===================================================================>         ] 87 %
+[=============================================================================] 100 %
+[=========>                                                                   ] 12 %
+[===================>                                                         ] 25 %
+[============================>                                                ] 37 %
+[======================================>                                      ] 50 %
+[================================================>                            ] 62 %
+[=========================================================>                   ] 75 %
+[===================================================================>         ] 87 %
+[=============================================================================] 100 %
+[=========>                                                                   ] 12 %
+[===================>                                                         ] 25 %
+[============================>                                                ] 37 %
+[======================================>                                      ] 50 %
+[================================================>                            ] 62 %
+[=========================================================>                   ] 75 %
+[===================================================================>         ] 87 %
+[=============================================================================] 100 %
+[=========>                                                                   ] 12 %
+[===================>                                                         ] 25 %
+[============================>                                                ] 37 %
+[======================================>                                      ] 50 %
+[================================================>                            ] 62 %
+[=========================================================>                   ] 75 %
+[===================================================================>         ] 87 %
+[=============================================================================] 100 %
+[=========>                                                                   ] 12 %
+[===================>                                                         ] 25 %
+[============================>                                                ] 37 %
+[======================================>                                      ] 50 %
+[================================================>                            ] 62 %
+[=========================================================>                   ] 75 %
+[===================================================================>         ] 87 %
+[=============================================================================] 100 %
+------------------------- Network Compiler Traces ------------------------------
+Successful Memory Allocation
+Successful Workload Creation
+------------------------- Network Compiler Traces ------------------------------
+Successful Memory Allocation
+Successful Workload Creation
+
+INFO:20261218-055835: import completed  - od-8210 - 150 sec
+
+
+SUCCESS:20261218-055835: benchmark results - {}
+
+==
+
+Parameters unavailable, running calibration
+
+-------- Running Calibration in Float Mode to Collect Tensor Statistics --------
+
+
+------------------ Fixed-point Calibration Iteration [1 / 8]: ------------------
+Parameters unavailable, running calibration
+
+
+------------------ Fixed-point Calibration Iteration [2 / 8]: ------------------
+Parameters unavailable, running calibration
+
+
+------------------ Fixed-point Calibration Iteration [3 / 8]: ------------------
+Parameters unavailable, running calibration
+
+
+------------------ Fixed-point Calibration Iteration [4 / 8]: ------------------
+Parameters unavailable, running calibration
+
+
+------------------ Fixed-point Calibration Iteration [5 / 8]: ------------------
+Parameters unavailable, running calibration
+
+
+------------------ Fixed-point Calibration Iteration [6 / 8]: ------------------
+Parameters unavailable, running calibration
+
+
+------------------ Fixed-point Calibration Iteration [7 / 8]: ------------------
+Parameters unavailable, running calibration
+
+
+------------------ Fixed-point Calibration Iteration [8 / 8]: ------------------
+Parameters unavailable, running calibration
+
+
+Parameters unavailable, running calibration
+Output network quant params prototxt file path: /home/workdir/edgeai-modelmaker/data/projects/dfire_full/run/20261218-16bit/yolox_tiny_lite/compilation/work/od-8210/artifacts/tempDir/subgraph_0_tidl_net_quant_params.prototxt
+Calibrated quant parameters stored in protoTxt format
+==================== [Quantization & Calibration Completed] ====================
+
+========================== [Memory Planning Started] ==========================
+
+
+
+========================= [Memory Planning Completed] =========================
+
+Rerunning network compiler...
+========================== [Memory Planning Started] ==========================
+
+
+
+========================= [Memory Planning Completed] =========================
+
+======================== Subgraph Compiled Successfully ========================
+
+
+
+MEM: Deinit ... !!!
+MEM: Alloc's: 27 alloc's of 107661345 bytes 
+MEM: Free's : 27 free's  of 107661345 bytes 
+MEM: Open's : 0 allocs  of 0 bytes 
+MEM: Deinit ... Done !!!
+
+INFO:20261218-055836: starting - od-8210
+
+INFO:20261218-055836: running - od-8210
+
+INFO:20261218-055836: pipeline_config - {'task_type': 'detection', 'dataset_category': 'coco', 'calibration_dataset': <edgeai_benchmark.datasets.modelmaker_datasets.ModelMakerDetectionDataset object at 0x73414fe791e0>, 'input_dataset': <edgeai_benchmark.datasets.modelmaker_datasets.ModelMakerDetectionDataset object at 0x73414fe5e4a0>, 'preprocess': <edgeai_benchmark.preprocess.PreProcessTransforms object at 0x73414fce65c0>, 'session': <edgeai_benchmark.sessions.onnxrt_session.ONNXRTSession object at 0x73413e14bfa0>, 'postprocess': <edgeai_benchmark.postprocess.PostProcessTransforms object at 0x7340ed791a50>, 'metric': {'label_offset_pred': 1}, 'model_info': {'metric_reference': {'accuracy_ap[.5:.95]%': None}, 'model_shortlist': 20, 'compact_name': 'yolox-tiny-lite-mmdet-coco-416x416', 'shortlisted': True}}
+
+INFO:20261218-055836: infer  - od-8210 - this may take some time...
+INFO:20261218-055836: model_path - /home/workdir/edgeai-modelmaker/data/projects/dfire_full/run/20261218-16bit/yolox_tiny_lite/training/model.onnx
+INFO:20261218-055836: model_file - /home/workdir/edgeai-modelmaker/data/projects/dfire_full/run/20261218-16bit/yolox_tiny_lite/compilation/work/od-8210/model/model.onnx
+INFO:20261218-055836: quant_file - /home/workdir/edgeai-modelmaker/data/projects/dfire_full/run/20261218-16bit/yolox_tiny_lite/compilation/work/od-8210/model/model_qparams.prototxt
+
+infer : od-8210                                             |   0%|          || 0/100 [00:00<?, ?it/s]
+infer : od-8210                                             |          |     0% 0/100| [< ]
+infer : od-8210                                             |   5%|▌         || 5/100 [00:12<03:54,  2.47s/it]
+infer : od-8210                                             |  10%|█         || 10/100 [00:24<03:38,  2.43s/it]
+infer : od-8210                                             |  15%|█▌        || 15/100 [00:35<03:21,  2.37s/it]
+infer : od-8210                                             |  20%|██        || 20/100 [00:47<03:09,  2.37s/it]
+infer : od-8210                                             |  25%|██▌       || 25/100 [00:59<02:57,  2.37s/it]
+infer : od-8210                                             |  30%|███       || 30/100 [01:10<02:42,  2.33s/it]
+infer : od-8210                                             |  30%|███       || 30/100 [01:22<02:42,  2.33s/it]
+infer : od-8210                                             |  35%|███▌      || 35/100 [01:22<02:31,  2.33s/it]
+infer : od-8210                                             |  40%|████      || 40/100 [01:34<02:20,  2.34s/it]
+infer : od-8210                                             |  45%|████▌     || 45/100 [01:45<02:07,  2.32s/it]
+infer : od-8210                                             |  50%|█████     || 50/100 [01:57<01:56,  2.33s/it]
+infer : od-8210                                             |  50%|█████     || 50/100 [02:07<01:56,  2.33s/it]
+infer : od-8210                                             |  55%|█████▌    || 55/100 [02:09<01:45,  2.34s/it]
+infer : od-8210                                             |  60%|██████    || 60/100 [02:20<01:32,  2.30s/it]
+infer : od-8210                                             |  65%|██████▌   || 65/100 [02:32<01:21,  2.32s/it]
+infer : od-8210                                             |  70%|███████   || 70/100 [02:44<01:10,  2.34s/it]
+infer : od-8210                                             |  75%|███████▌  || 75/100 [02:55<00:58,  2.32s/it]
+infer : od-8210                                             |  80%|████████  || 80/100 [03:07<00:46,  2.34s/it]
+infer : od-8210                                             |  85%|████████▌ || 85/100 [03:19<00:35,  2.34s/it]
+infer : od-8210                                             |  85%|████████▌ || 85/100 [03:36<00:35,  2.34s/it]
+infer : od-8210                                             |  90%|█████████ || 90/100 [03:37<00:27,  2.77s/it]
+infer : od-8210                                             |  90%|█████████ || 90/100 [03:47<00:27,  2.77s/it]
+infer : od-8210                                             |  98%|█████████▊|| 98/100 [03:49<00:04,  2.22s/it]
+infer : od-8210                                             | 100%|██████████|| 100/100 [03:53<00:00,  2.34s/it]
+
+INFO:20261218-060230: infer completed  - od-8210 - 234 sec
+
+
+SUCCESS:20261218-060230: benchmark results - {'infer_path': 'od-8210', 'accuracy_ap[.5:.95]%': 0.0, 'accuracy_ap50%': 0.0, 'num_subgraphs': 1, 'perfsim_time_ms': 31.16173, 'perfsim_ddr_transfer_mb': 24.07, 'perfsim_gmacs': 3.2011}
+
+libtidl_onnxrt_EP loaded 0x5e685dfc3400 
+Final number of subgraphs created are : 1, - Offloaded Nodes - 271, Total Nodes - 271 
+The soft limit is 10240
+The hard limit is 10240
+MEM: Init ... !!!
+MEM: Init ... Done !!!
+ 0.0s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_INFO
+ 0.5s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_ERROR
+ 0.5s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_WARNING
+ 0.83s:  VX_ZONE_INFO: [ownAddTargetKernelInternal:189] registered kernel vx_tutorial_graph.phase_rgb on target DSP_C7-1
+ 0.95s:  VX_ZONE_INFO: [ownAddTargetKernelInternal:189] registered kernel vx_tutorial_graph.phase_rgb on target DSP_C7-2
+ 0.725s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-0 
+ 0.772s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-1 
+ 0.815s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-2 
+ 0.858s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-3 
+ 0.895s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-1 
+ 0.933s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-1_PRI_2 
+ 0.971s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-1_PRI_3 
+ 0.1005s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-1_PRI_4 
+ 0.1040s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-1_PRI_5 
+ 0.1079s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-1_PRI_6 
+ 0.1113s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-1_PRI_7 
+ 0.1149s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-1_PRI_8 
+ 0.1195s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-2 
+ 0.1227s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-2_PRI_2 
+ 0.1261s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-2_PRI_3 
+ 0.1295s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-2_PRI_4 
+ 0.1329s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-2_PRI_5 
+ 0.1362s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-2_PRI_6 
+ 0.1399s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-2_PRI_7 
+ 0.1437s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DSP_C7-2_PRI_8 
+ 0.1484s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MCU2-0 
+ 0.1516s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target VPAC_LDC1 
+ 0.1552s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target VPAC_MSC1 
+ 0.1586s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target VPAC_MSC2 
+ 0.1623s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target VPAC_VISS1 
+ 0.1660s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target CAPTURE1 
+ 0.1779s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target CAPTURE2 
+ 0.1854s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target CAPTURE3 
+ 0.1891s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target CAPTURE4 
+ 0.1946s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DISPLAY1 
+ 0.2011s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DISPLAY2 
+ 0.2043s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target CSITX 
+ 0.2074s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target CSITX2 
+ 0.2109s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DMPAC_SDE 
+ 0.2139s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target DMPAC_DOF 
+ 0.2174s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target VPAC_FC 
+ 0.2217s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MCU1-0 
+ 0.2218s:  VX_ZONE_INFO: [tivxInit:152] Initialization Done !!!
+ 0.2220s:  VX_ZONE_INFO: Globally Disabled VX_ZONE_INFO
+MEM: Deinit ... !!!
+MEM: Alloc's: 27 alloc's of 85108807 bytes 
+MEM: Free's : 27 free's  of 85108807 bytes 
+MEM: Open's : 0 allocs  of 0 bytes 
+MEM: Deinit ... Done !!!
