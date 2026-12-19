@@ -1,0 +1,4 @@
+# Sistem paketi gerekmiyor: değerlendirme (degerlendir.sh) yalnızca referans ortamdaki paketleri kullanır.
+# Canlı kamera uygulamasının QR okuyucusu zbar (python3-pyzbar=0.1.8-3.1, libzbar0=0.23.92-4build2) değerlendirmede
+# kullanılmaz; kurulum.sh kurar, kurulamazsa yalnızca uyarı verir. Bu dosyada olsaydı, `--apt-kur` verilmeyen
+# değerlendirmede eksik paket bütün kurulumu durdururdu.

@@ -1,0 +1,2 @@
+# Ek Python paketi gerekmez: değerlendirme ve kamera uygulaması referans ortamdaki paketleri kullanır
+# (OpenCV 4.5.4 + cv2.freetype, NumPy, onnxruntime-tidl, PyGObject/GStreamer). zbar apt.txt'tedir.
