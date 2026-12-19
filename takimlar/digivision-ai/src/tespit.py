@@ -209,9 +209,14 @@ class Tespitci:
     def _parcalar(self, H, W, kesitler, ortusme, tam=False):
         """(x0, y0, genişlik, yükseklik) listesi: her n için n x n örtüşmeli kesit (+ istenirse tam kare).
         Test setinde 2x2 kesit tek başına tam kare + 2x2 ile aynı mAP'yi verdi (0,777 / 0,776);
-        tam kare atlanınca 4 geçiş iki C7x'e ikişer bölünür. Küçük karelerde yalnız tam kare kullanılır."""
-        p = [(0, 0, W, H)] if tam else []
-        if max(H, W) > 1.6 * self.w:
+        tam kare atlanınca 4 geçiş iki C7x'e ikişer bölünür. 640p/720p karelerde tam kare + 2x2 (5 geçiş),
+        daha küçük karelerde yalnız tam kare kullanılır."""
+        buyuk = max(H, W) > 1.6 * self.w
+        # 640p/720p karelerde (model genişliğine yakın) 2x2 tek başına insanı kaybediyor, tam kare de
+        # küçük nesneyi: ikisi birlikte doğrulama setinin bu karelerinde mAP 0,672 (tam) -> 0,686.
+        orta = not buyuk and max(H, W) >= 0.9 * self.w
+        p = [(0, 0, W, H)] if (tam or orta) else []
+        if buyuk or orta:
             for n in kesitler:
                 cw, ch = int(W / n * (1 + ortusme)), int(H / n * (1 + ortusme))
                 for j in range(n):

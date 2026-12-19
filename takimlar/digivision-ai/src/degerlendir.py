@@ -109,6 +109,8 @@ def main():
     ap.add_argument('--cekirdekler', default='1,2', help="TIDL C7x çekirdekleri (AM67A'da iki tane); '1' = tek")
     ap.add_argument('--kesitler', default='2', help="hassas kip kesit ızgaraları: '2' = 2x2, '2,3' = 2x2 + 3x3")
     ap.add_argument('--birlestirme', default='nms', choices=['nms', 'wbf'])
+    ap.add_argument('--cok-olcekli-ek', type=int, default=1,
+                    help='1: ek metrik olarak çok ölçekli kip (2x2 + 3x3, 13 geçiş) de ölçülür; 0: atla')
     a = ap.parse_args()
     kesitler = tuple(int(x) for x in a.kesitler.split(','))
 
@@ -119,6 +121,8 @@ def main():
     adlar = sorted(f for f in os.listdir(gdir) if f.lower().endswith(('.jpg', '.png')))
     gt, canli, hassas = {}, [], []
     uc_uca, hizlandirici, hassas_ms = [], [], []
+    cok_ek = a.cok_olcekli_ek and kesitler == (2,)
+    cok, cok_ms = [], []
     for i, f in enumerate(adlar):
         bgr = goruntu.oku(os.path.join(gdir, f))
         H, W = bgr.shape[:2]
@@ -134,6 +138,13 @@ def main():
         hassas_ms.append((time.perf_counter() - t) * 1000)
         if i % 50 == 0:
             print(f'{i}/{len(adlar)} uçtan uca {sure:.1f} ms', flush=True)
+
+    # Çok ölçekli ek ölçüm ayrı döngüde: ana kiplerin süre ölçümlerine karışmasın.
+    for f in (adlar if cok_ek else []):
+        bgr = goruntu.oku(os.path.join(gdir, f))
+        t = time.perf_counter()
+        cok.append((f, *det.tespit_hassas(bgr, kesitler=(2, 3), birlestirme=a.birlestirme)))
+        cok_ms.append((time.perf_counter() - t) * 1000)
 
     def map50(kay, filtre=None):
         aps = [ap_hesapla(kay, gt, c, 0.5, filtre)[0] for c in range(2)]
@@ -165,6 +176,13 @@ def main():
             'hassas_kip_parca_sayisi': sum(n * n for n in kesitler),
         },
     }
+    if cok_ek:  # doğruluk öncelikli kip: 2x2 + 3x3 (13 geçiş); ana metrik gerçek zamanlı hassas kipte kalır
+        m_o, ap_o = map50(cok)
+        sonuc['ek_metrikler'].update({
+            'mAP50_cok_olcekli': round(m_o, 4),
+            'AP50_insan_cok_olcekli': round(ap_o[1], 4),
+            'cok_olcekli_fps': round(1000 / float(np.mean(cok_ms[a.isinma:] or cok_ms)), 2),
+        })
     # calistir.py: ek_metrikler değerleri ve isteğe bağlı alanlar sayı olmalı; NaN/None atılır.
     sonuc['ek_metrikler'] = {k: v for k, v in sonuc['ek_metrikler'].items() if v is not None and v == v}
     sonuc = {k: v for k, v in sonuc.items() if v is not None and v == v}

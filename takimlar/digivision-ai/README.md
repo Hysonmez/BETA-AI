@@ -122,9 +122,9 @@ Doğruluk (teslim modeli, FP32, bilgisayarda; köşeli parantez: görüntü düz
 | İnsan AP@0.5 | 0,478 | 0,637 [0,573–0,687] | 0,673 |
 | Küçük nesne (<32×32 px) mAP@0.5 | | 0,730 | |
 | Kesinlik / duyarlılık (güven 0,25) | | 0,820 / 0,816 | |
-| **Kartta jüri betiği** (TIDL INT8, iki C7x): mAP@0.5 | **0,712** | **0,796** | |
-| Kartta jüri betiği: insan / taşıt AP@0.5 | | 0,643 / 0,949 | |
-| Kartta FPS, gecikme ort. / p95 (ms) | **16,7**, 59,8 / 99,7 | 7,5, 133,1 / – | 2,3 (430 ms) |
+| **Kartta jüri betiği** (TIDL INT8, iki C7x): mAP@0.5 | **0,712** | **0,796** | **0,813** |
+| Kartta jüri betiği: insan / taşıt AP@0.5 | | 0,643 / 0,949 | 0,677 / 0,949 |
+| Kartta FPS, gecikme ort. / p95 (ms) | **16,7**, 59,8 / 99,7 | 7,4, 135,6 / – | 2,5 |
 
 İki eğitim aşamasının test setinde karşılaştırması (eşleştirilmiş bootstrap, aynı yeniden örneklemler): ince ayar − ana model = hassas kipte −0,3 puan [−1,1, +0,5], canlı kipte +0,5 puan [−0,4, +1,6]; fark anlamlı değil. Doğrulama setinde ince ayar +1,2 puan önde olduğu için teslim modeli odur.
 
@@ -182,7 +182,9 @@ Sınıf karışması yok denecek kadar azdır: insanların %0,4'ü taşıt sanı
 | NMS eşiği 0,6 / 0,65 (0,5 yerine), 2×2 + tam kare | 5 | 0,624 / 0,616 | 0,790 / 0,785 |
 | Ağırlıklı kutu birleştirme (WBF), tam + 2×2 + 3×3 | 14 | 0,664 | 0,809 (NMS: 0,809) |
 
-Yalnız 2×2, tam kare eklemekle aynı sonucu verir ve 4 geçiş iki çekirdeğe eşit bölünür; bu yüzden seçildi. Çok ölçekli tarama +1,4 puan daha verir ama 3 kat iş ister; `--kesitler 2,3` ile açılır.
+Yalnız 2×2, tam kare eklemekle aynı sonucu verir ve 4 geçiş iki çekirdeğe eşit bölünür; bu yüzden seçildi. Çok ölçekli tarama (2×2 + 3×3) kartta +1,7 puan daha verir (0,813; insan AP 0,643 → 0,677) ama 3 kat iş ister (2,5 FPS). Kazanç test setine özgü değil: doğrulama setinden rastgele 400 1080p karede (FP32) 2×2 0,842, 2×2 + 3×3 **0,851**, tam kare + 2×2 0,845. Ana metrik gerçek zamanlı hassas kipte kalır; jüri betiği çok ölçekli kipi ek metrik olarak ayrıca ölçer (`mAP50_cok_olcekli`, `cok_olcekli_fps`; kapatmak için `--cok-olcekli-ek 0`). Canlı uygulamada `--kesitler 2,3` ile açılır.
+
+**640p/720p kareler.** 1536 pikselden küçük karelerde 2×2 kesit tek başına insanı kaybediyordu, tam kare de küçük nesneyi. Bu karelerde hassas kip artık tam kare + 2×2 kullanır (5 geçiş): doğrulama setinin bu boydaki 109 karesinde mAP 0,672 (tam kare) → **0,686** (yalnız 2×2: 0,643). Test setinde bu boyda yalnız 9 kare olduğundan jüri sonucu değişmedi.
 
 **Denenen ve seçilmeyen: P2 (adım-4) çıkış seviyesi.** Küçük nesneler için başlığa dördüncü, yüksek çözünürlüklü bir seviye ekleyip (33,4 → 74,4 GFLOPs) ana modelden ince ayar yaptık. İlk test setimizde hassas kipte (tam kare + 2×2) 0,773 (ana model 0,777), canlı kipte 0,696 (0,690), küçük nesnede 0,733 (0,732) verdi; çıkarım ise 2,2 kat yavaşladı. Küçük nesne kazancını parçalı tarama zaten sağladığı için teslim modeli P2'siz YOLOX-s-lite'tır (`training/p2_model.py` deney için repodadır).
 

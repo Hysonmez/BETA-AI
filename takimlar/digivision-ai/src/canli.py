@@ -165,6 +165,7 @@ def main():
     ap.add_argument('--bicim', default='NV12', choices=['NV12', 'BGR'], help='kamera çıkışı renk çevirme yolu')
     ap.add_argument('--cizim', default='tespit', choices=['tespit', 'iz'],
                     help='tespit: her karenin tüm tespitleri (+ eşleşen iz no); iz: yalnız onaylı izler')
+    ap.add_argument('--kesitler', default='2', help="hassas kip: '2' = 2x2 (varsayılan), '2,3' = çok ölçekli (yavaş, daha doğru)")
     ap.add_argument('--bellek', action='store_true', help='video dosyası: kareleri önceden belleğe al (kısa klipler)')
     ap.add_argument('--cizim-esik', type=float, default=0.3, help='ekrana çizilecek en düşük skor')
     ap.add_argument('--kip', default='canli', choices=['canli', 'hassas', 'hibrit'],
@@ -178,6 +179,7 @@ def main():
     trk = Takipci()
     kamera = KameraHareketi()  # drone kaydığında izleri kameranın hareketiyle taşı (küçük hedeflerde kimlik korunur)
     # Canlı kipte VPAC kareyi model boyutuna indirir; hassas kip kesitler için tam çözünürlük ister.
+    kesitler = tuple(int(x) for x in a.kesitler.split(','))
     kay = Kaynak(a.kaynak, (960, 540) if a.kip == 'canli' else (1920, 1080), a.bicim, a.bellek)
     kesit_onbellek = {}  # hibrit kip: kesit no -> (zaman, kutular, skorlar, sınıflar)
     threading.Thread(target=ThreadingHTTPServer(('0.0.0.0', a.port), Yayin).serve_forever, daemon=True).start()
@@ -203,7 +205,7 @@ def main():
             kare = kare.copy()
             t = time.perf_counter()
             if a.kip == 'hassas':
-                k, s, c = det.tespit_hassas(kare, cekirdek=i)
+                k, s, c = det.tespit_hassas(kare, kesitler=kesitler, cekirdek=i)
             elif a.kip == 'hibrit' and i == 1:
                 # C7x_2: sıradaki kesiti tara, önbelleğe yaz; ekranı C7x_1 günceller.
                 H, W = kare.shape[:2]
