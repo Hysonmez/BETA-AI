@@ -46,7 +46,7 @@ for ad, m in meta.items():
             t = time.perf_counter(); k, s, c = calistir(im, kp); sure[kp] += time.perf_counter() - t
             k = k[c == SINIF[tur]]
             v = iou(gk, k)[0].max() if len(k) else 0.0
-            r = sonuc[kp][tur]; r[0] += 1; r[1] += v >= 0.5; r[2] += v >= 0.3
+            r = sonuc[kp][tur]; r[0] += 1; r[1] += int(v >= 0.5); r[2] += int(v >= 0.3)
     print(ad, nkare, {kp: {t: f'{r[1]/max(r[0],1):.3f}' for t, r in sonuc[kp].items()} for kp in KIPLER}, flush=True)
 print('\n== Sonuç (hedefin doğru sınıfla bulunma oranı; IoU>=0,5 / IoU>=0,3) ==')
 for kp in KIPLER:

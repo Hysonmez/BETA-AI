@@ -1,0 +1,111 @@
+Stopping /home/meg-1453/miniconda3/envs/tidl1106/bin/python uav123_deney.py /home/meg-1453/Masaüstü/gemstone_o1_yarisma/model_cikti/yolox_s_lite_960_ft.onnx...
+bike1 155 {'tam': {'bike': '0.665'}, 'k2': {'bike': '0.697'}, 'k2+tam': {'bike': '0.716'}}
+bike2 182 {'tam': {'bike': '0.566'}, 'k2': {'bike': '0.593'}, 'k2+tam': {'bike': '0.610'}}
+bike3 204 {'tam': {'bike': '0.534'}, 'k2': {'bike': '0.598'}, 'k2+tam': {'bike': '0.613'}}
+car1_1 242 {'tam': {'bike': '0.534', 'car': '1.000'}, 'k2': {'bike': '0.598', 'car': '1.000'}, 'k2+tam': {'bike': '0.613', 'car': '1.000'}}
+car1_2 285 {'tam': {'bike': '0.534', 'car': '1.000'}, 'k2': {'bike': '0.598', 'car': '1.000'}, 'k2+tam': {'bike': '0.613', 'car': '1.000'}}
+car1_3 327 {'tam': {'bike': '0.534', 'car': '1.000'}, 'k2': {'bike': '0.598', 'car': '1.000'}, 'k2+tam': {'bike': '0.613', 'car': '1.000'}}
+car2 394 {'tam': {'bike': '0.534', 'car': '1.000'}, 'k2': {'bike': '0.598', 'car': '1.000'}, 'k2+tam': {'bike': '0.613', 'car': '1.000'}}
+car3 480 {'tam': {'bike': '0.534', 'car': '1.000'}, 'k2': {'bike': '0.598', 'car': '1.000'}, 'k2+tam': {'bike': '0.613', 'car': '1.000'}}
+car4 548 {'tam': {'bike': '0.534', 'car': '1.000'}, 'k2': {'bike': '0.598', 'car': '1.000'}, 'k2+tam': {'bike': '0.613', 'car': '1.000'}}
+car5 586 {'tam': {'bike': '0.534', 'car': '1.000'}, 'k2': {'bike': '0.598', 'car': '1.000'}, 'k2+tam': {'bike': '0.613', 'car': '1.000'}}
+car6_1 611 {'tam': {'bike': '0.534', 'car': '0.998'}, 'k2': {'bike': '0.598', 'car': '0.995'}, 'k2+tam': {'bike': '0.613', 'car': '1.000'}}
+car6_2 678 {'tam': {'bike': '0.534', 'car': '0.992'}, 'k2': {'bike': '0.598', 'car': '0.964'}, 'k2+tam': {'bike': '0.613', 'car': '1.000'}}
+car6_3 736 {'tam': {'bike': '0.534', 'car': '0.992'}, 'k2': {'bike': '0.598', 'car': '0.961'}, 'k2+tam': {'bike': '0.613', 'car': '1.000'}}
+car6_4 785 {'tam': {'bike': '0.534', 'car': '0.993'}, 'k2': {'bike': '0.598', 'car': '0.964'}, 'k2+tam': {'bike': '0.613', 'car': '1.000'}}
+car6_5 832 {'tam': {'bike': '0.534', 'car': '0.994'}, 'k2': {'bike': '0.598', 'car': '0.963'}, 'k2+tam': {'bike': '0.613', 'car': '1.000'}}
+car7 880 {'tam': {'bike': '0.534', 'car': '0.988'}, 'k2': {'bike': '0.598', 'car': '0.962'}, 'k2+tam': {'bike': '0.613', 'car': '0.996'}}
+car8_1 948 {'tam': {'bike': '0.534', 'car': '0.989'}, 'k2': {'bike': '0.598', 'car': '0.962'}, 'k2+tam': {'bike': '0.613', 'car': '0.996'}}
+car8_2 1009 {'tam': {'bike': '0.534', 'car': '0.970'}, 'k2': {'bike': '0.598', 'car': '0.952'}, 'k2+tam': {'bike': '0.613', 'car': '0.993'}}
+car9 1103 {'tam': {'bike': '0.534', 'car': '0.972'}, 'k2': {'bike': '0.598', 'car': '0.956'}, 'k2+tam': {'bike': '0.613', 'car': '0.992'}}
+car10 1174 {'tam': {'bike': '0.534', 'car': '0.972'}, 'k2': {'bike': '0.598', 'car': '0.957'}, 'k2+tam': {'bike': '0.613', 'car': '0.991'}}
+car11 1189 {'tam': {'bike': '0.534', 'car': '0.958'}, 'k2': {'bike': '0.598', 'car': '0.947'}, 'k2+tam': {'bike': '0.613', 'car': '0.981'}}
+car12 1210 {'tam': {'bike': '0.534', 'car': '0.950'}, 'k2': {'bike': '0.598', 'car': '0.940'}, 'k2+tam': {'bike': '0.613', 'car': '0.973'}}
+car13 1231 {'tam': {'bike': '0.534', 'car': '0.944'}, 'k2': {'bike': '0.598', 'car': '0.938'}, 'k2+tam': {'bike': '0.613', 'car': '0.970'}}
+car14 1294 {'tam': {'bike': '0.534', 'car': '0.947'}, 'k2': {'bike': '0.598', 'car': '0.937'}, 'k2+tam': {'bike': '0.613', 'car': '0.972'}}
+car15 1318 {'tam': {'bike': '0.534', 'car': '0.931'}, 'k2': {'bike': '0.598', 'car': '0.925'}, 'k2+tam': {'bike': '0.613', 'car': '0.960'}}
+car16_1 1339 {'tam': {'bike': '0.534', 'car': '0.927'}, 'k2': {'bike': '0.598', 'car': '0.922'}, 'k2+tam': {'bike': '0.613', 'car': '0.958'}}
+car16_2 1418 {'tam': {'bike': '0.534', 'car': '0.928'}, 'k2': {'bike': '0.598', 'car': '0.924'}, 'k2+tam': {'bike': '0.613', 'car': '0.959'}}
+car17 1471 {'tam': {'bike': '0.534', 'car': '0.927'}, 'k2': {'bike': '0.598', 'car': '0.923'}, 'k2+tam': {'bike': '0.613', 'car': '0.957'}}
+car18 1532 {'tam': {'bike': '0.534', 'car': '0.930'}, 'k2': {'bike': '0.598', 'car': '0.927'}, 'k2+tam': {'bike': '0.613', 'car': '0.959'}}
+group1_1 1599 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.985'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.970'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.985'}}
+group1_2 1659 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.953'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.961'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.976'}}
+group1_3 1730 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.859'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.899'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.914'}}
+group1_4 1778 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.805'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.841'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.862'}}
+group2_1 1819 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.829'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.864'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.882'}}
+group2_2 1862 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.848'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.879'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.894'}}
+group2_3 1902 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.838'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.878'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.892'}}
+group3_1 1981 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.846'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.884'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.895'}}
+group3_2 2038 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.826'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.872'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.883'}}
+group3_3 2116 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.832'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.870'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.885'}}
+group3_4 2171 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.820'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.865'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.883'}}
+person1 2211 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.820', 'person': '1.000'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.865', 'person': '1.000'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.883', 'person': '1.000'}}
+person2_1 2271 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.820', 'person': '1.000'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.865', 'person': '1.000'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.883', 'person': '1.000'}}
+person2_2 2343 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.820', 'person': '0.959'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.865', 'person': '0.988'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.883', 'person': '0.959'}}
+person3 2376 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.820', 'person': '0.966'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.865', 'person': '0.990'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.883', 'person': '0.966'}}
+person4_1 2452 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.820', 'person': '0.968'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.865', 'person': '0.957'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.883', 'person': '0.972'}}
+person4_2 2515 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.820', 'person': '0.974'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.865', 'person': '0.948'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.883', 'person': '0.977'}}
+person5_1 2559 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.820', 'person': '0.974'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.865', 'person': '0.936'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.883', 'person': '0.979'}}
+person5_2 2621 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.820', 'person': '0.971'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.865', 'person': '0.913'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.883', 'person': '0.969'}}
+person6 2667 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.820', 'person': '0.968'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.865', 'person': '0.895'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.883', 'person': '0.956'}}
+person7_1 2726 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.820', 'person': '0.964'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.865', 'person': '0.886'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.883', 'person': '0.950'}}
+person7_2 2767 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.820', 'person': '0.938'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.865', 'person': '0.854'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.883', 'person': '0.926'}}
+person8_1 2817 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.820', 'person': '0.938'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.865', 'person': '0.858'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.883', 'person': '0.927'}}
+person8_2 2840 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.820', 'person': '0.939'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.865', 'person': '0.857'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.883', 'person': '0.930'}}
+person9 2872 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.820', 'person': '0.940'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.865', 'person': '0.863'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.883', 'person': '0.933'}}
+person10 2916 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.820', 'person': '0.944'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.865', 'person': '0.871'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.883', 'person': '0.937'}}
+person11 2953 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.820', 'person': '0.945'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.865', 'person': '0.876'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.883', 'person': '0.939'}}
+person12_1 2984 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.820', 'person': '0.940'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.865', 'person': '0.872'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.883', 'person': '0.935'}}
+person12_2 3032 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.820', 'person': '0.928'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.865', 'person': '0.865'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.883', 'person': '0.928'}}
+person13 3077 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.820', 'person': '0.917'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.865', 'person': '0.858'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.883', 'person': '0.919'}}
+person14_1 3118 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.820', 'person': '0.920'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.865', 'person': '0.863'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.883', 'person': '0.922'}}
+person14_2 3167 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.820', 'person': '0.922'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.865', 'person': '0.869'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.883', 'person': '0.926'}}
+person14_3 3223 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.820', 'person': '0.924'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.865', 'person': '0.872'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.883', 'person': '0.928'}}
+person15 3290 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.820', 'person': '0.925'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.865', 'person': '0.879'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.883', 'person': '0.932'}}
+person16 3342 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.820', 'person': '0.920'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.865', 'person': '0.880'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.883', 'person': '0.932'}}
+person17_1 3415 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.820', 'person': '0.920'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.865', 'person': '0.886'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.883', 'person': '0.935'}}
+person17_2 3458 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.820', 'person': '0.916'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.865', 'person': '0.884'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.883', 'person': '0.932'}}
+person18 3528 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.820', 'person': '0.881'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.865', 'person': '0.860'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.883', 'person': '0.908'}}
+person19_1 3586 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.820', 'person': '0.872'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.865', 'person': '0.855'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.883', 'person': '0.906'}}
+person19_2 3660 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.820', 'person': '0.874'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.865', 'person': '0.861'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.883', 'person': '0.909'}}
+person19_3 3730 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.820', 'person': '0.875'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.865', 'person': '0.860'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.883', 'person': '0.910'}}
+person20 3820 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.820', 'person': '0.845'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.865', 'person': '0.833'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.883', 'person': '0.881'}}
+person21 3845 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.820', 'person': '0.837'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.865', 'person': '0.827'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.883', 'person': '0.875'}}
+person22 3855 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.820', 'person': '0.836'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.865', 'person': '0.828'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.883', 'person': '0.876'}}
+person23 3875 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.820', 'person': '0.836'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.865', 'person': '0.827'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.883', 'person': '0.876'}}
+truck1 3899 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.820', 'person': '0.836', 'truck': '0.083'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.865', 'person': '0.827', 'truck': '0.208'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.883', 'person': '0.876', 'truck': '0.250'}}
+truck2 3919 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.820', 'person': '0.836', 'truck': '0.114'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.865', 'person': '0.827', 'truck': '0.182'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.883', 'person': '0.876', 'truck': '0.205'}}
+truck3 3946 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.820', 'person': '0.836', 'truck': '0.070'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.865', 'person': '0.827', 'truck': '0.113'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.883', 'person': '0.876', 'truck': '0.127'}}
+truck4_1 3975 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.820', 'person': '0.836', 'truck': '0.050'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.865', 'person': '0.827', 'truck': '0.080'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.883', 'person': '0.876', 'truck': '0.090'}}
+truck4_2 4010 {'tam': {'bike': '0.534', 'car': '0.930', 'group': '0.820', 'person': '0.836', 'truck': '0.230'}, 'k2': {'bike': '0.598', 'car': '0.927', 'group': '0.865', 'person': '0.827', 'truck': '0.259'}, 'k2+tam': {'bike': '0.613', 'car': '0.959', 'group': '0.883', 'person': '0.876', 'truck': '0.267'}}
+car1_s 4084 {'tam': {'bike': '0.534', 'car': '0.895', 'group': '0.820', 'person': '0.836', 'truck': '0.230'}, 'k2': {'bike': '0.598', 'car': '0.891', 'group': '0.865', 'person': '0.827', 'truck': '0.259'}, 'k2+tam': {'bike': '0.613', 'car': '0.927', 'group': '0.883', 'person': '0.876', 'truck': '0.267'}}
+car2_s 4100 {'tam': {'bike': '0.534', 'car': '0.887', 'group': '0.820', 'person': '0.836', 'truck': '0.230'}, 'k2': {'bike': '0.598', 'car': '0.885', 'group': '0.865', 'person': '0.827', 'truck': '0.259'}, 'k2+tam': {'bike': '0.613', 'car': '0.920', 'group': '0.883', 'person': '0.876', 'truck': '0.267'}}
+car3_s 4165 {'tam': {'bike': '0.534', 'car': '0.872', 'group': '0.820', 'person': '0.836', 'truck': '0.230'}, 'k2': {'bike': '0.598', 'car': '0.859', 'group': '0.865', 'person': '0.827', 'truck': '0.259'}, 'k2+tam': {'bike': '0.613', 'car': '0.905', 'group': '0.883', 'person': '0.876', 'truck': '0.267'}}
+car4_s 4207 {'tam': {'bike': '0.534', 'car': '0.859', 'group': '0.820', 'person': '0.836', 'truck': '0.230'}, 'k2': {'bike': '0.598', 'car': '0.846', 'group': '0.865', 'person': '0.827', 'truck': '0.259'}, 'k2+tam': {'bike': '0.613', 'car': '0.893', 'group': '0.883', 'person': '0.876', 'truck': '0.267'}}
+person1_s 4287 {'tam': {'bike': '0.534', 'car': '0.859', 'group': '0.820', 'person': '0.806', 'truck': '0.230'}, 'k2': {'bike': '0.598', 'car': '0.846', 'group': '0.865', 'person': '0.795', 'truck': '0.259'}, 'k2+tam': {'bike': '0.613', 'car': '0.893', 'group': '0.883', 'person': '0.845', 'truck': '0.267'}}
+person2_s 4300 {'tam': {'bike': '0.534', 'car': '0.859', 'group': '0.820', 'person': '0.801', 'truck': '0.230'}, 'k2': {'bike': '0.598', 'car': '0.846', 'group': '0.865', 'person': '0.789', 'truck': '0.259'}, 'k2+tam': {'bike': '0.613', 'car': '0.893', 'group': '0.883', 'person': '0.840', 'truck': '0.267'}}
+person3_s 4326 {'tam': {'bike': '0.534', 'car': '0.859', 'group': '0.820', 'person': '0.794', 'truck': '0.230'}, 'k2': {'bike': '0.598', 'car': '0.846', 'group': '0.865', 'person': '0.778', 'truck': '0.259'}, 'k2+tam': {'bike': '0.613', 'car': '0.893', 'group': '0.883', 'person': '0.832', 'truck': '0.267'}}
+== Sonuç (hedefin doğru sınıfla bulunma oranı; IoU>=0,5 / IoU>=0,3) ==
+tam      bike: 0.534/0.706 (n=204) car: 0.859/0.868 (n=1525) group: 0.820/0.934 (n=639) person: 0.794/0.828 (n=1823) truck: 0.230/0.230 (n=135) | toplam 0.791/0.833 | 66 ms/kare (PC CPU)
+k2       bike: 0.598/0.755 (n=204) car: 0.846/0.856 (n=1525) group: 0.865/0.955 (n=639) person: 0.778/0.832 (n=1823) truck: 0.259/0.289 (n=135) | toplam 0.790/0.838 | 268 ms/kare (PC CPU)
+k2+tam   bike: 0.613/0.779 (n=204) car: 0.893/0.904 (n=1525) group: 0.883/0.975 (n=639) person: 0.832/0.872 (n=1823) truck: 0.267/0.296 (n=135) | toplam 0.833/0.876 | 336 ms/kare (PC CPU)
+Traceback (most recent call last):
+  File "/home/meg-1453/Masaüstü/gemstone_o1_yarisma/analiz/uav123_deney.py", line 56, in <module>
+    json.dump({kp: sonuc[kp] for kp in KIPLER}, open(K + '/analiz/uav123_sonuc.json', 'w'))
+  File "/home/meg-1453/miniconda3/envs/tidl1106/lib/python3.10/json/__init__.py", line 179, in dump
+    for chunk in iterable:
+  File "/home/meg-1453/miniconda3/envs/tidl1106/lib/python3.10/json/encoder.py", line 431, in _iterencode
+    yield from _iterencode_dict(o, _current_indent_level)
+  File "/home/meg-1453/miniconda3/envs/tidl1106/lib/python3.10/json/encoder.py", line 405, in _iterencode_dict
+    yield from chunks
+  File "/home/meg-1453/miniconda3/envs/tidl1106/lib/python3.10/json/encoder.py", line 405, in _iterencode_dict
+    yield from chunks
+  File "/home/meg-1453/miniconda3/envs/tidl1106/lib/python3.10/json/encoder.py", line 325, in _iterencode_list
+    yield from chunks
+  File "/home/meg-1453/miniconda3/envs/tidl1106/lib/python3.10/json/encoder.py", line 438, in _iterencode
+    o = _default(o)
+  File "/home/meg-1453/miniconda3/envs/tidl1106/lib/python3.10/json/encoder.py", line 179, in default
+    raise TypeError(f'Object of type {o.__class__.__name__} '
+TypeError: Object of type int64 is not JSON serializable
+gemstone-uav123.service: Main process exited, code=exited, status=1/FAILURE
+gemstone-uav123.service: Failed with result 'exit-code'.

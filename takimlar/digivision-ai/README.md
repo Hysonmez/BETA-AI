@@ -186,6 +186,17 @@ Yalnız 2×2, tam kare eklemekle aynı sonucu verir ve 4 geçiş iki çekirdeğe
 
 **640p/720p kareler.** 1536 pikselden küçük karelerde 2×2 kesit tek başına insanı kaybediyordu, tam kare de küçük nesneyi. Bu karelerde hassas kip artık tam kare + 2×2 kullanır (5 geçiş): doğrulama setinin bu boydaki 109 karesinde mAP 0,672 (tam kare) → **0,686** (yalnız 2×2: 0,643). Test setinde bu boyda yalnız 9 kare olduğundan jüri sonucu değişmedi.
 
+**Dış veri testi: UAV123** (`training/analiz/uav123_deney.py`, ham çıktı `training/analiz/uav123_FT.log`). Eğitimde hiç kullanılmamış, başka bir ekibin başka ülkede çektiği drone videoları (Mueller vd., ECCV 2016; 1280×720). Veri seti tek hedef takip içindir: her karede yalnız bir nesne etiketlidir. Bu yüzden ölçüt, etiketli hedefin doğru sınıfla bulunma oranıdır; kesinlik ölçülemez. Görüntüler lisans nedeniyle repoya konmadı. Araç, insan, grup içindeki insan ve bisikletli dizilerden her 20. kare alındı (4.326 kare, PC'de FP32):
+
+| Kip | Taşıt (car) | İnsan (person) | Grup içinde insan | Bisikletli | Kamyon | **Toplam** (IoU ≥ 0,5 / ≥ 0,3) |
+|---|---|---|---|---|---|---|
+| Tam kare | 0,859 | 0,794 | 0,820 | 0,534 | 0,230 | 0,791 / 0,833 |
+| Yalnız 2×2 | 0,846 | 0,778 | 0,865 | 0,598 | 0,259 | 0,790 / 0,838 |
+| **Tam kare + 2×2 (720p'de hassas kip)** | **0,893** | **0,832** | **0,883** | **0,613** | 0,267 | **0,833 / 0,876** |
+
+720p için seçtiğimiz tam kare + 2×2 kuralı (doğrulama setine göre seçildi) dış veride de en iyisi: tam kareye göre +4,2 puan. Zayıf nokta kamyon: UAV123'teki kamyonlar alçaktan, eğik açıyla ve kareyi dolduracak kadar yakından çekilmiş. Eğitim verimiz ağırlıkla tepeden bakan, uzak görüntüler olduğu için bu nesneleri büyük ölçüde kaçırıyoruz.
+
+
 **Denenen ve seçilmeyen: P2 (adım-4) çıkış seviyesi.** Küçük nesneler için başlığa dördüncü, yüksek çözünürlüklü bir seviye ekleyip (33,4 → 74,4 GFLOPs) ana modelden ince ayar yaptık. İlk test setimizde hassas kipte (tam kare + 2×2) 0,773 (ana model 0,777), canlı kipte 0,696 (0,690), küçük nesnede 0,733 (0,732) verdi; çıkarım ise 2,2 kat yavaşladı. Küçük nesne kazancını parçalı tarama zaten sağladığı için teslim modeli P2'siz YOLOX-s-lite'tır (`training/p2_model.py` deney için repodadır).
 
 **INT8 nicemleme etkisi** (TIDL 11_00_06_00 PC emülasyonu, canlı kip, aynı görüntülerde FP32 ile karşılaştırma):
