@@ -20,10 +20,7 @@ Notlar:
   GPU eğitimi bu yüzden Windows'taki torch 2.11 ortamında, aynı TI kaynak ağacı ve aynı yapılandırmayla
   yapıldı. Derlenmiş mmcv işlemleri yerine `mmcv_ops_yedek.py` kullanılır (YOLOX eğitimi yalnız NMS'e
   ihtiyaç duyar; o da torchvision ile gerçeklenir).
-- `yolox_tiny_lite_iha.py` + `egit.sh`: ilk denenen küçük model (YOLOX-tiny-lite 416, CPU eğitimi);
-  karşılaştırma için tutuldu.
-- `gpu_ortam_kur.sh` + `egit_gpu.sh` + `iha_yamalar.py`: aynı eğitimin WSL'de GPU ile yapılması için
-  hazırlanan yol. Disk yetmediği için kurulum tamamlanmadı; bu yol denenmedi.
+- `iha_yamalar.py`: yapılandırmanın içe aktardığı NMS yaması (mmcv'nin derlenmiş işlemleri olmayan ortamlar için).
 - `takipci_derle.py`: takipçiyi (VitTrack) TIDL'e derleme denemesi. 203 düğümün 201'i derlendi, ancak kartta
   oturum açılırken süreç çöktüğü için kullanılmadı; takipçi A53'te çalışır.
 - `egitim_s_dogrulama.csv`: dedektör eğitiminde turlara göre doğrulama sonuçları.
