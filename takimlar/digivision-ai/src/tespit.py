@@ -265,7 +265,11 @@ def ciz(bgr, kutular, skorlar, siniflar, kimlikler=None):
     renk = {0: (40, 160, 255), 1: (80, 220, 60)}
     for i, (k, c) in enumerate(zip(kutular.astype(int), siniflar)):
         cv2.rectangle(bgr, (k[0], k[1]), (k[2], k[3]), renk[int(c)], 2)
-        et = SINIFLAR[int(c)] + (f' {skorlar[i]:.2f}' if skorlar is not None else '') + \
-            (f' #{kimlikler[i]}' if kimlikler is not None else '')
+        if kimlikler is not None:  # canlı demo: sınıf renkten belli, yalnız iz numarası (kalabalıkta okunur kalsın)
+            if kimlikler[i] is None:
+                continue
+            et = f'#{kimlikler[i]}'
+        else:
+            et = SINIFLAR[int(c)] + (f' {skorlar[i]:.2f}' if skorlar is not None else '')
         cv2.putText(bgr, et, (k[0], max(12, k[1] - 4)), cv2.FONT_HERSHEY_SIMPLEX, 0.45, renk[int(c)], 1, cv2.LINE_AA)
     return bgr

@@ -19,7 +19,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from tespit import Tespitci, ciz, sinif_nms  # noqa: E402
-from takip import Takipci  # noqa: E402
+from takip import Takipci, _iou  # noqa: E402
 from kamera_hareketi import KameraHareketi  # noqa: E402
 
 def imx219(w, h, bicim='NV12'):
@@ -47,11 +47,20 @@ def usb(dev):
 class Kaynak:
     """Kamera ayrı iş parçacığında okunur, yalnız EN YENİ kare tutulur: model kameradan yavaşsa
     eski kareler sıraya girmez, ekrandaki görüntü geriden gelmez."""
-    def __init__(self, k, cozunurluk=(1920, 1080), bicim='NV12'):
+    def __init__(self, k, cozunurluk=(1920, 1080), bicim='NV12', bellek=False):
         self.dosya = os.path.isfile(k)
         self.nv12 = False
+        self.bellek = None
         if self.dosya:
             self.cap = cv2.VideoCapture(k)
+            if bellek:  # kısa klip önceden çözülür: A53'te yazılım H.264 çözme tespitle yarışmaz (kamerada ISP yapar)
+                self.bellek = []
+                while len(self.bellek) < 600:
+                    ok, kare = self.cap.read()
+                    if not ok:
+                        break
+                    self.bellek.append(kare)
+                print(f'kaynak: {len(self.bellek)} kare belleğe alındı', flush=True)
         elif k == 'imx219':
             self.cap = cv2.VideoCapture(imx219(*cozunurluk, bicim), cv2.CAP_GSTREAMER)
             self.nv12 = bicim == 'NV12'
@@ -92,6 +101,9 @@ class Kaynak:
             return self.sira, self.kare
 
     def _oku(self):
+        if self.bellek:
+            self._b = (getattr(self, '_b', -1) + 1) % len(self.bellek)
+            return self.bellek[self._b]
         ok, kare = self.cap.read()
         if ok and self.nv12 and kare.ndim == 2:  # (h*3/2, w) NV12 -> BGR
             kare = cv2.cvtColor(kare, cv2.COLOR_YUV2BGR_NV12)
@@ -132,8 +144,8 @@ class Yayin(BaseHTTPRequestHandler):
 
 
 def bilgi_ciz(kare, fps, hizl_ms, arka, sayim, anlik, kip='canli'):
-    s = [f'{arka} [{kip}]  {fps:4.1f} FPS  model {hizl_ms:4.1f} ms',
-         f'anlik: tasit {anlik[0]}  insan {anlik[1]}',
+    s = [f'{arka} [{kip}]  {fps:4.1f} FPS  kare {hizl_ms:4.0f} ms',
+         f'anlik: tasit (turuncu) {anlik[0]}  insan (yesil) {anlik[1]}',
          f'toplam (benzersiz): tasit {sayim[0]}  insan {sayim[1]}']
     cv2.rectangle(kare, (0, 0), (430, 70), (0, 0, 0), -1)
     for i, t in enumerate(s):
@@ -151,6 +163,10 @@ def main():
     ap.add_argument('--guven', type=float, default=0.2)
     ap.add_argument('--cekirdekler', default='1,2', help="C7x çekirdekleri; '1' = tek")
     ap.add_argument('--bicim', default='NV12', choices=['NV12', 'BGR'], help='kamera çıkışı renk çevirme yolu')
+    ap.add_argument('--cizim', default='tespit', choices=['tespit', 'iz'],
+                    help='tespit: her karenin tüm tespitleri (+ eşleşen iz no); iz: yalnız onaylı izler')
+    ap.add_argument('--bellek', action='store_true', help='video dosyası: kareleri önceden belleğe al (kısa klipler)')
+    ap.add_argument('--cizim-esik', type=float, default=0.3, help='ekrana çizilecek en düşük skor')
     ap.add_argument('--kip', default='canli', choices=['canli', 'hassas', 'hibrit'],
                     help='canli: tam kare, ardışık kareler iki C7x\'e dağıtılır; hassas: her karede 2x2 kesit '
                          '(iki C7x\'e ikişer); hibrit: C7x_1 her kareyi tam işler, C7x_2 her karede bir kesiti '
@@ -162,7 +178,7 @@ def main():
     trk = Takipci()
     kamera = KameraHareketi()  # drone kaydığında izleri kameranın hareketiyle taşı (küçük hedeflerde kimlik korunur)
     # Canlı kipte VPAC kareyi model boyutuna indirir; hassas kip kesitler için tam çözünürlük ister.
-    kay = Kaynak(a.kaynak, (960, 540) if a.kip == 'canli' else (1920, 1080), a.bicim)
+    kay = Kaynak(a.kaynak, (960, 540) if a.kip == 'canli' else (1920, 1080), a.bicim, a.bellek)
     kesit_onbellek = {}  # hibrit kip: kesit no -> (zaman, kutular, skorlar, sınıflar)
     threading.Thread(target=ThreadingHTTPServer(('0.0.0.0', a.port), Yayin).serve_forever, daemon=True).start()
     print(f'{det.arka} ile çalışıyor ({a.kip}); tarayıcı: http://<kart-ip>:{a.port}/', flush=True)
@@ -213,12 +229,25 @@ def main():
                 simdi = time.perf_counter()
                 durum['fps'] = 0.9 * durum['fps'] + 0.1 / max(simdi - durum['onceki'], 1e-6)
                 durum['onceki'], durum['ms'] = simdi, 0.9 * durum['ms'] + 0.1 * ms
-                anlik = {0: sum(z['sinif'] == 0 for z in izler), 1: sum(z['sinif'] == 1 for z in izler)}
+                anlik = {0: int((c == 0).sum()), 1: int((c == 1).sum())}
                 fps, mms, sayim = durum['fps'], durum['ms'], dict(trk.sayim)
                 # İzlerin bu karedeki hâli kilit içinde kopyalanır: çizim kilit dışında sürerken öteki
                 # işçi aynı iz nesnelerini bir sonraki karenin konumlarıyla güncelleyebilir (kayık kutular).
                 iz_kutu = np.array([z['kutu'] for z in izler], np.float32).reshape(-1, 4)
                 iz_sinif = np.array([z['sinif'] for z in izler]); iz_id = [z['id'] for z in izler]
+                if a.cizim == 'tespit':
+                    # Ekranda bu karenin TÜM tespitleri (bilgisayardaki değerlendirmeyle aynı); onaylı
+                    # (3 kare görülmüş) bir izle örtüşenlere iz numarası yazılır. Yalnız onaylı izleri
+                    # çizmek yeni görünen ya da hızlı hareket eden nesneleri birkaç kare kutusuz bırakıyordu.
+                    # Düşük skorlu (0,2-0,3) tespitler takipçiye eşleşme için verilir, ekrana çizilmez.
+                    g = np.asarray(s) >= a.cizim_esik
+                    kg, cg = np.asarray(k, np.float32).reshape(-1, 4)[g], np.asarray(c)[g]
+                    gos = [None] * len(kg)
+                    if len(kg) and len(iz_kutu):
+                        m = _iou(kg, iz_kutu); j = m.argmax(1)
+                        gos = [iz_id[j[d]] if m[d, j[d]] >= 0.3 else None for d in range(len(kg))]
+                    iz_kutu, iz_sinif, iz_id = kg, cg, gos
+                    anlik = {0: int((cg == 0).sum()), 1: int((cg == 1).sum())}
             # Yayın görüntüsü en çok 960 genişlik: A53'te büyük JPEG kodlaması pahalı.
             olcek = min(1.0, 960 / kare.shape[1])
             if olcek < 1:
