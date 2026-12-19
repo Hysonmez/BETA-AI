@@ -1,5 +1,18 @@
 """Replay sensor predictions and the CPU experiment, audit stored O1 reports."""
 from pathlib import Path
+import sys
+if __name__=='__main__':
+    # Replay with the exact archived logic bound by the V7.3/7.4 manifests.
+    from hashlib import sha256
+    root = Path(__file__).resolve().parents[1]
+    frozen = root/'docs/v74/kaynak'
+    digest = sha256((frozen/'ida.py').read_bytes()).hexdigest()
+    if digest+'  src/ida.py' not in (root/'docs/v74/girdi.sha256').read_text().splitlines():
+        raise ValueError('Arşiv özeti değişmiş')
+    sys.path[:0] = [str(frozen),str(root/'src')]
+    import ida
+    if Path(ida.__file__).resolve() != frozen/'ida.py':
+        raise ValueError('Arşiv yüklenemedi')
 import json
 from kanit72 import verify
 from sensor72 import check

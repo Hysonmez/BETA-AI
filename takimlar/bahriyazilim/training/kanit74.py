@@ -3,6 +3,19 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import sys
+if __name__=='__main__':
+    # Replay with the exact archived logic bound by the V7.3/7.4 manifests.
+    from hashlib import sha256
+    root = Path(__file__).resolve().parents[1]
+    frozen = root/'docs/v74/kaynak'
+    digest = sha256((frozen/'ida.py').read_bytes()).hexdigest()
+    if digest+'  src/ida.py' not in (root/'docs/v74/girdi.sha256').read_text().splitlines():
+        raise ValueError('Arşiv özeti değişmiş')
+    sys.path[:0] = [str(frozen),str(root/'src')]
+    import ida
+    if Path(ida.__file__).resolve() != frozen/'ida.py':
+        raise ValueError('Arşiv yüklenemedi')
 from tempfile import TemporaryDirectory
 from puan74 import (ARMS, ROOT, LIMIT, need, rows, read, report, watch_report, check_trace,
                     negative, errors, quality, episodes)
@@ -16,7 +29,8 @@ D=ROOT/'docs/v74'
 def inputs():
     for record in (D/'girdi.sha256').read_text().splitlines():
         expected,rel=record.split('  ',1)
-        need(hashlib.sha256((ROOT/rel).read_bytes()).hexdigest()==expected,'Changed input '+rel)
+        src = D/'kaynak/ida.py' if rel=='src/ida.py' else ROOT/rel
+        need(hashlib.sha256(src.read_bytes()).hexdigest()==expected,'Changed input '+rel)
 
 
 def controls(folder):

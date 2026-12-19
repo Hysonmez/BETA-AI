@@ -1,10 +1,18 @@
-# Bahrirota AQUA V7.3
+# Bahrirota AQUA V7.5
 
 **bahriyazılım** · T3 Gemstone Challenge 1 · Edge AI
 
 **Sintinedeki su yükselirken ne kadar önce haber verebiliriz?** AQUA, sabit kamera görüntüsündeki su çizgisini izler. Seviye, yükselme hızı ve hız korunursa deney eşiğine kalan süreyi gösterir.
 
 Kontrollü üç dolumda ilk ön uyarı, cetveldeki yaklaşık geçişten **7–15,2 saniye önce** geldi. Bunlar geliştirme gözlemleridir. Ana ölçüm setinde yedi yapay dizi var. Ayrıca tek gerçek dolumun anonim kesitini ve yeni senaryo üreticisini paylaşıyoruz. Gerçek ortamda güvenilirlik henüz doğrulanmadı.
+
+## [Sıcaklık tahmini ve ısınma uyarıları](docs/v75/README.md)
+
+**O1-11 üzerinde yeni 10 dakikalık ölçüm** · 600 canlı HDC2010 örneğinde 561 ortak hedefi karşılaştırdık. V7.3’e göre 30 saniyelik sıcaklık tahmininin ortalama mutlak hatası 0,1059 °C’den 0,1055 °C’ye düştü (%0,4 azalma). Farkın yaklaşık %95 aralığı sıfırı içerdiği için kalıcı bir kazanım gösteremiyoruz. Son ölçümü korumanın hatası 0,1104 °C oldu.
+
+V7.3 yedi sıcaklık artışının altısını, V7.5 ise yedisini de önceden haber verdi. İki sürümde de karşılıksız uyarı veya yarım kalan değerlendirme penceresi yoktu. V7.5’in ortanca ön uyarı süresi 2 saniyeydi. Bunlar yazılımın sıcaklık artışı kuralına göre ölçüldü. Bağımsız tehlike etiketi yok.
+
+**Önceki 30 dakikalık geliştirme kaydı** · Yedi karşılıksız ısınma uyarısı sıfıra düştü. Yakalanan artış sayısı 14/15’ten 15/15’e çıktı. Ortanca ön süre 2,5 saniyeden 2,0 saniyeye kısaldı. Bu kayıt ayar seçiminde kullanıldı.
 
 ## [30 dakika yanlış alarm testi ve ağın katkısı](docs/v74/README.md)
 
@@ -18,7 +26,7 @@ Aynı senaryoları yerel CPU’da da çalıştırdık. Ağ katkısını kapattı
 
 ## O1 üzerinde neyi doğruladık?
 
-**Kartın kendi HDC2010 sensörüyle sıcaklık ve bağıl nemi canlı izliyoruz.** Aynı anda kayıtlı su görüntüsünü O1'de işliyoruz. İki kaynak ayrı. Su seviyesini boş kap görüntüsüyle karşılaştıran ağ ve optik takip birlikte hesaplıyor. Sensör modeli 30 saniye sonrasını tahmin ediyor. Sanal fan ve pompa ölçümleri kullanıyor.
+**Kartın kendi HDC2010 sensörüyle sıcaklık ve bağıl nemi canlı izliyoruz.** Aynı anda kayıtlı su görüntüsünü O1'de işliyoruz. İki kaynak ayrı. Su seviyesini boş kap görüntüsüyle karşılaştıran ağ ve optik takip birlikte hesaplıyor. Panel sıcaklık eğilimi ve nem modeliyle 30 saniye sonrasını tahmin ediyor. Sanal fan ve pompa ölçümleri kullanıyor.
 
 | [V7.3 · 19 Aralık O1-11](docs/v73/README.md) | Sonuç | Kapsam |
 |---|---|---|
@@ -39,11 +47,12 @@ Python 3.11 ve [yerel bağımlılıklar](requirements-mac.txt) ile takım dizini
 ```bash
 python3 -B training/kanit73.py
 python3 -B training/kanit74.py
+python3 -B training/kanit75.py
 python3 -B -m unittest discover -s tests
 python3 -B src/server.py --open --ida
 ```
 
-İlk komut A3K, sekiz senaryo, dört tahliye ayarı ve sensör tahminlerini CPU üzerinde tekrarlar. Kartta alınan TIDL8 kayıtlarını da denetler. İkinci komut 30 dakikalık akışı, eşli deneyleri ve yeni sensör tahminlerini kontrol eder. Yerel görüntü deneyini de sıfırdan çalıştırmak için `python3 -B training/kanit74.py --cpu` kullanın. [Kartta canlı deney adımları](docs/v73/README.md) · [3D İDA ve veri kaynakları](docs/v7/README.md) · [Kamera donması ve ısınma uyarıları](docs/v71/README.md) · [Önceki üç dolum](docs/v6/README.md) · [Çift görüntü ağı](docs/cift/README.md)
+İlk komut A3K, sekiz senaryo, dört tahliye ayarı ve sensör tahminlerini CPU üzerinde tekrarlar. Kartta alınan TIDL8 kayıtlarını da denetler. İkinci komut 30 dakikalık akışı, eşli deneyleri ve yeni sensör tahminlerini kontrol eder. Üçüncü komut iki sıcaklık yöntemini aynı veride yeniden hesaplar. Yerel görüntü deneyini de sıfırdan çalıştırmak için `python3 -B training/kanit74.py --cpu` kullanın. [Kartta canlı deney adımları](docs/v73/README.md) · [3D İDA ve veri kaynakları](docs/v7/README.md) · [Kamera donması ve ısınma uyarıları](docs/v71/README.md) · [Önceki üç dolum](docs/v6/README.md) · [Çift görüntü ağı](docs/cift/README.md)
 
 3D İDA panelinde su simülasyondur. Ortam verisi simülasyon, geçmiş kayıt veya canlı sensörden seçilebilir. Kamera donması senaryosunda iki saniye değişmeyen görüntü geçersiz sayılır. Sensör kesintisinde eksik değerler yapay veriyle doldurulmaz. Panel fiziksel komut göndermez.
 

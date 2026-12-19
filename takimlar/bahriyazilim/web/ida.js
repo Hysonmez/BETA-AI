@@ -49,14 +49,14 @@ function show(r){
  el('range73').hidden=!outside.length;
  txt('range73',outside.map(k=>k==='temp'?'Sıcaklık':'Nem').join(' ve ')+' eğitim aralığı dışında. Tahmin deneysel.');
  txt('eta',w?.eta!=null?(w.eta===0?'12 cm eşiği aşıldı':'Eşiğe yaklaşık '+f(w.eta,1)+' sn'):w?.note||'Eşik 12 cm');
- txt('tp',a?.pred72?'30 sn sonra '+f(a.pred72[0],3)+' °C':'30 sn tahmini bekleniyor');
- txt('hp',a?.pred72?'Deneysel · 30 sn sonra %'+f(a.pred72[1],3):'30 sn tahmini bekleniyor');
+ txt('tp',a?.pred75?'30 sn sonra '+f(a.pred75[0],3)+' °C':'30 sn tahmini bekleniyor');
+ txt('hp',a?.pred75?'Deneysel · 30 sn sonra %'+f(a.pred75[1],3):'30 sn tahmini bekleniyor');
  status('fan',a?.fan);status('pump',!r||r.pump.durum==='askıda'?null:r.pump.durum==='çalışıyor');
- const lagging=a?.mae72 && a.mae72[1]>a.baseline[1];
+ const lagging=a?.mae75 && a.mae75[1]>a.baseline[1];
  txt('story',lagging?'Nem tahmininde son ölçüm daha başarılı':a?.mismatch?'Tahmin uyumsuzluğu · '+a.note:(a?.note||'Ortam ölçümü bekleniyor'));
  const pair=v=>f(v[0],3)+' °C / '+f(v[1],3)+' puan';
- txt('err',a?.mae72?a.n+' hedefte ortalama mutlak hata · Uyarlamalı '+pair(a.mae72)+' · V7 '+pair(a.mae)+' · Son ölçüm '+pair(a.baseline):
-   a?.pred?'Uyarlamalı tahmin 30 saniye sonra ölçümle karşılaştırılır.':'İlk tahmin için 10 ardışık ölçüm gerekir.');
+ txt('err',a?.mae75?a.n+' hedefte ortalama mutlak hata · V7.5 '+pair(a.mae75)+' · V7 '+pair(a.mae)+' · Son ölçüm '+pair(a.baseline):
+   a?.pred?'V7.5 tahmin 30 saniye sonra ölçümle karşılaştırılır.':'İlk tahmin için 10 ardışık ölçüm gerekir.');
  txt('origin','Su görüntüsü yapay. '+({hdc:'Ortam O1 sensöründen canlı. ',sim:'Ortam simülasyonu. ',archive:'Ortam önceki O1 kaydından. '}[el('source').value])+(el('source').value!=='sim'?'Senaryo ortamı değiştirmez. ':'')+(el('loop').value==='open'?'Pompa seviyeyi etkilemez. ':'')+'Fiziksel komut gönderilmez.');
  txt('engine','AQUA-Net · '+(r?.engine?.toUpperCase()||'Beklemede')+'   /   Ortam · ONNX CPU   /   Grafikler · Son 60 sn');
  el('save').disabled=!series.length;

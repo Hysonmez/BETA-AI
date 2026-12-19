@@ -1,4 +1,4 @@
-"""V7.3 · Görüntü ve ortam için ayrı zaman çizgileri. Aktüatör çıkışı yok."""
+"""V7.5 · Görüntü ve ortam için ayrı zaman çizgileri. Aktüatör çıkışı yok."""
 import math
 import threading
 import time
@@ -12,6 +12,7 @@ from dogrulama import BoundaryTracker
 from iklim7.iklim import sensor, kontrol, csv_oku
 from iklim7.izle import Takip, modeller
 from iklim7.motor import Cnn
+from iklim7.sicak75 import Temperature
 from iklim7.uyarlama import Cusum, Secici, nem_egilimi
 from saglik import Camera
 from statistics import median
@@ -144,6 +145,30 @@ class Climate:
                     damp=bool(rh >= 80 or len(self.history)==31 and rh-self.history[0][1] >= 10))
 
 
+class Climate75(Climate):
+    """Expose the older predictions separately for a simultaneous control."""
+    def __init__(self, net=None, fan=False):
+        super().__init__(net, fan)
+        self.temperature = Temperature()
+
+    def add(self, sample, source):
+        out = super().add(sample, source)
+        temp, signal, active = self.temperature.update(sample[0], out['heating_event'])
+        if out['n'] != self.temperature.count:
+            raise RuntimeError('Hedef sırası')
+        out['pred75'] = [temp, out['pred72'][1]] if temp is not None else None
+        out['mae75'] = ([round(self.temperature.error/out['n'],5),out['mae72'][1]]
+                        if out['n'] else None)
+        out['warning73'] = out['warning']
+        out['warning'] = signal
+        out['rising'] = active or self.temperature.i-self.temperature.event<5
+        if active:
+            out['note'] = 'Kısa vadeli ısınma uyarısı'
+        elif out['note']=='Ön uyarı · sıcaklık':
+            out['note'] = 'Sıcaklık izleniyor'
+        return out
+
+
 class Live:
     """One system clock, independent of browsers. Invalidate after gaps."""
     def __init__(self, read=None):
@@ -160,7 +185,7 @@ class Live:
         if self.model is None or not .5 <= stamp-prev <= 1.5:
             # Tahmin geçmişi sıfırlanır, fan histerezisi korunur.
             recent = self.valid_stamp is not None and 0 < stamp-self.valid_stamp <= 3
-            self.model = Climate(self.net, fan=recent and self.fan)
+            self.model = Climate75(self.net, fan=recent and self.fan)
         try:
             result = self.model.add(self.read(), 'hdc')
             self.fan = result['fan']
@@ -232,7 +257,7 @@ class Scenario:
             raise ValueError('Bu deney yalnızca yapay ortamla çalışır')
         self.case, self.source = case, source
         self.step = -1
-        self.air = Climate(cnn) if source != 'hdc' else None
+        self.air = Climate75(cnn) if source != 'hdc' else None
         self.watcher = BoundaryTracker(12)
         self.pump = Pump()
         self.value = None
@@ -289,7 +314,7 @@ class Scenario:
             sample = archive()[sec] if self.source == 'archive' else climate_input(self.case, sec)
             if sample is None:
                 if self.value is not None:
-                    self.air = Climate(self.air.tracker.cnn)
+                    self.air = Climate75(self.air.tracker.cnn)
                 self.value = None
             else:
                 self.value = self.air.add(sample, self.source)

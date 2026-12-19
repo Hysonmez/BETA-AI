@@ -1,6 +1,19 @@
 """Kart gerektirmeyen doğrulama. Yeni O1 sensör kaydını ve gerçek su testini yeniden çalıştır."""
 import json
 from pathlib import Path
+import sys
+if __name__=='__main__':
+    # Replay with the exact archived logic bound by the V7.3/7.4 manifests.
+    from hashlib import sha256
+    root = Path(__file__).resolve().parents[1]
+    frozen = root/'docs/v74/kaynak'
+    digest = sha256((frozen/'ida.py').read_bytes()).hexdigest()
+    if digest+'  src/ida.py' not in (root/'docs/v74/girdi.sha256').read_text().splitlines():
+        raise ValueError('Arşiv özeti değişmiş')
+    sys.path[:0] = [str(frozen),str(root/'src')]
+    import ida
+    if Path(ida.__file__).resolve() != frozen/'ida.py':
+        raise ValueError('Arşiv yüklenemedi')
 from hashlib import sha256
 from sensor72 import check
 from oturum72 import read
@@ -14,7 +27,8 @@ def verify():
     # Yalnız deneyi etkileyen kaynaklar ve model girdileri.
     for line in (D.parent/'v73/girdi.sha256').read_text().splitlines():
         expected, rel = line.split('  ',1)
-        if sha256((ROOT/rel).read_bytes()).hexdigest() != expected:
+        src = D.parent/'v74/kaynak/ida.py' if rel=='src/ida.py' else ROOT/rel
+        if sha256(src.read_bytes()).hexdigest() != expected:
             raise ValueError('Deney girdisi değişmiş: '+rel)
     data = ROOT/'test-seti/gercek'
     clip = load(data/'a3k.npz')
