@@ -141,7 +141,7 @@ Hızlandırıcı ağı **44 kat**, uçtan uca akışı **18 kat** hızlandırıy
 
 ## Demo videosu
 
-[YOUTUBE BAĞLANTISI EKLENECEK]
+[YouTube: tamga – T3 Gemstone Challenge Edge AI – Dron Tespiti](https://youtu.be/38Ipwt0s06U) (liste dışı, 85 saniye)
 
 85 saniyelik tek çekim; kesinti ve kurgu yok. Sekiz klip bir monitörde oynatıldı, USB kamera bu monitörü çekti, kareler SSH tüneliyle uzak T3 Gemstone O1 kartına gitti. Tespitlerin tamamı kartın C7x hızlandırıcısında yapıldı (`--iki-olcek`, eşik 0,40; ekranda 10–13 FPS). Solda oynatılan kaynak video, sağda kamera görüntüsü ve karttan dönen kutular görünür. Gerçek bir dron uçurulmadı.
 
