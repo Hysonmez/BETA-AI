@@ -29,8 +29,13 @@ PLANE_MOD_ADI = {0: "MANUAL", 5: "FBWA", 10: "AUTO", 11: "RTL", 12: "LOITER", 15
 COPTER_MOD_ADI = {0: "STABILIZE", 3: "AUTO", 4: "GUIDED", 5: "LOITER", 6: "RTL", 9: "LAND", 17: "BRAKE"}
 
 
+ASCII = str.maketrans({"ı": "i", "İ": "I", "ö": "o", "Ö": "O", "ü": "u", "Ü": "U", "ş": "s", "Ş": "S",
+                       "ç": "c", "Ç": "C", "ğ": "g", "Ğ": "G", "°": " derece", "â": "a"})
+
+
 def _yaz(img, metin, xy, olcek=0.6, renk=YAZI, kalin=1):
-    cv2.putText(img, metin, xy, cv2.FONT_HERSHEY_SIMPLEX, olcek, renk, kalin, cv2.LINE_AA)
+    # cv2.putText yalnız ASCII çizer; karar.py'nin Türkçe olay metinleri "??" olmasın
+    cv2.putText(img, metin.translate(ASCII), xy, cv2.FONT_HERSHEY_SIMPLEX, olcek, renk, kalin, cv2.LINE_AA)
 
 
 class Pano:

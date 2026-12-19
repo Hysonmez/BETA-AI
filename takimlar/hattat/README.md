@@ -77,6 +77,20 @@ python3 sitl/dongu_olc.py --sure 60 --etiket yapay_zeka_yuklu                   
 
 Canlı tespit görüntüsü tarayıcıda `http://<kart-ip>:8765/` adresindedir.
 
+**Dron kamerasından canlı yayın.** DJI Fly'ın canlı yayın (RTMP) özelliğiyle görüntü doğrudan karta
+gönderilebilir. Kartta bir RTMP/RTSP sunucusu çalışır: MediaMTX, MIT lisanslı, repoya konmadı. Örnek kurulum:
+`mediamtx_v1.9.3_linux_arm64v8.tar.gz`.
+```bash
+./mediamtx &                                                     # RTMP 1935, RTSP 8554
+# DJI Fly -> Canlı yayın -> RTMP adresi: rtmp://<kart-ip>/live/dji
+python3 src/canli.py --kaynak rtsp://127.0.0.1:8554/live/dji --pano --kayit kayit/
+```
+Canlı kaynakta (`rtsp://`, `rtmp://`, kamera numarası) ayrı bir iş parçacığı kareleri okur ve yalnız en
+yenisi işlenir. Böylece işleme akıştan yavaş olsa da gecikme birikmez; akış koparsa yeniden bağlanılır.
+Kartta denendi: test videosu RTMP/H.264 olarak yayınlandı ve yayını da kartın kendisi kodladı. Uçtan uca
+~1,7 kare/sn işlendi, bunun içinde pano çizimi ve kayıt da var. Gerçek kullanımda kodlamayı telefon
+yapacağı için kartta bu yük olmayacak.
+
 ## Model
 
 - **Mimari:** İki adet YOLOX-tiny-lite (TI edgeai-mmdetection). "lite" sürüm, TIDL ile tam uyum için

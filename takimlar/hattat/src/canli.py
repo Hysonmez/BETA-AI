@@ -29,7 +29,7 @@ from cikarim import Hattat  # noqa: E402
 from hat_takip import HatHaritasi, HatTakip, HatTakipAyarlari, hat_dosyasi_oku  # noqa: E402
 from karar import KararAyarlari, KararKatmani  # noqa: E402
 from mavlink_mini import MavlinkGonderici  # noqa: E402
-from pano import Pano  # noqa: E402
+from pano import ASCII, Pano  # noqa: E402
 
 RENK = {0: (60, 200, 255), 1: (80, 255, 80)}
 AD = {0: "direk", 1: "izolator"}
@@ -59,6 +59,54 @@ class Yayin(BaseHTTPRequestHandler):
             pass
 
 
+CANLI_ONEKLER = ("rtsp://", "rtmp://", "http://", "https://", "udp://", "tcp://", "srt://")
+
+
+class CanliKaynak:
+    """Kamera ya da ağ akışı (ör. DJI Fly'ın RTMP yayını, MediaMTX üzerinden RTSP): ayrı bir iş parçacığı kareleri
+    sürekli okur ve yalnız en yenisini tutar. İşleme akıştan yavaş olduğunda OpenCV tamponunda biriken eski
+    kareler gecikmeyi büyütmesin diye. Akış koparsa ya da henüz başlamadıysa yeniden bağlanmayı dener."""
+
+    def __init__(self, kaynak):
+        self.kaynak = kaynak
+        self.kare, self.no, self.verilen = None, 0, 0
+        self.kilit = threading.Condition()
+        self.cap = self._ac()
+        threading.Thread(target=self._oku, daemon=True).start()
+
+    def _ac(self):
+        # ağ akışında FFmpeg arka ucu: GStreamer arka ucu akış yokken boru hattı hatalarıyla günlüğü dolduruyordu
+        if isinstance(self.kaynak, str):
+            cap = cv2.VideoCapture(self.kaynak, cv2.CAP_FFMPEG)
+        else:
+            cap = cv2.VideoCapture(self.kaynak)
+        cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
+        return cap
+
+    def _oku(self):
+        while True:
+            ok, kare = self.cap.read() if self.cap.isOpened() else (False, None)
+            if not ok:
+                self.cap.release()
+                time.sleep(1.0)
+                self.cap = self._ac()
+                continue
+            with self.kilit:
+                self.kare, self.no = kare, self.no + 1
+                self.kilit.notify_all()
+
+    def read(self, bekleme=5.0):
+        """En yeni kareyi döndürür; daha önce verilmemiş bir kare gelene kadar en çok `bekleme` sn bekler."""
+        with self.kilit:
+            if not self.kilit.wait_for(lambda: self.no > self.verilen, timeout=bekleme):
+                return False, None
+            self.verilen = self.no
+            return True, self.kare
+
+    def get(self, ozellik):
+        return self.cap.get(ozellik)
+
+
 def ciz(kare, tespitler, durum, komut, fps, tidl, ag_ms, alt_satir=None, serit_goster=True):
     o = kare.shape[1] / 1280  # kare sonra 1280 genişliğe küçültülür; çizgi ve yazılar okunur kalsın
     for x1, y1, x2, y2, s, c in tespitler:
@@ -77,7 +125,7 @@ def ciz(kare, tespitler, durum, komut, fps, tidl, ag_ms, alt_satir=None, serit_g
         cv2.rectangle(kare, (0, h - 30), (kare.shape[1], h), (20, 20, 20), -1)
         cv2.putText(kare, alt_satir, (8, h - 9), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (230, 230, 230), 1)
     if komut:
-        cv2.putText(kare, f"KOMUT: {komut}", (8, 56), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 200, 255), 2)
+        cv2.putText(kare, f"KOMUT: {komut}".translate(ASCII), (8, 56), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 200, 255), 2)
     return kare
 
 
@@ -119,9 +167,14 @@ def main():
         25.0 if a.gorev_baslat and not a.hat_takip else 0.0)
 
     kaynak = int(a.kaynak) if a.kaynak.isdigit() else a.kaynak
-    cap = cv2.VideoCapture(kaynak)
-    if not cap.isOpened():
-        sys.exit(f"kaynak açılamadı: {a.kaynak}")
+    canli_kaynak = isinstance(kaynak, int) or kaynak.startswith(CANLI_ONEKLER)
+    if canli_kaynak:
+        cap = CanliKaynak(kaynak)  # akış henüz başlamamış olabilir; gelene kadar bekler
+        print(f"canlı kaynak: {a.kaynak} (yalnız en yeni kare işlenir)", flush=True)
+    else:
+        cap = cv2.VideoCapture(kaynak)
+        if not cap.isOpened():
+            sys.exit(f"kaynak açılamadı: {a.kaynak}")
     mav = None
     if a.mavlink:
         mav = MavlinkGonderici(a.mavlink)
@@ -148,13 +201,16 @@ def main():
     son_kalp, son_komut, son_komut_zamani = 0.0, None, 0.0
     sure_kuyrugu = []
     karar_basi = time.time() + karar_bekleme
-    kare_araligi = 1.0 / (cap.get(cv2.CAP_PROP_FPS) or 30.0) if a.kaynak_hizinda else 0.0
+    kare_araligi = 1.0 / (cap.get(cv2.CAP_PROP_FPS) or 30.0) if a.kaynak_hizinda and not canli_kaynak else 0.0
     son_kare = 0.0
     try:
         while True:
             ok, kare = cap.read()
             if not ok:
-                if a.dongu and isinstance(kaynak, str):
+                if canli_kaynak:  # akış kısa süre koptu ya da henüz başlamadı
+                    print(f"{time.strftime('%H:%M:%S')} canlı kaynaktan kare gelmiyor, bekleniyor", flush=True)
+                    continue
+                if a.dongu:
                     cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
                     continue
                 break
