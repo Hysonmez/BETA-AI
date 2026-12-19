@@ -8,7 +8,7 @@ if os.path.exists("/opt/t3-edgeai-env") and not os.environ.get("_T3_ENV_LOADED")
 
 import cv2
 
-KOK = Path("/home/gemstone/challenge-01/takimlar/hima/src")
+KOK = Path(__file__).resolve().parent
 sys.path.insert(0, str(KOK))
 
 from cizim import ciz

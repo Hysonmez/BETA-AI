@@ -26,7 +26,7 @@ from pathlib import Path
 
 import numpy as np
 
-HIMA = Path(__file__).resolve().parent.parent  # takimlar/hima/
+HIMA = Path(__file__).resolve().parent.parent  # takimlar/hizar/
 sys.path.insert(0, str(HIMA / "src"))
 
 from dedektor import Dedektor, nms  # noqa: E402

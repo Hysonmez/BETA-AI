@@ -49,7 +49,7 @@ Kurulum tamamlandıktan sonra uygulama internet bağlantısı olmadan çalışma
 ```bash
 # Kurulum: ek Python paketi gerekmez (numpy, opencv, onnxruntime referans ortamda hazır).
 # kurulum.sh, repodaki model paketini (ONNX + TIDL artifacts + param.yaml) model/ içine açar:
-cd takimlar/hima
+cd takimlar/hizar
 bash kurulum.sh
 
 # Uygulamayı çalıştırma (USB kamera; video dosyası ya da görüntü klasörü de verilebilir)
@@ -57,7 +57,7 @@ python3 src/canli.py --kaynak /dev/video2 --goster
 python3 src/canli.py --kaynak video.mp4 --cikis sonuc.mp4
 
 # test-seti/ ile değerlendirme (repo kök dizininden; degerlendir.sh'ı çalıştırır)
-sudo python3 olcum/calistir.py --takim hima
+sudo python3 olcum/calistir.py --takim hizar
 ```
 
 Kodun ayrıntıları: [src/README.md](src/README.md).
