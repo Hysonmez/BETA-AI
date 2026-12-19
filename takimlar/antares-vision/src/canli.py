@@ -72,7 +72,13 @@ class SonKare:
     """Bir iş parçacığı kaynağı sürekli okur; işleyen taraf yalnızca en yeni kareyi alır."""
 
     def __init__(self, kaynak):
-        self.akis = Mjpeg(kaynak) if kaynak.startswith("http") else cv2.VideoCapture(kaynak)
+        if kaynak.startswith("http"):
+            self.akis = Mjpeg(kaynak)
+        elif kaynak.startswith("rtsp"):     # FFmpeg ve TCP: kayıp paketten bozulan kare olmaz
+            os.environ.setdefault("OPENCV_FFMPEG_CAPTURE_OPTIONS", "rtsp_transport;tcp")
+            self.akis = cv2.VideoCapture(kaynak, cv2.CAP_FFMPEG)
+        else:
+            self.akis = cv2.VideoCapture(kaynak)
         if not self.akis.isOpened():
             raise SystemExit("Kaynak açılamadı: " + kaynak)
         self.kare, self.bitti, self.yeni = None, False, threading.Event()
