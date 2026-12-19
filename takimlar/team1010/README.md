@@ -5,9 +5,17 @@ Team1010, son 60 saniyenin sıcaklık ve bağıl nem ölçümlerinden gelecek
 
 ## Problem ve kullanım senaryosu
 
-Bir sera sensörünün iletişimi kısa süre kesildiğinde grafikteki boşluk için
-geçici bir tahmin gösterilir. Ölçüm geri geldiğinde tahmin onunla karşılaştırılır.
-30 saniyeyi aşan boşlukta yeni ölçüme kadar durum **bilinmiyor** olur.
+Kısa bir okuma kaybında kullanıcıya son bir dakikadan hesaplanmış geçici bir
+nem tahmini göstermek istiyoruz. İki ayrı akış var:
+
+- **Kontrollü gösterim:** Sensör okumaları sürer. 30 saniyelik yeni okumalar
+  modelden gizlenir; sonunda ölçüm, model, son değer ve trend karşılaştırılır.
+  Gerçek okuma hatasında gösterim durur ve başarı puanı üretmez.
+- **Kayıp izleme:** İlk eksikte 60 kesintisiz gerçek okuma varsa bir kez
+  tahmin yapılır. +1…30 s tahmin, ardından **bilinmiyor** gösterilir.
+  Okuma dönünce hemen gerçek değer gösterilir. Tekrar tahmin için yeniden
+  60 ardışık okuma gerekir. Kayıp saniyelerin gerçek değeri bilinemez.
+
 Sistem sulama, havalandırma veya başka bir kontrol kararı vermez.
 
 Yerel hesap, bağlantı kaybolduğunda bulut ya da başka bilgisayar gerektirmez.
@@ -18,8 +26,8 @@ sensörde benzer başarım gösterildiğine ilişkin kanıt yoktur.
 
 Hedef: T3 Gemstone O1'in [yerleşik HDC2010 sıcaklık ve nem sensörü](https://docs.t3gemstone.org/tr/boards/o1/peripherals/i2c)
 (I²C). Kartın yakın çevresini ölçer. [Salt okunur Linux IIO okuyucusu](src/README.md)
-1 Hz hedefler. Kart adı, aygıta erişim, örnekleme aralıkları ve zaman damgaları
-gerçek O1'de **DOĞRULANMADI**. Okuma hatasında canlı mod durur.
+1 Hz hedefler. Kart kimliği, aygıta erişim, örnekleme aralıkları ve zaman damgaları
+gerçek O1'de **DOĞRULANMADI**. [Kart provası ve durma koşulları](src/README.md).
 
 ## Kurulum ve çalıştırma
 
@@ -30,17 +38,35 @@ otomatik yapar; ek apt/pip paketi veya model indirmesi gerekmez. Ayrı bir
 sanal ortamda kurulum kontrolü: `python3 -m pip install --no-index -r takimlar/team1010/requirements.txt`.
 Paylaşımlı kartın imajını, overlay ayarlarını veya sistem paketlerini değiştirmeyin.
 
+**Dört komutun tamamı yetkili O1'de**, bu sürümün bulunduğu `challenge-01`
+kökünden sırayla çalıştırılır. İlk ikisi yalnız standart Python kullanır.
+Eğitim, kaynak CSV veya etkileşimli bağlantı bilgileri gerekmez.
+
 ```bash
-# 1. Windows, masaüstü: kaynak CSV İndirilenler'deyken yeniden eğit
-py -B takimlar/team1010/egit.py --tam
+# 1. Ön kontrol: 10 okuma, sıcaklık, nem ve saat
+python3 -B takimlar/team1010/kart.py --kontrol
 
-# 2. Yetkili O1 referans ortamı: jüri değerlendirmesi
-sudo python3 olcum/calistir.py --takim team1010
+# 2. Yaklaşık 15 dakika: 10 sabit pencere, Enter gerekmez
+python3 -B takimlar/team1010/kart.py --prova
 
-# 3. O1 terminali: ön veri hazır olduğunda Enter ile kontrollü kesinti
+# 3. Resmî jüri, yalnız yetkili referans ortamda; çıktı depo dışında
+sudo python3 olcum/calistir.py --takim team1010 --cikti "$HOME/team1010-juri-$(date +%s%N)"
+
+# 4. Etkileşimli O1 terminali: HAZIR görünce yalnız Enter
 python3 -B takimlar/team1010/demo.py --canli
 ```
 
+- İlk komutta 10/10 okuma ve güncel TSİ beklenir. Hata varsa durun.
+  İkinci komutta her 90 saniyenin ilk 60 okumasından üç tahmin sabitlenir.
+  Ekrandaki geçici dizinde `akis.jsonl` ve `ozet.json` bulunur. Geçersiz
+  pencereler ayrı sayılır ve değiştirilmez. **On pencere yalnız ön provadır.**
+- Üçüncü komutun gösterdiği dizinde `ozet.csv`, `team1010/durum.json`,
+  `team1010/kurulum.log`, `team1010/calistirma.log`, `team1010/cikti/sonuc.json`
+  ve `team1010/cikti/tahminler.csv` dosyalarını kontrol edin. `basarili` ve
+  480 örnek beklenir. Çıktıları oturum bitmeden depo dışında saklayın.
+- Dördüncü komutta süre dolunca üç mutlak hata açılır. Sonuç ekranını Enter
+  kapatır. Gerçek okuma kaybını izlemek için ayrı O1 seçeneği `kart.py --izle`
+  kullanılır. Fiziksel arıza oluşturmayın.
 - Masaüstü eğitim ortamı ve özetler: [eğitim notu](training/README.md).
   Eğitim geçici bir dizine çıkar, paket modelini değiştirmez. Betiğin gösterdiği
   dizindeki `oynat.csv` ile Windows provası:
@@ -48,16 +74,13 @@ python3 -B takimlar/team1010/demo.py --canli
   (tırnak içine tam dosya yolunu yazın). Normal süre için `--hizli` seçeneğini
   kaldırın. `--yapay-test` yalnız işlev testi içindir. `--cikti` ile depo dışında
   yeni bir CSV seçilebilir. Canlı kaynak, dosya ve yapay test açıkça etiketlenir.
-- Şablon: `python olcum/kontrol.py --takim team1010` (Windows'ta Git Bash
-  `PATH` içinde olmalı). Birim testleri: `py -B -m unittest discover -s takimlar/team1010`.
+- Bilgisayarda şablon: `python olcum/kontrol.py --takim team1010` (Windows'ta
+  [Git Bash'i geçici seçin](docs/denetim.md)). Birim testleri, eğitim
+  bağımlılıkları yüklü bilgisayarda: `py -B -m unittest discover -s takimlar/team1010`.
   Temiz commit'ten paket kontrolü: `py -B takimlar/team1010/paket_kontrol.py`.
   Sonuncusu geçici bir ortam kurup yalnız depodaki jüri örneklerini kullanır.
   Python süreçlerinde ağ soketini engeller. Bu yerel kontrolden sonra O1'de
   resmî ağ yalıtımıyla ayrıca doğrulama gerekir.
-- O1'de `sonuclar/` altındaki yeni tarihli dizinde `ozet.csv` durumunu,
-  `team1010/durum.json`, `kurulum.log`, `calistirma.log`, `cikti/sonuc.json`
-  ve `cikti/tahminler.csv` dosyalarını kontrol edin. `basarili` ve 480 örnek
-  beklenir. Kart ölçümünü commit ve ortam bilgisiyle ayrıca kaydedin.
 
 ## Model
 
@@ -68,8 +91,9 @@ python3 -B takimlar/team1010/demo.py --canli
   verisi veya başka sensör görmez. Eksik zamanlar doldurulmaz.
 - **Model biçimi ve dosyası:** [nem.json](model/nem.json), 2.120.958 bayt.
   Ağaçlar, eğitim sınırları ve her ufkun deneysel aralık yarıçapı aynı dosyada.
-  Demo ve jüri aynı `src.izleme.sabitle` işlevini çağırır. Tahmin ile
-  etiket okuma ayrı süreçlerde gerçekleşir.
+  Demo, kart provası ve jüri aynı `src.izleme.sabitle` işlevini çağırır.
+  Jüride tahmin ile etiket okuma ayrı süreçlerde gerçekleşir. Canlı deneyde
+  gelecek ölçümleri aynı süreçte, tahminler sabitlendikten sonra okunur.
 - **Görev türü:** Çok ufuklu regresyon. Ana ölçüt **+30 saniye MAE**,
   bağıl nem yüzde puanı. Düşük daha iyi. Ortalama mutlak sapma doğrudan
   sensör biriminde yorumlanır. P95 büyük hataları, 1–30 s ortalaması
@@ -77,7 +101,8 @@ python3 -B takimlar/team1010/demo.py --canli
 - **Eğitim verisi:** [Pieters vd. (2020), Zenodo v1](https://doi.org/10.5281/zenodo.3897242),
   `processed-data.csv` (555.960.178 bayt, 1.185.366 satır). Sadece `temp`
   (°C), `rh` (%) ve sıralama için `time`. Hedef, aynı kaynağın gelecekteki
-  gerçek okuması. Dosyadaki 1.185.365 aralığın tamamı 1 saniye; ters zaman,
+  gerçek okuması. [İlgili makalede](https://pmc.ncbi.nlm.nih.gov/articles/PMC7309107/)
+  ortam sensörü SHT35'tir. Dosyadaki 1.185.365 aralığın tamamı 1 saniye; ters zaman,
   tekrar ve boşluk yok. Saatler satır sayacından türetilmiş, gerçek kayıt
   sürekliliği bu dosyadan bağımsız olarak sınanamaz.
 - **Eğitim süreci:** Windows x64, Python 3.15.1, tek iş parçacığı ayarı,
@@ -103,12 +128,15 @@ ve FPS **DOĞRULANMADI**. Aşağıdaki tüm hata değerleri RH yüzde puanıdır
   doğrusal trend 0,5442; kazanç 0,2787 (%51,21). İki günde de daha düşük.
   Ridge 0,3571. 57.570 tahminde masaüstü ile hafif yol arasındaki azami
   fark 0. İkinci eğitim aynı model dosyasını üretti.
-- `2e2527d` sürümünde dondurulan model ve seçimle tek **bağımsız test**:
+- `2e2527d` sürümünde dondurulan model ve seçimle **zamansal test** (1.920):
   +30 MAE **0,2232**, P95 **0,7788**; trend 0,5041 / 1,6412. Kazanç
   0,2809 (%55,71). 1 Ocak ve 2 Ocak model MAE sırasıyla 0,2432 ve 0,2033.
-  Yüksek değişimde 207 örnek, MAE 0,6733, P95 2,4182. En zayıf bölüm burası.
+  Gerçek +30 farkıyla sonradan ayrılan yüksek değişim grubunda 207 örnek,
+  MAE 0,6733, P95 2,4182. Bu grup canlı erken uyarı ölçümü sunmaz.
 - `degerlendir.sh` ile yalnız **480 jüri örneği**: +30 MAE **0,2002**,
-  P95 0,6564. Trend 0,4940. Bu alt kümede hata tam teste göre daha düşük.
+  P95 0,6564. Trend 0,4940. Model trendden 359 pencerede daha yakın
+  (%74,79), 121'inde daha uzak çıktı. Bu alt küme tam testin içindedir.
+  [Beş denetim bulgusu ve sınırlar](docs/denetim.md).
 - +10 / +20 / tüm 30 saniyenin MAE'si doğrulamada 0,0764 / 0,1628 / 0,1289;
   testte 0,0645 / 0,1365 / 0,1093. İki bölümde de en iyi basit ilk 4 s son
   ölçüm, 5–30 s trend. Model 30 ufkun her birinde ortalamada önde.
@@ -117,8 +145,10 @@ ve FPS **DOĞRULANMADI**. Aşağıdaki tüm hata değerleri RH yüzde puanıdır
   %89,05 / %90,35 (genişlik 0,5515); eğrinin tamamı aynı anda aralıkta
   %66,81 / %69,69. Bir pencerenin tamamına %90 güvence verilemez.
 - Geçersiz veya vazgeçilen pencere: doğrulama 0, test 0. Testte 79 eğitim
-  sınırı, 31 aşırı değişim ve 417 HDC2010 tipik doğruluk bölgesi uyarısı;
-  uyarılar örtüşebilir ve hepsi puana dahildir. Her saniyenin ayrıntıları:
+  sınırı, 31 aşırı değişim uyarısı var. 417 penceredeki HDC2010 uyarısı
+  SHT35 verilerine kartın tipik koşul sınırlarının varsayımsal uygulanmasıdır.
+  Sensör arızası göstermez. Uyarılar örtüşebilir; hepsi puana dahildir.
+  Her saniyenin ayrıntıları:
   [doğrulama](docs/dogrulama.json) ve [bağımsız test](docs/test.json).
 
 ## Demo videosu
@@ -142,7 +172,8 @@ deneyi belirledi. Uygulama, eğitim, ölçüm, dosya oynatma ve testler bu
 
 OpenCode içinde OpenAI GPT-6.3 Astra: resmî kaynakları ve kalibrasyon kodunu
 inceleme, Python ve Bash kodu yazma, eğitim ve testleri çalıştırma, ölçümleri
-yorumlama, Türkçe belgeler ve demo taslağı. Kartta yapay zekâ asistanı,
+yorumlama, Türkçe belgeler ve demo taslağı. Beş bağımsız salt okunur alt ajan
+veri, istatistik, kart, gösterim ve teslim kodunu inceledi. Kartta yapay zekâ asistanı,
 çevrimiçi hizmet veya dış işlem desteği kullanılmaz.
 
 ## Takım ve lisans
@@ -158,6 +189,10 @@ yorumlama, Türkçe belgeler ve demo taslağı. Kartta yapay zekâ asistanı,
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Bu lisans
   [dönüştürülmüş jüri verisinde](test-seti/README.md) de korunur.
 - **Kütüphaneler:** Python standart kütüphanesi (PSF); masaüstünde
-  scikit-learn, SciPy, joblib ve threadpoolctl (BSD-3-Clause), narwhals (MIT),
-  NumPy (BSD-3-Clause, dağıtımda ayrıca 0BSD, MIT, Zlib, CC0-1.0).
+  [scikit-learn](https://github.com/scikit-learn/scikit-learn),
+  [SciPy](https://github.com/scipy/scipy), [joblib](https://github.com/joblib/joblib)
+  ve [threadpoolctl](https://github.com/joblib/threadpoolctl) (BSD-3-Clause),
+  [narwhals](https://github.com/narwhals-dev/narwhals) (MIT),
+  [NumPy](https://github.com/numpy/numpy) (BSD-3-Clause, dağıtımda ayrıca
+  0BSD, MIT, Zlib, CC0-1.0).
   [Sürümler](training/requirements.txt). Bu paketler model dosyasına gömülmez.
