@@ -38,9 +38,9 @@ def draw_label(frame: np.ndarray, text: str, x: int, y: int) -> None:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Zero-DCE++ canli kamera demosu")
-    parser.add_argument("--model", default=os.path.join(BASE_DIR, "model", "zero_dce_pp_240x320.onnx"))
-    parser.add_argument("--artifacts", default=os.path.join(BASE_DIR, "model", "artifacts"))
+    parser = argparse.ArgumentParser(description="Curve-Denoise v4 canli kamera demosu")
+    parser.add_argument("--model", default=os.path.join(BASE_DIR, "model", "curve_denoise_v4_240x320.onnx"))
+    parser.add_argument("--artifacts", default=os.path.join(BASE_DIR, "model", "artifacts_v4"))
     parser.add_argument("--camera", type=int, default=0)
     parser.add_argument("--width", type=int, default=320)
     parser.add_argument("--height", type=int, default=240)

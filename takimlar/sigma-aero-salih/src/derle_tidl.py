@@ -30,6 +30,9 @@ def main():
     parser.add_argument("--kalibrasyon", required=True, help="low/ goruntulerinin bulundugu klasor")
     parser.add_argument("--artifacts", required=True, help="Derlenmis TIDL cikti klasoru")
     parser.add_argument("--bits", type=int, default=8, choices=[8, 16])
+    parser.add_argument("--deny-list", default="", help="Virgul ile ayrilmis CPU operator tipleri")
+    parser.add_argument("--deny-layer-names", default="", help="Virgul ile ayrilmis CPU katman adlari")
+    parser.add_argument("--debug-level", type=int, default=0)
     args = parser.parse_args()
 
     available = ort.get_available_providers()
@@ -39,7 +42,7 @@ def main():
             "TIDLCompilationProvider bulunamadi! Ortam degiskenlerini (/opt/t3-edgeai-env) kontrol edin."
         )
 
-    img_paths = sorted(glob.glob(os.path.join(args.kalibrasyon, "*")))[:10]
+    img_paths = sorted(glob.glob(os.path.join(args.kalibrasyon, "*")))[:5]
     if not img_paths:
         raise RuntimeError(f"Kalibrasyon goruntusu bulunamadi: {args.kalibrasyon}")
 
@@ -47,15 +50,34 @@ def main():
         shutil.rmtree(args.artifacts)
     os.makedirs(args.artifacts, exist_ok=True)
 
+    deny_list = args.deny_list
+    deny_layer_names = args.deny_layer_names
+    if not deny_list and not deny_layer_names:
+        # v4 egrisel yineleme aritmetigi (Tanh/Sub/Mul/Add/Clip) C7x in-place bellek bozulmasini onlemek icin CPU'da tutulur
+        if "v4" in os.path.basename(args.model):
+            import onnx
+            m = onnx.load(args.model)
+            curve_ops = [
+                n.name for n in m.graph.node
+                if n.op_type in ("Mul", "Add") and n.name not in ("/se/Mul", "/Add_6")
+            ]
+            deny_list = "Tanh,Sub,Clip"
+            deny_layer_names = ",".join(curve_ops)
+        else:
+            deny_list = "Clip"
+
     compile_options = {
         "tidl_tools_path": os.environ.get("TIDL_TOOLS_PATH", ""),
         "artifacts_folder": args.artifacts,
         "tensor_bits": args.bits,
+        "deny_list": deny_list,
         "accuracy_level": 1,
         "advanced_options:calibration_frames": len(img_paths),
-        "advanced_options:calibration_iterations": 3,
-        "debug_level": 1,
+        "advanced_options:calibration_iterations": 1,
+        "debug_level": args.debug_level,
     }
+    if deny_layer_names:
+        compile_options["deny_list:layer_name"] = deny_layer_names
 
     print(f"Derleme basliyor ({args.bits}-bit, {len(img_paths)} kalibrasyon karesi)...")
     sess = ort.InferenceSession(
