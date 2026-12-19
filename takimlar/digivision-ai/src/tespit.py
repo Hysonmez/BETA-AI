@@ -152,15 +152,20 @@ class Tespitci:
 
     def _coz(self, cikis, r, ox=0.0, oy=0.0, alt_guven=None):
         p = cikis.reshape(-1, 5 + len(SINIFLAR))
+        esik = alt_guven if alt_guven is not None else self.guven
+        # Sınıf olasılığı <= 1 olduğundan skor >= eşik için nesnellik >= eşik şart: önce buna göre
+        # süzmek sonucu değiştirmez, A53'te ~10 bin çapanın hepsini çözmekten kurtarır.
+        ix = np.flatnonzero(p[:, 4] >= esik)
+        p = p[ix]
         sk = p[:, 4:5] * p[:, 5:]
         sinif = sk.argmax(1)
         skor = sk[np.arange(len(sk)), sinif]
-        m = skor >= (alt_guven if alt_guven is not None else self.guven)
+        m = skor >= esik
         if not m.any():
             return np.zeros((0, 4), np.float32), np.zeros(0, np.float32), np.zeros(0, np.int64)
-        p, skor, sinif = p[m], skor[m], sinif[m]
-        xy = (p[:, :2] + self.izgara[m]) * self.adim[m]
-        wh = np.exp(np.clip(p[:, 2:4], -10, 10)) * self.adim[m]
+        p, skor, sinif, ix = p[m], skor[m], sinif[m], ix[m]
+        xy = (p[:, :2] + self.izgara[ix]) * self.adim[ix]
+        wh = np.exp(np.clip(p[:, 2:4], -10, 10)) * self.adim[ix]
         k = np.concatenate([xy - wh / 2, xy + wh / 2], 1) / r
         k[:, [0, 2]] += ox
         k[:, [1, 3]] += oy
@@ -205,14 +210,16 @@ class Tespitci:
             k, s, c = k[ic], s[ic], c[ic]
         return k, s, c
 
-    def tespit_hassas(self, bgr, kesitler=(2,), ortusme=0.15, birlestirme='nms', tam=False):
+    def tespit_hassas(self, bgr, kesitler=(2,), ortusme=0.15, birlestirme='nms', tam=False, cekirdek=None):
         """Hassas kip: n x n örtüşmeli kesitler (kesitler=(2,) ya da (2, 3)), tam=True ise tam kare de.
         Yüksek çözünürlüklü karelerde küçük nesneleri (uzaktaki insanlar) yakalar.
-        Birden çok C7x varsa parçalar hızlandırıcılara paralel dağıtılır."""
+        Birden çok C7x varsa parçalar hızlandırıcılara paralel dağıtılır. cekirdek=i verilirse tüm
+        kesitler o C7x'te sırayla işlenir: canlı uygulamada iki işçi ardışık kareleri ayrı
+        hızlandırıcılarda işler, bir karenin CPU ön/son işlemi ötekinin çıkarımıyla örtüşür."""
         H, W = bgr.shape[:2]
         parcalar = self._parcalar(H, W, kesitler, ortusme, tam)
-        if self._havuz is None:
-            tum = [self._parca_isle(bgr, p, 0) for p in parcalar]
+        if cekirdek is not None or self._havuz is None:
+            tum = [self._parca_isle(bgr, p, cekirdek or 0) for p in parcalar]
         else:
             n = len(self.oturumlar)
             def is_(i):  # her iş parçacığı kendi C7x oturumuyla sırayla çalışır

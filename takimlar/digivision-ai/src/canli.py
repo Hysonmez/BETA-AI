@@ -184,7 +184,7 @@ def main():
             kare = kare.copy()
             t = time.perf_counter()
             if a.kip == 'hassas':
-                k, s, c = det.tespit_hassas(kare)
+                k, s, c = det.tespit_hassas(kare, cekirdek=i)
             elif a.kip == 'hibrit' and i == 1:
                 # C7x_2: sıradaki kesiti tara, önbelleğe yaz; ekranı C7x_1 günceller.
                 H, W = kare.shape[:2]
@@ -232,7 +232,7 @@ def main():
                 with Yayin.kilit:
                     Yayin.jpeg = j.tobytes()
 
-    n = 1 if a.kip == 'hassas' else len(det.oturumlar)
+    n = len(det.oturumlar)  # hassas kipte de her C7x ayrı kare işler (kare düzeyinde boru hattı)
     if a.kip == 'hibrit' and n < 2:
         print('hibrit kip iki C7x ister; canlı kipe geçildi', flush=True)
         a.kip = 'canli'
