@@ -1,8 +1,8 @@
 """Kamera takılı kartta canlı insan tespiti; sonucu tarayıcıdan izlenir.
 
 Kameradan hep en güncel kare alınır (işlenemeyen kareler atlanır), ham görüntüde tespit yapılır.
-İşaretli son kare http://<adres>:<port>/ adresinde yayımlanır; insan bulunan kareler --kayit
-klasörüne yazılır.
+İşaretli son kare http://<adres>:<port>/ adresinde yayımlanır; işlenen her kare --kayit altında,
+her çalıştırma için ayrı bir klasöre yazılır.
 
 Kartta (root ve Edge AI ortamı gerekir):
     sudo bash -c 'source /opt/t3-edgeai-env; python3 src/canli.py'
@@ -147,8 +147,7 @@ def main():
                     help="en büyük kutu boyu / görüntü genişliği (yakın çekimde 0: kapalı)")
     ap.add_argument("--adres", default="192.168.7.2", help="yayın adresi (varsayılan: yalnızca USB ağı)")
     ap.add_argument("--port", type=int, default=8080)
-    ap.add_argument("--kayit", default=os.path.join(kok, "cikti", "kayit"), help="insan bulunan karelerin klasörü")
-    ap.add_argument("--kayit-araligi", type=float, default=1.0, help="iki kayıt arası en az süre (sn)")
+    ap.add_argument("--kayit", default=os.path.join(kok, "cikti", "kayit"), help="işlenen karelerin klasörü")
     a = ap.parse_args()
 
     if not a.kaynak and not os.path.exists(AYGIT):
@@ -158,10 +157,12 @@ def main():
     print("sağlayıcı:", hat.tespitci.saglayici)
     kaynak = SonKare(a.kaynak or KAMERA)
     yayin = Yayin(a.adres, a.port)
-    os.makedirs(a.kayit, exist_ok=True)
+    klasor = os.path.join(a.kayit, time.strftime("%Y%m%d-%H%M%S"))
+    os.makedirs(klasor, exist_ok=True)
+    print("kareler:", klasor)
     print("izlemek için: http://%s:%d/   (durdurmak için Ctrl+C)" % (a.adres, a.port))
 
-    son_kayit = 0.0
+    sira = 0
     while True:
         kare = kaynak.al()
         if kare is None:
@@ -172,9 +173,8 @@ def main():
         jpg = cv2.imencode(".jpg", cikti)[1]
         yayin.gonder(jpg.tobytes())
         insan = int((skorlar >= KESIN_ESIGI).sum())
-        if insan and time.monotonic() - son_kayit >= a.kayit_araligi:
-            jpg.tofile(os.path.join(a.kayit, time.strftime("%H%M%S") + "_%dinsan.jpg" % insan))
-            son_kayit = time.monotonic()
+        jpg.tofile(os.path.join(klasor, "%06d_%dinsan.jpg" % (sira, insan)))
+        sira += 1
         print("insan=%2d supheli=%2d %6.0f ms" % (insan, len(skorlar) - insan, bilgi["sure_ms"]), flush=True)
 
 
