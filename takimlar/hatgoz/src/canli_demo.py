@@ -18,6 +18,10 @@ Geliştirme için CPU kipi. C7x'i KULLANMAZ, ekranda kırmızı "CPU · TEST" ya
 
     python3 src/canli_demo.py --cpu --kaynak ornek_kareler/
 
+Tarayıcıda F tam ekran, S kare indirme, boşluk görüntüyü ve paneli dondurma.
+Bu kontroller karttaki çıkarımı ve AVI kaydını durdurmaz.
+Eski ayrıntılı video göstergesi için --hud ayrintili ekleyin.
+
 Ön işleme sözleşmesi eğitimdekiyle (training/veri.py) birebir aynıdır:
 RGB, 512x512, /255, ImageNet ortalama ve standart sapması.
 """
@@ -578,7 +582,10 @@ def hat_kestir(m512, W, H):
     ys, xs = np.nonzero(m512)
     if len(xs) < 300:
         return None
-    adim = max(1, len(xs) // 4000)
+    # 800 nokta: cv2.fitLine'ın Huber kipi nokta sayısıyla doğrusal yavaşlıyor; 4000 nokta
+    # A53'te kare başına onlarca ms tutup demo döngüsünü kısıyordu.  Sentetik 300 maskede
+    # 800 nokta 4000 noktayla aynı açı hatasını verdi (medyan 0,46°), 5 kat hızlı.
+    adim = max(1, len(xs) // 800)
     pts = np.column_stack([xs[::adim] * (W / GIRDI), ys[::adim] * (H / GIRDI)]).astype(np.float32)
     vx, vy, x0, y0 = (float(v) for v in cv2.fitLine(pts, cv2.DIST_HUBER, 0, 0.01, 0.01).ravel())
     aci = math.degrees(math.atan2(vx, vy))          # dikeye göre, görüntüde y aşağı
@@ -660,7 +667,7 @@ def font_bul(kalin, boyut):
     return None
 
 
-class Gosterge:
+class AyrintiliGosterge:
     """btop esintili gruvbox paneller.  Saniyede 4 kez yeniden çizilir, her karede harmanlanır."""
 
     def __init__(self, W, H, cpu_kipi, kaynak_aciklama):
@@ -843,96 +850,320 @@ class Gosterge:
                         cv2.FONT_HERSHEY_SIMPLEX, 0.55, hex_bgr(G["fg"]), 1, cv2.LINE_AA)
 
 
+class Gosterge:
+    """Kayıtta da görünen tek satırlık gösterge. Yalnızca küçük bir alanı işler."""
+
+    def __init__(self, W, H, cpu_kipi, kaynak_aciklama):
+        self.W, self.H, self.cpu = W, H, cpu_kipi
+        self.olcek = min(W / 1280, H / 720)
+        self.font = font_bul(True, max(8, int(17 * self.olcek)))
+        self.son = 0.0
+        self.panel = None
+
+    def guncelle(self, d):
+        simdi = time.monotonic()
+        if self.panel is not None and simdi - self.son < 0.25:
+            return
+        self.son = simdi
+        self.baslik = "CPU · TEST KİPİ" if self.cpu else "C7x + MMA · TIDL"
+        if d.get("ornek"):
+            self.baslik = "SİMÜLASYON"
+        self.renk = "#ff8585" if self.cpu else "#68ecd5"
+        ms, fps = d.get("cikarim_ms"), d.get("hat_fps")
+        self.yazi = f"{ms:.1f} ms" if ms is not None else "..."
+        if fps is not None:
+            self.yazi += f"   {fps:.1f} fps"
+        if d.get("aci") is not None:
+            self.yazi += f"   {d['aci']:+.1f}°"
+        self.yazi = self.yazi.replace(".", ",")
+        if not self.font:
+            return
+        k = max(3, int(12 * self.olcek))
+        def genislik(t):
+            return self.font.getbbox(t)[2] if hasattr(self.font, "getbbox") else self.font.getsize(t)[0]
+        bol = 2 * k + genislik(self.baslik)
+        h = 2 * k + self.font.size
+        w = min(self.W, bol + 2 * k + genislik(self.yazi))
+        im = Image.new("RGB", (w, h), "#07131e")
+        dr = ImageDraw.Draw(im)
+        dr.text((k, k * .75), self.baslik, fill=self.renk, font=self.font)
+        dr.line((bol, k, bol, h - k), fill="#475e70", width=max(1, int(self.olcek)))
+        dr.text((bol + k, k * .75), self.yazi, fill="#f1f7ff", font=self.font)
+        self.panel = np.asarray(im)[:, :, ::-1].copy()
+
+    def uygula(self, out):
+        m = max(2, int(self.olcek * 20))
+        if self.panel is not None:
+            m = max(0, min(m, self.W - self.panel.shape[1], self.H - self.panel.shape[0]))
+            AyrintiliGosterge._harmanla(out, self.panel, m, self.H - m - self.panel.shape[0], .85)
+        else:
+            yazi = (self.baslik + " | " + self.yazi).translate(TR_ASCII)
+            olcek = max(.25, .55 * self.olcek)
+            p = (m, self.H - m)
+            cv2.putText(out, yazi, p, cv2.FONT_HERSHEY_SIMPLEX, olcek, (0, 0, 0), 3, cv2.LINE_AA)
+            cv2.putText(out, yazi, p, cv2.FONT_HERSHEY_SIMPLEX, olcek, hex_bgr(self.renk), 1, cv2.LINE_AA)
+
+
 # --------------------------------------------------------------------------- web
 
 
-SAYFA = """<!doctype html>
-<html lang="tr"><head><meta charset="utf-8">
+SAYFA = r"""<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HATGÖZ · canlı</title>
+<title>HATGÖZ · Hat takibi</title>
 <style>
-:root{--bg0h:#1d2021;--bg0:#282828;--bg1:#3c3836;--bg2:#504945;--fg:#ebdbb2;--fg4:#a89984;
---gri:#928374;--kirmizi:#fb4934;--yesil:#b8bb26;--sari:#fabd2f;--mavi:#83a598;--aqua:#8ec07c;--turuncu:#fe8019}
+:root{color-scheme:dark;--bg:#090e14;--card:#101821;--line:#25323e;--dim:#9aaebf;--text:#edf4f9;--teal:#4de1c6;--blue:#669dff;--yellow:#ffca54;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg0h);color:var(--fg);
-font:14px/1.5 ui-monospace,"JetBrains Mono","SF Mono",Menlo,"DejaVu Sans Mono",monospace}
-header{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--bg2)}
-.marka{color:var(--sari);font-weight:700;font-size:19px;letter-spacing:.5px}
-.alt{color:var(--fg4)}
-.cip{margin-left:auto;padding:2px 10px;border:1px solid var(--yesil);color:var(--yesil)}
-.cip.cpu{border-color:var(--kirmizi);color:var(--kirmizi)}
-main{display:grid;grid-template-columns:minmax(0,1fr) 460px;gap:16px;padding:16px}
-.kutu{border:1px solid var(--bg2);position:relative;padding:16px 12px 10px;margin-bottom:16px}
-.kutu>.b{position:absolute;top:-10px;left:10px;background:var(--bg0h);padding:0 6px;color:var(--fg4)}
-img#akis{width:100%;max-height:calc(100vh - 130px);object-fit:contain;display:block;background:#000}
-.s{display:flex;justify-content:space-between;padding:2px 0}
-.e{color:var(--fg4)} .v{font-variant-numeric:tabular-nums}
-.aqua{color:var(--aqua)} .mavi{color:#7aa7ff} .sari{color:var(--sari)} .yesil{color:var(--yesil)}
-canvas{width:100%;height:56px;display:block;margin-top:6px}
-footer{color:var(--gri);padding:0 16px 16px;font-size:12px}
-button{background:none;border:1px solid var(--bg2);color:var(--fg4);font:inherit;padding:2px 10px;cursor:pointer}
-/* yonga */
-svg#yonga{width:100%;display:block}
-svg text{font-family:inherit}
-.blok{stroke:#504945;stroke-width:1.2;transition:fill .4s}
-.pasif{fill:#2a2827;stroke:#3c3836}
-.pasif+text,.pt{fill:#665c54}
-.kizgin{animation:titre var(--hiz,.5s) ease-in-out infinite alternate}
-@keyframes titre{from{filter:brightness(1)}to{filter:brightness(1.35) saturate(1.2)}}
-.akim{stroke-dasharray:6 6;animation:ak 0.6s linear infinite}
-@keyframes ak{to{stroke-dashoffset:-12}}
-.dugum{display:flex;align-items:baseline;gap:10px;margin:8px 0 2px}
-.dugum .n{font-size:30px;font-weight:700;color:var(--yesil);font-variant-numeric:tabular-nums}
-.yol{display:flex;height:16px;margin:4px 0 2px;background:var(--bg1)}
-.yol>i{display:block;height:100%;transition:width .4s}
-.lej{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--fg4)}
-.lej b{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
-.kaynak{font-size:11px;color:var(--gri);margin-top:6px}
-@media(max-width:1100px){main{grid-template-columns:1fr}}
-</style></head><body>
-<header><span class="marka">HATGÖZ</span>
-<span class="alt">sualtı boru hattı bölütleme · T3 Gemstone O1 · TI AM67A</span>
-<span id="cip" class="cip">● C7x + MMA · TIDL · INT8</span>
-<button onclick="document.getElementById('akis').requestFullscreen()">tam ekran</button></header>
-<main>
-<div class="kutu"><span class="b">canlı görüntü</span><img id="akis" src="/akis" alt="canlı akış"></div>
-<div>
- <div class="kutu"><span class="b">yonga: model nerede çalışıyor</span>
- <svg id="yonga" viewBox="0 0 440 300" xmlns="http://www.w3.org/2000/svg">
+body{margin:0;color:var(--text);background:var(--bg);font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:transparent;padding:0}
+button:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+svg{display:block}
+.icon{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{width:min(95%,1510px);margin:auto}
+header{border-bottom:1px solid var(--line);background:#0d141c}
+.row,nav,button,.brand,.badge,.legend,.pair,.pill,.title,.actions{display:flex;align-items:center;gap:10px}
+.row{justify-content:space-between}
+header .wrap{min-height:72px;display:grid;align-items:center;grid-template-columns:1fr auto 1fr;gap:16px}
+.brand{font-size:22px;letter-spacing:1px;font-weight:800;line-height:1}
+.brand svg{width:41px;color:var(--teal)}
+.brand small{font-weight:400;letter-spacing:0;font-size:14px;padding:4px 0 4px 17px;border-left:1px solid #354351;margin-left:7px}
+small,.muted,.legend,.label,.pair,.telem{color:var(--dim);font-size:13px}
+nav{height:100%;gap:24px}
+nav button{position:relative;justify-content:center;height:100%;color:var(--dim);font-weight:600;padding:0 6px;gap:8px}
+nav button[aria-pressed=true]{color:var(--teal)}
+nav button[aria-pressed=true]:after{content:'';height:2px;background:var(--teal);position:absolute;inset:auto 0 0}
+nav button:hover{color:white}
+#mode{justify-self:end;gap:8px;font-size:13px;font-weight:600}
+#mode .icon{color:var(--teal)}
+#mode .muted{font-weight:400}
+#mode.cpu,#mode.cpu .icon,#mode.cpu small{color:#ff7a80}
+main.wrap{margin-top:clamp(16px,1.6vw,28px);margin-bottom:20px}
+.grid{display:grid;grid-template-columns:minmax(0,2.35fr) minmax(346px,1fr);gap:18px}
+.card{border-radius:15px;border:1px solid var(--line);background:var(--card);overflow:hidden;min-width:0}
+.panel{padding:21px 23px}
+.title{font-size:16px;letter-spacing:-.25px;font-weight:600;margin:0}
+.title .icon{color:var(--teal);width:20px;height:20px}
+.video{display:flex;flex-direction:column}
+#stage{position:relative;background:#03090d;aspect-ratio:16/9;isolation:isolate;overflow:hidden}
+#stage:fullscreen,#stage.full{width:100vw;height:100dvh;border-radius:0}
+#stage.full{position:fixed;inset:0;z-index:20}
+#akis,#frozen{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+#stage:after{content:"";position:absolute;inset:0;background:linear-gradient(#0005,transparent 19%);pointer-events:none}
+#stateBox{position:absolute;inset:0;display:grid;place-content:center;background:#07131dd9;color:#d4e6f0;font-weight:500}
+.tools{position:absolute;inset:16px 16px auto;z-index:2;gap:6px}
+.pill,.actions button{border:1px solid #ffffff25;border-radius:9px;background:#06111cce;color:white;height:36px;font-size:13px;backdrop-filter:blur(8px)}
+.pill{padding:0 13px;gap:10px}
+#state{font-weight:650}
+#clock{font:13px var(--mono);border-left:1px solid #ffffff4a;padding-left:10px}
+.dot{border-radius:100%;background:currentColor;width:7px;height:7px;display:inline-block;box-shadow:0 0 0 4px #ffffff0a;flex:none}
+.actions{gap:6px}
+.actions button{width:36px;justify-content:center}
+.actions button:hover,.actions button.on{background:#1a3845}
+.actions button:disabled{opacity:.5;cursor:default}
+.foot{padding:0 20px;min-height:52px;flex:1;flex-wrap:wrap}
+.legend{gap:18px}
+.legend span,.pair,.badge{display:inline-flex;align-items:center;gap:8px}
+.legend i,.key{display:inline-block;width:10px;height:10px;background:var(--blue);border-radius:2px}
+.legend .axis{background:var(--yellow);height:3px;width:15px}
+.legend .off{background:#ff9244;height:2px;width:14px}
+.legend .icon{height:15px;width:15px;color:white}
+.telem{font:12px var(--mono)}
+aside{display:grid;grid-template-rows:auto 1fr;gap:18px;min-width:0}
+.badge{font-size:12px;font-weight:600;border-radius:20px;padding:5px 10px;color:var(--teal);background:#16322f}
+.badge .dot{width:6px;height:6px}
+.idle{color:var(--dim);background:#22303d}
+#compass{width:100%;max-width:340px;margin:5px auto 2px;height:clamp(144px,13.6vw,214px)}
+#compass text{font:12px var(--mono);fill:var(--dim);text-anchor:middle}
+#compass #angle{font:600 34px Arial,sans-serif;letter-spacing:-1px;fill:var(--yellow)}
+#compass #ref{font:13px Arial,sans-serif}
+#needle{transition:transform .28s ease;transform-origin:160px 147px}
+.duo{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line);padding-top:16px}
+.duo>div+div{border-left:1px solid var(--line);padding-left:12%}
+.num{font-size:26px;line-height:1.2;letter-spacing:-.7px;font-weight:550;margin-top:5px}
+#area{color:#80adff}
+.sys{display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.temp{color:#ccdbe4;font-size:13px;gap:4px}
+.temp .icon{width:16px}
+.meter{background:#253441;height:7px;border-radius:3px;margin-top:9px;overflow:hidden}
+.meter i{display:block;width:0;height:100%;background:var(--teal);border-radius:3px;transition:width .38s}
+#am{background:var(--blue)}
+.line{border-top:1px solid var(--line);padding-top:14px}
+.link{font-weight:500;color:var(--teal);font-size:13px;gap:4px}
+.link:hover{text-decoration:underline}
+.link .icon{width:15px}
+.val{font:600 14px var(--mono)}
+#nodes{color:var(--text)}
+.footdata{display:flex;gap:12px;align-items:center}
+.latency,.rates{min-height:182px}
+.latency{display:flex;flex-direction:column;gap:13px}
+.plot{display:flex;align-items:center;gap:24px;flex:1}
+.plot .num{font-size:32px;color:var(--teal);margin:0 0 5px}
+.num small{letter-spacing:0;font-weight:400;font-size:15px;color:var(--dim)}
+#graph{height:104px;width:100%;min-width:0;flex:1}
+#graph text{font:11px var(--mono);fill:var(--dim)}
+#window{color:var(--dim);font-size:12px;border:1px solid #334554;border-radius:7px;padding:5px 9px}
+.rates{display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.rates .duo{border:none;padding:0}
+.info{margin:17px 3px;flex-wrap:wrap;font-size:12px;color:var(--dim)}
+.info b{color:#c0ced8;font-weight:500}
+#detail{display:grid;grid-template-columns:minmax(0,1.24fr) minmax(330px,1fr);gap:18px}
+#yonga{width:100%;max-width:720px;margin:24px auto}
+#yonga text{font-family:var(--mono)}
+#yonga .blok{stroke:#33475b;transition:fill .35s}
+.pasif{fill:#15212b}.pt{fill:#8599ab}
+.akim{stroke-dasharray:5 4;animation:flow .75s linear infinite paused}
+@keyframes flow{to{stroke-dashoffset:-18}}
+.hardware-stack{display:grid;gap:18px}.hardware-stack section{display:flex;flex-direction:column;justify-content:space-between}
+.hardware-stack .row:not(:first-child),#times>.row:first-child{padding:13px 0;border-bottom:1px solid var(--line)}
+.hardware-stack .row:last-child{border:0;padding-bottom:0}
+.hardware-stack .row span:last-child{font-family:var(--mono);text-align:right}
+.hardware-stack .title{margin-bottom:10px}
+#segments{display:flex;margin:20px 0 10px;border-radius:6px;overflow:hidden;height:12px;background:#21313d}
+#segments i{transition:width .3s}
+#build{overflow-wrap:anywhere;line-height:1.8}
+@media(min-width:1001px) and (max-height:850px){
+ header .wrap{min-height:60px}main.wrap{margin-top:14px}.grid,aside{gap:14px}.panel{padding:15px 19px}
+ .wrap{max-width:max(1120px,calc((100vh - 296px)*2.53))}.foot{min-height:44px}
+ #compass{height:clamp(143px,20vh,180px)}.duo{padding-top:10px}.sys{gap:11px}
+ .latency,.rates{min-height:160px;gap:9px}#graph{height:86px}.line{padding-top:11px}
+}
+@media(max-width:1160px){.brand small,.short{display:none}.grid,aside{gap:13px}.panel{padding:16px}.legend{gap:12px}.sys{gap:11px}}
+@media(max-width:1000px){
+ .grid{grid-template-columns:1fr 1fr}.video,.latency,aside{grid-column:1/-1}aside{grid-template-columns:1fr 1fr;grid-template-rows:auto}
+ .rates{grid-column:1/-1;display:grid;grid-template-columns:1fr 1.7fr 1fr;align-items:center;min-height:auto}.rates .line{display:block;padding:0;border:0}.rates .line b{display:block;font:550 24px Arial;margin-top:6px}
+ .wrap{width:95%}#compass{height:170px}#detail{grid-template-columns:1fr}#mode .muted{display:none}
+}
+@media(max-width:720px){
+ header .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;padding-top:13px;gap:7px}nav{height:40px;width:100%;gap:16px;order:3}nav button{flex:1}
+ .brand{font-size:19px}.brand svg{width:35px}#mode{font-size:12px}
+ aside,.grid{grid-template-columns:1fr}.rates{display:flex;align-items:stretch}.rates .line{display:flex;border-top:1px solid var(--line);padding-top:12px}.rates .line b{font:600 14px var(--mono);margin:0}
+ .tools{inset:8px 8px auto}.pill,.actions button{height:31px;border-radius:7px;font-size:12px}.actions button{width:31px}.actions .icon{width:16px}.pill{padding:0 9px;gap:7px}#clock{font-size:11px;padding-left:7px}
+ .foot{justify-content:center;padding:10px 6px;min-height:38px}.footdata{display:none}.legend{font-size:11px;gap:10px}.legend span{gap:4px}
+ .plot{display:block}.plot .num{font-size:25px;margin:0}.plot>div{display:flex;align-items:center;gap:14px}
+ .sys{gap:18px}#graph{margin-top:10px;height:94px}.panel{padding:17px}.info{font-size:11px}.title{font-size:15px}
+ .hardware-stack{gap:12px}.hardware-stack .row{font-size:13px}#window{font-size:11px}
+}
+@media(max-width:370px){#clock{display:none}.legend{flex-wrap:wrap;justify-content:center}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg style="display:none" aria-hidden="true"><symbol id="i-screen" viewBox="0 0 24 24"><path d="M3 4h18v13H3z M8 21h8m-4-4v4"/></symbol>
+<symbol id="i-chip" viewBox="0 0 24 24"><path d="M5 5h14v14H5z M9 9h6v6H9z M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M2 12h5m10 0h5M12 2v5m0 10v5M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></symbol>
+<symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+<symbol id="i-shrink" viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4v16l13-8z"/></symbol>
+<symbol id="i-temp" viewBox="0 0 24 24"><path d="M9 14V5a3 3 0 1 1 6 0v9a5 5 0 1 1-6 0M12 10v8"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="i-pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></symbol>
+<symbol id="i-speed" viewBox="0 0 24 24"><path d="M3 18a10 10 0 1 1 18 0H3z M12 15l5-6M6 13h1M9 8l1 1M14 7l-.5 1"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 11v6M12 7v.4"/></symbol>
+</svg>
+<header><div class="wrap">
+<div class="brand"><svg viewBox="0 0 44 36" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round">
+<path d="M2 18Q22 -9 42 18Q22 45 2 18Z"/><circle cx="22" cy="18" r="8"/>
+<path d="M22 2v7m0 18v7M2 18h7m26 0h7"/><circle cx="22" cy="18" r="2.9" fill="currentColor" stroke="none"/></svg>
+HATGÖZ<small>Su altı hat takibi</small></div>
+<nav aria-label="Panel seçimi">
+<button id="monitor" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#i-screen"/></svg>İzleme</button><button id="hardware" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-chip"/></svg>Donanım</button>
+</nav>
+<div class="row" id="mode"><svg class="icon" aria-hidden="true"><use href="#i-chip"/></svg><span id="board">Bağlanıyor</span><span class="muted" id="provider"></span></div>
+</div></header>
+<main class="wrap">
+<div class="grid" id="live">
+<section class="card video" aria-label="Kamera görüntüsü">
+<div id="stage">
+<img id="akis" alt="Boru maskesi ve hat yönü"><canvas id="frozen" hidden></canvas>
+<div id="stateBox" role="status">Görüntü bekleniyor…</div>
+<div class="row tools">
+<div class="pill"><i class="dot" id="light"></i><span id="state" aria-live="polite">Bağlanıyor</span><time id="clock">00:00:00</time></div>
+<div class="actions">
+<button id="pause" aria-label="Görüntüyü dondur" title="Görüntüyü dondur (Boşluk)" disabled><svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg></button>
+<button id="snapshot" aria-label="Kareyi indir" title="Kareyi indir (S)" disabled><svg class="icon" aria-hidden="true"><use href="#i-camera"/></svg></button>
+<button id="expand" aria-label="Tam ekran" title="Tam ekran (F)"><svg class="icon" aria-hidden="true"><use href="#i-full"/></svg></button>
+</div></div></div>
+<div class="foot row"><div class="legend"><span><i id="mask"></i>Boru maskesi</span><span class="direction"><i class="axis"></i>Hat yönü</span><span class="direction"><i class="off"></i>Uzaklık</span><span><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Merkez</span></div>
+<div class="footdata telem"><span id="res"></span><span id="frame"></span></div></div>
+</section>
+<aside>
+<section class="panel card">
+<div class="row"><h2 class="title"><svg class="icon" aria-hidden="true"><use href="#i-target"/></svg>Hat takibi</h2><span id="lock" class="badge idle"><i class="dot"></i><span id="track">Bekleniyor</span></span></div>
+<svg id="compass" viewBox="0 0 320 185" role="img" aria-label="Dikey eksene göre hat açısı">
+<title>Çizgi görüntüde aşağı doğru ilerlerken sola yatıyorsa açı negatif, sağa yatıyorsa pozitiftir.</title>
+<defs><linearGradient id="glow" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffc656" stop-opacity=".2"/><stop offset="1" stop-color="#ffc656" stop-opacity="0"/></linearGradient></defs>
+<path d="M45 147 A115 115 0 0 1 275 147" fill="none" stroke="#304253" stroke-width="6"/>
+<g id="ticks"></g>
+<path id="sector" fill="url(#glow)"/><path id="delta" fill="none" stroke="#ffca54" stroke-width="6"/>
+<g id="needle" hidden><path d="M160 22L153 43H167Z" fill="#ffca54"/><path d="M160 40V74" stroke="#ffca54" stroke-width="2"/></g>
+<text x="160" y="125" id="angle">—</text><text x="160" y="148" id="ref">Hat açısı</text>
+</svg>
+<div class="duo"><div><div class="label">Boru alanı</div><div class="num" id="area">—</div></div>
+<div title="Görüntü merkezinin hatta dik uzaklığı, yarım köşegene oranlanır."><div class="label">Merkezden uzaklık</div><div class="num" id="offset">—</div></div></div>
+</section>
+<section class="panel card sys">
+<div class="row"><h2 class="title"><svg class="icon" aria-hidden="true"><use href="#i-chip"/></svg>Sistem yükü</h2><span class="pair temp"><svg class="icon" aria-hidden="true"><use href="#i-temp"/></svg><span id="temp">—</span></span></div>
+<div><div class="row"><span id="cname">C7x + MMA</span><span class="val" id="cval">—</span></div><div class="meter"><i id="cm"></i></div></div>
+<div><div class="row"><span id="aname">Cortex-A53</span><span class="val" id="aval">—</span></div><div class="meter"><i id="am"></i></div></div>
+<div class="row line"><small id="nodes">Düğüm sayısı bekleniyor</small><button class="link" id="more">Ayrıntılar <svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></button></div>
+</section>
+</aside>
+<section class="card panel latency">
+<div class="row"><h2 class="title"><svg class="icon" aria-hidden="true"><use href="#i-pulse"/></svg>Çıkarım süresi</h2><span id="window">Son 60 kare</span></div>
+<div class="plot"><div><div class="num"><span id="avg">—</span> <small>ms</small></div>
+<small title="Karelerin %95’inin tamamlandığı süre">p95 &nbsp; <b id="p95">—</b></small></div>
+<svg id="graph" role="img" aria-label="Son karelerin çıkarım süreleri"></svg></div>
+</section>
+<section class="card panel rates"><h2 class="title"><svg class="icon" aria-hidden="true"><use href="#i-speed"/></svg>Görüntü akışı</h2>
+<div class="duo"><div><div class="label" id="camlabel">Kamera</div><div class="num"><span id="cfps">—</span> <small>fps</small></div></div>
+<div><div class="label">İşlenen</div><div class="num"><span id="fps">—</span> <small>fps</small></div></div></div>
+<div class="row line"><small>Kart içi gecikme</small><b class="val" id="delay">—</b></div>
+</section>
+</div>
+<div id="detail" hidden>
+<section class="panel card"><div class="row"><h2 class="title"><svg class="icon" aria-hidden="true"><use href="#i-chip"/></svg>İşlemci yerleşimi</h2><small>TI AM67A</small></div>
+<svg id="yonga" viewBox="0 0 440 300" xmlns="http://www.w3.org/2000/svg">
   <defs>
    <pattern id="izgara" width="10" height="10" patternUnits="userSpaceOnUse">
-    <path d="M10 0H0V10" fill="none" stroke="#2e2c2b" stroke-width="1"/></pattern>
+    <path d="M10 0H0V10" fill="none" stroke="#142230" stroke-width="1"/></pattern>
    <filter id="parilti" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>
    <marker id="ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-    <path d="M0 0L10 5L0 10z" fill="#8ec07c"/></marker>
+    <path d="M0 0L10 5L0 10z" fill="#4de1c6"/></marker>
   </defs>
-  <rect x="6" y="6" width="428" height="288" rx="12" fill="#32302f" stroke="#504945"/>
+  <rect x="6" y="6" width="428" height="288" rx="12" fill="#253649" stroke="#395069"/>
   <g id="bacak"></g>
-  <rect x="26" y="26" width="388" height="248" rx="4" fill="#1d2021" stroke="#665c54"/>
+  <rect x="26" y="26" width="388" height="248" rx="4" fill="#0a141e" stroke="#607688"/>
   <rect x="26" y="26" width="388" height="248" rx="4" fill="url(#izgara)"/>
-  <text x="38" y="46" fill="#fabd2f" font-size="13" font-weight="700">TI AM67A</text>
-  <text x="112" y="46" fill="#7c6f64" font-size="10">J722S · şematik, ölçekli değil</text>
+  <text x="38" y="46" fill="#55e7ce" font-size="13" font-weight="700">TI AM67A</text>
+  <text x="129" y="46" fill="#94aabd" font-size="10">J722S</text>
 
   <!-- A53 kumesi -->
-  <rect x="36" y="58" width="158" height="110" rx="3" fill="none" stroke="#504945" stroke-dasharray="3 3"/>
-  <text x="42" y="72" fill="#a89984" font-size="10">Arm Cortex-A53 ×4</text>
+  <rect x="36" y="58" width="158" height="110" rx="3" fill="none" stroke="#395069" stroke-dasharray="3 3"/>
+  <text x="42" y="72" fill="#b2c7d6" font-size="10">Arm Cortex-A53 ×4</text>
   <g id="a53g"></g>
 
   <!-- C7x #1 -->
   <rect id="c7x1p" x="206" y="58" width="198" height="110" rx="4" fill="#cc241d" opacity="0" filter="url(#parilti)"/>
-  <rect id="c7x1" class="blok" x="206" y="58" width="198" height="110" rx="4" fill="#3c3836"/>
-  <rect x="330" y="96" width="66" height="62" rx="3" fill="#1d2021" fill-opacity=".35" stroke="#ebdbb2" stroke-opacity=".25"/>
-  <text x="363" y="124" fill="#ebdbb2" font-size="12" text-anchor="middle" font-weight="700">MMA</text>
-  <text x="363" y="140" fill="#ebdbb2" font-size="8" text-anchor="middle" opacity=".8">matris</text>
-  <text x="214" y="74" fill="#ebdbb2" font-size="12" font-weight="700">C7x #1 DSP</text>
-  <text id="c7x1y" x="214" y="120" fill="#ebdbb2" font-size="34" font-weight="700">-</text>
-  <text id="c7x1a" x="214" y="140" fill="#ebdbb2" font-size="10" opacity=".85">meşgul</text>
-  <text id="c7x1m" x="214" y="158" fill="#ebdbb2" font-size="11">-</text>
+  <rect id="c7x1" class="blok" x="206" y="58" width="198" height="110" rx="4" fill="#20364a"/>
+  <rect x="330" y="96" width="66" height="62" rx="3" fill="#0a141e" fill-opacity=".35" stroke="#f0f6fa" stroke-opacity=".25"/>
+  <text x="363" y="124" fill="#f0f6fa" font-size="12" text-anchor="middle" font-weight="700">MMA</text>
+  <text x="363" y="140" fill="#f0f6fa" font-size="8" text-anchor="middle" opacity=".8">matris</text>
+  <text x="214" y="74" fill="#f0f6fa" font-size="12" font-weight="700">C7x #1 DSP</text>
+  <text id="c7x1y" x="214" y="120" fill="#f0f6fa" font-size="34" font-weight="700">-</text>
+  <text id="c7x1a" x="214" y="140" fill="#f0f6fa" font-size="10" opacity=".85">meşgul</text>
+  <text id="c7x1m" x="214" y="158" fill="#f0f6fa" font-size="11">-</text>
 
   <!-- C7x #2 -->
-  <rect id="c7x2" class="blok" x="206" y="178" width="150" height="48" rx="4" fill="#2a2827"/>
-  <text x="214" y="196" fill="#a89984" font-size="11" font-weight="700">C7x #2 DSP + MMA</text>
-  <text id="c7x2t" x="214" y="214" fill="#7c6f64" font-size="10">-</text>
+  <rect id="c7x2" class="blok" x="206" y="178" width="150" height="48" rx="4" fill="#1a2c3b"/>
+  <text x="214" y="196" fill="#b2c7d6" font-size="11" font-weight="700">C7x #2 DSP + MMA</text>
+  <text id="c7x2t" x="214" y="214" fill="#94aabd" font-size="10">-</text>
 
   <!-- kullanilmayan bloklar -->
   <rect class="blok pasif" x="36" y="178" width="76" height="48" rx="3"/><text class="pt" x="74" y="200" font-size="10" text-anchor="middle">GPU</text>
@@ -941,115 +1172,296 @@ svg text{font-family:inherit}
   <text class="pt" x="156" y="214" font-size="8" text-anchor="middle">kullanılmıyor</text>
 
   <!-- DDR -->
-  <rect class="blok" x="36" y="236" width="368" height="28" rx="3" fill="#282828"/>
-  <text x="44" y="254" fill="#a89984" font-size="10">MSMC · DDR denetleyici · LPDDR4 4 GB</text>
-  <text id="ddrt" x="396" y="254" fill="#83a598" font-size="10" text-anchor="end"></text>
+  <rect class="blok" x="36" y="236" width="368" height="28" rx="3" fill="#152534"/>
+  <text x="44" y="254" fill="#b2c7d6" font-size="10">MSMC · DDR · LPDDR4 4 GB</text>
+  <text id="ddrt" x="396" y="254" fill="#83b8ff" font-size="10" text-anchor="end"></text>
 
   <!-- veri akisi -->
-  <path id="f1" class="akim" d="M194 113H204" stroke="#8ec07c" stroke-width="2" marker-end="url(#ok)"/>
-  <path id="f2" class="akim" d="M398 236V170" stroke="#83a598" stroke-width="2" marker-end="url(#ok)"/>
-  <path id="f3" class="akim" d="M115 168V234" stroke="#83a598" stroke-width="1.5" marker-end="url(#ok)"/>
-  <text x="362" y="200" fill="#83a598" font-size="8">ağırlık</text>
-  <text x="362" y="211" fill="#83a598" font-size="8">aktiv.</text>
+  <path id="f1" class="akim" d="M194 113H204" stroke="#4de1c6" stroke-width="2" marker-end="url(#ok)"/>
+  <path id="f2" class="akim" d="M398 236V170" stroke="#83b8ff" stroke-width="2" marker-end="url(#ok)"/>
+  <path id="f3" class="akim" d="M115 168V234" stroke="#83b8ff" stroke-width="1.5" marker-end="url(#ok)"/>
+  <text x="362" y="200" fill="#83b8ff" font-size="8">ağırlık</text>
+  <text x="362" y="211" fill="#83b8ff" font-size="8">aktiv.</text>
  </svg>
- <div class="dugum"><span class="n" id="dn">-</span><span id="dt" class="e">ONNX düğümü C7x'te</span></div>
- <div class="s"><span class="e">CPU'ya düşen düğüm</span><span class="v yesil" id="dcpu">-</span></div>
- <div class="s"><span class="e">TIDL subgraph</span><span class="v" id="dsg">-</span></div>
- <div style="margin-top:8px" class="e">bir karenin yolu</div>
- <div class="yol"><i id="y1" style="background:#d79921"></i><i id="y2" style="background:#83a598"></i><i id="y3" style="background:#fb4934"></i><i id="y4" style="background:#665c54"></i></div>
- <div class="lej"><span><b style="background:#d79921"></b>A53 ön işleme <span id="l1" class="v">-</span></span>
-  <span><b style="background:#83a598"></b>DDR kopya <span id="l2" class="v">-</span></span>
-  <span><b style="background:#fb4934"></b>C7x ağ <span id="l3" class="v">-</span></span>
-  <span><b style="background:#665c54"></b>diğer <span id="l4" class="v">-</span></span></div>
- <div class="kaynak" id="kaynak">-</div>
- </div>
-
- <div class="kutu"><span class="b" id="hb">hızlandırıcı</span>
-  <div class="s"><span class="e" id="ce">çıkarım (C7x)</span><span class="v aqua" id="cik">-</span></div>
-  <div class="s"><span class="e">çıkarım p95</span><span class="v" id="p95">-</span></div>
-  <div class="s"><span class="e">hat hızı</span><span class="v" id="fps">-</span></div>
-  <div class="s"><span class="e">kamera</span><span class="v" id="kfps">-</span></div>
-  <div class="s"><span class="e">kart içi gecikme</span><span class="v" id="gec">-</span></div>
-  <canvas id="g" width="600" height="112"></canvas>
- </div>
- <div class="kutu"><span class="b">sahne ve sistem</span>
-  <div class="s"><span class="e">boru alanı</span><span class="v mavi" id="alan">-</span></div>
-  <div class="s"><span class="e">hat açısı (dikeye göre)</span><span class="v sari" id="aci">-</span></div>
-  <div class="s"><span class="e">merkeze uzaklık</span><span class="v sari" id="uz">-</span></div>
-  <div class="s"><span class="e">SoC sıcaklığı</span><span class="v" id="sic">-</span></div>
-  <div class="s"><span class="e">işlenen kare · süre</span><span class="v" id="kare">-</span></div>
- </div>
-</div></main>
-<footer>Bütün çıkarım T3 Gemstone O1 üzerinde yapılır; bu bilgisayar yalnızca görüntüler.
-Mavi: modelin boru dediği pikseller · sarı: hattın yönü · turuncu: merkezden hatta dik uzaklık.
-Yonga çizimi şematiktir; renkler canlı ölçümdür.</footer>
+<div class="row line"><small>Çekirdekler ve veri akışı · Şematik görünüm</small><span id="detailstate" class="badge"></span></div>
+</section>
+<div class="hardware-stack">
+<section class="panel card"><h2 class="title"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>Model dağılımı</h2>
+<div class="row">Çalıştırma ortamı<span id="engine">—</span></div>
+<div class="row">C7x üzerinde çalışan düğüm<span id="dn">—</span></div>
+<div class="row">CPU üzerinde çalışan düğüm<span id="dcpu">—</span></div>
+<div class="row">TIDL alt grafiği<span id="dsg">—</span></div></section>
+<section class="panel card"><h2 class="title"><svg class="icon" aria-hidden="true"><use href="#i-pulse"/></svg>Kare başına işlem süresi</h2>
+<div id="segments"></div><div id="times"></div>
+</section>
+</div>
+<section class="card panel" style="grid-column:1/-1"><h2 class="title"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>Ölçüm bilgileri</h2><p class="muted" id="build"></p></section>
+</div>
+<footer class="row info"><span id="source"></span><span id="msg" role="status"></span><span id="session"></span></footer>
+</main>
 <script>
-const $=i=>document.getElementById(i);
-const f=(v,n,s)=>v==null?'-':v.toFixed(n).replace('.',',')+s;
+'use strict';
+const $=id=>document.getElementById(id);
+const txt=(id,value)=>{$(id).textContent=value??'—'};
+const valid=Number.isFinite;
+const fmt=(v,n=1,s='')=>valid(v)?v.toFixed(n).replace('.',',')+s:'—';
+const pct=(v,n=1)=>valid(v)?'%'+fmt(v,n):'—';
+const clamp=v=>Math.max(0,Math.min(100,v));
+const tick=(s)=>[Math.floor(s/3600),Math.floor(s/60)%60,Math.floor(s%60)].map(v=>String(v).padStart(2,'0')).join(':');
+const symbol=name=>'<svg class="icon" aria-hidden="true"><use href="#i-'+name+'"/></svg>';
+const stream=$('akis'), still=$('frozen'), stage=$('stage');
+let frozen=false, current=null, health='Bağlanıyor', fallback=false, pollTimer=0, lastNo=null, lastChange=0;
 const NS='http://www.w3.org/2000/svg';
 function el(ad,o,ust){const e=document.createElementNS(NS,ad);for(const k in o)e.setAttribute(k,o[k]);ust.appendChild(e);return e}
+function point(a,r){
+    const t=a*Math.PI/180;
+    return [160+r*Math.sin(t),147-r*Math.cos(t)];
+}
+for(let a=-90;a<=90;a+=3){
+    const [x1,y1]=point(a,107),[x2,y2]=point(a,a%15===0?94:101);
+    el('line',{x1,x2,y1,y2,stroke:a%15?'#486076':'#90a6ba','stroke-width':a%15?1:1.6},$('ticks'));
+    if(a%45===0){
+        const [x,y]=point(a,134);
+        el('text',{x,y:y+4},$('ticks')).textContent=(a>0?'+':'')+a+'°';
+    }
+}
+function gauge(a){
+    const v=valid(a)?Math.max(-90,Math.min(a,90)):0;
+    const [x,y]=point(v,115);
+    const arc='M160 32 A115 115 0 0 '+(v>=0?1:0)+' '+x+' '+y;
+    $('sector').setAttribute('d',arc+' L160 147 Z');
+    $('delta').setAttribute('d',arc);
+    $('needle').style.display=valid(a)?'':'none';
+    $('needle').removeAttribute('hidden');
+    $('needle').style.transform='rotate('+v+'deg)';
+    txt('angle',valid(a)?(v>0?'+':'')+fmt(v,1,'°'):'—');
+}
+function chart(values){
+    const svg=$('graph'),w=svg.clientWidth,h=svg.clientHeight;
+    if(!w||!h)return;
+    const data=(values||[]).filter(valid);
+    svg.innerHTML='<defs><linearGradient id="fillGraph" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#46e3c4" stop-opacity=".27"/><stop offset="1" stop-color="#46e3c4" stop-opacity=".01"/></linearGradient></defs>';
+    if(data.length<2)return;
+    const lo=Math.floor(Math.min(...data)-.1),hi=Math.ceil(Math.max(...data)+.1);
+    const left=hi>999?55:40,right=w-8;
+    for(let i=0;i<3;i++){
+        const y=10+(h-20)*i/2;
+        el('line',{x1:left,x2:right,y1:y,y2:y,stroke:'#344450','stroke-dasharray':'4 5'},svg);
+        const v=hi-(hi-lo)*i/2;
+        el('text',{x:0,y:y+4},svg).textContent=fmt(v,Number.isInteger(v)?0:1);
+    }
+    const points=data.map((v,i)=>[left+(right-left)*i/(data.length-1),10+(hi-v)*(h-20)/(hi-lo)]);
+    const line='M'+points.join(' L');
+    el('path',{d:line+' L'+right+' '+h+' L'+left+' '+h+'Z',fill:'url(#fillGraph)'},svg);
+    el('path',{d:line,fill:'none',stroke:'#4de1c6','stroke-width':2,'stroke-linejoin':'round'},svg);
+    const [cx,cy]=points[points.length-1];
+    el('circle',{cx,cy,r:6,fill:'#4de1c63a'},svg);
+    el('circle',{cx,cy,r:3,fill:'#4de1c6'},svg);
+}
+new ResizeObserver(()=>chart(current?.gecmis)).observe($('graph'));
 // paket kenarindaki bacaklar
 (function(){const g=$('bacak');for(let i=0;i<26;i++){const x=24+i*15.4;
- el('rect',{x:x,y:1,width:7,height:8,fill:'#b57614',opacity:.7},g);el('rect',{x:x,y:291,width:7,height:8,fill:'#b57614',opacity:.7},g)}
- for(let i=0;i<17;i++){const y=24+i*15.6;el('rect',{x:1,y:y,width:8,height:7,fill:'#b57614',opacity:.7},g);el('rect',{x:431,y:y,width:8,height:7,fill:'#b57614',opacity:.7},g)}})();
+ el('rect',{x:x,y:1,width:7,height:8,fill:'#516b7e',opacity:.7},g);el('rect',{x:x,y:291,width:7,height:8,fill:'#516b7e',opacity:.7},g)}
+ for(let i=0;i<17;i++){const y=24+i*15.6;el('rect',{x:1,y:y,width:8,height:7,fill:'#516b7e',opacity:.7},g);el('rect',{x:431,y:y,width:8,height:7,fill:'#516b7e',opacity:.7},g)}})();
 // A53 cekirdekleri
 const A53=[];(function(){const g=$('a53g');for(let i=0;i<4;i++){const x=44+(i%2)*74,y=80+Math.floor(i/2)*44;
- const r=el('rect',{x:x,y:y,width:68,height:38,rx:3,class:'blok',fill:'#3c3836'},g);
- el('text',{x:x+6,y:y+14,fill:'#ebdbb2','font-size':10},g).textContent='A53 #'+i;
- const t=el('text',{x:x+6,y:y+31,fill:'#ebdbb2','font-size':13,'font-weight':700},g);t.textContent='-';A53.push([r,t])}})();
-// isi renk olcegi: soguk koyu -> sari -> turuncu -> kirmizi (gruvbox)
-const DUR=[[0,[60,56,54]],[25,[121,116,14]],[50,[215,153,33]],[75,[214,93,14]],[90,[204,36,29]],[100,[251,73,52]]];
-function isi(p){p=Math.max(0,Math.min(100,p||0));for(let i=1;i<DUR.length;i++){if(p<=DUR[i][0]){const[a,ca]=DUR[i-1],[b,cb]=DUR[i],t=(p-a)/(b-a);
- return 'rgb('+ca.map((c,j)=>Math.round(c+(cb[j]-c)*t)).join(',')+')'}}return 'rgb(251,73,52)'}
-function kizdir(r,p){r.setAttribute('fill',isi(p));if(p>70){r.classList.add('kizgin');r.style.setProperty('--hiz',(0.15+0.6*(100-p)/30)+'s')}else r.classList.remove('kizgin')}
-function cizgi(g){const c=$('g'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
- if(!g||g.length<3)return;const lo=Math.min(...g),hi=Math.max(...g)+1e-6,n=g.length;
- x.strokeStyle='#504945';x.beginPath();x.moveTo(0,c.height-1);x.lineTo(c.width,c.height-1);x.stroke();
- x.strokeStyle='#8ec07c';x.lineWidth=2;x.beginPath();
- const x0=110;g.forEach((v,i)=>{const px=x0+i*(c.width-1-x0)/(n-1),py=c.height-6-(c.height-12)*(v-lo)/(hi-lo);i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();
- x.fillStyle='#a89984';x.font='20px monospace';x.fillText(hi.toFixed(1)+' ms',4,22);x.fillText(lo.toFixed(1)+' ms',4,c.height-10)}
-async function yenile(){try{const d=await (await fetch('/durum',{cache:'no-store'})).json();
- const perf=d.c7x_perf||{};
- if(d.cpu){$('cip').textContent='● CPU · TEST KİPİ · C7x kullanılmıyor';$('cip').className='cip cpu';$('ce').textContent='çıkarım (CPU)';$('hb').textContent='CPU · TEST'}
- // C7x #1
- const y1=perf['1']!=null?perf['1']:(d.cpu?0:d.c7x_doluluk);
- kizdir($('c7x1'),y1);$('c7x1p').setAttribute('opacity',y1==null?0:Math.max(0,(y1-40)/60)*0.9);
- $('c7x1y').textContent=y1==null?'-':'%'+Math.round(y1);
- $('c7x1a').textContent=perf['1']!=null?'yük (perf_stats)':'meşgul';
- $('c7x1m').textContent=d.c7x_islem_ms==null?(d.cpu?'CPU kipi: C7x boşta':'-'):'ağ '+f(d.c7x_islem_ms,1,' ms/kare');
- // C7x #2
- if(perf['2']!=null){kizdir($('c7x2'),perf['2']);$('c7x2t').textContent='yük %'+Math.round(perf['2'])+' (perf_stats)'}
- else{$('c7x2t').textContent=(d.cekirdek_sayisi||1)>1?'çok çekirdek kipi':'boşta (num_cores 1)'}
- // A53
- (d.a53_cekirdek||[]).slice(0,4).forEach((v,i)=>{kizdir(A53[i][0],v);A53[i][1].textContent='%'+Math.round(v)});
- // akis oklari
- const akt=y1!=null&&y1>1;['f1','f2','f3'].forEach(i=>$(i).style.animationPlayState=akt?'running':'paused');
- $('ddrt').textContent=d.ddr_mb==null?'':f(d.ddr_mb,1,' MB / kare');
- // dugumler: TIDL'in oturum acilirken yazdigi satirdan
- if(d.dugum){$('dn').textContent=d.dugum.c7x+' / '+d.dugum.toplam;$('dcpu').textContent=String(d.dugum.toplam-d.dugum.c7x);
-  $('dt').textContent="ONNX düğümü C7x'te"}
- else if(!d.cpu){$('dn').textContent=d.subgraph?'✓':'-';$('dt').textContent='TIDL düğüm sayısı günlükte bulunamadı'}
- $('dsg').textContent=d.subgraph==null?'-':d.subgraph;
- // kare yolu
- const on=d.on_isleme_ms||0,ko=d.c7x_kopya_ms||0,ag=d.c7x_islem_ms||0,top=Math.max(d.cikarim_ms||0,ko+ag)+on;
- const di=Math.max(0,top-on-ko-ag);
- if(top>0){[[on,'y1','l1'],[ko,'y2','l2'],[ag,'y3','l3'],[di,'y4','l4']].forEach(([v,b,l])=>{$(b).style.width=(100*v/top)+'%';$(l).textContent=f(v,1,' ms')})}
- const dz=d.derleme||{};
- $('kaynak').textContent='ölçüm: TI onnxruntime get_TI_benchmark_data() · /proc/stat'+(d.c7x_perf?' · perf_stats':'')+
-  (dz.tidl?' · derleme: edgeai-tidl-tools '+dz.tidl+', INT8'+(dz.olcek!=null?', ölçek tipi '+dz.olcek:'')+(dz.kare?', '+dz.kare+' kalibrasyon karesi':''):'');
- // diger kutular
- $('cik').textContent=f(d.cikarim_ms,1,' ms');$('p95').textContent=f(d.cikarim_p95_ms,1,' ms');
- $('fps').textContent=f(d.hat_fps,1,' fps');$('kfps').textContent=f(d.kamera_fps,1,' fps');
- $('gec').textContent=f(d.kart_gecikme_ms,0,' ms');$('alan').textContent=f(d.alan,1,' %');
- $('aci').textContent=d.aci==null?'-':(d.aci>0?'+':'')+f(d.aci,1,'°');
- $('uz').textContent=d.uzaklik==null?'-':f(100*d.uzaklik,1,' %');
- $('sic').textContent=f(d.sicaklik,0,' °C');
- $('kare').textContent=d.kare+' · '+(d.sure_sn==null?'-':new Date(d.sure_sn*1000).toISOString().substr(11,8));
- cizgi(d.gecmis)}catch(e){}}
-setInterval(yenile,500);yenile();
-$('akis').onerror=function(){const im=this;im.onerror=null;
- (function cek(){im.onload=()=>setTimeout(cek,0);im.onerror=()=>setTimeout(cek,500);im.src='/kare.jpg?t='+Date.now()})()};
-</script></body></html>
+ const r=el('rect',{x:x,y:y,width:68,height:38,rx:3,class:'blok',fill:'#20364a'},g);
+ el('text',{x:x+6,y:y+14,fill:'#f0f6fa','font-size':10},g).textContent='A53 #'+i;
+ const t=el('text',{x:x+6,y:y+31,fill:'#f0f6fa','font-size':13,'font-weight':700},g);t.textContent='-';A53.push([r,t])}})();
+
+function shade(e,v){
+    if(!valid(v)){e.setAttribute('fill','#1b2936');return}
+    e.setAttribute('fill','hsl('+(195-clamp(v)*.27)+' 60% '+(16+clamp(v)*.16)+'%)');
+}
+function detail(d){
+    const perf=d.c7x_perf||{},cpu=d.cpu;
+    const v=cpu?null:perf['1']??d.c7x_doluluk;
+    shade($('c7x1'),v);shade($('c7x2'),perf['2']);
+    txt('c7x1y',pct(v,0));txt('c7x1a',cpu?'CPU testi':valid(perf['1'])?'yük':'meşguliyet');
+    txt('c7x1m',cpu?'Kullanılmıyor':fmt(d.c7x_islem_ms,1,' ms/kare'));
+    txt('c7x2t',valid(perf['2'])?'Yük '+pct(perf['2'],0):cpu?'CPU testi':d.cekirdek_sayisi>1?'Çok çekirdek':'Model kullanmıyor');
+    A53.forEach(([r,t],i)=>{const val=d.a53_cekirdek?.[i];shade(r,val);t.textContent=pct(val,0)});
+    ['f1','f2','f3'].forEach(id=>$(id).style.animationPlayState=v>1&&!frozen&&!health?'running':'paused');
+    txt('ddrt',valid(d.ddr_mb)?fmt(d.ddr_mb,1,' MB/kare'):'');
+    txt('engine',cpu?'CPU':'TIDL · C7x + MMA');
+    txt('dn',d.dugum?d.dugum.c7x+' / '+d.dugum.toplam:cpu?'CPU testi':'Veri yok');
+    txt('dcpu',d.dugum?d.dugum.toplam-d.dugum.c7x:cpu?'Tümü':'—');
+    txt('dsg',d.subgraph);
+    const split=!cpu&&valid(d.c7x_kopya_ms)&&valid(d.c7x_islem_ms);
+    const times=[['Ön işleme',d.on_isleme_ms,'#82aaff']];
+    if(split){
+        times.push(['DDR kopyalama',d.c7x_kopya_ms,'#c4a0ff'],['C7x üzerinde işlem',d.c7x_islem_ms,'#4de1c6'],
+            ['Diğer (tahmini)',Math.max(0,d.cikarim_ms-d.c7x_islem_ms-d.c7x_kopya_ms),'#ffca54']);
+    }else times.push([cpu?'CPU çıkarımı':'Model çıkarımı',d.cikarim_ms,'#4de1c6']);
+    const total=times.reduce((s,t)=>s+(t[1]||0),0);
+    $('times').replaceChildren();$('segments').replaceChildren();
+    for(const [name,ms,color] of times){
+        const bar=document.createElement('i'),row=document.createElement('div');
+        bar.style.cssText='background:'+color+';width:'+(total&&ms?100*ms/total:0)+'%';
+        $('segments').append(bar);
+        row.className='row';
+        row.innerHTML='<span class="pair"><i class="key" style="background:'+color+'"></i>'+name+'</span><span>'+fmt(ms,2,' ms')+'</span>';
+        $('times').append(row);
+    }
+    const z=d.derleme||{};
+    txt('build',[d.ornek?'Simülasyon verileri':cpu?'ONNX Runtime · CPU test kipi':'TI ONNX Runtime · get_TI_benchmark_data()',
+        !d.ornek&&'/proc/stat',!d.ornek&&d.c7x_perf&&'perf_stats',!cpu&&z.tidl&&'edgeai-tidl-tools '+z.tidl,
+        !cpu&&z.olcek!=null&&'Ölçek tipi '+z.olcek,!cpu&&z.kare&&z.kare+' kalibrasyon karesi',
+        valid(d.tidl_toplam_ms)&&'TIDL toplamı '+fmt(d.tidl_toplam_ms,2,' ms')].filter(Boolean).join(' · '));
+}
+function meter(prefix,v){
+    txt(prefix+'val',pct(v,0));
+    $(prefix+'m').style.width=(valid(v)?clamp(v):0)+'%';
+}
+function paint(d){
+    current=d;
+    $('mode').classList.toggle('cpu',!!d.cpu);
+    txt('board',d.cpu?'CPU · TEST KİPİ':'T3 Gemstone O1');
+    txt('provider',d.cpu?'C7x devre dışı':'·  C7x + MMA');
+    txt('clock',tick(d.sure_sn||0));
+    txt('res',d.boyut);txt('frame','#'+d.kare);
+    const detected=valid(d.aci);
+    $('lock').classList.toggle('idle',!detected);
+    txt('track',d.hat_acik===false?'Takip kapalı':detected?'Hat bulundu':'Hat bulunamadı');
+    gauge(d.aci);
+    txt('area',pct(d.alan));
+    txt('offset',valid(d.uzaklik)?pct(100*d.uzaklik):'—');
+    $('mask').style.background=d.renk==='gruvbox'?'#83a598':'#669dff';
+    document.querySelectorAll('.direction').forEach(e=>e.hidden=d.hat_acik===false);
+    txt('temp',fmt(d.sicaklik,1,' °C'));
+    const perf=d.c7x_perf?.['1'];
+    txt('cname',d.cpu?'C7x devre dışı':valid(perf)?'C7x #1 yükü':'C7x + MMA meşguliyeti');
+    txt('aname',d.cpu?'CPU yükü':'Cortex-A53 yükü');
+    meter('c',d.cpu?null:perf??d.c7x_doluluk);meter('a',d.a53);
+    txt('nodes',d.cpu?'CPU test kipi':d.dugum?d.dugum.c7x+' / '+d.dugum.toplam+' düğüm C7x üzerinde':'Düğüm sayısı alınamadı');
+    txt('avg',fmt(d.cikarim_ms,2));txt('p95',fmt(d.cikarim_p95_ms,2,' ms'));
+    txt('window','Son '+(d.gecmis?.length||0)+' kare');chart(d.gecmis);
+    txt('camlabel',d.canli?'Kamera':'Kaynak');txt('cfps',fmt(d.kamera_fps));txt('fps',fmt(d.hat_fps));
+    txt('delay',fmt(d.kart_gecikme_ms,1,' ms'));
+    txt('source',d.ornek?'Simülasyon · Görüntü ve ölçümler temsilidir.':d.kaynak||'');
+    txt('session',d.kare.toLocaleString('tr-TR')+' kare  ·  '+tick(d.sure_sn||0));
+    statusView();if(!$('detail').hidden)detail(d);
+}
+function statusView(){
+    const name=frozen?'Donduruldu':health||(current?.ornek?'Simülasyon':current?.canli?'Canlı':'Test kaynağı');
+    txt('state',name);txt('detailstate',name);
+    const color=frozen?'#ffca54':health?'#ff8484':current?.canli?'#4de1c6':'#ffca54';
+    $('light').style.color=color;$('detailstate').style.color=color;
+    $('stateBox').hidden=frozen||!health;
+    if(health&&!frozen)txt('stateBox',current?'Son ölçümler gösteriliyor. Yeni kare bekleniyor…':'Görüntü bekleniyor…');
+    $('pause').disabled=!frozen&&(!current||!stream.naturalWidth||!!health);
+    $('snapshot').disabled=$('pause').disabled;
+    if(health&&!frozen){
+        txt('track','Veri bekleniyor');$('lock').classList.add('idle');
+        ['f1','f2','f3'].forEach(id=>$(id).style.animationPlayState='paused');
+    }
+    txt('msg',frozen?'Görüntü ve ölçümler donduruldu.':health&&current?'Son ölçümler gösteriliyor.':'');
+}
+function tab(showDetails){
+    $('live').hidden=showDetails;$('detail').hidden=!showDetails;
+    $('monitor').setAttribute('aria-pressed',!showDetails);$('hardware').setAttribute('aria-pressed',showDetails);
+    if(current&&showDetails)detail(current);
+    if(!showDetails)chart(current?.gecmis);
+    window.scrollTo(0,0);
+}
+$('monitor').onclick=()=>tab(false);
+$('hardware').onclick=$('more').onclick=()=>tab(true);
+function capture(){
+    if(!stream.naturalWidth)return false;
+    still.width=stream.naturalWidth;still.height=stream.naturalHeight;
+    still.getContext('2d').drawImage(stream,0,0);return true;
+}
+function button(id,label,key,icon){
+    const b=$(id);b.title=label+' ('+key+')';b.setAttribute('aria-label',label);b.innerHTML=symbol(icon);
+}
+$('pause').onclick=()=>{
+    if(!frozen&&!capture())return;
+    frozen=!frozen;still.hidden=!frozen;
+    $('pause').classList.toggle('on',frozen);
+    button('pause',frozen?'Devam et':'Görüntüyü dondur','Boşluk',frozen?'play':'pause');
+    statusView();
+    if(!frozen)refresh();
+};
+$('snapshot').onclick=()=>{
+    if(!frozen&&!capture())return;
+    still.toBlob(blob=>{
+        if(!blob)return;
+        const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+        a.download='hatgoz-'+(current?.ornek?'simulasyon-':'')+Date.now()+'.jpg';a.click();
+        setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+    },'image/jpeg',.96);
+};
+function fullIcon(){
+    const full=document.fullscreenElement||stage.classList.contains('full');
+    button('expand',full?'Tam ekrandan çık':'Tam ekran','F',full?'shrink':'full');
+}
+document.addEventListener('fullscreenchange',fullIcon);
+$('expand').onclick=async()=>{
+    if(document.fullscreenElement)return document.exitFullscreen();
+    if(stage.classList.contains('full'))stage.classList.remove('full');
+    else try{await stage.requestFullscreen()}catch{stage.classList.add('full')}
+    fullIcon();
+};
+document.addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey||e.repeat||$('live').hidden)return;
+    if(e.key==='Escape'&&stage.classList.contains('full'))$('expand').click();
+    if(e.code==='Space'&&(e.target.tagName!=='BUTTON'||!e.target.matches(':focus-visible'))){e.preventDefault();$('pause').click()}
+    if(e.code==='KeyF')$('expand').click();
+    if(e.code==='KeyS')$('snapshot').click();
+});
+// Görüntü ve telemetri ayrı kanallardan gelir. Kartta çıkarım durduğunda
+// son değerleri canlı veri gibi göstermemek için kare sayısını da izliyoruz.
+let pending=false, fallbackTimer, retry=0;
+function stillRequest(){
+    if(!frozen)stream.src='/kare.jpg?t='+Date.now();
+    else fallbackTimer=setTimeout(stillRequest,350);
+}
+function tryMJPEG(){
+    clearTimeout(fallbackTimer);fallback=false;
+    stream.src='/akis?t='+Date.now();
+}
+stream.onload=()=>{
+    if(fallback){
+        clearTimeout(fallbackTimer);
+        fallbackTimer=setTimeout(stillRequest,45);
+    }
+    statusView();
+};
+stream.onerror=()=>{
+    fallback=true;clearTimeout(fallbackTimer);
+    fallbackTimer=setTimeout(stillRequest,450);
+};
+async function refresh(){
+    if(pending)return;
+    clearTimeout(pollTimer);
+    if(frozen){pollTimer=setTimeout(refresh,500);return}
+    pending=true;
+    const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),2400);
+    try{
+        const res=await fetch('/durum',{cache:'no-store',signal:controller.signal});
+        if(!res.ok)throw Error('durum');
+        const d=await res.json();
+        if(frozen)return;
+        if(!valid(d.kare)){health='Başlatılıyor';lastNo=null;return}
+        const now=performance.now();
+        if(d.kare!==lastNo){lastNo=d.kare;lastChange=now}
+        const stale=now-lastChange>Math.max(3500,4*(d.cikarim_ms||0));
+        if(!stale&&((!stream.naturalWidth&&now-retry>3500)||health==='Bağlantı kesildi'||health==='Akış durdu'||d.kare<current?.kare)){
+            retry=now;tryMJPEG();
+        }
+        health=stale?'Akış durdu':!stream.naturalWidth?'Görüntü bekleniyor':'';
+        paint(d);
+    }catch(e){if(!frozen)health='Bağlantı kesildi'}
+    finally{
+        clearTimeout(timeout);pending=false;statusView();
+        pollTimer=setTimeout(refresh,500);
+    }
+}
+tryMJPEG();refresh();
+
+
+</script>
+</body></html>
 """
 
 
@@ -1073,7 +1485,10 @@ def sunucu_kur(port, p, dur):
         def do_GET(self):
             yol = self.path.split("?")[0]
             try:
-                if yol in ("/", "/index.html"):
+                if yol == "/favicon.ico":
+                    self.send_response(204)
+                    self.end_headers()
+                elif yol in ("/", "/index.html"):
                     self._gonder(SAYFA.encode("utf-8"), "text/html; charset=utf-8")
                 elif yol == "/durum":
                     with p.kosul:
@@ -1158,6 +1573,8 @@ def arguman_al():
                     help="boru etiketinin mavisi: doygun (varsayılan) ya da gruvbox")
     ap.add_argument("--min-bilesen", type=int, default=0,
                     help="512x512 ölçeğinde bundan küçük lekeleri at (0 = kapalı)")
+    ap.add_argument("--hud", choices=("sade", "ayrintili"), default="sade",
+                    help="Görüntü üstü bilgiler. Eski yerleşim için --hud ayrintili")
     ap.add_argument("--hat-yok", action="store_true", help="hat yönü çizgisini çizme")
     ap.add_argument("--kaydet", default=None, help="işlenmiş görüntüyü .avi olarak kaydet")
     ap.add_argument("--pencere", action="store_true", help="kartın kendi ekranında da göster")
@@ -1254,7 +1671,8 @@ def main():
             out, alan, hat = cizici.ciz(kare, d)
             H, W = out.shape[:2]
             if hud is None or hud.W != W or hud.H != H:
-                hud = Gosterge(W, H, a.cpu, kam.aciklama)
+                sinif = AyrintiliGosterge if a.hud == "ayrintili" else Gosterge
+                hud = sinif(W, H, a.cpu, kam.aciklama)
             gecmis.append(cik_ms)
             tum_cikarim.append(cik_ms)
             simdi = time.monotonic()
@@ -1277,6 +1695,11 @@ def main():
                 return float(np.mean(v)) if v else None
             durum = {
                 "cpu": a.cpu,
+                "kaynak": kam.aciklama,
+                "canli": kam.canli,
+                "boyut": f"{W} × {H}",
+                "hat_acik": not a.hat_yok,
+                "renk": a.renk,
                 "saglayici": cik.saglayicilar[0] if cik.saglayicilar else None,
                 "cikarim_ms": float(np.mean(gecmis)),
                 "cikarim_p95_ms": float(np.percentile(gecmis, 95)),
