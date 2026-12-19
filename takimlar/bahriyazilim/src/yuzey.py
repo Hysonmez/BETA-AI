@@ -167,6 +167,7 @@ class Surface:
         self.info = dict(dx=self.view.dx,dy=self.view.dy,desen=self.view.dotted)
         if hasattr(model, 'compare_view'):
             cues = model.compare_view(self, g)
+
         else:
             cues = self.view.evidence(g, model.infer(tensor(image)))
         if cues is None:
@@ -182,6 +183,8 @@ class Surface:
             gap=t-history[-1][0]
             weight *= np.maximum(.10, 1-abs(ROWS-recent)/(27+10*gap))
         i=int(weight.argmax())
+        if hasattr(model, 'compare_view') and getattr(self,'votes',None) is not None:
+            self.info['oylar'] = [round(float(a),3) for a in self.votes[i]]
         self.info.update(isik=round(float(light[i]),2),doku=round(float(texture[i]),2),
                          cnn=round(float(cnn[i]),2))
         if score[i]<5 or weight[i]<3:

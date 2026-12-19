@@ -7,7 +7,8 @@ def packet(seq, session, source, limit, result, conditional, latched=None):
     measured = result['cm'] is not None and state != 'unseen'
     if not measured:
         state = 'unseen'
-    return dict(paired=bool(result.get('paired',False)), schema='aqua/1', seq=seq, stream=session, source=source,
+    return dict(sim_pump=result.get('pompa'), motion=result.get('hareket'),
+                forecast=result.get('ongoru') if measured else None, paired=bool(result.get('paired',False)), schema='aqua/1', seq=seq, stream=session, source=source,
                 t_s=result['t'], valid=measured, limit_cm=limit,
                 level_cm=result['cm'] if measured else None,
                 rate_cm_s=result['speed'] if measured else None,

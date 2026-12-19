@@ -1,6 +1,6 @@
 # Referans ve güncel görüntüyle su çizgisi takibi
 
-Bu deneyde, aynı kapta sabit kalan kenarlardan suyun değiştirdiği bölgeleri ayırmak istiyoruz. Mevcut AQUA-Net ve resmî ölçüm yolu korunuyor. **Çift görüntü modeli** panelde isteğe bağlıdır. Bu modelin O1 üzerinde çalışması henüz doğrulanmadı.
+Bu deneyde, aynı kapta sabit kalan kenarlardan suyun değiştirdiği bölgeleri ayırmak istiyoruz. Mevcut AQUA-Net ve resmî ölçüm yolu korunuyor. **Çift görüntü modeli** panelde isteğe bağlıdır. Sonraki [O1-11 kart ölçümünde](../v6/README.md) bu yol üç yeni kayıtla sınandı.
 
 [Dolum durduğunda ön uyarı deneyi](DURAKLAMA.md). Yaklaşık 10 cm’de duran kayıtta çift görüntü seçeneğinin toplam ön uyarı süresi 14,4 sn’den 10,6 sn’ye indi. İki ön uyarı da oluştu.
 

@@ -17,11 +17,12 @@ class PairNet(CNN):
         z=self.infer(x).reshape(192,10)
         if not np.isfinite(z).all():
             raise ValueError('Sonlu olmayan ağ çıktısı')
+        ref.votes=1/(1+np.exp(-np.clip(z,-24,24)))
         cues=ref.view.evidence(g, np.zeros_like(z))
         if cues is None:
             return None
         score,light,texture,_=cues
-        support=(1/(1+np.exp(-np.clip(z,-24,24)))).mean(1)
+        support=ref.votes.mean(1)
         # The sigmoid average is a vote, not a calibrated probability.
         # Optical support is mandatory. A peak alone cannot create a reading.
         local = np.maximum.reduce([np.roll(support,k) for k in range(-2,3)])

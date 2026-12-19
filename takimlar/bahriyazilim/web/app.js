@@ -10,7 +10,7 @@ let mode='sample', boxNow=box, selection=null, data=[], id, sourceID=0, running=
 let refPhase='off', method='v42';
 let warp=null, fileT=0, misses=0;
 const original=document.createElement('canvas'), full=original.getContext('2d',{willReadFrequently:true});
-let inputURL,stream, last, sampleT=0, timer, busy=false, ready=false;
+let lostFrames=0,inputURL,stream, last, sampleT=0, timer, busy=false, ready=false;
 const num=(n,places=1)=>n==null?'—':n.toFixed(places).replace('.',',');
 function settings(){
  const span=+$('span').value, limit=+$('limit').value;
@@ -20,7 +20,33 @@ function duration(seconds){
  if(seconds==null)return '—';
  return seconds>120?num(seconds/60)+' dk':num(seconds)+' sn';
 }
+function instruments(r){
+ const p=r?.profil, a=r?.ongoru, pump=r?.pompa, sys=r?.sistem;
+ $('motion').textContent=r?.hareket||'—';
+ $('sides').textContent=p?.available?p.side.map(v=>num(v,2)).join('  ·  ')+' cm':'Sol · Orta · Sağ';
+ $('angle').textContent=p?.available?'Görüntü eğimi '+num(p.angle,1)+'°':'Görüntü düzlemindeki eğim';
+ const votes=r?.kanit?.oylar||[], mask=r?.kanit?.maske||[];
+ const bars=$('votes');bars.replaceChildren();
+ for(let i=0;i<10;i++){
+  const val=votes[i],bar=document.createElement('i');
+  bar.className=mask[i]?'reject':val==null?'empty':'';
+  bar.style.setProperty('--h',Math.round((val||0)*100)+'%');
+  bar.title=(i+1)+'. şerit · '+(mask[i]?'Optik ret':num(val,2));
+  bars.appendChild(bar);
+ }
+ $('counts').textContent=votes.length? votes.filter(v=>v>=.6).length+'/10 güçlü oy · '+mask.filter(Boolean).length+' ret':'Şerit verisi yok';
+ $('forecast').textContent=a?(a.sure_sn>=30?'≥ 30 sn':duration(a.sure_sn)):'—';
+ const different=a&&r.eta!=null&&Math.abs(a.sure_sn-r.eta)>Math.max(3,.3*r.eta);
+ $('prob').textContent=a?(different?'Tahminler ayrışıyor · ':'')+'15 sn puanı '+num(a.gecis_puani,2):'Uygun yükseliş bekleniyor';
+ $('prob').style.color=different?amber:'';
+ $('pump').textContent=pump?.durum||'—';
+ $('pump').dataset.active=pump?.durum==='çalışıyor'?'on':'off';
+ $('litres').textContent=pump?num(pump.litre,2)+' L · 4 L/dk':'4 L/dk simülasyon';
+ $('health').textContent=!r?'Akış bekleniyor':r.health||(!r.pompa?'Akış durdu':({sample:'Yapay deney',file:'Kayıtlı video',camera:'Kamera'})[mode]+' · '+(r.cm==null?'Ana ölçüm yok':'Ölçüm var'));
+ $('system').textContent=sys?.fps!=null?[num(sys.fps,1)+' kare/sn','İşlemci '+num(sys.cpu,1)+'%',sys.ram!=null?'RAM '+num(sys.ram)+' MB':'',sys.sicaklik!=null?num(sys.sicaklik)+' °C':''].filter(Boolean).join('   ·   '):'Kaynak ölçümleri bekleniyor';
+}
 function status(r){
+ instruments(r);
  $('quality').textContent=r?'Çizgi belirginliği '+num(r.score,3)+' · Ana ölçüm yok '+misses+'/'+data.length+(r.kayit?' · '+r.kayit:''):'';
  $('quality').classList.toggle('miss',!!r&&r.cm==null);
  $('device').textContent=r?({cpu:'AQUA-Net · CPU',tidl8:'TIDL 8 bit',tidl16:'TIDL 16 bit',lr:'Lojistik',edge:'Kenar'}[r.motor]||r.motor):'Model bekleniyor';
@@ -61,7 +87,7 @@ function dryState(phase, message){
 function reset(){
  dryState('off');
  $('signals').textContent='';
- id=crypto.getRandomValues(new Uint32Array(1))[0]; data=[];last=null;misses=0;
+ lostFrames=0;id=crypto.getRandomValues(new Uint32Array(1))[0]; data=[];last=null;misses=0;
  status(); $('save').disabled=true; plot();
 }
 function resize(w,h){
@@ -116,6 +142,19 @@ function overlay(){
  if(!b||!s)return;
  // Values refer to the aligned crop. Project lines back onto the source view.
  const vertical=(last?.surface?.dy||0)/192;
+ if(last?.profil?.available){
+  ctx.save();ctx.fillStyle='#ffda75';ctx.strokeStyle='#ffda75';ctx.lineWidth=2*k;
+  const project=(u,v)=>warp?warp.point(u,v).map((z,j)=>z*(j?view.height:view.width)):[b.x+b.w*u,b.y+b.h*v];
+  const p=last.profil;
+  ctx.beginPath();
+  for(const j of [0,9]){
+   const [x,y]=project((j+.5)/10,1-p.side[j?2:0]/s.span+vertical);
+   if(j===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+  p.rows.forEach((v,j)=>{if(v!=null){const [x,y]=project((j+.5)/10,v/192);ctx.beginPath();ctx.arc(x,y,3.4*k,0,Math.PI*2);ctx.fill()}});
+  ctx.restore();
+ }
  if(warp){
   const line=(u,v)=>{const [x,y]=warp.point(u,v);return [x*view.width,y*view.height]};
   ctx.lineWidth=2*k;ctx.strokeStyle='#193e5277';ctx.beginPath();
@@ -191,9 +230,11 @@ async function step(){
    if(key!==id||!running)return;
   }
   if(!snapshot()){
+   if(mode==='camera' && ++lostFrames>=10){fail('Kameradan kare alınamadı. Bağlantıyı ve izni kontrol et.');return}
    last=null;status({note:'Geçerli kare bekleniyor',state:'unseen'});overlay();return
   }
   const s=settings(),b=boxNow;
+  lostFrames=0;
   if(!s||!b)throw Error('Ölçüm alanını ve eşiği kontrol et.');
   const t=mode==='sample'?sampleT:seekFile?fileT:video.currentTime;
   const src=mode==='sample'?frame:video;
@@ -386,8 +427,8 @@ $('cycles').onchange=async()=>{
  $('hint').textContent=$('cycles').checked?'Döngü tahmini açık. Sonraki dolum iptal edilirse yanlış ön uyarı gelebilir. Başlangıç modunu seç.':'Döngü tahmini kapalı. Başlangıç modunu seç.';
 };
 $('save').onclick=()=>{
- const header='kaynak,cift_goruntu,ag_payi,kosullu,esik_kilidi,zaman_sn,seviye_cm,hiz_cm_sn,kalan_sn,durum,cizgi_belirginligi,islem_ms,ust_cm,esik_cm,motor,cnn_ms,gidis_donus_ms,alt_sn,ust_sn,bos_referans,yontem,kayma_x,kayma_y,desen,cnn_destek,yardimci_cm,ret_nedeni,uyumlu_yardimci_cm,duraklama';
- const body=data.map(r=>[mode,r.paired?1:0,r.surface?.ag_pay,r.conditional?1:0,r.latched?1:0,r.t,r.cm,r.speed,r.eta,r.state,r.score,r.ms,$('span').value,$('limit').value,r.motor,r.cnn_ms,r.rtt,r.lo,r.hi,r.ref,r.method,r.surface?.dx,r.surface?.dy,r.surface?.desen,r.surface?.cnn,r.ek_cm,r.cm==null?'"'+r.note.replaceAll('"','""')+'"':'',r.destek_cm,r.plateau?1:0].join(','));
+ const header='kaynak,cift_goruntu,ag_payi,kosullu,esik_kilidi,zaman_sn,seviye_cm,hiz_cm_sn,kalan_sn,durum,cizgi_belirginligi,islem_ms,ust_cm,esik_cm,motor,cnn_ms,gidis_donus_ms,alt_sn,ust_sn,bos_referans,yontem,kayma_x,kayma_y,desen,cnn_destek,yardimci_cm,ret_nedeni,uyumlu_yardimci_cm,duraklama,egim_deg,hareket,ongoru_sn,gecis_puani,pompa,litre';
+ const body=data.map(r=>[mode,r.paired?1:0,r.surface?.ag_pay,r.conditional?1:0,r.latched?1:0,r.t,r.cm,r.speed,r.eta,r.state,r.score,r.ms,$('span').value,$('limit').value,r.motor,r.cnn_ms,r.rtt,r.lo,r.hi,r.ref,r.method,r.surface?.dx,r.surface?.dy,r.surface?.desen,r.surface?.cnn,r.ek_cm,r.cm==null?'"'+r.note.replaceAll('"','""')+'"':'',r.destek_cm,r.plateau?1:0,r.profil?.angle,r.hareket,r.ongoru?.sure_sn,r.ongoru?.gecis_puani,r.pompa?.durum,r.pompa?.litre].join(','));
  const a=document.createElement('a');a.download='aqua-'+mode+'.csv';
  a.href=URL.createObjectURL(new Blob([[header,...body].join('\n')],{type:'text/csv'}));
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);

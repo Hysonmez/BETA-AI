@@ -1,0 +1,12 @@
+{
+  "mode": "cpu",
+  "frames": 1100,
+  "read": 1100,
+  "profiled": 1100,
+  "final_correct": 20,
+  "sequences": 20,
+  "mae_cm": [
+    0.301,
+    0.02602
+  ]
+}

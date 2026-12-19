@@ -1,4 +1,4 @@
-# Bahrirota AQUA V5.9
+# Bahrirota AQUA V6.0
 
 **bahriyazılım** · T3 Gemstone Challenge 1 · Edge AI
 
@@ -6,9 +6,17 @@
 
 Kontrollü üç dolumda ilk ön uyarı, cetveldeki yaklaşık geçişten **7–15,2 saniye önce** geldi. Bunlar geliştirme gözlemleridir. Açık pakette yedi yapay dizi ve ayrıca tek bir gerçek dolumun anonim kesiti bulunur. Gerçek ortamda güvenilirlik henüz doğrulanmadı.
 
+### V6.0 · Panel ve ikinci tahmin
+
+[O1-11 ölçümleri ve sınırlar](docs/v6/README.md) · [Resmî betik sonucu](docs/v6/sonuc.json) · [Kamera, süre ve dalga deneyleri](docs/v6/sentetik.json)
+
+Panelde 10 şeridin ağ puanları, sol ve sağ kenar seviyeleri, görüntü eğimi, son 10 saniyeyi kullanan ek süre tahmini ve bir sanal pompa var. V5.9 standart değerlendirmesi ve eşik kararları korundu. Ek tahmin yalnız gözlem amaçlıdır. Gerçek bir dolumun yazılım bildirimine göre sabit hız tahmini daha düşük hataya sahipti.
+
+O1-11 üzerinde çift görüntü yolunda 849 ölçümlük üçer turda CPU 37,10 ms, TIDL8 25,72 ms ortanca işleme süresi verdi. Resmî betik ayrı bir iş yükünde, takımın 500 yapay karesinin seviye görünen 430’unda ±0,5 cm içinde sonuç verdi. Yeni çekimler geliştirme verisidir. Ham özel kayıtlar depoya eklenmedi.
+
 ### Başlangıç görüntüsünü de kullanan yeni model
 
-**Deneysel seçenek** · [Karşılaştırma, kurulum ve sınırlar](docs/cift/README.md). Aynı A3 kısa kesitinde 349 kareden 330’unda ölçüm aldık. Cetvelden tahmin edilen 42 seviyede ortalama mutlak hata 0,138 cm’den 0,114 cm’ye düştü. Eşik bildirimi 53,6 sn’den 50,2 sn’ye geldi. İlk ön uyarı ise 1,6 sn gecikti. Bunlar geliştirme kaydındaki Mac CPU sonuçlarıdır. Yeni modelin TIDL8 çıktısı TI benzeticisinde çalıştı. O1 doğrulaması bekleniyor.
+**Deneysel seçenek** · [Karşılaştırma, kurulum ve sınırlar](docs/cift/README.md). Aynı A3 kısa kesitinde 349 kareden 330’unda ölçüm aldık. Cetvelden tahmin edilen 42 seviyede ortalama mutlak hata 0,138 cm’den 0,114 cm’ye düştü. Eşik bildirimi 53,6 sn’den 50,2 sn’ye geldi. İlk ön uyarı ise 1,6 sn gecikti. Bunlar geliştirme kaydındaki Mac CPU sonuçlarıdır. Yeni modelin TIDL8 çıktısı TI benzeticisinde çalıştı. Çift görüntü yolu ayrıca O1-11’de üç kayıtla sınandı.
 
 [Dolum durduğunda ön uyarı deneyi](docs/cift/DURAKLAMA.md). Yaklaşık 10 cm’de duran kayıtta çift görüntü seçeneğinin toplam ön uyarı süresi 14,4 sn’den 10,6 sn’ye indi. İki ön uyarı da oluştu.
 
@@ -123,7 +131,7 @@ Gerçek çekimde düzeneğe uygun **Boş kapla başlat** veya **Benekli fon · K
 
 Takımın KYS adı **bahriyazılım**, proje adı **Bahrirota AQUA**. Önceki kart ölçümlerinde kullanılan `bahrirota` klasör adı, orijinal ölçüm dosyalarında korunmuştur. Güncel çalıştırma komutları `bahriyazilim` klasörünü kullanır.
 
-**V5.9 sonuçları yerel CPU’ya aittir.** O1 üzerinde yeni sürümün doğrulaması bekleniyor. Aşağıdaki tabloda eski sürümlere ait donanım ölçümleri yer alıyor. [V5.5 TIDL8 işlem süreleri](docs/o1-03-v55/sonuc.json) kare başına ön işlemde 6,06 ms, ağ ve sayaçta 1,78 ms, çizgi seçiminde 20,09 ms ve takipte 0,49 ms idi.
+**O1-11 ölçümü** · [V6.0 deneyi ve V5.9 standart yolunun kart doğrulaması](docs/v6/README.md). Aşağıdaki tabloda eski sürümlere ait donanım ölçümleri yer alıyor. [V5.5 TIDL8 işlem süreleri](docs/o1-03-v55/sonuc.json) kare başına ön işlemde 6,06 ms, ağ ve sayaçta 1,78 ms, çizgi seçiminde 20,09 ms ve takipte 0,49 ms idi.
 
 V5.6 paneli, V5.5 standart ölçüm kodunu ve ağı değiştirmedi. O1-03 üzerinde [yarışma betiği](../../olcum/calistir.py) ağ yalıtımıyla tamamlandı. [Durum](docs/o1-03-v55/durum.json) · [Sonuç](docs/o1-03-v55/sonuc.json) · [Motor kaydı](docs/o1-03-v55/ortam.json) · [CPU tekrarı](docs/o1-03-v55/cpu.json).
 

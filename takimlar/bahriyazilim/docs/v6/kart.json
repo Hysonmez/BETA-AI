@@ -1,0 +1,148 @@
+{
+  "eski": {
+    "cpu": {
+      "median": [
+        13.311,
+        33.4644
+      ],
+      "p95": [
+        13.5841,
+        40.9462
+      ],
+      "peak_ram_mib": 143.34,
+      "samples": 2547,
+      "max_temp": 43.84,
+      "clips": [
+        {
+          "read": 0,
+          "near": null,
+          "limit": null
+        },
+        {
+          "read": 349,
+          "near": 40.4,
+          "limit": 64.2
+        },
+        {
+          "read": 332,
+          "near": 40.4,
+          "limit": null
+        }
+      ]
+    },
+    "tidl8": {
+      "median": [
+        1.497,
+        21.7089
+      ],
+      "p95": [
+        1.5981,
+        28.8558
+      ],
+      "peak_ram_mib": 150.59,
+      "samples": 2547,
+      "max_temp": 43.382,
+      "clips": [
+        {
+          "read": 0,
+          "near": null,
+          "limit": null
+        },
+        {
+          "read": 349,
+          "near": 40.4,
+          "limit": 64.2
+        },
+        {
+          "read": 332,
+          "near": 40.4,
+          "limit": null
+        }
+      ]
+    },
+    "raw": {
+      "logit_mae": 0.18546,
+      "positive": 6791,
+      "in1px": 6240
+    },
+    "compare": {
+      "both": 681,
+      "mae": 0.0038,
+      "states": 2
+    }
+  },
+  "yeni": {
+    "cpu": {
+      "median": [
+        13.313,
+        37.1036
+      ],
+      "p95": [
+        13.5795,
+        45.9021
+      ],
+      "peak_ram_mib": 143.73,
+      "samples": 2547,
+      "max_temp": 43.84,
+      "clips": [
+        {
+          "read": 0,
+          "near": null,
+          "limit": null
+        },
+        {
+          "read": 349,
+          "near": 40.4,
+          "limit": 64.2
+        },
+        {
+          "read": 332,
+          "near": 40.4,
+          "limit": null
+        }
+      ],
+      "trace_diff": 0
+    },
+    "tidl8": {
+      "median": [
+        1.483,
+        25.7186
+      ],
+      "p95": [
+        1.5981,
+        34.7523
+      ],
+      "peak_ram_mib": 150.62,
+      "samples": 2547,
+      "max_temp": 44.068,
+      "clips": [
+        {
+          "read": 0,
+          "near": null,
+          "limit": null
+        },
+        {
+          "read": 349,
+          "near": 40.4,
+          "limit": 64.2
+        },
+        {
+          "read": 332,
+          "near": 40.4,
+          "limit": null
+        }
+      ],
+      "trace_diff": 0
+    },
+    "raw": {
+      "logit_mae": 0.18546,
+      "positive": 6791,
+      "in1px": 6240
+    },
+    "compare": {
+      "both": 681,
+      "mae": 0.0038,
+      "states": 2
+    }
+  }
+}

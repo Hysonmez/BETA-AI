@@ -150,6 +150,9 @@ class TransitionCNN(ProfileCNN):
         rejected, image = context
         logits = masked_logits(z, rejected)
         row, score, note = locate(logits)
+        if getattr(self, 'explain_panel', False):
+            from panel6 import explain
+            self.evidence = explain(z,logits,row)
         if row is None:
             return row, score, note
         prior = is_cast(image, logits, row)

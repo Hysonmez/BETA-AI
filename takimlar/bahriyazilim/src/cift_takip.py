@@ -1,5 +1,7 @@
 """Causal pause detection and corroborated secondary readings for paired views."""
 from statistics import median
+from dalga import Motion, profile
+from ongoru import forecast
 
 from egilim import window
 from sureklilik import LineSupport
@@ -34,6 +36,7 @@ class PairTracker(SurfaceTracker):
     def __init__(self, limit):
         super().__init__(limit)
         self.support = LineSupport()
+        self.motion = Motion()
 
     def update(self, t, value, score=0., reason=''):
         r = super().update(t, value, score, reason)
@@ -53,6 +56,16 @@ class PairTracker(SurfaceTracker):
         r = self.update(t,*obs)
         aux = self.support.observe(image, r, span, t, info)
         # Do not feed the estimate back to the filter, alarm or template.
+        if r['cm'] is not None:
+            p=profile(image,span,r['cm']-span*info.get('dy',0)/HEIGHT)
+            if p and p['available']:
+                shift=span*info.get('dy',0)/HEIGHT
+                p['side']=[round(a+shift,3) for a in p['side']]
+                p['center']=p['side'][1]
+            r['profil']=p
+            r['hareket']=self.motion.update(t,p)
+            if r['state'] in ('rising','near') and r['eta'] is not None and not self.conditional:
+                r['ongoru']=forecast(self.q,t,self.limit)
         r['ek_cm'] = aux
         r['destek_cm'] = corroborate(aux, info, span)
         return r

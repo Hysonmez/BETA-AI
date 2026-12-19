@@ -6,6 +6,7 @@ import json
 from contextlib import ExitStack
 from telemetri import Feed
 from cift import PairNet
+from panel6 import Diagnostics
 from cift_takip import PairTracker
 import threading
 import argparse
@@ -127,10 +128,10 @@ class Handler(BaseHTTPRequestHandler):
                         ref = EmptyReference() if phase=='start' else None
                         tracker = BoundaryTracker(limit) if phase=="off" and isinstance(model,OpticalCNN) else Tracker(limit)
                     tracker.forecast_cycles = cycles
-                    streams[key] = (tracker,Camera(),recorder,ref,LineSupport())
+                    streams[key] = (tracker,Camera(),recorder,ref,LineSupport(),Diagnostics())
                 elif phase == 'start':
                     raise ReferenceError('Yeni bir ölçüm oturumu aç.')
-                track,cam,recorder,ref,support = streams[key]
+                track,cam,recorder,ref,support,diag = streams[key]
                 problem = cam.check(rgb) if source=='camera' else ''
                 collecting = phase in ('start','collect')
                 if (phase=='off') != (ref is None) or (ref and ref.ready == collecting):
@@ -153,6 +154,8 @@ class Handler(BaseHTTPRequestHandler):
                             raise ReferenceError('Işık uygun değil. Referansı yenile.')
                         obs = ref.measure(model,rgb,span,t)
                     else:
+                        if hasattr(model,'infer'):
+                            model.explain_panel=True
                         obs = (None,0.,problem) if problem else model.measure(rgb,span)
                     r = (track.observe(t,obs,rgb,span,ref.info) if paired
                          else track.update(t,*obs))
@@ -162,6 +165,12 @@ class Handler(BaseHTTPRequestHandler):
                     r['surface'] = ref.info
                     if not paired:
                         r['ek_cm'] = support.observe(rgb,r,span,t,ref.info)
+                if not collecting:
+                    if paired:
+                        r['kanit']={'oylar':ref.info.get('oylar',[])}
+                    elif not ref and not problem:
+                        r['kanit']=getattr(model,'evidence',{})
+                    diag.update(r,track,span,limit,rgb,paired)
                 r.update(ms=round((time.perf_counter()-start)*1000,2),
                          cnn_ms=None if problem or collecting else model.ms,motor=model.mode,
                          health=problem,bytes=size)

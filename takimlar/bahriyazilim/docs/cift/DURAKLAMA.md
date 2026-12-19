@@ -32,4 +32,4 @@ python3 -B training/cift_kiyas.py --kayit klip.npz --baslangic bos --out yeni-kl
 python3 -B training/duraklama_sina.py
 ```
 
-Önceki beş dosya, A3 kısa kesiti ve bu kesitin yedi dönüşümünde ilk ön uyarı, ilk eşik ve toplam ön uyarı süresi değişmedi. [Yapay seviye dizileri](duraklama-yapay.json) altı senaryoda yirmişer gürültü örneği içerir. Bunlar izleyiciyi sınar, görüntü algılamayı ölçmez. 120 dizide ilk ön uyarılar ve eşik durumları korundu. 20 durup devam etme denemesinin tamamında ön uyarı yeniden geldi. Dalgalı duruşta erken geri çekme yalnız 8/20 dizide çalıştı. O1 kartı üzerinde yeni sürüm henüz sınanmadı.
+Önceki beş dosya, A3 kısa kesiti ve bu kesitin yedi dönüşümünde ilk ön uyarı, ilk eşik ve toplam ön uyarı süresi değişmedi. [Yapay seviye dizileri](duraklama-yapay.json) altı senaryoda yirmişer gürültü örneği içerir. Bunlar izleyiciyi sınar, görüntü algılamayı ölçmez. 120 dizide ilk ön uyarılar ve eşik durumları korundu. 20 durup devam etme denemesinin tamamında ön uyarı yeniden geldi. Dalgalı duruşta erken geri çekme yalnız 8/20 dizide çalıştı. Daha sonraki [O1-11 koşusu](../v6/README.md) bu sonuçlardan ayrı raporlandı.

@@ -1,0 +1,69 @@
+{
+  "dalga": {
+    "frames": 1200,
+    "profiled": 1200,
+    "end_state_ok": 24,
+    "sequences": 24,
+    "mae_cm": [
+      0.3483,
+      0.03898
+    ]
+  },
+  "kamera": {
+    "donma": [
+      2.0,
+      "Görüntü değişmiyor · Kamerayı kontrol et"
+    ],
+    "karanlik": [
+      0.2,
+      "Kamera çok karanlık"
+    ],
+    "parlama": [
+      0.2,
+      "Görüntü aşırı aydınlık"
+    ],
+    "odak": [
+      1.0,
+      "Üst bölgede ayrıntı kaybı · Lens veya odak kontrolü"
+    ],
+    "kayma": [
+      1.0,
+      "Kamera konumu değişti · Ölçüm alanını yeniden seç"
+    ],
+    "normal_hata": 0
+  },
+  "ongoru": {
+    "total": 800,
+    "common": 675,
+    "crossings": 494,
+    "missed15": [
+      50,
+      62
+    ],
+    "false15": [
+      102,
+      30
+    ],
+    "mae_s": [
+      2.2514,
+      1.6902
+    ]
+  },
+  "aralikli": {
+    "total": 800,
+    "common": 241,
+    "crossings": 189,
+    "missed15": [
+      4,
+      14
+    ],
+    "false15": [
+      44,
+      19
+    ],
+    "mae_s": [
+      3.6804,
+      3.0235
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "v1": {
+    "frames": 118,
+    "cm": 0,
+    "votes": 118,
+    "profile": 0,
+    "secondary": 0,
+    "pump": 0,
+    "first_limit": null,
+    "camera_replay_alerts": 0
+  },
+  "v2": {
+    "frames": 375,
+    "cm": 349,
+    "votes": 375,
+    "profile": 126,
+    "secondary": 55,
+    "pump": 63,
+    "first_limit": 64.2,
+    "camera_replay_alerts": 0,
+    "time_proxy": [
+      48,
+      6.2229,
+      8.8354
+    ]
+  },
+  "v3": {
+    "frames": 356,
+    "cm": 332,
+    "votes": 356,
+    "profile": 113,
+    "secondary": 63,
+    "pump": 0,
+    "first_limit": null,
+    "camera_replay_alerts": 0
+  }
+}
