@@ -2,6 +2,8 @@
 
 **bahriyazılım** · T3 Gemstone Challenge 1 · Edge AI
 
+[**Bahrirota AQUA V7.5 demosunu YouTube’da izle**](https://youtu.be/oW19TDy5qk4) · O1-11 · TIDL8 · Canlı HDC2010 ölçümü
+
 **Sintinedeki su yükselirken ne kadar önce haber verebiliriz?** AQUA, sabit kamera görüntüsündeki su çizgisini izler. Seviye, yükselme hızı ve hız korunursa deney eşiğine kalan süreyi gösterir.
 
 Kontrollü üç dolumda ilk ön uyarı, cetveldeki yaklaşık geçişten **7–15,2 saniye önce** geldi. Bunlar geliştirme gözlemleridir. Ana ölçüm setinde yedi yapay dizi var. Ayrıca tek gerçek dolumun anonim kesitini ve yeni senaryo üreticisini paylaşıyoruz. Gerçek ortamda güvenilirlik henüz doğrulanmadı.
@@ -38,7 +40,7 @@ Aynı senaryoları yerel CPU’da da çalıştırdık. Ağ katkısını kapattı
 
 **30 saniye sonraki sıcaklık ve nemi tahmin edebiliyor muyuz?** [Önceki üç dakikalık kayıtta](docs/v73/stats.json) 141 hedefte son ölçümü korumaya göre sıcaklık hatası %7,3, nem hatası %20,2 azaldı. İki farkın da yaklaşık %95 aralığı sıfırı içeriyor. 180 ölçümün tamamı eğitim aralığının dışındaydı. [V7.2 eşzamanlı deneyinde](docs/v72/README.md) nem hatası %11,6 artmıştı. Panel eğitim aralığından çıkıldığını gösteriyor. Nem tahminini pompa kararında kullanmıyoruz.
 
-**Nerede zorlanıyoruz?** Benekli kapta kuru referans olmadan standart yol güvenilir ölçüm üretemiyor. A3K tasarım sırasında kullanıldı. Gözlenen kazanımlar tekne üzerindeki bağımsız bir testle henüz doğrulanmadı. Nem tahmini deneyseldir. [Ölçümler, ham veriler ve sınırlar](docs/v73/README.md) · [Yayımlanmış su demosu](https://youtu.be/VI6B2zKe2Qo)
+**Nerede zorlanıyoruz?** Benekli kapta kuru referans olmadan standart yol güvenilir ölçüm üretemiyor. A3K tasarım sırasında kullanıldı. Gözlenen kazanımlar tekne üzerindeki bağımsız bir testle henüz doğrulanmadı. Nem tahmini deneyseldir. [Ölçümler, ham veriler ve sınırlar](docs/v73/README.md)
 
 ### Jüri için hızlı tekrar
 
@@ -191,11 +193,13 @@ V5.6 paneli, V5.5 standart ölçüm kodunu ve ağı değiştirmedi. O1-03 üzeri
 
 ## Demo videosu
 
-Aşağıdaki bağlantı önceki B1 su sürümüne aittir. Yeni O1-11 deneyinin [çalıştırma adımları ve kayıtları](docs/v73/README.md) ayrıca sunulmuştur.
+[O1-11 üzerinde su seviyesi ve ortam takibi · V7.5](https://youtu.be/oW19TDy5qk4)
 
-[YouTube üzerinde demoyu izle](https://www.youtube.com/watch?v=VI6B2zKe2Qo)
+O1-11, önceden kaydedilmiş A3K dolumunu TIDL8 ile saniyede 5 kare hızında işlerken kartın HDC2010 sensöründen canlı sıcaklık ve nem verisi aldı. Fiziksel cetvel görünümünü aynı dolumun eşzamanlı karelerinden görsel karşılaştırma için sonradan ekledik. Model yalnızca kabın içini gördü.
 
-62,5 saniyelik B1 gösteriminde sabit telefonla kaydettiğimiz dolumu O1-03 üzerinde 5 Hz hızında işliyoruz. Kaynak önceden kaydedildi. TIDL8 çağrı sayacı, kart saati ve seviye panelde birlikte görülüyor. V5.1 kısmi başlangıç modu güncel panelde korunuyor. Başlangıçtan 50,4 saniye sonra ön uyarı oluşuyor. Cetveldeki 12 cm geçişi yaklaşık 57,4–58,4 saniye arasında. B1 geliştirme kaydıdır ve açık yapay test setinden ayrıdır.
+Kaynak videoda **41,6 sn** işaretinde ilk ön uyarı geldi. **50,4 sn** işaretinde kart 12 cm eşiğini bildirdi ve sanal pompa devreye girdi. İki bildirim arasındaki süre **8,8 saniye**. Tekne ve pompa sanaldır. A3K, geliştirmede kullanılan tek bir kontrollü dolumdur.
+
+[Gerçek dolumun cetvel etiketleri](test-seti/gercek/cetvel.json) · [Ayrı 10 dakikalık sıcaklık deneyi](docs/v75/README.md)
 
 ## Bu yarışmadaki katkı
 
