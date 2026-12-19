@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""
-T3 Gemstone O1 (IMX477) - Canlı Yayın (MJPEG) ve VS Code Otomatik Önizleme Sunucusu
-GStreamer hattını doğrudan `camera-isp-sdk pipeline` çıktısından otomatik alır;
-böylece sensör formatı (rggb12), sensor-name (imx477), DCC dosyaları ve FPS her zaman birebir uyuşur.
-"""
+
 
 import argparse
 import glob

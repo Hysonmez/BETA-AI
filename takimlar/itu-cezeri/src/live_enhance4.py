@@ -1,14 +1,5 @@
 #!/usr/bin/env python3
-"""live_enhance3.py: kameradan kare al, TIDL ile egri haritasini cikar, LUT ile uygula, yan yana yayinla.
 
-live_stream.py ile AYNI klasorde calisir. live_enhance2.py'ye gore farklar:
-  * 3 asamali boru hatti (hazirlik -> TIDL -> LUT+kodlama) ayri is parcaciklarinda calisir;
-    FPS toplamin degil, en yavas asamanin hizi olur.
-  * r haritasi KUCUK boyutta (modelin cikis boyutunda) nicemlenir, tam boyuta tamsayi olarak buyutulur.
-  * RGB/BGR cevirimi sadece kucuk boyutta yapilir; tam boyutlu kare BGR kalir (tam boyutta cvtColor yok).
-  * Cikis JPEG kalitesi varsayilan 75.
-  * Kapanista is parcaciklari beklenir ve TIDL oturumu temiz birakilir.
-"""
 import argparse, gc, os, signal, sys, threading, time
 from datetime import datetime
 from http import server

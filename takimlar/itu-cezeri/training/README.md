@@ -1,22 +1,49 @@
 # Eğitim ve TIDL Derleme Adımları
 
-Bu klasör, düşük ışık görüntü iyileştirme modelinin (`ZeroDCEPlusPlus`) mimari tanımını ve T3-GEM-01 (TIDL NPU) için derleme adımlarını içerir.
+Bu klasör, düşük ışık görüntü iyileştirme modelinin mimari tanımını (`model.py`), eğitim parametrelerini ve T3 Gemstone O1 için TIDL derleme adımlarını içerir.
 
-## 1. Model Mimarisi (`model.py`)
+## 1. Model Mimarisi
 
-- **Temel yapı:** Zero-DCE++ (Li et al., TPAMI 2021) tabanlı, sıfırdan PyTorch ile yazılmış hafif evrişim ağı (`num_channels=32`, `scale_factor=2`, `num_iterations=8`).
-- **Hibrit çıkarım tasarımı:** Eğri haritasını (`A`, 3 kanal, `[-1, 1]`) üreten 7 katmanlı `DepthwiseSeparableConv` gövdesi `512x384` girişle `hib.onnx` olarak dışa aktarılır ve 24/24 düğümün tamamı TIDL NPU üzerinde çalışır. 8 adımlı eğri iyileştirme denklemi ($I_n = I_{n-1} + A(I_{n-1}^2 - I_{n-1})$) çalışma çözünürlüğünde CPU üzerinde 1024 seviyeli LUT ile uygulanır.
+- **Temel yapı:** Zero-DCE++ yaklaşımı temel alınarak PyTorch ile sıfırdan yazılmış `ZeroDCEPlusPlus` ağı; 7 katmanlı derinlemesine ayrılabilir evrişim (`DepthwiseSeparableConv`), 32 kanal, 2 ölçek faktörü ve 8 eğri iterasyonu içerir.
+- **Hibrit çıkarım:** Eğri haritasını üreten sinir ağı gövdesi `512x384` girişle `hib.onnx` olarak dışa aktarılır ve 24 düğümün tamamı tek alt grafik hâlinde TIDL derin öğrenme hızlandırıcısında çalışır. 8 adımlı eğri iyileştirme işlemi çalışma çözünürlüğünde CPU üzerinde 1024 seviyeli arama tablosu ile uygulanır.
 
-## 2. Eğitim Ayarları
+## 2. Veri Hazırlama ve Eğitim
 
 - **Ortam:** Kaggle, NVIDIA Tesla T4 GPU
-- **Veri seti:** 510 eğitim çifti, 63 doğrulama çifti (eşleştirilmiş karanlık–aydınlık görüntüler)
+- **Veri seti:** dHash tabanlı benzerlik elemesi ve sahne bazlı bölme ile ayrılmış 510 eğitim ve 63 doğrulama çifti
 - **Eğitim çözünürlüğü:** `640x480`
-- **Süre ve hiperparametreler:** 150 epoch (~40 dakika), `channels=32`, `scale_factor=2`, `normal_prob=0.25`, `w_exp=0.1`
+- **Hiperparametreler:** 150 epoch, `batch_size=8`, `lr=2e-4`, `channels=32`, `scale_factor=2`, `normal_prob=0.25`
+- **Hibrit kayıp ağırlıkları:** `w_l1=10.0`, `w_ssim=2.0`, `w_spa=1.0`, `w_exp=0.1`, `w_col=0.5`, `w_tv=200.0`
 
-## 3. TIDL NPU (INT8) Derleme Adımları
+Eğitimde kullanılan çalıştırma komutu:
 
-Model, Ubuntu ana bilgisayarda TI `edgeai-tensorlab` / `gemstone-edgeai` geliştirme ortamında 8-bit (INT8) nicemleme ve 45 karanlık kalibrasyon görüntüsü (30 eğitim veri setinden, 15 kamera çekimi) kullanılarak derlenmiştir:
+```bash
+python3 train.py \
+  --data-dir clean_dataset/train/low \
+  --high-dir clean_dataset/train/high \
+  --val-dir clean_dataset/val/low \
+  --val-high-dir clean_dataset/val/high \
+  --output-dir egitim_final \
+  --epochs 150 \
+  --batch-size 8 \
+  --lr 2e-4 \
+  --width 640 \
+  --height 480 \
+  --channels 32 \
+  --scale-factor 2 \
+  --normal-prob 0.25 \
+  --w-l1 10.0 \
+  --w-ssim 2.0 \
+  --w-spa 1.0 \
+  --w-exp 0.1 \
+  --w-col 0.5 \
+  --w-tv 200.0 \
+  --cache-ram
+```
+
+## 3. ONNX Dönüşümü ve TIDL INT8 Derleme Adımları
+
+Eğitim çıktısı olan `best_final.pth` ağırlıkları, Ubuntu ortamında TI `edgeai-tensorlab` geliştirme konteyneri içinde sabit `512x384` girişle `hib.onnx` biçimine dönüştürülmüş, ardından bu klasördeki `tidl_test.py` betiği ile 8-bit nicemleme ve 45 karanlık kalibrasyon görüntüsü (30 eğitim setinden, 15 kamera çekimi) kullanılarak TIDL için derlenmiştir:
 
 ```bash
 cd ~/edgeai-tensorlab
@@ -24,10 +51,20 @@ devbox shell
 distrobox enter gemstone-edgeai
 source /home/workdir/.venv/.edgeai/bin/activate
 
+# 1. PyTorch (.pth) -> ONNX (.onnx) donusumu
+cd /home/workdir && mkdir -p /home/workdir/fin384
+PTH=/home/workdir/best_final.pth H=384 W=512 OUT=/home/workdir/fin384 python3 hib_export.py
+
+# 2. TIDL INT8 derleme
+mkdir -p /home/workdir/fin384k/artifacts
+cp /home/workdir/fin384/hib.onnx /home/workdir/fin384k/
+
 export TIDL_TOOLS_PATH=/home/workdir/tidl_tools_0606/tidl_tools
 export LD_LIBRARY_PATH=$TIDL_TOOLS_PATH
 
-mkdir -p /home/workdir/fin384k/artifacts
 MODEL_ONNX=/home/workdir/fin384k/hib.onnx H=384 W=512 OUT=/home/workdir/fin384k \
   CALIB_DIR=/home/workdir/kalib4 NUM_CALIB=45 \
-  python3 -u /home/workdir/tidl_test.py compile
+  python3 -u tidl_test.py compile
+```
+
+Üretilen `hib.onnx` ve `artifacts/` dosyaları `../model/` klasörüne yerleştirilmiştir.
