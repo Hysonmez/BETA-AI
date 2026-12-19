@@ -1,0 +1,2 @@
+# No pip packages: numpy, cv2 and onnxruntime (TIDL) come from the board's t3-gem-o1-edgeai 11.0 system
+# packages, which the evaluation venv sees through --system-site-packages.

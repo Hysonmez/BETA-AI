@@ -1,0 +1,50 @@
+{
+  "schema_version": 2,
+  "durum": "yayin",
+  "model_id": "devregoz-yolox-tiny-lite-640",
+  "classes": ["entegre", "usb_a", "ethernet", "pin_header", "buton", "dc_jak", "hdmi", "ses_jaki", "anahtar",
+              "usb_b", "usb_c", "usb_micro", "sogutucu", "jumper"],
+  "input": {
+    "name": "input",
+    "layout": "NCHW",
+    "size": 640,
+    "color": "BGR",
+    "dtype": "float32",
+    "mean": [0, 0, 0],
+    "scale": [1, 1, 1]
+  },
+  "output": {
+    "format": "ti_dets_labels",
+    "names": ["dets", "labels"],
+    "box_space": "input"
+  },
+  "files": {
+    "onnx": "model/model.onnx",
+    "prototxt": "model/model.prototxt",
+    "artifacts": "model/artifacts",
+    "sha256": "model/SHA256SUMS"
+  },
+  "tidl": {
+    "tools": "11_00_06_00",
+    "c7x_firmware_version": "11_00_00_00",
+    "core_number": 1,
+    "net_header": "0x20250429"
+  },
+  "thresholds": {
+    "eval_conf": 0.01,
+    "live_conf": 0.5,
+    "nms_iou": 0.45,
+    "max_det": 200
+  },
+  "egitim": {
+    "seed": 42,
+    "epoch": 19,
+    "checkpoint_sha256": "bf38b79fce9e4965f413ab6b27ec42bd15871a3894ca273be95c27e8725d3893",
+    "kalibrasyon_listesi_sha256": "3953e5cc16d1f51d32a378da852df90d0cdc6b388f85f921e884f302f681e3cc",
+    "veri_surumu": "v4",
+    "pretrained_sha256": "c59448bb9ab1c8fa399e5e584587a772bbcc344c65d4fad4b2102dba7ee8201b"
+  },
+  "test_set": {
+    "count": 45
+  }
+}

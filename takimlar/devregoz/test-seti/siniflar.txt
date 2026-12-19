@@ -1,0 +1,14 @@
+entegre
+usb_a
+ethernet
+pin_header
+buton
+dc_jak
+hdmi
+ses_jaki
+anahtar
+usb_b
+usb_c
+usb_micro
+sogutucu
+jumper

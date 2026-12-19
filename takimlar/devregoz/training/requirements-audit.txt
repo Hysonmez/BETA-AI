@@ -1,0 +1,8 @@
+# Host "audit" environment (Windows uv venv or Ubuntu 22.04 container, Python 3.10). Never on O1 or in the tidl env.
+numpy==1.26.4
+opencv-python-headless==4.10.0.84
+onnx==1.16.2
+onnxruntime==1.19.2
+pillow==11.3.0
+ruff==0.11.12
+pycocotools==2.0.10
