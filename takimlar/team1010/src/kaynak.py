@@ -1,13 +1,18 @@
 """Kartta salt okunur Linux IIO ve çevrimdışı dosya oynatma."""
 
 import csv
-from math import ceil, isfinite
+from math import ceil, isclose, isfinite
 from pathlib import Path
 import time
 
 from src.izleme import Olcum
 
 BASLIK = ["saniye", "temp", "rh"]
+SAPMA_SINIRI = 0.25
+
+
+class SaatHatasi(OSError):
+    """Geçerli bir okuma saniyesi belirlenemedi."""
 
 
 class Dosya:
@@ -34,7 +39,7 @@ def kart_adi():
     if not yol.is_file():
         raise OSError("O1 kartı tanınamadı. Canlı mod yalnız O1 üzerinde kullanılabilir.")
     ad = yol.read_text(encoding="ascii").strip("\x00\n")
-    if "T3 Gemstone O1" not in ad and "T3-GEM-O1" not in ad:
+    if not any(ad == s or ad.startswith(s + " ") for s in ("T3 Gemstone O1", "T3-GEM-O1")):
         raise OSError("O1 kartı doğrulanamadı. Canlı okuma durdu.")
     return ad
 
@@ -47,7 +52,17 @@ def aygit_bul(kok):
             adaylar.append(yol)
     if len(adaylar) != 1:
         raise OSError(f"Tek HDC2010 gerekli; Linux IIO üzerinde {len(adaylar)} bulundu.")
-    return adaylar[0]
+    # Sürücü HDC2080'e de aynı adı verir. IIO ya da üst I²C aygıtını denetle.
+    yol = adaylar[0]
+    for aygit in (yol, yol / "device", yol.resolve().parent):
+        try:
+            kimlik = (aygit / "of_node/compatible").read_bytes().split(b"\0")
+        except FileNotFoundError:
+            continue
+        if b"ti,hdc2010" not in kimlik:
+            raise OSError("IIO adı eşleşti ancak cihaz ağacındaki sensör HDC2010 değil.")
+        return yol
+    raise OSError("Cihaz ağacında HDC2010 kimliği okunamadı (of_node/compatible).")
 
 
 def kanal(yol, ad):
@@ -63,9 +78,15 @@ def cevir(yol):
     rh = kanal(yol, "in_humidityrelative_raw")
     ts = kanal(yol, "in_temp_scale")
     rs = kanal(yol, "in_humidityrelative_scale")
-    if not (0 <= t <= 65535 and 0 <= rh <= 65535 and ts > 0 and rs > 0):
+    ofset = kanal(yol, "in_temp_offset")
+    if not (0 <= t <= 65535 and 0 <= rh <= 65535 and t == int(t) and rh == int(rh)):
         raise ValueError("HDC2010 ham değer/ölçek hatası.")
-    return (t + kanal(yol, "in_temp_offset")) * ts / 1000, rh * rs / 1000
+    # sysfs kesirleri ondalık metin olarak yuvarlar. Hesapta okunan değerleri kullan.
+    if not (isclose(ts, 165000 / 65536, abs_tol=1e-6)
+            and isclose(rs, 100000 / 65536, abs_tol=1e-6)
+            and isclose(ofset, -15887.515151, abs_tol=1e-6)):
+        raise ValueError("Ölçek veya ofset Linux HDC2010 sürücüsüyle uyuşmuyor.")
+    return (t + ofset) * ts / 1000, rh * rs / 1000
 
 
 class Hdc2010:
@@ -76,25 +97,34 @@ class Hdc2010:
         self.yol = aygit_bul(Path("/sys/bus/iio/devices"))
         simdi = time.time()
         self.saniye = ceil(simdi) + 1
-        self.hedef = time.monotonic() + self.saniye - simdi
+        self.hedef = time.monotonic() + (self.saniye - simdi)
         self.en_buyuk_sapma = 0.0
+        self.son_an = self.son_saat = self.son_sapma = None
         self.onceki = None
         self.en_kisa = self.en_uzun = None
 
     def oku(self):
-        time.sleep(max(0.0, self.hedef - time.monotonic()))
-        sicaklik, rh = cevir(self.yol)
-        an = time.monotonic()
-        sapma = max(abs(an - self.hedef), abs(time.time() - self.saniye))
-        self.en_buyuk_sapma = max(self.en_buyuk_sapma, sapma)
-        if sapma > 0.25:
-            raise OSError(f"1 Hz zamanlaması bozuldu ({sapma:.3f} s). Ölçüm geçersiz.")
+        sn, hedef = self.saniye, self.hedef
+        kalan = hedef - time.monotonic()
+        time.sleep(max(0.0, kalan))
+        try:
+            if kalan < -SAPMA_SINIRI:
+                raise SaatHatasi("1 Hz hedefi geçti; geçmiş saniye için yeni okuma yapılmadı.")
+            sicaklik, rh = cevir(self.yol)
+        finally:
+            # Hatalı saniyeyi yeniden kullanma, sonraki hedefi okuma süresiyle kaydırma.
+            self.son_an = time.monotonic()
+            self.son_saat = time.time()
+            self.son_sapma = max(abs(self.son_an - hedef), abs(self.son_saat - sn))
+            self.en_buyuk_sapma = max(self.en_buyuk_sapma, self.son_sapma)
+            self.hedef += 1
+            self.saniye += 1
+        if self.son_sapma > SAPMA_SINIRI:
+            raise SaatHatasi(f"1 Hz zamanlaması bozuldu ({self.son_sapma:.3f} s). Ölçüm geçersiz.")
+        olcum = Olcum(sn, sicaklik, rh)
         if self.onceki is not None:
-            ara = an - self.onceki
+            ara = self.son_an - self.onceki
             self.en_kisa = min(self.en_kisa or ara, ara)
             self.en_uzun = max(self.en_uzun or ara, ara)
-        self.onceki = an
-        olcum = Olcum(self.saniye, sicaklik, rh)
-        self.hedef += 1
-        self.saniye += 1
+        self.onceki = self.son_an
         return olcum
