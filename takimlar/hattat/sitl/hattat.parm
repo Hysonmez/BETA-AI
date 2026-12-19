@@ -9,3 +9,5 @@ ARMING_CHECK 0
 AIRSPEED_CRUISE 12
 Q_ASSIST_SPEED 14
 WP_LOITER_RAD 30
+# Hat takibinde VTOL hızı: GUIDED yaklaşması en çok 2 x Q_WP_SPEED (6 m/s) ile gider, incelemede rahat durur
+Q_WP_SPEED 300

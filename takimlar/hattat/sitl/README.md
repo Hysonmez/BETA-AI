@@ -8,11 +8,16 @@ Birinci aşama gösteriminde otopilot, O1'in Cortex-A53 çekirdeklerinde **ArduP
 ## Dosyalar
 
 - `baslat.sh` — SITL'i başlatır (MAVLink TCP kapıları: yer istasyonu 5760, karar katmanı 5762,
-  ölçüm 5763).
-- `dongu_olc.py` — ArduPilot ana döngü doluluğunu (`SYS_STATUS.load`) ve A53 çekirdeklerinin
-  kullanımını ölçer; yapay zekâ boştayken ve tam yükteyken karşılaştırmak için.
-- `hattat.parm` — ek parametreler (`Q_GUIDED_MODE 1`: GUIDED'da VTOL olarak asılı kalma).
-- `scripts/hat_gorevi.lua` — açılışta hat boyunca düz bir görev yazar (ek araç gerekmez).
+  ölçüm ve iz kaydı 5763).
+- `hat.txt` — benzetim hattı: direklerin eve göre konumu (kuzey/doğu metre). 8 direk, 685 m,
+  ortada kıvrım. Hat takibi ve Lua görevi bu dosyayı okur.
+- `scripts/hat_gorevi.lua` — açılışta `hat.txt`'deki direklerden bir görev yazar (VTOL kalkış →
+  direkler → iniş). Hat takibinde AUTO yalnız kalkışı yapar; görev haritada hattın kendisi olarak görünür.
+- `hattat.parm` — ek parametreler (`Q_GUIDED_MODE 1`: GUIDED'da VTOL olarak uçma ve asılı kalma;
+  `Q_WP_SPEED 300`: hat takibinde en çok ~6 m/s).
+- `dongu_olc.py` — otopilotun gerçek zamana yetişip yetişmediğini ve A53 çekirdeklerinin kullanımını
+  ölçer; yapay zekâ boştayken ve tam yükteyken karşılaştırmak için.
+- `iz_kaydet.py`, `iz_ciz.py` — aracın izini CSV'ye yazar ve hatla birlikte çizer (`docs/hat_takibi_iz.png`).
 - `quadplane.parm`, `quadplane-tilttri.parm` — ArduPilot'un SITL varsayılanları (ArduPilot deposundan).
 
 ## arduplane ikilisini derleme (x86 bilgisayarda, O1 için)
@@ -31,10 +36,22 @@ cp Tools/autotest/default_params/quadplane.parm Tools/autotest/default_params/qu
 
 ## Kartta çalıştırma
 
+Kartın oturum yönetimi ssh bağlantısı kapanınca kullanıcı süreçlerini sonlandırır; SITL'in açık
+kaldığı terminal deneme boyunca açık tutulmalıdır.
+
 ```bash
 bash sitl/baslat.sh &                     # otopilot (A53)
 sudo su; source /opt/t3-edgeai-env
-python3 src/canli.py --kaynak <video/akış> --mavlink tcp:127.0.0.1:5762 --gorev-baslat --dongu --kaynak-hizinda   # yapay zekâ (C7x) + karar
+
+# Hat takibi: yapay zekâ aracı hat boyunca götürür, her direkte inceler
+python3 src/canli.py --kaynak <video/akış> --mavlink tcp:127.0.0.1:5762 --gorev-baslat --hat-takip sitl/hat.txt --dongu --kaynak-hizinda
+
+# ya da yalnız inceleme kararı: AUTO görevinde izolatör görülünce durup incele
+python3 src/canli.py --kaynak <video/akış> --mavlink tcp:127.0.0.1:5762 --gorev-baslat --dongu --kaynak-hizinda
+
+# İz kaydı ve çizimi (ikinci terminal)
+python3 sitl/iz_kaydet.py --sure 360 --cikti iz.csv
+python3 sitl/iz_ciz.py --iz iz.csv --cikti hat_takibi_iz.png
 
 # Uçuş kontrolü yük altında etkileniyor mu? (ikinci terminal)
 python3 sitl/dongu_olc.py --sure 60 --etiket bos                # canli.py kapalıyken

@@ -4,9 +4,14 @@ Kaynak: kamera numarası (0), video dosyası ya da ağ akışı (ör. telefondan
 Yayın: http://<kart-ip>:8765/  (kartın ekranı olmadığı için sonuç dizüstünde izlenir)
 MAVLink (isteğe bağlı): --mavlink tcp:127.0.0.1:5762 -> aynı karttaki ArduPilot/SITL (SERIAL1)
 
+Kararı veren katman iki türlüdür:
+  varsayılan      karar.py: AUTO görevinde ilerlerken izolatör görülünce dur (GUIDED), incele, devam et
+  --hat-takip     hat_takip.py: aracı hat haritası boyunca kendisi götürür, her direkte inceleme yapar
+
 Örnek:
   sudo su; source /opt/t3-edgeai-env
   python3 src/canli.py --kaynak video.mp4 --mavlink tcp:127.0.0.1:5762 --arac plane
+  python3 src/canli.py --kaynak video.mp4 --mavlink tcp:127.0.0.1:5762 --gorev-baslat --hat-takip sitl/hat.txt
 """
 import argparse
 import sys
@@ -20,6 +25,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cikarim import Hattat  # noqa: E402
+from hat_takip import HatHaritasi, HatTakip, HatTakipAyarlari, hat_dosyasi_oku  # noqa: E402
 from karar import KararAyarlari, KararKatmani  # noqa: E402
 from mavlink_mini import MavlinkGonderici  # noqa: E402
 
@@ -48,7 +54,7 @@ class Yayin(BaseHTTPRequestHandler):
             pass
 
 
-def ciz(kare, tespitler, durum, komut, fps, tidl, ag_ms):
+def ciz(kare, tespitler, durum, komut, fps, tidl, ag_ms, alt_satir=None):
     for x1, y1, x2, y2, s, c in tespitler:
         if s < 0.3:
             continue
@@ -58,6 +64,10 @@ def ciz(kare, tespitler, durum, komut, fps, tidl, ag_ms):
     serit = f"{'C7x/TIDL' if tidl else 'CPU'} | {fps:.1f} FPS | ag {ag_ms:.0f} ms | durum: {durum}"
     cv2.rectangle(kare, (0, 0), (kare.shape[1], 28), (20, 20, 20), -1)
     cv2.putText(kare, serit, (8, 20), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (230, 230, 230), 1)
+    if alt_satir:
+        h = kare.shape[0]
+        cv2.rectangle(kare, (0, h - 30), (kare.shape[1], h), (20, 20, 20), -1)
+        cv2.putText(kare, alt_satir, (8, h - 9), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (230, 230, 230), 1)
     if komut:
         cv2.putText(kare, f"KOMUT: {komut}", (8, 56), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 200, 255), 2)
     return kare
@@ -80,8 +90,16 @@ def main():
                          "(VTOL kalkış ve geçiş sırasında araç durdurulmasın; --gorev-baslat ile varsayılan 25)")
     ap.add_argument("--kaynak-hizinda", action="store_true",
                     help="video dosyasını kendi kare hızında oynat (FPS göstergesi yine işleme hızını gösterir)")
+    ap.add_argument("--hat-takip", default=None, metavar="HAT_DOSYASI",
+                    help="hat takibi: aracı bu dosyadaki direkler boyunca götür (ör. sitl/hat.txt; --mavlink gerekir)")
+    ap.add_argument("--yan-mesafe", type=float, default=8.0, help="hat takibinde hattın sağında uzaklık (m)")
+    ap.add_argument("--ucus-irtifa", type=float, default=25.0, help="hat takibinde uçuş irtifası (m, eve göre)")
     a = ap.parse_args()
-    karar_bekleme = a.karar_bekleme if a.karar_bekleme is not None else (25.0 if a.gorev_baslat else 0.0)
+    if a.hat_takip and not a.mavlink:
+        sys.exit("--hat-takip için --mavlink gerekir")
+    # hat takibi kalkışın bitmesini kendisi bekler (BEKLE durumu)
+    karar_bekleme = a.karar_bekleme if a.karar_bekleme is not None else (
+        25.0 if a.gorev_baslat and not a.hat_takip else 0.0)
 
     kaynak = int(a.kaynak) if a.kaynak.isdigit() else a.kaynak
     cap = cv2.VideoCapture(kaynak)
@@ -97,7 +115,12 @@ def main():
             mav.silahlandir(zorla=True)
             print("SITL: AUTO + ARM gönderildi", flush=True)
     hattat = Hattat(Path(a.model_dizini), esik=0.25, cpu_zorla=a.cpu)
-    karar = KararKatmani(KararAyarlari(arac=a.arac), mav)
+    if a.hat_takip:
+        mav.telemetri_baslat()
+        karar = HatTakip(HatHaritasi(hat_dosyasi_oku(a.hat_takip)),
+                         HatTakipAyarlari(arac=a.arac, yan_mesafe=a.yan_mesafe, ucus_irtifa=a.ucus_irtifa), mav)
+    else:
+        karar = KararKatmani(KararAyarlari(arac=a.arac), mav)
     sunucu = ThreadingHTTPServer(("0.0.0.0", a.port), Yayin)
     threading.Thread(target=sunucu.serve_forever, daemon=True).start()
     print(f"yayın: http://<kart-ip>:{a.port}/  | TIDL: {hattat.tidl_aktif}", flush=True)
@@ -127,11 +150,15 @@ def main():
                 print(f"{time.strftime('%H:%M:%S')} {durum}: {komut}", flush=True)
             if mav and time.time() - son_kalp > 1.0:
                 mav.heartbeat()
+                if a.hat_takip and mav.telemetri.ev_enlem is None:
+                    mav.telemetri_baslat()  # SITL ev konumunu GPS kilidinden sonra belirler; gelene kadar iste
                 son_kalp = time.time()
             fps = len(sure_kuyrugu) / max(sum(sure_kuyrugu), 1e-6)
             ag_ms = np.mean(hattat.direk.sureler[-5:] + hattat.izolator.sureler[-20:]) if hattat.direk.sureler else 0
             goster = son_komut if time.time() - son_komut_zamani < 3 else None
-            kucuk = cv2.resize(ciz(kare, tespitler, durum, goster, fps, hattat.tidl_aktif, ag_ms), (1280, 720))
+            alt_satir = karar.ozet() if a.hat_takip else None
+            kucuk = cv2.resize(ciz(kare, tespitler, durum, goster, fps, hattat.tidl_aktif, ag_ms, alt_satir),
+                               (1280, 720))
             ok, jpeg = cv2.imencode(".jpg", kucuk, [cv2.IMWRITE_JPEG_QUALITY, 75])
             with kilit:
                 son_jpeg = jpeg.tobytes()

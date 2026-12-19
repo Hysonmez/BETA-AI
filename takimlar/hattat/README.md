@@ -3,8 +3,8 @@
 T3 Gemstone O1, dron kamerasından gelen görüntüde elektrik direklerini ve izolatörleri kendi yapay zekâ
 hızlandırıcısında (C7x/MMA, TIDL) internetsiz ve gerçek zamanlı bulur. İşlemci ise aynı anda uçuş
 kontrolüne (ArduPilot) ayrılır. Kart yalnız "gören" bir bilgisayar değil, gördüğüne göre karar verip
-otopilota komut gönderen bir İHA beynidir: hasar şüphesinde aracı durdurur, havada asılı tutar ve
-hedefe döndürür.
+otopilota komut gönderen bir İHA beynidir: aracı hat boyunca kendisi götürür, her direkte durdurup
+havada asılı tutar, burnunu direğe çevirir ve izolatörleri inceler.
 
 ## Problem ve kullanım senaryosu
 
@@ -16,8 +16,10 @@ Hattat'ta kararı uçağın içindeki kart verir:
 
 1. **Görür:** Direk ve izolatör tespiti C7x/MMA hızlandırıcısında çalışır. Direk tam karede, küçük
    izolatörler ise karenin 2×2 karolarında aranır.
-2. **Karar verir:** Karar katmanı direkten direğe ilerlemeyi ve şüpheli bölgeleri izler.
-3. **Komut verir:** MAVLink ile ArduPilot'a "dur, havada asılı kal, hedefe dön" komutu gönderilir.
+2. **Karar verir:** Hat takibi katmanı aracın hattın neresinde olduğunu izler, sıradaki direği
+   seçer ve incelemenin yeterli olup olmadığına karar verir (aşağıda "Hat takibi").
+3. **Komut verir:** MAVLink ile ArduPilot'a "şu noktaya git, burada asılı kal, burnunu direğe çevir,
+   hat bitince eve dön" komutları gönderilir.
 
 **Neden kart üzerinde (uçta)?**
 
@@ -66,7 +68,8 @@ Yapay zekâ ve otopilotun aynı kartta birlikte çalıştığı gösterim (ayrı
 ```bash
 cd takimlar/hattat
 bash sitl/baslat.sh &                                    # ArduPilot SITL, A53 (ikili dosya sitl/README.md'deki adımlarla üretilir)
-python3 src/canli.py --kaynak <video> --mavlink tcp:127.0.0.1:5762 --gorev-baslat --dongu --kaynak-hizinda   # root + Edge AI ortamında
+# hat takibi (root + Edge AI ortamında): yapay zekâ aracı sitl/hat.txt'deki hat boyunca götürür
+python3 src/canli.py --kaynak <video> --mavlink tcp:127.0.0.1:5762 --gorev-baslat --hat-takip sitl/hat.txt --dongu --kaynak-hizinda
 python3 sitl/dongu_olc.py --sure 60 --etiket yapay_zeka_yuklu                       # otopilot gerçek zamana yetişiyor mu
 ```
 
@@ -114,6 +117,41 @@ Canlı tespit görüntüsü tarayıcıda `http://<kart-ip>:8765/` adresindedir.
   küçük bir NMS kalır.
 - **Hazır model kullanıldıysa:** TI YOLOX-tiny-lite COCO ağırlıkları (edgeai-modelzoo), başlangıç
   noktası olarak; Apache 2.0 / BSD-3 (bkz. lisanslar).
+
+## Hat takibi: aracı hattın kendisi götürür
+
+`src/hat_takip.py` aynı karttaki ArduPilot'a GUIDED hedefleri gönderen özerklik katmanıdır.
+
+```
+Girdi : hat haritası (direklerin konumu; elektrik şirketinin direk kayıtlarından),
+        otopilot telemetrisi (konum, irtifa, hız), her karede direk/izolatör tespitleri (C7x)
+Konum : araç hatta izdüşürülür -> hat boyunca uzaklık s, yanal sapma e
+Yönlendirme (pure pursuit): hedef = hattın 30 m ilerisi, hattın 8 m sağı (güvenli yan mesafe)
+        hedef değiştikçe DO_REPOSITION; yapay zekâ durursa yeni hedef gitmez, araç son noktada bekler
+Görsel düzeltme: direk kararlı görülünce kadrajdaki yatay konumundan hattın araca göre yanı kestirilir,
+        haritanın yanal hatası (delta, en çok ±3 m) düşük kazançla düzeltilir
+Durumlar:
+  BEKLE    -> ARM ve kalkış irtifası (VTOL kalkışı AUTO görevinin ilk adımı)
+  TAKIP    -> hat boyunca ilerle; sıradaki direğe 35 m kalınca
+  YAKLASMA -> direğin 8 m yanındaki inceleme noktasına git, yavaşlayınca (≤1 m/s)
+  INCELEME -> asılı kal, burnu direğe çevir, 6 sn boyunca izolatörleri say
+              izolatör görülmediyse bir kez daha, %40 daha yakından bak; yine yoksa "şüpheli" işaretle
+  BITTI    -> hat sonu: sonuç özeti ve eve dönüş (RTL)
+```
+
+Yer istasyonuna her olay `STATUSTEXT` olarak gider ("direk 3: dogrulandi (6 izolator, en iyi 0.55)").
+Gösterimde kamera görüntüsü kayıtlı drone videosudur ve benzetimdeki araçla bağlı değildir. Yani
+görüntü aracın konumuna göre değişmez (açık çevrim). Komut zinciri (görüntü → karar → otopilot) ise
+gerçektir ve aynı kartta çalışır. Kapalı çevrim için kamera aracın üzerinde olmalıdır; bu, ikinci
+aşamanın hedefidir.
+
+**Neden tel segmentasyonu değil (şimdilik)?** Hattı doğrudan görüntüden izlemek için tellerin piksel
+düzeyinde bulunması gerekir: UNet tipi bir segmentasyon modeli. Bu model tamamı C7x'te çalışacak
+işlemlerden oluşur. Ancak elimizde tel etiketi yok, test karelerimizde de yol çizgileri tellerden
+belirgin. Klasik çizgi bulma (Canny + Hough) bu yüzden tel yerine yolu buluyor. İkinci aşamada
+TTPLA (Apache-2.0, drone'dan direk ve tel etiketli görüntüler) ve kendi etiketlerimizle bir tel
+segmentasyon modeli eğitilecek. Model kartın ikinci C7x çekirdeğinde çalışacak ve görsel düzeltmenin
+kaynağı direklerden tellere geçecek.
 
 ## Sonuçlar
 
@@ -164,6 +202,18 @@ kullanıldı:
 Aynı çalıştırmada karar katmanı otopilotu her izolatör grubunda GUIDED'a alıp asılı tuttu, ardından
 AUTO'ya döndürdü (60 sn'de dört inceleme).
 
+**Hat takibi (kartta, SITL).** `canli.py --hat-takip sitl/hat.txt` ile 8 direkli, ortası kıvrımlı
+685 m'lik hat:
+- **Akış:** VTOL kalkışından sonra yönetim 18 m'de yapay zekâya geçti. Araç hattın sağında ilerledi,
+  her direğin yanında durup burnunu direğe çevirdi ve inceledi. Hat sonunda RTL'ye geçti.
+- **Sonuç:** 8 direğin 8'i "dogrulandi". Ayrı bir denemede bir direkte izolatör ilk bakışta
+  görülmedi; araç yaklaşıp yeniden baktı.
+- **Süre ve hız:** Yönetim yapay zekâdayken 234 sn geçti; hareket hâlinde ortalama hız 4,1 m/s.
+- **Yan mesafe:** Hedef yan mesafeden sapma ortalama 1,9 m, p95 3,0 m. Bunun çoğu görsel
+  düzeltmeden gelir: kayıtlı videodaki direk konumları haritayı ±3 m sınırına kadar kaydırır.
+
+![Hat takibi izi](docs/hat_takibi_iz.png)
+
 ## Demo videosu
 
 Video teslimden önce buraya eklenecek.
@@ -179,6 +229,10 @@ ve Roboflow'da etiketlenmişti. Bu yarışma süresinde yapılanlar:
 - Küçük izolatörler için kartta 2×2 karolama hattı geliştirildi.
 - Karar katmanı ve ArduPilot (MAVLink) bağlantısı yazıldı; yapay zekâ ile uçuş kontrolünün aynı
   kartta birlikte çalışması ölçüldü.
+- Aracı hat boyunca kendisi götüren hat takibi katmanı yazıldı ve kartta SITL ile denendi. Katman
+  pure pursuit yönlendirmesi, görsel yanal düzeltme, direk başına inceleme ve gerekirse yeniden
+  bakma adımlarından oluşur.
+- TIDL tespit eşiğinin mAP'i düşürdüğü bulunup düzeltildi (0,467 → 0,516).
 
 ## Kullanılan yapay zekâ araçları
 

@@ -1,0 +1,11 @@
+# Hattat SITL benzetim hattı: direklerin eve göre konumu (kuzey_m dogu_m).
+# Dağıtım hattı, ~100 m direk aralığı, üçüncü direkten sonra yaklaşık 40 derecelik kıvrım.
+# Hem src/hat_takip.py (hat takibi) hem scripts/hat_gorevi.lua (haritada görünen görev) bu dosyayı okur.
+40 0
+140 0
+240 5
+335 30
+425 70
+505 125
+575 190
+640 260
