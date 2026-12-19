@@ -76,9 +76,9 @@ Küçük ve kısmen kapalı kişiler kaçabilir. Masa üzerindeki nesnelerde yan
 
 ## Demo videosu
 
-Telefon çekiminde kart ve USB kamera, monitörde ham görüntü ve tespitler birlikte görülür. Bu iç mekân sahnesi eğitim ve test fotoğraflarından ayrıdır. Çekimde ters takılan kamera için giriş 180° çevrildi. Canlı güven eşiği 0,65 olarak ayarlandı. Değerlendirme eşiği 0,001’dir.
+[GeceGör-SAR canlı gösterimini YouTube’da izle · 72 saniye](https://youtu.be/nn1VR4fjCes)
 
-<!-- YouTube bağlantısı yayımlandığında buraya ve başvuru formuna aynı adresi ekleyin. -->
+Telefon çekiminde kart ve USB kamera, monitörde ham görüntü ve tespitler birlikte görülür. Bu iç mekân sahnesi eğitim ve test fotoğraflarından ayrıdır. Çekimde ters takılan kamera için giriş 180° çevrildi. Canlı güven eşiği 0,65 olarak ayarlandı. Değerlendirme eşiği 0,001’dir.
 
 ## Bu yarışmadaki katkı
 
