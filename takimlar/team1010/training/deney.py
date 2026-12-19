@@ -8,7 +8,7 @@ from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.linear_model import Ridge
 from sklearn.preprocessing import StandardScaler
 
-from src.tahmin import basitler, ozellik, tahmin
+from src.tahmin import basitler, cikar, ozellik
 from training.veri import bolum
 
 BASIT = ("son", "ortalama10", "trend30")
@@ -124,7 +124,7 @@ def ilk_olcum(e, d):
     modeller, farklar = {}, {}
     for aile in MODELLER:
         model, masaustu = egit(aile, e, d)
-        hafif = np.array([tahmin(g, [model])[0] for g in d.gecmis])
+        hafif = np.array([cikar(g, [model])[1][0] for g in d.gecmis])
         np.testing.assert_allclose(hafif, masaustu, atol=1e-10, rtol=0)
         farklar[aile] = float(np.max(np.abs(hafif - masaustu)))
         modeller[aile] = model

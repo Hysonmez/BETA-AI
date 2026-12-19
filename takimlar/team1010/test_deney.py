@@ -6,7 +6,7 @@ import unittest
 import numpy as np
 
 from src.izleme import Olcum, sabitle
-from src.tahmin import basitler, ozellik, tahmin
+from src.tahmin import basitler, cikar, ozellik
 from training.deney import goreli, karar, ozet
 from training.veri import AYRIM, GUN, TEST, pencereler, sinirlar
 
@@ -34,7 +34,7 @@ class DeneyTesti(unittest.TestCase):
         self.assertNotEqual(y, y2)
         self.assertEqual(ozellik(g), ozellik(g2))
         with self.assertRaises(ValueError):
-            tahmin(self.dizi[:61], [self.model])
+            cikar(self.dizi[:61], [self.model])
 
     def test_sifir_payda_ve_karar(self):
         self.assertIsNone(goreli(0, 0))

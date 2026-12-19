@@ -6,7 +6,7 @@ from math import isfinite
 from pathlib import Path
 from typing import Protocol
 
-from src.tahmin import gecerli, ozellik, tahmin
+from src.tahmin import cikar, gecerli
 
 MODEL = Path(__file__).resolve().parents[1] / "model" / "nem.json"
 
@@ -75,8 +75,7 @@ def sabitle(gecmis, paket):
         raise ValueError("Aralıksız 60 örnek gerekli.")
     son = gecmis[-1]
     g = [(o.temp, o.rh) for o in gecmis]
-    x = ozellik(g)
-    egri = tahmin(g, paket["modeller"])
+    x, egri = cikar(g, paket["modeller"])
     if len(egri) != 30 or not all(isfinite(v) for v in egri):
         raise ValueError("30 sonlu tahmin gerekli.")
     mesaj = list(uyarilar(g, x, paket))

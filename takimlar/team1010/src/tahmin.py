@@ -46,7 +46,7 @@ def fark(model, x):
     return toplam
 
 
-def tahmin(gecmis, modeller):
-    """Her ufuk doğrudan aynı geçmişten hesaplanır."""
+def cikar(gecmis, modeller):
+    """Her ufuk doğrudan aynı geçmişten hesaplanır. Özellikler uyarılara da gider."""
     x = ozellik(gecmis)
-    return tuple(gecmis[-1][1] + fark(model, x) for model in modeller)
+    return x, tuple(gecmis[-1][1] + fark(model, x) for model in modeller)
