@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'src'))
 from algila import CNN
 from cift import PairNet
+from cift_takip import PairTracker
 from saha import load, metrics, NoVote
 from saha_v5 import load_stream
 from saha_stres import perturb
@@ -33,10 +34,11 @@ class Scrambled(PairNet):
         return self.bank[int(self.rng.integers(len(self.bank)))]
 
 
-def predict(clip, model, start):
+def predict(clip, model, start, *, original=False):
     images, times, span, limit = clip
     ref = {'bos':Surface, 'kismi':PatternStart, 'hizli':BandSurface}[start]()
-    tracker = SurfaceTracker(limit)
+    paired = isinstance(model, PairNet) and not original
+    tracker = PairTracker(limit) if paired else SurfaceTracker(limit)
     tracker.forecast_cycles = False
     rows = []
     before = model.calls
@@ -46,10 +48,12 @@ def predict(clip, model, start):
             ref.add(frame, t)
             continue
         obs = ref.measure(model, frame, span, t)
-        r = tracker.update(t, *obs)
+        r = (tracker.observe(t,obs,frame,span,ref.info) if paired
+             else tracker.update(t,*obs))
         rows.append(dict(t=t, cm=r['cm'], durum=r['state'], tahmin_sn=r['eta'],
                          duzeltme_px=ref.info.get('serit_px',0),
-                         ag_payi=ref.info.get('ag_pay')))
+                         ag_payi=ref.info.get('ag_pay'),
+                         duraklama=bool(r.get('plateau')), destek_cm=r.get('destek_cm')))
     if not rows or model.calls-before != len(rows):
         raise ValueError('Kalibrasyon veya ölçüm karesi eksik')
     return rows
@@ -58,7 +62,11 @@ def predict(clip, model, start):
 def summary(rows):
     def first(state):
         return next((r['t'] for r in rows if r['durum']==state), None)
-    return dict(kare=len(rows), okuma=sum(r['cm'] is not None for r in rows),
+    return dict(son_on_uyari_sn=next((r['t'] for r in reversed(rows) if r['durum']=='near'),None),
+                on_uyari_kare=sum(r['durum']=='near' for r in rows),
+                duraklama_sn=[r['t'] for r in rows if r['duraklama']],
+                destekli_kare=sum(r['destek_cm'] is not None for r in rows),
+                kare=len(rows), okuma=sum(r['cm'] is not None for r in rows),
                 ilk_on_uyari_sn=first('near'), ilk_esik_sn=first('limit'),
                 ag_duzeltmesi=sum((r['ag_payi'] or 0)>0 for r in rows))
 
@@ -66,9 +74,11 @@ def summary(rows):
 def run(clip, start, engine, out, *, public=False, shuffle=False):
     out.mkdir(parents=True, exist_ok=False)
     models = {'optik':NoVote(), 'v59':CNN(engine), 'cift':PairNet(engine)}
+    models['cift_ilk'] = models['cift']
     if shuffle:
         models['karisik'] = Scrambled(models['cift'])
-    traces = {name:predict(clip,model,start) for name,model in models.items()}
+    traces = {name:predict(clip,model,start,original=name=='cift_ilk')
+              for name,model in models.items()}
     times = [r['t'] for r in traces['v59']]
     if any([r['t'] for r in rows] != times for rows in traces.values()):
         raise ValueError('Kalibrasyon süreleri eşleşmiyor')

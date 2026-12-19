@@ -10,6 +10,8 @@ Kontrollü üç dolumda ilk ön uyarı, cetveldeki yaklaşık geçişten **7–1
 
 **Deneysel seçenek** · [Karşılaştırma, kurulum ve sınırlar](docs/cift/README.md). Aynı A3 kısa kesitinde 349 kareden 330’unda ölçüm aldık. Cetvelden tahmin edilen 42 seviyede ortalama mutlak hata 0,138 cm’den 0,114 cm’ye düştü. Eşik bildirimi 53,6 sn’den 50,2 sn’ye geldi. İlk ön uyarı ise 1,6 sn gecikti. Bunlar geliştirme kaydındaki Mac CPU sonuçlarıdır. Yeni modelin TIDL8 çıktısı TI benzeticisinde çalıştı. O1 doğrulaması bekleniyor.
 
+[Dolum durduğunda ön uyarı deneyi](docs/cift/DURAKLAMA.md). Yaklaşık 10 cm’de duran kayıtta çift görüntü seçeneğinin toplam ön uyarı süresi 14,4 sn’den 10,6 sn’ye indi. İki ön uyarı da oluştu.
+
 Panelde ölçüm alanını seçip **Çift görüntü modeli** kutusunu işaretleyin. Ardından başlangıca uygun referans düğmesini seçin. V5.9 varsayılan kalır. Aşağıdaki ana deneyler ve yarışma betiği standart modele aittir.
 
 ### AQUA-Net hangi koşullarda işe yarıyor?

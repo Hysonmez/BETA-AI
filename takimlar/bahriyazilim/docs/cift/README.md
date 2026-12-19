@@ -2,6 +2,8 @@
 
 Bu deneyde, aynı kapta sabit kalan kenarlardan suyun değiştirdiği bölgeleri ayırmak istiyoruz. Mevcut AQUA-Net ve resmî ölçüm yolu korunuyor. **Çift görüntü modeli** panelde isteğe bağlıdır. Bu modelin O1 üzerinde çalışması henüz doğrulanmadı.
 
+[Dolum durduğunda ön uyarı deneyi](DURAKLAMA.md). Yaklaşık 10 cm’de duran kayıtta çift görüntü seçeneğinin toplam ön uyarı süresi 14,4 sn’den 10,6 sn’ye indi. İki ön uyarı da oluştu.
+
 ## Gerçek su deneyi
 
 Mac CPU ile [A3 kısa kesitinin](../a3k/README.md) aynı on başlangıç karesi ve sonraki 349 kare tüm yöntemlere aynı sırayla verildi. Seviye ve zaman etiketleri çıkarım bittikten sonra açıldı. Etiketler daha önce geliştirmede kullandığımız tek bir dolumdan alınan 42 görsel tahmindir. Etiketsiz karelerde doğruluk bilinmiyor.
@@ -43,7 +45,7 @@ Yalnızca ham ağ tepesini kullanan tanılama deneyinde 214 yapay sulu örneğin
 
 ## Çalıştırma
 
-Takım klasöründen çalıştırın. Her çıktı için yeni bir dizin seçin. İlk komut üç yöntemi ve karıştırma kontrolünü, ikinci komut 20 tekrarı çalıştırır.
+Takım klasöründen çalıştırın. Her çıktı için yeni bir dizin seçin. İlk komut dört yöntemi ve karıştırma kontrolünü, ikinci komut 20 tekrarı çalıştırır.
 
 ```bash
 python3 -B training/cift_kiyas.py --motor cpu --stres --out sonuclar-cift

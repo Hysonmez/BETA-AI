@@ -185,6 +185,10 @@ class Surface:
         self.info.update(isik=round(float(light[i]),2),doku=round(float(texture[i]),2),
                          cnn=round(float(cnn[i]),2))
         if score[i]<5 or weight[i]<3:
+            if (hasattr(model, 'compare_view') and history and gap <= .4 + 1e-8
+                    and weight[i]>=4 and cnn[i]>=.60 and abs(i-recent)<=3):
+                # Candidate for independent patch matching only.
+                self.info['aday_satir'] = i
             self.pending.clear()
             return None,0.,'Ortak yüzey çizgisi bulunamadı'
         window=slice(i-2,i+3)

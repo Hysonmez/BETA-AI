@@ -1,0 +1,56 @@
+{
+  "yavas": {
+    "yeni_kare": 1132,
+    "eski_kare": 1132,
+    "duraklama_sayisi": 0,
+    "ilk_uyari_farkli": 0,
+    "erken_iptal": 0,
+    "yeni_27_sonrasi": 20,
+    "eski_27_sonrasi": 20
+  },
+  "normal": {
+    "yeni_kare": 1505,
+    "eski_kare": 1505,
+    "duraklama_sayisi": 0,
+    "ilk_uyari_farkli": 0,
+    "erken_iptal": 0,
+    "yeni_27_sonrasi": 20,
+    "eski_27_sonrasi": 20
+  },
+  "dalga": {
+    "yeni_kare": 1492,
+    "eski_kare": 1492,
+    "duraklama_sayisi": 0,
+    "ilk_uyari_farkli": 0,
+    "erken_iptal": 0,
+    "yeni_27_sonrasi": 20,
+    "eski_27_sonrasi": 20
+  },
+  "kes": {
+    "yeni_kare": 920,
+    "eski_kare": 1180,
+    "duraklama_sayisi": 20,
+    "ilk_uyari_farkli": 0,
+    "erken_iptal": 0,
+    "yeni_27_sonrasi": 0,
+    "eski_27_sonrasi": 0
+  },
+  "devam": {
+    "yeni_kare": 1249,
+    "eski_kare": 1509,
+    "duraklama_sayisi": 20,
+    "ilk_uyari_farkli": 0,
+    "erken_iptal": 0,
+    "yeni_27_sonrasi": 20,
+    "eski_27_sonrasi": 20
+  },
+  "kesdalga": {
+    "yeni_kare": 1389,
+    "eski_kare": 1451,
+    "duraklama_sayisi": 8,
+    "ilk_uyari_farkli": 0,
+    "erken_iptal": 0,
+    "yeni_27_sonrasi": 0,
+    "eski_27_sonrasi": 0
+  }
+}

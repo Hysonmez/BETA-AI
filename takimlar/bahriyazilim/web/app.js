@@ -26,19 +26,20 @@ function status(r){
  $('device').textContent=r?({cpu:'AQUA-Net · CPU',tidl8:'TIDL 8 bit',tidl16:'TIDL 16 bit',lr:'Lojistik',edge:'Kenar'}[r.motor]||r.motor):'Model bekleniyor';
  if(r?.paired){
   $('device').textContent='Çift görüntü · '+(r.motor==='tidl8'?'TIDL8':'CPU')+' · '+r.pair_calls+' çağrı';
+  if(r.destek_cm!=null)$('quality').textContent+=' · Ağ ve şablon uyumlu · Yardımcı değer alarm dışında';
   if(r.surface?.ag_pay!=null)$('quality').textContent+=' · Konum düzeltmesinde ağ payı %'+Math.round(100*r.surface.ag_pay);
  }
  $('timing').textContent=r?.ms!=null?'İşlem '+num(r.ms,2)+' ms · Gidiş dönüş '+num(r.rtt,0)+' ms':'Ölçüm bekleniyor';
  $('range').textContent=r?.lo!=null?'Hız değişimine göre '+duration(r.lo)+' – '+duration(r.hi):'';
  const a=+$('area').value;
  $('flow').textContent=a>0&&a<=100000&&r?.speed!=null&&['near','rising'].includes(r.state)?num(r.speed*a*.06,2)+' L/dk':'—';
- $('cm').textContent=r?.ek_cm!=null?'≈ '+num(r.ek_cm):num(r?.cm);
+ $('cm').textContent=r?.ek_cm!=null?'≈ '+num(r.destek_cm??r.ek_cm):num(r?.cm);
  $('eta').textContent=duration(r?.eta);
  $('speed').textContent=r?.speed!=null?num(r.speed,3)+' cm/sn':'—';
  $('status').textContent=r?.ek_cm!=null?'Yardımcı okuma · Alarm hesabı dışında':r?.note||'Ölçüm bekleniyor';
  $('status').dataset.state=r?.state||'';
  if(r?.latched && r.state==='unseen'){
-   $('status').textContent='Ölçüm yok · Önceki eşik uyarısı sürüyor';
+   $('status').textContent='Ana ölçüm yok · Önceki eşik uyarısı sürüyor';
    $('status').dataset.state='limit';
  }
 }
@@ -385,8 +386,8 @@ $('cycles').onchange=async()=>{
  $('hint').textContent=$('cycles').checked?'Döngü tahmini açık. Sonraki dolum iptal edilirse yanlış ön uyarı gelebilir. Başlangıç modunu seç.':'Döngü tahmini kapalı. Başlangıç modunu seç.';
 };
 $('save').onclick=()=>{
- const header='kaynak,cift_goruntu,ag_payi,kosullu,esik_kilidi,zaman_sn,seviye_cm,hiz_cm_sn,kalan_sn,durum,cizgi_belirginligi,islem_ms,ust_cm,esik_cm,motor,cnn_ms,gidis_donus_ms,alt_sn,ust_sn,bos_referans,yontem,kayma_x,kayma_y,desen,cnn_destek,yardimci_cm,ret_nedeni';
- const body=data.map(r=>[mode,r.paired?1:0,r.surface?.ag_pay,r.conditional?1:0,r.latched?1:0,r.t,r.cm,r.speed,r.eta,r.state,r.score,r.ms,$('span').value,$('limit').value,r.motor,r.cnn_ms,r.rtt,r.lo,r.hi,r.ref,r.method,r.surface?.dx,r.surface?.dy,r.surface?.desen,r.surface?.cnn,r.ek_cm,r.cm==null?'"'+r.note.replaceAll('"','""')+'"':''].join(','));
+ const header='kaynak,cift_goruntu,ag_payi,kosullu,esik_kilidi,zaman_sn,seviye_cm,hiz_cm_sn,kalan_sn,durum,cizgi_belirginligi,islem_ms,ust_cm,esik_cm,motor,cnn_ms,gidis_donus_ms,alt_sn,ust_sn,bos_referans,yontem,kayma_x,kayma_y,desen,cnn_destek,yardimci_cm,ret_nedeni,uyumlu_yardimci_cm,duraklama';
+ const body=data.map(r=>[mode,r.paired?1:0,r.surface?.ag_pay,r.conditional?1:0,r.latched?1:0,r.t,r.cm,r.speed,r.eta,r.state,r.score,r.ms,$('span').value,$('limit').value,r.motor,r.cnn_ms,r.rtt,r.lo,r.hi,r.ref,r.method,r.surface?.dx,r.surface?.dy,r.surface?.desen,r.surface?.cnn,r.ek_cm,r.cm==null?'"'+r.note.replaceAll('"','""')+'"':'',r.destek_cm,r.plateau?1:0].join(','));
  const a=document.createElement('a');a.download='aqua-'+mode+'.csv';
  a.href=URL.createObjectURL(new Blob([[header,...body].join('\n')],{type:'text/csv'}));
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
