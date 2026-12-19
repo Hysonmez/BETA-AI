@@ -238,16 +238,19 @@ def main():
             **{f"ap50_{ad}": round(v, 4) for ad, v in sinif_ap.items()},
             "npu_ort_ms": round(float(npu_sureleri.mean()), 2),
             "npu_p95_ms": round(float(np.percentile(npu_sureleri, 95)), 2),
-            "alarm_esigi": args.alarm_esigi,
-            "yangin_goruntusu_yakalama_orani": None if yakalama is None else round(yakalama, 4),
-            "bos_goruntude_yanlis_alarm_orani": None if yanlis_alarm is None else round(yanlis_alarm, 4),
+            "alarm_esigi": float(args.alarm_esigi),
             "yangin_iceren_goruntu": len(pozitif),
             "bos_goruntu": len(negatif),
-            "calisma_birimi": "NPU (TIDL C7x)" if "TIDLExecutionProvider" in saglayicilar else "CPU",
-            "fps_aciklama": "diskten okuma dahil, test-seti üzerinde uçtan uca işlenen görüntü/sn",
-            "gecikme_aciklama": "görüntü başına ön işleme + model + son işleme (ms)",
+            # 1 = model NPU'da (TIDL, C7x/MMA) calisti, 0 = yalniz CPU
+            "npu_kullanildi": 1 if "TIDLExecutionProvider" in saglayicilar else 0,
         },
     }
+    # ek_metrikler yalnizca "ad -> sayi" olabilir (calistir.py kurali);
+    # bos goruntu ya da pozitif goruntu yoksa ilgili oran hic yazilmaz.
+    if yakalama is not None:
+        sonuc["ek_metrikler"]["yangin_goruntusu_yakalama_orani"] = round(float(yakalama), 4)
+    if yanlis_alarm is not None:
+        sonuc["ek_metrikler"]["bos_goruntude_yanlis_alarm_orani"] = round(float(yanlis_alarm), 4)
     os.makedirs(os.path.dirname(os.path.abspath(args.cikti)), exist_ok=True)
     with open(args.cikti, "w", encoding="utf-8") as f:
         json.dump(sonuc, f, ensure_ascii=False, indent=2)
