@@ -71,7 +71,6 @@ def create_ort_session(
             tidl_opts: dict[str, Any] = {
                 "tidl_tools_path": os.environ.get("TIDL_TOOLS_PATH", ""),
                 "artifacts_folder": str(art_path),
-                "platform": os.environ.get("SOC", "AM67A"),
                 "debug_level": 0,
             }
             try:

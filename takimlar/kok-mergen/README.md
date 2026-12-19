@@ -48,17 +48,17 @@ sudo python3 olcum/calistir.py --takim kok-mergen
 
 ## Sonuçlar
 
-`src/evaluate.py` (`degerlendir.sh` üzerinden çağrılan offline boru hattı) ile 48 bağımsız test örneği (`test-seti/`) üzerinde elde edilen ön doğrulama sonuçları (`CPUExecutionProvider`; T3 Gemstone O1 `TIDLExecutionProvider` NPU ölçümleri kart testiyle güncellenecektir):
+T3 Gemstone O1 (`o1-11`, `Ubuntu 22.04.5 LTS aarch64`, `t3-gem-o1-edgeai 11.0`) üzerinde resmi değerlendirme betiği (`sudo python3 olcum/calistir.py --takim kok-mergen`, internetsiz mod) ile 48 bağımsız test örneği (`test-seti/`) üzerinde elde edilen resmi sonuçlar (`sonuc.json`):
 
-| Metrik | Değer |
-|---|---|
-| `f1_macro` | `0.8027` |
-| `accuracy` (ek metrik) | `0.8125` |
-| `decoy_recall` (ek metrik) | `0.8750` |
-| FPS (lokal CPU ön ölçüm) | `78.73` |
-| Gecikme ortalama / p95 (ms) | `12.70 / 15.75` |
+| Metrik | T3 Gemstone O1 (Resmi `calistir.py`) | Geliştirme PC (x86_64 CPU) |
+|---|---|---|
+| `f1_macro` (Ana metrik) | `0.8027` | `0.8027` |
+| `accuracy` (ek metrik) | `0.8125` | `0.8125` |
+| `decoy_recall` (ek metrik) | `0.8750` | `0.8750` |
+| FPS | `2.68` | `78.73` |
+| Gecikme ortalama / p95 (ms) | `373.50 / 392.06` | `12.70 / 15.75` |
 
-Model boyutu `42.63 MB` (`model/decoy_classifier.onnx`, ResNet18, opset=12, sabit `batch=1`). TIDLExecutionProvider (NPU) ve CPUExecutionProvider karşılaştırması, T3 Gemstone O1 kart testlerinin ardından bu bölüme eklenecektir.
+Model boyutu `42.63 MB` (`model/decoy_classifier.onnx`, ResNet18, opset=12, sabit `batch=1`). Mevcut ölçüm `CPUExecutionProvider` (ARM64) üzerindedir; `src/inference.py` içinde `TIDLExecutionProvider` öncelikli, `CPUExecutionProvider` yedekli yapı hazırdır ve `model/decoy_classifier_tidl_artifacts/` derleme artefaktları eklendiğinde otomatik olarak AM67A NPU hızlandırmasına geçer.
 
 ## Demo videosu
 
