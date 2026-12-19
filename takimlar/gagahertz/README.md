@@ -394,7 +394,7 @@ OpenAI Codex ilk prototipin kaynak kodu, Dockerfile ve Türkçe kullanım belgel
 
 ## Takım ve lisans
 
-- **Takım:** Gagahertz. GitHub fork sahibi `esat113`. Kaptan, üyeler ve danışman durumu başvuru öncesinde kesinleşecek.
+- **Takım:** Gagahertz. Kaptan [`kumihoi`](https://github.com/kumihoi); üyeler [`cengizhankenan`](https://github.com/cengizhankenan), [`esat113`](https://github.com/esat113) ve [`hayrilatif`](https://github.com/hayrilatif).
 - **Takım kodu:** [MIT](LICENSE).
 - **Perch v2 ve TensorFlow (yalnız eğitimde, karta gitmez):** Apache 2.0. [Model lisansı](training/ogretmen/LICENSE-Perch) · [TensorFlow](https://github.com/tensorflow/tensorflow)
 - **NumPy, SciPy ve SoundFile:** BSD 3-Clause. SoundFile'ın paketlediği libsndfile LGPL 2.1 veya sonraki sürümler. [NumPy](https://github.com/numpy/numpy) · [SciPy](https://github.com/scipy/scipy) · [SoundFile](https://github.com/bastibe/python-soundfile) · [libsndfile](https://github.com/libsndfile/libsndfile)
