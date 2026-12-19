@@ -4,7 +4,9 @@ Kaynak: kamera numarası (0), video dosyası ya da ağ akışı (ör. telefondan
 Yayın: http://<kart-ip>:8766/  (kartın ekranı olmadığı için sonuç dizüstünde izlenir)
 
 Hedef ilk karede --kutu (ya da test videosunda --hedef) ile verilir; verilmezse dedektör tüm kareyi
-arar ve en güvenli tespiti hedef olarak alır.
+arar ve en güvenli tespiti hedef olarak alır. Kutu rengi: yeşil takip / doğrulandı, pembe kurtarıldı,
+sarı doğrulanamadı (dedektör o kontrolde hedefi teyit etmedi; takip sürer). Alt köşedeki pencere küçük
+hedefin çevresini büyütür. Test videosunda --gercek, etiketteki gerçek kutuyu ve IoU'yu da gösterir.
 
 Örnek:
   sudo su; source /opt/t3-edgeai-env
@@ -23,11 +25,12 @@ import cv2
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from kurtarma import ADIM, Kurtarma, Secici  # noqa: E402
+from kurtarma import ADIM, Kurtarma, Secici, iou_dizi  # noqa: E402
 from takipci import VitTakipci  # noqa: E402
 from tespit import Dedektor  # noqa: E402
 
-YESIL, TURUNCU, KIRMIZI, GRI, BEYAZ = (80, 230, 80), (0, 165, 255), (60, 60, 255), (150, 150, 150), (235, 235, 235)
+YESIL, PEMBE, SARI, GRI, BEYAZ = (80, 230, 80), (255, 80, 255), (0, 220, 255), (150, 150, 150), (235, 235, 235)
+MAVI = (255, 200, 0)
 son_jpeg = None
 kilit = threading.Lock()
 
@@ -60,13 +63,43 @@ def kutu_ciz(k, kutu, renk, kalin=2, yazi=None):
 
 
 def serit(k, ust, alt=None):
-    W = k.shape[1]
-    cv2.rectangle(k, (0, 0), (W, 26), (20, 20, 20), -1)
-    cv2.putText(k, ust, (8, 18), cv2.FONT_HERSHEY_SIMPLEX, 0.52, BEYAZ, 1)
-    if alt:
-        H = k.shape[0]
-        cv2.rectangle(k, (0, H - 26), (W, H), (20, 20, 20), -1)
-        cv2.putText(k, alt, (8, H - 8), cv2.FONT_HERSHEY_SIMPLEX, 0.52, BEYAZ, 1)
+    H, W = k.shape[:2]
+    for metin, y0 in ((ust, 0), (alt, H - 26)):
+        if not metin:
+            continue
+        tw = cv2.getTextSize(metin, cv2.FONT_HERSHEY_SIMPLEX, 0.52, 1)[0][0]
+        cv2.rectangle(k, (0, y0), (W, y0 + 26), (20, 20, 20), -1)
+        cv2.putText(k, metin, (8, y0 + 18), cv2.FONT_HERSHEY_SIMPLEX, min(0.52, 0.52 * (W - 16) / tw), BEYAZ, 1)
+
+
+def buyutec(cikti, kare, kutu, renk, gercek, pencere):
+    """Hedefin çevresini büyütüp alt köşeye koyar (küçük hedef tam karede seçilmiyor).
+
+    pencere = {"sol", "acik"}: hedefin üstüne gelirse öbür köşeye geçer; hedef büyüyünce kapanır."""
+    H, W = kare.shape[:2]
+    b = min(H, W) // 3                                 # pencerenin kenarı
+    x, y, g, h = kutu
+    s = int(min(max(48, 3 * max(g, h)), H, W))         # büyütülen bölgenin kenarı
+    olc = b / s
+    pencere["acik"] = olc >= (1.25 if pencere["acik"] else 1.5)   # eşik farkı: sınırda yanıp sönmesin
+    if not pencere["acik"]:
+        return
+    x0 = int(np.clip(x + g / 2 - s / 2, 0, W - s))
+    y0 = int(np.clip(y + h / 2 - s / 2, 0, H - s))
+    v = H - 34 - b
+    u = 8 if pencere["sol"] else W - 8 - b
+    if x < u + b + 10 and x + g > u - 10 and y < v + b + 10 and y + h > v - 10:
+        pencere["sol"] = not pencere["sol"]
+        u = 8 if pencere["sol"] else W - 8 - b
+    pen = cv2.resize(kare[y0:y0 + s, x0:x0 + s], (b, b), interpolation=cv2.INTER_CUBIC)
+    for k, r, kalin in ((gercek, MAVI, 1), (kutu, renk, 2)):
+        if k is not None:
+            cv2.rectangle(pen, (int((k[0] - x0) * olc), int((k[1] - y0) * olc)),
+                          (int((k[0] + k[2] - x0) * olc), int((k[1] + k[3] - y0) * olc)), r, kalin)
+    cv2.rectangle(pen, (0, 0), (b, 18), (20, 20, 20), -1)
+    cv2.putText(pen, "yakin gorunum x%.1f" % olc, (4, 13), cv2.FONT_HERSHEY_SIMPLEX, 0.4, BEYAZ, 1)
+    cikti[v:v + b, u:u + b] = pen
+    cv2.rectangle(cikti, (u - 1, v - 1), (u + b, v + b), BEYAZ, 1)
 
 
 def hedef_bul(dedektor, kare, esik):
@@ -90,6 +123,8 @@ def main():
     ap.add_argument("--kutu", default=None, help="ilk karedeki hedef: x,y,g,h (verilmezse dedektör bulur)")
     ap.add_argument("--hedef", default=None,
                     help="test-seti/hedef/<ad>.txt: hedef bu dosyanın ilk satırından alınır (değerlendirmedeki gibi)")
+    ap.add_argument("--gercek", action="store_true",
+                    help="--hedef dosyasındaki gerçek kutuyu her karede çiz ve IoU'yu yaz (test videoları için)")
     ap.add_argument("--bulma-esigi", type=float, default=0.5)
     ap.add_argument("--port", type=int, default=8766)
     ap.add_argument("--kayit", default=None, help="çıktıyı ayrıca bu video dosyasına yaz")
@@ -100,6 +135,7 @@ def main():
 
     if a.hedef and not a.kutu:
         a.kutu = ",".join(open(a.hedef).readline().split(",")[:4])
+    gercek = np.loadtxt(a.hedef, delimiter=",", ndmin=2) if a.hedef and a.gercek else None
     kaynak = int(a.kaynak) if a.kaynak.isdigit() else a.kaynak
     cap = cv2.VideoCapture(kaynak)
     if not cap.isOpened():
@@ -116,6 +152,7 @@ def main():
     kare_araligi = 1.0 / (cap.get(cv2.CAP_PROP_FPS) or 30.0) if a.kaynak_hizinda else 0.0
     yazici, tk, modul = None, None, None
     j, kurtarma, durum, sureler = 0, 0, "HEDEF ARANIYOR", []
+    n, pencere = -1, {"sol": False, "acik": True}              # n: videodaki kare sırası
     son_kare = 0.0
     try:
         while True:
@@ -123,9 +160,10 @@ def main():
             if not ok:
                 if a.dongu and isinstance(kaynak, str):
                     cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
-                    tk = None
+                    tk, n = None, -1
                     continue
                 break
+            n += 1
             bas = time.perf_counter()
             adaylar = None
             if tk is None:                                     # başlatma
@@ -164,12 +202,20 @@ def main():
             if adaylar is not None:
                 for k in adaylar:
                     kutu_ciz(cikti, k, GRI, 1)
+            gk = gercek[n, :4] if gercek is not None and n < len(gercek) and gercek[n, 4] > 0 else None
+            if gk is not None:
+                kutu_ciz(cikti, gk, MAVI, 1)
+            alt = f"durum: {durum} | kurtarma: {kurtarma}"
             if tk is not None:
-                renk = TURUNCU if durum == "KURTARILDI" else (YESIL if durum != "DOGRULANAMADI" else KIRMIZI)
+                renk = PEMBE if durum == "KURTARILDI" else (SARI if durum == "DOGRULANAMADI" else YESIL)
                 kutu_ciz(cikti, kutu, renk, 2, "IHA")
+                if gercek is not None and n < len(gercek):
+                    alt += (" | IoU %.2f (gercek: mavi)" % iou_dizi(np.asarray(kutu, float)[None], gk[None])[0]
+                            if gk is not None else " | hedef gorunmuyor")
             ded_ms = float(np.mean(dedektor.sureler[-20:])) if dedektor.sureler else 0.0
-            serit(cikti, f"IHA takibi | dedektor {birim} {ded_ms:.0f} ms/parca | {fps:.1f} FPS",
-                  f"durum: {durum} | kurtarma: {kurtarma}")
+            serit(cikti, f"IHA takibi | dedektor {birim} {ded_ms:.0f} ms/parca | {fps:.1f} FPS", alt)
+            if tk is not None:
+                buyutec(cikti, kare, kutu, renk, gk, pencere)
             jpeg = cv2.imencode(".jpg", cikti, [cv2.IMWRITE_JPEG_QUALITY, 80])[1].tobytes()
             with kilit:
                 son_jpeg = jpeg
