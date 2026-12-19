@@ -114,7 +114,7 @@ class Kaynak:
 
 
 class Yayin(BaseHTTPRequestHandler):
-    jpeg = None
+    jpeg, sira = None, 0
     kilit = threading.Lock()
 
     def log_message(self, *a):
@@ -187,6 +187,9 @@ def main():
     alinan = [0]
     alim_kilidi = threading.Lock()
     dur = threading.Event()
+    from concurrent.futures import ThreadPoolExecutor
+    cizim_havuzu, bekleyen_cizim = ThreadPoolExecutor(2), threading.BoundedSemaphore(2)
+    sonuc, sonuc_kosul = {}, threading.Condition()  # sıra no -> (kare, kutular, skorlar, sınıflar, ms)
 
     def isci(i):
         """Her iş parçacığı kendi C7x'iyle çalışır. Canlı kipte iki işçi ardışık kareleri
@@ -221,51 +224,79 @@ def main():
                         t_ = sinif_nms(k, s, c, det.nms_esik)
                         k, s, c = k[t_], s[t_], c[t_]
             ms = (time.perf_counter() - t) * 1000
-            with kilit:
-                if sira <= durum['son_sira']:
-                    continue  # daha yeni bir kare zaten işlendi
-                durum['son_sira'] = sira
-                izler = trk.guncelle(k, s, c, kamera.tahmin(kare, k))
-                simdi = time.perf_counter()
-                durum['fps'] = 0.9 * durum['fps'] + 0.1 / max(simdi - durum['onceki'], 1e-6)
-                durum['onceki'], durum['ms'] = simdi, 0.9 * durum['ms'] + 0.1 * ms
-                anlik = {0: int((c == 0).sum()), 1: int((c == 1).sum())}
-                fps, mms, sayim = durum['fps'], durum['ms'], dict(trk.sayim)
-                # İzlerin bu karedeki hâli kilit içinde kopyalanır: çizim kilit dışında sürerken öteki
-                # işçi aynı iz nesnelerini bir sonraki karenin konumlarıyla güncelleyebilir (kayık kutular).
-                iz_kutu = np.array([z['kutu'] for z in izler], np.float32).reshape(-1, 4)
-                iz_sinif = np.array([z['sinif'] for z in izler]); iz_id = [z['id'] for z in izler]
-                if a.cizim == 'tespit':
-                    # Ekranda bu karenin TÜM tespitleri (bilgisayardaki değerlendirmeyle aynı); onaylı
-                    # (3 kare görülmüş) bir izle örtüşenlere iz numarası yazılır. Yalnız onaylı izleri
-                    # çizmek yeni görünen ya da hızlı hareket eden nesneleri birkaç kare kutusuz bırakıyordu.
-                    # Düşük skorlu (0,2-0,3) tespitler takipçiye eşleşme için verilir, ekrana çizilmez.
-                    g = np.asarray(s) >= a.cizim_esik
-                    kg, cg = np.asarray(k, np.float32).reshape(-1, 4)[g], np.asarray(c)[g]
-                    gos = [None] * len(kg)
-                    if len(kg) and len(iz_kutu):
-                        m = _iou(kg, iz_kutu); j = m.argmax(1)
-                        gos = [iz_id[j[d]] if m[d, j[d]] >= 0.3 else None for d in range(len(kg))]
-                    iz_kutu, iz_sinif, iz_id = kg, cg, gos
-                    anlik = {0: int((cg == 0).sum()), 1: int((cg == 1).sum())}
-            # Yayın görüntüsü en çok 960 genişlik: A53'te büyük JPEG kodlaması pahalı.
-            olcek = min(1.0, 960 / kare.shape[1])
-            if olcek < 1:
-                kare = cv2.resize(kare, (int(kare.shape[1] * olcek), int(kare.shape[0] * olcek)),
-                                  interpolation=cv2.INTER_AREA)
-            if len(iz_kutu):
-                ciz(kare, iz_kutu * olcek, None, iz_sinif, iz_id)
-            bilgi_ciz(kare, fps, mms, det.arka, sayim, anlik, a.kip)
-            ok, j = cv2.imencode('.jpg', kare, [cv2.IMWRITE_JPEG_QUALITY, 75])
-            if ok:
-                with Yayin.kilit:
-                    Yayin.jpeg = j.tobytes()
+            km_hazir = kamera.hazirla(kare)  # küçültme işçilerde paralel
+            with sonuc_kosul:  # takip sunum iş parçacığında, çizim/JPEG havuzda: C7x işçisi sonraki kareye geçer
+                sonuc[sira] = (kare, k, s, c, ms, km_hazir)
+                sonuc_kosul.notify()
+
+    def sunum():
+        """Tespit sonuçlarını sıra numarasıyla sırayla alır: kamera hareketi, takip, çizim, JPEG.
+        Önceden bunlar işçilerin içindeydi; kare başına ~60 ms CPU işi sürerken C7x boş bekliyordu."""
+        while not dur.is_set():
+            with sonuc_kosul:
+                sonuc_kosul.wait_for(lambda: sonuc or dur.is_set(), timeout=0.5)
+                if not sonuc:
+                    continue
+                for eski in [x for x in sonuc if x <= durum['son_sira']]:
+                    sonuc.pop(eski)  # daha yeni bir kare zaten gösterildi
+                while len(sonuc) > 2:  # sunum geride kalırsa en eskileri atla (gecikme birikmesin)
+                    sonuc.pop(min(sonuc))
+                if not sonuc:
+                    continue
+                sira = min(sonuc)
+                kare, k, s, c, ms, km_hazir = sonuc.pop(sira)
+            durum['son_sira'] = sira
+            izler = trk.guncelle(k, s, c, kamera.tahmin(kare, k, km_hazir))
+            simdi = time.perf_counter()
+            durum['fps'] = 0.9 * durum['fps'] + 0.1 / max(simdi - durum['onceki'], 1e-6)
+            durum['onceki'], durum['ms'] = simdi, 0.9 * durum['ms'] + 0.1 * ms
+            anlik = {0: int((c == 0).sum()), 1: int((c == 1).sum())}
+            fps, mms, sayim = durum['fps'], durum['ms'], dict(trk.sayim)
+            iz_kutu = np.array([z['kutu'] for z in izler], np.float32).reshape(-1, 4)
+            iz_sinif = np.array([z['sinif'] for z in izler]); iz_id = [z['id'] for z in izler]
+            if a.cizim == 'tespit':
+                # Ekranda bu karenin TÜM tespitleri (bilgisayardaki değerlendirmeyle aynı); onaylı
+                # (3 kare görülmüş) bir izle örtüşenlere iz numarası yazılır. Yalnız onaylı izleri
+                # çizmek yeni görünen ya da hızlı hareket eden nesneleri birkaç kare kutusuz bırakıyordu.
+                # Düşük skorlu (0,2-0,3) tespitler takipçiye eşleşme için verilir, ekrana çizilmez.
+                g = np.asarray(s) >= a.cizim_esik
+                kg, cg = np.asarray(k, np.float32).reshape(-1, 4)[g], np.asarray(c)[g]
+                gos = [None] * len(kg)
+                if len(kg) and len(iz_kutu):
+                    m = _iou(kg, iz_kutu); j = m.argmax(1)
+                    gos = [iz_id[j[d]] if m[d, j[d]] >= 0.3 else None for d in range(len(kg))]
+                iz_kutu, iz_sinif, iz_id = kg, cg, gos
+                anlik = {0: int((cg == 0).sum()), 1: int((cg == 1).sum())}
+            if bekleyen_cizim.acquire(blocking=False):  # en çok 2 kare çiziliyor; fazlası atlanır (takip sürer)
+                cizim_havuzu.submit(ciz_yayinla, sira, kare, iz_kutu, iz_sinif, iz_id, fps, mms, sayim, anlik)
+
+    def ciz_yayinla(sira, kare, iz_kutu, iz_sinif, iz_id, fps, mms, sayim, anlik):
+        try:
+            _ciz_yayinla(sira, kare, iz_kutu, iz_sinif, iz_id, fps, mms, sayim, anlik)
+        finally:
+            bekleyen_cizim.release()
+
+    def _ciz_yayinla(sira, kare, iz_kutu, iz_sinif, iz_id, fps, mms, sayim, anlik):
+        # Yayın görüntüsü en çok 960 genişlik: A53'te büyük JPEG kodlaması pahalı.
+        olcek = min(1.0, 960 / kare.shape[1])
+        if olcek < 1:
+            kare = cv2.resize(kare, (int(kare.shape[1] * olcek), int(kare.shape[0] * olcek)),
+                              interpolation=cv2.INTER_AREA)
+        if len(iz_kutu):
+            ciz(kare, iz_kutu * olcek, None, iz_sinif, iz_id)
+        bilgi_ciz(kare, fps, mms, det.arka, sayim, anlik, a.kip)
+        ok, j = cv2.imencode('.jpg', kare, [cv2.IMWRITE_JPEG_QUALITY, 75])
+        if ok:
+            with Yayin.kilit:
+                if sira > Yayin.sira:  # paralel kodlamada eski kare yenisinin üstüne yazılmasın
+                    Yayin.jpeg, Yayin.sira = j.tobytes(), sira
 
     n = len(det.oturumlar)  # hassas kipte de her C7x ayrı kare işler (kare düzeyinde boru hattı)
     if a.kip == 'hibrit' and n < 2:
         print('hibrit kip iki C7x ister; canlı kipe geçildi', flush=True)
         a.kip = 'canli'
     isciler = [threading.Thread(target=isci, args=(i,), daemon=True) for i in range(n)]
+    isciler.append(threading.Thread(target=sunum, daemon=True))
     [t.start() for t in isciler]
     # Sinyal işleyicisi TIDL oturumları açıldıktan SONRA kurulur (TI kütüphaneleri SIGINT'i kendine
     # alır). Kapanışta işçilerin süren çıkarımı bitirmesi beklenir: hızlandırıcıyla iletişim yarıda

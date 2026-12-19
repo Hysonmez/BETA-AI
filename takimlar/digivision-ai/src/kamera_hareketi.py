@@ -7,7 +7,7 @@ takipçi izleri bu dönüşümle taşıdıktan sonra eşler. Tespit kutuları ma
 kamera hareketi sanılmasın.
 
 Takımın TıklaTakip projesindeki (aynı yazar) KameraHareketi sınıfından uyarlanmıştır. Küçük gri
-görüntüde (320 px genişlik) çalışır; A53'te birkaç ms.
+görüntüde (320 px genişlik) çalışır.
 """
 import cv2
 import numpy as np
@@ -22,18 +22,29 @@ class KameraHareketi:
         self.son_inlier = 0
 
     def _kucult(self, bgr):
-        # önce küçült, sonra griye çevir: 1080p'de renk çevirme A53'te birkaç ms tutar
+        """Küçük gri görüntü ve ölçeği. 1080p'den doğrudan INTER_AREA A53'te 32 ms tutuyordu; önce 2 kat
+        doğrusal küçültme (2 katta alan ortalamasına eşit), sonra gri, sonra alan küçültme: 9 ms,
+        gri düzeyde en çok 1 fark."""
         h, w = bgr.shape[:2]
-        self._olcek = min(1.0, self.calisma_genisligi / float(w))
-        if self._olcek < 1.0:
-            bgr = cv2.resize(bgr, (int(round(w * self._olcek)), int(round(h * self._olcek))),
-                             interpolation=cv2.INTER_AREA)
-        return cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY) if bgr.ndim == 3 else bgr
+        olcek = min(1.0, self.calisma_genisligi / float(w))
+        hedef = (int(round(w * olcek)), int(round(h * olcek)))
+        if olcek <= 0.5:
+            bgr = cv2.resize(bgr, (w // 2, h // 2), interpolation=cv2.INTER_LINEAR)
+        if bgr.ndim == 3:
+            bgr = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)
+        if olcek < 1.0:
+            bgr = cv2.resize(bgr, hedef, interpolation=cv2.INTER_AREA)
+        return bgr, olcek
 
-    def tahmin(self, bgr, kutular=None):
+    def hazirla(self, bgr):
+        """Küçültmeyi tahmin()'den ayrı (ör. canlı uygulamada kilit dışında, paralel) yapmak için."""
+        return self._kucult(bgr)
+
+    def tahmin(self, bgr, kutular=None, hazir=None):
         """Önceki kareden bu kareye 2x3 dönüşüm (tam çözünürlük koordinatlarında); güvenilir değilse None.
-        kutular: bu karedeki tespitler (N,4); bölgeleri nokta aramasından çıkarılır."""
-        kucuk = self._kucult(bgr)
+        kutular: bu karedeki tespitler (N,4); bölgeleri nokta aramasından çıkarılır.
+        hazir: hazirla(bgr) sonucu verilirse bgr kullanılmaz."""
+        kucuk, self._olcek = hazir if hazir is not None else self._kucult(bgr)
         onceki, self._onceki = self._onceki, kucuk
         self._sayac += 1
         if onceki is None or onceki.shape != kucuk.shape:
