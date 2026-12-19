@@ -53,14 +53,19 @@ class Kaynak:
         self.bellek = None
         if self.dosya:
             self.cap = cv2.VideoCapture(k)
-            if bellek:  # kısa klip önceden çözülür: A53'te yazılım H.264 çözme tespitle yarışmaz (kamerada ISP yapar)
-                self.bellek = []
-                while len(self.bellek) < 600:
+            if bellek:  # klip önceden çözülür: A53'te yazılım H.264 çözme tespitle yarışmaz (kamerada ISP yapar)
+                # Kareler YUV420 (I420) tutulur: BGR'nin yarısı yer; okurken BGR'ye çevirme ~9 ms (NEON).
+                self.bellek, toplam = [], 0
+                sinir = float(os.environ.get('BELLEK_GB', '1.2')) * 1e9
+                while toplam < sinir:
                     ok, kare = self.cap.read()
                     if not ok:
                         break
-                    self.bellek.append(kare)
-                print(f'kaynak: {len(self.bellek)} kare belleğe alındı', flush=True)
+                    y = cv2.cvtColor(kare, cv2.COLOR_BGR2YUV_I420)
+                    self.bellek.append(y); toplam += y.nbytes
+                fps = self.cap.get(cv2.CAP_PROP_FPS) or 30
+                print(f'kaynak: {len(self.bellek)} kare ({len(self.bellek) / fps:.0f} sn) belleğe alındı'
+                      + (' (sınıra ulaşıldı, klip başa sararak oynar)' if toplam >= sinir else ''), flush=True)
         elif k == 'imx219':
             self.cap = cv2.VideoCapture(imx219(*cozunurluk, bicim), cv2.CAP_GSTREAMER)
             self.nv12 = bicim == 'NV12'
@@ -82,6 +87,11 @@ class Kaynak:
         self.cap.release()
 
     def _dongu(self):
+        # Dosya kaynağı videonun kendi hızında oynatılır (gerçek zaman). Çözme kare süresinden uzun
+        # sürerse beklemeden devam eder; kareler atlanmaz, video yavaşlar.
+        fps = self.cap.get(cv2.CAP_PROP_FPS) if self.dosya else 0
+        aralik = 1.0 / fps if 1 <= fps <= 120 else 1 / 30
+        sonraki = time.perf_counter()
         while not self.bitti.is_set():
             k = self._oku()
             if k is None:
@@ -90,7 +100,8 @@ class Kaynak:
                 self.kare, self.sira = k, self.sira + 1
                 self.kosul.notify_all()
             if self.dosya:
-                time.sleep(1 / 30)  # dosyada kamera hızını taklit et
+                sonraki = max(sonraki + aralik, time.perf_counter() - aralik)
+                time.sleep(max(0.0, sonraki - time.perf_counter()))
 
     def son(self, onceki_sira):
         """onceki_sira'dan yeni bir kare gelene kadar bekle; (sıra, kare) döndür. Kapanışta (None, None)."""
@@ -103,7 +114,7 @@ class Kaynak:
     def _oku(self):
         if self.bellek:
             self._b = (getattr(self, '_b', -1) + 1) % len(self.bellek)
-            return self.bellek[self._b]
+            return cv2.cvtColor(self.bellek[self._b], cv2.COLOR_YUV2BGR_I420)
         ok, kare = self.cap.read()
         if ok and self.nv12 and kare.ndim == 2:  # (h*3/2, w) NV12 -> BGR
             kare = cv2.cvtColor(kare, cv2.COLOR_YUV2BGR_NV12)
