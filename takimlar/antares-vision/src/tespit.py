@@ -104,26 +104,6 @@ def icerilenleri_sil(kutular, skorlar, icerme=0.6, alan_orani=0.65, skor_farki=0
     return kutular[tutulan], skorlar[tutulan]
 
 
-def kumeleri_sil(kutular, skorlar, esik, ortusme=0.3, en_az=3):
-    """Aynı noktaya yığılan kutuları teke indirir: güçlü bir kutuyla en az (en_az - 1) başka kutu,
-    küçük olanın `ortusme` oranından fazla kesişiyorsa yalnız güçlü olan kalır. İki kutuluk
-    komşuluklara dokunulmaz; yalnız skoru `esik` üstündeki (ekranda görünen) kutular sayılır."""
-    atilan = np.zeros(len(skorlar), bool)
-    gorunen = skorlar >= esik
-    alan = (kutular[:, 2] - kutular[:, 0]) * (kutular[:, 3] - kutular[:, 1])
-    for i in np.argsort(-skorlar, kind="stable"):
-        if atilan[i] or not gorunen[i]:
-            continue
-        a = kutular[i]
-        w = np.clip(np.minimum(a[2], kutular[:, 2]) - np.maximum(a[0], kutular[:, 0]), 0, None)
-        h = np.clip(np.minimum(a[3], kutular[:, 3]) - np.maximum(a[1], kutular[:, 1]), 0, None)
-        komsu = gorunen & ~atilan & (w * h > ortusme * np.minimum(alan, alan[i]))
-        komsu[i] = False
-        if komsu.sum() >= en_az - 1:
-            atilan |= komsu
-    return kutular[~atilan], skorlar[~atilan]
-
-
 def nms(kutular, skorlar, iou=NMS_IOU):
     sira = np.argsort(-skorlar, kind="stable")
     tutulan = []

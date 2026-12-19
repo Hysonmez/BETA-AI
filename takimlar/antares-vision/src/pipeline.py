@@ -20,7 +20,7 @@ import numpy as np
 
 from analiz import analiz_et
 from iyilestirme import sis_gider
-from tespit import KARO, Tespitci, icerilenleri_sil, karo_baslangiclari, kumeleri_sil, nms
+from tespit import KARO, Tespitci, icerilenleri_sil, karo_baslangiclari, nms
 
 UZANTILAR = (".jpg", ".jpeg", ".png", ".bmp")
 MODLAR = ("uyarlamali", "yok", "hep", "birlesim")
@@ -107,7 +107,6 @@ class Hat:
             bilgi["ikinci_tarama_karo"] = aday_karo
         kutular, skorlar = buyukleri_sil(kutular, skorlar, kare.shape[1], self.en_buyuk)
         kutular, skorlar = icerilenleri_sil(kutular, skorlar)
-        kutular, skorlar = kumeleri_sil(kutular, skorlar, TESPIT_ESIGI)
         bilgi.update(iyilestirildi=iyilestir or birlestir, birlesim=birlestir,
                      sure_ms=(time.perf_counter() - t0) * 1000)
         return kutular, skorlar, bilgi
