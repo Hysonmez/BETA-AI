@@ -66,3 +66,13 @@ ekrana yazılan ayrı bir geçici klasöre çıkar. Depodaki modeli değiştirme
 genişliklerini içerir. Kaydedilen modeli yeniden açıp bütün doğrulama
 çıktılarıyla karşılaştırır. Zaman bağımlılığı ve tek oda nedeniyle %90
 hedefi, yeni bir sensörde kapsama garantisi sağlamaz.
+
+## Bağımsız ölçüm
+
+`bagimsiz.py --prova` yalnız doğrulama günleriyle şemayı ve puanlamayı
+denemek içindir. İlk bağımsız çalıştırma `--tek-sefer` ile tam iki günü
+ölçer ve tüm tahminler içinden sistematik alt kümeyi üretir. Sabit model
+SHA256'sı kontrol edilir. Aynı makinede çıktı klasörü ya da pakette gerçek
+etiketler varsa yeniden açmayı reddeder. Bu önlem yanlışlıkla tekrarı önler;
+kriptografik erişim kısıtı değildir. Sonraki kontroller `degerlendir.sh`
+ile yalnız paylaşılan 480 örnek üzerinde yapılır.
