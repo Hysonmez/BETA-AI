@@ -59,6 +59,9 @@ python3 src/pipeline.py --kaynak <klasor> --kaydet <cikti_klasoru>
 python3 src/pipeline.py --kaynak <kaynak> --iyilestirme birlesim    # sisli karede ham + iyileştirilmiş tespit
 python3 src/pipeline.py --kaynak <kaynak> --olcek 1.0               # yüksek irtifa: insanlar çok küçükse
 
+# Kartta CSI kamerayla (IMX708) canlı tespit; bilgisayardan http://192.168.7.2:8080 ile izlenir
+sudo bash -c 'source /opt/t3-edgeai-env; python3 src/canli.py'
+
 # test-seti/ ile değerlendirme (repo kök dizininden; degerlendir.sh'ı çalıştırır)
 sudo python3 olcum/calistir.py --takim antares-vision
 ```
@@ -72,7 +75,7 @@ sudo python3 olcum/calistir.py --takim antares-vision
 - **Görev türü:** nesne tespiti
 - **Tespit düzeni:** kare 0,75 oranında küçültülür, 640×640 karolara bölünür (2688×1512 için 8 karo), tespit ham
   görüntüde yapılır. Kutu boyu görüntü genişliğinin %4'ünü aşan tespitler (araç vb.) atılır; yakın çekimde
-  `--en-buyuk 0` ile kapatılır. Güven eşiği 0,35; 0,50'nin altı "şüpheli" olarak gösterilir.
+  `--en-buyuk 0` ile kapatılır. Küçüğünün %90'ından fazlası örtüşen iki kutudan yalnız güçlü olan kalır. Güven eşiği 0,35; 0,50'nin altı "şüpheli" olarak gösterilir.
 - **Başarım metriği ve gerekçesi:** mAP@0.5. Arama kurtarmada önemli olan insanın yerinin bulunmasıdır; küçük
   nesnelerde birkaç piksellik kayma daha sıkı IoU eşiklerini gereksiz yere cezalandırır. Yanında **recall**
   (kaçırılan insanın bedeli yüksektir) ve **precision** (sık yanlış uyarı operatörün güvenini düşürür) raporlanır.
@@ -150,14 +153,16 @@ Kaynak görüntü: HERIDAL (IPSAR, FESB Split), CC BY 3.0; sentetik sis eklendi,
 
 | Kip | mAP@0.5 | Precision | Recall |
 |---|---|---|---|
-| Ham görüntü (varsayılan) | **0,676** | 0,702 | 0,709 |
-| Uyarlamalı iyileştirme | 0,698 | 0,697 | 0,714 |
-| Ham + iyileştirilmiş birleşimi | 0,683 | 0,671 | 0,740 |
+| Ham görüntü (varsayılan) | **0,681** | 0,713 | 0,709 |
+| Uyarlamalı iyileştirme | 0,703 | 0,711 | 0,714 |
+| Ham + iyileştirilmiş birleşimi | 0,684 | 0,683 | 0,735 |
 
 Bu kümede iyileştirme kipleri ham görüntüden biraz iyi çıktı. Varsayılan kip, test setine göre ayar yapmamak için
 değiştirilmedi.
 
-Aynı kümede ince ayar öncesi modelle karşılaştırma (ham görüntü):
+Aynı kümede ince ayar öncesi modelle karşılaştırma (ham görüntü). Bu tablo ve aşağıdaki bilgisayar ölçümleri
+(doğrulama kümesi, büyük görüntüler, ölçek, iyileştirmenin katkısı) kutu boyutu ve iç içe kutu filtreleri
+eklenmeden önce alınmıştır:
 
 | Model | AP@0.5 | Precision | Recall | Yanlış alarm | İnsansız 10 görüntüde |
 |---|---|---|---|---|---|
