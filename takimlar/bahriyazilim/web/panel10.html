@@ -1,0 +1,41 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>STABIL 1.0 · Ölçüm günlüğü</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#081722;color:#ebf5fa;font:16px/1.46 system-ui,sans-serif;--teal:#64e8cf;--line:#294352;--sand:#ffd58d;--sub:#afc9d8}main{max-width:1150px;padding:25px 30px 50px;margin:auto}header,.row,.controls,.scale{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header{border-bottom:1px solid var(--line);padding-bottom:18px}b,strong,h1,h2{letter-spacing:-.03em}header b{font-size:23px;color:var(--teal)}header span,small,footer,p{color:var(--sub)}h1{font-size:clamp(27px,4.3vw,46px);line-height:1.14;margin:32px 0 6px}h2{font-size:23px;margin:0}p{margin:6px 0 14px}select,button{color:inherit;font:inherit;font-size:14px;border:1px solid #426072;background:#112b3a;padding:9px 12px;border-radius:8px;max-width:100%}button{cursor:pointer}button:hover,button:focus-visible,select:focus-visible{border-color:var(--teal);color:var(--teal)}.card{background:#0f2433;border:1px solid var(--line);border-radius:17px;padding:22px;margin:18px 0}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0 10px}.stats article{border-left:2px solid #426072;padding-left:14px}.stats b{font-size:30px;display:block;font-variant-numeric:tabular-nums}.ok{color:var(--teal)}.warm{color:var(--sand)}.bad{color:#ffa28e}.controls{justify-content:flex-start;gap:9px;margin:16px 0}#chart{display:grid;grid-template-columns:repeat(10,1fr);height:210px;gap:7px;margin:6px 0 10px}.slot{display:flex;align-items:center;gap:5px;flex-direction:column;font-variant-numeric:tabular-nums;font-size:14px}.bar{width:100%;background:#18374a;position:relative;flex:1;border-radius:8px;overflow:hidden}.bar div{position:absolute;bottom:0;width:100%;background:#438f9c}.bar i{position:absolute;height:3px;background:white;left:7%;width:86%;box-shadow:0 1px 2px #233c50}.chosen .bar{outline:2px solid var(--sand)}.chosen .bar div{background:#c69750}.chosen{color:var(--sand)}.row output{color:var(--teal);font-weight:650}.scale{font-size:13px;color:var(--sub);gap:8px}.key{color:var(--sand)}.result{background:#173446;border-radius:10px;padding:14px 16px;margin-top:16px}footer{font-size:14px}details{margin-top:13px;color:var(--sub)}summary{cursor:pointer}table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;border-bottom:1px solid var(--line);padding:8px 4px}
+@media(max-width:670px){main{padding:16px 12px}.card{padding:14px}.stats{grid-template-columns:repeat(2,1fr);gap:16px}.stats b{font-size:25px}.stats article{padding-left:7px}.slot{font-size:10px}#chart{gap:4px;height:164px}header span,small{font-size:13px}table{font-size:12px}h2{font-size:20px}}
+</style>
+<main><header><b>≈ STABIL <small> / 1.0</small></b><span>bahriyazılım  &nbsp; / &nbsp;  O1-05 · GRU · CPU  &nbsp; / &nbsp;  Çevrimdışı</span></header>
+<h1>Tekne ne zaman ölçüm yapmalı?</h1>
+<p>STABIL, on aday anın açısal hızını tahmin eder. Ölçüm zamanı seçer ve o anda ölçüm yapmayı önerip önermediğini ayrıca bildirir.</p>
+<section class="card"><div class="row"><h2>Güven payı ne kazandırdı?</h2><select id="group" aria-label="Görev kümesi"><option value="fresh">481 yeni görev</option><option value="all">3.286 ana görev</option><option value="later">1.600 sonraki görev</option><option value="prior">1.686 önceki görev</option></select></div><div class="stats" id="stats"></div><p id="desc"></p>
+<details><summary>Yeni görevlerde seyir bazında hata sayıları</summary><table><thead><tr><th>Seyir</th><th>Görev</th><th>V0.9 hata / öneri</th><th>V1.0 hata / öneri</th></tr></thead><tbody id="trips"></tbody></table><p>Öneri sayısı az olduğunda oran hızla değişir. Özellikle 21-11-31 kesitindeki 7 önerinin 3’ü sınırı aşıyor.</p></details></section>
+<section class="card">
+<div class="row"><h2>Bir kararı incele</h2><output id="id"></output></div>
+<p>CANOE kayıtlarından 1.600 görev · Standart profil · 100 ms ölçüm · Örnek sınır 1,5 °/s</p>
+<div class="controls"><select aria-label="Görev filtresi" id="filter"><option value="added">Yeni kazanılan doğru öneriler</option><option value="wrong">Sınırı aşan öneriler</option><option value="miss">Uygun ama önerilmemiş</option><option value="all">Tüm görevler</option></select><button id="prev" aria-label="Önceki görev">←</button><small id="count"></small><button id="next" aria-label="Sonraki görev">→</button></div>
+<div class="scale"><span>Ölçülen hız · °/s</span><span>━ İlk tahmin &nbsp; <span class="key">▣ Seçilen an</span></span></div>
+<div id="chart"></div>
+<div class="scale"><span>Nominal ek bekleme · ms</span><span>Gerçekleşen değerler karar sonrası gösterilir.</span></div>
+<div id="decision" class="result" aria-live="polite"></div></section>
+<section class="card"><h2>İkinci tekne · H2OmniX</h2><p>173 görevde ortalama hareket %12,01 azaldı. Sabit sınırla hiç olumlu öneri çıkmadı. Doppler hızı ile referans hız arasındaki farkı tüm yöntemlerde ortak 132 ölçümde karşılaştırdık.</p><table><thead><tr><th>Yöntem</th><th>Fark · m/s</th><th>İlk ana göre azalma</th></tr></thead><tbody id="dvl"></tbody></table><p>GRU için yaklaşık %95 aralık −%6,72 ile +%11,79. Yalnız ilk an ve GRU’nun eşleştiği 142 çiftte hata %0,57 arttı. Sensör doğruluğu konusunda kesin bir kazanç gösterilemedi.</p></section>
+<footer>Sabit O1 üzerinde kayıtlı hareketlerin çevrimdışı incelemesi. Hareket sınırı örnek amaçlıdır. Gerçek bir sensör tetiklenmez. Ayrıntılar için takım README dosyasına bakın.</footer></main>
+<script>
+const D=__DATA__,el=id=>document.getElementById(id),fmt=(v,p=2)=>v.toLocaleString('tr-TR',{minimumFractionDigits:p,maximumFractionDigits:p});
+function update(){
+ const k=el('group').value,{v09:a,v10:b}=k==='fresh'?D.fresh.combined:D.pair[k];
+ el('stats').innerHTML=[['Doğru öneri',a.good+' → '+b.good,'ok'],['Sınır aşımı',a.wrong+' → '+b.wrong,'warm'],['Öneri başına hata','%'+fmt(100*b.risk),''],['Hareket azalması','%'+fmt(b.gain),'']].map(([t,v,c])=>'<article><small>'+t+'</small><b class="'+c+'">'+v+'</b></article>').join('');
+ el('desc').textContent='V0.9 → V1.0  ·  '+(b.good-a.good)+' ek doğru öneri. '+b.missed+' uygun seçimde sistem temkinli kaldı. İki sürüm aynı anları seçti. '+(k==='fresh'?'Bu dört kesit kural sabitlendikten sonra alındı. Aynı teknenin farklı zamanları.':'Ana testteki kayıtlar geliştirme sürecinde görüldü.');
+}
+el('group').onchange=update;update();
+for(const [k,r] of Object.entries(D.fresh))if(k!=='combined')el('trips').innerHTML+='<tr><td>'+k+'</td><td>'+r.v10.n+'</td>'+[r.v09,r.v10].map(v=>'<td>'+v.wrong+' / '+v.accepted+'</td>').join('')+'</tr>';
+for(const [k,t] of Object.entries({now:'İlk an',observed:'Anlık eşik',v08:'V0.8',gru:'GRU'})){let v=D.quality.dvl[k];el('dvl').innerHTML+='<tr><td>'+t+'</td><td>'+fmt(v.mean,4)+'</td><td>%'+fmt(v.change)+'</td></tr>'}
+let pos=0,list=[];
+function draw(){
+ const [key,n,j,yes,old,mu,upper,delay,p,y,good]=list[pos],max=Math.max(...p,...y,.1)*1.1;
+ el('id').textContent=key+'  /  '+n+'. istek';el('count').textContent=(pos+1)+' / '+list.length;
+ el('chart').innerHTML=y.map((v,i)=>'<div class="slot '+(i===j?'chosen':'')+'" title="İlk tahmin '+fmt(p[i])+' °/s"><span>'+fmt(v)+'</span><div class="bar"><div style="height:'+100*v/max+'%"></div><i style="bottom:'+100*p[i]/max+'%"></i></div><span>'+i*100+'</span></div>').join('');
+ el('decision').innerHTML='<b class="'+(yes?(good?'ok':'bad'):'warm')+'">'+(yes?(good?'Önerildi · sınır içinde':'Önerildi · sınır aşıldı'):'Temkinli · uygun an kaçtı')+'</b> &nbsp; '+fmt(delay*1000,0)+' ms sonra &nbsp; / &nbsp; '+fmt(y[0])+' → '+fmt(y[j])+' °/s<br><small>Son tahmin '+fmt(mu,3)+' + güven payı '+fmt(upper-mu,3)+' = '+fmt(upper,3)+' °/s. '+(yes?'Üst tahmin sınır içinde.':mu>1.5?'Tahmin sınırı aşıyor.':'Güven payı eklendiğinde sınır aşılıyor.')+' V0.9 '+(old?'önerdi.':'temkinli kaldı.')+'</small>';
+ if(!yes&&!good)el('decision').querySelector('b').textContent='Temkinli · sınır dışında';
+}
+function reset(){pos=0;list=D.cases.filter(v=>({all:true,added:v[3]&&!v[4]&&v[10],wrong:v[3]&&!v[10],miss:!v[3]&&v[10]})[el('filter').value]);draw()}
+el('prev').onclick=()=>{pos=(pos+list.length-1)%list.length;draw()};el('next').onclick=()=>{pos=(pos+1)%list.length;draw()};el('filter').onchange=reset;reset()
+</script></html>

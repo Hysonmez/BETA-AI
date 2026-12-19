@@ -1,0 +1,20 @@
+{
+  "STABIL-V10-O1-05.webm": {
+    "codec_name": "vp8",
+    "width": 1600,
+    "height": 900,
+    "frames": 1905,
+    "duration_s": 76.127,
+    "max_gap_s": 0.06099999999999994,
+    "sha256": "adb7a8dfdbb856b59214167bc01dad9c84bd8da59a720c9ca317cce80d57698c"
+  },
+  "STABIL-V10-O1-05.mp4": {
+    "codec_name": "h264",
+    "width": 1600,
+    "height": 900,
+    "frames": 1905,
+    "duration_s": 76.127,
+    "max_gap_s": 0.06099999999999994,
+    "sha256": "57038071a102a57bf04322c60c403cc6c97b19f1d359507527fc5e5b8a064369"
+  }
+}

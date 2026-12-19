@@ -1,1 +1,2 @@
-# O1 referans ortamındaki NumPy ve TI ONNX Runtime kullanılır.
+# On O1, NumPy and TI ONNX Runtime come from the system image.
+# python-periphery is only used for optional physical SPI measurements.
