@@ -2,6 +2,10 @@
 
 Puhu Edge, düşük ışıkta insan ve araç tespiti için GainNet ile YOLOX-S-Lite’ı tek ONNX modelinde birleştirdi. T3 Gemstone O1, USB kamera görüntüsünü çevrimdışı işler. Bilgisayar yalnızca sonucu gösterir.
 
+[![GeceGör-SAR canlı gösterimi. Üstte kart ve kamera düzeneği, altta ham görüntü ve insan tespiti.](docs/canli-demo.jpg)](https://youtu.be/nn1VR4fjCes)
+
+[72 saniyelik canlı gösterimi izle](https://youtu.be/nn1VR4fjCes) · Görüntüdeki yüzler gizlendi. Bu iç mekân çekimi sistemin çalışmasını gösterir. Doğruluk ölçümü ayrı bir düşük ışık fotoğraf kümesinde yapıldı.
+
 **Kartta ölçülen sonuçlar** · 85 fotoğrafta **0,7844 mAP@0.5** · Canlı kamerada **yaklaşık 30 FPS** · Yayın kapalıyken **45,4 ms** ortalama gecikme
 
 [Çalışma akışı](docs/mimari.md) · [Ölçüm kayıtları](docs/olcumler/README.md) · [Eğitim](training/README.md) · [TIDL derleme](training/tidl/README.md) · [Demo videosu](#demo-videosu)
@@ -12,11 +16,17 @@ Gece arama kurtarma çalışmalarında operatörün karanlık bölgelerdeki hede
 
 ## Donanım düzeneği
 
+<img src="docs/gemstone-o1.jpg" align="right" width="138" alt="Deneme sırasında kullanılan T3 Gemstone O1 kartı ve kablo bağlantıları">
+
 | Bileşen | Görev |
 |---|---|
 | T3 Gemstone O1, TI AM67A | İki C7x-MMA çekirdeğinde eşzamanlı çıkarım |
 | Logitech Brio 100 | USB üzerinden 640 × 480 MJPG, 30 FPS |
 | İsteğe bağlı bilgisayar | Ethernet üzerinden MJPEG akışını gösterir |
+
+Kamera doğrudan karta bağlıdır. Gösterimde sabit kamera kullanıldı.
+
+<br clear="right">
 
 ## Kurulum ve çalıştırma
 
@@ -82,7 +92,15 @@ Telefon çekiminde kart ve USB kamera, monitörde ham görüntü ve tespitler bi
 
 ## Bu yarışmadaki katkı
 
-Bu proje yarışma için geliştirildi. Kazanç ağını tasarladık, algılayıcıyı düşük ışıkta eğittik ve iki ağı birlikte ince ayarladık. Birleşik modeli TIDL için derleyip iki çekirdeğe farklı kareler dağıtan kamera uygulamasını geliştirdik.
+GeceGör-SAR’ı düşük ışıkta insan ve araç tespiti için geliştirdik. Kazanç ağını tasarladık, algılayıcıyı düşük ışıkta eğittik ve iki ağı birlikte ince ayarladık. Birleşik modeli TIDL için derleyip iki çekirdeğe farklı kareler dağıtan kamera uygulamasını geliştirdik.
+
+### Final planı · Operatör destekli kamera takibi
+
+Mevcut sürüm sabit kamerayla tespit yapıyor. Finale kalırsak ve organizasyon motorlu düzeneğe izin verirse operatörün seçtiği kişiyi iki eksenli bir kamerayla kadrajda tutmayı deneyeceğiz. GeceGör-SAR her karede insan kutularını üretecek. Ayrı bir takip algoritması seçilen kutuyu sonraki karelerle eşleştirecek. Eşleşme belirsizleşirse kamera duracak ve operatör yeniden seçim yapacak.
+
+Tek işlem kartı olarak T3 Gemstone O1’i kullanmayı planlıyoruz. Çıkarımı C7x, kareler arası eşleştirmeyi ve kadraj kontrolünü Cortex-A53 üstlenecek. Motor sürücülerine komut vermeden önce Edge AI çalışırken kartın zamanlayıcı ve çıkış kaynaklarını doğrulayacağız. Motorlu düzenek mevcut değerlendirme için gerekli değildir.
+
+Sabit ve hareketli kamerayı aynı yürüyüş rotasında karşılaştıracağız. Seçilen kişinin kadrajda kaldığı süreyi, merkezden sapmayı, yanlış kişiye geçiş sayısını ve uçtan uca gecikmeyi raporlayacağız.
 
 ## Kullanılan yapay zekâ araçları
 
