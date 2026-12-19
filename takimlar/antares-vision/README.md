@@ -23,8 +23,17 @@ Varsayılan kipte tespit ve ekran ham görüntüdedir. İyileştirme isteğe ba�
 ## Donanım düzeneği
 
 - **Kart:** T3 Gemstone O1 (TI AM67A). Geliştirmede T3'ün uzaktan erişim kartı ve fiziksel kart kullanıldı.
-- **Görüntü kaynağı:** telefon kamerasının ağ üzerinden karta aktarılan canlı görüntüsü (`--kaynak <akış adresi>`).
-  Uygulama USB kamera, video dosyası ve görüntü klasörü de kabul eder.
+- **Görüntü kaynağı:** DJI drone'un canlı görüntüsü. DJI RC 2 kumanda görüntüyü Wi-Fi üzerinden RTMP ile karta
+  yollar; kart ve kumanda aynı telefon erişim noktasındadır.
+- **Ekran:** kart, işaretli görüntüyü USB (Type-C) üzerinden bilgisayara yayımlar; bilgisayar yalnız tarayıcıda
+  gösterir, işlem yapmaz.
+
+```
+drone ──> RC 2 ──Wi-Fi, RTMP──> T3 Gemstone O1 (MediaMTX ──RTSP──> canli.py) ──USB──> tarayıcı
+```
+
+Uygulama USB ve CSI kamera, telefon kamerasının ağ akışı, video dosyası ve görüntü klasörü de kabul eder. CSI
+kamera yolu (IMX708) yazıldı, ancak elimizdeki modül kartta tanınmadığı için denenemedi.
 
 ![Düzenek](docs/duzenek.jpg)
 
@@ -59,12 +68,31 @@ python3 src/pipeline.py --kaynak <klasor> --kaydet <cikti_klasoru>
 python3 src/pipeline.py --kaynak <kaynak> --iyilestirme birlesim    # sisli karede ham + iyileştirilmiş tespit
 python3 src/pipeline.py --kaynak <kaynak> --olcek 1.0               # yüksek irtifa: insanlar çok küçükse
 
-# Kartta CSI kamerayla (IMX708) canlı tespit; bilgisayardan http://192.168.7.2:8080 ile izlenir
-sudo bash -c 'source /opt/t3-edgeai-env; python3 src/canli.py'
+# Kartta canlı tespit; bilgisayardan http://192.168.7.2:8080 ile izlenir (kaynak verilmezse CSI kamera)
+sudo bash -c 'source /opt/t3-edgeai-env; python3 src/canli.py --kaynak <akış adresi>'
 
 # test-seti/ ile değerlendirme (repo kök dizininden; degerlendir.sh'ı çalıştırır)
 sudo python3 olcum/calistir.py --takim antares-vision
 ```
+
+### Drone ile canlı kullanım
+
+Canlı yayını kartta karşılamak için [MediaMTX](https://github.com/bluenviron/mediamtx) (v1.22.1, `linux_arm64`)
+kullanıldı. Yalnız canlı gösterim için gereklidir; değerlendirme ve diğer kipler onsuz çalışır.
+
+1. Sürüm arşivini indirip kartta bir klasöre açın ve çalıştırın: `./mediamtx mediamtx.yml`
+2. Kumanda ile kartı aynı Wi-Fi ağına bağlayın; kartın adresini `ip -br a` ile öğrenin.
+3. DJI Fly uygulamasında canlı yayın (RTMP) adresi olarak `rtmp://<kart-adresi>:1935/drone` yazıp yayını başlatın.
+4. Takım klasöründe:
+
+```bash
+sudo bash -c 'source /opt/t3-edgeai-env; python3 src/canli.py --kaynak rtsp://127.0.0.1:8554/drone --olcek 1.0 --en-buyuk 0'
+```
+
+5. Bilgisayarda `http://192.168.7.2:8080` adresini açın. İşlenen her kare `cikti/kayit/` altına yazılır.
+
+Demo çekiminde ekrandaki hız yaklaşık 2–2,5 FPS'tir (kare başına yaklaşık 0,4 saniye). Kumandadan ekrana toplam
+gecikme ayrıca ölçülmedi.
 
 ## Model
 
@@ -239,13 +267,17 @@ sis giderme operatörün gördüğü görüntü içindir.
   insanlar kaçabilir.
 - Sis ölçümleri sentetik ya da yapay sisle yapıldı; gerçek sisli görüntüyle doğrulanmadı.
 - Bazı yoğun sisler daha hafif sınıflandırılır.
-- Canlı kamera akışıyla kartta uçtan uca deneme henüz yapılmadı.
+- Canlı akışla deneme niteldir: etiketli veri olmadığı için canlı görüntüde doğruluk ve gecikme ölçülmedi.
 - Karşılaştırma görüntülerinde (`degerlendir.sh` çıktısı) iyileştirme karo karo uygulandığı için karo sınırları görünür; canlı ekranda (`pipeline.py`) kare tek parça iyileştirilir.
 - Güveni 0,50'nin altındaki tespitler operatör kontrolü gerektirir.
 
 ## Demo videosu
 
-[YouTube bağlantısı (liste dışı ya da herkese açık); aynı bağlantı başvuru formunda da paylaşılır. 30–90 saniye uzunluğunda, kesintisiz ve kurgusuz canlı çalışma çekimi olmalıdır. Kart, düzenek ve modelin gerçek bir ortamda gerçek zamanlı çalışması anlaşılır biçimde gösterilmeli; test verisi olarak sunulan içeriğin modelin başarımında avantaj yaratmadığı gösterilmelidir. Anlatım ya da altyazı eklenebilir.]
+**[YouTube: T3 Gemstone O1 üzerinde drone görüntüsünden canlı insan tespiti](https://youtube.com/shorts/mmKawC_PYB8)**
+(liste dışı, 86 saniye, kesintisiz)
+
+Kart, düzenek ve canlı tespit ekranı birlikte görünür. Görüntü çekim sırasında drone'dan gelir; eğitim, doğrulama
+ya da test verisinde yoktur.
 
 ## Bu yarışmadaki katkı
 
@@ -275,3 +307,4 @@ yapıldı.
   - WiSARD (University of Washington): test görüntüleri; MIT, telif bildirimi ve lisans metni
     `test-seti/README.md` içinde. Değişiklikler: sentetik sis, yüz bulanıklaştırma, yeniden etiketleme.
   - NumPy (BSD), OpenCV (Apache 2.0), onnxruntime (MIT)
+  - MediaMTX (MIT): yalnız canlı gösterimde yayın sunucusu; repoda bulunmaz

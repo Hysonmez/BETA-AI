@@ -1,11 +1,12 @@
-"""Kamera takılı kartta canlı insan tespiti; sonucu tarayıcıdan izlenir.
+"""Kartta canlı insan tespiti (kamera ya da ağ akışı); sonucu tarayıcıdan izlenir.
 
-Kameradan hep en güncel kare alınır (işlenemeyen kareler atlanır), ham görüntüde tespit yapılır.
+Kaynaktan hep en güncel kare alınır (işlenemeyen kareler atlanır), ham görüntüde tespit yapılır.
 İşaretli son kare http://<adres>:<port>/ adresinde yayımlanır; işlenen her kare --kayit altında,
 her çalıştırma için ayrı bir klasöre yazılır.
 
 Kartta (root ve Edge AI ortamı gerekir):
     sudo bash -c 'source /opt/t3-edgeai-env; python3 src/canli.py'
+    (ağ akışı için: --kaynak rtsp://127.0.0.1:8554/drone)
 """
 import argparse
 import os
