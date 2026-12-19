@@ -174,6 +174,10 @@ def main():
     ap.add_argument("--pencere", type=int, default=10, help="zamansal doğrulama: son kaç kareye bakılır")
     ap.add_argument("--gerekli", type=int, default=6, help="alarm için pencerede en az kaç karede tespit olmalı")
     ap.add_argument("--rgb", action="store_true", help="modele RGB ver (yalnızca deneme için; doğrusu BGR)")
+    ap.add_argument("--yayin-kalite", type=int, default=55,
+                    help="tarayıcıya giden JPEG kalitesi (1-100); zayıf Wi-Fi'da düşürün")
+    ap.add_argument("--yayin-fps", type=float, default=8.0,
+                    help="tarayıcıya saniyede en çok kaç kare gönderilsin (model yine her kareyi işler)")
     args = ap.parse_args()
 
     oturum = oturum_ac(os.path.expanduser(args.model_dizini))
@@ -192,6 +196,7 @@ def main():
     fps = 0.0
     onceki = time.perf_counter()
     son_rapor = onceki
+    son_yayin = 0.0
     hatali_okuma = 0
     try:
         while True:
@@ -217,9 +222,13 @@ def main():
             fps = anlik if fps == 0 else 0.9 * fps + 0.1 * anlik
             onceki = simdi
 
-            ok, jpeg = cv2.imencode(".jpg", ciz(kare, sonuclar, npu_ms, fps, alarm, teyit, args.pencere), [cv2.IMWRITE_JPEG_QUALITY, 80])
-            if ok:
-                yayin.guncelle(jpeg.tobytes())
+            # Tarayici akisi seyreltilir (zayif Wi-Fi icin); tespit ve teyit her karede yapilir.
+            if simdi - son_yayin >= 1.0 / max(args.yayin_fps, 0.1):
+                son_yayin = simdi
+                ok, jpeg = cv2.imencode(".jpg", ciz(kare, sonuclar, npu_ms, fps, alarm, teyit, args.pencere),
+                                        [cv2.IMWRITE_JPEG_QUALITY, args.yayin_kalite])
+                if ok:
+                    yayin.guncelle(jpeg.tobytes())
 
             if simdi - son_rapor >= 2.0:
                 adlar = ", ".join(f"{SINIF_ADLARI[s[0]]} {s[1]:.2f}" for s in sonuclar) or "-"
