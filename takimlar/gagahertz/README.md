@@ -253,24 +253,45 @@ karta geldi. Log-mel, TIDL'li CNN ve karar kartta çalıştı: pencere başına 
 Bu denemede ses karta geçici bir ara betikle verildi; `--stdin` sonradan eklendi ve kartta dosyadan akıtılan sesle denendi.
 
 **Kartta deneme, karta takılı mikrofon (19 Aralık 2026):** karta USB ses kartı (C-Media) ve mikrofon takıldı; ses yukarıdaki
-GStreamer komutuyla alındı, log-mel, TIDL'li CNN ve karar kartta çalıştı, sonuç PC'den web sayfasında izlendi. 5 türün
-kaydı telefon hoparlöründen sırayla çalındı. Pencere başına ~31 ms (TIDL), ses seviyesi ~−30 dBFS (adım 1 sn, eşik 0,5,
-yumuşatma kapalı). Sayılar günlükten (`--gunluk`): günlük yalnız eşiği geçen pencereleri yazar, bu yüzden eşiğin altında
-kalan ve "kuş yok" denen pencereler tabloda yoktur.
+GStreamer komutuyla alındı. Log-mel, TIDL'li CNN ve karar kartta çalıştı, sonuç PC'den web sayfasında izlendi. Modelin
+50 türünden 8'i, test setindeki duyarlılığa göre kolay ve zor türler karışık olacak şekilde önceden seçildi. Her türün
+YouTube kaydı hoparlörden 20–45 sn çalındı, aralarda ~10–20 sn sessizlik bırakıldı. Ayarlar: adım 1 sn, eşik 0,5,
+yumuşatma kapalı. Sayımlar kartın her pencere için verdiği sonuçtan yapıldı: web sayfasının `/durum` yanıtı saniyede iki
+kez okundu, böylece "kuş yok" ve eşiğin altında kalan pencereler de sayıldı. Bir türün bölümü, ses seviyesinin sessizlik
+sınırını (−60 dBFS) aştığı tüm pencerelerdir; sesin başladığı ve bittiği geçiş pencereleri de buna dahildir.
 
-| Çalınan tür | Kartın kararı | Eşiği geçen pencere | Doğru tür | En yüksek olasılık |
-| --- | --- | ---: | ---: | ---: |
-| Kukumav | Kukumav; 4 pencere Kamışbülbülü | 11 | 7 | %95 |
-| Kamışbülbülü | Kamışbülbülü | 8 | 8 | %94 |
-| Büyük baştankara | Büyük baştankara | 50 | 50 | %99 |
-| Kızılgerdan | Kızılgerdan | 24 | 24 | %99,9 |
-| İspinoz | İspinoz | 22 | 22 | %99,8 |
+| Çalınan tür | Kaynak (YouTube) | Pencere | İlk sırada doğru tür | Doğru tür, eşik ≥ 0,5 | Yanlış tür, eşik ≥ 0,5 | En yüksek olasılık | Test seti duyarlılığı |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| İbibik | [Mehmet ÜNLÜ](https://www.youtube.com/watch?v=XY9ceVllE1M) | 45 | 40 | 38 | 0 | %99,7 | 0,60 |
+| Saka | [Petrushevski YT](https://www.youtube.com/watch?v=HbrL3Sokv70) | 45 | 43 | 40 | 0 | %95,4 | 0,90 |
+| Öter ardıç | [My Birding Year](https://www.youtube.com/watch?v=i4zZNlIQEb0) | 43 | 27 | 16 | 0 | %95,2 | 0,88 |
+| Arıkuşu | [Animal Sounds](https://www.youtube.com/watch?v=0SSN_HZXzRg) | 39 | 37 | 36 | 0 | %99,8 | 0,70 |
+| Çitkuşu | [My Birding Year](https://www.youtube.com/watch?v=3qpcZkjtFLs) | 24 | 13 | 6 | 0 | %85,9 | 0,80 |
+| Alakarga | [Birdfun](https://www.youtube.com/watch?v=bOy5LJsW1qc) | 45 | 21 | 9 | 0 | %85,5 | 0,40 |
+| Karabaş ötleğen | [Sounds Majestic](https://www.youtube.com/watch?v=GKPhFPTyxpI) | 33 | 29 | 22 | 0 | %95,4 | 0,25 |
+| Mavi baştankara | [My Birding Year](https://www.youtube.com/watch?v=xst-N2ooKAw) | 28 | 24 | 20 | 0 | %99,2 | 0,50 |
+| **Toplam** | | **302** | **234 (%77)** | **187 (%62)** | **0** | | |
 
-Beş türün beşi bulundu; eşiği geçen 115 pencerenin 111'i doğru türdü. Tek karışma kukumav kaydı sırasındaki 4 pencerelik
-Kamışbülbülü kararıdır (biri %94, üçü %54–65; `--esik 0.8` ile bunlardan biri kalır). Kayıtta arka planda başka kuş olup
-olmadığı denetlenemedi, ses kaydedilmedi. Kayıtlar arasındaki sessizlikte kart "kuş yok" dedi, yanlış tür yazılmadı. Tek
-tekrardır ve kayıtlar telefondan çalındı: hattın karta takılı mikrofonla uçtan uca çalıştığını gösterir, saha doğruluğu ölçümü
-değildir. Kayıtların hangi sette olduğu (eğitim/test dışı olup olmadığı) bu denemede kontrol edilmedi.
+- **Sonuç:** sekiz türün sekizi bulundu ve eşiği geçen hiçbir pencerede yanlış tür yazılmadı. Model emin olmadığında
+  "belirsiz" ya da "kuş yok" dedi. Öter ardıç kaydının iki kısa bölümünde ilk sırada Büyük baştankara ya da Tarla kirazkuşu,
+  Alakarga'da ise Kukumav ya da Kızılgerdan vardı, ama olasılıklar %50'nin altında kaldı. Çitkuşu kaydı kısıktı
+  (−38…−59 dBFS) ve ötüşler arasında boşluklar vardı; bu pencerelerin çoğunda karar "kuş yok"tu.
+- **Hız:** 302 pencerenin hepsinde TIDL kullanıldı. Pencere başına ortalama 28,7 ms, p95 41 ms (log-mel + CNN).
+- **Sessizlik:** bölümler arasındaki 160 pencerenin hepsi −60 dBFS'in altında kaldı ve "sessiz" sayıldı; bu pencerelerde
+  modelin kararı gösterilmez. Bu yüzden bu deneme, kuşsuz gürültüde yanlış tespit olup olmadığını ölçmez. Onun için aşağıdaki
+  uzun kuşsuz oda denemesine bakın.
+- **Test seti duyarlılığı ile fark:** sütundaki sayılar, o türün test setindeki kliplerinin yüzde kaçında modelin doğru türü
+  ilk sıraya koyduğunu gösterir ([docs/hata-analizi.md](docs/hata-analizi.md)). Karabaş ötleğen ve Mavi baştankara bu
+  denemede test setindekinden belirgin biçimde iyi çıktı. Olası açıklama, YouTube kayıtlarının test setindeki iNaturalist
+  saha kayıtlarından daha temiz ve tek türlü olmasıdır.
+- **Sınırlar:** tek tekrardır ve ses hoparlörden mikrofona verildi. YouTube kayıtlarının modelin eğitim setinde ya da
+  öğretmen modelin (Perch 2.0) eğitim verisinde olup olmadığı doğrulanamadı; bu kanallardaki kayıtlar Xeno-canto'dan alınmış
+  olabilir. Saka videosu büyük olasılıkla kafes kuşu eğitim kaydıdır. Videolar bölümlerin süresi boyunca çalındı, yalnız
+  kuş sesi olan kısımlar seçilmedi. Bu yüzden deneme, hattın karta takılı mikrofonla gerçek zamanlı ve kararlı çalıştığını
+  gösterir; saha doğruluğu ölçümü değildir.
+- **Aynı gün yapılan diğer denemeler:** kaynakları not edilmeden telefondan çalınan 5 türün (Kukumav, Kamışbülbülü, Büyük
+  baştankara, Kızılgerdan, İspinoz) beşi de bulundu. Eşiği geçen 115 pencerenin 111'i doğru türdü; tek karışma, kukumav
+  sırasında 4 pencerede verilen Kamışbülbülü kararıydı.
 
 **Kartta uzun deneme, kuşsuz oda (16 Aralık 2026):** aynı düzenek (`--stdin`, web sayfası) ~20 dk açık kaldı. Oda öncekinden
 gürültülüydü (pencere ortalaması −27 dBFS). Kuş sesi çalınmayan 1218 pencerenin 353'ünde (%29) eşik 0,5 aşıldı ve yanlış tür

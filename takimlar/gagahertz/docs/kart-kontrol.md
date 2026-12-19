@@ -158,7 +158,7 @@ kurulamazsa ya da 4 GB bellek yetmezse "ölçülemedi" ve nedenini yazın.
 - [x] `sudo python3 olcum/calistir.py --takim gagahertz` başarılı; `tidl_kullanildi` = 1, AUC 0,968
 - [x] README (b) ve (c) satırları kart sonuçlarıyla dolduruldu (AUC, top-1, F1, gecikme, hızlandırıcı dökümü)
 - [x] CPU ve TIDL karşılaştırması yapıldı: CPU PC ile, TIDL PC emülasyonuyla aynı (403/403 tahmin)
-- [x] `canli.py` karta takılı mikrofonla denendi (19 Aralık, GStreamer + `--stdin`, TIDL; 5 türün 5'i bulundu, README Canlı demo)
+- [x] `canli.py` karta takılı mikrofonla denendi (19 Aralık, GStreamer + `--stdin`, TIDL; kaynaklı 8 türün 8'i bulundu, eşiği geçen yanlış tür 0; README Canlı demo)
 - [ ] Güç ölçer ile 5 koşul ölçüldü, tablo dolduruldu (ya da "ölçülemedi")
 - [ ] Perch v2 kart CPU gecikmesi ölçüldü ya da "ölçülemedi" yazıldı
 - [x] docs/README.md "Donanım" bölümündeki "doğrulanmadı" notu güncellendi
