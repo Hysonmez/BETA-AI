@@ -1,0 +1,8 @@
+{
+  "calibrated": false,
+  "ticks_per_cm": null,
+  "steps_per_cm": null,
+  "capture_offset_s": null,
+  "thermal_stop_c": null,
+  "stall_timeout_s": null
+}

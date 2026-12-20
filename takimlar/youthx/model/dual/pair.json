@@ -1,0 +1,26 @@
+{
+  "grid": 14,
+  "version": 2,
+  "thresholds": [
+    0.425,
+    0.5
+  ],
+  "train": 351,
+  "augmentation": 480,
+  "positives": [
+    99,
+    87,
+    91,
+    0
+  ],
+  "prior_weights": [
+    0.6,
+    0.35
+  ],
+  "channels": [
+    "hole",
+    "spray",
+    "ink",
+    "occlusion"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "scan_cm": 2.0,
+  "overlap": 0.5,
+  "margin": 0.8,
+  "max_speed_cm_s": 16.0,
+  "accel_cm_s2": 12,
+  "brake_cm_s2": 80,
+  "stop_delay_s": 0.06,
+  "max_frame_age_s": 0.20,
+  "watchdog_s": 0.30,
+  "start_frames": 4,
+  "threshold": 0.55
+}

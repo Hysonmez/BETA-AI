@@ -1,0 +1,2 @@
+# Gemstone referans ortamında NumPy sağlanır. Örnek veri PGM biçimindedir.
+# PNG/JPEG veriyle çalışacaksanız değerlendirme ortamına Pillow ekleyin.
