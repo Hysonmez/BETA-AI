@@ -1,0 +1,33 @@
+# edgeai-modelmaker (edgeai-tensorlab r11.0) yapılandırması: YOLOX-nano-lite, VisDrone insan alt kümesi.
+# Çalıştırma (edgeai-modelmaker klasöründe): ./run_modelmaker.sh AM67A <bu dosyanın yolu>
+# Yollar visdrone_coco_donustur.py çıktısına göre düzenlenmeli (mutlak yol önerilir).
+common:
+    target_module: 'vision'
+    task_type: 'detection'
+    target_device: 'AM67A'
+    run_name: '{date-time}/{model_name}'
+
+dataset:
+    enable: True
+    dataset_name: visdrone_person
+    max_num_files: 40000               # 3x2 parçalama ile ~35 bin eğitim parçası
+    input_data_path: ["/home/KULLANICI/veri/visdrone_person/train/images",
+                      "/home/KULLANICI/veri/visdrone_person/val/images"]
+    input_annotation_path: ["/home/KULLANICI/veri/visdrone_person/train/annotations/instances.json",
+                            "/home/KULLANICI/veri/visdrone_person/val/annotations/instances.json"]
+
+training:
+    enable: True
+    model_name: 'yolox_nano_lite'      # COCO ön eğitimli ağırlıktan başlar (TI model zoo)
+    training_epochs: 30                 # süre azsa 15
+    batch_size: 16                      # 8 GB VRAM için 16; bellek yetmezse 8
+    learning_rate: 0.002
+    num_gpus: 1                         # GPU yoksa 0 (çok yavaş)
+
+compilation:
+    enable: True
+    tensor_bits: 8
+    calibration_frames: 25
+    calibration_iterations: 10
+    detection_threshold: 0.05           # mAP ölçümü için düşük eşik; canlı uygulama kendi eşiğini (0.3) uygular
+    detection_top_k: 200
