@@ -59,7 +59,7 @@ Tek ısınma çalıştırmasının ardından 10 farklı örnekte yalnızca model
 
 ### O1 üzerinde resmî ölçüm
 
-`olcum/calistir.py` ile alınacak ölçüm bekleniyor.
+O1 canlı çıkarım ölçümleri docs/o1_live/ dizininde belgelenmiştir. Resmî olcum/calistir.py benchmark testi henüz tamamlanmamıştır.
 
 ## Demo videosu
 
