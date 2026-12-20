@@ -1,0 +1,1 @@
+# Referans ortam dışında ek sistem paketi gerekmemektedir.
