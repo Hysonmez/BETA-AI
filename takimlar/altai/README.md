@@ -99,9 +99,9 @@ Kendi kartımızda, `degerlendir.sh`'in çalıştırdığı `src/degerlendir.py`
 
 ## Demo videosu
 
-[YouTube bağlantısı (liste dışı): EKLENECEK]
+https://www.youtube.com/shorts/zubU-JgbdUE
 
-Videoda kart, C920 kamera ve monitör aynı kadrededir. Kamera, eğitim ve test setinde bulunmayan gerçek bir çatlaklı duvar boyunca gezdirilir; çatlaklar ekranda canlı olarak işaretlenir, uzunluk/genişlik ve FPS gösterilir, ekranda modelin C7x/MMA (TIDL) üzerinde çalıştığı yazar. Çekim kesintisiz ve kurgusuzdur.
+Videoda kart, C920 kamera ve monitör aynı karededir. Kamera, eğitim ve test setinde bulunmayan gerçek bir çatlaklı duvar boyunca gezdirilir; çatlaklar ekranda canlı olarak işaretlenir, uzunluk/genişlik ve FPS gösterilir, ekranda modelin C7x/MMA (TIDL) üzerinde çalıştığı yazar. Çekim kesintisiz ve kurgusuzdur.
 
 ## Bu yarışmadaki katkı
 
@@ -115,15 +115,15 @@ Proje bu yarışma için sıfırdan geliştirilmiştir. Bu yarışma süresinde 
 
 ## Kullanılan yapay zekâ araçları
 
-- **Claude (Anthropic):** Proje boyunca yoğun olarak kullanıldı. Şartnamenin ve referans reponun incelenmesi; proje fikrinin tartışılması; eğitim not defterinin (`training/catlak_egitim.ipynb`), `training/coco_maske.py`, `training/tidl_derle.py` ve kart kodunun (`src/`) yazılması; TIDL derleme, kamera ve C7x sorunlarının teşhisi; bu README'nin taslağı Claude ile yapıldı.
-- **Takımın yaptıkları:** Proje ve yöntem kararları, fotoğrafların çekilmesi ve etiketlenmesi, Colab'da eğitimin yürütülmesi, TIDL derlemesinin yapılması, tüm kodun kartta çalıştırılıp test edilmesi, ölçümler ve demo çekimi. Tablodaki bütün sayılar takımın kendi kartında ve kendi eğitiminde ölçülmüştür.
+- **Claude (Anthropic):** Proje boyunca kullanıldı. eğitim not defterinin (`training/catlak_egitim.ipynb`), `training/coco_maske.py`, `training/tidl_derle.py` ve kart kodunun (`src/`) yazılması; TIDL derleme, kamera ve C7x sorunlarının teşhisi; bu README'nin taslağı Claude ile yapıldı.
+- **Takımın yaptıkları:** Proje fikri ve yöntem kararları, fotoğrafların çekilmesi ve etiketlenmesi, Colab'da eğitimin yürütülmesi, TIDL derlemesinin yapılması, tüm kodun kartta çalıştırılıp test edilmesi, ölçümler ve demo çekimi. Tablodaki bütün sayılar takımın kendi kartında ve kendi eğitiminde ölçülmüştür.
 
 ## Takım ve lisans
 
 - **Takım:** ALTAI
 - **Takım Kaptanı:** hasanclkk
 - **Üyeler:** hasanclkk, taha-coban, iremcakmk
-- **Danışman:** [var / yok]
+- **Danışman:** yok
 - **Lisans:** Bu repodaki çalışmalar referans repodaki lisans koşullarına tabidir; [LICENSE](LICENSE) dosyasına bakın.
 - **Üçüncü taraf model, veri seti ve kütüphaneler:**
   - *Concrete Crack Segmentation Dataset*, Ç. F. Özgenel, Mendeley Data, 2019, DOI: [10.17632/jwsn7tfbrp.1](https://doi.org/10.17632/jwsn7tfbrp.1), CC BY 4.0. İlgili yayın: Özgenel, Ç.F., Gönenç Sorguç, A. "Performance Comparison of Pretrained Convolutional Neural Networks on Crack Detection in Buildings", ISARC 2018.

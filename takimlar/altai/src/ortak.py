@@ -29,6 +29,27 @@ def onisleme(bgr: np.ndarray, hizli: bool = False) -> np.ndarray:
     return np.ascontiguousarray(rgb.transpose(2, 0, 1)[None], dtype=np.float32)
 
 
+def c7x_hazir_mi(bekle_sn: float = 60.0) -> bool:
+    """Her uzak çekirdeğin (C7x ×2, R5F) TIDL haberleşme kanalını (rpmsg_chrdev ...-1.13) açmasını bekler.
+    Kart yeni açıldığında ya da bir C7x açılışta takıldığında kanal eksik kalır ve TIDL 'IPC init failed' verir."""
+    import time
+    kok = Path("/sys/bus/rpmsg/devices")
+    if not kok.is_dir():
+        return True                      # kart dışı ortam (ör. derleme bilgisayarı)
+    bitis = time.time() + bekle_sn
+    while True:
+        adlar = [p.name for p in kok.iterdir()]
+        sanal = {a.split(".")[0] for a in adlar if ".rpmsg_ctrl." in a}
+        hazir = {a.split(".")[0] for a in adlar if a.endswith(".rpmsg_chrdev.-1.13")}
+        if sanal and sanal <= hazir:
+            return True
+        if time.time() > bitis:
+            print(f"UYARI: Hızlandırıcı haberleşme kanalı eksik: {sorted(sanal - hazir)}. "
+                  "Kartı yeniden başlatın (sudo reboot).", file=sys.stderr)
+            return False
+        time.sleep(2)
+
+
 def oturum_ac(model: str, artifacts: str, cekirdek: int | None = None, zorla_cpu: bool = False):
     """TIDL hızlandırıcısıyla oturum açar; olmazsa CPU'ya düşer ve bunu açıkça söyler.
     Döner: (oturum, giriş_adı, 'TIDL' | 'CPU')"""
@@ -40,17 +61,24 @@ def oturum_ac(model: str, artifacts: str, cekirdek: int | None = None, zorla_cpu
     so = ort.SessionOptions()
     so.log_severity_level = 3
     so.intra_op_num_threads = os.cpu_count() or 4
+    s, neden = None, ""
     if not zorla_cpu and "TIDLExecutionProvider" in saglayicilar and derlenmis:
-        sec = {"artifacts_folder": str(art.resolve()), "debug_level": 0}
-        if cekirdek is not None:
-            sec["core_number"] = int(cekirdek)
-        s = ort.InferenceSession(model, providers=["TIDLExecutionProvider", "CPUExecutionProvider"],
-                                 provider_options=[sec, {}], sess_options=so)
-        tur = "TIDL"
-    else:
-        neden = ("zorla_cpu" if zorla_cpu else
-                 "TIDLExecutionProvider yok" if "TIDLExecutionProvider" not in saglayicilar else
-                 f"derlenmiş dosya yok: {art}")
+        if c7x_hazir_mi():
+            sec = {"artifacts_folder": str(art.resolve()), "debug_level": 0}
+            if cekirdek is not None:
+                sec["core_number"] = int(cekirdek)
+            try:
+                s = ort.InferenceSession(model, providers=["TIDLExecutionProvider", "CPUExecutionProvider"],
+                                         provider_options=[sec, {}], sess_options=so)
+                tur = "TIDL"
+            except Exception as h:
+                neden = f"TIDL oturumu açılamadı ({str(h)[:120]}); kartı yeniden başlatmak çoğunlukla çözer"
+        else:
+            neden = "C7x haberleşme kanalı hazır değil"
+    if s is None:
+        neden = neden or ("zorla_cpu" if zorla_cpu else
+                          "TIDLExecutionProvider yok" if "TIDLExecutionProvider" not in saglayicilar else
+                          f"derlenmiş dosya yok: {art}")
         print(f"UYARI: Hızlandırıcı KULLANILMIYOR ({neden}); CPU ile çalışılıyor.", file=sys.stderr)
         s = ort.InferenceSession(model, providers=["CPUExecutionProvider"], sess_options=so)
         tur = "CPU"
