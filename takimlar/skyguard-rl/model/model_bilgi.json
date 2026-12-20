@@ -1,0 +1,33 @@
+{
+  "onnx": "skyguard_yolov8n_kesik.onnx",
+  "giris_boyutu": 640,
+  "siniflar": [
+    "drone",
+    "bird"
+  ],
+  "mimari": "YOLOv8n (Ultralytics), tespit başlığı öncesinden kesilmiş",
+  "kesik_katman_turleri": [
+    "Add",
+    "Concat",
+    "Conv",
+    "MaxPool",
+    "Mul",
+    "Resize",
+    "Sigmoid",
+    "Slice"
+  ],
+  "cikti_kutu": [
+    "/model.22/cv2.0/cv2.0.2/Conv_output_0",
+    "/model.22/cv2.1/cv2.1.2/Conv_output_0",
+    "/model.22/cv2.2/cv2.2.2/Conv_output_0"
+  ],
+  "cikti_sinif": [
+    "/model.22/cv3.0/cv3.0.2/Conv_output_0",
+    "/model.22/cv3.1/cv3.1.2/Conv_output_0",
+    "/model.22/cv3.2/cv3.2.2/Conv_output_0"
+  ],
+  "tidl_tensor_bits": 8,
+  "tidl_kalibrasyon_kare": 40,
+  "tidl_alt_grafik": 1,
+  "tidl_tools_surumu": "11_00_00_00"
+}

@@ -1,0 +1,6 @@
+*.pyc
+.work/
+__pycache__/
+arayuz/kayitlar/
+arayuz/yuklenen/
+cikti/

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SkyGuard-RL saha gözlem aracı</title>
+<link rel="stylesheet" href="/statik/arayuz.css">
+</head>
+<body>
+<header class="ust">
+  <h1><i class="isaret" aria-hidden="true"></i>SkyGuard-RL <span class="alt">İHA ve kuş gözlemi</span></h1>
+  <span class="kart">T3 GEMSTONE O1</span>
+  <p class="durum-satiri" id="durumSatiri" aria-live="polite">Bağlanıyor</p>
+</header>
+
+<main class="sayfa">
+  <section class="sol">
+    <figure class="pafta" id="pafta">
+      <canvas class="cetvel ust-cetvel" id="cetvelUst" aria-hidden="true"></canvas>
+      <canvas class="cetvel sol-cetvel" id="cetvelSol" aria-hidden="true"></canvas>
+      <div class="cerceve" id="cerceve">
+        <img id="onizleme" alt="Seçili videonun ilk karesi" hidden>
+        <img id="video" alt="İşlenmiş görüntü: kutular, iz numaraları ve hareket gerekçeleri">
+        <div class="bos" id="bos">
+          <p class="bos-baslik">Kaynak seçilmedi</p>
+          <p>Aşağıdan bir kamera, kartta kayıtlı bir video ya da bilgisayarınızdan bir video seçin.</p>
+        </div>
+        <span id="onizlemeNot" hidden>Önizleme</span>
+        <i class="kose k1"></i><i class="kose k2"></i><i class="kose k3"></i><i class="kose k4"></i>
+      </div>
+      <figcaption class="antet">
+        <table>
+          <tr><th>Kaynak</th><td id="antKaynak">yok</td><th>Boyut</th><td id="antBoyut">–</td></tr>
+          <tr><th>Çıkarım</th><td id="antSaglayici">–</td><th>Kare</th><td id="antKare">–</td></tr>
+          <tr><th>Durum</th><td id="antDurum">bekliyor</td><th>Tarih</th><td id="antTarih">–</td></tr>
+        </table>
+      </figcaption>
+    </figure>
+
+    <div class="kontroller">
+      <section class="blok kaynak" aria-labelledby="bKaynak">
+        <h2 id="bKaynak">Kaynak</h2>
+        <div class="sekmeler" role="tablist">
+          <button role="tab" aria-selected="true" data-sekme="ornek">Kart</button>
+          <button role="tab" aria-selected="false" data-sekme="kamera">Kamera</button>
+          <button role="tab" aria-selected="false" data-sekme="yukle">Video yükle</button>
+        </div>
+        <div class="sekme" data-panel="ornek">
+          <select id="ornekSec" aria-label="Kartta kayıtlı video"></select>
+          <label class="kutucuk"><input type="checkbox" id="dongu"> Başa sararak tekrarla</label>
+          <button class="eylem" id="ornekBaslat">Oynat</button>
+        </div>
+        <div class="sekme" data-panel="kamera" hidden>
+          <select id="kameraSec" aria-label="Kamera"></select>
+          <p class="not" id="kameraNot"></p>
+          <button class="eylem" id="kameraBaslat">Kamerayı aç</button>
+        </div>
+        <div class="sekme" data-panel="yukle" hidden>
+          <label class="secim">Dosya seç<input type="file" id="dosya" accept=".mp4,.avi,.mov,video/mp4,video/x-msvideo,video/quicktime"></label><span id="dosyaAdi"></span>
+          <div class="ilerleme" id="ilerleme" hidden><span id="ilerlemeCubuk"></span></div>
+          <p class="not" id="yukleNot">MP4, AVI veya MOV · En fazla 2 GB</p>
+          <button class="eylem" id="yukleBaslat">Yükle ve oynat</button>
+        </div>
+        <button class="ikincil" id="durdur">Durdur</button>
+      </section>
+
+      <section class="blok ayarlar" aria-labelledby="bAyar">
+        <h2 id="bAyar">Ayarlar</h2>
+        <label class="kaydirici">Güven eşiği <output id="esikDeger">0,35</output>
+          <input type="range" id="esik" min="0.05" max="0.95" step="0.05" value="0.35"></label>
+        <label class="kutucuk"><input type="checkbox" id="takip" checked> Takip ve hareket analizi</label>
+        <label class="kutucuk"><input type="checkbox" id="hizli"> Tüm kareleri işle</label>
+        <p class="not">Açıkken video tespit hızında ilerler. Kapalıyken video zamanına yetişmek için kare atlanabilir.</p>
+      </section>
+
+      <section class="blok kayit" aria-labelledby="bKayit">
+        <h2 id="bKayit">Kayıt</h2>
+        <button class="eylem" id="kayitDugme" aria-pressed="false">Kaydı başlat</button>
+        <p class="not" id="kayitNot">İşlenmiş video ve iz tablosu (CSV) kaydedilir.</p>
+        <ul class="dosyalar" id="kayitListe"></ul>
+      </section>
+    </div>
+  </section>
+
+  <aside class="sag">
+    <section class="blok" aria-labelledby="bOlcum">
+      <h2 id="bOlcum">Ölçüm</h2>
+      <div class="degerler">
+        <div>İşleme hızı<strong id="oFps">–</strong>kare/sn</div>
+        <div>Gecikme<strong id="oTop">–</strong>ms</div>
+        <div>Etkin iz<strong id="oIz">0</strong></div>
+      </div>
+      <table class="okuma">
+        <tr><th>Kaynak hızı</th><td id="oKfps">–</td><td>kare/sn</td></tr>
+        <tr><th>Atlanan kare</th><td id="oAtla">–</td><td></td></tr>
+        <tr class="ince"><th>ön işleme</th><td id="oOn">–</td><td>ms</td></tr>
+        <tr class="ince"><th>model</th><td id="oModel">–</td><td>ms</td></tr>
+        <tr class="ince"><th>son işleme</th><td id="oSon">–</td><td>ms</td></tr>
+        <tr class="ince"><th>takip</th><td id="oTakip">–</td><td>ms</td></tr>
+        <tr><th>Çıkarım birimi</th><td id="oSag" colspan="2">–</td></tr>
+        <tr><th>Tarayıcıya yayın</th><td id="oYayin">–</td><td id="oYayinB">kare/sn</td></tr>
+      </table>
+      <p class="not uyari-not" id="tidlNot" hidden></p>
+    </section>
+
+    <section class="blok" aria-labelledby="bIz">
+      <h2 id="bIz">İzler<span class="lejant"><i></i> İHA <i></i> Kuş</span></h2>
+      <table class="liste">
+        <colgroup><col class="c-no"><col class="c-sinif"><col class="c-olas"><col class="c-sure"><col></colgroup>
+        <thead><tr><th>No</th><th>Sınıf</th><th class="say">Güven</th><th class="say">Süre</th><th>Hareket</th></tr></thead>
+        <tbody id="izTablo"><tr class="yok"><td colspan="5">Etkin iz yok</td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="blok" aria-labelledby="bOlay">
+      <h2 id="bOlay">Olay günlüğü</h2>
+      <ol class="gunluk" id="gunluk"></ol>
+    </section>
+
+  </aside>
+  <section class="blok sensorler" aria-labelledby="bSensor">
+      <h2 id="bSensor">Sensörler</h2>
+      <div class="grafikler">
+      <h3>Hareket sensörü (IMU)</h3>
+      <select id="imuTur" aria-label="Hareket ölçümü" hidden></select>
+      <canvas class="grafik" id="imuGrafik" height="120" aria-label="IMU eksenleri"></canvas>
+      <p class="not" id="imuNot"></p>
+      <h3>Sıcaklık, son 5 dakika</h3>
+      <canvas class="grafik" id="isiGrafik" height="110" aria-label="Sıcaklık geçmişi"></canvas>
+      </div>
+      <div>
+      <h3>Isı, nem ve fan</h3>
+      <table class="okuma" id="isiTablo"></table>
+      </div>
+      <div>
+      <h3>Yük</h3>
+      <table class="okuma cubuklu" id="yukTablo"></table>
+      <p class="not" id="hizNot"></p>
+      </div>
+  </section>
+</main>
+<script src="/statik/arayuz.js"></script>
+</body>
+</html>
