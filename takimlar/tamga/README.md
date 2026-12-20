@@ -168,7 +168,7 @@ Proje bu yarışma için geliştirilmiştir.
 
 **Kim ne yaptı:**
 - **dwifk0 (takım kaptanı):** proje kurgusu; değerlendirme betiği (`degerlendir.py`); TIDL derleme ve karma hassasiyet; v4–v6 eğitimleri (Colab); 8 bit aday ölçümleri ve seçim betikleri; kart testleri; iki ölçekli canlı mod; README ve demo.
-- **Buğra Öztürk (danışman):** 2. aşama eğitimi (v2-nano); ek dronsuz veri (AOT kırpımları, AOT sentetik kareler, yakın plan Open Images kuş/uçak eki ve ayrı yakın plan doğrulama seti) ile atıf listeleri; Halmstad video bloğu bölmesinin sahne denetimi; test etiketlerindeki bir karelik kaymanın bulunması ve `.mat` etiket okuyucusu; v5 tarifi; float doğrulama ölçümleri (`ortak2`); kamera akış istemcisi ve kart alıcısının ilk sürümü; seçim kurallarının önerilmesi ve her adımda bağımsız kontrolü.
+- **Danışman:** 2. aşama eğitimi (v2-nano); ek dronsuz veri (AOT kırpımları, AOT sentetik kareler, yakın plan Open Images kuş/uçak eki ve ayrı yakın plan doğrulama seti) ile atıf listeleri; Halmstad video bloğu bölmesinin sahne denetimi; test etiketlerindeki bir karelik kaymanın bulunması ve `.mat` etiket okuyucusu; v5 tarifi; float doğrulama ölçümleri (`ortak2`); kamera akış istemcisi ve kart alıcısının ilk sürümü; seçim kurallarının önerilmesi ve her adımda bağımsız kontrolü.
 
 ## Kullanılan yapay zekâ araçları
 
