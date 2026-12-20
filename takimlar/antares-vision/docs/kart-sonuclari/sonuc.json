@@ -1,0 +1,26 @@
+{
+  "metrik_adi": "mAP@0.5",
+  "metrik_degeri": 0.6463,
+  "fps": 0.54,
+  "gecikme_ort_ms": 1857.08,
+  "gecikme_p95_ms": 2584.24,
+  "ornek_sayisi": 50,
+  "ek_metrikler": {
+    "precision": 0.6935,
+    "recall": 0.6582,
+    "iyilestirmeli_map50": 0.6805,
+    "iyilestirmeli_precision": 0.6733,
+    "iyilestirmeli_recall": 0.6939,
+    "iyilestirmeli_fps": 0.36,
+    "iyilestirmeli_gecikme_ort_ms": 2758.42,
+    "iyilestirmeli_gecikme_p95_ms": 4302.7,
+    "birlesim_map50": 0.6434,
+    "birlesim_precision": 0.6507,
+    "birlesim_recall": 0.6939,
+    "birlesim_fps": 0.41,
+    "birlesim_gecikme_ort_ms": 2435.92,
+    "birlesim_gecikme_p95_ms": 4276.88,
+    "etiketli_goruntu": 50,
+    "iyilestirme_uygulanan_goruntu": 36
+  }
+}
