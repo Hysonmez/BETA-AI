@@ -135,7 +135,7 @@ Claude (Anthropic): kod yazımı (eğitim, dışa aktarma, kart üzerindeki uygu
 
 ## Takım ve lisans
 
-- **Takım:** ATMOSFER
+- **Takım:** ATMOSPHERE AIR TO AIR
 - **Takım Kaptanı:** miraacyagmur
 - **Üyeler:** miraacyagmur
 - **Danışman:** yok
