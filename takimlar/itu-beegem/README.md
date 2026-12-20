@@ -3,9 +3,9 @@
 Bu uygulama, kameradan gelen görüntüde 19 Türk İşaret Dili kelimesini ve "işaret yok" durumunu gerçek zamanlı olarak tanır. Tüm işlem zinciri, kart üzerinde (C7x hızlandırıcıları, VPAC ve A53) çalışan üç modelle uçta gerçekleştirilir.
 
 - 19 kelime ve "işaret yok"; zaman modelini kendimiz eğittik.
-- Doğruluk: kayıtları eğitimde hiç olmayan üç kişide 0,838, test setinin tamamında (380 video) 0,850.
-- Hız: değerlendirmede 19 FPS, canlı kamerada 14–15 FPS; iskelet ve el modelleri iki C7x'te eşzamanlı çalışır.
-- Modellerin C7x'te çalışması yalnız CPU'ya göre yaklaşık 72 kat hızlıdır.
+- Doğruluk: kayıtları eğitimde hiç olmayan üç kişide 0,829, test setinin tamamında (380 video) 0,842.
+- Hız: değerlendirmede 26 FPS, canlı kamerada 14–15 FPS; iskelet modeli iki karede bir çalışır, iskelet ve el modelleri iki C7x'te eşzamanlıdır.
+- Modellerin C7x'te çalışması yalnız CPU'ya göre yaklaşık 72 kat hızlıdır (iskelet her karede çalışırken ölçüldü).
 - Kurulumdan sonra internet bağlantısı gerekmez.
 
 ## Problem ve kullanım senaryosu
@@ -97,12 +97,13 @@ bunları yalnız sensöre model yüklenirken ister).
   | Zaman modeli (43 düğümün 42'si; son katman A53'te) | C7x_1 |
   | Kişi seçimi, nokta normalizasyonu, kırpma ağırlık matrisleri, karar | A53 (numpy) |
 
-  İskelet ve el modelleri iki C7x çekirdeğinde eşzamanlı çalışır: kare t'nin iskeleti hesaplanırken kare t−1'in
+  İskelet modeli iki karede bir çalışır (`--iskelet-her 2`, varsayılan); aradaki karede iskelet bir öncekinin
+  aynısıdır, eller her karede işlenir ve zaman modeli yine 15 FPS görür. İskelet ve el modelleri iki C7x çekirdeğinde eşzamanlı çalışır: kare t'nin iskeleti hesaplanırken kare t−1'in
   elleri işlenir. El kırpması önceki karenin el noktalarından kurulur (takip), el kaybolunca iskeletten
   (`--el-bulucu iskelet_takip`).
 - **Avuç bulucu (canlıda açık):** canlı kamerada MediaPipe avuç bulucu (16 bit, C7x_2) da çalışır
   (`--el-bulucu iskelet_takip_avuc`, `canli_tani.py` varsayılanı): takip kaybolunca eli görüntüden yeniden bulur ve
-  canlı kullanımda işimize yarıyor. Kayıtlı test setinde doğruluğu artırmadığı (0,847'ye karşı 0,850) ve kareyi
+  canlı kullanımda işimize yarıyor. Kayıtlı test setinde doğruluğu artırmadığı (iskelet her karede çalışırken 0,847'ye karşı 0,850) ve kareyi
   yavaşlattığı (17,0 FPS, p95 115 ms) için değerlendirmede (`degerlendir.sh`) kapalıdır.
 - **Hazır model kullanıldıysa:** TI YOLOX-s-pose-ti-lite (TI edgeai-modelzoo; BSD-3-Clause / Apache 2.0) ve MediaPipe Hands ve palm detection (Google; Apache 2.0). Lisanslar ve yapılan değişiklikler "Takım ve lisans" bölümünde.
 
@@ -112,38 +113,44 @@ bunları yalnız sensöre model yüklenirken ister).
 
 | | Değer |
 |---|---|
-| Doğruluk (top-1), 380 video | 0,850 (makro F1 0,888) |
+| Doğruluk (top-1), 380 video | 0,842 (makro F1 0,884) |
 | Kelime videoları | 278/309 |
-| "İşaret yok" videoları | 45/71 |
-| Kayıtları eğitimde hiç olmayan üç kişi (kisi2–4) | 280/334 = 0,838 (kelime 243/271, işaret yok 37/63) |
-| FPS | 19,1 |
-| Gecikme ortalama / p95 (ms) | 52 / 60 |
+| "İşaret yok" videoları | 42/71 |
+| Kayıtları eğitimde hiç olmayan üç kişi (kisi2–4) | 277/334 = 0,829 (kelime 243/271, işaret yok 34/63) |
+| FPS | 25,7 |
+| Gecikme ortalama / p95 (ms) | 38 / 58 |
 
 | Kişi | Doğruluk | Kelime | İşaret yok |
 |---|---|---|---|
 | kisi1 (eğitimde başka klipleri var) | 43/46 | 35/38 | 8/8 |
-| kisi2 | 90/105 | 72/85 | 18/20 |
-| kisi3 | 79/93 | 70/73 | 9/20 |
-| kisi4 | 111/136 | 101/113 | 10/23 |
+| kisi2 | 92/105 | 74/85 | 18/20 |
+| kisi3 | 78/93 | 70/73 | 8/20 |
+| kisi4 | 107/136 | 99/113 | 8/23 |
 
 **AUTSL test bölümü.** Eğitimde kullanılmayan 200 video (19 kelime ve "işaret yok", sınıf başına 10); model sürümleri
 ve `--yok-kayma` değerleri bu videolarda da karşılaştırıldı. Aynı zaman modeli ve aynı değerlendirme ayarıyla, kartta
-`olcum/calistir.py` ile: doğruluk **0,955** (191/200), 16,8 FPS, gecikme 57 / 60 ms. AUTSL lisansı yeniden dağıtıma
+`kart_tani.py` ile: doğruluk **0,965** (193/200). AUTSL lisansı yeniden dağıtıma
 izin vermediği için videolar repoda değildir; liste `training/test_klipleri.csv`, indirme
 `training/test_klipleri_indir.py`. Bu set eğitim verisiyle aynı koşullarda çekildiği için kendi kayıtlarımızdaki
 sonuçtan yüksektir.
 
-**Bilinen zayıflık:** Kelime olmayan hareketlerde (özellikle el yüze doğru giderken) model bazı kişilerde yanlışlıkla kelime üretebilmektedir ("işaret yok" 45/71; kisi3 9/20, kisi4 10/23). En zayıf kelimeler `tamam` (0,59) ve `yardim` (0,61).
+**Bilinen zayıflık:** Kelime olmayan hareketlerde (özellikle el yüze doğru giderken) model bazı kişilerde yanlışlıkla kelime üretebilmektedir ("işaret yok" 42/71; kisi3 8/20, kisi4 8/23). En zayıf kelimeler `tamam` (0,59) ve `yardim` (0,67).
+
+İskelet her karede çalıştırılırsa (`--iskelet-her 1`) aynı 380 videoda doğruluk 0,850, hız 19,1 FPS, gecikme 52 / 60 ms
+ölçülmüştür; teslimde hız için iki karede bir seçilmiştir.
 
 Canlı kamerada işlenen kare hızı yaklaşık 14–15 FPS'tir (hedef 15 FPS).
 
-Hızlandırıcılı ve yalnız CPU karşılaştırması (kartta, aynı 20 video, `kart_tani.py` ve `kart_tani.py --cpu`): iskelet,
+Hızlandırıcılı ve yalnız CPU karşılaştırması (iskelet her karede; kartta, aynı 20 video, `kart_tani.py` ve `kart_tani.py --cpu`): iskelet,
 el ve zaman modelleri A53 üzerinde float çalışırken (el kırpması yine C7x_1'de) modeller kare başına 3,7 s sürer
 (0,3 FPS); C7x ile 52 ms'ye (19 FPS) düşer, yaklaşık 72 kat hızlanma. Doğruluk ikisinde de 18/20'dir.
 
 ## Demo videosu
 
 https://youtu.be/ADcSDvUH6bo
+
+Videonun sonuç ekranındaki sayılar iskelet modeli her karede çalışırken ölçülmüştür; güncel ölçümler yukarıdaki
+"Sonuçlar" bölümündedir.
 
 ## Bu yarışmadaki katkı
 
