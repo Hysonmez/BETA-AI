@@ -1,0 +1,4 @@
+edgeai-tidl-tools 11_00_06_00, SOC=am67a, 8 bit, meta_arch_type=6
+kalibrasyon: 25 resim x 25 tekrar, kaynak /home/neuacena/veri_rf/train
+esik 0.05, nms 0.65, top_k 500, keep_top_k 200, bas_16bit 1
+on isleme: BGR, 0-255, oranli 640, sag/alt 114 dolgu, NCHW float32
