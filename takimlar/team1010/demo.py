@@ -108,10 +108,15 @@ def yaz(yol, kaynak, sabit, sakli, *, trend, mesajlar):
                         o.rh if o else "", "", "", "", "", ""])
 
 
-def demo(k: Okuyucu, paket, hizli=False, cikti=None):
+def demo(k: Okuyucu, paket, hizli=False, cikti=None, panel=False):
     canli = isinstance(k, Hdc2010)
     baslik = f"KAYIP PENCERE  |  {k.kaynak}  |  {k.kart}"
     gecmis = deque(maxlen=60)
+    ekran = None
+    if panel:
+        from src.panel import Panel
+        ekran = Panel(k.kaynak, k.kart, buyuk, hata_metni)
+    goster = ekran.yedek if ekran else ekrana
 
     def oku():
         if not canli and not hizli:
@@ -126,9 +131,9 @@ def demo(k: Okuyucu, paket, hizli=False, cikti=None):
             girdiyi_temizle()
         gecmis.append(o)
         hazir = len(gecmis) == 60
-        if not hizli:
-            ekrana(baslik, f"{saat(o.saniye, canli)}  |  {o.temp:.2f} °C  |  ÖLÇÜM %RH",
-                   buyuk(o.rh), f"Geçmiş: {len(gecmis)}/60 • 1 Hz",
+        if not hizli and not (ekran and ekran.hazirlik(gecmis, saat(o.saniye, canli), canli, cizgi)):
+            goster(baslik, f"{saat(o.saniye, canli)}  |  {o.temp:.2f} °C  |  ÖLÇÜM %RH",
+                   f"{o.rh:.2f} %RH" if panel else buyuk(o.rh), f"Geçmiş: {len(gecmis)}/60 • 1 Hz",
                    "HAZIR • 30 s kontrollü gizleme için yalnız ENTER" if hazir and canli
                    else "Sıcaklık ve bağıl nem toplanıyor.")
         if hazir and (not canli or enter()):
@@ -143,15 +148,17 @@ def demo(k: Okuyucu, paket, hizli=False, cikti=None):
     sabit = [
         f"t: {saat(s.t, canli)}  |  SON ÖLÇÜM {s.son:.4f} %RH  •  {o.temp:.2f} °C",
         f"t+30: {saat(s.t + 30, canli)}  |  SABİT TAHMİN {s.rh30:.4f} %RH",
-        buyuk(s.rh30),
+        # Panelin metin yedeğinde aynı tahmini beş satırda tekrar etme.
+        *([] if panel else [buyuk(s.rh30)]),
         f"Deneysel aralık {alt:.3f} – {ust:.3f}   |   +30 trend {trend:.4f} %RH",
         *("UYARI • " + u for u in mesajlar),
     ]
     sakli = {}
     try:
         for h in range(1, 31):
-            if not hizli or h == 1:
-                ekrana(baslik, "KONTROLLÜ GİZLEME  |  Sonraki okumalar karşılaştırma için saklı",
+            if (not hizli or h == 1) and not (ekran and ekran.gizleme(
+                    s, trend, mesajlar, h, saat(s.t, canli), saat(s.t + 30, canli))):
+                goster(baslik, "KONTROLLÜ GİZLEME  |  Sonraki okumalar karşılaştırma için saklı",
                        *sabit, f"Kalan: {31-h:02} s  |  +{h:02} s TAHMİN {s.deger(s.t+h):.4f} %RH",
                        "Ölçümler ve üç mutlak hata süre sonunda açılacak.")
             gercek = oku()
@@ -170,6 +177,17 @@ def demo(k: Okuyucu, paket, hizli=False, cikti=None):
         zaman.append(f"Okuma aralığı {k.en_kisa:.3f}–{k.en_uzun:.3f} s"
                      f"  |  En büyük saat sapması {k.en_buyuk_sapma*1000:.1f} ms")
     tur = "YAPAY" if isinstance(k, YapayTest) else "GERÇEK"
+    if ekran:
+        hatalar = (model_hata, son_hata, abs(trend - gercek.rh))
+        grafikler = [
+            f"1–30 s   Ortak ölçek {en_az:.3f} – {en_cok:.3f} %RH",
+            f"{tur:<8}" + cizgi(olculen, en_az, en_cok),
+            "TAHMİN  " + cizgi(s.egri, en_az, en_cok),
+        ]
+        if not ekran.sonuc(s, trend, mesajlar, gercek.rh, hatalar, tur, grafikler,
+                           zaman, saat(s.t + 30, canli)):
+            ekran.kisa_sonuc(sabit, gercek.rh, hatalar, tur, zaman)
+        return s, sakli
     ekrana(baslik, "KONTROLLÜ GİZLEME BİTTİ • 30 karşılaştırma değeri açıldı", *sabit,
            f"+30 {tur} ({k.kaynak})  {gercek.rh:.4f} %RH",
            f"Mutlak hata (puan) • MODEL {hata_metni(model_hata)}  |  SON {hata_metni(son_hata)}"
@@ -188,6 +206,7 @@ def main():
     grup.add_argument("--dosya", type=Path, help="90 ardışık satır: saniye,temp,rh")
     grup.add_argument("--yapay-test", action="store_true", help="Sadece küçük işlev testi")
     p.add_argument("--hizli", action="store_true", help="Dosyada/testte saniye bekleme")
+    p.add_argument("--panel", action="store_true", help="İsteğe bağlı renkli terminal görünümü")
     p.add_argument("--cikti", type=Path, help="İsteğe bağlı yeni CSV; depo dışına yazın")
     a = p.parse_args()
     if a.canli and a.hizli:
@@ -200,17 +219,17 @@ def main():
         paket = paket_oku()
         if a.dosya:
             with a.dosya.open(encoding="utf-8", newline="") as f:
-                demo(Dosya(f), paket, a.hizli, a.cikti)
+                demo(Dosya(f), paket, a.hizli, a.cikti, panel=a.panel)
         elif a.canli:
             k = Hdc2010()
             if not sys.stdin.isatty() or not sys.stdout.isatty():
                 raise OSError("Canlı gösterim için etkileşimli bir terminal gerekli.")
-            demo(k, paket, cikti=a.cikti)
+            demo(k, paket, cikti=a.cikti, panel=a.panel)
             # Ekran kaydı sürerken kabuk isteminde hesap adı görünmesin.
             print("Sonuç ekranda. Çıkmak için Enter.", flush=True)
             sys.stdin.readline()
         else:
-            demo(YapayTest(), paket, a.hizli, a.cikti)
+            demo(YapayTest(), paket, a.hizli, a.cikti, panel=a.panel)
     except (OSError, ValueError, EOFError, csv.Error) as hata:
         p.exit(1, f"HATA • BİLİNMİYOR: {hata}\nGeçerli karşılaştırma yok. Kaynak değiştirilmedi.\n")
 

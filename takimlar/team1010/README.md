@@ -15,7 +15,8 @@ Gelecek 30 saniyenin her biri için ayrı bir nem tahmini üretir.
   **BİLİNMİYOR** yazar. Veri geri geldiği anda **ÖLÇÜM** gösterilir.
   Bir sonraki tahmin için 60 yeni ve ardışık gerçek okuma gerekir. Geçersiz
   değer, izin veya saat hatasında izleme durur.
-- **Kontrollü gizleme (`demo.py --canli`):** Sensör çalışmaya devam eder.
+- **Kontrollü gizleme (`demo.py --canli`, isteğe bağlı `--panel`):**
+  Sensör çalışmaya devam eder.
   Kart, üç yöntemin tahminlerini yeni okumaları almadan önce sabitler.
   Sonraki 30 okumayı modelden gizler ve süre sonunda tahminleri ölçümle
   karşılaştırır. Gerçek bir okuma hatasında demo durur.
@@ -54,15 +55,41 @@ python3 -B takimlar/team1010/kart.py --prova
 
 # Hazır test kümesini ayrı çalıştırın. Yalnız yetkili ortamda:
 sudo python3 olcum/calistir.py --takim team1010 --cikti "$HOME/team1010-juri-$(date +%s%N)"
+```
 
-# Etkileşimli gösterim
+### Canlı gösterim
+
+Ön kontrolde 10/10 okuma beklenir. Kimlik, ölçek veya zaman hatasında
+canlı çalışmayı durdurun. Gösterim için aşağıdaki komutlardan **birini** seçin.
+
+**Klasik görünüm** (varsayılan):
+
+```bash
 python3 -B takimlar/team1010/demo.py --canli
 ```
 
-Ön kontrolde 10/10 okuma beklenir. Kimlik, ölçek veya zaman hatasında
-canlı çalışmayı durdurun. Demo sırasında **60/60** ve **HAZIR** göründükten
-sonra bir kez Enter'a basın. 30 saniye sonra ölçüm ve üç mutlak hata açılır.
+**Aday panel** (yerelde sınandı, gerçek O1 provası bekliyor):
+
+```bash
+python3 -B takimlar/team1010/demo.py --canli --panel
+```
+
+İki görünümde de **60/60** ve **HAZIR** göründükten sonra bir kez Enter'a
+basın. Beklerken son 60 okuma güncellenir. Enter'dan sonra kart tahminleri
+bir kez sabitler. Sonraki 30 saniyenin ölçümleri süre sonunda açılır.
 İkinci Enter sonuç ekranını kapatır.
+
+- Gizleme sırasında panelin solunda **son ölçüm**, sağında **+30 saniye
+  için sabit tahmin** büyük rakamlarla gösterilir. Süre bitince solda
+  **gerçek ölçüm** açılır. Sağdaki tahmin değişmez.
+- Üç hata çubuğu aynı pencerenin en büyük mutlak hatasına göre ölçeklenir.
+  Aynı görünen hataların çubukları eşit uzunluktadır. En düşük hatalar
+  ekrandaki hassasiyetle ayırt edilemiyorsa panel **Ayrışmıyor** yazar.
+- Panel için UTF-8 destekli, en az 80 sütun ve 24 satırlık bir terminal
+  kullanın. `NO_COLOR=1` renkleri kapatır. Küçük ekranda, sıcaklık eksiye
+  düştüğünde veya uyarılar sığmadığında ilgili ekran kısa metinle gösterilir.
+  Çok dar terminallerde satırlar kayabilir. Uyarılar korunur.
+  `DOSYA OYNATMA` ve `YAPAY TEST` çevrimdışı kaynaklardır.
 
 Gerçek okuma kaybını izlemek için ayrı komut:
 `python3 -B takimlar/team1010/kart.py --izle`.
@@ -147,8 +174,11 @@ ve aynı geçmişe dayanan iki basit yöntemle karşılaştırmayı kapsar.
 - **OpenCode (OpenAI GPT-6.3 Astra):** Kaynak inceleme, Python ve Bash
   geliştirme, eğitim, test, yetkili O1 terminalinde ölçüm, sonuç doğrulama
   ve Türkçe belge hazırlama. Beş alt ajan salt okunur inceleme yaptı.
+  Aday panel için yerel kod incelemesi, ekran düzeltmeleri, ek birim
+  testleri ve kayıtlı O1 verileriyle karşılaştırma yapıldı.
 - **ChatGPT/Codex:** Değerlendirme, sonuç kontrolü, Türkçe belgeler ve
-  düzenek şemasının hazırlanmasına destek verdi.
+  düzenek şemasının hazırlanmasına destek verdi. Panelin ilk kodu ve
+  yedi testi Codex çalışma alanından alınan yamayla geldi.
 
 Karttaki çıkarım sırasında asistan veya çevrimiçi hizmet gerekmez.
 

@@ -5,18 +5,30 @@
 Yalnız yetkili O1 oturumunda ve kayıt izniyle çalışın. Bildirimler, hesap
 bilgileri, komut geçmişi ve bağlantı adresleri görünmesin. Sonuç satırları
 ve uyarılar aynı ekranda okunabilsin. Demo zaten açıksa yeniden başlatmayın.
-Boş terminalde, karttaki proje kökünden başlatma komutu:
+Boş terminalde, karttaki proje kökünden **yalnız bir komut** seçin:
 
-```bash
-python3 -B takimlar/team1010/demo.py --canli
-```
+- Klasik görünüm: `python3 -B takimlar/team1010/demo.py --canli`
+- Aday panel: `python3 -B takimlar/team1010/demo.py --canli --panel`
+
+Panelin gerçek O1 provası henüz yapılmadı. Paneli kullanmadan önce UTF-8
+karakterleri, renkleri ve satırların sığıp sığmadığını kontrol edin.
+120 × 30 terminal, uzun uyarılara daha fazla yer bırakır. Gerektiğinde
+`NO_COLOR=1` ile renkleri kapatabilirsiniz. Yer yetmezse o kare kısa metne
+döner. Kaynak, uyarılar ve hatalar okunamıyorsa çekime başlamayın.
 
 Kayıttan önce 60 ardışık gerçek okuma biriksin. `CANLI`, `O1`, `HDC2010`,
 `60/60` ve `HAZIR` birlikte görünsün, saat ilerlesin. `DOSYA OYNATMA` ve
 `YAPAY TEST` yalnız prova içindir. Enter anını önceden belirleyin. Eğriye
 veya sonuca göre pencere seçmeyin.
 
-## Tek çekim metni (hedef 65–75 saniye)
+**Ekranı okuma:** Panelde gizleme sırasında soldaki büyük sayı son ölçüm,
+sağdaki büyük sayı +30 saniye için sabit tahmindir. Sonuçta solda gerçek
+ölçüm, sağda aynı sabit tahmin görünür. Klasik görünümde büyük sayı
+Enter'dan önce ölçümü, Enter'dan sonra sabit tahmini gösterir.
+Her iki görünümde de `SON ÖLÇÜM`, `SABİT TAHMİN` ve sonuç açılınca
+`+30 GERÇEK` etiketlerini izleyin.
+
+## İki görünüm için tek çekim metni (hedef 65–75 saniye)
 
 **0. saniye · HAZIR ekranında kaydı başlatın.**
 
@@ -27,9 +39,8 @@ kaybını canlandıracağız.”
 **12–15. saniye · Bir kez Enter'a basın. 30 saniyelik geri sayımda anlatın:**
 
 “Sensör çalışmaya devam ediyor. Yeni ölçümleri modelden gizliyoruz.
-Ekrandaki büyük sayı, kartın otuz saniye sonrası için hesapladığı nem
-tahmini. Bu değer artık sabit. Birazdan modelin, son ölçümün ve doğrusal
-trendin hatalarını karşılaştıracağız.
+Kart, otuz saniye sonraki nem tahminini şimdiden sabitledi. Birazdan
+modelin, son ölçümün ve doğrusal trendin hatalarını karşılaştıracağız.
 
 Test günlerini eğitimden ayırdık. Paylaştığımız 480 örnek, 1.920 pencerenin
 her dördüncüsünden geliyor. Şu anda ise kartın canlı ölçümlerini kullanıyoruz.”
@@ -40,16 +51,17 @@ Tüm uyarıları ekranda tutun.
 
 **Yaklaşık 42–45. saniye · `KONTROLLÜ GİZLEME BİTTİ` yazısını bekleyin.**
 
-`+30 GERÇEK` satırını ve hemen altındaki üç mutlak hatayı ekrandan okuyun.
-Boşlukları yalnız o anda gördüğünüz değerlerle doldurun:
+`+30 GERÇEK` değerini ve üç mutlak hatayı ekrandan okuyun. Panelde
+yöntemlerin **Mutlak hata** sütununu, klasik veya kısa metin görünümünde
+**Mutlak hata** satırını kullanın. Boşlukları o anki değerlerle doldurun:
 
 “Otuzuncu saniyede bağıl nem yüzde … olarak ölçüldü. Mutlak hatalar yüzde
 puan olarak şöyle: model …, son ölçüm …, doğrusal trend …”
 
 Üç hatayı o anda karşılaştırın. Tek yöntem öndeyse “Bu pencerede
 ölçüme en yakın sonucu … verdi.” deyin. En küçük hatalar eşit görünüyorsa
-yöntemlerin adlarını söyleyin ve ekrandaki eşitliği belirtin. Gösterilen
-hassasiyet ayırt etmeye yetmiyorsa kazanan açıklamayın.
+yöntemlerin adlarını söyleyin. Panelde `Ayrışmıyor` yazıyorsa veya
+gösterilen hassasiyet ayırt etmeye yetmiyorsa kazanan açıklamayın.
 
 **65–75. saniye · Sonuç ekrandayken son cümle:** “Bu sonuç yalnızca
 izlediğimiz otuz saniye için geçerli.”
