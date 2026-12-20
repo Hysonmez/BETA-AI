@@ -131,6 +131,8 @@ def main():
     ap.add_argument("--cpu", action="store_true")
     ap.add_argument("--dongu", action="store_true", help="video bitince başa sar")
     ap.add_argument("--kaynak-hizinda", action="store_true", help="video dosyasını kendi kare hızında oynat")
+    ap.add_argument("--gercek-zamanli", action="store_true",
+                    help="video dosyasını kamera gibi oynat: işlem yetişmezse aradaki kareleri atla")
     a = ap.parse_args()
 
     if a.hedef and not a.kutu:
@@ -149,18 +151,25 @@ def main():
     birim = "C7x/TIDL" if dedektor.tidl else "CPU"
     print(f"yayın: http://<kart-ip>:{a.port}/  | dedektör: {birim}", flush=True)
 
-    kare_araligi = 1.0 / (cap.get(cv2.CAP_PROP_FPS) or 30.0) if a.kaynak_hizinda else 0.0
+    kaynak_fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
+    kare_araligi = 1.0 / kaynak_fps if a.kaynak_hizinda or a.gercek_zamanli else 0.0
     yazici, tk, modul = None, None, None
     j, kurtarma, durum, sureler = 0, 0, "HEDEF ARANIYOR", []
     n, pencere = -1, {"sol": False, "acik": True}              # n: videodaki kare sırası
-    son_kare = 0.0
+    son_kare, baslangic = 0.0, None
     try:
         while True:
+            if a.gercek_zamanli and isinstance(kaynak, str):   # kamera gibi: geride kalınan kareler atlanır
+                if baslangic is None:
+                    baslangic = time.time()
+                hedef_n = int((time.time() - baslangic) * kaynak_fps)
+                while n + 1 < hedef_n and cap.grab():
+                    n += 1
             ok, kare = cap.read()
             if not ok:
                 if a.dongu and isinstance(kaynak, str):
                     cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
-                    tk, n = None, -1
+                    tk, n, baslangic = None, -1, None
                     continue
                 break
             n += 1
