@@ -3,10 +3,10 @@
 USB mikrofonla sürekli dinleyen, 0,96 saniyelik ses pencerelerini kart üzerindeki C7x/MMA hızlandırıcısında çalışan
 bir CNN ile "drone / arka plan" olarak sınıflandıran ve drone duyduğunda alarm veren, tamamen çevrimdışı bir sistem.
 
-> **Durum (20 Aralık, ara sürüm):** iki aşamalı model (kamuya açık veri + kendi iki cihazlı salon kayıtlarımız)
-> eğitildi, TIDL'ye derlendi ve PC'de TIDL emülasyonuyla doğrulandı. Kart henüz elimizde değil: kart üzerindeki
-> ölçümler (gecikme, FPS, TIDL hızlanması), düzenek fotoğrafı ve demo videosu 20 Aralık'ta eklenecek. Kısa teknik
-> rapor: [docs/teknik_rapor.md](docs/teknik_rapor.md).
+> **Durum (20 Aralık):** kurulu model `stage2b_01` (iki aşama: kamuya açık veri + kendi iki cihazlı salon
+> kayıtlarımız), TIDL'ye derlendi, PC'de TIDL emülasyonuyla ve **kartta canlı** çalıştırıldı (tamamen TIDL C7x,
+> karar başına ~30 ms, 0 xrun). 20 Aralık'ta denenen 3. aşama (oda arka planları) test setinde gerilediği için
+> kurulmadı (bkz. "Sonuçlar"). Kısa teknik rapor: [docs/teknik_rapor.md](docs/teknik_rapor.md).
 
 ## Problem ve kullanım senaryosu
 
@@ -24,10 +24,12 @@ Kapsam (dürüst): sistem radarın yerini almaz; ucuz, dağıtılabilir bir erke
 ## Donanım düzeneği
 
 - **Kart:** T3-GEM-O1 (TI AM67A; 4× Cortex-A53, 2× C7x DSP + MMA).
-- **Mikrofon:** kart üzerindeki demo için DJI kablosuz mikrofonun USB alıcısı (USB Audio Class, ALSA ile
-  tak-çalıştır; verici üzerinde gürültü engelleme **kapalı**, kazanç sabit). Kendi veri kayıtlarımız aynı anda iki
-  cihazla alındı: bu DJI kablosuz mikrofon ve iPhone 14 Pro (Sesli Notlar, Kayıpsız, Mono, "Kaydı İyileştir"
-  kapalı). Amaç modelin belirli bir mikrofona bağlı olmaması (aşağıda "Mikrofondan bağımsızlık").
+- **Mikrofon:** demo mikrofonu Hollyland Lark M2 (USB-C alıcı, tek verici; gürültü engelleme **kapalı** = sabit
+  mavi LED, kazanç sabit; USB Audio Class, ALSA ile tak-çalıştır). Her zaman açık gürültü bastırması olan bir
+  mikrofon (K9) drone'un sabit uğultusunu silebileceği için kullanılmadı. Drone kayıtlarımız aynı anda iki cihazla
+  alındı: DJI kablosuz mikrofon (gürültü engelleme kapalı) ve iPhone 14 Pro (Sesli Notlar, Kayıpsız, Mono, "Kaydı
+  İyileştir" kapalı); **model Lark mikrofonunu eğitimde hiç duymadı.** Amaç modelin belirli bir mikrofona bağlı
+  olmaması (aşağıda "Mikrofondan bağımsızlık").
 - **Alarm çıkışı:** 40 pinli başlıktaki GPIO'ya bağlı LED/buzzer (pin numarası kart testlerinden sonra yazılacak) ve
   ekranda canlı gösterge.
 
@@ -145,10 +147,10 @@ Not: elle yapılan denemelerde `sudo python3 ...` kullanmayın; ortam değişken
 
 ## Sonuçlar
 
-Model `kn-20261219194702-s1234-a2` (2. aşama, `stage2b_01`). Kart henüz elimizde olmadığı için aşağıdaki doğruluk
-sayıları PC'de ölçüldü (INT8 için TI'nin TIDL host emülasyonu); kart üzerindeki gecikme/FPS/TIDL hızlanması
-`training/kart_kontrol.sh` ile ölçülüp buraya yazılacak. Eşik yalnızca doğrulama kümesinde seçildi (`src/esik.json`,
-t_on 0,617, t_off 0,370); test setinde ayarlanmadı. **Bu bir ara sürümdür; sayılar kartla güncellenecek.**
+Model `kn-20261219194702-s1234-a2` (2. aşama, `stage2b_01`). Doğruluk sayıları PC'de ölçüldü (INT8 için TI'nin
+TIDL host emülasyonu); kart üzerindeki canlı ölçümler aşağıda ("Kartta canlı test"). Eşik yalnızca doğrulama
+kümesinde seçildi (`src/esik.json`, t_on 0,617, t_off 0,370, alarm kuralı 4 kararın 3'ü + histerezis); test setinde
+ayarlanmadı.
 
 **Metrik seçimi.** Başlık metriği pencere düzeyinde drone sınıfı F1'dir (`f1_drone_0p96s_pencere`): bir uyarı
 sensöründe hem kaçan drone (duyarlılık) hem boş yere alarm (kesinlik) önemlidir ve test seti dengeli olduğundan
@@ -165,7 +167,7 @@ pozitif oranını (YP) ayrıca veriyoruz; sürekli kliplerde olay düzeyi tespit
 | Yalnızca ITU ARIS (yayımlanmış temel çalışmayla karşılaştırma için) | F1 0,977, YP %0 |
 | Olay tespiti (3 sürekli ITU klibi) | 3/3, yanlış alarm 0, ortalama tespit gecikmesi 1,36 s |
 | TIDL etkin / yapılandırma uyumu | evet / evet (`TIDLExecutionProvider`) |
-| FPS, gecikme ortalama / p95 (kart) | kart gelince ölçülecek (PC emülasyonu süreleri anlamlı değil) |
+| Kartta canlı (Lark M2, 7 dk) | tamamen TIDL C7x; karar başına ~30 ms; saniyede 4 karar (0,25 s adım); 0 xrun |
 
 **Kaynağa ve cihaza göre, üç model** (aynı 490 pencere; hücre: F1 / duyarlılık / YP). `full_02` = yalnızca kamuya
 açık veri (FP32, t_on 0,659); `stage2_02` = ilk 2. aşama denemesi (INT8); `stage2b_01` = kurulu model (INT8):
@@ -204,14 +206,51 @@ açık veri (FP32, t_on 0,659); `stage2_02` = ilk 2. aşama denemesi (INT8); `st
 neden: eğitimdeki tek kendi-mikrofon arka planı sessiz kapalı salon; gerçek açık hava arka planı bu mikrofonlarla
 hiç görülmedi (gürültü karıştırma bunu yalnızca kısmen telafi ediyor). Doğrulama kümesinde kendi mikrofonlarımızla
 açık hava arka planı olmadığı için bu hata doğrulamada görünmüyor; eşiği test setine bakarak değiştirmedik ve tek
-bir yapılandırma denedik. Sonraki adım (3. aşama): test mekânından farklı yerlerde, drone kapalı arka plan
-kayıtları (cihaz başına ayrı kaynak; bir mekân yalnızca doğrulama, bir mekân yalnızca test). Makalelerin
+bir yapılandırma denedik. 3. aşama (oda arka planları, aşağıda) denendi ama test setinde gerilediği için
+kurulmadı; asıl ihtiyaç farklı mekânlarda, demo mikrofonuyla, drone kapalı ve drone açık kayıtlar. Makalelerin
 bildirdiği dengeli doğruluk (ITU ARIS %99,2, DJI Flip 0,917) farklı değerlendirme kurulumlarıyla elde edildi;
 doğrudan karşılaştırılamaz.
 
+**Kartta canlı test (20.12.2026, kurulu model, Lark M2, 7 dk, `src/canli.py`).** Çıkarım tamamen TIDL üzerinde
+(`TIDLExecutionProvider`), karar başına ~30 ms, 7 dakikada 0 xrun (ses kaybı yok). Gerçek DJI Mini 5 Pro uçuşu
+hemen algılandı (p 0,99–1,00). Fan ve saç kurutma makinesinde alarm yoktu; telefondan çalınan drone sesine tepki
+zayıftı. **Ancak gerçekten sessiz bir odada ilk 60 saniyede zamanın ~%80'inde yanlış alarm** görüldü. Aynı gün aynı
+odada üç cihazla (DJI, iPhone, Lark; Lark dizüstü bilgisayarda kaydedildi) alınan 17 dakikalık drone'suz kayıtta ise
+aynı model sessiz odada **hiç** alarm vermedi (üç cihazda %0), fan ve saç kurutmada verdi (aşağıdaki tablo). Yani
+kartta görülen sessiz oda alarmı bu kayıtlarla yeniden üretilemedi; olası neden kartın yakalama zinciri (Lark
+alıcısının kartta giriş seviyesi veya kart kaynaklı elektriksel gürültü; Lark kaydında yalnızca bu cihazda görülen
+sabit tonlar var). Bu doğrulanmadı ve çözülmedi: açık bir sınırlılıktır.
+
+**3. aşama denemesi (20.12.2026, kurulmadı).** Aynı 17 dakikalık oda oturumu (üç cihaz aynı anda, drone yok;
+cihaz başına sessiz oda + kart ve dizüstü açık 5,0 dk, fan 4,1 dk, saç kurutma 2,4 dk, dizüstü hoparlöründen çalınan
+sokak/motosiklet/yağmur/kuş sesi 4,4 dk; konuşma 5,7 s atıldı) cihaz başına ayrı arka plan kaynağı (`oda_dji`,
+`oda_iphone`, `oda_lark`; hoparlör bölümü `oda_replay_*`, yalnızca eğitim) olarak eklendi; `stage2b_01`'den aynı
+tarifle (yığının %68'i kamuya açık veri, öğrenme oranı 1e-4, erken durdurma, Freq-MixStyle, cihaz artırması)
+eğitildi. Doğrulama: her cihazda aynı anlar — bir sessiz oda bloğu (60 s), bir fan bloğu (1,2 m, 80 s), bir saç
+kurutma bloğu (50 s). Eşik yine yalnızca geniş doğrulamada seçildi (t_on 0,670; DJI Flip belirledi). Hücreler:
+test seti F1 / duyarlılık / YP (FP32, aynı 490 pencere); oda: gerçek alarm kuralıyla alarmda geçen süre
+(DJI / iPhone / Lark).
+
+| | stage2b_01 (kurulu) | stage3_01 (denendi) |
+|---|---|---|
+| Test seti, tümü | 0,835 / 0,821 / %14 | 0,803 / 0,754 / %12 |
+| ITU ARIS | 0,977 / 0,956 / %0 | 0,977 / 0,956 / %0 |
+| DJI Flip | 0,763 / 0,725 / %18 | 0,742 / 0,700 / %19 |
+| Açık hava, DJI mikrofon | 0,720 / 0,771 / %37 | 0,562 / 0,514 / %31 |
+| Açık hava, iPhone | 0,754 / 0,743 / %23 | 0,700 / 0,600 / %11 |
+| Oda doğrulama: sessiz oda | %0 / %0 / %0 | %0 / %0 / %0 |
+| Oda doğrulama: fan 1,2 m | %82 / %14 / %73 | %0 / %0 / %0 |
+| Oda doğrulama: saç kurutma | %81 / %0 / %0 | %0 / %0 / %0 |
+
+Oda yanlış alarmları kayboldu; ancak oda doğrulama blokları eğitim bloklarıyla aynı oturumdan ve aynı fandan
+geldiği için bu iyimser bir sonuçtur. Tamamen ayrı tutulan test setinde açık hava drone duyarlılığı 0,76'dan
+0,56'ya düştü (başlık F1 −3,2 puan). Önceden belirlenen kurala göre (test tablosunda anlamlı düşüş varsa kurma)
+`stage2b_01` kurulu kaldı.
+
 **Sınırlılıklar:** tek drone modeli (DJI Mini 5 Pro); kendi eğitim verimiz yalnızca kapalı salonda (yankılı, yakın
 alan); açık hava testi kısa (tek oturum, 15,6 dk) ve iki cihaz aynı anları kaydetti; açık havada yüksek yanlış alarm;
-uzak menzil yalnızca 6 s. Hukuki not: kapalı alandaki uçuşlar SHT-İHA 2026 Madde 2(2)(b) kapsamında yapıldı.
+uzak menzil yalnızca 6 s; demo mikrofonu Lark M2 ile hiç drone kaydımız yok ve kartta sessiz odada yanlış alarm
+görüldü (yukarıda). Hukuki not: kapalı alandaki uçuşlar SHT-İHA 2026 Madde 2(2)(b) kapsamında yapıldı.
 
 ## Demo videosu
 
@@ -249,3 +288,5 @@ Tüm kararlar ve sonuçlar takım tarafından gözden geçirilmiştir.
     için, yalnızca etiketlemede), ffmpeg (yalnızca PC'de kayıt dosyalarını çözmek için). Kart üzerinde bunlardan
     yalnızca NumPy ve TI'nin ONNX Runtime'ı kullanılır.
   - Kendi kayıtlarımız (18.12.2026, DJI Mini 5 Pro; DJI kablosuz mikrofon + iPhone 14 Pro) — MIT.
+  - Kendi oda kaydımız (20.12.2026, drone yok; DJI kablosuz mikrofon + iPhone 14 Pro + Hollyland Lark M2) — MIT;
+    yalnızca kurulmayan 3. aşama denemesinde kullanıldı.

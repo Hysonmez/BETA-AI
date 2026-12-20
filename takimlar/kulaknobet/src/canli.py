@@ -176,8 +176,24 @@ class Gpio:
             pass
 
 
+def internet_var() -> bool:
+    """True if the kernel has a default route (IPv4 or IPv6). Cheap: reads /proc, sends nothing."""
+    try:
+        for satir in Path("/proc/net/route").read_text().splitlines()[1:]:
+            alan = satir.split()
+            if len(alan) > 2 and alan[1] == "00000000":
+                return True
+        for satir in Path("/proc/net/ipv6_route").read_text().splitlines():
+            alan = satir.split()
+            if alan and alan[0] == "0" * 32 and alan[1] == "00" and alan[-1] != "lo":
+                return True
+    except OSError:
+        pass
+    return False
+
+
 def ekran(p: float, aktif: bool, ayar: dict, saglayici: str, gec_ms: float, fps: float, kayip: int,
-          sure_s: float, alarm_sayisi: int, renk: bool) -> str:
+          sure_s: float, alarm_sayisi: int, renk: bool, cihaz: str = "", net: bool = False) -> str:
     dolu = int(round(p * 40))
     esik = int(round(ayar["t_on"] * 40))
     bar = "".join("|" if i == esik else ("#" if i < dolu else ".") for i in range(41))
@@ -188,8 +204,11 @@ def ekran(p: float, aktif: bool, ayar: dict, saglayici: str, gec_ms: float, fps:
         prov = (YESIL if tidl else KIRMIZI) + ("TIDL C7x" if tidl else "CPU (TIDL YOK!)") + SIFIRLA
     else:
         prov = "TIDL C7x" if tidl else "CPU (TIDL YOK!)"
+    ag = "INTERNET VAR" if net else "Internet yok"
+    if renk:
+        ag = (SARI if net else YESIL) + ag + SIFIRLA
     return (f"\r{sure_s:7.1f}s [{bar}] p={p:4.2f} {durum} {prov} {gec_ms:5.1f} ms {fps:4.1f}/s "
-            f"alarm:{alarm_sayisi} xrun:{kayip} ses kaydedilmiyor ")
+            f"alarm:{alarm_sayisi} xrun:{kayip} {cihaz} {ag} | Ses kaydedilmiyor ")
 
 
 def main() -> int:
@@ -232,6 +251,9 @@ def main() -> int:
     son_aktif, alarm_sayisi, gecikmeler, zamanlar = False, 0, [], []
     olay_f = open(a.olay_log, "a", encoding="utf-8") if a.olay_log else None
     renk = sys.stdout.isatty() and not a.renksiz
+    kaynak_adi = a.dosya.name if a.dosya else cihaz
+    net, net_t = internet_var(), time.monotonic()
+    print(f"[canli] internet: {'VAR' if net else 'yok'} | audio stays in a {TAMPON_S:.0f} s RAM buffer, never saved")
     try:
         while True:
             simdi = time.monotonic()
@@ -268,8 +290,10 @@ def main() -> int:
                 if not renk:
                     print(f"\n[canli] {t_ev:7.2f} s {'ALARM ON' if aktif else 'alarm off'}")
                 son_aktif = aktif
+            if time.monotonic() - net_t > 2.0:
+                net, net_t = internet_var(), time.monotonic()
             sys.stdout.write(ekran(p, aktif, ayar, cik.saglayici, gecikmeler[-1], fps, yak.kayip,
-                                   time.monotonic() - t_bas, alarm_sayisi, renk))
+                                   time.monotonic() - t_bas, alarm_sayisi, renk, kaynak_adi, net))
             sys.stdout.flush()
     except KeyboardInterrupt:
         pass

@@ -20,3 +20,8 @@ the repo):
    labelled drone as a test-only tail (`test_after_s` in labels.json, honoured by `manifest_yap.py`);
    `arka_manifest.py <dir> <out> --test <place> [--val <place>]` turns drone-off background recordings
    (`arka-<place>-<device>.*`) into per-device own-mic negatives split by place.
+8. 20 Dec room session (drone OFF; dji + iphone + Lark M2 recorded at once; used only by the stage-3 trial, which was
+   NOT installed): `oda20.py skor|ciz|kes` — stage2b scores + VAD per device, aligned spectrograms, clips on fixed
+   30 s slots of the DJI clock (same moments in the same split on every device); segments (quiet / fan / dryer /
+   replay, train/val) in `segments_oda_20261220.json`, set from level + spectrogram. `oda_olc.py <run>...` — window
+   FPR and time in alarm (deployed k-of-n rule) per device and block (measurement only).

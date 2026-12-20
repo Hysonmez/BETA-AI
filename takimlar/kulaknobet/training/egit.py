@@ -42,7 +42,7 @@ KENDI_MIC_KAYNAKLARI = {"own", "own_bg", "own_rerecord", "hall_a"}
 SADECE_TEST_KAYNAKLARI = {"hall_b"}
 # 18 Dec two-device sessions: source = <place>_<device>, e.g. icsalon_iphone / icsalon_dji (one source per device, so
 # --kaynak-denge balances per source AND per device). acikhava_* (outdoor) is test-only, never training/threshold.
-KENDI_MIC_ONEKLERI = ("icsalon_", "arka_")     # arka_<device>: stage-3 drone-off backgrounds (own mics)
+KENDI_MIC_ONEKLERI = ("icsalon_", "arka_", "oda_")   # arka_/oda_<device>: stage-3 drone-off backgrounds (own mics)
 SADECE_TEST_ONEKLERI = ("acikhava",)
 
 
