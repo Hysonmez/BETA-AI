@@ -6,7 +6,7 @@ köşe noktaları seyrek optik akışla (Lucas-Kanade) izlenir, RANSAC ile dönm
 takipçi izleri bu dönüşümle taşıdıktan sonra eşler. Tespit kutuları maskelenir: hareket eden taşıtlar
 kamera hareketi sanılmasın.
 
-Takımın TıklaTakip projesindeki (aynı yazar) KameraHareketi sınıfından uyarlanmıştır. Küçük gri
+Takım kaptanının önceki bir takip projesindeki (aynı yazar) kamera hareketi sınıfından uyarlanmıştır. Küçük gri
 görüntüde (320 px genişlik) çalışır.
 """
 import cv2

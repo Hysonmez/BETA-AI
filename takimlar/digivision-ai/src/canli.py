@@ -127,7 +127,7 @@ class Kaynak:
         return kare if ok else None
 
 
-SAYFA = '''<!doctype html><meta charset="utf-8"><title>DigiVision AI - T3 Gemstone O1</title>
+SAYFA = '''<!doctype html><meta charset="utf-8"><title>DUP1-DigiVision AI - T3 Gemstone O1</title>
 <body style="margin:0;background:#111;color:#ddd;font:15px/1.45 sans-serif">
 <img src="/video" style="width:100%;display:block">
 <div style="padding:10px 16px">
