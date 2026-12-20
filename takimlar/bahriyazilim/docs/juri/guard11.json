@@ -1,0 +1,49 @@
+{
+  "requests": 182,
+  "retained": 181,
+  "withheld": 1,
+  "clean_reasons": {
+    "archived_velocity": 181,
+    "insufficient_packets": 1
+  },
+  "injections": 2172,
+  "accepted_faults": 0,
+  "by_case": {
+    "empty": {
+      "insufficient_packets": 181
+    },
+    "two_packets": {
+      "insufficient_packets": 181
+    },
+    "duplicate": {
+      "out_of_order": 181
+    },
+    "reversed": {
+      "packet_gap": 181
+    },
+    "nan_velocity": {
+      "invalid_sample": 181
+    },
+    "invalid_gyro": {
+      "invalid_sample": 181
+    },
+    "imu_late": {
+      "imu_skew": 181
+    },
+    "imu_future": {
+      "imu_skew": 181
+    },
+    "late_packet": {
+      "outside_window": 181
+    },
+    "early_finish": {
+      "timing": 181
+    },
+    "stale_finish": {
+      "timing": 181
+    },
+    "model_error": {
+      "model_error": 181
+    }
+  }
+}

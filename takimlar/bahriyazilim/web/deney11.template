@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STABIL 1.1 · Seyir laboratuvarı</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f6;color:#12323e;font:16px/1.52 -apple-system,BlinkMacSystemFont,Arial,sans-serif;font-variant-numeric:tabular-nums}main,header{max-width:1110px;margin:auto;padding:28px 4%}header{display:flex;align-items:center;justify-content:space-between;gap:15px}header b{font-size:20px;letter-spacing:.09em}header span,small,.note{font-size:13px;color:#45616e}header i{font-style:normal;color:#087669}main{padding-top:0}h1{margin:0 0 12px;line-height:1.09;font-size:clamp(30px,4.5vw,48px);letter-spacing:-.045em}h2{font-size:20px;line-height:1.3;margin:0 0 16px}p{margin:6px 0 16px}.hero{padding:clamp(21px,4vw,40px);background:#0f3444;color:#fff;border-radius:20px;position:relative;overflow:hidden}.hero p{max-width:680px;color:#d0e5ec}.hero strong{color:#8fead5}.hero small{color:#a8d9de}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:17px 0}section{min-width:0;background:white;border:1px solid #dbe4e7;border-radius:16px;padding:22px}.bar{padding:9px 0}.bar div{display:flex;justify-content:space-between;gap:8px;font-size:14px}.bar em{display:block;height:9px;background:#90aab5;border-radius:5px;margin-top:6px}.best em{background:#00786c}.best{color:#00786c;font-weight:bold}select,button,input{font:inherit;max-width:100%;accent-color:#00786c}button,select{border:1px solid #bbcfd6;color:#183b49;background:white;border-radius:8px;padding:7px 11px;cursor:pointer}button:hover{background:#e9f5f5}.nav{display:flex;align-items:center;gap:8px;margin:13px 0}.nav input{width:100%;min-width:40px}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px;text-align:right}th,td{padding:8px 6px;border-bottom:1px solid #eaf1f1}td:first-child,th:first-child{text-align:left}tr.pick{background:#ddf5ee;color:#005d52;font-weight:bold}#status{font-weight:650;margin:9px 0}footer{font-size:13px}a{color:#046d66}.note{margin-top:14px}#key{font-size:14px;font-weight:bold}button:disabled{opacity:.42;cursor:default}@media(max-width:800px){.grid{grid-template-columns:100%}section{padding:16px}header{flex-wrap:wrap}header span{font-size:12px}td,th{padding:7px 4px}table{font-size:13px}}
+</style>
+<header><b>BAHRİROTA <i>STABIL</i></b><span>V1.1 &nbsp; / &nbsp; Kayıtlı deney &nbsp; · &nbsp; H2OmniX</span></header>
+<main><div class="hero"><h1>Hangi hız ölçümü saklanmalı?</h1>
+<p>İki yeni seyirde 816 Doppler ölçümünü 182 grup halinde sınadık. Model, 900 ms boyunca alınan paketlerden birini seçti. İlk pakete kıyasla referans hıza göre ortalama hata <strong>%29,88 azaldı.</strong></p>
+<small>104 istekte daha iyi &nbsp; · &nbsp; 39 eşit &nbsp; · &nbsp; 39 daha kötü</small></div>
+<div class="grid"><section><h2>Ortalama yatay hız hatası</h2>
+<small>Düşük değer daha iyi. Tüm yöntemler aynı 182 istekte sınandı.</small><div id="bars"></div>
+<div class="note">En iyi basit kurala göre fark %1,26. Yaklaşık %95 aralık −%5,6 ile +%8,0 arasında. Bu fark kesin üstünlük göstermiyor. Seçilen paketin ortalama yaşı 419 ms.</div></section>
+<section><h2>Kararları tek tek incele</h2>
+<select aria-label="Sonuca göre filtrele" id="filter"><option value="all">Tüm istekler (182)</option><option value="bad">Hatanın arttığı istekler (39)</option><option value="good">Hatanın düştüğü istekler (104)</option><option value="tie">Eşit sonuçlar (39)</option></select>
+<div class="nav"><button id="prev" aria-label="Önceki">‹</button><input id="range" aria-label="İstek numarası" type="range" min="0" value="0" max="181"><button id="next" aria-label="Sonraki">›</button></div>
+<div id="key"></div><table><thead><tr><th>Paket</th><th>An (ms)</th><th>Puan</th><th>Hata</th></tr></thead><tbody id="rows"></tbody></table><div id="status" aria-live="polite"></div>
+<small>Yeşil satır modelin seçimi. En düşük ağ puanı seçilir. Hata yalnızca karar sonrasında referans hızla hesaplanır. Yatay hızlar için m/s varsayıldı.</small></section></div>
+<footer>Bu seçenek sürekli veri kaydı gerektirir. Önceden tetikleme yapan bir cihazda kullanılamaz. Ana GRU zamanlama deneyi ayrı değerlendirilir. İki seyir aynı tekneye aittir. &nbsp; <a href="https://huggingface.co/datasets/matkodu/dmian-dataset">DMIAN veri kaynağı</a></footer>
+</main><script>
+const data=@@PAYLOAD@@;
+const el=id=>document.getElementById(id),fmt=(v,n=5)=>v.toFixed(n).replace('.',',');
+const names={first:'İlk paket',last:'Son paket',quiet:'En az dönme',median:'Medyana en yakın',slow:'En düşük yatay hız',linear:'Doğrusal model',neural:'STABIL kalite ağı'};
+el('bars').innerHTML=Object.entries(names).sort(([a],[b])=>data.methods[b].mean-data.methods[a].mean).map(([k,label])=>'<div class="bar '+(k=='neural'?'best':'')+'"><div><span>'+label+'</span><b>'+fmt(data.methods[k].mean)+'</b></div><em style="width:'+100*data.methods[k].mean/data.methods.first.mean+'%"></em></div>').join('');
+const result=q=>q.err[q.j]===q.err[0]?'tie':q.err[q.j]>q.err[0]?'bad':'good';
+const r=el('range');let list=data.items;
+function show(){const i=+r.value,q=list[i];el('key').textContent='Seyir '+q.trip+' · İstek '+q.n+'  ('+(i+1)+' / '+list.length+')';el('prev').disabled=i===0;el('next').disabled=i===list.length-1;
+el('rows').innerHTML=q.t.map((t,k)=>'<tr class="'+(k===q.j?'pick':'')+'"><td>'+(k+1)+(k===q.j?' ✓':'')+'</td><td>'+t+'</td><td>'+fmt(q.score[k],3)+'</td><td>'+fmt(q.err[k])+'</td></tr>').join('');
+el('status').textContent=({good:'Hata azaldı',bad:'Hata arttı',tie:'Hata değişmedi'})[result(q)]+' · '+fmt(q.err[0])+' → '+fmt(q.err[q.j]);}
+el('filter').onchange=e=>{list=data.items.filter(q=>e.target.value==='all'||result(q)===e.target.value);r.max=list.length-1;r.value=0;show()};el('prev').onclick=()=>{r.stepDown();show()};el('next').onclick=()=>{r.stepUp();show()};r.oninput=show;show()
+</script></html>

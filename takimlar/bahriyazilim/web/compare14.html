@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bahrirota STABIL · Ölçüm kararları</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#102b43;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{width:min(1080px,93%);margin:auto}header{background:#09263d;color:#fff;padding:27px 0 29px}header p{color:#c5dce9;max-width:820px;margin:5px 0 0}h1{font-size:clamp(26px,4.6vw,40px);line-height:1.18;margin:10px 0}h2{font-size:20px;margin:0 0 6px;letter-spacing:-.4px}.head{display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:12px;font-weight:680;letter-spacing:1px;color:#91ebd7}.head span{color:#c0d3e0;font-weight:500;letter-spacing:.3px}
+nav,.controls{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:20px 0 14px}button,select{color:#163c54;background:white;font:inherit;font-weight:580;padding:9px 13px;border-radius:9px;border:1px solid #c7d4de;cursor:pointer;max-width:100%}button[aria-pressed=true]{background:#123e5f;color:white;border-color:#123e5f}button:disabled{opacity:.45;cursor:default}button:focus-visible,select:focus-visible{outline:3px solid #e78930}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}.card,section{background:white;border:1px solid #dae3eb;border-radius:15px;padding:19px 21px}section{margin:16px 0}.card{border-top:4px solid #24649d}.card:last-child{border-top-color:#047a69}.card div{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}.card strong{font-size:32px;letter-spacing:-1px}.muted,small{color:#4a6279;font-size:14px}p{margin:6px 0}.controls{margin:14px 0 6px}#now{margin-left:auto;font-weight:650}#context{margin:0 0 10px;color:#4a6279}
+.chart{height:219px;display:flex;gap:6px;position:relative;padding-top:26px;margin-top:7px}.column{flex:1;min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:end}.bar{position:relative;width:min(74%,61px);border-radius:6px 6px 0 0;background:#d6e2ef}.bar.g{background:#24649d}.bar.h{background:#047a69}.bar.g.h{background:linear-gradient(90deg,#24649d 50%,#047a69 50%)}.value{position:absolute;bottom:100%;width:100%;font-size:13px;font-weight:600;text-align:center;white-space:nowrap}.line{position:absolute;z-index:2;width:100%;border-top:2px dashed #ba5c28;pointer-events:none}.labels{display:flex;gap:6px;border-top:1px solid #bacbd6;color:#4a6279;margin-bottom:12px}.labels span{flex:1;text-align:center;font-size:13px}.info{padding:12px 16px;border-radius:10px;background:#edf5fc}.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;margin-top:12px}.gtext{color:#1a5485}.htext{color:#006b5d}.limit{color:#9b4316}footer{padding:5px 0 34px}#detail{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}#detail p{margin:2px 0}#detail b{font-size:16px}#choose{min-width:180px}
+@media(max-width:670px){.grid,#detail{grid-template-columns:1fr;gap:9px}.card,section{padding:14px}button,select{font-size:14px;padding:8px}.card strong{font-size:26px}.head{font-size:11px}#now{margin:0}.chart,.labels{gap:1px}.bar{width:93%}.value{font-size:10px}.legend{gap:7px}nav{margin-top:14px}#choose{min-width:0}.chart{height:185px}.labels span{font-size:11px}}
+</style>
+<header><div><div class="head">BAHRİROTA&nbsp; / &nbsp;STABIL 1.4 <span>bahriyazılım · CPU</span></div>
+<h1>Hangi anda ölçmek daha iyi?</h1>
+<p>İlk fırsat ile en fazla dokuz blok bekleyerek seçilen anı karşılaştır. Düşük RMS açısal hız, aracın o aralıkta daha az döndüğünü gösterir.</p></div></header>
+<main><nav id="nav" aria-label="Seyir grubu"></nav><p id="about"></p>
+<div class="grid" id="metrics"></div>
+<p class="muted">Yüzdeler tüm isteklerin ilk fırsat ortalamasına göre hareket azalmasını gösterir. Daha yüksek değer daha iyi. Hız sınırı 1,50 °/s.</p>
+<section>
+<h2>Bir isteği incele</h2>
+<div class="controls"><select aria-label="Sonuca göre süz" id="filter"><option value="all">Tüm istekler</option><option value="miss">Hibrit uygun anı seçti, onaylamadı</option><option value="wrong">Hibrit yanlış onayladı</option><option value="win">Hibrit daha az hareket seçti</option><option value="lose">GRU daha az hareket seçti</option><option value="none">Sınır içinde an yok</option></select>
+<select id="choose" aria-label="İstek"></select><button id="prev" aria-label="Önceki">←</button><button id="next" aria-label="Sonraki">→</button><span id="now" aria-live="polite"></span></div>
+<div id="view">
+<div class="legend"><b class="gtext">■ GRU</b><b class="htext">■ Hibrit</b><b class="limit">┄ 1,50 °/s</b><span>Gerçekleşen hız · °/s</span></div>
+<div class="chart" id="series" role="img"></div><div class="labels" id="labels"></div>
+<small>Ek bekleme adımı · 0 ilk fırsat, her adım nominal 100 ms. Renkler seçilen blokları, çift renk aynı seçimi gösterir.</small>
+<div id="detail"></div><div class="info" id="explain"></div>
+</div></section>
+<footer class="muted"><strong>Deney sınırları</strong><p>Yerel CPU kayıtlarının çevrimdışı incelemesi. Her yöntem yalnız karar anına kadar gelen veriyi görür. Grafikteki gelecek bloklar sonradan karşılaştırma için gösterilir. Hareket azalması, cihaz doğruluğu ya da yarışma puanı anlamına gelmez. GRU ana yöntemdir.</p><p>Veri kaynakları · Pohang Canal, UTIAS ASRL CANOE, Batoš ve Nađ DMIAN, Niazmand Bilandi ve arkadaşları MITO 31. Kaynaklar, dönüşümler ve lisanslar teslim paketindeki NOTICE.md dosyasındadır.</p></footer>
+</main>
+<script>
+const db=/*DATA14*/null,groups={prior:['H2OmniX 01–05','Daha önce incelenen beş seyir. Bu deneyde eğitim ve ayar dışında tutuldu.'],fresh:['Yeni CANOE kesitleri','Önceki zaman aralıklarından en az 329 saniye uzakta. Aynı tekne ve aynı dört seyir.'],mito:['MITO 31','Farklı tekne. Yönelim açılarının geriye dönük farklarıyla türetilen hızlar. Doğrudan jiroskop ölçümüyle birebir kıyaslanamaz.'],legacy:['Ana test','Pohang ve CANOE. Geçmiş yarışma ölçümlerindeki aynı istekler. Süreler karar bloklarına göre.'],seen:['H2OmniX 12–13','Önceki sürümlerde görülmüş iki seyir. Yeniden karşılaştırma.']};
+const $=id=>document.getElementById(id),num=(v,d=2)=>v.toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d}),limit=1.5;
+let selected,items;
+for(const k in groups){const el=document.createElement('button');el.textContent=groups[k][0];el.onclick=()=>openGroup(k);el.id='b'+k;$('nav').append(el)}
+function openGroup(k){
+ selected=k;for(const n in groups)$('b'+n).setAttribute('aria-pressed',k===n);
+ const rows=db[k];$('about').textContent=rows.length+' istek · '+groups[k][1];
+ $('metrics').innerHTML=[3,4].map(j=>{
+ let base=0,y=0,a=0,bad=0,safe=0;
+ for(const r of rows){const v=r[2][r[j][0]];base+=r[2][0];y+=v;a+=+r[j][1];bad+=+(r[j][1]&&v>limit);safe+=+(v<=limit)}
+ return '<div class="card"><b class="'+(j===3?'gtext':'htext')+'">'+(j===3?'GRU · Ana yöntem':'Hibrit · Deneysel')+'</b><div><strong>%'+num(100*(1-y/base))+'</strong><span>hareket azalması</span></div>'+safe+' seçim sınır içinde · '+a+' öneri · '+bad+' yanlış öneri</div>'}).join('');
+ $('filter').value=k==='prior'?'miss':'all';filter()
+}
+function filter(){
+ items=db[selected].filter(r=>{const y=r[2],a=y[r[3][0]],b=y[r[4][0]];return {all:true,miss:b<=limit&&!r[4][1],wrong:r[4][1]&&b>limit,win:b<a,lose:a<b,none:Math.min(...y)>limit}[$('filter').value]});
+ $('choose').replaceChildren(...items.map((r,i)=>new Option(r[0]+' · '+(r[1])+'. istek',i)));$('choose').disabled=!items.length;show()
+}
+function show(){
+ const i=$('choose').selectedIndex,r=items[i];$('prev').disabled=i<=0;$('next').disabled=i<0||i>=items.length-1;
+ $('now').textContent=r?(i+1)+' / '+items.length:'Eşleşen istek yok';$('view').hidden=!r;if(!r)return;
+ const y=r[2],top=Math.max(1.9,...y)*1.12,a=r[3],b=r[4];
+ $('series').innerHTML=y.map((v,j)=>'<div class="column"><div class="bar '+(j===a[0]?'g':'')+' '+(j===b[0]?'h':'')+'" style="height:'+100*v/top+'%"><div class="value">'+num(v,v>=10?1:2)+'</div></div></div>').join('')+'<div class="line"></div>';
+ $('series').setAttribute('aria-label','Açısal hızlar '+y.map(v=>num(v)).join(' / '));line();
+ $('labels').innerHTML=y.map((v,j)=>'<span>'+j+'</span>').join('');
+ $('detail').innerHTML=[a,b].map((z,j)=>'<div><b class="'+(j?'htext':'gtext')+'">'+(j?'Hibrit':'GRU')+' · '+(z[1]?'ÖLÇ':'ÇEKİMSER')+'</b><p>'+z[0]+'. adım · '+num(z[4],1)+' ms · '+num(y[z[0]])+' °/s</p><small>'+(j?'CNN tahmini':'GRU tahmini')+' '+num(z[2])+' · Üst değer '+num(z[3])+' °/s</small></div>').join('');
+ const v=y[b[0]];$('explain').textContent=(b[1]?(v>limit?'Hibrit önerdi, hız sınırı aşıldı.':'Hibrit önerdi, hız sınır içinde kaldı.'):(v<=limit?'Hibrit uygun bir an seçti, ancak ön onay vermedi.':'Hibritin seçtiği anda hareket sınırın üzerindeydi ve ön onay verilmedi.'))+' Tahmin edilen uygunluk olasılığı %'+num(r[5],1)+'. Öneri için en az %90 olasılık, üst hız ve maliyet kontrolleri birlikte aranır.'+(b[4]>900?' Gerçek ek süre 900 ms’yi geçti.':'')
+}
+function line(){const el=document.querySelector('.line');if(!el||!items.length)return;const y=items[$('choose').selectedIndex][2];el.style.bottom=(document.querySelector('.column').clientHeight*limit/(Math.max(1.9,...y)*1.12))+'px'}
+window.onresize=line;$('choose').onchange=show;$('filter').onchange=filter;
+$('prev').onclick=()=>{$('choose').selectedIndex--;show()};$('next').onclick=()=>{$('choose').selectedIndex++;show()};openGroup('prior');
+</script></html>

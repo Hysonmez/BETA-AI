@@ -1,0 +1,29 @@
+{
+  "drift": {
+    "rows": 41033,
+    "interval_20ms": 23465,
+    "interval_30ms": 17493,
+    "potential": 199,
+    "excluded": 3,
+    "included": 196,
+    "sha256": "31955e89bf73055be8b064e5ffc3d33ab41df440d98db3697fb5993f102ff504"
+  },
+  "run_turn": {
+    "rows": 37061,
+    "interval_20ms": 21728,
+    "interval_30ms": 15317,
+    "potential": 179,
+    "excluded": 3,
+    "included": 176,
+    "sha256": "c624337140f24b09fb1000ff5ff892d4980bd87d2ede5227f0afe7ce80b0dba0"
+  },
+  "turn": {
+    "rows": 33987,
+    "interval_20ms": 19748,
+    "interval_30ms": 14212,
+    "potential": 165,
+    "excluded": 2,
+    "included": 163,
+    "sha256": "cd9f2cc7d693cc21ad11d140f08be6b809f8b1a15220f0a290d076c71b30c950"
+  }
+}

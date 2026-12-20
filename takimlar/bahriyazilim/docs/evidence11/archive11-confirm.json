@@ -1,0 +1,66 @@
+{
+  "trips": {
+    "12": {
+      "excluded": 0,
+      "requests": 56,
+      "forecasts": 31,
+      "wrong_forecasts": 0,
+      "feasible_nominal": 52,
+      "retained": 52,
+      "withheld": 4,
+      "recovered": 21,
+      "wait_ms": 55.90953276707576,
+      "crosscheck": {
+        "imu2": {
+          "matched": 52,
+          "within": 51
+        },
+        "imu3": {
+          "matched": 52,
+          "within": 51
+        }
+      }
+    },
+    "13": {
+      "excluded": 0,
+      "requests": 126,
+      "forecasts": 45,
+      "wrong_forecasts": 3,
+      "feasible_nominal": 95,
+      "retained": 94,
+      "withheld": 32,
+      "recovered": 49,
+      "wait_ms": 69.82472602357255,
+      "crosscheck": {
+        "imu2": {
+          "matched": 94,
+          "within": 90
+        },
+        "imu3": {
+          "matched": 94,
+          "within": 85
+        }
+      }
+    }
+  },
+  "all": {
+    "requests": 182,
+    "forecasts": 76,
+    "wrong_forecasts": 3,
+    "feasible_nominal": 147,
+    "retained": 146,
+    "withheld": 36,
+    "recovered": 70,
+    "wait_ms": 64.86862979523123,
+    "crosscheck": {
+      "imu2": {
+        "matched": 146,
+        "within": 141
+      },
+      "imu3": {
+        "matched": 146,
+        "within": 136
+      }
+    }
+  }
+}

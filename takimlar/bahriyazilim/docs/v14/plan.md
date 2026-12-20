@@ -1,0 +1,9 @@
+# V1.4 araştırma planı
+
+Sabit deney sınırları 1,50 °/s, aynı 20 tamamlanmış blok, en erken t+2, en geç t+11. Her blok 100 ms, nominal ek süre 900 ms. Süre aşımı ayrıca sayılır. Algoritmaya yalnız birincil jiroskop ortalamaları ve kapanan geçmiş blokların RMS değerleri verilebilir. Karar tek ve iptalsizdir. Her istek değerlendirilir.
+
+- Eğitim Pohang 00–02 ve DMIAN 06–09. Model ve politika geliştirme için Pohang 03 ve DMIAN 10–11. Ağırlık, kural veya TI nicemleme kalibrasyonu için bu grupların dışında kayıt kullanma.
+- DMIAN 01–05, 12–13 ve CANOE dahil eski ölçümler önceden görülmüştür. Geriye dönük karşılaştırma olarak işaretle. Verisi geliştirmede kullanılmamış kesitleri ayrıca raporla. Adayı ve kuralları yeni kayıtlardaki ilk sonuçtan önce özetle. Modelleri veya eşikleri sonradan değiştirme. Yeni araç ve aynı aracın yeni kesitini ayır.
+- Asıl ölçüt ilk fırsata göre ortalama RMS açısal hız azalması. Ek ölçütler onay, yanlış onay, kaçan fırsat, zaman aşımı, bekleme, olasılık hatası ve üst tahminin kapsaması. Bir uygun blok seçilmesi ile seçilen bloğun önerilmesini ayır. Geleceği bilen seçim yalnız teorik sınır.
+- Aday sürüm için ek yanlış onay veya ek geç onay olmamalı, 01–05 grubunda en az bir doğru erken öneri sağlanmalı, yeni kesitlerde ve 3.286 istekte hareket azalması eski sisteme göre 0,5 yüzde puandan fazla düşmemeli. Koşullar karşılanmazsa ana komut önceki GRU'yu korur. Yeni deneyleri ayrı çalıştır. Bu takımın deney ölçütüdür.
+- Hız için tek istek, aynı model, aynı ham giriş. CPU, TIDL16 ve TIDL8 üzerinde aynı kararı, ara sonuçları, gerçek düğüm yürütmesini ve gecikmeyi karşılaştır. Gecikme avantajı, ek yanlış karar olmaması ve aynı öneri kimlikleri birlikte sağlanmadan motoru değiştirme. Canlı sabit IMU ile seyir tekrarını farklı raporla. Yeni bir bağımsız fiziksel ölçüm cihazı iddiası yok.

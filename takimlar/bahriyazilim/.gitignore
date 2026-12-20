@@ -2,3 +2,5 @@
 /oturum*.jsonl
 /.venv/
 .DS_Store
+/model/quality-tidl*/
+/model/student-tidl*/

@@ -1,0 +1,129 @@
+{
+  "trips": {
+    "1": {
+      "excluded": 0,
+      "requests": 18,
+      "forecasts": 0,
+      "wrong_forecasts": 0,
+      "feasible_nominal": 2,
+      "retained": 2,
+      "withheld": 16,
+      "recovered": 2,
+      "wait_ms": 0.0,
+      "crosscheck": {
+        "imu2": {
+          "matched": 2,
+          "within": 2
+        },
+        "imu3": {
+          "matched": 2,
+          "within": 1
+        }
+      }
+    },
+    "2": {
+      "excluded": 0,
+      "requests": 49,
+      "forecasts": 0,
+      "wrong_forecasts": 0,
+      "feasible_nominal": 8,
+      "retained": 7,
+      "withheld": 42,
+      "recovered": 7,
+      "wait_ms": 395.0282505580357,
+      "crosscheck": {
+        "imu2": {
+          "matched": 7,
+          "within": 5
+        },
+        "imu3": {
+          "matched": 7,
+          "within": 5
+        }
+      }
+    },
+    "3": {
+      "excluded": 0,
+      "requests": 28,
+      "forecasts": 0,
+      "wrong_forecasts": 0,
+      "feasible_nominal": 4,
+      "retained": 4,
+      "withheld": 24,
+      "recovered": 4,
+      "wait_ms": 454.9689292907715,
+      "crosscheck": {
+        "imu2": {
+          "matched": 4,
+          "within": 4
+        },
+        "imu3": {
+          "matched": 4,
+          "within": 4
+        }
+      }
+    },
+    "4": {
+      "excluded": 0,
+      "requests": 44,
+      "forecasts": 0,
+      "wrong_forecasts": 0,
+      "feasible_nominal": 3,
+      "retained": 3,
+      "withheld": 41,
+      "recovered": 3,
+      "wait_ms": 427.9765288035075,
+      "crosscheck": {
+        "imu2": {
+          "matched": 3,
+          "within": 3
+        },
+        "imu3": {
+          "matched": 3,
+          "within": 3
+        }
+      }
+    },
+    "5": {
+      "excluded": 0,
+      "requests": 34,
+      "forecasts": 0,
+      "wrong_forecasts": 0,
+      "feasible_nominal": 4,
+      "retained": 4,
+      "withheld": 30,
+      "recovered": 4,
+      "wait_ms": 357.353150844574,
+      "crosscheck": {
+        "imu2": {
+          "matched": 4,
+          "within": 4
+        },
+        "imu3": {
+          "matched": 4,
+          "within": 4
+        }
+      }
+    }
+  },
+  "all": {
+    "requests": 173,
+    "forecasts": 0,
+    "wrong_forecasts": 0,
+    "feasible_nominal": 21,
+    "retained": 20,
+    "withheld": 153,
+    "recovered": 20,
+    "wait_ms": 364.9207830429077,
+    "crosscheck": {
+      "imu2": {
+        "matched": 20,
+        "within": 18
+      },
+      "imu3": {
+        "matched": 20,
+        "within": 17
+      }
+    }
+  }
+}

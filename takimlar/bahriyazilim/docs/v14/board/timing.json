@@ -1,0 +1,486 @@
+{
+  "cpu": {
+    "bench": {
+      "engine": "cpu",
+      "n": 345,
+      "provider": "CPUExecutionProvider",
+      "ort": "1.15.0",
+      "input": "d1b1e77afae78faf58478f7a6ca4efee2505d98fb5506e7f654ddb9966d58aab",
+      "model": "2da2a20084f6e6dce7ef48e3cbe70ae9c1de619002a7e77d667ea91c9ccf2856",
+      "times_ms": {
+        "prepare": {
+          "median": 0.892184,
+          "p95": 1.069788,
+          "p99": 1.2675228399999998,
+          "maximum": 1.4706919999999999
+        },
+        "infer": {
+          "median": 0.9530329999999999,
+          "p95": 1.092835,
+          "p99": 1.16100356,
+          "maximum": 1.2199419999999999
+        },
+        "decode": {
+          "median": 0.7580589999999999,
+          "p95": 0.8770621999999999,
+          "p99": 0.9580718,
+          "maximum": 1.029818
+        },
+        "cnn": {
+          "median": 2.671655,
+          "p95": 2.8432128,
+          "p99": 3.1988562,
+          "maximum": 3.430768
+        },
+        "hybrid_step": {
+          "median": 6.415731999999999,
+          "p95": 6.733537,
+          "p99": 7.238793159999999,
+          "maximum": 7.520264999999999
+        },
+        "general_prepare": {
+          "median": 1.6283269999999999,
+          "p95": 1.8290218,
+          "p99": 2.0880318,
+          "maximum": 2.706905
+        }
+      }
+    },
+    "nodes": {
+      "CPUExecutionProvider / FusedConv / /0/Conv_kernel_time": 345,
+      "CPUExecutionProvider / FusedConv / /2/Conv_kernel_time": 345,
+      "CPUExecutionProvider / FusedConv / /4/Conv_kernel_time": 345,
+      "CPUExecutionProvider / FusedConv / /6/Conv_kernel_time": 345,
+      "CPUExecutionProvider / Conv / /8/Conv_kernel_time": 345
+    },
+    "self_test": {
+      "engine": "cpu",
+      "n": 8,
+      "distinct": 8,
+      "mae": 0.0,
+      "maximum": 0.0,
+      "passed": true,
+      "selected": "cpu"
+    },
+    "probe": {
+      "initial": {
+        "name": "initial",
+        "engine": "cpu",
+        "distinct": 16,
+        "n": 16,
+        "mae": 0.0,
+        "max": 0.0,
+        "msec": 0.7883290000000001,
+        "stable": true,
+        "first": [
+          2.5583677291870117,
+          2.625107526779175,
+          2.695924997329712,
+          2.731868267059326
+        ]
+      },
+      "wave": {
+        "name": "wave",
+        "engine": "cpu",
+        "distinct": 16,
+        "n": 16,
+        "mae": 0.0,
+        "max": 0.0,
+        "msec": 0.772205,
+        "stable": true,
+        "first": [
+          2.558367967605591,
+          2.625107765197754,
+          2.695924997329712,
+          2.731868267059326
+        ]
+      },
+      "square": {
+        "name": "square",
+        "engine": "cpu",
+        "distinct": 16,
+        "n": 16,
+        "mae": 0.0,
+        "max": 0.0,
+        "msec": 1.1188539999999998,
+        "stable": true,
+        "first": [
+          2.558367967605591,
+          2.625107765197754,
+          2.695924997329712,
+          2.731868267059326
+        ]
+      },
+      "positive": {
+        "name": "positive",
+        "engine": "cpu",
+        "distinct": 16,
+        "n": 16,
+        "mae": 0.0,
+        "max": 0.0,
+        "msec": 0.7831625,
+        "stable": true,
+        "first": [
+          2.55836820602417,
+          2.625108003616333,
+          2.695924758911133,
+          2.731868028640747
+        ]
+      },
+      "tile": {
+        "name": "tile",
+        "engine": "cpu",
+        "distinct": 8,
+        "n": 8,
+        "mae": 0.0,
+        "max": 0.0,
+        "msec": 3.3177,
+        "stable": true,
+        "first": [
+          2.558367967605591,
+          2.8543009757995605,
+          2.6071958541870117,
+          1.7295255661010742
+        ]
+      },
+      "border": {
+        "name": "border",
+        "engine": "cpu",
+        "distinct": 16,
+        "n": 16,
+        "mae": 0.0,
+        "max": 0.0,
+        "msec": 1.2164175,
+        "stable": true,
+        "first": [
+          2.558367967605591,
+          2.029273748397827,
+          2.3586299419403076,
+          2.028327703475952
+        ]
+      }
+    },
+    "offload": false,
+    "distinct": 345
+  },
+  "tidl16": {
+    "bench": {
+      "engine": "tidl16",
+      "n": 345,
+      "provider": "TIDLExecutionProvider",
+      "ort": "1.15.0",
+      "input": "d1b1e77afae78faf58478f7a6ca4efee2505d98fb5506e7f654ddb9966d58aab",
+      "model": "2da2a20084f6e6dce7ef48e3cbe70ae9c1de619002a7e77d667ea91c9ccf2856",
+      "times_ms": {
+        "prepare": {
+          "median": 0.891187,
+          "p95": 1.0664672,
+          "p99": 1.2250135999999998,
+          "maximum": 1.622871
+        },
+        "infer": {
+          "median": 1.401996,
+          "p95": 1.520915,
+          "p99": 1.6557114,
+          "maximum": 1.729226
+        },
+        "decode": {
+          "median": 0.775238,
+          "p95": 0.9127152,
+          "p99": 0.9724050000000001,
+          "maximum": 1.247572
+        },
+        "cnn": {
+          "median": 3.130317,
+          "p95": 3.3136157999999996,
+          "p99": 3.5780014799999997,
+          "maximum": 4.2857639999999995
+        },
+        "hybrid_step": {
+          "median": 6.921938,
+          "p95": 7.2566374,
+          "p99": 8.95030684,
+          "maximum": 11.137295
+        },
+        "general_prepare": {
+          "median": 1.598225,
+          "p95": 1.804246,
+          "p99": 2.08555076,
+          "maximum": 2.393299
+        }
+      }
+    },
+    "nodes": {
+      "TIDLExecutionProvider / TIDL_0 / TIDLExecutionProvider_TIDL_0_0_kernel_time": 345
+    },
+    "self_test": {
+      "engine": "tidl16",
+      "n": 8,
+      "distinct": 1,
+      "mae": 4.647097587585449,
+      "maximum": 12.894798278808594,
+      "passed": false,
+      "selected": "cpu"
+    },
+    "probe": {
+      "initial": {
+        "name": "initial",
+        "engine": "tidl16",
+        "distinct": 16,
+        "n": 16,
+        "mae": 2.487111806869507,
+        "max": 8.755980491638184,
+        "msec": 1.403137,
+        "stable": true,
+        "first": [
+          0.5719078779220581,
+          0.6590889692306519,
+          0.5381084680557251,
+          0.6311910152435303
+        ]
+      },
+      "wave": {
+        "name": "wave",
+        "engine": "tidl16",
+        "distinct": 1,
+        "n": 16,
+        "mae": 3.9358465671539307,
+        "max": 15.385648727416992,
+        "msec": 1.6050784999999999,
+        "stable": true,
+        "first": [
+          -1.9284478425979614,
+          6.954117774963379,
+          3.412797451019287,
+          3.317762851715088
+        ]
+      },
+      "square": {
+        "name": "square",
+        "engine": "tidl16",
+        "distinct": 1,
+        "n": 16,
+        "mae": 3.9372057914733887,
+        "max": 15.384441375732422,
+        "msec": 1.331803,
+        "stable": true,
+        "first": [
+          -1.9281461238861084,
+          6.955927848815918,
+          3.413400888442993,
+          3.3153493404388428
+        ]
+      },
+      "positive": {
+        "name": "positive",
+        "engine": "tidl16",
+        "distinct": 1,
+        "n": 16,
+        "mae": 4.120823383331299,
+        "max": 16.39500617980957,
+        "msec": 1.3240729999999998,
+        "stable": true,
+        "first": [
+          -2.65079402923584,
+          6.7379231452941895,
+          4.674617767333984,
+          4.539723873138428
+        ]
+      },
+      "tile": {
+        "name": "tile",
+        "engine": "tidl16",
+        "distinct": 8,
+        "n": 8,
+        "mae": 6.789520740509033,
+        "max": 31.038665771484375,
+        "msec": 1.6333924999999998,
+        "stable": true,
+        "first": [
+          2.8184542655944824,
+          2.411766529083252,
+          1.0191327333450317,
+          1.1923068761825562
+        ]
+      },
+      "border": {
+        "name": "border",
+        "engine": "tidl16",
+        "distinct": 16,
+        "n": 16,
+        "mae": 1.6282728910446167,
+        "max": 9.595242500305176,
+        "msec": 1.3386399999999998,
+        "stable": true,
+        "first": [
+          0.2428661584854126,
+          0.6196858286857605,
+          1.2197613716125488,
+          1.4037965536117554
+        ]
+      }
+    },
+    "offload": true,
+    "distinct": 1
+  },
+  "tidl8": {
+    "bench": {
+      "engine": "tidl8",
+      "n": 345,
+      "provider": "TIDLExecutionProvider",
+      "ort": "1.15.0",
+      "input": "d1b1e77afae78faf58478f7a6ca4efee2505d98fb5506e7f654ddb9966d58aab",
+      "model": "2da2a20084f6e6dce7ef48e3cbe70ae9c1de619002a7e77d667ea91c9ccf2856",
+      "times_ms": {
+        "prepare": {
+          "median": 0.899847,
+          "p95": 1.1257489999999999,
+          "p99": 1.2184753999999998,
+          "maximum": 1.2985959999999999
+        },
+        "infer": {
+          "median": 1.415506,
+          "p95": 1.5268149999999998,
+          "p99": 1.7138266,
+          "maximum": 1.840244
+        },
+        "decode": {
+          "median": 0.781357,
+          "p95": 0.939732,
+          "p99": 1.07284304,
+          "maximum": 1.114072
+        },
+        "cnn": {
+          "median": 3.1619439999999996,
+          "p95": 3.4948218,
+          "p99": 3.76576816,
+          "maximum": 4.079617
+        },
+        "hybrid_step": {
+          "median": 6.9930129999999995,
+          "p95": 7.7165874,
+          "p99": 8.53826884,
+          "maximum": 11.390744
+        },
+        "general_prepare": {
+          "median": 1.638259,
+          "p95": 1.970881,
+          "p99": 2.19650004,
+          "maximum": 2.392692
+        }
+      }
+    },
+    "nodes": {
+      "TIDLExecutionProvider / TIDL_0 / TIDLExecutionProvider_TIDL_0_0_kernel_time": 345
+    },
+    "self_test": {
+      "engine": "tidl8",
+      "n": 8,
+      "distinct": 1,
+      "mae": 3.010145664215088,
+      "maximum": 10.192605018615723,
+      "passed": false,
+      "selected": "cpu"
+    },
+    "probe": {
+      "initial": {
+        "name": "initial",
+        "engine": "tidl8",
+        "distinct": 16,
+        "n": 16,
+        "mae": 2.4956414699554443,
+        "max": 8.878570556640625,
+        "msec": 1.445271,
+        "stable": true,
+        "first": [
+          0.5493749380111694,
+          0.6180468201637268,
+          0.5493749380111694,
+          0.6180468201637268
+        ]
+      },
+      "wave": {
+        "name": "wave",
+        "engine": "tidl8",
+        "distinct": 1,
+        "n": 16,
+        "mae": 4.878806114196777,
+        "max": 19.245967864990234,
+        "msec": 1.3124609999999999,
+        "stable": true,
+        "first": [
+          0.6178756356239319,
+          4.556832790374756,
+          5.7153496742248535,
+          5.7153496742248535
+        ]
+      },
+      "square": {
+        "name": "square",
+        "engine": "tidl8",
+        "distinct": 1,
+        "n": 16,
+        "mae": 4.878806114196777,
+        "max": 19.245967864990234,
+        "msec": 1.3193394999999999,
+        "stable": true,
+        "first": [
+          0.6178756356239319,
+          4.556832790374756,
+          5.7153496742248535,
+          5.7153496742248535
+        ]
+      },
+      "positive": {
+        "name": "positive",
+        "engine": "tidl8",
+        "distinct": 1,
+        "n": 16,
+        "mae": 4.872361183166504,
+        "max": 18.570037841796875,
+        "msec": 1.312832,
+        "stable": true,
+        "first": [
+          0.8423230051994324,
+          6.106841564178467,
+          6.685938835144043,
+          6.685938835144043
+        ]
+      },
+      "tile": {
+        "name": "tile",
+        "engine": "tidl8",
+        "distinct": 8,
+        "n": 8,
+        "mae": 4.71455192565918,
+        "max": 27.145301818847656,
+        "msec": 1.5847785,
+        "stable": true,
+        "first": [
+          2.780440330505371,
+          2.317033529281616,
+          0.9268134832382202,
+          0.9268134832382202
+        ]
+      },
+      "border": {
+        "name": "border",
+        "engine": "tidl8",
+        "distinct": 16,
+        "n": 16,
+        "mae": 1.6991288661956787,
+        "max": 9.874441146850586,
+        "msec": 1.3854199999999999,
+        "stable": true,
+        "first": [
+          0.23170337080955505,
+          0.6178756356239319,
+          1.2357512712478638,
+          1.3902201652526855
+        ]
+      }
+    },
+    "offload": true,
+    "distinct": 1
+  }
+}
