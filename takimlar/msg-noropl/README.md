@@ -1,6 +1,6 @@
 # MSG-NöroPL · Tek RGB kameradan metrik derinlik
 
-**Hazırlık sürümü.** Ağırlıkların yeniden dağıtım koşulları ve video bağlantısı bekleniyor. Jüriye gönderilmedi.
+[T3 Gemstone O1 üzerinde canlı demoyu izle](https://youtu.be/Dl8qOyMGkO8)
 
 Bir USB kameranın her karesi için metre cinsinden uzaklık haritası üretir. Kullanıcı, iki görüntünün aynı noktasına tıklayarak o bölgenin tahmini uzaklığını okuyabilir.
 
@@ -52,7 +52,7 @@ Süre ölçümü bir ısınma karesinden sonra başlar. Giriş hazırlama, model
 
 ## Demo videosu
 
-Canlı sistemin tek çekim bağlantısı henüz eklenmedi.
+[MSG-NöroPL LIVE 02 · USB kameradan gerçek zamanlı derinlik tahmini](https://youtu.be/Dl8qOyMGkO8)
 
 ## Bu yarışmadaki katkı
 
