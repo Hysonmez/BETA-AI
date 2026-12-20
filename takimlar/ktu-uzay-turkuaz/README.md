@@ -100,10 +100,10 @@ Claude (Anthropic, Claude Code): Kodun büyük kısmının yazımı, kartta hata
 - **Takım Kaptanı:** enesyigityilmaz
 - **Üyeler:** enesd-r, ErenSbr, MiracOzturk-61
 - **T3 Gemstone Forum Profil Bağlantıları:**
-[https://community.t3gemstone.org/u/enesyigityilmaz/summary](https://community.t3gemstone.org/u/enesyigityilmaz/summary)
-[https://community.t3gemstone.org/u/enesd-r/summary](https://community.t3gemstone.org/u/enesd-r/summary)
-[https://community.t3gemstone.org/u/yakup_eren_arabul/summary](https://community.t3gemstone.org/u/yakup_eren_arabul/summary)
-[https://community.t3gemstone.org/u/miracozturk-61/summary](https://community.t3gemstone.org/u/miracozturk-61/summary)
+  - [https://community.t3gemstone.org/u/enesyigityilmaz](https://community.t3gemstone.org/u/enesyigityilmaz/summary)
+  - [https://community.t3gemstone.org/u/enesd-r](https://community.t3gemstone.org/u/enesd-r)
+  - [https://community.t3gemstone.org/u/yakup_eren_arabul](https://community.t3gemstone.org/u/yakup_eren_arabul)
+  - [https://community.t3gemstone.org/u/miracozturk-61](https://community.t3gemstone.org/u/miracozturk-61)
 - **Danışman:** Yok
 - **Lisans:** Bu repodaki çalışmalar referans repodaki lisans koşullarına tabidir; [LICENSE](LICENSE) dosyasına bakın.
 - **Üçüncü taraf model, veri seti ve kütüphaneler:**
