@@ -1,0 +1,7 @@
+numGraphNodes=342
+0:subGraphName=subgraph_0
+0:numInputs=1
+0:numOutputs=4
+0:inputIdx=0
+0:inDataNames=rgb
+0:outDataNames=proto,p3,p4,p5

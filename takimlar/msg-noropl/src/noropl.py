@@ -37,8 +37,10 @@ class Pipeline:
         self.io = self.net.io_binding()
         self.io.bind_cpu_input(self.net.get_inputs()[0].name,self.x)
         self.io.bind_output(self.net.get_outputs()[0].name,'cpu',0,np.float32,self.y.shape,self.y.ctypes.data)
-        self.seg = None
-        if (MODEL/'seg/fd.onnx').exists():
+        self.width = json.loads((MODEL/'meta.json').read_text())['width']
+        if self.width <= 0 or self.width % 32: raise ValueError('width')
+        if not (MODEL/'seg/fd.onnx').is_file(): raise FileNotFoundError('seg/fd.onnx')
+        else:
             from fast import labels
             from masks07 import tensor
             from native import quick
@@ -64,14 +66,14 @@ class Pipeline:
         return cv2.resize(z,(640,480),interpolation=cv2.INTER_LINEAR)
 
     def mask(self,rgb):
-        out = self.seg.run(None,{'rgb':self.tensor(rgb,512)})
-        return self.labels(out,512,self.cfg,self.weights)
+        out = self.seg.run(None,{'rgb':self.tensor(rgb,self.width)})
+        return self.labels(out,self.width,self.cfg,self.weights)
 
     def predict(self,rgb):
-        bgr = cv2.cvtColor(rgb,cv2.COLOR_RGB2BGR)
+        frame=cv2.resize(rgb,(640,480),interpolation=cv2.INTER_LINEAR)
+        bgr = cv2.cvtColor(frame,cv2.COLOR_RGB2BGR)
         z = self.depth(bgr)
-        if self.seg is not None:
-            z = self.quick(z,self.mask(rgb))
+        z = self.quick(z,self.mask(frame))
         return cv2.resize(z,(rgb.shape[1],rgb.shape[0]),interpolation=cv2.INTER_LINEAR)
 
 def evaluate(pipe):
@@ -111,6 +113,6 @@ if __name__=='__main__':
     pipe=Pipeline(args.cpu)
     if args.canli:
         from stream import start
-        start(ROOT/'src',pipe.depth,pipe.mask if pipe.seg is not None else None,{},lambda:None)
+        start(ROOT/'src',pipe.depth,pipe.mask,{},lambda:None)
     else:
         evaluate(pipe)

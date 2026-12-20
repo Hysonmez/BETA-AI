@@ -26,7 +26,7 @@ button:hover,select:hover{border-color:#68e6c6}
 <div class="bar"><div class="row tools"><button id="present" aria-pressed="false">Sunum</button><button id="filter" aria-pressed="false">Yalnız maskeli</button><button id="outline" aria-pressed="true">Sınırlar</button><select id="rate" aria-label="Önizleme hızı"><option value="4">4 FPS</option><option selected value="10">10 FPS</option><option value="20">20 FPS</option><option value="30">30 FPS</option></select><button id="pause">Dondur</button><select id="palette" aria-label="Derinlik renkleri"><option>Sıcak – soğuk</option><option>Okyanus</option><option>Gri tonlar</option></select><button id="fs">Tam ekran</button></div><span id="badge">Kamera bekleniyor</span></div>
 <div class="grid"><section class="pane"><div class="title"><b>RGB kamera</b><span id="rgbtag">640 × 480</span></div><div class="screen"><canvas width="640" height="480" id="rgb"></canvas><i class="point"></i></div></section><section class="pane"><div class="title"><b>Derinlik tahmini</b><span id="depthtag">Full224 + YOLO11n</span></div><div class="screen"><canvas width="640" height="480" id="depth"></canvas><i class="point"></i><em hidden id="probe"></em></div></section></div>
 <div class="bar"><div class="row"><b id="dist">— m</b><span id="pos" class="sub">Merkez · 5 × 5 medyan</span><button id="center">Merkezle</button></div><div class="meter">Yakın · 0,3 m <div class="scale"></div> 5 m · Uzak</div></div>
-<footer><span>Ölçüm noktasını değiştirmek için görüntüye tıkla. Değerler model tahminidir.</span><span id="info">USB · 640 × 480</span></footer></main>
+<footer><span>Ölçüm noktasını değiştirmek için görüntüye tıkla. Değerler model tahminidir.</span><a style="color:#6edcca" href="https://github.com/MSDG25/challenge-01/tree/main/takimlar/msg-noropl" target="_blank" rel="noreferrer">Kaynak kod · AGPL-3.0</a><span id="info">USB · 640 × 480</span></footer></main>
 <script>
 const $=id=>document.getElementById(id),set=(id,v)=>$(id).textContent=v,ctx=id=>$(id).getContext('2d'),rgb=ctx('rgb'),dep=ctx('depth'),img=dep.createImageData(640,480),N=640*480;
 let frame=null,paused=false,only=false,edges=true,x=320,y=240,gen=0,seen=[],last=-1;
@@ -51,7 +51,7 @@ function point(){document.querySelectorAll('.point').forEach(e=>{e.style.left=(x
 if(!frame)return;let v=[];for(let j=Math.max(0,y-2);j<=Math.min(y+2,479);j++)for(let i=Math.max(0,x-2);i<=Math.min(639,x+2);i++){let z=frame.z[j*640+i];if(z)v.push(z)}
 v.sort((a,b)=>a-b);set('dist',v.length?(v[v.length>>1]/1000).toFixed(2).replace('.',',')+' m':'— m');set('pos',x+' × '+y+' · 5 × 5 medyan')
  const t=$('probe');t.hidden=false;t.textContent=$('dist').textContent;t.style.left=Math.max(15,Math.min(85,x/6.4))+'%';t.style.top='calc('+y/4.8+'% + '+(y<100?13:-38)+'px)'}
-function draw(){if(!frame)return;if(frame.m.reason==='global'){$('filter').hidden=true;$('outline').hidden=true;}let {pic,z,l,m}=frame;rgb.drawImage(pic,0,0);for(let i=0;i<N;i++)pix[i]=pal[Math.min(5000,z[i])];dep.putImageData(img,0,0)
+function draw(){if(!frame)return;let {pic,z,l,m}=frame;rgb.drawImage(pic,0,0);for(let i=0;i<N;i++)pix[i]=pal[Math.min(5000,z[i])];dep.putImageData(img,0,0)
 if(l&&edges){rgb.fillStyle='#55ffe1';for(let i=0;i<N;i++){if((i%640&&l[i]!=l[i-1])||(i>=640&&l[i]!=l[i-640]))rgb.fillRect(i%640,i/640|0,2,2)}}
 set('rgbtag',l&&edges?'Turkuaz · maske sınırı':'640 × 480');set('depthtag',sample?'Temsili mesafeler':l?'Global + maske':'Global');point()}
 function setStatus(t,ok=false){set('status',t);$('status').className=ok?'status ok':'status'}
@@ -64,7 +64,7 @@ let pic=await createImageBitmap(new Blob([buf.slice(-m.jpeg)],{type:'image/jpeg'
 frame?.pic.close();frame={m,z,l,pic};draw();let now=performance.now();if(m.seq!==last)seen.push(now);last=m.seq;seen=seen.filter(v=>now-v<2000)
 let fmt=v=>v==null?'—':v.toFixed(1).replace('.',',')
 set('fps',fmt(m.fps));set('yolo',fmt(m.yolo));set('percent',m.percent==null?'—':'%'+fmt(m.percent));set('age',m.age==null?'—':m.age+' ms');set('display',seen.length>1?fmt((seen.length-1)*1000/(now-seen[0])):'—')
-set('badge',({global:'Derinlik modeli',used:'Maske uygulandı',motion:'Hareket · maske atlandı',stale:'Eski maske · atlandı',empty:'Nesne bulunamadı',wait:'YOLO bekleniyor'})[m.reason]);$('badge').className=l?'ok':'sub';set('info','Kare '+m.seq+' · Kartta kare yaşı '+m.ageView+' ms')
+set('badge',({used:'Maske uygulandı',motion:'Hareket · maske atlandı',stale:'Eski maske · atlandı',empty:'Nesne bulunamadı',wait:'YOLO bekleniyor'})[m.reason]);$('badge').className=l?'ok':'sub';set('info','Kare '+m.seq+' · Kartta kare yaşı '+m.ageView+' ms')
 setStatus(m.ageView>350?'Son kare bekliyor':'● Canlı',m.ageView<=350)
 }catch(e){if(id===gen){clearView();setStatus('Bağlantı kesildi · yeniden deneniyor');await new Promise(r=>setTimeout(r,800))}}
 finally{setTimeout(loop,Math.max(5,1000/Number($('rate').value)-(performance.now()-start)))}}
