@@ -63,7 +63,7 @@ Tek ısınma çalıştırmasının ardından 10 farklı örnekte yalnızca model
 
 ## Demo videosu
 
-YouTube bağlantısı bekleniyor.
+- **YouTube demo videosu:** [Mevcut](https://youtu.be/ykvqpQxiqk8)
 
 ## Bu yarışmadaki katkı
 
@@ -352,7 +352,7 @@ elde edilmiştir.
 | Esra Zariç | Takım Üyesi | [Profil](https://community.t3gemstone.org/u/essra.zrc/summary) |
 | Koray Demir | Takım Üyesi | [Profil](https://community.t3gemstone.org/u/koraydemir5/summary) |
 | Sahra Nur Tuna | Takım Üyesi | [Profil](https://community.t3gemstone.org/u/sahranur_tuna/summary) |
-| Sevde Nur Koç | Takım Üyesi | Profil bağlantısı bekleniyor |
+| Sevde Nur Koç | Takım Üyesi | [Profil](https://community.t3gemstone.org/u/sevde_nur_koc/summary) |
 | Kerem Gençer | Akademik Danışman | [Profil](https://community.t3gemstone.org/u/kerem_gencer/summary) |
 
 **Yarışma Topluluk Sayfası:**
