@@ -1,0 +1,160 @@
+{
+  "video": "12604095_3840_2160_30fps.mp4",
+  "selection": "3 FPS videoda 2. kareden baslayarak her 5. kare; goruntu once kutusuz incelendi",
+  "tidl_calls": 120,
+  "score_threshold": 0.3,
+  "nms_iou": 0.3,
+  "confirmed_potholes": 0,
+  "confirmed_speed_bumps": 0,
+  "model_box_counts": {
+    "cukur": 7,
+    "kasis": 1
+  },
+  "frames_without_clear_target": 7,
+  "frames_with_predictions_among_no_clear_target": 3,
+  "box_counts_among_no_clear_target": {
+    "cukur": 4,
+    "kasis": 0
+  },
+  "ap50": null,
+  "frames": [
+    {
+      "frame": 2,
+      "time_s": 0.6666666666666666,
+      "ms": 299.2268520029029,
+      "boxes": [],
+      "etiket_durumu": "kesin hedef gorulmedi",
+      "onayli_kutular": []
+    },
+    {
+      "frame": 7,
+      "time_s": 2.3333333333333335,
+      "ms": 279.7940370001015,
+      "boxes": [],
+      "etiket_durumu": "kesin hedef gorulmedi",
+      "onayli_kutular": []
+    },
+    {
+      "frame": 12,
+      "time_s": 4.0,
+      "ms": 279.11589499854017,
+      "boxes": [
+        [
+          432.31438966897815,
+          573.8194103974563,
+          479.5787711510292,
+          587.5353095714863,
+          0.3583178222179413,
+          0
+        ],
+        [
+          489.010341497568,
+          577.5103883743286,
+          559.0905838746291,
+          595.9908587749188,
+          0.34495070576667786,
+          0
+        ]
+      ],
+      "etiket_durumu": "kesin hedef gorulmedi",
+      "onayli_kutular": []
+    },
+    {
+      "frame": 17,
+      "time_s": 5.666666666666667,
+      "ms": 283.3350629953202,
+      "boxes": [
+        [
+          750.9504365187424,
+          615.3482990998489,
+          779.9684801835281,
+          636.6517169658955,
+          0.3247779905796051,
+          0
+        ]
+      ],
+      "etiket_durumu": "kesin hedef gorulmedi",
+      "onayli_kutular": []
+    },
+    {
+      "frame": 22,
+      "time_s": 7.333333333333333,
+      "ms": 279.4191659995704,
+      "boxes": [],
+      "etiket_durumu": "kesin hedef gorulmedi",
+      "onayli_kutular": []
+    },
+    {
+      "frame": 27,
+      "time_s": 9.0,
+      "ms": 278.50516400212655,
+      "boxes": [],
+      "etiket_durumu": "kesin hedef gorulmedi",
+      "onayli_kutular": []
+    },
+    {
+      "frame": 32,
+      "time_s": 10.666666666666666,
+      "ms": 280.68744899792364,
+      "boxes": [
+        [
+          612.0982340482565,
+          457.8371783219851,
+          859.189294228187,
+          499.9283633598915,
+          0.8013550043106079,
+          1
+        ],
+        [
+          158.1359274983406,
+          614.0249537321238,
+          199.09484302080594,
+          645.4147726572477,
+          0.4346751272678375,
+          0
+        ],
+        [
+          333.86746986095727,
+          631.32296532851,
+          368.4302013837374,
+          649.9395744250371,
+          0.41328164935112,
+          0
+        ],
+        [
+          373.7713679900536,
+          564.4345257098859,
+          395.0747858561002,
+          580.0634102454552,
+          0.3247779905796051,
+          0
+        ]
+      ],
+      "etiket_durumu": "belirsiz cokuntu",
+      "onayli_kutular": [],
+      "belirsiz_kutu_xyxy": [
+        350,
+        566,
+        393,
+        584
+      ]
+    },
+    {
+      "frame": 37,
+      "time_s": 12.333333333333334,
+      "ms": 276.44087099906756,
+      "boxes": [
+        [
+          837.0666886843168,
+          483.45383086571326,
+          855.7495490587675,
+          493.5162633749155,
+          0.46552935242652893,
+          0
+        ]
+      ],
+      "etiket_durumu": "kesin hedef gorulmedi",
+      "onayli_kutular": []
+    }
+  ]
+}

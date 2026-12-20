@@ -1,0 +1,13 @@
+{
+  "metrik_adi": "mAP@0.5 (cukur, kasis)",
+  "metrik_degeri": 0.13531353135313529,
+  "ornek_sayisi": 8,
+  "fps": 39.744062348063395,
+  "gecikme_ort_ms": 25.160991124721477,
+  "gecikme_p95_ms": 34.57641199929639,
+  "ek_metrikler": {
+    "AP50_cukur": 0.27062706270627057,
+    "AP50_kasis": 0.0,
+    "tidl_cagrilari": 8
+  }
+}

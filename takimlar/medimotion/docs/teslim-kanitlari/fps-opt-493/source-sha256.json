@@ -1,0 +1,38 @@
+{
+  "baseline": {
+    "src/tam_kare.py": "f86011ae7c02b5dc992e8b67f718ced8722ad9cdea16f4836b02180d089d9410",
+    "src/yolox_algilayici.py": "4090c539c702f4caa5499a96f8982ba191a581c36d2d28253ae15f9ef4a74fe4",
+    "src/degerlendir.py": "7fdcffa0b9c7638b533dbbea5cdbec158233467ad6f696e6763a84b845dc23f3",
+    "src/degerlendir_tam.py": "4e45e6b465a74e2c703b07a3fd8702f9d64e487912dcd6dee7dce12974d442a2",
+    "test-seti/annotations.json": "e6335b549acbf60fe4acb6791b26fbc7cf51eabe38b105f541d1cdf9ebe15968",
+    "test-seti/sha256.txt": "f3d83de1e70c653b2e3c270dde1e43c6322b8ed6888979846c6c6841238c3e1d",
+    "model/yolox/SHA256SUMS": "268a402c97525c9af0b395599d87acdeba2731f308cf2e1f8c1df034d1ca6641"
+  },
+  "candidate": {
+    "src/tam_kare.py": "22b020311b7ce15cac22fafeda89c74a51345f3e1badc084ff8adb052e1d1e9b",
+    "src/yolox_algilayici.py": "4090c539c702f4caa5499a96f8982ba191a581c36d2d28253ae15f9ef4a74fe4",
+    "src/degerlendir.py": "7fdcffa0b9c7638b533dbbea5cdbec158233467ad6f696e6763a84b845dc23f3",
+    "src/degerlendir_tam.py": "4e45e6b465a74e2c703b07a3fd8702f9d64e487912dcd6dee7dce12974d442a2",
+    "test-seti/annotations.json": "e6335b549acbf60fe4acb6791b26fbc7cf51eabe38b105f541d1cdf9ebe15968",
+    "test-seti/sha256.txt": "f3d83de1e70c653b2e3c270dde1e43c6322b8ed6888979846c6c6841238c3e1d",
+    "model/yolox/SHA256SUMS": "268a402c97525c9af0b395599d87acdeba2731f308cf2e1f8c1df034d1ca6641"
+  },
+  "blob": {
+    "src/tam_kare.py": "6bca75e5d66c20bb040e72888a0c7f1f642a4028cdf7884d32bbda120e5b6b60",
+    "src/yolox_algilayici.py": "ccf5c2f0c121443f67f9939bea603e9a26312848b3b2f9beea787554016cdc46",
+    "src/degerlendir.py": "7fdcffa0b9c7638b533dbbea5cdbec158233467ad6f696e6763a84b845dc23f3",
+    "src/degerlendir_tam.py": "4e45e6b465a74e2c703b07a3fd8702f9d64e487912dcd6dee7dce12974d442a2",
+    "test-seti/annotations.json": "e6335b549acbf60fe4acb6791b26fbc7cf51eabe38b105f541d1cdf9ebe15968",
+    "test-seti/sha256.txt": "f3d83de1e70c653b2e3c270dde1e43c6322b8ed6888979846c6c6841238c3e1d",
+    "model/yolox/SHA256SUMS": "268a402c97525c9af0b395599d87acdeba2731f308cf2e1f8c1df034d1ca6641"
+  },
+  "parallel": {
+    "src/tam_kare.py": "31cf120e91365c98642b63965d4a82a32293edd700589f223cb3ad9115f955b8",
+    "src/yolox_algilayici.py": "1d8d4f24a8615d5475e0a2e8a652ab33bd40a4d472b81c24cd0b7c20a7e84b17",
+    "src/degerlendir.py": "7fdcffa0b9c7638b533dbbea5cdbec158233467ad6f696e6763a84b845dc23f3",
+    "src/degerlendir_tam.py": "4e45e6b465a74e2c703b07a3fd8702f9d64e487912dcd6dee7dce12974d442a2",
+    "test-seti/annotations.json": "e6335b549acbf60fe4acb6791b26fbc7cf51eabe38b105f541d1cdf9ebe15968",
+    "test-seti/sha256.txt": "f3d83de1e70c653b2e3c270dde1e43c6322b8ed6888979846c6c6841238c3e1d",
+    "model/yolox/SHA256SUMS": "268a402c97525c9af0b395599d87acdeba2731f308cf2e1f8c1df034d1ca6641"
+  }
+}

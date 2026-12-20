@@ -1,0 +1,13 @@
+{
+  "source_head_preserved": "2a5343c9ecdc9fb27ab33a953288ba3cfa33eec0",
+  "selected_runtime_commit": "93f61a70f308eea340e74e1401eaac2c2df7b4b3",
+  "static_check_passed": true,
+  "runtime_unit_tests_passed": 8,
+  "benchmark_regression_tests_passed": 1,
+  "new_installations": false,
+  "commits_created": false,
+  "pushed": false,
+  "published_to_github": false,
+  "reference_ubuntu_2204_verified": false,
+  "current_demo_verified": false
+}

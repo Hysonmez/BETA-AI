@@ -1,0 +1,9 @@
+{
+  "images": 493,
+  "tidl_calls": 597,
+  "retained_detections": 4272,
+  "input_tensors_exact": true,
+  "output_mismatches": 0,
+  "numpy": "1.26.4",
+  "mismatch_examples": []
+}

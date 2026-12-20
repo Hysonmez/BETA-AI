@@ -1,0 +1,1131 @@
+{
+  "protocol": "same installed board packages, isolated network, 3 warmup frames, serial main/kasis/kasis/main; no installation",
+  "run_order": [
+    "main-1",
+    "kasis-1",
+    "kasis-2",
+    "main-2"
+  ],
+  "runs": {
+    "kasis-1": {
+      "variant": "kasis",
+      "team": "/home/gemstone/medimotion-juri-codex.0oYJXGi1/candidate-v2-offline/takimlar/medimotion",
+      "environment_before": {
+        "platform": "Linux-6.12.24-ti-aarch64-with-glibc2.39",
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "opencv": "4.6.0",
+        "onnxruntime": "1.15.0",
+        "loadavg": [
+          0.55712890625,
+          0.2421875,
+          0.1728515625
+        ],
+        "thermal_zone0_raw": "66854"
+      },
+      "model_sha256": {
+        "model/yolox/medimotion_yolox_nano_lite.onnx": "6a228b5f1f1f636a971deabe570b161b2eadb9e7e6124d0f7601d49ed4bafe51",
+        "model/yolox/artifacts/subgraph_0_tidl_net.bin": "5d8c9f48461f2acb9e87030b7b6a1b42809593c4fd68148e93db90c1690816db",
+        "src/degerlendir_tam.py": "4e45e6b465a74e2c703b07a3fd8702f9d64e487912dcd6dee7dce12974d442a2"
+      },
+      "score_floor": 0.05,
+      "iou": 0.5,
+      "warmup_frames": 3,
+      "datasets": {
+        "corpus666": {
+          "fps": 27.495024442886912,
+          "mean_ms": 36.37021680330619,
+          "p95_ms": 66.5344974997879,
+          "frames": 666,
+          "verified_tidl_calls": 770,
+          "classes": {
+            "cukur": {
+              "AP50": 0.40113646448757,
+              "precision_at_0_30": 0.437125748502994,
+              "recall_at_0_30": 0.44580152671755724,
+              "tp_at_0_30": 292,
+              "fp_at_0_30": 376,
+              "ground_truth_boxes": 655,
+              "positive_images": 361
+            },
+            "kasis": {
+              "AP50": 0.8992890393312504,
+              "precision_at_0_30": 0.7331378299120235,
+              "recall_at_0_30": 0.9689922480620154,
+              "tp_at_0_30": 250,
+              "fp_at_0_30": 91,
+              "ground_truth_boxes": 258,
+              "positive_images": 225
+            },
+            "arac": {
+              "AP50": 0.38456663300443267,
+              "precision_at_0_30": 0.38591549295774646,
+              "recall_at_0_30": 0.4308176100628931,
+              "tp_at_0_30": 137,
+              "fp_at_0_30": 218,
+              "ground_truth_boxes": 318,
+              "positive_images": 80
+            }
+          },
+          "road_mAP50": 0.6502127519094102,
+          "class_positive_images_only_diagnostic": {
+            "cukur": {
+              "AP50": 0.40234580534468634,
+              "precision_at_0_30": 0.4397590361445783,
+              "recall_at_0_30": 0.44580152671755724,
+              "tp_at_0_30": 292,
+              "fp_at_0_30": 372,
+              "ground_truth_boxes": 655,
+              "positive_images": 361
+            },
+            "kasis": {
+              "AP50": 0.8994728930497148,
+              "precision_at_0_30": 0.7418397626112759,
+              "recall_at_0_30": 0.9689922480620154,
+              "tp_at_0_30": 250,
+              "fp_at_0_30": 87,
+              "ground_truth_boxes": 258,
+              "positive_images": 225
+            },
+            "arac": {
+              "AP50": 0.3849062928140311,
+              "precision_at_0_30": 0.3881019830028329,
+              "recall_at_0_30": 0.4308176100628931,
+              "tp_at_0_30": 137,
+              "fp_at_0_30": 216,
+              "ground_truth_boxes": 318,
+              "positive_images": 80
+            }
+          },
+          "explicit_negative_images": 0,
+          "detections_on_negatives_at_0_30": 0,
+          "labels_sha256": "6ede490aa4c4b38a43aee71bf784c3f1dc5b38591f74f000d3a0d06e95a5d1a1",
+          "ordered_image_content_digest": "9c4d7074697c6c95d0b8a9e275b2910c6f03427bf89adcdf3cf8610562c2b0d7"
+        },
+        "pilot8": {
+          "fps": 15.785053350021515,
+          "mean_ms": 63.35106875002339,
+          "p95_ms": 65.71377034997568,
+          "frames": 8,
+          "verified_tidl_calls": 16,
+          "classes": {
+            "cukur": {
+              "AP50": 0.40594059405940597,
+              "precision_at_0_30": 0.2,
+              "recall_at_0_30": 0.4,
+              "tp_at_0_30": 2,
+              "fp_at_0_30": 8,
+              "ground_truth_boxes": 5,
+              "positive_images": 3
+            },
+            "kasis": {
+              "AP50": 0.4759547383309761,
+              "precision_at_0_30": 0.4,
+              "recall_at_0_30": 0.6666666666666666,
+              "tp_at_0_30": 2,
+              "fp_at_0_30": 3,
+              "ground_truth_boxes": 3,
+              "positive_images": 3
+            }
+          },
+          "road_mAP50": 0.44094766619519105,
+          "class_positive_images_only_diagnostic": {
+            "cukur": {
+              "AP50": 0.40594059405940597,
+              "precision_at_0_30": 0.2857142857142857,
+              "recall_at_0_30": 0.4,
+              "tp_at_0_30": 2,
+              "fp_at_0_30": 5,
+              "ground_truth_boxes": 5,
+              "positive_images": 3
+            },
+            "kasis": {
+              "AP50": 0.4759547383309761,
+              "precision_at_0_30": 0.4,
+              "recall_at_0_30": 0.6666666666666666,
+              "tp_at_0_30": 2,
+              "fp_at_0_30": 3,
+              "ground_truth_boxes": 3,
+              "positive_images": 3
+            }
+          },
+          "explicit_negative_images": 2,
+          "detections_on_negatives_at_0_30": 1,
+          "labels_sha256": "0d45df96e174265e8d3f5a0eec35e92d5ad73619b800231202b94a80f9688273",
+          "ordered_image_content_digest": "b63b1246f11bdbd944a740aa080b1eb5c0938383a0a7410debba6c5fb53fb753"
+        },
+        "video180": {
+          "fps": 14.88151805463184,
+          "mean_ms": 67.19744560527225,
+          "p95_ms": 71.89363369973307,
+          "frames": 38,
+          "verified_tidl_calls": 76,
+          "source_video_sha256": "e2f74150c03807d369e10db9b4ff57a5c7c7e8fdfc925744953988b8e695747b",
+          "decoded_frame_content_digest": "666e28fe820d0313fd511a8104541cb27d622f56eb30bdddde7a7beb0bcf2e3b",
+          "source_fps": 3.0,
+          "mean_decode_ms": 20.110193000008575,
+          "fps_including_decode": 11.453751538522482,
+          "accuracy": null,
+          "reason": "Video has no independent ground-truth boxes."
+        },
+        "overlap_reduced_diagnostic": {
+          "classes": {
+            "cukur": {
+              "AP50": 0.40174025766834526,
+              "precision_at_0_30": 0.43778110944527737,
+              "recall_at_0_30": 0.44580152671755724,
+              "tp_at_0_30": 292,
+              "fp_at_0_30": 375,
+              "ground_truth_boxes": 655,
+              "positive_images": 361
+            },
+            "kasis": {
+              "AP50": 0.8628541835378459,
+              "precision_at_0_30": 0.6986301369863014,
+              "recall_at_0_30": 0.8947368421052632,
+              "tp_at_0_30": 51,
+              "fp_at_0_30": 22,
+              "ground_truth_boxes": 57,
+              "positive_images": 52
+            },
+            "arac": {
+              "AP50": 0.3845828991513594,
+              "precision_at_0_30": 0.38591549295774646,
+              "recall_at_0_30": 0.4308176100628931,
+              "tp_at_0_30": 137,
+              "fp_at_0_30": 218,
+              "ground_truth_boxes": 318,
+              "positive_images": 80
+            }
+          },
+          "road_mAP50": 0.6322972206030956,
+          "images": 493,
+          "fps_derived_from_recorded_frame_times": 25.882691820315745,
+          "verified_tidl_calls": 597
+        }
+      },
+      "environment_after": {
+        "platform": "Linux-6.12.24-ti-aarch64-with-glibc2.39",
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "opencv": "4.6.0",
+        "onnxruntime": "1.15.0",
+        "loadavg": [
+          0.70849609375,
+          0.330078125,
+          0.20703125
+        ],
+        "thermal_zone0_raw": "68290"
+      }
+    },
+    "kasis-2": {
+      "variant": "kasis",
+      "team": "/home/gemstone/medimotion-juri-codex.0oYJXGi1/candidate-v2-offline/takimlar/medimotion",
+      "environment_before": {
+        "platform": "Linux-6.12.24-ti-aarch64-with-glibc2.39",
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "opencv": "4.6.0",
+        "onnxruntime": "1.15.0",
+        "loadavg": [
+          0.81201171875,
+          0.35791015625,
+          0.216796875
+        ],
+        "thermal_zone0_raw": "67060"
+      },
+      "model_sha256": {
+        "model/yolox/medimotion_yolox_nano_lite.onnx": "6a228b5f1f1f636a971deabe570b161b2eadb9e7e6124d0f7601d49ed4bafe51",
+        "model/yolox/artifacts/subgraph_0_tidl_net.bin": "5d8c9f48461f2acb9e87030b7b6a1b42809593c4fd68148e93db90c1690816db",
+        "src/degerlendir_tam.py": "4e45e6b465a74e2c703b07a3fd8702f9d64e487912dcd6dee7dce12974d442a2"
+      },
+      "score_floor": 0.05,
+      "iou": 0.5,
+      "warmup_frames": 3,
+      "datasets": {
+        "corpus666": {
+          "fps": 27.51825396933064,
+          "mean_ms": 36.33951489489521,
+          "p95_ms": 66.64449874995171,
+          "frames": 666,
+          "verified_tidl_calls": 770,
+          "classes": {
+            "cukur": {
+              "AP50": 0.40113646448757,
+              "precision_at_0_30": 0.437125748502994,
+              "recall_at_0_30": 0.44580152671755724,
+              "tp_at_0_30": 292,
+              "fp_at_0_30": 376,
+              "ground_truth_boxes": 655,
+              "positive_images": 361
+            },
+            "kasis": {
+              "AP50": 0.8992890393312504,
+              "precision_at_0_30": 0.7331378299120235,
+              "recall_at_0_30": 0.9689922480620154,
+              "tp_at_0_30": 250,
+              "fp_at_0_30": 91,
+              "ground_truth_boxes": 258,
+              "positive_images": 225
+            },
+            "arac": {
+              "AP50": 0.38456663300443267,
+              "precision_at_0_30": 0.38591549295774646,
+              "recall_at_0_30": 0.4308176100628931,
+              "tp_at_0_30": 137,
+              "fp_at_0_30": 218,
+              "ground_truth_boxes": 318,
+              "positive_images": 80
+            }
+          },
+          "road_mAP50": 0.6502127519094102,
+          "class_positive_images_only_diagnostic": {
+            "cukur": {
+              "AP50": 0.40234580534468634,
+              "precision_at_0_30": 0.4397590361445783,
+              "recall_at_0_30": 0.44580152671755724,
+              "tp_at_0_30": 292,
+              "fp_at_0_30": 372,
+              "ground_truth_boxes": 655,
+              "positive_images": 361
+            },
+            "kasis": {
+              "AP50": 0.8994728930497148,
+              "precision_at_0_30": 0.7418397626112759,
+              "recall_at_0_30": 0.9689922480620154,
+              "tp_at_0_30": 250,
+              "fp_at_0_30": 87,
+              "ground_truth_boxes": 258,
+              "positive_images": 225
+            },
+            "arac": {
+              "AP50": 0.3849062928140311,
+              "precision_at_0_30": 0.3881019830028329,
+              "recall_at_0_30": 0.4308176100628931,
+              "tp_at_0_30": 137,
+              "fp_at_0_30": 216,
+              "ground_truth_boxes": 318,
+              "positive_images": 80
+            }
+          },
+          "explicit_negative_images": 0,
+          "detections_on_negatives_at_0_30": 0,
+          "labels_sha256": "6ede490aa4c4b38a43aee71bf784c3f1dc5b38591f74f000d3a0d06e95a5d1a1",
+          "ordered_image_content_digest": "9c4d7074697c6c95d0b8a9e275b2910c6f03427bf89adcdf3cf8610562c2b0d7"
+        },
+        "pilot8": {
+          "fps": 15.831506072458206,
+          "mean_ms": 63.16518437495233,
+          "p95_ms": 65.28277110007821,
+          "frames": 8,
+          "verified_tidl_calls": 16,
+          "classes": {
+            "cukur": {
+              "AP50": 0.40594059405940597,
+              "precision_at_0_30": 0.2,
+              "recall_at_0_30": 0.4,
+              "tp_at_0_30": 2,
+              "fp_at_0_30": 8,
+              "ground_truth_boxes": 5,
+              "positive_images": 3
+            },
+            "kasis": {
+              "AP50": 0.4759547383309761,
+              "precision_at_0_30": 0.4,
+              "recall_at_0_30": 0.6666666666666666,
+              "tp_at_0_30": 2,
+              "fp_at_0_30": 3,
+              "ground_truth_boxes": 3,
+              "positive_images": 3
+            }
+          },
+          "road_mAP50": 0.44094766619519105,
+          "class_positive_images_only_diagnostic": {
+            "cukur": {
+              "AP50": 0.40594059405940597,
+              "precision_at_0_30": 0.2857142857142857,
+              "recall_at_0_30": 0.4,
+              "tp_at_0_30": 2,
+              "fp_at_0_30": 5,
+              "ground_truth_boxes": 5,
+              "positive_images": 3
+            },
+            "kasis": {
+              "AP50": 0.4759547383309761,
+              "precision_at_0_30": 0.4,
+              "recall_at_0_30": 0.6666666666666666,
+              "tp_at_0_30": 2,
+              "fp_at_0_30": 3,
+              "ground_truth_boxes": 3,
+              "positive_images": 3
+            }
+          },
+          "explicit_negative_images": 2,
+          "detections_on_negatives_at_0_30": 1,
+          "labels_sha256": "0d45df96e174265e8d3f5a0eec35e92d5ad73619b800231202b94a80f9688273",
+          "ordered_image_content_digest": "b63b1246f11bdbd944a740aa080b1eb5c0938383a0a7410debba6c5fb53fb753"
+        },
+        "video180": {
+          "fps": 14.843510323703239,
+          "mean_ms": 67.36950884206443,
+          "p95_ms": 72.47872585003279,
+          "frames": 38,
+          "verified_tidl_calls": 76,
+          "source_video_sha256": "e2f74150c03807d369e10db9b4ff57a5c7c7e8fdfc925744953988b8e695747b",
+          "decoded_frame_content_digest": "666e28fe820d0313fd511a8104541cb27d622f56eb30bdddde7a7beb0bcf2e3b",
+          "source_fps": 3.0,
+          "mean_decode_ms": 19.788242605248964,
+          "fps_including_decode": 11.473448814297338,
+          "accuracy": null,
+          "reason": "Video has no independent ground-truth boxes."
+        },
+        "overlap_reduced_diagnostic": {
+          "classes": {
+            "cukur": {
+              "AP50": 0.40174025766834526,
+              "precision_at_0_30": 0.43778110944527737,
+              "recall_at_0_30": 0.44580152671755724,
+              "tp_at_0_30": 292,
+              "fp_at_0_30": 375,
+              "ground_truth_boxes": 655,
+              "positive_images": 361
+            },
+            "kasis": {
+              "AP50": 0.8628541835378459,
+              "precision_at_0_30": 0.6986301369863014,
+              "recall_at_0_30": 0.8947368421052632,
+              "tp_at_0_30": 51,
+              "fp_at_0_30": 22,
+              "ground_truth_boxes": 57,
+              "positive_images": 52
+            },
+            "arac": {
+              "AP50": 0.3845828991513594,
+              "precision_at_0_30": 0.38591549295774646,
+              "recall_at_0_30": 0.4308176100628931,
+              "tp_at_0_30": 137,
+              "fp_at_0_30": 218,
+              "ground_truth_boxes": 318,
+              "positive_images": 80
+            }
+          },
+          "road_mAP50": 0.6322972206030956,
+          "images": 493,
+          "fps_derived_from_recorded_frame_times": 25.88548087522955,
+          "verified_tidl_calls": 597
+        }
+      },
+      "environment_after": {
+        "platform": "Linux-6.12.24-ti-aarch64-with-glibc2.39",
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "opencv": "4.6.0",
+        "onnxruntime": "1.15.0",
+        "loadavg": [
+          1.17724609375,
+          0.509765625,
+          0.2763671875
+        ],
+        "thermal_zone0_raw": "68495"
+      }
+    },
+    "main-1": {
+      "variant": "main",
+      "team": "/home/gemstone/medimotion-juri-codex.0oYJXGi1/repo-test/takimlar/medimotion",
+      "environment_before": {
+        "platform": "Linux-6.12.24-ti-aarch64-with-glibc2.39",
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "opencv": "4.6.0",
+        "onnxruntime": "1.15.0",
+        "loadavg": [
+          0.38232421875,
+          0.1708984375,
+          0.146484375
+        ],
+        "thermal_zone0_raw": "66028"
+      },
+      "model_sha256": {
+        "model/yolox/medimotion_yolox_nano_lite.onnx": "eb8f6b0b3508e985c6ad5c92a111228e0bf10f172624067dfffd863c1cc46879",
+        "model/yolox/artifacts/subgraph_0_tidl_net.bin": "6de1ac91d4bf79f26a2b7d1305c111a49977cc35c93cb98945c1c11a3a59b899",
+        "src/degerlendir_tam.py": "2aad0ad6131b1d3eeb6047a0d2babd22cce0638f68fc74f614713de83fdd8cbc"
+      },
+      "score_floor": 0.05,
+      "iou": 0.5,
+      "warmup_frames": 3,
+      "datasets": {
+        "corpus666": {
+          "fps": 51.3258024955497,
+          "mean_ms": 19.483377782290045,
+          "p95_ms": 22.972001999960412,
+          "frames": 666,
+          "verified_tidl_calls": 666,
+          "classes": {
+            "cukur": {
+              "AP50": 0.3784244389091884,
+              "precision_at_0_30": 0.46357615894039733,
+              "recall_at_0_30": 0.42748091603053434,
+              "tp_at_0_30": 280,
+              "fp_at_0_30": 324,
+              "ground_truth_boxes": 655,
+              "positive_images": 361
+            },
+            "kasis": {
+              "AP50": 0.9208553711956627,
+              "precision_at_0_30": 0.7439759036144579,
+              "recall_at_0_30": 0.9573643410852714,
+              "tp_at_0_30": 247,
+              "fp_at_0_30": 85,
+              "ground_truth_boxes": 258,
+              "positive_images": 225
+            },
+            "arac": {
+              "AP50": 0.3750897183268513,
+              "precision_at_0_30": 0.4679245283018868,
+              "recall_at_0_30": 0.389937106918239,
+              "tp_at_0_30": 124,
+              "fp_at_0_30": 141,
+              "ground_truth_boxes": 318,
+              "positive_images": 80
+            }
+          },
+          "road_mAP50": 0.6496399050524255,
+          "class_positive_images_only_diagnostic": {
+            "cukur": {
+              "AP50": 0.37871630298368564,
+              "precision_at_0_30": 0.46434494195688225,
+              "recall_at_0_30": 0.42748091603053434,
+              "tp_at_0_30": 280,
+              "fp_at_0_30": 323,
+              "ground_truth_boxes": 655,
+              "positive_images": 361
+            },
+            "kasis": {
+              "AP50": 0.9208553711956627,
+              "precision_at_0_30": 0.7439759036144579,
+              "recall_at_0_30": 0.9573643410852714,
+              "tp_at_0_30": 247,
+              "fp_at_0_30": 85,
+              "ground_truth_boxes": 258,
+              "positive_images": 225
+            },
+            "arac": {
+              "AP50": 0.37544934571309846,
+              "precision_at_0_30": 0.4714828897338403,
+              "recall_at_0_30": 0.389937106918239,
+              "tp_at_0_30": 124,
+              "fp_at_0_30": 139,
+              "ground_truth_boxes": 318,
+              "positive_images": 80
+            }
+          },
+          "explicit_negative_images": 0,
+          "detections_on_negatives_at_0_30": 0,
+          "labels_sha256": "6ede490aa4c4b38a43aee71bf784c3f1dc5b38591f74f000d3a0d06e95a5d1a1",
+          "ordered_image_content_digest": "9c4d7074697c6c95d0b8a9e275b2910c6f03427bf89adcdf3cf8610562c2b0d7"
+        },
+        "pilot8": {
+          "fps": 47.16686339193539,
+          "mean_ms": 21.201324999935878,
+          "p95_ms": 22.81013544970847,
+          "frames": 8,
+          "verified_tidl_calls": 8,
+          "classes": {
+            "cukur": {
+              "AP50": 0.27062706270627057,
+              "precision_at_0_30": 0.4,
+              "recall_at_0_30": 0.4,
+              "tp_at_0_30": 2,
+              "fp_at_0_30": 3,
+              "ground_truth_boxes": 5,
+              "positive_images": 3
+            },
+            "kasis": {
+              "AP50": 0.0,
+              "precision_at_0_30": null,
+              "recall_at_0_30": 0.0,
+              "tp_at_0_30": 0,
+              "fp_at_0_30": 0,
+              "ground_truth_boxes": 3,
+              "positive_images": 3
+            }
+          },
+          "road_mAP50": 0.13531353135313529,
+          "class_positive_images_only_diagnostic": {
+            "cukur": {
+              "AP50": 0.27062706270627057,
+              "precision_at_0_30": 0.6666666666666666,
+              "recall_at_0_30": 0.4,
+              "tp_at_0_30": 2,
+              "fp_at_0_30": 1,
+              "ground_truth_boxes": 5,
+              "positive_images": 3
+            },
+            "kasis": {
+              "AP50": 0.0,
+              "precision_at_0_30": null,
+              "recall_at_0_30": 0.0,
+              "tp_at_0_30": 0,
+              "fp_at_0_30": 0,
+              "ground_truth_boxes": 3,
+              "positive_images": 3
+            }
+          },
+          "explicit_negative_images": 2,
+          "detections_on_negatives_at_0_30": 1,
+          "labels_sha256": "0d45df96e174265e8d3f5a0eec35e92d5ad73619b800231202b94a80f9688273",
+          "ordered_image_content_digest": "b63b1246f11bdbd944a740aa080b1eb5c0938383a0a7410debba6c5fb53fb753"
+        },
+        "video180": {
+          "fps": 40.76263815185398,
+          "mean_ms": 24.53226889473339,
+          "p95_ms": 27.807484800155176,
+          "frames": 38,
+          "verified_tidl_calls": 38,
+          "source_video_sha256": "e2f74150c03807d369e10db9b4ff57a5c7c7e8fdfc925744953988b8e695747b",
+          "decoded_frame_content_digest": "666e28fe820d0313fd511a8104541cb27d622f56eb30bdddde7a7beb0bcf2e3b",
+          "source_fps": 3.0,
+          "mean_decode_ms": 20.92932655258856,
+          "fps_including_decode": 21.996588332645242,
+          "accuracy": null,
+          "reason": "Video has no independent ground-truth boxes."
+        },
+        "overlap_reduced_diagnostic": {
+          "classes": {
+            "cukur": {
+              "AP50": 0.37871132462319396,
+              "precision_at_0_30": 0.46434494195688225,
+              "recall_at_0_30": 0.42748091603053434,
+              "tp_at_0_30": 280,
+              "fp_at_0_30": 323,
+              "ground_truth_boxes": 655,
+              "positive_images": 361
+            },
+            "kasis": {
+              "AP50": 0.8491188174238942,
+              "precision_at_0_30": 0.6756756756756757,
+              "recall_at_0_30": 0.8771929824561403,
+              "tp_at_0_30": 50,
+              "fp_at_0_30": 24,
+              "ground_truth_boxes": 57,
+              "positive_images": 52
+            },
+            "arac": {
+              "AP50": 0.3750932016674479,
+              "precision_at_0_30": 0.4679245283018868,
+              "recall_at_0_30": 0.389937106918239,
+              "tp_at_0_30": 124,
+              "fp_at_0_30": 141,
+              "ground_truth_boxes": 318,
+              "positive_images": 80
+            }
+          },
+          "road_mAP50": 0.613915071023544,
+          "images": 493,
+          "fps_derived_from_recorded_frame_times": 50.47777668703523,
+          "verified_tidl_calls": 493
+        }
+      },
+      "environment_after": {
+        "platform": "Linux-6.12.24-ti-aarch64-with-glibc2.39",
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "opencv": "4.6.0",
+        "onnxruntime": "1.15.0",
+        "loadavg": [
+          0.5185546875,
+          0.22900390625,
+          0.16796875
+        ],
+        "thermal_zone0_raw": "67676"
+      }
+    },
+    "main-2": {
+      "variant": "main",
+      "team": "/home/gemstone/medimotion-juri-codex.0oYJXGi1/repo-test/takimlar/medimotion",
+      "environment_before": {
+        "platform": "Linux-6.12.24-ti-aarch64-with-glibc2.39",
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "opencv": "4.6.0",
+        "onnxruntime": "1.15.0",
+        "loadavg": [
+          1.2431640625,
+          0.53466796875,
+          0.28564453125
+        ],
+        "thermal_zone0_raw": "67881"
+      },
+      "model_sha256": {
+        "model/yolox/medimotion_yolox_nano_lite.onnx": "eb8f6b0b3508e985c6ad5c92a111228e0bf10f172624067dfffd863c1cc46879",
+        "model/yolox/artifacts/subgraph_0_tidl_net.bin": "6de1ac91d4bf79f26a2b7d1305c111a49977cc35c93cb98945c1c11a3a59b899",
+        "src/degerlendir_tam.py": "2aad0ad6131b1d3eeb6047a0d2babd22cce0638f68fc74f614713de83fdd8cbc"
+      },
+      "score_floor": 0.05,
+      "iou": 0.5,
+      "warmup_frames": 3,
+      "datasets": {
+        "corpus666": {
+          "fps": 51.271581030669864,
+          "mean_ms": 19.503982126118082,
+          "p95_ms": 22.8948957500279,
+          "frames": 666,
+          "verified_tidl_calls": 666,
+          "classes": {
+            "cukur": {
+              "AP50": 0.3784244389091884,
+              "precision_at_0_30": 0.46357615894039733,
+              "recall_at_0_30": 0.42748091603053434,
+              "tp_at_0_30": 280,
+              "fp_at_0_30": 324,
+              "ground_truth_boxes": 655,
+              "positive_images": 361
+            },
+            "kasis": {
+              "AP50": 0.9208553711956627,
+              "precision_at_0_30": 0.7439759036144579,
+              "recall_at_0_30": 0.9573643410852714,
+              "tp_at_0_30": 247,
+              "fp_at_0_30": 85,
+              "ground_truth_boxes": 258,
+              "positive_images": 225
+            },
+            "arac": {
+              "AP50": 0.3750897183268513,
+              "precision_at_0_30": 0.4679245283018868,
+              "recall_at_0_30": 0.389937106918239,
+              "tp_at_0_30": 124,
+              "fp_at_0_30": 141,
+              "ground_truth_boxes": 318,
+              "positive_images": 80
+            }
+          },
+          "road_mAP50": 0.6496399050524255,
+          "class_positive_images_only_diagnostic": {
+            "cukur": {
+              "AP50": 0.37871630298368564,
+              "precision_at_0_30": 0.46434494195688225,
+              "recall_at_0_30": 0.42748091603053434,
+              "tp_at_0_30": 280,
+              "fp_at_0_30": 323,
+              "ground_truth_boxes": 655,
+              "positive_images": 361
+            },
+            "kasis": {
+              "AP50": 0.9208553711956627,
+              "precision_at_0_30": 0.7439759036144579,
+              "recall_at_0_30": 0.9573643410852714,
+              "tp_at_0_30": 247,
+              "fp_at_0_30": 85,
+              "ground_truth_boxes": 258,
+              "positive_images": 225
+            },
+            "arac": {
+              "AP50": 0.37544934571309846,
+              "precision_at_0_30": 0.4714828897338403,
+              "recall_at_0_30": 0.389937106918239,
+              "tp_at_0_30": 124,
+              "fp_at_0_30": 139,
+              "ground_truth_boxes": 318,
+              "positive_images": 80
+            }
+          },
+          "explicit_negative_images": 0,
+          "detections_on_negatives_at_0_30": 0,
+          "labels_sha256": "6ede490aa4c4b38a43aee71bf784c3f1dc5b38591f74f000d3a0d06e95a5d1a1",
+          "ordered_image_content_digest": "9c4d7074697c6c95d0b8a9e275b2910c6f03427bf89adcdf3cf8610562c2b0d7"
+        },
+        "pilot8": {
+          "fps": 47.1723501721596,
+          "mean_ms": 21.198859000037373,
+          "p95_ms": 22.790130350267646,
+          "frames": 8,
+          "verified_tidl_calls": 8,
+          "classes": {
+            "cukur": {
+              "AP50": 0.27062706270627057,
+              "precision_at_0_30": 0.4,
+              "recall_at_0_30": 0.4,
+              "tp_at_0_30": 2,
+              "fp_at_0_30": 3,
+              "ground_truth_boxes": 5,
+              "positive_images": 3
+            },
+            "kasis": {
+              "AP50": 0.0,
+              "precision_at_0_30": null,
+              "recall_at_0_30": 0.0,
+              "tp_at_0_30": 0,
+              "fp_at_0_30": 0,
+              "ground_truth_boxes": 3,
+              "positive_images": 3
+            }
+          },
+          "road_mAP50": 0.13531353135313529,
+          "class_positive_images_only_diagnostic": {
+            "cukur": {
+              "AP50": 0.27062706270627057,
+              "precision_at_0_30": 0.6666666666666666,
+              "recall_at_0_30": 0.4,
+              "tp_at_0_30": 2,
+              "fp_at_0_30": 1,
+              "ground_truth_boxes": 5,
+              "positive_images": 3
+            },
+            "kasis": {
+              "AP50": 0.0,
+              "precision_at_0_30": null,
+              "recall_at_0_30": 0.0,
+              "tp_at_0_30": 0,
+              "fp_at_0_30": 0,
+              "ground_truth_boxes": 3,
+              "positive_images": 3
+            }
+          },
+          "explicit_negative_images": 2,
+          "detections_on_negatives_at_0_30": 1,
+          "labels_sha256": "0d45df96e174265e8d3f5a0eec35e92d5ad73619b800231202b94a80f9688273",
+          "ordered_image_content_digest": "b63b1246f11bdbd944a740aa080b1eb5c0938383a0a7410debba6c5fb53fb753"
+        },
+        "video180": {
+          "fps": 42.05559715191947,
+          "mean_ms": 23.778047815791357,
+          "p95_ms": 24.79004355006964,
+          "frames": 38,
+          "verified_tidl_calls": 38,
+          "source_video_sha256": "e2f74150c03807d369e10db9b4ff57a5c7c7e8fdfc925744953988b8e695747b",
+          "decoded_frame_content_digest": "666e28fe820d0313fd511a8104541cb27d622f56eb30bdddde7a7beb0bcf2e3b",
+          "source_fps": 3.0,
+          "mean_decode_ms": 21.06263123687313,
+          "fps_including_decode": 22.301178776207202,
+          "accuracy": null,
+          "reason": "Video has no independent ground-truth boxes."
+        },
+        "overlap_reduced_diagnostic": {
+          "classes": {
+            "cukur": {
+              "AP50": 0.37871132462319396,
+              "precision_at_0_30": 0.46434494195688225,
+              "recall_at_0_30": 0.42748091603053434,
+              "tp_at_0_30": 280,
+              "fp_at_0_30": 323,
+              "ground_truth_boxes": 655,
+              "positive_images": 361
+            },
+            "kasis": {
+              "AP50": 0.8491188174238942,
+              "precision_at_0_30": 0.6756756756756757,
+              "recall_at_0_30": 0.8771929824561403,
+              "tp_at_0_30": 50,
+              "fp_at_0_30": 24,
+              "ground_truth_boxes": 57,
+              "positive_images": 52
+            },
+            "arac": {
+              "AP50": 0.3750932016674479,
+              "precision_at_0_30": 0.4679245283018868,
+              "recall_at_0_30": 0.389937106918239,
+              "tp_at_0_30": 124,
+              "fp_at_0_30": 141,
+              "ground_truth_boxes": 318,
+              "positive_images": 80
+            }
+          },
+          "road_mAP50": 0.613915071023544,
+          "images": 493,
+          "fps_derived_from_recorded_frame_times": 50.43847254805096,
+          "verified_tidl_calls": 493
+        }
+      },
+      "environment_after": {
+        "platform": "Linux-6.12.24-ti-aarch64-with-glibc2.39",
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "opencv": "4.6.0",
+        "onnxruntime": "1.15.0",
+        "loadavg": [
+          1.1494140625,
+          0.60791015625,
+          0.32177734375
+        ],
+        "thermal_zone0_raw": "67881"
+      }
+    }
+  },
+  "variants": {
+    "main": {
+      "corpus666": {
+        "classes": {
+          "cukur": {
+            "AP50": 0.3784244389091884,
+            "precision_at_0_30": 0.46357615894039733,
+            "recall_at_0_30": 0.42748091603053434,
+            "tp_at_0_30": 280,
+            "fp_at_0_30": 324,
+            "ground_truth_boxes": 655,
+            "positive_images": 361
+          },
+          "kasis": {
+            "AP50": 0.9208553711956627,
+            "precision_at_0_30": 0.7439759036144579,
+            "recall_at_0_30": 0.9573643410852714,
+            "tp_at_0_30": 247,
+            "fp_at_0_30": 85,
+            "ground_truth_boxes": 258,
+            "positive_images": 225
+          },
+          "arac": {
+            "AP50": 0.3750897183268513,
+            "precision_at_0_30": 0.4679245283018868,
+            "recall_at_0_30": 0.389937106918239,
+            "tp_at_0_30": 124,
+            "fp_at_0_30": 141,
+            "ground_truth_boxes": 318,
+            "positive_images": 80
+          }
+        },
+        "road_mAP50": 0.6496399050524255,
+        "fps_mean": 51.29869176310979,
+        "fps_min": 51.271581030669864,
+        "fps_max": 51.3258024955497,
+        "images_or_frames": 666,
+        "verified_tidl_calls": [
+          666,
+          666
+        ]
+      },
+      "pilot8": {
+        "classes": {
+          "cukur": {
+            "AP50": 0.27062706270627057,
+            "precision_at_0_30": 0.4,
+            "recall_at_0_30": 0.4,
+            "tp_at_0_30": 2,
+            "fp_at_0_30": 3,
+            "ground_truth_boxes": 5,
+            "positive_images": 3
+          },
+          "kasis": {
+            "AP50": 0.0,
+            "precision_at_0_30": null,
+            "recall_at_0_30": 0.0,
+            "tp_at_0_30": 0,
+            "fp_at_0_30": 0,
+            "ground_truth_boxes": 3,
+            "positive_images": 3
+          }
+        },
+        "road_mAP50": 0.13531353135313529,
+        "fps_mean": 47.169606782047495,
+        "fps_min": 47.16686339193539,
+        "fps_max": 47.1723501721596,
+        "images_or_frames": 8,
+        "verified_tidl_calls": [
+          8,
+          8
+        ],
+        "detections_on_explicit_negatives_at_0_30": [
+          1,
+          1
+        ]
+      },
+      "video180": {
+        "classes": null,
+        "road_mAP50": null,
+        "fps_mean": 41.409117651886724,
+        "fps_min": 40.76263815185398,
+        "fps_max": 42.05559715191947,
+        "images_or_frames": 38,
+        "verified_tidl_calls": [
+          38,
+          38
+        ],
+        "source_fps": 3.0,
+        "accuracy": null
+      },
+      "overlap_reduced_diagnostic": {
+        "classes": {
+          "cukur": {
+            "AP50": 0.37871132462319396,
+            "precision_at_0_30": 0.46434494195688225,
+            "recall_at_0_30": 0.42748091603053434,
+            "tp_at_0_30": 280,
+            "fp_at_0_30": 323,
+            "ground_truth_boxes": 655,
+            "positive_images": 361
+          },
+          "kasis": {
+            "AP50": 0.8491188174238942,
+            "precision_at_0_30": 0.6756756756756757,
+            "recall_at_0_30": 0.8771929824561403,
+            "tp_at_0_30": 50,
+            "fp_at_0_30": 24,
+            "ground_truth_boxes": 57,
+            "positive_images": 52
+          },
+          "arac": {
+            "AP50": 0.3750932016674479,
+            "precision_at_0_30": 0.4679245283018868,
+            "recall_at_0_30": 0.389937106918239,
+            "tp_at_0_30": 124,
+            "fp_at_0_30": 141,
+            "ground_truth_boxes": 318,
+            "positive_images": 80
+          }
+        },
+        "road_mAP50": 0.613915071023544,
+        "fps_mean": 50.45812461754309,
+        "fps_min": 50.43847254805096,
+        "fps_max": 50.47777668703523,
+        "images_or_frames": 493,
+        "verified_tidl_calls": [
+          493,
+          493
+        ]
+      }
+    },
+    "kasis": {
+      "corpus666": {
+        "classes": {
+          "cukur": {
+            "AP50": 0.40113646448757,
+            "precision_at_0_30": 0.437125748502994,
+            "recall_at_0_30": 0.44580152671755724,
+            "tp_at_0_30": 292,
+            "fp_at_0_30": 376,
+            "ground_truth_boxes": 655,
+            "positive_images": 361
+          },
+          "kasis": {
+            "AP50": 0.8992890393312504,
+            "precision_at_0_30": 0.7331378299120235,
+            "recall_at_0_30": 0.9689922480620154,
+            "tp_at_0_30": 250,
+            "fp_at_0_30": 91,
+            "ground_truth_boxes": 258,
+            "positive_images": 225
+          },
+          "arac": {
+            "AP50": 0.38456663300443267,
+            "precision_at_0_30": 0.38591549295774646,
+            "recall_at_0_30": 0.4308176100628931,
+            "tp_at_0_30": 137,
+            "fp_at_0_30": 218,
+            "ground_truth_boxes": 318,
+            "positive_images": 80
+          }
+        },
+        "road_mAP50": 0.6502127519094102,
+        "fps_mean": 27.506639206108776,
+        "fps_min": 27.495024442886912,
+        "fps_max": 27.51825396933064,
+        "images_or_frames": 666,
+        "verified_tidl_calls": [
+          770,
+          770
+        ]
+      },
+      "pilot8": {
+        "classes": {
+          "cukur": {
+            "AP50": 0.40594059405940597,
+            "precision_at_0_30": 0.2,
+            "recall_at_0_30": 0.4,
+            "tp_at_0_30": 2,
+            "fp_at_0_30": 8,
+            "ground_truth_boxes": 5,
+            "positive_images": 3
+          },
+          "kasis": {
+            "AP50": 0.4759547383309761,
+            "precision_at_0_30": 0.4,
+            "recall_at_0_30": 0.6666666666666666,
+            "tp_at_0_30": 2,
+            "fp_at_0_30": 3,
+            "ground_truth_boxes": 3,
+            "positive_images": 3
+          }
+        },
+        "road_mAP50": 0.44094766619519105,
+        "fps_mean": 15.80827971123986,
+        "fps_min": 15.785053350021515,
+        "fps_max": 15.831506072458206,
+        "images_or_frames": 8,
+        "verified_tidl_calls": [
+          16,
+          16
+        ],
+        "detections_on_explicit_negatives_at_0_30": [
+          1,
+          1
+        ]
+      },
+      "video180": {
+        "classes": null,
+        "road_mAP50": null,
+        "fps_mean": 14.86251418916754,
+        "fps_min": 14.843510323703239,
+        "fps_max": 14.88151805463184,
+        "images_or_frames": 38,
+        "verified_tidl_calls": [
+          76,
+          76
+        ],
+        "source_fps": 3.0,
+        "accuracy": null
+      },
+      "overlap_reduced_diagnostic": {
+        "classes": {
+          "cukur": {
+            "AP50": 0.40174025766834526,
+            "precision_at_0_30": 0.43778110944527737,
+            "recall_at_0_30": 0.44580152671755724,
+            "tp_at_0_30": 292,
+            "fp_at_0_30": 375,
+            "ground_truth_boxes": 655,
+            "positive_images": 361
+          },
+          "kasis": {
+            "AP50": 0.8628541835378459,
+            "precision_at_0_30": 0.6986301369863014,
+            "recall_at_0_30": 0.8947368421052632,
+            "tp_at_0_30": 51,
+            "fp_at_0_30": 22,
+            "ground_truth_boxes": 57,
+            "positive_images": 52
+          },
+          "arac": {
+            "AP50": 0.3845828991513594,
+            "precision_at_0_30": 0.38591549295774646,
+            "recall_at_0_30": 0.4308176100628931,
+            "tp_at_0_30": 137,
+            "fp_at_0_30": 218,
+            "ground_truth_boxes": 318,
+            "positive_images": 80
+          }
+        },
+        "road_mAP50": 0.6322972206030956,
+        "fps_mean": 25.884086347772648,
+        "fps_min": 25.882691820315745,
+        "fps_max": 25.88548087522955,
+        "images_or_frames": 493,
+        "verified_tidl_calls": [
+          597,
+          597
+        ]
+      }
+    }
+  },
+  "accuracy_repeated_exactly": true,
+  "note": "FPS is the common comparison harness processing rate, not streamed UI or camera-to-event throughput.",
+  "overlap_reduced_diagnostic": {
+    "images": 493,
+    "classes_with_gt": {
+      "arac": 318,
+      "cukur": 655,
+      "kasis": 57
+    },
+    "independent_field_test": false,
+    "limits": "Conservative source-name grouping can remove unrelated same-name files; other near duplicates and scene correlation remain possible."
+  }
+}

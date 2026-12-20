@@ -1,0 +1,6 @@
+# Gemstone üzerinde NumPy, OpenCV ve TI ONNX Runtime referans sistemden gelir.
+pycocotools==2.0.10
+# x86-64 üzerinde yerel CPU denemesi için.
+numpy==1.26.4; platform_machine == "AMD64" or platform_machine == "x86_64"
+opencv-python-headless==4.11.0.86; platform_machine == "AMD64" or platform_machine == "x86_64"
+onnxruntime==1.20.1; platform_machine == "AMD64" or platform_machine == "x86_64"

@@ -1,0 +1,151 @@
+{
+  "source_fps": 30,
+  "received_jpeg_frames": 60,
+  "warmup_frames_excluded_from_stream_rate": 20,
+  "received_stream_fps_after_warmup": 10.595635223428669,
+  "processing_fps_samples": [
+    24.586176540242743,
+    26.470049608855337,
+    26.49965769730803,
+    26.53194558354395,
+    26.484392882391518,
+    26.555539311512742
+  ],
+  "processing_ms_samples": [
+    37.99780000008468,
+    37.63782999885734,
+    37.379751998741995,
+    38.5456530002557,
+    37.727255999925546,
+    37.948095001411275
+  ],
+  "tidl_ms_samples": [
+    13.514568,
+    13.275126,
+    13.28321,
+    13.284406,
+    13.431237,
+    13.418052
+  ],
+  "last_status": {
+    "running": true,
+    "frame": 60,
+    "fps": 10.462528373283336,
+    "detections": [
+      {
+        "time": "001.1s",
+        "text": "Kasis tespit edildi",
+        "badge": "%58"
+      },
+      {
+        "time": "001.1s",
+        "text": "Kasis tespit edildi",
+        "badge": "%39"
+      },
+      {
+        "time": "001.1s",
+        "text": "Cukur tespit edildi",
+        "badge": "%38"
+      },
+      {
+        "time": "001.1s",
+        "text": "Kasis tespit edildi",
+        "badge": "%62"
+      },
+      {
+        "time": "001.1s",
+        "text": "Kasis tespit edildi",
+        "badge": "%48"
+      },
+      {
+        "time": "001.2s",
+        "text": "Kasis tespit edildi",
+        "badge": "%71"
+      },
+      {
+        "time": "001.2s",
+        "text": "Kasis tespit edildi",
+        "badge": "%48"
+      },
+      {
+        "time": "001.2s",
+        "text": "Kasis tespit edildi",
+        "badge": "%72"
+      },
+      {
+        "time": "001.2s",
+        "text": "Kasis tespit edildi",
+        "badge": "%42"
+      },
+      {
+        "time": "001.2s",
+        "text": "Kasis tespit edildi",
+        "badge": "%69"
+      },
+      {
+        "time": "001.2s",
+        "text": "Kasis tespit edildi",
+        "badge": "%44"
+      },
+      {
+        "time": "001.3s",
+        "text": "Kasis tespit edildi",
+        "badge": "%72"
+      },
+      {
+        "time": "001.3s",
+        "text": "Kasis tespit edildi",
+        "badge": "%72"
+      },
+      {
+        "time": "001.3s",
+        "text": "Kasis tespit edildi",
+        "badge": "%71"
+      },
+      {
+        "time": "001.4s",
+        "text": "Kasis tespit edildi",
+        "badge": "%67"
+      },
+      {
+        "time": "001.4s",
+        "text": "Kasis tespit edildi",
+        "badge": "%62"
+      },
+      {
+        "time": "001.4s",
+        "text": "Kasis tespit edildi",
+        "badge": "%36"
+      },
+      {
+        "time": "001.4s",
+        "text": "Kasis tespit edildi",
+        "badge": "%32"
+      },
+      {
+        "time": "001.4s",
+        "text": "Kasis tespit edildi",
+        "badge": "%32"
+      },
+      {
+        "time": "001.5s",
+        "text": "Kasis tespit edildi",
+        "badge": "%35"
+      }
+    ],
+    "events": [],
+    "g": 0.9755725311032841,
+    "processing_fps": 26.555539311512742,
+    "processing_ms": 37.948095001411275,
+    "source_fps": 30.0,
+    "status": "TIDL çalışıyor",
+    "cpu": 28.6,
+    "memory": 19.2,
+    "tidl_ms": 13.418052,
+    "subgraphs": 1,
+    "nodes": 251,
+    "detection_count": 0,
+    "comfort": 100
+  },
+  "measurement_scope": "PC over USB HTTP/MJPEG; processing indicator from last 10 inference times; no video ground-truth accuracy measured; not official jury benchmark."
+}

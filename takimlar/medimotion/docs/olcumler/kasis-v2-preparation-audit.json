@@ -1,0 +1,53 @@
+{
+  "original_counts": {
+    "train": 4984,
+    "val": 996,
+    "test": 666
+  },
+  "removed_cross_split": {
+    "val": 112,
+    "train": 836
+  },
+  "pilot_similar_training_sources_excluded": [],
+  "wide_training_views": 843,
+  "summary": {
+    "siniflar": [
+      "cukur",
+      "kasis",
+      "arac"
+    ],
+    "bolumler": {
+      "test": {
+        "gorsel_sayisi": 666,
+        "kutu_sayisi": 1231,
+        "sinif_dagilimi": {
+          "arac": 318,
+          "cukur": 655,
+          "kasis": 258
+        },
+        "json": "/tmp/medimotion-data/improved-coco/annotations/instances_test2017.json"
+      },
+      "val": {
+        "gorsel_sayisi": 884,
+        "kutu_sayisi": 1637,
+        "sinif_dagilimi": {
+          "arac": 410,
+          "cukur": 974,
+          "kasis": 253
+        },
+        "json": "/tmp/medimotion-data/improved-coco/annotations/instances_val2017.json"
+      },
+      "train": {
+        "gorsel_sayisi": 4991,
+        "kutu_sayisi": 9007,
+        "sinif_dagilimi": {
+          "arac": 2254,
+          "cukur": 4829,
+          "kasis": 1924
+        },
+        "json": "/tmp/medimotion-data/improved-coco/annotations/instances_train2017.json"
+      }
+    }
+  },
+  "note": "Existing checkpoint already saw its original training set. This is development validation, not independent evidence."
+}

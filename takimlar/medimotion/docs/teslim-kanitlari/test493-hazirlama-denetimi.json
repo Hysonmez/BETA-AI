@@ -1,0 +1,59 @@
+{
+  "images": 493,
+  "unique_content_hashes": 493,
+  "annotations": 1030,
+  "positive_images": {
+    "arac": 80,
+    "cukur": 361,
+    "kasis": 52
+  },
+  "boxes": {
+    "arac": 318,
+    "cukur": 655,
+    "kasis": 57
+  },
+  "source_dataset_images": {
+    "COCO val2017": 80,
+    "RDD2022 D40": 361,
+    "Speed Bump v3": 52
+  },
+  "image_bytes": 71180286,
+  "decode_dimension_bbox_errors": 0,
+  "image_and_annotation_records_unchanged_from_frozen_corpus": true,
+  "matches_original_493_hash_allowlist": true,
+  "overlap_with_new_training_source_manifest": 0,
+  "selection_policy": "Existing source/content exclusion allowlist; no prediction or score filtering.",
+  "selection_audit_sha256": "624a5105003bedf2419741b0f434c6b2416ba6a7aaf3add0fc28708c9e31ca94",
+  "source_annotations_sha256": "6ede490aa4c4b38a43aee71bf784c3f1dc5b38591f74f000d3a0d06e95a5d1a1",
+  "source_manifest_sha256": "492adf46486f4af08bad64e26e056335d14cfccb65eb0995cff2b9c90079d531",
+  "pilot8_file_sha256": {
+    "annotations.json": "75f31c96342348020b2dfac903db37097270b2dc2b9e362dcb4bc2b01cf3cc3d",
+    "README.md": "c5890c6628ada71db55aaf529052bda0c0501aaccfc2e50eb1e06aad2ae8db19",
+    "siniflar.txt": "8b17da2bb746de89eeb94252a914b086ad07b060607db7933e18aac1cb261488",
+    "images/cukur-01.jpg": "72dd5efffca0a0ddc6d9b6681bef822c136343baa435243e501e2c0654704319",
+    "images/cukur-02.jpg": "8c531e3f726024eca10761a61f675f243cb16d09b0348a754ce7a565bf2ab875",
+    "images/cukur-03.jpg": "10cb8503a083449d0aae04f1b65abab17ed6093382baf1194a9ad70168aac24e",
+    "images/kasis-01.jpg": "7a62d88730050cb301b600ae01c10bcd9719bf19af8a8318d023204567dc2e65",
+    "images/kasis-02.jpg": "b5f0c47174aac15a15a3390e7804e5acade9ead4d2e25e57bfdfae11230776ca",
+    "images/kasis-03.jpg": "ff1fb54a552a9ef358399ba8fecda4d197c6ce711bc04790c9d08cbc0b4efba1",
+    "images/negatif-01.jpg": "09050f402a6d1cbcca0f1ca9948a3a828bb6fbb9fb9fe3b4c9133e65aa79bb00",
+    "images/negatif-02.jpg": "40b6abe6032b771025415bd2dc561176000a89668519627146223feb2abea3d9"
+  },
+  "independent_final_test": false,
+  "limits": [
+    "Already used for final model selection; not a new blind or field test.",
+    "Near duplicates, pretraining exposure and scene correlations are not ruled out.",
+    "Sources may label only their target classes; cross-class completeness is unverified.",
+    "No full manual box, personal-data or per-image rights clearance has been completed.",
+    "No new board accuracy/FPS measured during preparation."
+  ],
+  "source_license_names": {
+    "Attribution-NonCommercial-NoDerivs License": 16,
+    "Attribution-NonCommercial-ShareAlike License": 30,
+    "Attribution-NonCommercial License": 13,
+    "Attribution License": 12,
+    "Attribution-NoDerivs License": 4,
+    "Attribution-ShareAlike License": 5,
+    "CC BY 4.0": 413
+  }
+}

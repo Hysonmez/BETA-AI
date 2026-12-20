@@ -1,0 +1,39 @@
+{
+  "samples": 8,
+  "predictions": 14,
+  "score_threshold": 0.3,
+  "source": "juri-pilot-kutu-inceleme.json",
+  "analysis": "same detections, alternative IoU thresholds",
+  "results": [
+    {
+      "iou": 0.1,
+      "ap_cukur": 0.0,
+      "ap_kasis": 0.5544554455445545,
+      "map": 0.27722772277227725
+    },
+    {
+      "iou": 0.15,
+      "ap_cukur": 0.0,
+      "ap_kasis": 0.0,
+      "map": 0.0
+    },
+    {
+      "iou": 0.25,
+      "ap_cukur": 0.0,
+      "ap_kasis": 0.0,
+      "map": 0.0
+    },
+    {
+      "iou": 0.3,
+      "ap_cukur": 0.0,
+      "ap_kasis": 0.0,
+      "map": 0.0
+    },
+    {
+      "iou": 0.5,
+      "ap_cukur": 0.0,
+      "ap_kasis": 0.0,
+      "map": 0.0
+    }
+  ]
+}

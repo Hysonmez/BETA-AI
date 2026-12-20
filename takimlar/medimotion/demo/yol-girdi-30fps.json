@@ -1,0 +1,23 @@
+{
+  "source_board_path": "/home/gemstone/medimotion-video-test/12604095_3840_2160_30fps.mp4",
+  "source_sha256": "e3a854c1f2c202d9b4781a3fadec5cd1c63343c8a4b732fa7027241f59443609",
+  "source_bytes": 112856054,
+  "source_size": [
+    3840,
+    2160
+  ],
+  "source_fps": 30.0,
+  "source_frames": 376,
+  "output_file": "yol-girdi-30fps.mp4",
+  "output_sha256": "643fc7e97c356ab106c0e97a631996dc0fd2f68dda7837fad8efe3267dfdaa31",
+  "output_bytes": 43452349,
+  "output_size": [
+    1280,
+    720
+  ],
+  "output_fps": 30.0,
+  "output_frames": 376,
+  "transform": "Spatial resize only (INTER_AREA), MPEG-4 Part 2 encoding; no temporal resampling or interpolation.",
+  "original_and_3fps_clip_preserved": true,
+  "source_provenance": "Existing user board video; original download URL and per-file rights not newly verified in this task."
+}

@@ -1,0 +1,176 @@
+{
+  "source": "http://192.168.7.2:8765/",
+  "method": "Actual headless browser screenshots of live card web panel; no generated UI or substituted data.",
+  "viewport": [
+    1280,
+    920
+  ],
+  "frames": 32,
+  "gif_duration_ms": 7020,
+  "bytes": 8696559,
+  "sha256": "b4ea1823ac5b881db461c61cc0ca6554c2d5415095ca1a2fa2fc088024d344de",
+  "page_errors": [],
+  "samples": [
+    {
+      "frame": "000003",
+      "processing_fps": "22,2",
+      "source_fps": "30,0"
+    },
+    {
+      "frame": "000003",
+      "processing_fps": "22,2",
+      "source_fps": "30,0"
+    },
+    {
+      "frame": "000008",
+      "processing_fps": "24,5",
+      "source_fps": "30,0"
+    },
+    {
+      "frame": "000008",
+      "processing_fps": "24,5",
+      "source_fps": "30,0"
+    },
+    {
+      "frame": "000013",
+      "processing_fps": "26,2",
+      "source_fps": "30,0"
+    },
+    {
+      "frame": "000013",
+      "processing_fps": "26,2",
+      "source_fps": "30,0"
+    },
+    {
+      "frame": "000013",
+      "processing_fps": "26,2",
+      "source_fps": "30,0"
+    },
+    {
+      "frame": "000019",
+      "processing_fps": "26,4",
+      "source_fps": "30,0"
+    },
+    {
+      "frame": "000019",
+      "processing_fps": "26,4",
+      "source_fps": "30,0"
+    },
+    {
+      "frame": "000019",
+      "processing_fps": "26,4",
+      "source_fps": "30,0"
+    },
+    {
+      "frame": "000024",
+      "processing_fps": "26,5",
+      "source_fps": "30,0"
+    },
+    {
+      "frame": "000024",
+      "processing_fps": "26,5",
+      "source_fps": "30,0"
+    },
+    {
+      "frame": "000029",
+      "processing_fps": "24,5",
+      "source_fps": "30,0"
+    },
+    {
+      "frame": "000029",
+      "processing_fps": "24,5",
+      "source_fps": "30,0"
+    },
+    {
+      "frame": "000034",
+      "processing_fps": "23,7",
+      "source_fps": "30,0"
+    },
+    {
+      "frame": "000039",
+      "processing_fps": "25,2",
+      "source_fps": "30,0"
+    },
+    {
+      "frame": "000039",
+      "processing_fps": "25,2",
+      "source_fps": "30,0"
+    },
+    {
+      "frame": "000044",
+      "processing_fps": "25,9",
+      "source_fps": "30,0"
+    },
+    {
+      "frame": "000044",
+      "processing_fps": "25,9",
+      "source_fps": "30,0"
+    },
+    {
+      "frame": "000049",
+      "processing_fps": "26,2",
+      "source_fps": "30,0"
+    },
+    {
+      "frame": "000049",
+      "processing_fps": "26,2",
+      "source_fps": "30,0"
+    },
+    {
+      "frame": "000049",
+      "processing_fps": "26,2",
+      "source_fps": "30,0"
+    },
+    {
+      "frame": "000054",
+      "processing_fps": "26,2",
+      "source_fps": "30,0"
+    },
+    {
+      "frame": "000054",
+      "processing_fps": "26,2",
+      "source_fps": "30,0"
+    },
+    {
+      "frame": "000060",
+      "processing_fps": "26,2",
+      "source_fps": "30,0"
+    },
+    {
+      "frame": "000060",
+      "processing_fps": "26,2",
+      "source_fps": "30,0"
+    },
+    {
+      "frame": "000065",
+      "processing_fps": "26,4",
+      "source_fps": "30,0"
+    },
+    {
+      "frame": "000065",
+      "processing_fps": "26,4",
+      "source_fps": "30,0"
+    },
+    {
+      "frame": "000070",
+      "processing_fps": "26,2",
+      "source_fps": "30,0"
+    },
+    {
+      "frame": "000070",
+      "processing_fps": "26,2",
+      "source_fps": "30,0"
+    },
+    {
+      "frame": "000076",
+      "processing_fps": "26,4",
+      "source_fps": "30,0"
+    },
+    {
+      "frame": "000076",
+      "processing_fps": "26,4",
+      "source_fps": "30,0"
+    }
+  ],
+  "note": "Processing FPS is live demo throughput, distinct from the 493-image official jury result. IMU/comfort are synthetic demo data."
+}

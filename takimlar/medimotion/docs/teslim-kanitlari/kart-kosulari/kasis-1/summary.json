@@ -1,0 +1,176 @@
+{
+  "variant": "kasis",
+  "team": "/home/gemstone/medimotion-juri-codex.0oYJXGi1/candidate-v2-offline/takimlar/medimotion",
+  "environment_before": {
+    "platform": "Linux-6.12.24-ti-aarch64-with-glibc2.39",
+    "python": "3.12.3",
+    "numpy": "1.26.4",
+    "opencv": "4.6.0",
+    "onnxruntime": "1.15.0",
+    "loadavg": [
+      0.55712890625,
+      0.2421875,
+      0.1728515625
+    ],
+    "thermal_zone0_raw": "66854"
+  },
+  "model_sha256": {
+    "model/yolox/medimotion_yolox_nano_lite.onnx": "6a228b5f1f1f636a971deabe570b161b2eadb9e7e6124d0f7601d49ed4bafe51",
+    "model/yolox/artifacts/subgraph_0_tidl_net.bin": "5d8c9f48461f2acb9e87030b7b6a1b42809593c4fd68148e93db90c1690816db",
+    "src/degerlendir_tam.py": "4e45e6b465a74e2c703b07a3fd8702f9d64e487912dcd6dee7dce12974d442a2"
+  },
+  "score_floor": 0.05,
+  "iou": 0.5,
+  "warmup_frames": 3,
+  "datasets": {
+    "corpus666": {
+      "fps": 27.495024442886912,
+      "mean_ms": 36.37021680330619,
+      "p95_ms": 66.5344974997879,
+      "frames": 666,
+      "verified_tidl_calls": 770,
+      "classes": {
+        "cukur": {
+          "AP50": 0.40113646448757,
+          "precision_at_0_30": 0.437125748502994,
+          "recall_at_0_30": 0.44580152671755724,
+          "tp_at_0_30": 292,
+          "fp_at_0_30": 376,
+          "ground_truth_boxes": 655,
+          "positive_images": 361
+        },
+        "kasis": {
+          "AP50": 0.8992890393312504,
+          "precision_at_0_30": 0.7331378299120235,
+          "recall_at_0_30": 0.9689922480620154,
+          "tp_at_0_30": 250,
+          "fp_at_0_30": 91,
+          "ground_truth_boxes": 258,
+          "positive_images": 225
+        },
+        "arac": {
+          "AP50": 0.38456663300443267,
+          "precision_at_0_30": 0.38591549295774646,
+          "recall_at_0_30": 0.4308176100628931,
+          "tp_at_0_30": 137,
+          "fp_at_0_30": 218,
+          "ground_truth_boxes": 318,
+          "positive_images": 80
+        }
+      },
+      "road_mAP50": 0.6502127519094102,
+      "class_positive_images_only_diagnostic": {
+        "cukur": {
+          "AP50": 0.40234580534468634,
+          "precision_at_0_30": 0.4397590361445783,
+          "recall_at_0_30": 0.44580152671755724,
+          "tp_at_0_30": 292,
+          "fp_at_0_30": 372,
+          "ground_truth_boxes": 655,
+          "positive_images": 361
+        },
+        "kasis": {
+          "AP50": 0.8994728930497148,
+          "precision_at_0_30": 0.7418397626112759,
+          "recall_at_0_30": 0.9689922480620154,
+          "tp_at_0_30": 250,
+          "fp_at_0_30": 87,
+          "ground_truth_boxes": 258,
+          "positive_images": 225
+        },
+        "arac": {
+          "AP50": 0.3849062928140311,
+          "precision_at_0_30": 0.3881019830028329,
+          "recall_at_0_30": 0.4308176100628931,
+          "tp_at_0_30": 137,
+          "fp_at_0_30": 216,
+          "ground_truth_boxes": 318,
+          "positive_images": 80
+        }
+      },
+      "explicit_negative_images": 0,
+      "detections_on_negatives_at_0_30": 0,
+      "labels_sha256": "6ede490aa4c4b38a43aee71bf784c3f1dc5b38591f74f000d3a0d06e95a5d1a1",
+      "ordered_image_content_digest": "9c4d7074697c6c95d0b8a9e275b2910c6f03427bf89adcdf3cf8610562c2b0d7"
+    },
+    "pilot8": {
+      "fps": 15.785053350021515,
+      "mean_ms": 63.35106875002339,
+      "p95_ms": 65.71377034997568,
+      "frames": 8,
+      "verified_tidl_calls": 16,
+      "classes": {
+        "cukur": {
+          "AP50": 0.40594059405940597,
+          "precision_at_0_30": 0.2,
+          "recall_at_0_30": 0.4,
+          "tp_at_0_30": 2,
+          "fp_at_0_30": 8,
+          "ground_truth_boxes": 5,
+          "positive_images": 3
+        },
+        "kasis": {
+          "AP50": 0.4759547383309761,
+          "precision_at_0_30": 0.4,
+          "recall_at_0_30": 0.6666666666666666,
+          "tp_at_0_30": 2,
+          "fp_at_0_30": 3,
+          "ground_truth_boxes": 3,
+          "positive_images": 3
+        }
+      },
+      "road_mAP50": 0.44094766619519105,
+      "class_positive_images_only_diagnostic": {
+        "cukur": {
+          "AP50": 0.40594059405940597,
+          "precision_at_0_30": 0.2857142857142857,
+          "recall_at_0_30": 0.4,
+          "tp_at_0_30": 2,
+          "fp_at_0_30": 5,
+          "ground_truth_boxes": 5,
+          "positive_images": 3
+        },
+        "kasis": {
+          "AP50": 0.4759547383309761,
+          "precision_at_0_30": 0.4,
+          "recall_at_0_30": 0.6666666666666666,
+          "tp_at_0_30": 2,
+          "fp_at_0_30": 3,
+          "ground_truth_boxes": 3,
+          "positive_images": 3
+        }
+      },
+      "explicit_negative_images": 2,
+      "detections_on_negatives_at_0_30": 1,
+      "labels_sha256": "0d45df96e174265e8d3f5a0eec35e92d5ad73619b800231202b94a80f9688273",
+      "ordered_image_content_digest": "b63b1246f11bdbd944a740aa080b1eb5c0938383a0a7410debba6c5fb53fb753"
+    },
+    "video180": {
+      "fps": 14.88151805463184,
+      "mean_ms": 67.19744560527225,
+      "p95_ms": 71.89363369973307,
+      "frames": 38,
+      "verified_tidl_calls": 76,
+      "source_video_sha256": "e2f74150c03807d369e10db9b4ff57a5c7c7e8fdfc925744953988b8e695747b",
+      "decoded_frame_content_digest": "666e28fe820d0313fd511a8104541cb27d622f56eb30bdddde7a7beb0bcf2e3b",
+      "source_fps": 3.0,
+      "mean_decode_ms": 20.110193000008575,
+      "fps_including_decode": 11.453751538522482,
+      "accuracy": null,
+      "reason": "Video has no independent ground-truth boxes."
+    }
+  },
+  "environment_after": {
+    "platform": "Linux-6.12.24-ti-aarch64-with-glibc2.39",
+    "python": "3.12.3",
+    "numpy": "1.26.4",
+    "opencv": "4.6.0",
+    "onnxruntime": "1.15.0",
+    "loadavg": [
+      0.70849609375,
+      0.330078125,
+      0.20703125
+    ],
+    "thermal_zone0_raw": "68290"
+  }
+}

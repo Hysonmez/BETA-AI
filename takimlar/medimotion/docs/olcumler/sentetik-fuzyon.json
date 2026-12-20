@@ -1,0 +1,81 @@
+{
+  "senaryo": "sentetik",
+  "cpu": {
+    "saglayicilar": [
+      "CPUExecutionProvider"
+    ],
+    "kare": 180,
+    "medyan_ms": 0.3985965,
+    "p95_ms": 0.5623148499999999,
+    "tidl_olculen_kare": 0,
+    "tidl_toplam_ns": 0
+  },
+  "tidl": {
+    "saglayicilar": [
+      "TIDLExecutionProvider",
+      "CPUExecutionProvider"
+    ],
+    "kare": 180,
+    "medyan_ms": 1.361989,
+    "p95_ms": 1.48160845,
+    "tidl_olculen_kare": 180,
+    "tidl_toplam_ns": 71567499
+  },
+  "ayni_sinif": 174,
+  "cpu_olaylari": [
+    {
+      "t_ns": 2970000000,
+      "karar": "cukur",
+      "kaynak": "goruntu+imu",
+      "kare_ns": 2000000000,
+      "mesafe_m": 7.76,
+      "skor": 0.9622
+    },
+    {
+      "t_ns": 5460000000,
+      "karar": "kasis",
+      "kaynak": "goruntu+imu",
+      "kare_ns": 5000000000,
+      "mesafe_m": 7.36,
+      "skor": 0.9929
+    },
+    {
+      "t_ns": 10980000000,
+      "karar": "darbe",
+      "kaynak": "imu"
+    },
+    {
+      "t_ns": 13000000000,
+      "karar": "manevra",
+      "kaynak": "imu"
+    }
+  ],
+  "tidl_olaylari": [
+    {
+      "t_ns": 2970000000,
+      "karar": "cukur",
+      "kaynak": "goruntu+imu",
+      "kare_ns": 2000000000,
+      "mesafe_m": 7.76,
+      "skor": 0.9794
+    },
+    {
+      "t_ns": 5460000000,
+      "karar": "kasis",
+      "kaynak": "goruntu+imu",
+      "kare_ns": 5000000000,
+      "mesafe_m": 7.36,
+      "skor": 0.9909
+    },
+    {
+      "t_ns": 10980000000,
+      "karar": "darbe",
+      "kaynak": "imu"
+    },
+    {
+      "t_ns": 13000000000,
+      "karar": "manevra",
+      "kaynak": "imu"
+    }
+  ]
+}

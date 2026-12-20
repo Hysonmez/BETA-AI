@@ -1,0 +1,73 @@
+{
+  "environment": "Gemstone O1, Ubuntu 24.04, TIDL INT8",
+  "source": "Ayni 8 juri pilot fotografi, ayrica hiz profili",
+  "full_frame_mean_ms": 20.343561375739228,
+  "full_frame_fps": 49.15560169285565,
+  "includes": "On isleme ve tek ONNX Runtime model cagrisi; dosya okuma ve ekran akisi haric",
+  "samples": [
+    {
+      "file": "cukur-01.jpg",
+      "full_ms": 21.524887000850867,
+      "tiled_ms": 297.9819280008087,
+      "tile_calls": 15,
+      "run_ms": 138.23116701678373,
+      "tidl_ms": 98.24253
+    },
+    {
+      "file": "cukur-02.jpg",
+      "full_ms": 18.48109400452813,
+      "tiled_ms": 287.5480120055727,
+      "tile_calls": 15,
+      "run_ms": 140.85356399300508,
+      "tidl_ms": 99.659981
+    },
+    {
+      "file": "cukur-03.jpg",
+      "full_ms": 21.674584000720643,
+      "tiled_ms": 288.4327959982329,
+      "tile_calls": 15,
+      "run_ms": 139.26078200165648,
+      "tidl_ms": 99.396787
+    },
+    {
+      "file": "kasis-01.jpg",
+      "full_ms": 20.990498996980023,
+      "tiled_ms": 270.22638200287474,
+      "tile_calls": 15,
+      "run_ms": 139.5194889846607,
+      "tidl_ms": 98.323504
+    },
+    {
+      "file": "kasis-02.jpg",
+      "full_ms": 19.18121299968334,
+      "tiled_ms": 272.0130009984132,
+      "tile_calls": 15,
+      "run_ms": 138.02931799727958,
+      "tidl_ms": 98.480459
+    },
+    {
+      "file": "kasis-03.jpg",
+      "full_ms": 18.903775002399925,
+      "tiled_ms": 276.2747169981594,
+      "tile_calls": 15,
+      "run_ms": 138.11829199403292,
+      "tidl_ms": 98.86959300000001
+    },
+    {
+      "file": "negatif-01.jpg",
+      "full_ms": 21.114176000992302,
+      "tiled_ms": 279.1024279940757,
+      "tile_calls": 15,
+      "run_ms": 138.64730000932468,
+      "tidl_ms": 99.404398
+    },
+    {
+      "file": "negatif-02.jpg",
+      "full_ms": 20.87826299975859,
+      "tiled_ms": 275.5331029984518,
+      "tile_calls": 15,
+      "run_ms": 137.9638119833544,
+      "tidl_ms": 98.515438
+    }
+  ]
+}

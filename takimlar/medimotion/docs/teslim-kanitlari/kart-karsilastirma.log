@@ -1,0 +1,164 @@
+[1;32m[INFO] T3 EdgeAI environment successfully loaded![0m
+[1;34mSOC: j722s | DEVICE: AM67A | SDK: 11_00_00[0m
+eb8f6b0b3508e985c6ad5c92a111228e0bf10f172624067dfffd863c1cc46879  /home/gemstone/medimotion-juri-codex.0oYJXGi1/repo-test/takimlar/medimotion/model/yolox/medimotion_yolox_nano_lite.onnx
+6a228b5f1f1f636a971deabe570b161b2eadb9e7e6124d0f7601d49ed4bafe51  /home/gemstone/medimotion-juri-codex.0oYJXGi1/candidate-v2-offline/takimlar/medimotion/model/yolox/medimotion_yolox_nano_lite.onnx
+START main-1 2026-12-19T10:23:36+00:00
+libtidl_onnxrt_EP loaded 0x418fc6e0 
+Final number of subgraphs created are : 1, - Offloaded Nodes - 251, Total Nodes - 251 
+APP: Init ... !!!
+  2210.803312 s: MEM: Init ... !!!
+  2210.803403 s: MEM: Initialized DMA HEAP (fd=5) !!!
+  2210.803655 s: MEM: Init ... Done !!!
+  2210.803701 s: IPC: Init ... !!!
+  2210.810591 s: IPC: Init ... Done !!!
+REMOTE_SERVICE: Init ... !!!
+REMOTE_SERVICE: Init ... Done !!!
+  2210.819538 s: GTC Frequency = 200 MHz
+APP: Init ... Done !!!
+  2210.819865 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_ERROR
+  2210.819924 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_WARNING
+  2210.819952 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_INFO
+  2210.824620 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-0 
+  2210.825209 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-1 
+  2210.825643 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-2 
+  2210.826125 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-3 
+  2210.826232 s:  VX_ZONE_INFO: [tivxInitLocal:202] Initialization Done !!!
+  2210.826290 s:  VX_ZONE_INFO: Globally Disabled VX_ZONE_INFO
+main corpus666 0
+main corpus666 200
+main corpus666 400
+main corpus666 600
+main pilot8 0
+COMPLETE /home/gemstone/medimotion-juri-codex.0oYJXGi1/submission-review-20261219/measurements/main-1
+APP: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... Done !!!
+  2248.238932 s: IPC: Deinit ... !!!
+  2248.240003 s: IPC: DeInit ... Done !!!
+  2248.240108 s: MEM: Deinit ... !!!
+  2248.240143 s: DDR_SHARED_MEM: Alloc's: 7 alloc's of 5118788 bytes 
+  2248.240169 s: DDR_SHARED_MEM: Free's : 7 free's  of 5118788 bytes 
+  2248.240193 s: DDR_SHARED_MEM: Open's : 0 allocs  of 0 bytes 
+  2248.240227 s: MEM: Deinit ... Done !!!
+APP: Deinit ... Done !!!
+END main-1 2026-12-19T10:24:18+00:00
+START kasis-1 2026-12-19T10:24:18+00:00
+libtidl_onnxrt_EP loaded 0x224cee30 
+Final number of subgraphs created are : 1, - Offloaded Nodes - 251, Total Nodes - 251 
+APP: Init ... !!!
+  2253.267490 s: MEM: Init ... !!!
+  2253.267580 s: MEM: Initialized DMA HEAP (fd=5) !!!
+  2253.267826 s: MEM: Init ... Done !!!
+  2253.267871 s: IPC: Init ... !!!
+  2253.274901 s: IPC: Init ... Done !!!
+REMOTE_SERVICE: Init ... !!!
+REMOTE_SERVICE: Init ... Done !!!
+  2253.283631 s: GTC Frequency = 200 MHz
+APP: Init ... Done !!!
+  2253.283954 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_ERROR
+  2253.284022 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_WARNING
+  2253.284052 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_INFO
+  2253.285303 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-0 
+  2253.285755 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-1 
+  2253.286185 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-2 
+  2253.286606 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-3 
+  2253.286689 s:  VX_ZONE_INFO: [tivxInitLocal:202] Initialization Done !!!
+  2253.286737 s:  VX_ZONE_INFO: Globally Disabled VX_ZONE_INFO
+kasis corpus666 0
+kasis corpus666 200
+kasis corpus666 400
+kasis corpus666 600
+kasis pilot8 0
+COMPLETE /home/gemstone/medimotion-juri-codex.0oYJXGi1/submission-review-20261219/measurements/kasis-1
+APP: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... Done !!!
+  2304.610973 s: IPC: Deinit ... !!!
+  2304.612293 s: IPC: DeInit ... Done !!!
+  2304.612409 s: MEM: Deinit ... !!!
+  2304.612442 s: DDR_SHARED_MEM: Alloc's: 7 alloc's of 5118788 bytes 
+  2304.612468 s: DDR_SHARED_MEM: Free's : 7 free's  of 5118788 bytes 
+  2304.612569 s: DDR_SHARED_MEM: Open's : 0 allocs  of 0 bytes 
+  2304.612606 s: MEM: Deinit ... Done !!!
+APP: Deinit ... Done !!!
+END kasis-1 2026-12-19T10:25:15+00:00
+START kasis-2 2026-12-19T10:25:15+00:00
+libtidl_onnxrt_EP loaded 0x11d81e30 
+Final number of subgraphs created are : 1, - Offloaded Nodes - 251, Total Nodes - 251 
+APP: Init ... !!!
+  2309.685552 s: MEM: Init ... !!!
+  2309.685643 s: MEM: Initialized DMA HEAP (fd=5) !!!
+  2309.685891 s: MEM: Init ... Done !!!
+  2309.685939 s: IPC: Init ... !!!
+  2309.692861 s: IPC: Init ... Done !!!
+REMOTE_SERVICE: Init ... !!!
+REMOTE_SERVICE: Init ... Done !!!
+  2309.701646 s: GTC Frequency = 200 MHz
+APP: Init ... Done !!!
+  2309.701974 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_ERROR
+  2309.702050 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_WARNING
+  2309.702083 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_INFO
+  2309.703172 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-0 
+  2309.703862 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-1 
+  2309.704318 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-2 
+  2309.704763 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-3 
+  2309.704869 s:  VX_ZONE_INFO: [tivxInitLocal:202] Initialization Done !!!
+  2309.704930 s:  VX_ZONE_INFO: Globally Disabled VX_ZONE_INFO
+kasis corpus666 0
+kasis corpus666 200
+kasis corpus666 400
+kasis corpus666 600
+kasis pilot8 0
+COMPLETE /home/gemstone/medimotion-juri-codex.0oYJXGi1/submission-review-20261219/measurements/kasis-2
+APP: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... Done !!!
+  2361.002576 s: IPC: Deinit ... !!!
+  2361.003871 s: IPC: DeInit ... Done !!!
+  2361.003984 s: MEM: Deinit ... !!!
+  2361.004017 s: DDR_SHARED_MEM: Alloc's: 7 alloc's of 5118788 bytes 
+  2361.004044 s: DDR_SHARED_MEM: Free's : 7 free's  of 5118788 bytes 
+  2361.004069 s: DDR_SHARED_MEM: Open's : 0 allocs  of 0 bytes 
+  2361.004103 s: MEM: Deinit ... Done !!!
+APP: Deinit ... Done !!!
+END kasis-2 2026-12-19T10:26:11+00:00
+START main-2 2026-12-19T10:26:11+00:00
+libtidl_onnxrt_EP loaded 0x4140d6e0 
+Final number of subgraphs created are : 1, - Offloaded Nodes - 251, Total Nodes - 251 
+APP: Init ... !!!
+  2366.003419 s: MEM: Init ... !!!
+  2366.003508 s: MEM: Initialized DMA HEAP (fd=5) !!!
+  2366.003764 s: MEM: Init ... Done !!!
+  2366.003807 s: IPC: Init ... !!!
+  2366.010693 s: IPC: Init ... Done !!!
+REMOTE_SERVICE: Init ... !!!
+REMOTE_SERVICE: Init ... Done !!!
+  2366.019842 s: GTC Frequency = 200 MHz
+APP: Init ... Done !!!
+  2366.020165 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_ERROR
+  2366.020235 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_WARNING
+  2366.020267 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_INFO
+  2366.021375 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-0 
+  2366.021854 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-1 
+  2366.022245 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-2 
+  2366.022608 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-3 
+  2366.022689 s:  VX_ZONE_INFO: [tivxInitLocal:202] Initialization Done !!!
+  2366.022738 s:  VX_ZONE_INFO: Globally Disabled VX_ZONE_INFO
+main corpus666 0
+main corpus666 200
+main corpus666 400
+main corpus666 600
+main pilot8 0
+COMPLETE /home/gemstone/medimotion-juri-codex.0oYJXGi1/submission-review-20261219/measurements/main-2
+APP: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... Done !!!
+  2403.417265 s: IPC: Deinit ... !!!
+  2403.418510 s: IPC: DeInit ... Done !!!
+  2403.418628 s: MEM: Deinit ... !!!
+  2403.418662 s: DDR_SHARED_MEM: Alloc's: 7 alloc's of 5118788 bytes 
+  2403.418688 s: DDR_SHARED_MEM: Free's : 7 free's  of 5118788 bytes 
+  2403.418713 s: DDR_SHARED_MEM: Open's : 0 allocs  of 0 bytes 
+  2403.418751 s: MEM: Deinit ... Done !!!
+APP: Deinit ... Done !!!
+END main-2 2026-12-19T10:26:53+00:00

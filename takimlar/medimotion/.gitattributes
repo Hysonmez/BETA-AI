@@ -1,0 +1,9 @@
+# Keep the Linux entry points portable when checked out on Windows.
+*.sh text eol=lf
+*.py text eol=lf
+test-seti/annotations.json text eol=lf
+test-seti/kaynaklar.json text eol=lf
+test-seti/siniflar.txt text eol=lf
+test-seti/sha256.txt text eol=lf
+# Preserve the device's raw log, including driver-emitted trailing spaces.
+docs/teslim-kanitlari/kart-karsilastirma.log -text -whitespace

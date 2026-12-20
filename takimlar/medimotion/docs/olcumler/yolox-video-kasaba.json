@@ -1,0 +1,211 @@
+{
+  "source": "kasaba",
+  "input_mode": "recorded video",
+  "sample_fps": 3,
+  "labels": [
+    "cukur",
+    "kasis"
+  ],
+  "tidl_calls": 540,
+  "frames": [
+    {
+      "time_s": 0.0,
+      "inference_ms": 306.3816930007306,
+      "xyxy_score_class": [
+        [
+          380.7377116680145,
+          668.920647914593,
+          429.66563455875104,
+          717.8485667888935,
+          0.34495070576667786,
+          0
+        ]
+      ]
+    },
+    {
+      "time_s": 0.3333333333333333,
+      "inference_ms": 279.4460450022598,
+      "xyxy_score_class": []
+    },
+    {
+      "time_s": 0.6666666666666666,
+      "inference_ms": 277.61101400392363,
+      "xyxy_score_class": []
+    },
+    {
+      "time_s": 1.0,
+      "inference_ms": 277.53660699818283,
+      "xyxy_score_class": []
+    },
+    {
+      "time_s": 1.3333333333333333,
+      "inference_ms": 276.1724059964763,
+      "xyxy_score_class": []
+    },
+    {
+      "time_s": 1.6666666666666667,
+      "inference_ms": 275.22184899862623,
+      "xyxy_score_class": []
+    },
+    {
+      "time_s": 2.0,
+      "inference_ms": 275.9305550061981,
+      "xyxy_score_class": []
+    },
+    {
+      "time_s": 2.3333333333333335,
+      "inference_ms": 276.03849599836394,
+      "xyxy_score_class": []
+    },
+    {
+      "time_s": 2.6666666666666665,
+      "inference_ms": 275.23214599932544,
+      "xyxy_score_class": []
+    },
+    {
+      "time_s": 3.0,
+      "inference_ms": 277.8594470000826,
+      "xyxy_score_class": []
+    },
+    {
+      "time_s": 3.3333333333333335,
+      "inference_ms": 275.9784270019736,
+      "xyxy_score_class": []
+    },
+    {
+      "time_s": 3.6666666666666665,
+      "inference_ms": 276.6469900016091,
+      "xyxy_score_class": []
+    },
+    {
+      "time_s": 4.0,
+      "inference_ms": 275.40807599871187,
+      "xyxy_score_class": []
+    },
+    {
+      "time_s": 4.333333333333333,
+      "inference_ms": 275.85141300369287,
+      "xyxy_score_class": []
+    },
+    {
+      "time_s": 4.666666666666667,
+      "inference_ms": 275.53857499879086,
+      "xyxy_score_class": []
+    },
+    {
+      "time_s": 5.0,
+      "inference_ms": 275.1808339962736,
+      "xyxy_score_class": []
+    },
+    {
+      "time_s": 5.333333333333333,
+      "inference_ms": 276.88441099599004,
+      "xyxy_score_class": []
+    },
+    {
+      "time_s": 5.666666666666667,
+      "inference_ms": 277.21625200501876,
+      "xyxy_score_class": []
+    },
+    {
+      "time_s": 6.0,
+      "inference_ms": 276.26458300073864,
+      "xyxy_score_class": []
+    },
+    {
+      "time_s": 6.333333333333333,
+      "inference_ms": 275.7037240007776,
+      "xyxy_score_class": []
+    },
+    {
+      "time_s": 6.666666666666667,
+      "inference_ms": 276.5918889999739,
+      "xyxy_score_class": []
+    },
+    {
+      "time_s": 7.0,
+      "inference_ms": 276.9703459998709,
+      "xyxy_score_class": []
+    },
+    {
+      "time_s": 7.333333333333333,
+      "inference_ms": 275.57826900010696,
+      "xyxy_score_class": []
+    },
+    {
+      "time_s": 7.666666666666667,
+      "inference_ms": 276.781104003021,
+      "xyxy_score_class": []
+    },
+    {
+      "time_s": 8.0,
+      "inference_ms": 276.07229899876984,
+      "xyxy_score_class": []
+    },
+    {
+      "time_s": 8.333333333333334,
+      "inference_ms": 275.78057999926386,
+      "xyxy_score_class": []
+    },
+    {
+      "time_s": 8.666666666666666,
+      "inference_ms": 275.4200649942504,
+      "xyxy_score_class": []
+    },
+    {
+      "time_s": 9.0,
+      "inference_ms": 275.33202500490006,
+      "xyxy_score_class": []
+    },
+    {
+      "time_s": 9.333333333333334,
+      "inference_ms": 278.9122500034864,
+      "xyxy_score_class": []
+    },
+    {
+      "time_s": 9.666666666666666,
+      "inference_ms": 277.54017100232886,
+      "xyxy_score_class": []
+    },
+    {
+      "time_s": 10.0,
+      "inference_ms": 275.3633570027887,
+      "xyxy_score_class": []
+    },
+    {
+      "time_s": 10.333333333333334,
+      "inference_ms": 275.31192600145005,
+      "xyxy_score_class": []
+    },
+    {
+      "time_s": 10.666666666666666,
+      "inference_ms": 275.5850460016518,
+      "xyxy_score_class": []
+    },
+    {
+      "time_s": 11.0,
+      "inference_ms": 275.9608380001737,
+      "xyxy_score_class": []
+    },
+    {
+      "time_s": 11.333333333333334,
+      "inference_ms": 276.42414099682355,
+      "xyxy_score_class": []
+    },
+    {
+      "time_s": 11.666666666666666,
+      "inference_ms": 275.39566100313095,
+      "xyxy_score_class": []
+    }
+  ],
+  "summary": {
+    "clip": "kasaba",
+    "source_url": "https://www.pexels.com/video/dashcam-footage-of-driving-through-a-busy-road-5763001/",
+    "frames": 36,
+    "tidl_calls": 540,
+    "frames_with_candidates": 1,
+    "cukur": 1,
+    "kasis": 0,
+    "mean_ms": 277.1
+  }
+}

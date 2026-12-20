@@ -1,0 +1,179 @@
+{
+  "baseline_code_commit": "ea6996561edbcec34139654a2acee8747f6ab7a5",
+  "preserved_published_commit": "c305e76deaf70e04cabbe5bed5bd3f984f8773bb",
+  "selected_variant": "parallel",
+  "official_results": {
+    "baseline-1": {
+      "metrik_adi": "mAP@0.5 (cukur, kasis)",
+      "metrik_degeri": 0.6322972206030956,
+      "fps": 25.899662182535025,
+      "gecikme_ort_ms": 38.61054221295335,
+      "gecikme_p95_ms": 67.77190579923627,
+      "ornek_sayisi": 493,
+      "ek_metrikler": {
+        "AP50_cukur": 0.40174025766834526,
+        "AP50_kasis": 0.8628541835378459,
+        "tidl_cagrilari": 597
+      }
+    },
+    "candidate-1": {
+      "metrik_adi": "mAP@0.5 (cukur, kasis)",
+      "metrik_degeri": 0.6322972206030956,
+      "fps": 42.31693887403532,
+      "gecikme_ort_ms": 23.6311989148529,
+      "gecikme_p95_ms": 43.556409400480334,
+      "ornek_sayisi": 493,
+      "ek_metrikler": {
+        "AP50_cukur": 0.40174025766834526,
+        "AP50_kasis": 0.8628541835378459,
+        "tidl_cagrilari": 597
+      }
+    },
+    "candidate-2": {
+      "metrik_adi": "mAP@0.5 (cukur, kasis)",
+      "metrik_degeri": 0.6322972206030956,
+      "fps": 42.572801773752026,
+      "gecikme_ort_ms": 23.489175208960365,
+      "gecikme_p95_ms": 43.12639479940117,
+      "ornek_sayisi": 493,
+      "ek_metrikler": {
+        "AP50_cukur": 0.40174025766834526,
+        "AP50_kasis": 0.8628541835378459,
+        "tidl_cagrilari": 597
+      }
+    },
+    "baseline-2": {
+      "metrik_adi": "mAP@0.5 (cukur, kasis)",
+      "metrik_degeri": 0.6322972206030956,
+      "fps": 25.816426370562606,
+      "gecikme_ort_ms": 38.735028064932266,
+      "gecikme_p95_ms": 67.47941199901106,
+      "ornek_sayisi": 493,
+      "ek_metrikler": {
+        "AP50_cukur": 0.40174025766834526,
+        "AP50_kasis": 0.8628541835378459,
+        "tidl_cagrilari": 597
+      }
+    },
+    "tuned-1": {
+      "metrik_adi": "mAP@0.5 (cukur, kasis)",
+      "metrik_degeri": 0.6322972206030956,
+      "fps": 33.057622402723304,
+      "gecikme_ort_ms": 30.250209401557548,
+      "gecikme_p95_ms": 53.47402219922514,
+      "ornek_sayisi": 493,
+      "ek_metrikler": {
+        "AP50_cukur": 0.40174025766834526,
+        "AP50_kasis": 0.8628541835378459,
+        "tidl_cagrilari": 597
+      }
+    },
+    "blob-1": {
+      "metrik_adi": "mAP@0.5 (cukur, kasis)",
+      "metrik_degeri": 0.6322972206030956,
+      "fps": 38.739509368281844,
+      "gecikme_ort_ms": 25.813439981734895,
+      "gecikme_p95_ms": 47.059548999459366,
+      "ornek_sayisi": 493,
+      "ek_metrikler": {
+        "AP50_cukur": 0.40174025766834526,
+        "AP50_kasis": 0.8628541835378459,
+        "tidl_cagrilari": 597
+      }
+    },
+    "parallel-1": {
+      "metrik_adi": "mAP@0.5 (cukur, kasis)",
+      "metrik_degeri": 0.6322972206030956,
+      "fps": 46.29300005006566,
+      "gecikme_ort_ms": 21.60153800614574,
+      "gecikme_p95_ms": 40.18462600033672,
+      "ornek_sayisi": 493,
+      "ek_metrikler": {
+        "AP50_cukur": 0.40174025766834526,
+        "AP50_kasis": 0.8628541835378459,
+        "tidl_cagrilari": 597
+      }
+    },
+    "parallel-2": {
+      "metrik_adi": "mAP@0.5 (cukur, kasis)",
+      "metrik_degeri": 0.6322972206030956,
+      "fps": 46.11474605563649,
+      "gecikme_ort_ms": 21.685037553790725,
+      "gecikme_p95_ms": 40.09083320052013,
+      "ornek_sayisi": 493,
+      "ek_metrikler": {
+        "AP50_cukur": 0.40174025766834526,
+        "AP50_kasis": 0.8628541835378459,
+        "tidl_cagrilari": 597
+      }
+    },
+    "final-1": {
+      "metrik_adi": "mAP@0.5 (cukur, kasis)",
+      "metrik_degeri": 0.6322972206030956,
+      "fps": 46.13125250891031,
+      "gecikme_ort_ms": 21.677278322474525,
+      "gecikme_p95_ms": 40.35857540038705,
+      "ornek_sayisi": 493,
+      "ek_metrikler": {
+        "AP50_cukur": 0.40174025766834526,
+        "AP50_kasis": 0.8628541835378459,
+        "tidl_cagrilari": 597
+      }
+    },
+    "final-2": {
+      "metrik_adi": "mAP@0.5 (cukur, kasis)",
+      "metrik_degeri": 0.6322972206030956,
+      "fps": 46.03159480224241,
+      "gecikme_ort_ms": 21.724209302243978,
+      "gecikme_p95_ms": 40.215342999727,
+      "ornek_sayisi": 493,
+      "ek_metrikler": {
+        "AP50_cukur": 0.40174025766834526,
+        "AP50_kasis": 0.8628541835378459,
+        "tidl_cagrilari": 597
+      }
+    }
+  },
+  "parity": {
+    "images": 493,
+    "tidl_calls": 597,
+    "retained_detections": 4272,
+    "input_tensors_exact": true,
+    "output_mismatches": 0,
+    "numpy": "1.26.4",
+    "mismatch_examples": []
+  },
+  "protocol": {
+    "initial_run_order": [
+      "baseline-1",
+      "candidate-1",
+      "candidate-2",
+      "baseline-2"
+    ],
+    "subsequent_run_order": [
+      "tuned-1",
+      "blob-1",
+      "parallel-1",
+      "parallel-2",
+      "final-1",
+      "final-2"
+    ],
+    "same_board_same_packages_same_493_images": true,
+    "unchanged_model_metric_thresholds_official_runner": true,
+    "demo_paused_with_sigstop_and_resumed_with_exit_trap": true,
+    "system_settings_changed": false,
+    "packages_installed": false
+  },
+  "limitations": [
+    "Same 493 images previously used for model selection; not independent final evidence.",
+    "Final selected pair ran after exploratory variants, not in a randomized ABBA schedule.",
+    "Only processing FPS; no end-to-end UI, camera or high-FPS video throughput measured.",
+    "Ubuntu 24.04 measured; Ubuntu 22.04 reference equivalence remains unverified.",
+    "Candidate official logs correctly record commit_disi_degisiklik=true; source hashes identify the measured patch."
+  ],
+  "selected_acceptance_runs": [
+    "final-1",
+    "final-2"
+  ],
+  "parity_source_note": "Only the Turkish docstring and two validation error messages were restored after full parity validation; final-1/final-2 measured the final source hashes."
+}

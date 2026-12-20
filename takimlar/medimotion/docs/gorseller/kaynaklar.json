@@ -1,0 +1,155 @@
+{
+  "photos": {
+    "runtime": "Physical O1, TIDL INT8; same Model/detect_full_frame and heat renderer as web demo",
+    "score_threshold": 0.3,
+    "model_sha256": "6a228b5f1f1f636a971deabe570b161b2eadb9e7e6124d0f7601d49ed4bafe51",
+    "selected_qualitative_examples": true,
+    "records": [
+      {
+        "output": "cukur-isi-01.jpg",
+        "input_file": "test_000370_5bbb2795.jpg",
+        "input_sha256": "1867fef76389c247e5f6ee9e3e2807690ae0ed39a6a0157b8117cd8c7e70d0d7",
+        "output_sha256": "e4c656f4845a3775ad96cfb16d4f81e693c090db066d7a0f9c04984bf5653330",
+        "detections": [
+          [
+            190.1199669471154,
+            207.1754432091346,
+            388.68637319711536,
+            322.9709660456731,
+            0.7935727834701538,
+            0
+          ],
+          [
+            210.5362267127404,
+            192.12079326923077,
+            362.08657602163464,
+            307.9163161057692,
+            0.7757194638252258,
+            0
+          ],
+          [
+            17.267974853515625,
+            82.68215707632211,
+            162.78136268028845,
+            164.88097205528845,
+            0.7629322409629822,
+            0
+          ],
+          [
+            615.00146484375,
+            87.4869854266827,
+            766.5519080528846,
+            155.0042442908654,
+            0.7433088421821594,
+            0
+          ],
+          [
+            922.2521784855769,
+            105.63340407151442,
+            1010.6857722355769,
+            173.15065354567307,
+            0.6688131093978882,
+            0
+          ],
+          [
+            299.7676344651442,
+            250.44014798677884,
+            409.1554612379808,
+            312.199951171875,
+            0.3510238826274872,
+            0
+          ]
+        ],
+        "tidl_ms": 7.158932,
+        "input_size": [
+          1024,
+          1024
+        ],
+        "source": {
+          "image_id": 370,
+          "file_name": "test_000370_5bbb2795.jpg",
+          "sha256": "1867fef76389c247e5f6ee9e3e2807690ae0ed39a6a0157b8117cd8c7e70d0d7",
+          "bytes": 406244,
+          "source_dataset": "RDD2022 D40",
+          "original_file_name": "Japan_012740.jpg",
+          "license": {
+            "name": "CC BY 4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          "source_url": "https://doi.org/10.6084/m9.figshare.21431547.v1"
+        }
+      },
+      {
+        "output": "cukur-isi-02.jpg",
+        "input_file": "test_000138_e576e57c.jpg",
+        "input_sha256": "4caccf645397ea857ac523b538eb7506c8dfe0e553d8363bd541cfdcbf94fab5",
+        "output_sha256": "11de7f912a4c8fb9075858614f346d15ccf735a8a916717237803ab5c837a0ef",
+        "detections": [
+          [
+            386.22531597430896,
+            543.0030177189755,
+            625.6307689960187,
+            624.4217447134165,
+            0.7703787088394165,
+            0
+          ],
+          [
+            397.953723027156,
+            535.2992776724009,
+            675.4762678879958,
+            674.4022486760067,
+            0.7261879444122314,
+            0
+          ]
+        ],
+        "tidl_ms": 6.588134,
+        "input_size": [
+          720,
+          720
+        ],
+        "source": {
+          "image_id": 138,
+          "file_name": "test_000138_e576e57c.jpg",
+          "sha256": "4caccf645397ea857ac523b538eb7506c8dfe0e553d8363bd541cfdcbf94fab5",
+          "bytes": 50311,
+          "source_dataset": "RDD2022 D40",
+          "original_file_name": "India_000781.jpg",
+          "license": {
+            "name": "CC BY 4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          "source_url": "https://doi.org/10.6084/m9.figshare.21431547.v1"
+        }
+      }
+    ]
+  },
+  "video_example": {
+    "output": "videodan-cukur-isi.jpg",
+    "zero_based_frame_index": 69,
+    "source_time_seconds": 2.3,
+    "source_video": "yol-girdi-30fps.mp4",
+    "detections": [
+      [
+        213.93951416015625,
+        663.2784858116737,
+        403.37745079627405,
+        710.7515188363883,
+        0.6479995250701904,
+        0
+      ],
+      [
+        216.47115854116586,
+        663.7459622896635,
+        353.20594200721155,
+        720.0,
+        0.5323343873023987,
+        0
+      ]
+    ],
+    "output_sha256": "021af46b6a1a1319116ab844e0bde421f815c082f8f34b2176ac5292b1834216"
+  },
+  "video_source_manifest": "../../demo/yol-girdi-30fps.json",
+  "visualization": "Transparent overlay generated from detection boxes/confidence; no pixel-level attribution or segmentation.",
+  "scope": "Selected qualitative examples from the existing 493 set and demo video; not an independent accuracy assessment.",
+  "render_method": "Physical O1/TIDL inference with existing Model/detect_full_frame and paint_detection_heat; video frame decoded separately, not captured from an occupied HTTP stream."
+}

@@ -1,0 +1,24 @@
+{
+  "takim": "medimotion",
+  "durum": "basarili",
+  "hata": null,
+  "commit": "ea6996561edbcec34139654a2acee8747f6ab7a5",
+  "commit_disi_degisiklik": true,
+  "baslangic": "2026-12-19T12:27:02+00:00",
+  "kurulum_sn": 4.26,
+  "calistirma_sn": 30.84,
+  "sonuc": {
+    "metrik_adi": "mAP@0.5 (cukur, kasis)",
+    "metrik_degeri": 0.6322972206030956,
+    "fps": 46.13125250891031,
+    "gecikme_ort_ms": 21.677278322474525,
+    "gecikme_p95_ms": 40.35857540038705,
+    "ornek_sayisi": 493,
+    "ek_metrikler": {
+      "AP50_cukur": 0.40174025766834526,
+      "AP50_kasis": 0.8628541835378459,
+      "tidl_cagrilari": 597
+    }
+  },
+  "bitis": "2026-12-19T12:27:38+00:00"
+}

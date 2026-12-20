@@ -1,0 +1,43 @@
+{
+  "onnx_sha256": "ce8f2bf6b011559717273da4039ebe7c65cd91b9eea19a0f70f72188242b301f",
+  "normal_development_images": 884,
+  "synthetic_wide_development_images": 224,
+  "modes": {
+    "letterbox": {
+      "normal": {
+        "cukur": 0.479762681178826,
+        "kasis": 0.9232425734273022,
+        "arac": 0.4581852455472622
+      },
+      "wide": {
+        "cukur": null,
+        "kasis": 0.747940006185699,
+        "arac": null
+      }
+    },
+    "stretch": {
+      "normal": {
+        "cukur": 0.47465177169657674,
+        "kasis": 0.9230337321804284,
+        "arac": 0.3992995654451938
+      },
+      "wide": {
+        "cukur": null,
+        "kasis": 0.9218808889401466,
+        "arac": null
+      }
+    },
+    "dual": {
+      "normal": {
+        "cukur": 0.48010386770996977,
+        "kasis": 0.9230337321804284,
+        "arac": 0.46282344186864116
+      },
+      "wide": {
+        "cukur": null,
+        "kasis": 0.9111007473028166,
+        "arac": null
+      }
+    }
+  }
+}

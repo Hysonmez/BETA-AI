@@ -1,0 +1,43 @@
+{
+  "base_repository_commit": "1ba781830e8b1cc496bdf12de86a9b546e937bd3",
+  "base_checkpoint_sha256": "5cca9fc16581a47031d8a577dce3b24c7e56b4071d1a9c7a0318826cde68bc5c",
+  "selected_finetune_epoch": 4,
+  "completed_finetune_epochs": 12,
+  "resumed_after_epoch": 8,
+  "batch_size": 64,
+  "learning_rate": 0.00025,
+  "selection_metric": "development COCO AP IoU .50:.95, all three classes",
+  "baseline_development": {
+    "COCO_AP": 0.35876338501414423,
+    "COCO_AP50": 0.6391506520503174,
+    "AP50_per_class": {
+      "cukur": 0.5025070203645285,
+      "kasis": 0.9330965719006803,
+      "arac": 0.48184836388574326
+    },
+    "road_AP50": 0.7178017961326044
+  },
+  "selected_development": {
+    "COCO_AP": 0.35818930138514443,
+    "COCO_AP50": 0.6368383312435583,
+    "AP50_per_class": {
+      "cukur": 0.502788398153877,
+      "kasis": 0.9441231582080907,
+      "arac": 0.4636034373687073
+    },
+    "road_AP50": 0.7234557781809838
+  },
+  "export_confidence": 0.01,
+  "export_nms_iou": 0.65,
+  "runtime_view_merge": "letterbox + stretch, classwise NMS .65; square images use one view",
+  "test_score_filter": 0.05,
+  "test_iou": 0.5,
+  "TI_tools": "11_00_06_00",
+  "soc": "AM67A",
+  "tensor_bits": 8,
+  "calibration_training_images": 40,
+  "calibration_views": 62,
+  "calibration_iterations": 10,
+  "graph_and_weights_unchanged_by_shape_inference": true,
+  "note": "Development data is not a new independent test. Vehicle AP can regress; no claim of improvement in every class."
+}
