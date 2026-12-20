@@ -1,0 +1,215 @@
+{
+  "tarih": "2026-12-18 19:34:04",
+  "kart": {
+    "kart": "T3 Gemstone O1 Obsidian",
+    "isletim_sistemi": "Ubuntu 22.04.5 LTS",
+    "mimari": "aarch64",
+    "cekirdek_sayisi": 4,
+    "python": "3.10.12",
+    "onnxruntime": "1.15.0",
+    "saglayicilar": [
+      "TIDLExecutionProvider",
+      "TIDLCompilationProvider",
+      "CPUExecutionProvider"
+    ],
+    "soc": "j722s",
+    "edgeai_sdk_version": "11_00_00",
+    "edgeai_version": "11.0"
+  },
+  "saglayici": "TIDLExecutionProvider",
+  "tidl_kullanildi": true,
+  "esik": 0.7096247673034668,
+  "piksel": {
+    "cozunurluk": "64x64 (56x56 harita + 4 kenar dolgu)",
+    "toplam_piksel": 479232,
+    "kusurlu_maske_sayisi": 89,
+    "piksel_auroc": 0.9417,
+    "esikte_iou": 0.437,
+    "esikte_dice": 0.6082,
+    "kusur_turu_piksel_auroc": {
+      "delik": 0.9526,
+      "iplik": 0.9061,
+      "kesik": 0.9171,
+      "metal_kirlenme": 0.9928,
+      "renk": 0.9712
+    }
+  },
+  "dayanim": [
+    {
+      "kod": "orijinal",
+      "aciklama": "Orijinal (referans)",
+      "auroc": 1.0,
+      "ap": 1.0,
+      "f1": 0.9944,
+      "precision": 1.0,
+      "recall": 0.9888,
+      "yanlis_alarm_orani": 0.0
+    },
+    {
+      "kod": "karanlik_20",
+      "aciklama": "Düşük ışık (parlaklık ×0,80)",
+      "auroc": 0.9996,
+      "ap": 0.9999,
+      "f1": 0.9886,
+      "precision": 1.0,
+      "recall": 0.9775,
+      "yanlis_alarm_orani": 0.0
+    },
+    {
+      "kod": "aydinlik_20",
+      "aciklama": "Yüksek ışık (parlaklık ×1,20)",
+      "auroc": 0.9876,
+      "ap": 0.9961,
+      "f1": 0.967,
+      "precision": 0.9462,
+      "recall": 0.9888,
+      "yanlis_alarm_orani": 0.1786
+    },
+    {
+      "kod": "kontrast_80",
+      "aciklama": "Düşük kontrast (×0,80)",
+      "auroc": 0.9972,
+      "ap": 0.9992,
+      "f1": 0.9711,
+      "precision": 1.0,
+      "recall": 0.9438,
+      "yanlis_alarm_orani": 0.0
+    },
+    {
+      "kod": "bulanik_3x3",
+      "aciklama": "Odak kayması (3×3 bulanıklık)",
+      "auroc": 0.9946,
+      "ap": 0.9984,
+      "f1": 0.9514,
+      "precision": 0.9167,
+      "recall": 0.9888,
+      "yanlis_alarm_orani": 0.2857
+    },
+    {
+      "kod": "gurultu_s5",
+      "aciklama": "Sensör gürültüsü (σ=5/255)",
+      "auroc": 0.9996,
+      "ap": 0.9999,
+      "f1": 0.9886,
+      "precision": 1.0,
+      "recall": 0.9775,
+      "yanlis_alarm_orani": 0.0
+    }
+  ],
+  "stres": {
+    "toplam_kare": 2000,
+    "toplam_sure_sn": 152.8,
+    "ortalama_fps": 13.09,
+    "model_ort_ms": 72.02,
+    "model_p95_ms": 72.18,
+    "model_p99_ms": 72.3,
+    "model_max_ms": 75.62,
+    "ram_bas_rss_mb": 367.0,
+    "ram_son_rss_mb": 367.5,
+    "ram_artis_mb": 0.5,
+    "sicaklik_bas_c": 47.0,
+    "sicaklik_son_c": 46.1,
+    "dilimler": [
+      {
+        "kare_sonu": 200,
+        "fps": 13.1,
+        "model_ort_ms": 72.03,
+        "model_p95_ms": 72.19,
+        "model_p99_ms": 72.23,
+        "ram_rss_mb": 367.1,
+        "ram_tepe_mb": 382.8,
+        "soc_sicaklik_c": 47.7
+      },
+      {
+        "kare_sonu": 400,
+        "fps": 13.09,
+        "model_ort_ms": 72.04,
+        "model_p95_ms": 72.19,
+        "model_p99_ms": 72.24,
+        "ram_rss_mb": 367.3,
+        "ram_tepe_mb": 382.8,
+        "soc_sicaklik_c": 47.2
+      },
+      {
+        "kare_sonu": 600,
+        "fps": 13.09,
+        "model_ort_ms": 72.06,
+        "model_p95_ms": 72.24,
+        "model_p99_ms": 72.33,
+        "ram_rss_mb": 367.3,
+        "ram_tepe_mb": 382.8,
+        "soc_sicaklik_c": 47.2
+      },
+      {
+        "kare_sonu": 800,
+        "fps": 13.1,
+        "model_ort_ms": 72.02,
+        "model_p95_ms": 72.17,
+        "model_p99_ms": 72.29,
+        "ram_rss_mb": 367.3,
+        "ram_tepe_mb": 382.8,
+        "soc_sicaklik_c": 47.7
+      },
+      {
+        "kare_sonu": 1000,
+        "fps": 13.1,
+        "model_ort_ms": 72.01,
+        "model_p95_ms": 72.17,
+        "model_p99_ms": 72.23,
+        "ram_rss_mb": 367.3,
+        "ram_tepe_mb": 382.8,
+        "soc_sicaklik_c": 47.7
+      },
+      {
+        "kare_sonu": 1200,
+        "fps": 13.1,
+        "model_ort_ms": 72.01,
+        "model_p95_ms": 72.14,
+        "model_p99_ms": 72.18,
+        "ram_rss_mb": 367.4,
+        "ram_tepe_mb": 382.8,
+        "soc_sicaklik_c": 47.5
+      },
+      {
+        "kare_sonu": 1400,
+        "fps": 13.11,
+        "model_ort_ms": 72.01,
+        "model_p95_ms": 72.16,
+        "model_p99_ms": 72.24,
+        "ram_rss_mb": 367.4,
+        "ram_tepe_mb": 382.8,
+        "soc_sicaklik_c": 47.0
+      },
+      {
+        "kare_sonu": 1600,
+        "fps": 13.1,
+        "model_ort_ms": 72.0,
+        "model_p95_ms": 72.13,
+        "model_p99_ms": 72.22,
+        "ram_rss_mb": 367.5,
+        "ram_tepe_mb": 382.8,
+        "soc_sicaklik_c": 47.0
+      },
+      {
+        "kare_sonu": 1800,
+        "fps": 13.1,
+        "model_ort_ms": 72.02,
+        "model_p95_ms": 72.22,
+        "model_p99_ms": 72.34,
+        "ram_rss_mb": 367.5,
+        "ram_tepe_mb": 382.8,
+        "soc_sicaklik_c": 46.8
+      },
+      {
+        "kare_sonu": 2000,
+        "fps": 13.1,
+        "model_ort_ms": 72.03,
+        "model_p95_ms": 72.22,
+        "model_p99_ms": 72.38,
+        "ram_rss_mb": 367.5,
+        "ram_tepe_mb": 382.8,
+        "soc_sicaklik_c": 46.6
+      }
+    ]
+  }
+}

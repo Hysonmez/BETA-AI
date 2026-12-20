@@ -1,0 +1,30 @@
+{
+  "mimari": "EfficientAD-S (PDN-S ogretmen + PDN-S ogrenci), otoenkodersiz",
+  "giris": "1x3x256x256 float32, RGB, 0-255",
+  "cikis": "1x1x56x56 ham anomali haritasi",
+  "parametre_sayisi": 5388288,
+  "gmac": 30.623,
+  "gflops": 61.246,
+  "onnx_dugum_sayisi": 20,
+  "onnx_operatorleri": {
+    "Conv": 8,
+    "Relu": 6,
+    "AveragePool": 4,
+    "Concat": 1,
+    "Mul": 1
+  },
+  "opset": 11,
+  "birlesik_fark": true,
+  "ortalama": "conv",
+  "tidl_modeli": {
+    "dosya": "gemdenetim_s_tidl.onnx",
+    "giris": "1x3x260x260 (sag/alt 4 sifir piksel; cikti birebir ayni)",
+    "donusum": "training/tidl_uyumlu.py: 4x4 konvolusyonlar 5x5 dolgusuz; birlesik fark konvolusyonu ogretmen+ogrenci olarak ayrik",
+    "onnx_dugum_sayisi": 21,
+    "derlemeler": {
+      "b16": "artifacts/b16 (varsayilan)",
+      "int8": "artifacts/int8"
+    },
+    "gmac": 46.112
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "test_seti": "test-seti",
+  "goruntu": 10,
+  "dosyalar": [
+    "hali_0008.jpg",
+    "hali_0009.jpg",
+    "hali_0014.jpg",
+    "hali_0016.jpg",
+    "hali_0021.jpg",
+    "hali_0073.jpg",
+    "hali_0082.jpg",
+    "hali_0084.jpg",
+    "hali_0098.jpg",
+    "hali_0108.jpg"
+  ],
+  "sonuclar": {
+    "cpu": {
+      "saglayici": "CPUExecutionProvider",
+      "auroc": 1.0,
+      "ek_metrikler": {
+        "f1": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "dogruluk": 1.0,
+        "yanlis_alarm_orani": 0.0,
+        "ortalama_kesinlik_ap": 1.0,
+        "f1_en_iyi_esik_bilgi_amacli": 1.0,
+        "esik": 0.7096,
+        "tidl_kullanildi": 0.0,
+        "gecikme_model_ort_ms": 568.2998,
+        "gecikme_model_p95_ms": 612.8216,
+        "gecikme_onisleme_ort_ms": 2.3899,
+        "gecikme_sonisleme_ort_ms": 0.094,
+        "fps_yalniz_model": 1.7596,
+        "soguk_baslangic_ms": 116.0178,
+        "islem_cpu_yuzde": 868.219,
+        "ram_tepe_mb": 216.25,
+        "ram_rss_mb": 216.25
+      },
+      "skorlar": [
+        0.43589,
+        0.60049,
+        0.59759,
+        0.61324,
+        0.19224,
+        1.4786,
+        1.30573,
+        2.25238,
+        2.18446,
+        1.91522
+      ]
+    },
+    "tidl": {
+      "saglayici": "TIDLExecutionProvider",
+      "auroc": 1.0,
+      "ek_metrikler": {
+        "f1": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "dogruluk": 1.0,
+        "yanlis_alarm_orani": 0.0,
+        "ortalama_kesinlik_ap": 1.0,
+        "f1_en_iyi_esik_bilgi_amacli": 1.0,
+        "esik": 0.7096,
+        "tidl_kullanildi": 1.0,
+        "gecikme_model_ort_ms": 77769.6685,
+        "gecikme_model_p95_ms": 85312.3604,
+        "gecikme_onisleme_ort_ms": 1.6382,
+        "gecikme_sonisleme_ort_ms": 0.1827,
+        "fps_yalniz_model": 0.0129,
+        "soguk_baslangic_ms": 226.0282,
+        "islem_cpu_yuzde": 108.8055,
+        "ram_tepe_mb": 349.0469,
+        "ram_rss_mb": 334.6953
+      },
+      "skorlar": [
+        0.43539,
+        0.60039,
+        0.59666,
+        0.61222,
+        0.19256,
+        1.47709,
+        1.30524,
+        2.2498,
+        2.1838,
+        1.91481
+      ]
+    }
+  },
+  "skor_farki": {
+    "ortalama_mutlak": 0.00085,
+    "en_buyuk_mutlak": 0.00258,
+    "korelasyon": 1.0
+  }
+}

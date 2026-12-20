@@ -1,0 +1,334 @@
+{
+  "tarih": "2026-12-17 12:12:30",
+  "kart": {
+    "kart": "T3 Gemstone O1 Obsidian",
+    "isletim_sistemi": "Ubuntu 22.04.5 LTS",
+    "mimari": "aarch64",
+    "cekirdek_sayisi": 4,
+    "python": "3.10.12",
+    "onnxruntime": "1.15.0",
+    "saglayicilar": [
+      "TIDLExecutionProvider",
+      "TIDLCompilationProvider",
+      "CPUExecutionProvider"
+    ],
+    "soc": "j722s",
+    "edgeai_sdk_version": "11_00_00",
+    "edgeai_version": "11.0"
+  },
+  "sistem_bellegi": {
+    "toplam_mb": 2517.265625,
+    "kullanilabilir_mb": 2240.3046875
+  },
+  "test_seti_ornek": 117,
+  "model": {
+    "onnx_mb": 20.559017181396484,
+    "artifacts_mb": 25.18446636199951,
+    "mimari": "EfficientAD-S (PDN-S ogretmen + PDN-S ogrenci), otoenkodersiz",
+    "giris": "1x3x256x256 float32, RGB, 0-255",
+    "cikis": "1x1x56x56 ham anomali haritasi",
+    "parametre_sayisi": 5388288,
+    "gmac": 30.623,
+    "gflops": 61.246,
+    "onnx_dugum_sayisi": 20,
+    "onnx_operatorleri": {
+      "Conv": 8,
+      "Relu": 6,
+      "AveragePool": 4,
+      "Concat": 1,
+      "Mul": 1
+    },
+    "opset": 11,
+    "birlesik_fark": true,
+    "ortalama": "conv",
+    "tidl_modeli": {
+      "dosya": "gemdenetim_s_tidl.onnx",
+      "giris": "1x3x260x260 (sag/alt 4 sifir piksel; cikti birebir ayni)",
+      "donusum": "training/tidl_uyumlu.py: 4x4 konvolusyonlar 5x5 dolgusuz; birlesik fark konvolusyonu ogretmen+ogrenci olarak ayrik",
+      "onnx_dugum_sayisi": 21,
+      "derlemeler": {
+        "b16": "artifacts/b16 (varsayilan)",
+        "int8": "artifacts/int8"
+      },
+      "gmac": 46.112
+    }
+  },
+  "yapilandirmalar": {
+    "int8": {
+      "mod": "tidl",
+      "artifacts": "takimlar/gemdenetim/model/artifacts/int8",
+      "olcumler": [
+        {
+          "kare": 117,
+          "gecikme_ms": {
+            "onisleme": {
+              "ort": 3.8424071452976754,
+              "p50": 3.805073999956221,
+              "p95": 4.136164199996983,
+              "p99": 4.280190360009328,
+              "en_kotu": 4.314376999957403,
+              "std": 0.13932807424376098
+            },
+            "model": {
+              "ort": 298.20364153846265,
+              "p50": 298.1951940000158,
+              "p95": 298.4027745999697,
+              "p99": 298.5171515600109,
+              "en_kotu": 298.55614799998875,
+              "std": 0.10837496922304507
+            },
+            "sonisleme": {
+              "ort": 0.30094052137067195,
+              "p50": 0.2931239999952595,
+              "p95": 0.3608857999665815,
+              "p99": 0.42268343999467106,
+              "en_kotu": 0.4351979999910327,
+              "std": 0.027656886861263098
+            },
+            "toplam": {
+              "ort": 302.3469892051311,
+              "p50": 302.30239899998423,
+              "p95": 302.6660225999649,
+              "p99": 302.7921336400141,
+              "en_kotu": 302.96152300002177,
+              "std": 0.16507570015967057
+            }
+          },
+          "fps_uctan_uca": 3.306708359556961,
+          "fps_yalniz_model": 3.3534131066974875,
+          "islem_cpu_yuzde": 2.585009324936248,
+          "sistem_cpu_yuzde": {
+            "cpu": 0.7923033389926393,
+            "cpu0": 0.17011624610150378,
+            "cpu1": 0.14148273910582487,
+            "cpu2": 0.5090497737556543,
+            "cpu3": 2.317693612210292
+          },
+          "bellek": {
+            "rss_mb": 354.2890625,
+            "tepe_mb": 381.96875
+          },
+          "sicaklik_once_c": {
+            "thermal_zone0:main0-thermal": 39.916,
+            "thermal_zone1:main1-thermal": 39.683,
+            "thermal_zone2:main2-thermal": 40.148
+          },
+          "sicaklik_sonra_c": {
+            "thermal_zone0:main0-thermal": 39.916,
+            "thermal_zone1:main1-thermal": 39.683,
+            "thermal_zone2:main2-thermal": 40.845
+          },
+          "auroc": 0.9925762439807384,
+          "f1": 0.9590643274853802
+        }
+      ],
+      "saglayici": "TIDLExecutionProvider",
+      "tidl": true,
+      "uyari": "",
+      "soguk_baslangic_listesi_ms": [
+        798.5551340000256
+      ],
+      "soguk_baslangic_ms": 798.5551340000256,
+      "ozet": {
+        "gecikme_model_ort_ms": {
+          "ort": 298.20364153846265,
+          "min": 298.20364153846265,
+          "max": 298.20364153846265
+        },
+        "gecikme_model_p95_ms": {
+          "ort": 298.4027745999697,
+          "min": 298.4027745999697,
+          "max": 298.4027745999697
+        },
+        "gecikme_toplam_ort_ms": {
+          "ort": 302.3469892051311,
+          "min": 302.3469892051311,
+          "max": 302.3469892051311
+        },
+        "gecikme_toplam_p99_ms": {
+          "ort": 302.7921336400141,
+          "min": 302.7921336400141,
+          "max": 302.7921336400141
+        },
+        "gecikme_onisleme_ort_ms": {
+          "ort": 3.8424071452976754,
+          "min": 3.8424071452976754,
+          "max": 3.8424071452976754
+        },
+        "gecikme_sonisleme_ort_ms": {
+          "ort": 0.30094052137067195,
+          "min": 0.30094052137067195,
+          "max": 0.30094052137067195
+        },
+        "fps_uctan_uca": {
+          "ort": 3.306708359556961,
+          "min": 3.306708359556961,
+          "max": 3.306708359556961
+        },
+        "fps_yalniz_model": {
+          "ort": 3.3534131066974875,
+          "min": 3.3534131066974875,
+          "max": 3.3534131066974875
+        },
+        "islem_cpu_yuzde": {
+          "ort": 2.585009324936248,
+          "min": 2.585009324936248,
+          "max": 2.585009324936248
+        },
+        "ram_tepe_mb": {
+          "ort": 381.96875,
+          "min": 381.96875,
+          "max": 381.96875
+        },
+        "auroc": {
+          "ort": 0.9925762439807384,
+          "min": 0.9925762439807384,
+          "max": 0.9925762439807384
+        },
+        "f1": {
+          "ort": 0.9590643274853802,
+          "min": 0.9590643274853802,
+          "max": 0.9590643274853802
+        }
+      }
+    },
+    "cpu": {
+      "mod": "cpu",
+      "artifacts": null,
+      "olcumler": [
+        {
+          "kare": 117,
+          "gecikme_ms": {
+            "onisleme": {
+              "ort": 3.805690709403097,
+              "p50": 3.7491350000209422,
+              "p95": 3.9463585999783386,
+              "p99": 4.313601240019126,
+              "en_kotu": 7.754499999975906,
+              "std": 0.3807059544314598
+            },
+            "model": {
+              "ort": 5886.389973222219,
+              "p50": 5852.628863999997,
+              "p95": 6066.667596799989,
+              "p99": 6498.671354960015,
+              "en_kotu": 6566.840284000023,
+              "std": 137.40251986854452
+            },
+            "sonisleme": {
+              "ort": 0.29765635043059563,
+              "p50": 0.28905700003178936,
+              "p95": 0.3621246000875544,
+              "p99": 0.39376120005272247,
+              "en_kotu": 0.4143819999171683,
+              "std": 0.0252700808162537
+            },
+            "toplam": {
+              "ort": 5890.493320282054,
+              "p50": 5856.760403999942,
+              "p95": 6070.702241400063,
+              "p99": 6502.783039479996,
+              "en_kotu": 6570.89854000003,
+              "std": 137.421856904516
+            }
+          },
+          "fps_uctan_uca": 0.1697631213461592,
+          "fps_yalniz_model": 0.1698834097892088,
+          "islem_cpu_yuzde": 396.57429712771847,
+          "sistem_cpu_yuzde": {
+            "cpu": 99.77793823635064,
+            "cpu0": 99.70369940013653,
+            "cpu1": 99.82297803186395,
+            "cpu2": 99.7765298274636,
+            "cpu3": 99.80702263493906
+          },
+          "bellek": {
+            "rss_mb": 459.93359375,
+            "tepe_mb": 459.93359375
+          },
+          "sicaklik_once_c": {
+            "thermal_zone0:main0-thermal": 41.077,
+            "thermal_zone1:main1-thermal": 40.613,
+            "thermal_zone2:main2-thermal": 42.462
+          },
+          "sicaklik_sonra_c": {
+            "thermal_zone0:main0-thermal": 42.693,
+            "thermal_zone1:main1-thermal": 43.84,
+            "thermal_zone2:main2-thermal": 44.068
+          },
+          "auroc": 0.9915730337078652,
+          "f1": 0.9770114942528736
+        }
+      ],
+      "saglayici": "CPUExecutionProvider",
+      "tidl": false,
+      "uyari": "",
+      "soguk_baslangic_listesi_ms": [
+        78.12258199999178
+      ],
+      "soguk_baslangic_ms": 78.12258199999178,
+      "ozet": {
+        "gecikme_model_ort_ms": {
+          "ort": 5886.389973222219,
+          "min": 5886.389973222219,
+          "max": 5886.389973222219
+        },
+        "gecikme_model_p95_ms": {
+          "ort": 6066.667596799989,
+          "min": 6066.667596799989,
+          "max": 6066.667596799989
+        },
+        "gecikme_toplam_ort_ms": {
+          "ort": 5890.493320282054,
+          "min": 5890.493320282054,
+          "max": 5890.493320282054
+        },
+        "gecikme_toplam_p99_ms": {
+          "ort": 6502.783039479996,
+          "min": 6502.783039479996,
+          "max": 6502.783039479996
+        },
+        "gecikme_onisleme_ort_ms": {
+          "ort": 3.805690709403097,
+          "min": 3.805690709403097,
+          "max": 3.805690709403097
+        },
+        "gecikme_sonisleme_ort_ms": {
+          "ort": 0.29765635043059563,
+          "min": 0.29765635043059563,
+          "max": 0.29765635043059563
+        },
+        "fps_uctan_uca": {
+          "ort": 0.1697631213461592,
+          "min": 0.1697631213461592,
+          "max": 0.1697631213461592
+        },
+        "fps_yalniz_model": {
+          "ort": 0.1698834097892088,
+          "min": 0.1698834097892088,
+          "max": 0.1698834097892088
+        },
+        "islem_cpu_yuzde": {
+          "ort": 396.57429712771847,
+          "min": 396.57429712771847,
+          "max": 396.57429712771847
+        },
+        "ram_tepe_mb": {
+          "ort": 459.93359375,
+          "min": 459.93359375,
+          "max": 459.93359375
+        },
+        "auroc": {
+          "ort": 0.9915730337078652,
+          "min": 0.9915730337078652,
+          "max": 0.9915730337078652
+        },
+        "f1": {
+          "ort": 0.9770114942528736,
+          "min": 0.9770114942528736,
+          "max": 0.9770114942528736
+        }
+      }
+    }
+  }
+}

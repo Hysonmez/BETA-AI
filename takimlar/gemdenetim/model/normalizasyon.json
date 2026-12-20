@@ -1,0 +1,24 @@
+{
+  "q_bas": 0.15298013389110565,
+  "q_son": 0.20653697848320007,
+  "esik": 0.7096247673034668,
+  "cikis": "harita",
+  "onnx": "gemdenetim_s.onnx",
+  "artifacts": "artifacts/int8",
+  "esik_ilk": 0.3194010555744171,
+  "esik_kurali": "280 sağlam eğitim+doğrulama görüntüsünün en yüksek skoru",
+  "onnx_tidl": "gemdenetim_s_tidl.onnx",
+  "renk_kolu": {
+    "yontem": "goruntuye_goreli_cie_lab_mahalanobis",
+    "ksize_64": 7,
+    "inv_cov": [
+      [2.525873899459839, 7.311692714691162, -8.768584251403809],
+      [7.311692714691162, 31.658445358276367, -22.383556365966797],
+      [-8.768584251403809, -22.383556365966797, 46.42915344238281]
+    ],
+    "q_bas": 5.935410499572754,
+    "q_son": 13.42622184753418,
+    "w": 0.5,
+    "secim_notu": "250 egitim + 30 dogrulama saglam goruntuden sızıntısız hesaplandı; w=0.5 sentetik leke dogrulama platosundan secildi"
+  }
+}

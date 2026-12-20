@@ -1,0 +1,210 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 410" width="1220" height="410" font-family="DejaVu Sans, Arial, sans-serif">
+<rect width="1220" height="410" fill="#0f172a" rx="12"/>
+<text x="24" y="34" fill="#f8fafc" font-size="18" font-weight="700">GemDenetim · T3 Gemstone O1 (TI AM67A C7x+MMA) Gerçek Donanım Analizi</text>
+<text x="24" y="54" fill="#94a3b8" font-size="12">MVTec AD carpet (117 test görüntüsü, internetsiz TIDL INT8, 22/22 düğüm C7x+MMA)</text>
+<rect x="52" y="92" width="300" height="250" fill="#1e293b" stroke="#334155" rx="6"/>
+<text x="202.0" y="80" fill="#e2e8f0" font-size="13" font-weight="600" text-anchor="middle">A. Görüntü Düzeyi ROC Eğrisi (INT8)</text>
+<line x1="52.0" y1="92" x2="52.0" y2="342" stroke="#334155" stroke-dasharray="3,3"/>
+<line x1="52" y1="342.0" x2="352" y2="342.0" stroke="#334155" stroke-dasharray="3,3"/>
+<text x="52.0" y="358" fill="#94a3b8" font-size="10" text-anchor="middle">0.00</text>
+<text x="46" y="345.0" fill="#94a3b8" font-size="10" text-anchor="end">0.00</text>
+<line x1="127.0" y1="92" x2="127.0" y2="342" stroke="#334155" stroke-dasharray="3,3"/>
+<line x1="52" y1="279.5" x2="352" y2="279.5" stroke="#334155" stroke-dasharray="3,3"/>
+<text x="127.0" y="358" fill="#94a3b8" font-size="10" text-anchor="middle">0.25</text>
+<text x="46" y="282.5" fill="#94a3b8" font-size="10" text-anchor="end">0.25</text>
+<line x1="202.0" y1="92" x2="202.0" y2="342" stroke="#334155" stroke-dasharray="3,3"/>
+<line x1="52" y1="217.0" x2="352" y2="217.0" stroke="#334155" stroke-dasharray="3,3"/>
+<text x="202.0" y="358" fill="#94a3b8" font-size="10" text-anchor="middle">0.50</text>
+<text x="46" y="220.0" fill="#94a3b8" font-size="10" text-anchor="end">0.50</text>
+<line x1="277.0" y1="92" x2="277.0" y2="342" stroke="#334155" stroke-dasharray="3,3"/>
+<line x1="52" y1="154.5" x2="352" y2="154.5" stroke="#334155" stroke-dasharray="3,3"/>
+<text x="277.0" y="358" fill="#94a3b8" font-size="10" text-anchor="middle">0.75</text>
+<text x="46" y="157.5" fill="#94a3b8" font-size="10" text-anchor="end">0.75</text>
+<line x1="352.0" y1="92" x2="352.0" y2="342" stroke="#334155" stroke-dasharray="3,3"/>
+<line x1="52" y1="92.0" x2="352" y2="92.0" stroke="#334155" stroke-dasharray="3,3"/>
+<text x="352.0" y="358" fill="#94a3b8" font-size="10" text-anchor="middle">1.00</text>
+<text x="46" y="95.0" fill="#94a3b8" font-size="10" text-anchor="end">1.00</text>
+<line x1="52" y1="342" x2="352" y2="92" stroke="#475569" stroke-dasharray="5,5"/>
+<polygon points="52,342 52.0,342.0 52.0,339.2 52.0,336.4 52.0,333.6 52.0,330.8 52.0,328.0 52.0,325.1 52.0,322.3 52.0,319.5 52.0,316.7 52.0,313.9 52.0,311.1 52.0,308.3 52.0,305.5 52.0,302.7 52.0,299.9 52.0,297.1 52.0,294.2 52.0,291.4 52.0,288.6 52.0,285.8 52.0,283.0 52.0,280.2 52.0,277.4 52.0,274.6 52.0,271.8 52.0,269.0 52.0,266.2 52.0,263.3 52.0,260.5 52.0,257.7 52.0,254.9 52.0,249.3 52.0,246.5 52.0,240.9 52.0,238.1 52.0,235.3 52.0,232.4 52.0,229.6 52.0,226.8 52.0,224.0 52.0,221.2 52.0,218.4 52.0,215.6 52.0,212.8 52.0,207.2 52.0,204.4 52.0,198.7 52.0,195.9 52.0,193.1 52.0,190.3 52.0,187.5 52.0,184.7 52.0,181.9 52.0,179.1 52.0,176.3 52.0,173.5 52.0,170.7 52.0,167.8 52.0,165.0 52.0,162.2 52.0,159.4 52.0,156.6 52.0,153.8 52.0,151.0 52.0,148.2 52.0,145.4 52.0,142.6 52.0,139.8 52.0,136.9 52.0,134.1 52.0,131.3 52.0,128.5 52.0,122.9 52.0,120.1 52.0,117.3 52.0,114.5 52.0,111.7 52.0,108.9 52.0,106.0 52.0,100.4 52.0,97.6 52.0,94.8 52.0,92.0 73.4,92.0 84.1,92.0 94.9,92.0 127.0,92.0 137.7,92.0 148.4,92.0 169.9,92.0 180.6,92.0 191.3,92.0 202.0,92.0 223.4,92.0 234.1,92.0 244.9,92.0 255.6,92.0 266.3,92.0 277.0,92.0 287.7,92.0 298.4,92.0 341.3,92.0 352.0,92.0 352.0,92.0 352,342" fill="#38bdf8" fill-opacity="0.18"/>
+<polyline points="52.0,342.0 52.0,339.2 52.0,336.4 52.0,333.6 52.0,330.8 52.0,328.0 52.0,325.1 52.0,322.3 52.0,319.5 52.0,316.7 52.0,313.9 52.0,311.1 52.0,308.3 52.0,305.5 52.0,302.7 52.0,299.9 52.0,297.1 52.0,294.2 52.0,291.4 52.0,288.6 52.0,285.8 52.0,283.0 52.0,280.2 52.0,277.4 52.0,274.6 52.0,271.8 52.0,269.0 52.0,266.2 52.0,263.3 52.0,260.5 52.0,257.7 52.0,254.9 52.0,249.3 52.0,246.5 52.0,240.9 52.0,238.1 52.0,235.3 52.0,232.4 52.0,229.6 52.0,226.8 52.0,224.0 52.0,221.2 52.0,218.4 52.0,215.6 52.0,212.8 52.0,207.2 52.0,204.4 52.0,198.7 52.0,195.9 52.0,193.1 52.0,190.3 52.0,187.5 52.0,184.7 52.0,181.9 52.0,179.1 52.0,176.3 52.0,173.5 52.0,170.7 52.0,167.8 52.0,165.0 52.0,162.2 52.0,159.4 52.0,156.6 52.0,153.8 52.0,151.0 52.0,148.2 52.0,145.4 52.0,142.6 52.0,139.8 52.0,136.9 52.0,134.1 52.0,131.3 52.0,128.5 52.0,122.9 52.0,120.1 52.0,117.3 52.0,114.5 52.0,111.7 52.0,108.9 52.0,106.0 52.0,100.4 52.0,97.6 52.0,94.8 52.0,92.0 73.4,92.0 84.1,92.0 94.9,92.0 127.0,92.0 137.7,92.0 148.4,92.0 169.9,92.0 180.6,92.0 191.3,92.0 202.0,92.0 223.4,92.0 234.1,92.0 244.9,92.0 255.6,92.0 266.3,92.0 277.0,92.0 287.7,92.0 298.4,92.0 341.3,92.0 352.0,92.0 352.0,92.0" fill="none" stroke="#38bdf8" stroke-width="2.8"/>
+<circle cx="52.0" cy="94.8" r="5.5" fill="#22c55e" stroke="#0f172a" stroke-width="1.5"/>
+<rect x="162" y="257" width="178" height="68" fill="#0f172a" fill-opacity="0.88" stroke="#334155" rx="5"/>
+<text x="172" y="276" fill="#38bdf8" font-size="12" font-weight="700">AUROC = 1.0000</text>
+<text x="172" y="294" fill="#e2e8f0" font-size="11">AP = 1.0000</text>
+<text x="172" y="312" fill="#22c55e" font-size="11">Eşik 0.71: FPR %0 · Rec %98.9</text>
+<text x="202.0" y="378" fill="#cbd5e1" font-size="11" text-anchor="middle">Yanlış Alarm Oranı (FPR)</text>
+<text x="16" y="217.0" fill="#cbd5e1" font-size="11" text-anchor="middle" transform="rotate(-90 16 217.0)">Yakalama Oranı (TPR)</text>
+<rect x="415" y="92" width="365" height="250" fill="#1e293b" stroke="#334155" rx="6"/>
+<text x="597.5" y="80" fill="#e2e8f0" font-size="13" font-weight="600" text-anchor="middle">B. Kusur Türüne Göre INT8 Skorları (n=117)</text>
+<line x1="528.2" y1="100" x2="528.2" y2="334" stroke="#334155" stroke-dasharray="3,3"/>
+<text x="528.2" y="358" fill="#94a3b8" font-size="10" text-anchor="middle">0</text>
+<line x1="584.4" y1="100" x2="584.4" y2="334" stroke="#334155" stroke-dasharray="3,3"/>
+<text x="584.4" y="358" fill="#94a3b8" font-size="10" text-anchor="middle">1</text>
+<line x1="640.5" y1="100" x2="640.5" y2="334" stroke="#334155" stroke-dasharray="3,3"/>
+<text x="640.5" y="358" fill="#94a3b8" font-size="10" text-anchor="middle">2</text>
+<line x1="696.6" y1="100" x2="696.6" y2="334" stroke="#334155" stroke-dasharray="3,3"/>
+<text x="696.6" y="358" fill="#94a3b8" font-size="10" text-anchor="middle">3</text>
+<line x1="752.8" y1="100" x2="752.8" y2="334" stroke="#334155" stroke-dasharray="3,3"/>
+<text x="752.8" y="358" fill="#94a3b8" font-size="10" text-anchor="middle">4</text>
+<line x1="568.1" y1="98" x2="568.1" y2="336" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5,3"/>
+<text x="572.1" y="112" fill="#f59e0b" font-size="10" font-weight="700">Eşik 0.71</text>
+<text x="510" y="142.3" fill="#e2e8f0" font-size="10.5" text-anchor="end">Sağlam (28)</text>
+<line x1="526.0" y1="138.3" x2="556.2" y2="138.3" stroke="#22c55e" stroke-width="1.6"/>
+<rect x="528.6" y="131.3" width="20.5" height="14" fill="#22c55e" fill-opacity="0.35" stroke="#22c55e" rx="2"/>
+<line x1="533.5" y1="130.3" x2="533.5" y2="146.3" stroke="#ffffff" stroke-width="2.2"/>
+<circle cx="526.0" cy="138.3" r="2.2" fill="#22c55e" fill-opacity="0.85"/>
+<circle cx="526.9" cy="138.3" r="2.2" fill="#22c55e" fill-opacity="0.85"/>
+<circle cx="526.9" cy="138.3" r="2.2" fill="#22c55e" fill-opacity="0.85"/>
+<circle cx="526.9" cy="138.3" r="2.2" fill="#22c55e" fill-opacity="0.85"/>
+<circle cx="526.9" cy="138.3" r="2.2" fill="#22c55e" fill-opacity="0.85"/>
+<circle cx="527.1" cy="138.3" r="2.2" fill="#22c55e" fill-opacity="0.85"/>
+<circle cx="527.9" cy="138.3" r="2.2" fill="#22c55e" fill-opacity="0.85"/>
+<circle cx="528.8" cy="138.3" r="2.2" fill="#22c55e" fill-opacity="0.85"/>
+<circle cx="529.1" cy="138.3" r="2.2" fill="#22c55e" fill-opacity="0.85"/>
+<circle cx="529.6" cy="138.3" r="2.2" fill="#22c55e" fill-opacity="0.85"/>
+<circle cx="529.8" cy="138.3" r="2.2" fill="#22c55e" fill-opacity="0.85"/>
+<circle cx="531.0" cy="138.3" r="2.2" fill="#22c55e" fill-opacity="0.85"/>
+<circle cx="531.8" cy="138.3" r="2.2" fill="#22c55e" fill-opacity="0.85"/>
+<circle cx="531.8" cy="138.3" r="2.2" fill="#22c55e" fill-opacity="0.85"/>
+<circle cx="535.3" cy="138.3" r="2.2" fill="#22c55e" fill-opacity="0.85"/>
+<circle cx="536.7" cy="138.3" r="2.2" fill="#22c55e" fill-opacity="0.85"/>
+<circle cx="541.6" cy="138.3" r="2.2" fill="#22c55e" fill-opacity="0.85"/>
+<circle cx="546.4" cy="138.3" r="2.2" fill="#22c55e" fill-opacity="0.85"/>
+<circle cx="546.4" cy="138.3" r="2.2" fill="#22c55e" fill-opacity="0.85"/>
+<circle cx="547.9" cy="138.3" r="2.2" fill="#22c55e" fill-opacity="0.85"/>
+<circle cx="548.3" cy="138.3" r="2.2" fill="#22c55e" fill-opacity="0.85"/>
+<circle cx="551.3" cy="138.3" r="2.2" fill="#22c55e" fill-opacity="0.85"/>
+<circle cx="551.3" cy="138.3" r="2.2" fill="#22c55e" fill-opacity="0.85"/>
+<circle cx="551.3" cy="138.3" r="2.2" fill="#22c55e" fill-opacity="0.85"/>
+<circle cx="552.8" cy="138.3" r="2.2" fill="#22c55e" fill-opacity="0.85"/>
+<circle cx="555.2" cy="138.3" r="2.2" fill="#22c55e" fill-opacity="0.85"/>
+<circle cx="556.2" cy="138.3" r="2.2" fill="#22c55e" fill-opacity="0.85"/>
+<circle cx="556.2" cy="138.3" r="2.2" fill="#22c55e" fill-opacity="0.85"/>
+<text x="510" y="178.7" fill="#e2e8f0" font-size="10.5" text-anchor="end">Renk lekesi (19)</text>
+<line x1="571.9" y1="174.7" x2="764.0" y2="174.7" stroke="#f43f5e" stroke-width="1.6"/>
+<rect x="607.5" y="167.7" width="156.5" height="14" fill="#f43f5e" fill-opacity="0.35" stroke="#f43f5e" rx="2"/>
+<line x1="641.1" y1="166.7" x2="641.1" y2="182.7" stroke="#ffffff" stroke-width="2.2"/>
+<circle cx="571.9" cy="174.7" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="581.0" cy="174.7" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="590.5" cy="174.7" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="603.9" cy="174.7" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="605.4" cy="174.7" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="609.5" cy="174.7" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="611.7" cy="174.7" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="631.3" cy="174.7" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="634.2" cy="174.7" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="641.1" cy="174.7" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="648.3" cy="174.7" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="717.0" cy="174.7" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="722.3" cy="174.7" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="764.0" cy="174.7" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="764.0" cy="174.7" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="764.0" cy="174.7" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="764.0" cy="174.7" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="764.0" cy="174.7" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="764.0" cy="174.7" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<text x="510" y="215.0" fill="#e2e8f0" font-size="10.5" text-anchor="end">Kesik (17)</text>
+<line x1="605.2" y1="211.0" x2="764.0" y2="211.0" stroke="#f43f5e" stroke-width="1.6"/>
+<rect x="693.3" y="204.0" width="45.6" height="14" fill="#f43f5e" fill-opacity="0.35" stroke="#f43f5e" rx="2"/>
+<line x1="722.6" y1="203.0" x2="722.6" y2="219.0" stroke="#ffffff" stroke-width="2.2"/>
+<circle cx="605.2" cy="211.0" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="673.9" cy="211.0" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="683.7" cy="211.0" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="690.4" cy="211.0" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="693.3" cy="211.0" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="703.1" cy="211.0" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="718.0" cy="211.0" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="718.1" cy="211.0" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="722.6" cy="211.0" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="724.1" cy="211.0" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="727.5" cy="211.0" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="732.4" cy="211.0" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="738.9" cy="211.0" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="752.0" cy="211.0" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="764.0" cy="211.0" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="764.0" cy="211.0" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="764.0" cy="211.0" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<text x="510" y="251.3" fill="#e2e8f0" font-size="10.5" text-anchor="end">Delik (17)</text>
+<line x1="575.8" y1="247.3" x2="764.0" y2="247.3" stroke="#f43f5e" stroke-width="1.6"/>
+<rect x="681.1" y="240.3" width="82.9" height="14" fill="#f43f5e" fill-opacity="0.35" stroke="#f43f5e" rx="2"/>
+<line x1="713.8" y1="239.3" x2="713.8" y2="255.3" stroke="#ffffff" stroke-width="2.2"/>
+<circle cx="575.8" cy="247.3" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="602.3" cy="247.3" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="605.2" cy="247.3" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="639.4" cy="247.3" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="681.1" cy="247.3" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="688.4" cy="247.3" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="698.2" cy="247.3" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="703.1" cy="247.3" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="713.8" cy="247.3" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="727.5" cy="247.3" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="747.1" cy="247.3" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="762.0" cy="247.3" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="764.0" cy="247.3" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="764.0" cy="247.3" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="764.0" cy="247.3" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="764.0" cy="247.3" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="764.0" cy="247.3" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<text x="510" y="287.7" fill="#e2e8f0" font-size="10.5" text-anchor="end">Metal kirlenme (17)</text>
+<line x1="581.0" y1="283.7" x2="764.0" y2="283.7" stroke="#f43f5e" stroke-width="1.6"/>
+<rect x="652.3" y="276.7" width="111.7" height="14" fill="#f43f5e" fill-opacity="0.35" stroke="#f43f5e" rx="2"/>
+<line x1="706.6" y1="275.7" x2="706.6" y2="291.7" stroke="#ffffff" stroke-width="2.2"/>
+<circle cx="581.0" cy="283.7" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="589.1" cy="283.7" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="635.7" cy="283.7" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="646.7" cy="283.7" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="652.3" cy="283.7" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="655.9" cy="283.7" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="670.7" cy="283.7" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="704.2" cy="283.7" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="706.6" cy="283.7" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="735.4" cy="283.7" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="757.7" cy="283.7" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="764.0" cy="283.7" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="764.0" cy="283.7" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="764.0" cy="283.7" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="764.0" cy="283.7" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="764.0" cy="283.7" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="764.0" cy="283.7" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<text x="510" y="324.0" fill="#e2e8f0" font-size="10.5" text-anchor="end">İplik (19)</text>
+<line x1="557.1" y1="320.0" x2="764.0" y2="320.0" stroke="#f43f5e" stroke-width="1.6"/>
+<rect x="629.2" y="313.0" width="91.0" height="14" fill="#f43f5e" fill-opacity="0.35" stroke="#f43f5e" rx="2"/>
+<line x1="698.2" y1="312.0" x2="698.2" y2="328.0" stroke="#ffffff" stroke-width="2.2"/>
+<circle cx="557.1" cy="320.0" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="569.3" cy="320.0" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="575.8" cy="320.0" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="610.1" cy="320.0" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="627.7" cy="320.0" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="630.7" cy="320.0" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="655.9" cy="320.0" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="659.1" cy="320.0" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="669.2" cy="320.0" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="698.2" cy="320.0" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="700.0" cy="320.0" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="708.6" cy="320.0" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="716.2" cy="320.0" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="717.7" cy="320.0" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="722.6" cy="320.0" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="737.3" cy="320.0" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="764.0" cy="320.0" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="764.0" cy="320.0" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<circle cx="764.0" cy="320.0" r="2.2" fill="#f43f5e" fill-opacity="0.85"/>
+<text x="640.5" y="378" fill="#cbd5e1" font-size="11" text-anchor="middle">Normalize Anomali Skoru (kutu: %25–%75, beyaz: medyan)</text>
+<rect x="835" y="92" width="360" height="250" fill="#1e293b" stroke="#334155" rx="6"/>
+<text x="1015.0" y="80" fill="#e2e8f0" font-size="13" font-weight="600" text-anchor="middle">C. T3-GEM-O1 Gecikme &amp; Çift-C7x Hızlanma</text>
+<text x="853" y="114" fill="#e2e8f0" font-size="11" font-weight="600">ARM A53 CPU (FP32)</text>
+<rect x="853" y="120" width="309.1" height="17" fill="#64748b" rx="4"/>
+<text x="853" y="150" fill="#cbd5e1" font-size="10">5886 ms · 0.2 FPS · 1×</text>
+<text x="853" y="171" fill="#e2e8f0" font-size="11" font-weight="600">TIDL INT8 v1 (AvgPool1×1)</text>
+<rect x="853" y="177" width="95.0" height="17" fill="#38bdf8" rx="4"/>
+<rect x="948.0" y="177" width="69.6" height="17" fill="#ef4444" rx="4"/>
+<text x="853" y="207" fill="#cbd5e1" font-size="10">298 ms (227 ms K23) · 3.3 FPS · 19.7×</text>
+<text x="853" y="228" fill="#e2e8f0" font-size="11" font-weight="600">1×C7x v3 (PDN + Paralel A53 Lab)</text>
+<rect x="853" y="234" width="95.7" height="17" fill="#38bdf8" rx="4"/>
+<text x="853" y="264" fill="#cbd5e1" font-size="10">72.1 ms · 13.1 FPS · 81.7× · AUROC 1.0000</text>
+<text x="853" y="285" fill="#e2e8f0" font-size="11" font-weight="600">2×C7x v3 (Çift C7x + Paralel Lab)</text>
+<rect x="853" y="291" width="72.0" height="17" fill="#22c55e" rx="4"/>
+<text x="853" y="321" fill="#cbd5e1" font-size="10">44.2 ms/kare · 22.6 FPS · 133× · AUROC 1.0000</text>
+<text x="1015.0" y="360" fill="#94a3b8" font-size="10" text-anchor="middle">Logaritmik ölçek · K23: 227.2→0.18 ms · 2×C7x: +70.8% akış</text>
+<text x="1015.0" y="378" fill="#22c55e" font-size="11" font-weight="600" text-anchor="middle">22/22 düğüm C7x+MMA · AUROC 1.0000 · F1 0.994</text>
+</svg>
