@@ -51,6 +51,9 @@ sudo su
 source /opt/t3-edgeai-env
 cd takimlar/kulaknobet && python3 src/canli.py
 
+# Demo ekranı: aynı işlem hattı, tam ekran tarayıcıda (yalnızca 127.0.0.1; sayfaya ses değil sayılar gider)
+python3 src/canli_ekran.py                    # sonra masaüstünde: firefox --kiosk http://127.0.0.1:8765
+
 # test-seti/ ile değerlendirme (repo kök dizininden; degerlendir.sh'ı çalıştırır)
 sudo python3 olcum/calistir.py --takim kulaknobet
 ```
@@ -216,10 +219,27 @@ doğrudan karşılaştırılamaz.
 hemen algılandı (p 0,99–1,00). Fan ve saç kurutma makinesinde alarm yoktu; telefondan çalınan drone sesine tepki
 zayıftı. **Ancak gerçekten sessiz bir odada ilk 60 saniyede zamanın ~%80'inde yanlış alarm** görüldü. Aynı gün aynı
 odada üç cihazla (DJI, iPhone, Lark; Lark kaydı kartta değil, ayrı bir cihazda alındı) alınan 17 dakikalık drone'suz kayıtta ise
-aynı model sessiz odada **hiç** alarm vermedi (üç cihazda %0), fan ve saç kurutmada verdi (aşağıdaki tablo). Yani
-kartta görülen sessiz oda alarmı bu kayıtlarla yeniden üretilemedi; olası neden kartın yakalama zinciri (Lark
-alıcısının kartta giriş seviyesi veya kart kaynaklı elektriksel gürültü; Lark kaydında yalnızca bu cihazda görülen
-sabit tonlar var). Bu doğrulanmadı ve çözülmedi: açık bir sınırlılıktır.
+aynı model sessiz odada **hiç** alarm vermedi (üç cihazda %0), fan ve saç kurutmada verdi (aşağıdaki tablo).
+
+**Sessiz oda alarmının nedeni ve çözümü (20.12.2026).** Sessiz oda, `canli.py` ile birebir aynı yakalama yolundan
+(`plughw`, 48 kHz → 16 kHz) kartta 60 s kaydedildi; alarm çevrim dışı olarak yeniden üretildi (zamanın ~%70'i). Neden
+**giriş seviyesi**: Lark alıcısı kartta sessiz odayı pencere başına ~−64 dBFS (medyan) verir; bu, eğitim verisindeki
+seviyelerin çok altındadır ve log-mel + sabit normalizasyon kullanan model bu düzeyde güvenilir değildir (aynı kayıt
++20 dB yükseltilince alarm %6'ya iner; dijital sessizlik ve −90…−40 dBFS beyaz gürültüde alarm yoktur). Çözüm:
+canlı uygulamaya **enerji kapısı** eklendi (`--sessiz-esik`, varsayılan −60 dBFS): RMS'i eşiğin altındaki pencere
+modele gönderilmez, p = 0 sayılır; k-of-n + histerezis kuralı aynen çalışır. Sonuçlar (TIDL, canlı uygulamayla aynı
+pencereleme):
+
+| | Kapı yok | Kapı −60 dBFS |
+|---|---|---|
+| Kartta kaydedilmiş sessiz oda (60 s), alarmda geçen süre | %66,8 | %2,0 |
+| Kartta canlı sessiz oda (60 s, Lark M2) | — | 0 alarm |
+| Test seti drone pencereleri, eşiğin altında kalan | — | %2,1 (yalnız DJI Flip) |
+| DJI Flip drone klipleri, alarmda geçen süre | %93,6 | %87,7 |
+
+Kapı yalnızca canlı uygulamadadır (`src/canli.py`, `src/canli_ekran.py`); jüri değerlendirmesi (`src/degerlendir.py`)
+değişmedi, test seti sonuçları aynıdır. Daha sağlam bir çözüm, kartta kaydedilmiş sessiz oda negatifleri ve rastgele
+kazanç artırmasıyla yeniden eğitimdir.
 
 **3. aşama denemesi (20.12.2026, kurulmadı).** Aynı 17 dakikalık oda oturumu (üç cihaz aynı anda, drone yok;
 cihaz başına sessiz oda + kart ve dizüstü açık 5,0 dk, fan 4,1 dk, saç kurutma 2,4 dk, dizüstü hoparlöründen çalınan
@@ -249,14 +269,19 @@ geldiği için bu iyimser bir sonuçtur. Tamamen ayrı tutulan test setinde aç�
 
 **Sınırlılıklar:** tek drone modeli (DJI Mini 5 Pro); kendi eğitim verimiz yalnızca kapalı salonda (yankılı, yakın
 alan); açık hava testi kısa (tek oturum, 15,6 dk) ve iki cihaz aynı anları kaydetti; açık havada yüksek yanlış alarm;
-uzak menzil yalnızca 6 s; demo mikrofonu Lark M2 ile hiç drone kaydımız yok ve kartta sessiz odada yanlış alarm
-görüldü (yukarıda). Hukuki not: kapalı alandaki uçuşlar SHT-İHA 2026 Madde 2(2)(b) kapsamında yapıldı.
+uzak menzil yalnızca 6 s; demo mikrofonu Lark M2 ile hiç drone kaydımız yok; kartta sessiz odadaki yanlış alarm
+enerji kapısıyla büyük ölçüde giderildi (yukarıda). Hukuki not: kapalı alandaki uçuşlar SHT-İHA 2026 Madde 2(2)(b) kapsamında yapıldı.
 
 ## Demo videosu
 
 Video çekimden sonra eklenecek: eğitimde hiç kullanılmayan kapalı bir salonda tek parça, kurgusuz çekim; kart,
 mikrofon ve alarm görünür; ağ kapalı; saç kurutma makinesi, elektrikli süpürge, fan gibi zor negatiflerde alarm
 yok; drone yaklaşınca alarm, uzaklaşınca alarmın kapanması.
+
+Videoda kart üzerindeki tam ekran demo ekranı (`src/canli_ekran.py`) kullanıldı: büyük durum paneli (SESSİZ / DRONE
+ALARMI), drone olasılığı p ve t_on eşiği, giriş seviyesi ve enerji kapısı, son 30 saniyenin p grafiği (alarm ve kapı
+bölgeleri işaretli), TIDL sağlayıcısı, karar başına işlem süresi, xrun sayısı, internet durumu ve "Ses kaydedilmiyor"
+göstergesi. Sayfa yalnızca 127.0.0.1 üzerinden sayısal değerleri alır; ses kaydedilmez ve hiçbir yere gönderilmez.
 
 ## Bu yarışmadaki katkı
 
@@ -267,7 +292,8 @@ Proje bu yarışma için geliştirilmiştir.
 - **Claude:** planlama, veri seti ve lisans araştırması, risk değerlendirmesi.
 - **Claude Code:** kodlama (öznitelik çıkarımı, eğitim, derleme ve değerlendirme betikleri), testler, belgeler ve
   kendi kayıtlarımızın etiketleme önerisi (spektrogram/harmonik ipucu betikleri; bantlar kaydı alan kişi tarafından
-  gözden geçirilip onaylandı).
+  gözden geçirilip onaylandı), kartın canlı yakalama zincirinin tanısı (sessiz oda alarmı), enerji kapısı ve demo
+  ekranı.
 Tüm kararlar ve sonuçlar takım tarafından gözden geçirilmiştir.
 
 ## Takım ve lisans
