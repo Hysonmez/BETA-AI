@@ -1,0 +1,12 @@
+{
+ "model_kimligi": "kn-20261219194702-s1234-a2",
+ "esik": 0.6165407087177163,
+ "t_on": 0.6165407087177163,
+ "t_off": 0.369924,
+ "k": 3,
+ "n": 4,
+ "kapatma": 4,
+ "fa_butce": 0.02,
+ "esik_modu": "kaynak",
+ "aciklama": "t_on: smallest threshold with val FPR <= fa_butce for EVERY val source with >= 100 negatives (worst source decides) (best epoch); t_off = 0.6*t_on heuristic until continuous validation streams exist. Never tuned on test-seti/."
+}
