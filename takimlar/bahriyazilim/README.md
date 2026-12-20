@@ -4,11 +4,15 @@
 
 [**76 saniyelik canlı demo**](https://youtu.be/mQza_kA8VuE) · [Kurulum](#kurulum-ve-çalıştırma) · [Kart sonuçları](#sonuçlar) · [Yeni tekne deneyi](docs/final21/README.md) · [Takım ve lisans](#takım-ve-lisans)
 
-**Yarışma ölçümü** · [degerlendir.sh](degerlendir.sh), [GRU modelini](src/evaluate10.py) O1 işlemcisinde çalıştırır. V1.4’te kartta doğruladığımız bu yöntem 3.286 istekte ilk ölçüm fırsatına göre ortalama RMS açısal hızı **%9,72** azalttı. Ortalama ek bekleme **278 ms** oldu. Bu sonuç seçilen andaki tekne hareketini ölçüyor. [O1-14 çıktısı](docs/v14/board/durum.json) · [Teknik rapor](docs/v14/README.md)
+**Yarışma ölçümü** · [degerlendir.sh](degerlendir.sh), [GRU modelini](src/evaluate10.py) O1 işlemcisinde çalıştırır. V1.4’te ve O1-11 üzerinde yeniden doğruladığımız bu yöntem 3.286 istekte ilk ölçüm fırsatına göre ortalama RMS açısal hızı **%9,72** azalttı. Ortalama ek bekleme **278 ms** oldu. Bu sonuç seçilen andaki tekne hareketini ölçüyor. [O1-14 çıktısı](docs/v14/board/durum.json) · [Teknik rapor](docs/v14/README.md)
 
 [Kesintisiz demoda](#demo-videosu) sabit O1-05’in **canlı IMU** verisi solda, kartın işlediği **kayıtlı CANOE seyri** sağda. V1.0’da çekilen demo ve yarışma betiği aynı GRU’yu kullanıyor.
 
-**V2.1 ek deneyleri** · Tekneye uyumu ve ölçüm kalitesini yerelde sınadık. Son oturumda O1-15 hazır duruma geçmedi. V2.1 için yeni kart ölçümü yok. TIDL8 ve TIDL16 karşılaştırması x86-64 emülasyonuyla sınırlı. [Önceki sürümlerin deneyleri](ARASTIRMA-GECMISI.md)
+**O1-11 · Dört CPU uygulaması** · [Ölçümler ve tekrar komutları](docs/cpu-karsilastirma/README.md) · [İlk hız deneyi](docs/o111/README.md) · [Aynı bekleme süresinde model katkısı](docs/o111/katki/README.md)
+
+Birleşik sürüm O1-11’de önceki hızlı GRU’ya göre istek başına hesap süresini **%15,34** kısalttı. Dört turun tamamında daha hızlıydı. Ana testte seçim anları ve öneriler korundu. Model ağırlıkları ve eşikler sabit kaldı. İstek ortalamalarının ortancası 8,07 ms’den 6,83 ms’ye indi. `bash degerlendir.sh` birleşik sürümü, `bash degerlendir-hizli.sh` bir önceki hızlı sürümü, `bash degerlendir-referans.sh` özgün sürümü başlatır. Bu son dört yönlü CPU deneyi ekip ölçümüdür. Önceki resmî betik kayıtları kendi sürümlerine aittir.
+
+**V2.1 ek deneyleri** · O1-11’de kayıtlı hareket kesitlerini işledik. Kartın IMU kimliği doğrulanamadı. Bu oturumda canlı sensör sonucu yok. TIDL deneyi altı eksenli yöntemin geçiş ağına aittir. INT8 tekrarlanabilirlik sorunları ve eksik INT16 süreleri nedeniyle hızlandırıcıyı varsayılan yapmadık. [Önceki deneyler](ARASTIRMA-GECMISI.md)
 
 ## V2.1 · Yeni teknede 50 dakikalık sınama
 
@@ -125,7 +129,7 @@ python -B -m training.faults10
 python -B -m training.check_live10
 ```
 
-Linux’ta `sha256sum -c dosyalar.sha256`, macOS’ta `shasum -a 256 -c dosyalar.sha256` ile dosyaları doğrulayabilirsiniz. [Kartta doğrulanan dosyalar](docs/card10/runtime.sha256) önceki deneylerden gelen 16 TIDL dosyasını da içerir. Bu ikililer dağıtılmıyor. Linux’ta ortak dosyaları denetlemek için `grep -v 'model/.*-tidl' docs/card10/runtime.sha256 | sha256sum -c -` çalıştırın.
+Linux’ta `sha256sum -c dosyalar.sha256`, macOS’ta `shasum -a 256 -c dosyalar.sha256` ile dosyaları doğrulayabilirsiniz. [Eski kart koşusunun arşiv listesi](docs/card10/runtime.sha256) önceki deneylerden gelen 16 TIDL dosyasını da içerir. Bu ikililer dağıtılmıyor. Linux’ta ortak dosyaları denetlemek için `grep -v 'model/.*-tidl' docs/card10/runtime.sha256 | sha256sum -c -` çalıştırın.
 
 </details>
 
@@ -210,7 +214,7 @@ Bahrirota'nın gelecek İDA projelerinde ve başka ekiplerin araçlarında kulla
 
 ## Kullanılan yapay zekâ araçları
 
-Codex yazılım, model deneyleri, test, arayüz ve belgelendirmede, Claude teknik inceleme ve deney önerilerinde kullanıldı.
+Codex yazılım, model deneyleri, test, arayüz ve belgelendirmede, Claude teknik inceleme, deney önerileri, 65 satır çiftinin birlikte işlenmesi ve ilgili testlerde kullanıldı. Birleşik sürüm aynı GRU modelini korur.
 
 ## Takım ve lisans
 

@@ -1,0 +1,342 @@
+{
+  "cpu": {
+    "cautious_prior": {
+      "n": 173,
+      "changes": {
+        "slot": 0,
+        "yes": 0,
+        "within": 0
+      },
+      "good": 5,
+      "bad": 1,
+      "same_clearance_and_slot": 173
+    },
+    "cautious_seen": {
+      "n": 182,
+      "changes": {
+        "slot": 0,
+        "yes": 0,
+        "within": 0
+      },
+      "good": 85,
+      "bad": 0,
+      "same_clearance_and_slot": 182
+    },
+    "cautious_external": {
+      "n": 601,
+      "changes": {
+        "slot": 0,
+        "yes": 0,
+        "within": 0
+      },
+      "good": 384,
+      "bad": 8,
+      "same_clearance_and_slot": 601
+    },
+    "adaptive_prior": {
+      "n": 173,
+      "changes": {
+        "slot": 0,
+        "yes": 0,
+        "within": 0
+      },
+      "good": 5,
+      "bad": 1,
+      "same_clearance_and_slot": 173
+    },
+    "adaptive_seen": {
+      "n": 182,
+      "changes": {
+        "slot": 0,
+        "yes": 0,
+        "within": 0
+      },
+      "good": 102,
+      "bad": 0,
+      "same_clearance_and_slot": 182
+    },
+    "adaptive_external": {
+      "n": 601,
+      "changes": {
+        "slot": 0,
+        "yes": 0,
+        "within": 0
+      },
+      "good": 418,
+      "bad": 8,
+      "same_clearance_and_slot": 601
+    }
+  },
+  "split": {
+    "cautious_prior": {
+      "n": 173,
+      "changes": {
+        "slot": 0,
+        "yes": 0,
+        "within": 0
+      },
+      "good": 5,
+      "bad": 1,
+      "same_clearance_and_slot": 173
+    },
+    "cautious_seen": {
+      "n": 182,
+      "changes": {
+        "slot": 0,
+        "yes": 0,
+        "within": 0
+      },
+      "good": 85,
+      "bad": 0,
+      "same_clearance_and_slot": 182
+    },
+    "cautious_external": {
+      "n": 601,
+      "changes": {
+        "slot": 0,
+        "yes": 0,
+        "within": 0
+      },
+      "good": 384,
+      "bad": 8,
+      "same_clearance_and_slot": 601
+    },
+    "adaptive_prior": {
+      "n": 173,
+      "changes": {
+        "slot": 0,
+        "yes": 0,
+        "within": 0
+      },
+      "good": 5,
+      "bad": 1,
+      "same_clearance_and_slot": 173
+    },
+    "adaptive_seen": {
+      "n": 182,
+      "changes": {
+        "slot": 0,
+        "yes": 0,
+        "within": 0
+      },
+      "good": 102,
+      "bad": 0,
+      "same_clearance_and_slot": 182
+    },
+    "adaptive_external": {
+      "n": 601,
+      "changes": {
+        "slot": 0,
+        "yes": 0,
+        "within": 0
+      },
+      "good": 418,
+      "bad": 8,
+      "same_clearance_and_slot": 601
+    }
+  },
+  "tidl8": {
+    "cautious_prior": {
+      "n": 173,
+      "changes": {
+        "slot": 0,
+        "yes": 0,
+        "within": 0
+      },
+      "good": 5,
+      "bad": 1,
+      "same_clearance_and_slot": 173
+    },
+    "cautious_seen": {
+      "n": 182,
+      "changes": {
+        "slot": 0,
+        "yes": 0,
+        "within": 0
+      },
+      "good": 85,
+      "bad": 0,
+      "same_clearance_and_slot": 182
+    },
+    "cautious_external": {
+      "n": 601,
+      "changes": {
+        "slot": 0,
+        "yes": 0,
+        "within": 0
+      },
+      "good": 384,
+      "bad": 8,
+      "same_clearance_and_slot": 601
+    },
+    "adaptive_prior": {
+      "n": 173,
+      "changes": {
+        "slot": 0,
+        "yes": 0,
+        "within": 0
+      },
+      "good": 5,
+      "bad": 1,
+      "same_clearance_and_slot": 173
+    },
+    "adaptive_seen": {
+      "n": 182,
+      "changes": {
+        "slot": 0,
+        "yes": 0,
+        "within": 0
+      },
+      "good": 102,
+      "bad": 0,
+      "same_clearance_and_slot": 182
+    },
+    "adaptive_external": {
+      "n": 601,
+      "changes": {
+        "slot": 1,
+        "yes": 0,
+        "within": 0
+      },
+      "good": 418,
+      "bad": 8,
+      "same_clearance_and_slot": 600
+    }
+  },
+  "quant": {
+    "cautious_prior": {
+      "n": 173,
+      "changes": {
+        "slot": 0,
+        "yes": 0,
+        "within": 0
+      },
+      "good": 5,
+      "bad": 1,
+      "same_clearance_and_slot": 173
+    },
+    "cautious_seen": {
+      "n": 182,
+      "changes": {
+        "slot": 0,
+        "yes": 0,
+        "within": 0
+      },
+      "good": 85,
+      "bad": 0,
+      "same_clearance_and_slot": 182
+    },
+    "cautious_external": {
+      "n": 601,
+      "changes": {
+        "slot": 0,
+        "yes": 0,
+        "within": 0
+      },
+      "good": 384,
+      "bad": 8,
+      "same_clearance_and_slot": 601
+    },
+    "adaptive_prior": {
+      "n": 173,
+      "changes": {
+        "slot": 0,
+        "yes": 0,
+        "within": 0
+      },
+      "good": 5,
+      "bad": 1,
+      "same_clearance_and_slot": 173
+    },
+    "adaptive_seen": {
+      "n": 182,
+      "changes": {
+        "slot": 0,
+        "yes": 0,
+        "within": 0
+      },
+      "good": 102,
+      "bad": 0,
+      "same_clearance_and_slot": 182
+    },
+    "adaptive_external": {
+      "n": 601,
+      "changes": {
+        "slot": 1,
+        "yes": 0,
+        "within": 0
+      },
+      "good": 418,
+      "bad": 8,
+      "same_clearance_and_slot": 600
+    }
+  },
+  "tidl16": {
+    "cautious_prior": {
+      "n": 173,
+      "changes": {
+        "slot": 0,
+        "yes": 0,
+        "within": 0
+      },
+      "good": 5,
+      "bad": 1,
+      "same_clearance_and_slot": 173
+    },
+    "cautious_seen": {
+      "n": 182,
+      "changes": {
+        "slot": 0,
+        "yes": 0,
+        "within": 0
+      },
+      "good": 85,
+      "bad": 0,
+      "same_clearance_and_slot": 182
+    },
+    "cautious_external": {
+      "n": 601,
+      "changes": {
+        "slot": 0,
+        "yes": 0,
+        "within": 0
+      },
+      "good": 384,
+      "bad": 8,
+      "same_clearance_and_slot": 601
+    },
+    "adaptive_prior": {
+      "n": 173,
+      "changes": {
+        "slot": 0,
+        "yes": 0,
+        "within": 0
+      },
+      "good": 5,
+      "bad": 1,
+      "same_clearance_and_slot": 173
+    },
+    "adaptive_seen": {
+      "n": 182,
+      "changes": {
+        "slot": 0,
+        "yes": 0,
+        "within": 0
+      },
+      "good": 102,
+      "bad": 0,
+      "same_clearance_and_slot": 182
+    },
+    "adaptive_external": {
+      "n": 601,
+      "changes": {
+        "slot": 0,
+        "yes": 0,
+        "within": 0
+      },
+      "good": 418,
+      "bad": 8,
+      "same_clearance_and_slot": 601
+    }
+  }
+}

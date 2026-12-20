@@ -1,0 +1,21 @@
+{
+  "groups": {
+    "main": 32860,
+    "blind10": 4810,
+    "dm09": 1730
+  },
+  "ort": "1.15.0",
+  "numpy": "1.26.4",
+  "mismatches": {
+    "ref": 0,
+    "o111": 0,
+    "claude": 0,
+    "joint": 0
+  },
+  "sha256": {
+    "ref": "762726b36e5cd88c964d3c186ce9ff2fc31bde864c2241eb922538f97a264cf1",
+    "o111": "762726b36e5cd88c964d3c186ce9ff2fc31bde864c2241eb922538f97a264cf1",
+    "claude": "762726b36e5cd88c964d3c186ce9ff2fc31bde864c2241eb922538f97a264cf1",
+    "joint": "762726b36e5cd88c964d3c186ce9ff2fc31bde864c2241eb922538f97a264cf1"
+  }
+}

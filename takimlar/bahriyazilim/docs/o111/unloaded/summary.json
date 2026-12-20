@@ -1,0 +1,32 @@
+{
+  "cautious": true,
+  "kind": "accelerated_recorded",
+  "arch": "aarch64",
+  "exact": true,
+  "summary": {
+    "ref": {
+      "n": 173,
+      "potential": 6,
+      "ready": 148,
+      "handed": 2,
+      "aborted": 25,
+      "p95": 27.234797999999998
+    },
+    "one": {
+      "n": 173,
+      "potential": 6,
+      "ready": 148,
+      "handed": 2,
+      "aborted": 25,
+      "p95": 25.3567488
+    },
+    "three": {
+      "n": 173,
+      "potential": 6,
+      "ready": 144,
+      "handed": 2,
+      "aborted": 29,
+      "p95": 22.198767
+    }
+  }
+}

@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
-exec python3 -B -m src.evaluate10
+exec python3 -B hizli/olc_birlesik.py "$@"

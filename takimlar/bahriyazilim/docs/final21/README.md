@@ -4,7 +4,7 @@
 
 **Beach Pond’daki 601 istekte temkinli V2.1, 384 doğru ve 8 hatalı erken öneri verdi.** Basit eşik 499 doğru ve 30 hatalı öneri verdi. V2.1’in bu profili 22 hatayı önleme karşılığında 115 doğru öneriden vazgeçti. Bu net farktır. Çevrimiçi öğrenme normal profilde 12 ek doğru öneri getirdi. Önceden seçtiğimiz temkinli profilde toplamlar değişmedi.
 
-**Donanım kapsamı** · O1-15 son randevuda hazır duruma geçmedi. Bu bölümdeki V2.1 testleri yerelde yapıldı. [TIDL8 ve TIDL16](ti/README.md) sonuçları x86-64 emülasyonuna aittir. Kartta doğrulanan [yarışma ölçümü](../v14/board/durum.json) ve [canlı IMU demosu](../../README.md#demo-videosu) önceki sürümlerin kayıtlarıdır.
+**Donanım kapsamı** · Bu bölümdeki V2.1 deneyleri başlangıçta yerelde yapıldı. [TIDL8 ve TIDL16](ti/README.md) tablosu x86-64 emülasyonuna aittir. Sonraki [O1-11 ölçümleri](../o111/README.md) jiroskop kayıtlarını tekrar oynatır. [Canlı IMU demosu](../../README.md#demo-videosu) daha önce O1-05 üzerinde kaydedildi.
 
 ## Ne sabit kaldı?
 

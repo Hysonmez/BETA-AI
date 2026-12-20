@@ -1,6 +1,6 @@
 # STABIL V2.1 · Geçiş ağının TIDL karşılaştırması
 
-**Yalnız yerel x86-64 emülasyonu.** İki hassasiyette de 10 işlemlik çekirdek tek bir TIDL alt grafiğinde çalıştı. 16 bit sürümün dört model çıktısı asıl ONNX’e daha yakın. O1 işlem süresi, enerji tüketimi ve gerçek görev kararları bu deneyde ölçülmedi. Uygulamanın varsayılan yolu ve model dosyaları değişmedi.
+**Bu tablonun kaynağı x86-64 emülasyonudur.** İki hassasiyette de 10 işlemlik çekirdek tek TIDL alt grafiğine aktarıldı. Daha sonra yapılan [O1-11 deneyi](../../o111/README.md) bu sonuçlardan ayrı raporlanır. Kartta INT8 çıktıları aynı girdi için değişti. Kartta INT16 için sınırlı sayıda ham çıktı doğrulandı. Tam bir donanım hızlanması gösterilmedi.
 
 ## Sayısal karşılaştırma
 

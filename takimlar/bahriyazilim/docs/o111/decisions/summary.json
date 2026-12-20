@@ -1,0 +1,53 @@
+{
+  "mode": "recorded",
+  "runtime": "1.15.0",
+  "machine": "aarch64",
+  "numpy": "1.26.4",
+  "provider": "CPU",
+  "reports": {
+    "cautious": {
+      "n": 2655,
+      "elapsed": 455.3174431289999,
+      "p95_ms": 50.02250269999994,
+      "max_ms": 114.363773,
+      "over20": 1805,
+      "old_correct": 755,
+      "old_wrong": 10,
+      "correct": 772,
+      "wrong": 10
+    },
+    "cautious_fixed": {
+      "n": 2655,
+      "elapsed": 407.8362120359998,
+      "p95_ms": 33.896930499999996,
+      "max_ms": 132.720634,
+      "over20": 1740,
+      "old_correct": 755,
+      "old_wrong": 10,
+      "correct": 772,
+      "wrong": 10
+    },
+    "adaptive": {
+      "n": 2655,
+      "elapsed": 397.49851756599946,
+      "p95_ms": 33.831988,
+      "max_ms": 104.308265,
+      "over20": 1789,
+      "old_correct": 755,
+      "old_wrong": 10,
+      "correct": 873,
+      "wrong": 17
+    },
+    "fixed": {
+      "n": 2655,
+      "elapsed": 397.8788374730002,
+      "p95_ms": 33.5121412,
+      "max_ms": 98.664624,
+      "over20": 1791,
+      "old_correct": 755,
+      "old_wrong": 10,
+      "correct": 871,
+      "wrong": 19
+    }
+  }
+}
