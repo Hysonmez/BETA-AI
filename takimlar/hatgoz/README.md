@@ -16,7 +16,7 @@ Akıntı aracı yana sürüklediğinde boru kadrajdan çıkabilir. Bunu dalışt
 
 ## Donanım düzeneği
 
-Wi-Fi kamerasından gelen görüntüyü T3 Gemstone O1 (TI AM67A, 4 GB RAM) üzerinde işliyoruz. Aynı ağdaki bir tarayıcıdan canlı görüntüyü, hattın açısını ve merkezden sapmasını izleyebiliyoruz.
+Wi-Fi kamerasından gelen görüntüyü T3 Gemstone O1 üzerinde işliyoruz. Aynı ağdaki bir tarayıcıdan canlı görüntüyü, hattın açısını ve merkezden sapmasını izleyebiliyoruz.
 
 <details>
 <summary>Görüntünün kart üzerinde nasıl işlendiğini gösteren şema</summary>
@@ -90,7 +90,7 @@ T3 Gemstone O1 üzerinde 110 test karesinde ölçtüğümüz sonuçlar aşağıd
 | C7x + MMA (INT8) | Sonuç |
 |---|---:|
 | **mIoU** | **<!--O:miou-->0,7868<!--/O-->** |
-| Boru IoU / arka plan IoU | <!--O:boru_iou-->0,6632<!--/O--> / <!--O:arka_iou-->0,9105<!--/O--> |
+| Arka plan IoU | <!--O:arka_iou-->0,9105<!--/O--> |
 | Boru Dice / piksel doğruluğu | <!--O:dice-->0,7975<!--/O--> / <!--O:piksel-->0,9239<!--/O--> |
 | Ortalama gecikme / p95 | <!--O:gecikme_ort-->49,12<!--/O--> ms / <!--O:gecikme_p95-->49,96<!--/O--> ms |
 | Çıkarım hızı | <!--O:fps-->20,4<!--/O--> kare/sn |
