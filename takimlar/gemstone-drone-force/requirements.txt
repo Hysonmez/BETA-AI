@@ -1,0 +1,3 @@
+# Ek Python paketi gerekmez: kartta çalışan kod yalnız numpy ve onnxruntime kullanır, ikisi de referans ortamda
+# (t3-gem-o1-edgeai 11.0, t3-onnxruntime 1.15.0) hazır gelir. Eğitim paketleri training/gereksinimler.txt'dedir
+# (eğitim kartta yapılmaz).

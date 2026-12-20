@@ -1,0 +1,75 @@
+{
+ "aciklama": "X500 v2: egitim 14-15 Aralik, test 17 Aralik 2026 (DronePropA on egitim)",
+ "girdi": {
+  "ad": "imu",
+  "sekil": [
+   1,
+   4,
+   1,
+   1000
+  ],
+  "fs_hz": 1000,
+  "pencere_s": 1.0,
+  "olcek_m_s2": 10.0,
+  "gaz_kodu": "(gaz_yuzde - 40) / 10",
+  "kanallar": [
+   "ax",
+   "ay",
+   "az",
+   "gaz_kodu"
+  ]
+ },
+ "cikti": {
+  "ad": "logit",
+  "sekil": [
+   1,
+   1
+  ],
+  "esik": 0.0,
+  "pozitif_sinif": "arizali"
+ },
+ "siniflar": [
+  "saglam",
+  "arizali"
+ ],
+ "dosyalar": {
+  "prop_cnn.onnx": "d8b1005c325f2ae1ad4f996544bb60a1fc94f4195e3006e9d1a20d1df3649d3b",
+  "prop_cnn_int8.onnx": "b8917ab2d5b9ffda137a27a86dee175e26b159e27805987290dde6c15a83a901"
+ },
+ "onnx_islemleri": [
+  "Conv",
+  "Flatten",
+  "Gemm",
+  "GlobalAveragePool",
+  "Relu"
+ ],
+ "parametre_sayisi": 25953,
+ "egitim_kayitlari": [
+  "1214_bant_m1_g30-40-50_r1",
+  "1214_bant_m2_g30-40-50_r1",
+  "1214_bant_m3_g30-40-50_r1",
+  "1214_bant_m4_g30-40-50_r1",
+  "1214_siyah_m0_g30-40-50_r1",
+  "1214_siyah_m0_g30-40-50_r2",
+  "1214_siyah_m0_g30-40-50_r3",
+  "1214_siyah_m0_g30-40-50_r4",
+  "1214_yipranmis_m2_g30-40-50_r2",
+  "1214_yipranmis_m3_g30-40-50_r1",
+  "1215_siyah_m0_g30-40-50_r5",
+  "1215_siyah_m0_g30-40-50_r6"
+ ],
+ "test_kayitlari": [
+  "1217_bant_m2_g30-40-50_r2",
+  "1217_bant_m4_g30-40-50_r2",
+  "1217_siyah_m0_g30-40-50_r10",
+  "1217_siyah_m0_g30-40-50_r7",
+  "1217_siyah_m0_g30-40-50_r8",
+  "1217_siyah_m0_g30-40-50_r9",
+  "1217_yipranmis_m2_g30-40-50_r4",
+  "1217_yipranmis_m3_g30-40-50_r3"
+ ],
+ "on_egitim": {
+  "kaynak": "DronePropA (Mendeley 10.17632/ftdyxrr3c5.1, CC BY 4.0)",
+  "pencere": 16837
+ }
+}
