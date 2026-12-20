@@ -1,0 +1,17 @@
+common:
+  target_module: 'vision'
+  task_type: 'detection'
+  target_device: 'AM67A'
+  run_name: '20261218-16bit/yolox_tiny_lite'
+dataset:
+  enable: False
+  dataset_name: dfire_full
+  input_data_path: '/home/workdir/datasets/dfire_full'
+training:
+  enable: False
+  model_name: 'yolox_tiny_lite'
+compilation:
+  enable: True
+  tensor_bits: 16
+  num_frames: 100
+  detection_threshold: 0.05

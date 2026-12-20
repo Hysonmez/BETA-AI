@@ -1,0 +1,4 @@
+# CorvusAI: ek Python paketi gerekmiyor.
+# Kullanılan paketlerin hepsi referans ortamda (T3 Gemstone OS + t3-gem-o1-edgeai 11.0) hazır gelir:
+#   onnxruntime (TIDL'li sürüm, t3-gem-o1-edgeai ile), numpy ve OpenCV (apt.txt'deki sistem paketleri).
+# Sanal ortamın sistemdeki onnxruntime-tidl'i ezmemesi için bilerek boş bırakıldı.

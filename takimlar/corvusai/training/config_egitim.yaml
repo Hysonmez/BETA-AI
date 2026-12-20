@@ -1,0 +1,17 @@
+common:
+  target_module: 'vision'
+  task_type: 'detection'
+  target_device: 'AM67A'
+  run_name: '{date-time}/{model_name}'
+dataset:
+  enable: False
+  dataset_name: dfire_full
+  input_data_path: '/home/workdir/datasets/dfire_full'
+training:
+  enable: True
+  model_name: 'yolox_tiny_lite'
+  training_epochs: 30
+  batch_size: 8
+  num_gpus: 1
+compilation:
+  enable: True

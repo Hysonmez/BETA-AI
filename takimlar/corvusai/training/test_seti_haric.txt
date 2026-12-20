@@ -1,0 +1,29 @@
+# Test setine alınmayan D-Fire test görüntüleri (şartname md. 8, kişisel veri).
+# Küçük resim incelemesinde yakın planda insan (itfaiyeci, yaya, sürücü) veya
+# plakası okunabilecek kadar yakın araç görülen görüntüler ihtiyaten çıkarıldı.
+# Yerlerine aynı rastgele sıradaki (seed 0) sonraki görüntüler alındı.
+WEB09678
+WEB09703
+WEB09741
+WEB10080
+WEB10504
+WEB10603
+WEB10620
+WEB10621
+WEB10672
+WEB10673
+WEB10827
+WEB11197
+WEB11209
+WEB11316
+WEB11321
+WEB11362
+WEB11375
+WEB11383
+WEB11428
+WEB11431
+WEB11434
+WEB11547
+WEB11558
+WEB11625
+WEB10623
