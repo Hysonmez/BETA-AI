@@ -232,8 +232,13 @@ Geliştirmede Anthropic'in Claude yapay zekâ asistanı (Claude Code) kullanıld
 ## Takım ve lisans
 
 - **Takım:** DUP1-DigiVision AI
-- **Takım Kaptanı:** MEG-1453
-- **Üyeler:** MEG-1453
+- **Takım Kaptanı:** MEG-1453 (GitHub) · [T3 Forum: meg-1453](https://community.t3gemstone.org/u/meg-1453)
+- **Üyeler (T3 Gemstone Forum profilleri):**
+  - [meg-1453](https://community.t3gemstone.org/u/meg-1453) (kaptan)
+  - [era](https://community.t3gemstone.org/u/era)
+  - [medineokan](https://community.t3gemstone.org/u/medineokan)
+  - [eslem](https://community.t3gemstone.org/u/eslem)
+  - [kizilcinarmuhyiddin](https://community.t3gemstone.org/u/kizilcinarmuhyiddin)
 - **Danışman:** yok
 - **Lisans:** Bu repodaki çalışmalar referans repodaki lisans koşullarına tabidir; [LICENSE](LICENSE) dosyasına bakın.
 - **Üçüncü taraf model, veri seti ve kütüphaneler:**
