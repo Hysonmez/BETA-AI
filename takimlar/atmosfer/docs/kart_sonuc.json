@@ -1,0 +1,21 @@
+{
+  "metrik_adi": "Basari AUC (tek nesne takibi, OPE)",
+  "metrik_degeri": 0.3586,
+  "fps": 12.5,
+  "gecikme_ort_ms": 80.01,
+  "gecikme_p95_ms": 333.51,
+  "ornek_sayisi": 12,
+  "ek_metrikler": {
+    "kayip_kare_orani": 0.2831,
+    "iou_0_5_kare_orani": 0.5103,
+    "hassasiyet_20px": 0.6717,
+    "kare_sayisi": 5501,
+    "modul_cagri": 541,
+    "kurtarma": 88,
+    "yeniden_baslatma": 66,
+    "dedektor_ms_parca": 34.4,
+    "takipci_ms": 38.87,
+    "modul_ms": 322.53,
+    "tidl_aktif": 1
+  }
+}

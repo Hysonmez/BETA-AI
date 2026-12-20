@@ -1,0 +1,2 @@
+# Ek Python paketi gerekmez. Kullanılanların hepsi referans ortamda hazır gelir:
+#   numpy 1.26.4, OpenCV 4.5.4 (python3-opencv), onnxruntime 1.15.0 (t3-onnxruntime, TIDLExecutionProvider)
