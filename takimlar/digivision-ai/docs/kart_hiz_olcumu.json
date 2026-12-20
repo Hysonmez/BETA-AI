@@ -1,0 +1,74 @@
+{
+  "zaman": "2026-12-18 15:59:42",
+  "goruntu_boyutu": [
+    1080,
+    1920,
+    3
+  ],
+  "cpu_sicaklik_C": 44.068,
+  "float_giris": {
+    "model_C7x_1": {
+      "ort_ms": 36.74,
+      "p95_ms": 36.91,
+      "min_ms": 36.56
+    },
+    "model_C7x_2": {
+      "ort_ms": 36.76,
+      "p95_ms": 36.92,
+      "min_ms": 36.46
+    },
+    "arka": "TIDL",
+    "iki_C7x_paralel_cikarim_sn": 49.78,
+    "tek_C7x_cikarim_sn": 27.22,
+    "canli_on_isleme": {
+      "ort_ms": 10.02,
+      "p95_ms": 10.48,
+      "min_ms": 9.68
+    },
+    "canli_hizlandirici": {
+      "ort_ms": 36.92,
+      "p95_ms": 37.06,
+      "min_ms": 36.7
+    },
+    "canli_kod_cozme_nms": {
+      "ort_ms": 11.81,
+      "p95_ms": 29.92,
+      "min_ms": 3.99
+    },
+    "canli_uctan_uca": {
+      "ort_ms": 58.75,
+      "p95_ms": 76.97,
+      "min_ms": 50.87
+    },
+    "hassas_2x2_tek_C7x": {
+      "ort_ms": 228.99,
+      "p95_ms": 258.7,
+      "min_ms": 214.24
+    },
+    "hassas_2x2_iki_C7x": {
+      "ort_ms": 151.95,
+      "p95_ms": 171.97,
+      "min_ms": 138.2
+    },
+    "hassas_2x2_3x3_iki_C7x": {
+      "ort_ms": 429.87,
+      "p95_ms": 454.17,
+      "min_ms": 414.8
+    }
+  },
+  "ek_u8_mod0": {
+    "ort_ms": 36.84,
+    "p95_ms": 37.24,
+    "min_ms": 36.63
+  },
+  "ek_u8_hro1": {
+    "ort_ms": 43.69,
+    "p95_ms": 44.0,
+    "min_ms": 43.52
+  },
+  "ek_u8_mod2": {
+    "ort_ms": 27.08,
+    "p95_ms": 27.71,
+    "min_ms": 26.86
+  }
+}

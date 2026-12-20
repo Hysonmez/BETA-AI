@@ -1,0 +1,21 @@
+{
+  "metrik_adi": "mAP@0.5",
+  "metrik_degeri": 0.7962,
+  "fps": 15.56,
+  "gecikme_ort_ms": 64.29,
+  "gecikme_p95_ms": 104.13,
+  "ornek_sayisi": 400,
+  "ek_metrikler": {
+    "mAP50_canli_kip": 0.7119,
+    "AP50_tasit": 0.9492,
+    "AP50_insan": 0.6432,
+    "mAP50_kucuk_nesne": 0.7311,
+    "kesinlik_0.25": 0.8344,
+    "duyarlilik_0.25": 0.8087,
+    "hizlandirici_ms_ort": 36.95,
+    "hassas_kip_ms_ort": 153.53,
+    "hassas_kip_fps": 6.51,
+    "hizlandirici_cekirdek_sayisi": 2,
+    "hassas_kip_parca_sayisi": 4
+  }
+}
