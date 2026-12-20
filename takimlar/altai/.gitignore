@@ -1,0 +1,19 @@
+# Ortam ve önbellek
+.venv/
+venv/
+__pycache__/
+*.pyc
+# Veri ve eğitim çıktıları (repoya girmez)
+data/
+veri/
+runs/
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+# Değerlendirme çıktıları
+sonuclar/
+# Gizli bilgiler
+.env
+*.pem
+kaggle.json

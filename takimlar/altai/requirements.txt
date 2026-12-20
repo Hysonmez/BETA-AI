@@ -1,0 +1,3 @@
+# Kart üzerinde çalışma bağımlılıkları.
+# onnxruntime-tidl (1.15.0) ve OpenCV (4.5.4, cv2.ximgproc dahil) t3-gem-o1-edgeai paketiyle sistemden gelir.
+numpy==1.26.4
