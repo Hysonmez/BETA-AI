@@ -1,0 +1,1 @@
+# Kartta ek sistem paketi gerekmiyor; dosya bilerek boş.

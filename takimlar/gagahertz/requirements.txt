@@ -1,0 +1,4 @@
+# Kartta ek Python paketi gerekmiyor; dosya bilerek boş.
+# numpy ve TIDL'li onnxruntime referans imajda sistemde kurulu. Buraya yazılırsa
+# takımın sanal ortamında sistemdekinin önüne geçer (TIDL'siz onnxruntime / farklı numpy).
+# Eğitim bağımlılıkları: training/requirements.txt

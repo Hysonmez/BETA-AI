@@ -1,0 +1,13 @@
+# Yalnız PC/eğitim (öğretmen etiketleme, öğrenci eğitimi, ONNX dışa aktarma). Jüri bunu KURMAZ.
+# Kart için gerekenler kök requirements.txt'tedir (orası bilerek boş).
+# Kurulum: uv venv --python 3.12 ~/.cache/gagahertz/venv-egitim
+#          VIRTUAL_ENV=~/.cache/gagahertz/venv-egitim uv pip install -r training/requirements.txt
+numpy==2.2.6
+scipy==1.15.3
+soundfile==0.13.1
+# Öğretmen: Perch v2 SavedModel. GPU etiketleme için tensorflow[and-cuda]==2.21.0 (UHeM).
+tensorflow==2.21.0; platform_machine == "x86_64" and sys_platform == "linux"
+# Öğrenci: eğitim ve ONNX dışa aktarma (6. adımda kurulup doğrulanacak).
+torch==2.15.0
+onnx==1.23.2
+onnxruntime==1.32.0
