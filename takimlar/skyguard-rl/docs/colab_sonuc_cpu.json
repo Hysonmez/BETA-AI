@@ -1,0 +1,17 @@
+{
+  "metrik_adi": "mAP@0.5",
+  "metrik_degeri": 0.9159,
+  "fps": 31.67,
+  "gecikme_ort_ms": 31.58,
+  "gecikme_p95_ms": 37.15,
+  "ornek_sayisi": 300,
+  "ek_metrikler": {
+    "mAP@0.5:0.95": 0.6425,
+    "precision@0.25": 0.8956,
+    "recall@0.25": 0.874,
+    "model_gecikme_ort_ms": 21.66,
+    "tidl_kullanildi": 0.0,
+    "AP@0.5_drone": 0.8548,
+    "AP@0.5_bird": 0.9769
+  }
+}
