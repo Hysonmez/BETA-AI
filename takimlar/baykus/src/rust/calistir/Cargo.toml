@@ -1,0 +1,27 @@
+[package]
+name = "drone-calistir"
+description = "Drone tespiti uygulaması: test setinde değerlendirme (sonuc.json), kartta TIDL ile çıkarım"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "drone"
+path = "src/main.rs"
+
+[features]
+default = ["tract"]
+# Mac/PC: ONNX modeli saf Rust ile CPU'da çalıştırır (geliştirme ve Python ile karşılaştırma için)
+tract = ["dep:tract-onnx"]
+# Kart (AM67A): derlenmiş TIDL artifacts'ı libvx_tidl_rt.so üzerinden C7x/MMA'da çalıştırır
+tidl = ["dep:libloading"]
+# Kart: canlı kamera kipi (drone canli) — GStreamer ve libturbojpeg çalışma anında açılır
+canli = ["dep:libloading"]
+
+[dependencies]
+drone-cekirdek = { path = "../cekirdek" }
+anyhow = "1"
+serde_json = "1"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
+tract-onnx = { version = "0.21", optional = true }
+libloading = { version = "0.8", optional = true }

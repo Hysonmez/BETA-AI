@@ -1,0 +1,48 @@
+--  Kartta (aarch64 Linux) Alire'siz derleme: spark/kart_derle.sh bu dosyayı kaynaklarla birlikte karta
+--  kopyalar ve orada gprbuild ile derler. Klasör düzeni (kartta): uygulama/ (src), cekirdek/ (SPARK), gid/.
+
+project Kart is
+
+   for Source_Dirs use ("uygulama", "cekirdek", "gid");
+   for Object_Dir use "obj";
+   for Exec_Dir use ".";
+   for Create_Missing_Dirs use "True";
+   for Main use ("drone_ada.adb");
+
+   package Compiler is
+      --  -ffp-contract=off: çarpma+toplamayı tek komutta birleştirme (FMA), sonuçlar Rust ile bit bit aynı kalsın.
+      --  Çalışma anı denetimleri açık: kabuk kodu kanıtlı değil; çekirdekte kanıt zaten "hata yok" diyor.
+      for Default_Switches ("Ada") use
+        ("-O2", "-gnatn", "-gnat2022", "-ffp-contract=off", "-gnatwa.X", "-gnatwJ",
+         "-fdebug-prefix-map=/home/gemstone=/kart");
+
+      --  Kanıtlı SPARK çekirdeği: gnatprove taşma/sınır/bölme hatası olmadığını gösterdi, bu yüzden çalışma anı
+      --  denetimleri kapatılır (-gnatp) ve -O3 ile derlenir. Sonuçlar -O3'te de Rust ile bit bit aynı sınandı.
+      Cekirdek := ("-O3", "-gnatn", "-gnatp", "-gnat2022", "-ffp-contract=off", "-gnatws",
+                   "-fdebug-prefix-map=/home/gemstone=/kart");
+      for Switches ("drone_spark-cozme.adb") use Cekirdek;
+      for Switches ("drone_spark-geometri.adb") use Cekirdek;
+      for Switches ("drone_spark-izci.adb") use Cekirdek;
+      for Switches ("drone_spark-kestirim.adb") use Cekirdek;
+      for Switches ("drone_spark-metrik.adb") use Cekirdek;
+      for Switches ("drone_spark-on_isleme.adb") use Cekirdek;
+      for Switches ("drone_spark-piksel.adb") use Cekirdek;
+      for Switches ("drone_spark-rota.adb") use Cekirdek;
+      for Switches ("drone_spark-siralama.adb") use Cekirdek;
+      --  tidl_rt: denetimler açık kalır (yalnız uint8 çevirme döngüsünde yerel Suppress); -O3 o döngüyü vektörler.
+      --  nv12_piksel: canlı kip NV12 HUD (08.12.2026); sıcak döngülerde yerel Suppress, -O3 ile vektörlenir.
+      for Switches ("nv12_piksel.adb") use ("-O3", "-gnatn", "-gnat2022", "-ffp-contract=off", "-gnatwa.X", "-gnatwJ",
+                                             "-fdebug-prefix-map=/home/gemstone=/kart");
+      for Switches ("tidl_rt.adb") use ("-O3", "-gnatn", "-gnat2022", "-ffp-contract=off", "-gnatwa.X", "-gnatwJ",
+                                         "-fdebug-prefix-map=/home/gemstone=/kart");
+   end Compiler;
+
+   package Binder is
+      for Switches ("Ada") use ("-Es", "-static");  --  libgnat programın içine: kartta GNAT kurulu olmasa da çalışır
+   end Binder;
+
+   package Linker is
+      for Switches ("Ada") use ("-static-libgcc", "-ldl");
+   end Linker;
+
+end Kart;

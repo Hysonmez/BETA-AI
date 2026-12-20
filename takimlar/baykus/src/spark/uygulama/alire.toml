@@ -1,0 +1,20 @@
+name = "drone_ada"
+description = "Drone tespiti: Ada kabuk (TIDL, kamera) + SPARK cekirdek"
+version = "0.1.0-dev"
+
+authors = ["Gemstone drone takimi"]
+maintainers = []
+licenses = "MIT"
+website = ""
+tags = []
+
+executables = ["drone_ada"]
+
+[[depends-on]]
+gid = "^14.0.0"
+
+[[depends-on]]
+drone_spark = "*"
+
+[[pins]]
+drone_spark = { path='..' }

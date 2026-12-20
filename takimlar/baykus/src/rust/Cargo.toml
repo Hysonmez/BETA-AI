@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = ["cekirdek", "calistir"]
+
+[workspace.package]
+edition = "2021"
+license = "MIT"
+version = "0.1.0"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+opt-level = 3
+
+# Testlerde de hızlı olsun (izleyici ve mAP testleri çok sayıda kayan nokta işlemi yapıyor)
+[profile.test]
+opt-level = 2

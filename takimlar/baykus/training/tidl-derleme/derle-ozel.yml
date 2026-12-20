@@ -1,0 +1,99 @@
+name: Özel model derleme
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "modeller/**"
+      - "kalibrasyon/**"
+      - "dogrulama/**"
+      - "derle_ozel.py"
+      - ".github/workflows/derle-ozel.yml"
+
+env:
+  TIDL_TAG: "11_00_06_00"   # kartın paketi: PSDK 11.00.00.06
+  SOC: am67a
+
+jobs:
+  derle:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        # Her model ayrı işte: biri takılırsa diğerini bekletmesin (22.11.2026: 9 çıkışlı model kalibrasyonda takıldı)
+        # 22.11.2026: sigmoid'li çıkışlar (9 çıkış ve kutu+skor) kalibrasyonda takıldı; sigmoid'siz 9 çıkış
+        # 8 bitte 18 tespitin 10'unu korudu, tamamı 16 bit 18/18. Matris araclar/kart_icin_hazirla.py ile yazılır.
+        # 26.11.2026 04:30: temiz model 2 C7x 16 bitte 0,917→0,878 (kayan noktada kayıp yok); tek C7x ve sapma düzeltmesiz denenir.
+        include:
+        # 29.11.2026 15:15: uint8 giriş (Cast→float modelin içinde) — kartta giriş kopyası 4 kat küçülür.
+        # 15:40 nano u8 kartta: 0,9096 / 40,9 kare/sn (float 34,5). Şimdi karma s-lite aynı ayarla + uint8.
+        # 30.11.2026 01:50 / 10:40: QAT v2 tur 12, st4, TEK C7x (Python onnxruntime-tidl çok çekirdekli yapıtın çıkış adlarını eşleyemiyor).
+          - ad: s_lite_qat_v2_son_u8_st4_1c
+            model: s_lite_qat_v2_son_u8.onnx
+            bits: "8"
+            cikis16: ""
+            onek: ""
+            karma: ""
+            kip: ""
+            kalib: "1"
+            kalib_tur: "1"
+            dogruluk: "0"
+            ek: "{\"advanced_options:prequantized_model\": 1, \"accuracy_level\": 0, \"advanced_options:quantization_scale_type\": 4}"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sistem paketleri
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q python3-pip python3-dev libyaml-cpp-dev wget unzip git cmake
+
+      - name: edgeai-tidl-tools indir
+        run: git clone --depth 1 --branch "$TIDL_TAG" https://github.com/TexasInstruments/edgeai-tidl-tools.git
+
+      - name: Kurulum
+        shell: bash
+        working-directory: edgeai-tidl-tools
+        run: |
+          set +e
+          source ./setup.sh --skip_cpp_deps --skip_arm_gcc_download --skip_model_optimizer > ../kurulum.log 2>&1
+          echo "setup.sh çıkış kodu: $?"
+          tail -15 ../kurulum.log
+          set -eo pipefail
+          echo "TIDL_TOOLS_PATH=$TIDL_TOOLS_PATH" >> "$GITHUB_ENV"
+          echo "LD_LIBRARY_PATH=$LD_LIBRARY_PATH" >> "$GITHUB_ENV"
+          python3 -c "import onnxruntime as rt; print(rt.get_available_providers())"
+
+      - name: Derleme ve emülasyon
+        shell: bash
+        env:
+          TIDL_BITS: ${{ matrix.bits }}
+          TIDL_16BIT_CIKIS: ${{ matrix.cikis16 }}
+          TIDL_KARMA: ${{ matrix.karma }}
+          TIDL_16BIT_ONEK: ${{ matrix.onek }}
+          TIDL_EK: ${{ matrix.ek }}
+          TIDL_KIP: ${{ matrix.kip }}
+          TIDL_KALIBRASYON: ${{ matrix.kalib }}
+          TIDL_KALIB_TUR: ${{ matrix.kalib_tur }}
+          TIDL_DOGRULUK: ${{ matrix.dogruluk }}
+        run: |
+          set -eo pipefail
+          timeout 55m python3 derle_ozel.py derle "${{ matrix.model }}" 2>&1 | tee derleme-ozel.log
+          echo "::group::Alt grafik özetleri"
+          grep -A8 "Subgraph Information Summary" derleme-ozel.log || true
+          echo "::endgroup::"
+          timeout 20m python3 derle_ozel.py dogrula "${{ matrix.model }}" 2>&1 | tee dogrulama.log
+          cat ozel-artifacts/ozet.json
+
+      - name: Sonuçları yükle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ozel-sonuc-${{ matrix.ad }}
+          path: |
+            kurulum.log
+            derleme-ozel.log
+            dogrulama.log
+            ozel-artifacts/
+          if-no-files-found: warn

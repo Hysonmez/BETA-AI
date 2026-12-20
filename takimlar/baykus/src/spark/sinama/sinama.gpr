@@ -1,0 +1,12 @@
+--  SPARK işlevlerinin Rust sonuçlarıyla karşılaştırılması (sınama programı; kanıt kapsamında değil).
+with "../drone_spark.gpr";
+project Sinama is
+   for Source_Dirs use (".");
+   for Object_Dir use "obj";
+   for Exec_Dir use "obj";
+   for Main use ("sinama.adb");
+   for Create_Missing_Dirs use "True";
+   package Compiler is
+      for Default_Switches ("Ada") use ("-gnata", "-O2");  --  -gnata: sözleşmeler çalışırken de denetlensin
+   end Compiler;
+end Sinama;
