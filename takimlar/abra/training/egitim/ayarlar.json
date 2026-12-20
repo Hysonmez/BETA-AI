@@ -1,0 +1,48 @@
+{
+  "veri_koku": "ZeminGozu_Veriseti_4",
+  "cikti_klasoru": "kosular",
+  "boyut": [
+    320,
+    512
+  ],
+  "sinif_sayisi": 8,
+  "ignore_index": 255,
+  "fpn_kanal": 96,
+  "on_egitimli": true,
+  "normalizasyon": "imagenet",
+  "epoch": 80,
+  "batch": 32,
+  "lr": 0.001,
+  "omurga_lr_carpani": 1.0,
+  "agirlik_curumesi": 0.0001,
+  "isinma_epoch": 2,
+  "derinlik_kayip_agirligi": 0.5,
+  "sinif_agirliklari": [
+    0.55,
+    0.768,
+    0.886,
+    10.0,
+    10.0,
+    10.0,
+    0.5,
+    1.147
+  ],
+  "kaynak_tekrar": {
+    "kampus": 10
+  },
+  "kirpma_alan": [
+    0.35,
+    1.0
+  ],
+  "oran_oynama": 0.1,
+  "tam_goruntu_olasilik": 0.3,
+  "renk_oynama": [
+    0.3,
+    0.3,
+    0.3,
+    0.02
+  ],
+  "isci": 12,
+  "tohum": 42,
+  "en_az_bos_disk_gb": 5
+}

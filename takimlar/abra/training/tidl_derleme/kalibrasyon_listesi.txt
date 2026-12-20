@@ -1,0 +1,13 @@
+# Doğrulama bölümünden seçilen 12 kalibrasyon görüntüsü VERI_KOKU/images/val/<ad>.jpg yolundan okunur.
+dnit_1025908_RS_386_386RS169832_09280
+dnit_883216_RS_290_290RS150131_16811
+goose_2022-10-14_hohenbrunn_feldwege_waldwege__0073_1665756477987056722
+goose_2023-05-17_neubiberg_sunny__0217_1684329157778562428
+rtk_000000097
+rtk_000000651
+sanpo_GxMb4zhAvoM5_gogus_000210
+sanpo_hnVXDPEUTpwT_gogus_000384
+sanpo_lE6lpL5lGivG_bas_000120
+sanpo_My89PcpqC4bR_gogus_000144
+sanpo_rvixMNkxcw0y_gogus_000372
+sanpo_ZR3hpsQxnbI8_gogus_000708

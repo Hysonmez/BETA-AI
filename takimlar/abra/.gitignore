@@ -1,0 +1,10 @@
+# Uygulamanın kartta ürettiği kayıtlar ve geçici dosyalar
+src/otonom/
+src/kayitlar/
+cikti/
+__pycache__/
+*.pyc
+training/egitim/kosular/
+training/egitim/ZeminGozu_Veriseti_*/
+training/tidl_derleme/tidl_tools/
+test_seti_kontak/

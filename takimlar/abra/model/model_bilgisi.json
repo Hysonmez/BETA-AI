@@ -1,0 +1,85 @@
+{
+  "model_kaynagi": "kosular/tam_v1_4/en_iyi.pt",
+  "epoch": 79,
+  "dogrulama_miou": 0.7286601174574963,
+  "girdi": {
+    "ad": "girdi",
+    "sekil": [
+      1,
+      3,
+      320,
+      512
+    ],
+    "tip": "float32",
+    "renk": "RGB",
+    "normalizasyon": "(piksel/255 - ortalama) / std",
+    "ortalama": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ]
+  },
+  "ciktilar": {
+    "sinif": "int64 [1,1,H,W], 0-7",
+    "ters_derinlik": "float32 [1,1,H,W], göreli, büyük = yakın"
+  },
+  "siniflar": [
+    "yaya_zemini",
+    "arac_yolu",
+    "dogal_zemin",
+    "su_camur",
+    "kaldirim_kenari_basamak",
+    "cukur",
+    "engel",
+    "gokyuzu_diger"
+  ],
+  "opset": 11,
+  "islemler": {
+    "Conv": 62,
+    "Relu": 43,
+    "Add": 13,
+    "Constant": 10,
+    "Resize": 5,
+    "ArgMax": 1
+  },
+  "onnx_kaynagi": "model/model_v04.onnx",
+  "ad": "ABRA Gem · Engelsiz Rota v04",
+  "kaynak_sha256": "2f82243b2cf10a1ae495fa81e4cf79f8565cf0400498993efbd7713c6b066943",
+  "degerlendirme": {
+    "miou": 0.7288156840368288,
+    "piksel_dogruluk": 0.9198487457213934,
+    "kampus_miou": 0.7875727267110992,
+    "derinlik_absrel": 0.18891205253566892,
+    "derinlik_delta1": 0.7446556367968146,
+    "kaynak": "training/sonuclar_v04/degerlendirme.json (Engelsiz Rota veri seti, sürüm 4)"
+  },
+  "tidl": {
+    "bit": 16,
+    "araclar": "TI TIDL 11_00_06_00 · AM67A / J722S",
+    "kalibrasyon": "12 örnek görüntü, 5 tekrar (training/tidl_derleme/derle.py ayarları)",
+    "float_modele_gore": {
+      "piksel_uyusmasi": 0.997289530436198,
+      "derinlik_korelasyonu": 0.999390549764971,
+      "sinif_iou": {
+        "yaya_zemini": 0.9952,
+        "arac_yolu": 0.9942,
+        "dogal_zemin": 0.9917,
+        "su_camur": 0.9521,
+        "kaldirim_kenari_basamak": 0.9698,
+        "cukur": 0.9908,
+        "engel": 0.996,
+        "gokyuzu_diger": 0.9964
+      }
+    },
+    "dis_kareler_otonom_003": {
+      "kare": 9,
+      "piksel_uyusmasi": 0.9975,
+      "derinlik_korelasyonu": 0.9971
+    }
+  }
+}

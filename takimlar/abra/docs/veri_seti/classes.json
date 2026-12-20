@@ -1,0 +1,81 @@
+{
+  "siniflar": [
+    {
+      "id": 0,
+      "ad": "yaya_zemini",
+      "renk_rgb": [
+        190,
+        190,
+        190
+      ]
+    },
+    {
+      "id": 1,
+      "ad": "arac_yolu",
+      "renk_rgb": [
+        80,
+        60,
+        120
+      ]
+    },
+    {
+      "id": 2,
+      "ad": "dogal_zemin",
+      "renk_rgb": [
+        60,
+        180,
+        75
+      ]
+    },
+    {
+      "id": 3,
+      "ad": "su_camur",
+      "renk_rgb": [
+        0,
+        130,
+        200
+      ]
+    },
+    {
+      "id": 4,
+      "ad": "kaldirim_kenari_basamak",
+      "renk_rgb": [
+        255,
+        225,
+        25
+      ]
+    },
+    {
+      "id": 5,
+      "ad": "cukur",
+      "renk_rgb": [
+        230,
+        25,
+        75
+      ]
+    },
+    {
+      "id": 6,
+      "ad": "engel",
+      "renk_rgb": [
+        245,
+        130,
+        48
+      ]
+    },
+    {
+      "id": 7,
+      "ad": "gokyuzu_diger",
+      "renk_rgb": [
+        135,
+        206,
+        235
+      ]
+    },
+    {
+      "id": 255,
+      "ad": "belirsiz",
+      "not": "kayıpta ve metrikte yok sayılır (ignore_index=255)"
+    }
+  ]
+}

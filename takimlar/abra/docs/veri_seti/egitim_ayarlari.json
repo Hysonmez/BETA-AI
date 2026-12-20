@@ -1,0 +1,74 @@
+{
+ "siniflar": [
+  "yaya_zemini",
+  "arac_yolu",
+  "dogal_zemin",
+  "su_camur",
+  "kaldirim_kenari_basamak",
+  "cukur",
+  "engel",
+  "gokyuzu_diger"
+ ],
+ "ignore_index": 255,
+ "class_weights": [
+  0.55,
+  0.768,
+  0.886,
+  10.0,
+  10.0,
+  10.0,
+  0.5,
+  1.147
+ ],
+ "normalizasyon_rgb_0_1": {
+  "ortalama": [
+   0.3748,
+   0.3876,
+   0.3877
+  ],
+  "std": [
+   0.2195,
+   0.2276,
+   0.2365
+  ],
+  "not": "train'den 800 görüntülük örneklem; ImageNet ön eğitimli omurga kullanılıyorsa ImageNet değerleri de uygundur"
+ },
+ "derinlik": {
+  "olcek": 256,
+  "birim": "metre = png / 256",
+  "gecersiz": 0,
+  "aralik_m": [
+   0.199,
+   80.0
+  ],
+  "yalniz_kaynak": "SANPO"
+ },
+ "goruntu_boyutlari": {
+  "DNIT_CracksPotholes": {
+   "960x600": 479,
+   "960x590": 318
+  },
+  "GOOSE": {
+   "960x468": 4150
+  },
+  "RTK": {
+   "352x288": 701
+  },
+  "SANPO": {
+   "960x540": 7037
+  }
+ },
+ "onerilen_girdi": [
+  320,
+  512
+ ],
+ "donanim_olcumu_9_12_2026": {
+  "gpu": "RTX 3090 24 GB",
+  "mobilenetv2_320x512_batch32_amp": "~605 görüntü/sn, 4.4 GB bellek, epoch ~17 sn (yalnız GPU)",
+  "tek_cekirdek_okuma_ms": 14.3
+ },
+ "surum": 3,
+ "kaynak_tekrar": {
+  "kampus": 10
+ }
+}

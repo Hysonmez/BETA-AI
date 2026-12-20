@@ -1,0 +1,74 @@
+{
+  "model": "kosular/tam_v1_4/en_iyi.pt",
+  "epoch": 79,
+  "miou": 0.7288156840368288,
+  "sinif_iou": {
+    "yaya_zemini": 0.8464559488368621,
+    "arac_yolu": 0.8471309519342193,
+    "dogal_zemin": 0.7719830118300376,
+    "su_camur": 0.7300668373683432,
+    "kaldirim_kenari_basamak": 0.3314442614171493,
+    "cukur": 0.5052604537775682,
+    "engel": 0.8998342003412679,
+    "gokyuzu_diger": 0.8983498067891827
+  },
+  "piksel_dogruluk": 0.9198487457213934,
+  "derinlik_absrel": 0.18891205253566892,
+  "derinlik_delta1": 0.7446556367968146,
+  "gpu_fp32_ms_tek_goruntu": 1.7632603645324707,
+  "kaynak": {
+    "sanpo": {
+      "miou": 0.7225504008925164,
+      "sinif_iou": {
+        "yaya_zemini": 0.8533745894134721,
+        "arac_yolu": 0.6965993771066629,
+        "dogal_zemin": 0.6512479767995862,
+        "su_camur": 0.794497444127437,
+        "kaldirim_kenari_basamak": 0.3001065105443111,
+        "engel": 0.8912337533814464,
+        "gokyuzu_diger": 0.870793154874699
+      }
+    },
+    "goose": {
+      "miou": 0.7483220834456985,
+      "sinif_iou": {
+        "yaya_zemini": 0.6978134153647125,
+        "arac_yolu": 0.9339333073684601,
+        "dogal_zemin": 0.8612689187545456,
+        "su_camur": 0.4798713491841965,
+        "kaldirim_kenari_basamak": 0.4128675046246764,
+        "engel": 0.9206730462227921,
+        "gokyuzu_diger": 0.9318270426005065
+      }
+    },
+    "rtk": {
+      "miou": 0.6292514511777936,
+      "sinif_iou": {
+        "yaya_zemini": 0.7386760348226675,
+        "arac_yolu": 0.8833274759325227,
+        "dogal_zemin": 0.8609118315180317,
+        "su_camur": 0.4088648006533521,
+        "cukur": 0.25447711296239406
+      }
+    },
+    "dnit": {
+      "miou": 0.7378652913904789,
+      "sinif_iou": {
+        "arac_yolu": 0.9541092346937841,
+        "cukur": 0.5216213480871736
+      }
+    },
+    "kampus": {
+      "miou": 0.7875727267110992,
+      "sinif_iou": {
+        "yaya_zemini": 0.9483567503968982,
+        "arac_yolu": 0.8779917076140492,
+        "dogal_zemin": 0.8699777903733169,
+        "su_camur": 0.3388282468255736,
+        "kaldirim_kenari_basamak": 0.5788331295100374,
+        "engel": 0.9394012029299967,
+        "gokyuzu_diger": 0.9596202593278225
+      }
+    }
+  }
+}
