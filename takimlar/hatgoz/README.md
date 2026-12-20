@@ -2,6 +2,10 @@
   <img src="docs/banner.svg" alt="HATGÖZ: sualtı boru hattı bölütleme, T3 Gemstone O1 üzerinde C7x + MMA" width="100%">
 </p>
 
+<p align="center">
+  <a href="https://youtu.be/tSKLLTb2vf8"><b>▶ Demo videosunu izleyin</b></a> · T3 Gemstone O1 üzerinde canlı çalışma
+</p>
+
 # HATGÖZ
 
 **HATGÖZ**, su altı aracının kamerasında boru hattını bulur, hattın açısını ve görüntü merkezine uzaklığını T3 Gemstone O1 üzerinde hesaplar.
