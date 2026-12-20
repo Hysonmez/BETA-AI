@@ -317,6 +317,8 @@ Video, karta takılı USB ses kartı ve mikrofonla canlı çalışmayı gösteri
 verilir, log-mel CPU'da, CNN TIDL ile hızlandırıcıda çalışır. Sonuç, PC tarayıcısında SSH tüneli üzerinden izlenir; video
 tek çekimdir, kurgu yoktur.
 
+**Video:** https://youtu.be/LtF4SC2uMnA
+
 ## Bu yarışmadaki katkı
 
 Proje bu yarışma için geliştirilmiştir.
