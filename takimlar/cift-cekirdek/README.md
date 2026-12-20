@@ -1,4 +1,4 @@
-# Sessiz Hayatlar
+[# Sessiz Hayatlar
 
 **Sessiz hayatlar, güvenli yarınlar.**
 
@@ -418,3 +418,4 @@ Test kayıtlarına ilişkin ayrıntılı kaynak ve lisans bilgileri [test-seti/R
 **Manisa Bilim ve Sanat Merkezi**
 
 **Sessiz hayatlar, güvenli yarınlar.**
+](https://github.com/sabanerkan/challenge-01/edit/main/takimlar/cift-cekirdek/README.md?utm_source=chatgpt.com)
