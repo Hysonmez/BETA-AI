@@ -57,10 +57,13 @@ class Kaynak:
                 # Kareler YUV420 (I420) tutulur: BGR'nin yarısı yer; okurken BGR'ye çevirme ~9 ms (NEON).
                 self.bellek, toplam = [], 0
                 sinir = float(os.environ.get('BELLEK_GB', '1.2')) * 1e9
+                print('kaynak: klip belleğe alınıyor (1080p klipte 10 sn video ~10 sn sürer)...', flush=True)
                 while toplam < sinir:
                     ok, kare = self.cap.read()
                     if not ok:
                         break
+                    if len(self.bellek) % 100 == 99:
+                        print(f'kaynak: {len(self.bellek) + 1} kare yüklendi...', flush=True)
                     y = cv2.cvtColor(kare, cv2.COLOR_BGR2YUV_I420)
                     self.bellek.append(y); toplam += y.nbytes
                 fps = self.cap.get(cv2.CAP_PROP_FPS) or 30
@@ -124,6 +127,12 @@ class Kaynak:
         return kare if ok else None
 
 
+def bekleme_karesi(metin):
+    im = np.full((540, 960, 3), 24, np.uint8)
+    cv2.putText(im, metin, (40, 280), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 255, 255), 2, cv2.LINE_AA)
+    return cv2.imencode('.jpg', im)[1].tobytes()
+
+
 class Yayin(BaseHTTPRequestHandler):
     jpeg, sira = None, 0
     kilit = threading.Lock()
@@ -185,6 +194,11 @@ def main():
                          'sırayla tarar, kesit sonuçları 0,5 sn tutulup tam kare sonuçlarıyla birleşir')
     a = ap.parse_args()
 
+    # Yayın sunucusu en başta açılır: model ve klip yüklenirken tarayıcı "hazırlanıyor" karesini gösterir
+    # (uzaktan port yönlendirmesinde bağlantı reddi mesajları da çıkmaz).
+    Yayin.jpeg = bekleme_karesi('Hazirlaniyor: model ve kaynak yukleniyor...')
+    threading.Thread(target=ThreadingHTTPServer(('0.0.0.0', a.port), Yayin).serve_forever, daemon=True).start()
+    print(f'yayın sunucusu açık: http://<kart-ip>:{a.port}/ (hazırlanıyor)', flush=True)
     det = Tespitci(a.model, a.artifacts, tidl=not a.cpu, guven=a.guven,
                    cekirdekler=[int(x) for x in a.cekirdekler.split(',')])
     trk = Takipci()
@@ -193,7 +207,6 @@ def main():
     kesitler = tuple(int(x) for x in a.kesitler.split(','))
     kay = Kaynak(a.kaynak, (960, 540) if a.kip == 'canli' else (1920, 1080), a.bicim, a.bellek)
     kesit_onbellek = {}  # hibrit kip: kesit no -> (zaman, kutular, skorlar, sınıflar)
-    threading.Thread(target=ThreadingHTTPServer(('0.0.0.0', a.port), Yayin).serve_forever, daemon=True).start()
     print(f'{det.arka} ile çalışıyor ({a.kip}); tarayıcı: http://<kart-ip>:{a.port}/', flush=True)
     durum = {'son_sira': 0, 'fps': 0.0, 'onceki': time.perf_counter(), 'ms': 0.0}
     kilit = threading.Lock()
