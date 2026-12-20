@@ -1,0 +1,1 @@
+# No extra packages for the jury evaluation. Live V4L2 capture requires a C toolchain to build once.

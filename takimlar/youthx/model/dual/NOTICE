@@ -1,0 +1,4 @@
+DINOv2, Copyright (c) Meta Platforms, Inc. and affiliates.
+https://huggingface.co/facebook/dinov2-small
+YouthX added patch classification layers, exported the network to ONNX
+and quantized matrix multiplications to INT8. Apache License 2.0.

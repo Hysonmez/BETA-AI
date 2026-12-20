@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YouthX · Kumaş hattı simülasyonu</title>
+<style>
+:root {
+  color-scheme: dark; --bg:#111816; --panel:#1b2521; --line:#33423a; --text:#f0f3e9;
+  --muted:#aebdb1; --mint:#b9e18f; --red:#ff9a86; font:15px/1.45 system-ui,sans-serif;
+}
+* { box-sizing:border-box; }
+body { margin:0; color:var(--text); background:var(--bg); }
+main { max-width:1220px; margin:auto; padding:30px 24px; }
+header { display:flex; align-items:end; justify-content:space-between; gap:16px; margin-bottom:22px; }
+.brand { color:var(--mint); font-weight:750; letter-spacing:.09em; font-size:13px; }
+h1,h2,p { margin:0; }
+h1 { font-size:clamp(23px,4vw,37px); letter-spacing:-.04em; line-height:1.15; margin-top:3px; }
+h2 { font-size:15px; font-weight:680; }
+small,.muted { color:var(--muted); }
+.tag { border:1px solid var(--line); border-radius:20px; padding:5px 10px; white-space:nowrap; }
+.grid { display:grid; grid-template-columns:minmax(0,1.56fr) minmax(310px,1fr); gap:14px; }
+.stack { display:grid; gap:14px; align-content:start; min-width:0; }
+.panel { background:var(--panel); border:1px solid var(--line); border-radius:13px; padding:15px; min-width:0; }
+.panel-heading { display:flex; gap:9px; justify-content:space-between; align-items:center; margin-bottom:10px; }
+canvas { width:100%; height:auto; display:block; border-radius:8px; background:#141d18; }
+.state { color:var(--mint); font-weight:700; text-align:right; }
+.state[data-stop="true"] { color:var(--red); }
+.metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:7px; margin:12px 0 0; }
+.metrics div { padding:8px 9px; border-radius:7px; background:#151e19; min-width:0; }
+dt { font-size:11px; color:var(--muted); }
+dd { margin:2px 0 0; font:600 16px/1.2 ui-monospace,monospace; font-variant-numeric:tabular-nums; }
+.unit { font:11px system-ui,sans-serif; color:var(--muted); white-space:nowrap; }
+.camera { position:relative; border-radius:8px; overflow:hidden; background:#121a16; aspect-ratio:16/9; }
+.camera img { width:100%; height:100%; display:block; }
+.camera[data-off="true"] img { opacity:.27; }
+#camera-off { position:absolute; inset:0; display:grid; place-items:center; font-weight:650; pointer-events:none; }
+#camera-off[hidden] { display:none; }
+#boxes { position:absolute; inset:0; pointer-events:none; }
+.box { position:absolute; border:2px solid #ff735a; box-shadow:0 0 0 1px #1b252186; }
+.box span { position:absolute; bottom:100%; left:-2px; white-space:nowrap; font-size:10px; line-height:1.45; padding:0 4px; color:#211712; background:#ff9a86; border-radius:3px 3px 0 0; }
+.row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.row + .row, .row + p { margin-top:9px; }
+button,select { font:inherit; font-size:13px; font-weight:620; color:var(--text); background:#26352c; border:1px solid #42554a; border-radius:7px; min-height:34px; padding:5px 10px; }
+button:enabled,select { cursor:pointer; }
+button:enabled:hover,select:hover { background:#34483b; }
+button:focus-visible,select:focus-visible,input:focus-visible { outline:2px solid var(--mint); outline-offset:2px; }
+button:disabled { opacity:.38; }
+button.primary { background:var(--mint); border-color:var(--mint); color:#142016; }
+button.primary:enabled:hover { background:#d4f7ac; }
+button.danger { color:var(--red); border-color:#815046; }
+button[aria-pressed="true"] { color:var(--red); border-color:#815046; }
+label { font-size:13px; color:var(--muted); }
+select, input[type="range"] { flex:1; min-width:0; accent-color:var(--mint); }
+output { min-width:53px; text-align:right; font-variant-numeric:tabular-nums; }
+#message { color:var(--red); min-height:1.45em; font-size:13px; }
+details { color:var(--muted); margin-top:11px; }
+summary { cursor:pointer; font-size:13px; }
+ul { margin:0; list-style:none; padding:0; }
+#events li, #check-results li { padding:4px 0; font-size:12px; border-top:1px solid var(--line); }
+#events time { color:var(--muted); font-family:ui-monospace,monospace; display:inline-block; min-width:63px; }
+#check-results { margin-top:8px; }
+#check-results b { display:inline-block; min-width:43px; color:var(--mint); }
+#check-results .failed { color:var(--red); }
+@media (max-width:810px) { .grid { grid-template-columns:1fr; } }
+@media (max-width:420px) {
+  main { padding:18px 12px; } header { align-items:start; flex-direction:column; gap:6px; }
+  .metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+</style>
+<main>
+  <header>
+    <div><div class="brand">YOUTHX</div><h1>Kumaş hattı simülasyonu</h1></div>
+    <small class="tag">Mac geliştirme testi</small>
+  </header>
+  <div class="grid">
+    <div class="stack">
+      <section class="panel">
+        <div class="panel-heading"><h2>Kumaş hattı</h2><span class="state" id="state" role="status">Bağlanıyor</span></div>
+        <canvas id="belt" width="760" height="260" aria-label="Makara, kamera tarama bölgesi ve kumaş üzerindeki numuneler"></canvas>
+        <dl class="metrics">
+          <div><dt>Motor hızı</dt><dd><span id="speed">–</span> <span class="unit">cm/s</span></dd></div>
+          <div><dt>Hız komutu</dt><dd><span id="command">–</span> <span class="unit">cm/s</span></dd></div>
+          <div><dt>Encoder</dt><dd><span id="encoder">–</span> <span class="unit">cm</span></dd></div>
+          <div><dt>Doğrulanan konum</dt><dd><span id="covered">–</span> <span class="unit">cm</span></dd></div>
+          <div><dt>İşlenen FPS</dt><dd id="fps">–</dd></div>
+          <div><dt>İşlenen kare</dt><dd id="frames">–</dd></div>
+          <div><dt>Tarama alanı</dt><dd><span id="scan_cm">–</span> <span class="unit">cm</span></dd></div>
+          <div><dt>Azami kare aralığı</dt><dd><span id="max_gap">–</span> <span class="unit">cm</span></dd></div>
+        </dl>
+      </section>
+      <section class="panel">
+        <div class="panel-heading"><h2>Olay günlüğü</h2></div>
+        <ul id="events"></ul>
+      </section>
+    </div>
+    <div class="stack">
+      <section class="panel">
+        <div class="panel-heading"><h2>Sentetik kamera karesi</h2><small id="surface">–</small></div>
+        <div class="camera"><img id="preview" alt="Kamera için üretilen örnek görüntü"><div id="boxes"></div><div id="camera-off" hidden>Kamera akışı kesildi</div></div>
+      </section>
+      <section class="panel">
+        <div class="panel-heading"><h2>Operatör paneli</h2></div>
+        <div class="row">
+          <label for="scenario">Senaryo</label>
+          <select id="scenario">
+            <option value="mixed">Yağ, kesikler ve sprey boya</option>
+            <option value="fabric">Temiz kumaş</option><option value="oil">Yağ lekesi</option>
+            <option value="scratch">Küçük kesik</option><option value="hole">Büyük yırtık</option>
+            <option value="discoloration">Sprey boya</option><option value="background">Kumaş yok</option>
+          </select>
+          <button data-action="load" type="button">Yükle</button>
+        </div>
+        <div class="row">
+          <button class="primary" data-action="start" type="button">Taramayı başlat</button>
+          <button class="danger" data-action="estop" type="button">Acil duruş</button>
+        </div>
+        <div class="row">
+          <label for="fps-setting">Kamera hızı</label>
+          <input id="fps-setting" type="range" min="4" max="30" value="28">
+          <output id="fps-value" for="fps-setting">28 FPS</output>
+        </div>
+        <div class="row">
+          <button data-action="camera" type="button" aria-pressed="false">Kamerayı kes</button>
+          <button data-action="gap" type="button">Encoder sıçrat</button>
+          <button data-action="latency" type="button" aria-pressed="false">Gecikmeyi artır</button>
+        </div>
+        <div class="row">
+          <button data-action="repair" type="button">Numuneyi değiştir</button>
+          <button data-action="rewind" type="button">Kumaşı geri al</button>
+          <button data-action="reset" type="button">Yeniden taramayı onayla</button>
+        </div>
+        <p id="message" role="status"></p>
+      </section>
+      <section class="panel">
+        <div class="panel-heading" style="margin-bottom:0"><h2>Otomatik senaryo testi</h2><button data-action="checks" type="button">Testleri çalıştır</button></div>
+        <ul id="check-results" hidden></ul>
+      </section>
+    </div>
+  </div>
+</main>
+<script>
+"use strict";
+const el = (id) => document.getElementById(id);
+const button = (action) => document.querySelector(`[data-action="${action}"]`);
+const labels = {
+  READY:"Hazır", RUN:"Tarama sürüyor", SLOW:"Hız sınırlandı", DEFECT_STOP:"Kusur duruşu",
+  FAULT_STOP:"Arıza duruşu", oil:"Yağ", scratch:"Küçük kesik", hole:"Yırtık",
+  discoloration:"Sprey", background:"Kumaş yok", fabric:"Hedef kumaş", foreign:"Yabancı yüzey",
+  unknown:"Belirsiz yüzey", hedef_kumas_yok:"Hedef kumaş görülmedi",
+  islenen_kare_zaman_asimi:"Kamera zaman aşımı", kapsama_boslugu:"Kapsama boşluğu",
+  bayat_kare:"Kare gecikmesi sınırı aşıldı", acil_durus:"Acil duruş", kusur:"Kusur algılandı",
+  frenleme_payi:"Frenleme mesafesi aşıldı"
+};
+const canvas = el("belt");
+const pen = canvas.getContext("2d");
+
+function draw(s) {
+  const mid = 338, scale = 24, xAt = (cm) => mid - (cm - s.position) * scale;
+  pen.fillStyle = "#141d18";
+  pen.fillRect(0,0,760,260);
+  pen.save();
+  pen.beginPath();
+  pen.rect(55,93,650,98);
+  pen.clip();
+  pen.fillStyle = "#e5d9bc";
+  pen.fillRect(55,93,650,98);
+  pen.strokeStyle = "#ccba96";
+  pen.lineWidth = 1;
+  for (let y=97; y<191; y+=5) {
+    pen.beginPath();
+    pen.moveTo(55,y); pen.lineTo(705,y); pen.stroke();
+  }
+  for (let x=55+(s.position*scale)%7; x<705; x+=7) {
+    pen.beginPath();
+    pen.moveTo(x,93); pen.lineTo(x,191); pen.stroke();
+  }
+  for (const [cm, kind] of s.marks) {
+    const x = xAt(cm);
+    if (x<32 || x>728) continue;
+    pen.fillStyle = {oil:"#a68655",scratch:"#524231",hole:"#251f1b",discoloration:"#966265",background:"#50605f"}[kind];
+    pen.beginPath();
+    if (kind==="background") pen.rect(x-18,93,36,98);
+    else pen.ellipse(x,141,{scratch:3,hole:9,oil:14,discoloration:11}[kind],kind==="scratch"?20:11,0,0,Math.PI*2);
+    pen.fill();
+    pen.font = "600 11px system-ui";
+    pen.textAlign="center";
+    pen.fillText(labels[kind],x,179);
+  }
+  pen.restore();
+  for (const x of [47,690]) {
+    const roller = pen.createLinearGradient(x,0,x+23,0);
+    roller.addColorStop(0,"#23362b"); roller.addColorStop(.5,"#718376"); roller.addColorStop(1,"#34473b");
+    pen.fillStyle=roller;
+    pen.beginPath(); pen.roundRect(x,82,23,122,5); pen.fill();
+  }
+  const half = s.scan_cm*scale/2;
+  pen.fillStyle ="#97e59336";
+  pen.fillRect(mid-half,90,2*half,104);
+  pen.strokeStyle=s.latched?"#ff9a86":"#b9e18f";
+  pen.setLineDash([4,3]);
+  pen.strokeRect(mid-half,88,2*half,107);
+  pen.setLineDash([]);
+  pen.fillStyle=s.latched?"#ff9a86":"#b9e18f";
+  pen.textAlign="center"; pen.font="650 13px system-ui";
+  pen.fillText("Kamera tarama alanı",mid,68);
+  pen.fillStyle="#aec2b2";
+  pen.textAlign="left"; pen.font="12px system-ui";
+  pen.fillText("Kumaş yönü  →",55,224);
+  pen.textAlign="right";
+  pen.fillText(`Kumaş ${s.position.toFixed(1)} cm`,705,224);
+}
+
+let lastView, lastEvents;
+function render(s) {
+  const state = el("state");
+  const title = `${labels[s.state]}${s.reason ? " · " + (labels[s.reason] ?? s.reason) : ""}`;
+  if (state.textContent !== title) state.textContent = title;
+  state.dataset.stop = s.latched;
+  for (const field of ["speed","command","encoder","covered","fps","frames","scan_cm","max_gap"]) {
+    el(field).textContent = s[field] ?? "–";
+  }
+  if (lastView !== s.view.image) {
+    lastView = s.view.image;
+    el("preview").src = "image/" + lastView;
+    el("surface").textContent = labels[s.view.surface] ?? s.view.surface;
+    el("boxes").replaceChildren(...s.view.boxes.map(({box:[l,t,r,b],label}) => {
+      const marker = document.createElement("div");
+      marker.className = "box";
+      Object.assign(marker.style,{left:(l/3.2)+"%",top:(t/1.8)+"%",width:((r-l)/3.2)+"%",height:((b-t)/1.8)+"%"});
+      const caption = document.createElement("span");
+      caption.textContent = label;
+      marker.append(caption);
+      return marker;
+    }));
+  }
+  el("camera-off").hidden = s.camera;
+  el("preview").parentElement.dataset.off = !s.camera;
+  button("camera").textContent = s.camera ? "Kamerayı kes" : "Kamerayı bağla";
+  button("camera").setAttribute("aria-pressed",String(!s.camera));
+  button("latency").textContent = s.latency_ms > 25 ? `Gecikme ${s.latency_ms} ms` : "Gecikmeyi artır";
+  button("latency").setAttribute("aria-pressed",String(s.latency_ms > 25));
+  button("start").disabled = s.armed || s.latched || s.moving || !s.camera;
+  button("estop").disabled = s.latched;
+  button("gap").disabled = !s.armed;
+  for (const name of ["repair","rewind","reset"]) button(name).disabled = !s.latched || s.moving;
+  const events = JSON.stringify(s.events);
+  if (lastEvents !== events) {
+    lastEvents = events;
+    el("events").replaceChildren(...s.events.map(({time,message}) => {
+      const item = document.createElement("li"), stamp = document.createElement("time");
+      stamp.textContent = time.toFixed(2)+" s";
+      item.append(stamp,labels[message] ?? message);
+      return item;
+    }));
+  }
+  draw(s);
+}
+
+let busy = false;
+const queue = [];
+async function update(action) {
+  if (action) queue.push(action);
+  if (busy) return;
+  busy = true;
+  const request = queue.shift() ?? {};
+  try {
+    const response = await fetch("api",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(request)});
+    if (!response.ok) throw new Error("HTTP");
+    const reply = await response.json();
+    render(reply.state);
+    if (request.command || el("message").dataset.connectionError) {
+      el("message").textContent = reply.error ?? "";
+      delete el("message").dataset.connectionError;
+    }
+    if (request.command === "load" && !reply.error) {
+      el("fps-setting").value = reply.state.fps_setting;
+      el("fps-value").textContent = `${reply.state.fps_setting} FPS`;
+    }
+    if (reply.checks) {
+      const results = el("check-results");
+      results.hidden = false;
+      results.replaceChildren(...reply.checks.map(({name,passed}) => {
+        const item = document.createElement("li"), status = document.createElement("b");
+        status.textContent = passed ? "GEÇTİ" : "HATA";
+        if (!passed) status.className = "failed";
+        item.append(status,name);
+        return item;
+      }));
+    }
+  } catch {
+    el("message").textContent = "Simülatör bağlantısı kesildi.";
+    el("message").dataset.connectionError = "true";
+  } finally {
+    busy = false;
+    if (queue.length) update();
+  }
+}
+for (const control of document.querySelectorAll("[data-action]")) {
+  control.onclick = () => update({command:control.dataset.action,value:el("scenario").value});
+}
+el("fps-setting").oninput = (event) => { el("fps-value").textContent = `${event.target.value} FPS`; };
+el("fps-setting").onchange = (event) => update({command:"fps",value:Number(event.target.value)});
+setInterval(update,75);
+update();
+</script>
+</html>
