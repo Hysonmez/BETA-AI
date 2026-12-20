@@ -135,13 +135,23 @@ def main():
                     help="video dosyasını kamera gibi oynat: işlem yetişmezse aradaki kareleri atla")
     a = ap.parse_args()
 
-    if a.hedef and not a.kutu:
-        a.kutu = ",".join(open(a.hedef).readline().split(",")[:4])
-    gercek = np.loadtxt(a.hedef, delimiter=",", ndmin=2) if a.hedef and a.gercek else None
-    kaynak = int(a.kaynak) if a.kaynak.isdigit() else a.kaynak
-    cap = cv2.VideoCapture(kaynak)
-    if not cap.isOpened():
-        sys.exit(f"kaynak açılamadı: {a.kaynak}")
+    # --kaynak ve --hedef virgülle ayrılmış liste olabilir: videolar sırayla oynatılır
+    kaynaklar = [int(k) if k.isdigit() else k for k in a.kaynak.split(",")]
+    hedefler = a.hedef.split(",") if a.hedef else [None] * len(kaynaklar)
+    if len(hedefler) != len(kaynaklar):
+        sys.exit("--hedef, --kaynak ile aynı sayıda dosya içermeli")
+
+    def video_ac(i):
+        cap = cv2.VideoCapture(kaynaklar[i])
+        if not cap.isOpened():
+            sys.exit(f"kaynak açılamadı: {kaynaklar[i]}")
+        h = hedefler[i]
+        kutu = a.kutu if i == 0 and a.kutu else (",".join(open(h).readline().split(",")[:4]) if h else None)
+        gercek = np.loadtxt(h, delimiter=",", ndmin=2) if h and a.gercek else None
+        return cap, kutu, gercek, cap.get(cv2.CAP_PROP_FPS) or 30.0
+
+    vi = 0
+    cap, ilk_kutu, gercek, kaynak_fps = video_ac(vi)
     model = Path(a.model_dizini)
     dedektor = Dedektor(model / "dedektor", cpu_zorla=a.cpu)
     ag = VitTakipci.oturum_ac(model / "takipci" / "vittrack.onnx", 4)
@@ -151,15 +161,15 @@ def main():
     birim = "C7x/TIDL" if dedektor.tidl else "CPU"
     print(f"yayın: http://<kart-ip>:{a.port}/  | dedektör: {birim}", flush=True)
 
-    kaynak_fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
-    kare_araligi = 1.0 / kaynak_fps if a.kaynak_hizinda or a.gercek_zamanli else 0.0
     yazici, tk, modul = None, None, None
     j, kurtarma, durum, sureler = 0, 0, "HEDEF ARANIYOR", []
     n, pencere = -1, {"sol": False, "acik": True}              # n: videodaki kare sırası
     son_kare, baslangic = 0.0, None
     try:
         while True:
-            if a.gercek_zamanli and isinstance(kaynak, str):   # kamera gibi: geride kalınan kareler atlanır
+            dosya = isinstance(kaynaklar[vi], str)
+            kare_araligi = 1.0 / kaynak_fps if a.kaynak_hizinda or a.gercek_zamanli else 0.0
+            if a.gercek_zamanli and dosya:                     # kamera gibi: geride kalınan kareler atlanır
                 if baslangic is None:
                     baslangic = time.time()
                 hedef_n = int((time.time() - baslangic) * kaynak_fps)
@@ -167,17 +177,20 @@ def main():
                     n += 1
             ok, kare = cap.read()
             if not ok:
-                if a.dongu and isinstance(kaynak, str):
-                    cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
-                    tk, n, baslangic = None, -1, None
+                if dosya and (vi + 1 < len(kaynaklar) or a.dongu):   # sıradaki video (ya da başa sar)
+                    cap.release()
+                    vi = (vi + 1) % len(kaynaklar)
+                    cap, ilk_kutu, gercek, kaynak_fps = video_ac(vi)
+                    tk, n, baslangic, pencere = None, -1, None, {"sol": False, "acik": True}
                     continue
                 break
             n += 1
             bas = time.perf_counter()
             adaylar = None
             if tk is None:                                     # başlatma
-                kutu = (np.array([float(v) for v in a.kutu.split(",")]) if a.kutu and j == 0
+                kutu = (np.array([float(v) for v in ilk_kutu.split(",")]) if ilk_kutu
                         else hedef_bul(dedektor, kare, a.bulma_esigi))
+                ilk_kutu = None
                 if kutu is not None:
                     kt = tuple(int(round(v)) for v in kutu)
                     tk = VitTakipci(ag)
@@ -222,7 +235,8 @@ def main():
                     alt += (" | IoU %.2f (gercek: mavi)" % iou_dizi(np.asarray(kutu, float)[None], gk[None])[0]
                             if gk is not None else " | hedef gorunmuyor")
             ded_ms = float(np.mean(dedektor.sureler[-20:])) if dedektor.sureler else 0.0
-            serit(cikti, f"IHA takibi | dedektor {birim} {ded_ms:.0f} ms/parca | {fps:.1f} FPS", alt)
+            ad = Path(kaynaklar[vi]).stem + " | " if dosya else ""
+            serit(cikti, f"IHA takibi | {ad}dedektor {birim} {ded_ms:.0f} ms/parca | {fps:.1f} FPS", alt)
             if tk is not None:
                 buyutec(cikti, kare, kutu, renk, gk, pencere)
             jpeg = cv2.imencode(".jpg", cikti, [cv2.IMWRITE_JPEG_QUALITY, 80])[1].tobytes()

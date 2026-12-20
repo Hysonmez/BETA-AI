@@ -37,6 +37,7 @@ python3 src/canli.py --kaynak test-seti/girdi/uav_000098.mp4 --hedef test-seti/h
 # tarayıcı: http://<kart-ip>:8766/   (canlı kamera: --kaynak 0)
 # --gercek: test videosunda etiketteki gerçek kutuyu (ince mavi) ve IoU'yu da gösterir; --kayit <dosya.mp4>: çıktıyı kaydeder
 # --gercek-zamanli: video dosyasını kamera gibi oynatır; işlem yetişmezse aradaki kareler atlanır
+# --kaynak ve --hedef virgülle ayrılmış liste alabilir: videolar sırayla oynatılır
 
 # test-seti/ ile değerlendirme (repo kök dizininden; degerlendir.sh'ı çalıştırır)
 sudo python3 olcum/calistir.py --takim atmosfer
@@ -116,7 +117,7 @@ Video başına başarı AUC'si:
 
 YouTube: @@VIDEO_BAGLANTISI@@
 
-Videoda kart üzerinde `src/canli.py --gercek-zamanli` çalışır: hedefin kutusu, modülün durumu (doğrulandı / kurtarıldı), hedef küçükken köşede onu büyüten pencere ve üst şeritte dedektörün C7x/TIDL'de çalıştığı ile FPS görünür. Oynatılan video test setindendir (`test-seti/uav_000019`): eğitimde hiç kullanılmamış, sabit kuralla seçilmiş bir UAV-Anti-UAV Test videosu. Video kamera gibi kendi hızında akar; kart yetişemediği kareleri atlar ve her zaman en güncel kareyi işler. İşlem kartta canlı yapılır, sonuç tarayıcıya yayınlanır.
+Videoda kart üzerinde `src/canli.py --gercek-zamanli` çalışır: hedefin kutusu, modülün durumu (doğrulandı / kurtarıldı), hedef küçükken köşede onu büyüten pencere ve üst şeritte dedektörün C7x/TIDL'de çalıştığı ile FPS görünür. Oynatılan videolar test setindendir (`uav_000019`, `uav_000348`, `uav_000016`): eğitimde hiç kullanılmamış, sabit kuralla seçilmiş UAV-Anti-UAV Test videoları; sırayla ve tekrar etmeden oynatılır. Videolar kamera gibi kendi hızında akar; kart yetişemediği kareleri atlar ve her zaman en güncel kareyi işler. İşlem kartta canlı yapılır, sonuç tarayıcıya yayınlanır.
 
 ## Bu yarışmadaki katkı
 
