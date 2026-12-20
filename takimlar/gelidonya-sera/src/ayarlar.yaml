@@ -1,0 +1,44 @@
+# Gelidonya Sera — T3 Gemstone O1 çevrimdışı sürüm ayarları
+# Kart internete çıkmaz: tahmin, karar, kayıt ve panel tamamen kartın işlemcisinde çalışır.
+
+sera_adi: "Gelidonya Maket"
+urun: domates                 # domates | biber | salatalik (eşikler aşağıda)
+olcum_araligi_sn: 10          # sensörler kaç saniyede bir okunsun
+simulasyon: false             # true: sensör yokken sahte veriyle çalışır (bilgisayarda deneme için)
+model_ek: ""                  # "": varsayılan model; "_tum": training/egit.py --tum-veri ile eğitilen model
+demo: false                   # true: sunumda gerçek bir don gecesini (20 Ocak 2026) hızlandırılmış oynatır
+demo_adim_sn: 5               # demoda her kaç saniyede 1 saat ilerlesin
+demo_urun: biber              # demodaki eşik: biber 0 °C (o gece en düşük -1,8 °C)
+
+i2c:
+  bus: 2                      # pin 27 (SDA) / pin 28 (SCL) = /dev/i2c-2 (wkup_i2c0); maketimizde sensör burada
+  sicaklik_nem: 0x44          # Deneyap Sıcaklık-Nem-Basınç (SHT4x)
+  toprak: 0x0F                # Deneyap Toprak Nemi
+  role: 0x0C                  # Deneyap Röle (ısıtıcı)
+  oled: 0x3D                  # Deneyap OLED (SSD1306 128x64); yoksa sorun değil
+
+toprak_kalibrasyon:           # Deneyap kartta ölçtüğümüz değerler
+  kuru_ham: 850
+  islak_ham: 465
+
+urunler:                      # kaynak ve uzman teyidi: backend/config/esikler.yaml
+  domates:   {don_esik_c: -2.0, sicak_esik_c: 35.0}
+  biber:     {don_esik_c: 0.0,  sicak_esik_c: 35.0}
+  salatalik: {don_esik_c: 0.0,  sicak_esik_c: 30.0}
+
+isitma:
+  acilis_payi_c: 3.0          # ısıtıcı, don eşiğinin bu kadar üstünde açılır (uzman onaylı)
+  kapanis_farki_c: 2.0        # açıldıktan sonra bu kadar ısınınca kapanır (sürekli aç-kapa olmasın)
+  guvenlik_ust_c: 45.0        # sera bu sıcaklığı geçerse ısıtıcı her durumda kapanır
+  maket_esik_c: null          # sunum için: dolu ise ürün eşiği yerine bu sıcaklığın altında açar
+
+tahmin:
+  temkin_payi_c: 0.0          # tahmine eklenen güvenlik payı (1.0 = daha erken ama daha çok alarm)
+  takip_payi_c: 1.0           # 12 saatlik "takip edin" uyarısı için ek pay
+
+toprak_nemi_esik_yuzde: 30    # altı: sulama uyarısı
+
+acil_dugme_gpio: null         # örn. "GPIO17": basılıyken ısıtıcı kapalı tutulur (gpiod araçlarıyla okunur)
+
+panel:
+  port: 8080                  # yerel ağdan http://<kart-ip>:8080
