@@ -1,0 +1,7 @@
+numGraphNodes=97
+0:subGraphName=subgraph_0
+0:numInputs=1
+0:numOutputs=1
+0:inputIdx=0
+0:inDataNames=input_1
+0:outDataNames=model_1/model/re_lu_31/Relu6;model_1/model/batch_normalization_46/FusedBatchNormV3;model_1/model/depthwise_conv2d_15/depthwise

@@ -1,0 +1,4 @@
+# Çıkarım ve değerlendirme için gereken tüm bağımlılıklar (numpy, opencv, onnxruntime-tidl,
+# tflite-runtime) T3 Gemstone OS Minimal v2026.1 + t3-gem-o1-edgeai 11.0 referans ortamında
+# hazır gelir; ek pip kurulumu gerekmez.
+# İsteğe bağlı canlı web arayüzü (src/tid_v2/o1_deploy/o1_web_v2.py) için: Flask==3.1.3

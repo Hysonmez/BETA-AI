@@ -1,0 +1,56 @@
+{
+  "version": "v2.1",
+  "description": "TİD v2 (T3 Gemstone O1 TIDL NPU) 20 Sınıflı Çekirdek Türk İşaret Dili Sözlüğü",
+  "batches": {
+    "pilot_8": [
+      "merhaba",
+      "tesekkur",
+      "ac",
+      "kapat",
+      "acil",
+      "evet",
+      "hayir",
+      "bos_bekleme"
+    ],
+    "batch_1_iletisim": [
+      "lutfen",
+      "ozur_dilerim",
+      "gunaydin",
+      "hos_geldiniz"
+    ],
+    "batch_2_ihtiyac": [
+      "su",
+      "yemek",
+      "yardim",
+      "doktor"
+    ],
+    "batch_3_sohbet": [
+      "nasilsin",
+      "iyi",
+      "anladim",
+      "bekle"
+    ]
+  },
+  "display_names": {
+    "merhaba": "Merhaba",
+    "tesekkur": "Teşekkür",
+    "ac": "Aç",
+    "kapat": "Kapat",
+    "acil": "Acil",
+    "evet": "Evet",
+    "hayir": "Hayır",
+    "bos_bekleme": "Boş Bekleme",
+    "lutfen": "Lütfen",
+    "ozur_dilerim": "Özür Dilerim",
+    "gunaydin": "Günaydın",
+    "hos_geldiniz": "Hoş Geldiniz",
+    "su": "Su",
+    "yemek": "Yemek",
+    "yardim": "Yardım",
+    "doktor": "Doktor",
+    "nasilsin": "Nasılsın",
+    "iyi": "İyi",
+    "anladim": "Anladım",
+    "bekle": "Bekle"
+  }
+}
