@@ -1,0 +1,36 @@
+{
+ "alphabet": "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_",
+ "pad": "_",
+ "slots": 10,
+ "size": [
+  64,
+  128
+ ],
+ "kind": "ocr",
+ "source": "cct_xs_v2_global.onnx",
+ "uint8": true,
+ "layout": "NCHW",
+ "output": "logits",
+ "nodes": 305,
+ "ops": [
+  "Add",
+  "Cast",
+  "Concat",
+  "Conv",
+  "MatMul",
+  "Mul",
+  "Relu",
+  "Reshape",
+  "Sigmoid",
+  "Slice",
+  "Softmax",
+  "Split",
+  "Tanh",
+  "Transpose"
+ ],
+ "edgePoolsToMax": 2,
+ "attentionTo3d": 7,
+ "patchDenseIntoConv": 1,
+ "patchFlattenTo3d": 0,
+ "transposes4d": 0
+}
