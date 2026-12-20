@@ -16,7 +16,7 @@ Akıntı aracı yana sürüklediğinde boru kadrajdan çıkabilir. Bunu dalışt
 
 ## Donanım düzeneği
 
-T3 Gemstone O1’e (TI AM67A, 4 GB RAM) USB üzerinden bir SJCAM SJ4000 bağladık. Kamera “PC Camera” modunda 1280 × 720 MJPEG görüntüyü saniyede 30 kare hızla gönderiyor. Yerel ağı yalnızca tarayıcı panelini izlemek için kullanıyoruz.
+Wi-Fi kamerasından gelen görüntüyü T3 Gemstone O1 (TI AM67A, 4 GB RAM) üzerinde işliyoruz. Aynı ağdaki bir tarayıcıdan canlı görüntüyü, hattın açısını ve merkezden sapmasını izleyebiliyoruz.
 
 <details>
 <summary>Görüntünün kart üzerinde nasıl işlendiğini gösteren şema</summary>
@@ -38,16 +38,16 @@ sudo python3 olcum/calistir.py --takim hatgoz
 <details>
 <summary>Canlı kamerayı ve tarayıcı panelini çalıştırma</summary>
 
-Kamerayı “PC Camera” moduna alın. Depo kökünde şu komutları çalıştırın.
+Kartı Wi-Fi kamerasıyla aynı ağa bağlayın. Depo kökünde aşağıdaki komutları çalıştırın. İstendiğinde kameranın HTTP veya RTSP yayın adresini girin.
 
 ```bash
-sudo apt install -y python3-opencv python3-pil fonts-dejavu-core kernel-module-uvcvideo-6.12.24-ti
-sudo modprobe uvcvideo
+sudo apt install -y python3-opencv python3-pil fonts-dejavu-core
 cd takimlar/hatgoz
-sudo -E python3 src/canli_demo.py --kaynak /dev/video2
+read -r -p "Kamera yayın adresi: " KAMERA_URL
+sudo -E python3 src/canli_demo.py --kaynak "$KAMERA_URL"
 ```
 
-Kamera farklı bir aygıta bağlıysa `/dev/video2` yolunu değiştirin. Aynı ağdaki bir tarayıcıdan `http://<kart-ip>:8080` adresini açın. Kamerasız deneme için `--kaynak test-seti/goruntuler` kullanabilirsiniz.
+Aynı ağdaki bir tarayıcıdan `http://<kart-ip>:8080` adresini açın. Kamerasız deneme için `--kaynak test-seti/goruntuler` kullanabilirsiniz.
 
 C7x bağlantısını kontrol etmek için `dmesg | grep -E "rpmsg host is online|creating channel rpmsg_chrdev"` komutunu çalıştırın. Her çevrimiçi kanal için bir `creating channel rpmsg_chrdev` kaydı yoksa kartı yeniden başlatın.
 
@@ -118,11 +118,11 @@ Her iki test de piksel düzeyindeki örtüşmeyi ölçüyor. Akıntı altında o
 
 ## Demo videosu
 
-**YouTube** · <!--O:video-->⏳ Demo bağlantısı eklenecek.<!--/O-->
+**YouTube** · <!--O:video-->[HATGÖZ canlı demosunu izle](https://www.youtube.com/watch?v=BA1Gyap4HdQ)<!--/O-->
 
 | Deniz tabanındaki boru | Canlı denemede kullandığımız metal hortum |
 |---|---|
-| ![SubPipeMini test kümesinde deniz tabanındaki boru](test-seti/goruntuler/ornek_101.jpg) | ![SJ4000 ile küvette çektiğimiz metal hortum](kuvet-seti/goruntuler/ornek_008.jpg) |
+| ![SubPipeMini test kümesinde deniz tabanındaki boru](test-seti/goruntuler/ornek_101.jpg) | ![Wi-Fi kamerasıyla küvette çektiğimiz metal hortum](kuvet-seti/goruntuler/ornek_008.jpg) |
 | [SubPipeMini](https://zenodo.org/records/12666132) · Oceanscan-MST · CC BY 4.0 | [Under Pressure küvet deneyi](kuvet-seti/README.md) |
 
 İki kare de işlenmemiş kamera görüntüsüdür. Canlı denemede kamerayı sabit tutup hortumu hareket ettirerek ekrandaki açı ve uzaklık değerlerini izledik.

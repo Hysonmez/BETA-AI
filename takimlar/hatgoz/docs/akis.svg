@@ -51,8 +51,8 @@
 <text x="888" y="51" fill="#b8bb26" font-size="17" font-weight="700">3 · çıkarım</text>
 <text x="888" y="74" fill="#a89984" font-size="13">T3 Gemstone O1 · TI AM67A</text>
 <rect x="872.5" y="116.5" width="384" height="64" fill="#282828" stroke="#504945"/>
-<text x="888" y="143" fill="#ebdbb2" font-size="15">SJ4000 · USB UVC</text>
-<text x="888" y="165" fill="#a89984" font-size="13">MJPEG 1280×720 @ 30</text>
+<text x="888" y="143" fill="#ebdbb2" font-size="15">Wi-Fi kamerası</text>
+<text x="888" y="165" fill="#a89984" font-size="13">HTTP veya RTSP akışı</text>
 <line x1="1064" y1="182" x2="1064" y2="199" stroke="#a89984" stroke-width="1.5" marker-end="url(#ok)"/>
 <rect x="872.5" y="202.5" width="384" height="64" fill="#282828" stroke="#504945"/>
 <text x="888" y="229" fill="#ebdbb2" font-size="15">A53: çözme, 512², normalizasyon</text>

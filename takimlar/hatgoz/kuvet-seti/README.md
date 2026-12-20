@@ -1,6 +1,6 @@
 # Küvet seti (alan dışı test)
 
-Canlı demodaki SJ4000 ile çekilmiş 20 fotoğraf: suyla dolu küvette tek bir metal spiral duş hortumu. Resmi test seti değildir; yalnız ana README'deki "Alan dışı test" tablosu için kullanılır. Eğitimde, eşik seçiminde ve model seçiminde kullanılmadı.
+Canlı demodaki Wi-Fi kamerasıyla çekilmiş 20 fotoğraf: suyla dolu küvette tek bir metal spiral duş hortumu. Resmi test seti değildir; yalnız ana README'deki "Alan dışı test" tablosu için kullanılır. Eğitimde, eşik seçiminde ve model seçiminde kullanılmadı.
 
 | Klasör / dosya | İçerik |
 |---|---|
