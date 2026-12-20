@@ -215,7 +215,7 @@ doğrudan karşılaştırılamaz.
 (`TIDLExecutionProvider`), karar başına ~30 ms, 7 dakikada 0 xrun (ses kaybı yok). Gerçek DJI Mini 5 Pro uçuşu
 hemen algılandı (p 0,99–1,00). Fan ve saç kurutma makinesinde alarm yoktu; telefondan çalınan drone sesine tepki
 zayıftı. **Ancak gerçekten sessiz bir odada ilk 60 saniyede zamanın ~%80'inde yanlış alarm** görüldü. Aynı gün aynı
-odada üç cihazla (DJI, iPhone, Lark; Lark dizüstü bilgisayarda kaydedildi) alınan 17 dakikalık drone'suz kayıtta ise
+odada üç cihazla (DJI, iPhone, Lark; Lark kaydı kartta değil, ayrı bir cihazda alındı) alınan 17 dakikalık drone'suz kayıtta ise
 aynı model sessiz odada **hiç** alarm vermedi (üç cihazda %0), fan ve saç kurutmada verdi (aşağıdaki tablo). Yani
 kartta görülen sessiz oda alarmı bu kayıtlarla yeniden üretilemedi; olası neden kartın yakalama zinciri (Lark
 alıcısının kartta giriş seviyesi veya kart kaynaklı elektriksel gürültü; Lark kaydında yalnızca bu cihazda görülen
