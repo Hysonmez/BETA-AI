@@ -1,0 +1,78 @@
+# RESCUE-UGV | VLA ve Çoklu Sensör Füzyonu Tabanlı Otonom Arama Kurtarma Sistemi
+
+Bu paket, görsel ve dilsel girdilerden görev kararı üreten modelin kayıtlı örneklerdeki çıktılarını O1 üzerinde karşılaştırır.
+
+## Problem ve kullanım senaryosu
+
+Enkaz alanında iletişim kesildiğinde hedef kararlarını yerel olarak üretebilmek amaçlanır. Gazebo prototipinde hedef seçimi, navigasyon ve sensör doğrulaması ayrı aşamalardır. Bu paketin kapsamı VLA çıkarımıdır.
+
+## Donanım düzeneği
+
+T3 Gemstone O1 Obsidian, AM67A, ARM64, SDK 11_00_00. Kayıtlı girdilerle CPU testi yapıldı. Gazebo'daki RGB, termal ve derinlik kameraları sanaldır. Karttan canlı sensör girdisi bu testte doğrulanmadı.
+
+Kart testinde model, doğrudan sensör bağlantısı yerine yerel NPZ dosyasındaki girdileri kullandı. Bilgisayardaki Gazebo oturumu karttan bağımsız çalıştı.
+
+## Kurulum ve çalıştırma
+
+Referans ortam Ubuntu 22.04 tabanlı T3 Gemstone OS Minimal ve t3-gem-o1-edgeai 11.0 paketidir. NumPy ve ONNX Runtime kartın mevcut ortamından kullanılır. Depo kökünden çalıştırın.
+
+```bash
+python3 olcum/kontrol.py --takim monolit
+sudo python3 olcum/calistir.py --takim monolit
+```
+
+Geliştirme kontrolü için takım dizininde, NumPy ve ONNX Runtime bulunan Python ortamında çalıştırın.
+
+```bash
+export CIKTI_DIZINI="$(mktemp -d)"
+bash degerlendir.sh
+cat "$CIKTI_DIZINI/sonuc.json"
+```
+
+## Model
+
+- **Mimari ve biçim** — Masked Temporal VLA V2 initial, ONNX opset 17, 244.336 parametre. 13 girdi ve 6 çıktı.
+- **Model dosyaları** — `model/rescue_vla_masked_initial_v2.onnx` ve `model/EXPORT_REPORT.json`.
+- **Görev türü** — Eylem ve hedef seçimi. Model hareket komutu göndermez.
+- **Başarım metriği ve gerekçesi** — Referans çıktı uyumu, altı çıktısı da referansa uyan örneklerin oranıdır. Mantıksal değerlerde birebir eşleşme, kayan noktada mutlak ve göreli 0,0001 tolerans aranır. Metrik modelin aktarım tutarlılığını ölçer. Bağımsız görev doğruluğu ölçülmedi.
+- **Test verisi** — Model dışa aktarımında oluşturulmuş 10 kayıtlı senaryo. NPZ içinde her örneğin girdileri ve referans çıktıları ayrı tutulur. Yalnızca girdiler modele aktarılır. Eğitim verisiyle örtüşme denetimi belgelenmedi. Bu kayıtlar bağımsız etiketli saha testi olarak kullanılmadı.
+- **Eğitim verisi ve süreci** — Eğitim verisinin kaynağı, boyutu, etiketleme yöntemi, lisansı ve eğitim ayarları henüz belgelenmedi. Dışa aktarım raporunda maske dalı ve zamansal dizi eğitimi doğrulanmamıştır.
+- **Hızlandırıcıya derleme ve işlem dağılımı** — Bu sürümde TIDL derlemesi yoktur. ONNX oturumundaki tüm katmanlar CPU üzerinde çalışır.
+
+## Sonuçlar
+
+O1 kartında ayrı bir ön testte yalnızca yerel ağ döngüsü bulunan ortamda 10/10 referans eşleşmesi gözlendi. v4_current için 20 çıkarımda medyan 111,49 ms, p95 125,24 ms ve saniyede 8,82 çıkarım ölçüldü. Gazebo'daki 7/7 sonucu ayrı bir bilgisayar simülasyonuna aittir.
+
+### Değerlendirme betiğinin yerel kontrolü
+
+Tek ısınma çalıştırmasının ardından 10 farklı örnekte yalnızca model çıkarım süresi ölçüldü. Bu test ile kart ön testinin örnekleme yöntemleri farklıdır.
+
+| Ortam | Referans çıktı uyumu | Ortalama gecikme | p95 gecikme |
+|---|---:|---:|---:|
+| WSL, x86_64, ONNX Runtime 1.20.1, CPU | 10/10 | 5,74 ms | 7,93 ms |
+
+### O1 üzerinde resmî ölçüm
+
+`olcum/calistir.py` ile alınacak ölçüm bekleniyor.
+
+## Demo videosu
+
+YouTube bağlantısı bekleniyor.
+
+## Bu yarışmadaki katkı
+
+MONOLİT bu projeyi yalnızca T3 Gemstone Challenge Edge AI yarışması için geliştirdi. Takım, Gazebo ortamında hava ve kara sensörlerinin verilerini birleştirerek adayları belirledi, VLA ile hedef seçimini ve Türkçe komut arayüzünü sisteme ekledi. VLA modelini ayrıca O1 işlemcisinde ağdan izole bir ortamda sınadı.
+
+## Kullanılan yapay zekâ araçları
+
+ChatGPT, terminal hatalarını yorumlama, test ve değerlendirme betiklerini hazırlama ve dokümantasyon yazımında kullanıldı.
+
+## Takım ve lisans
+
+- **Takım** — MONOLİT (kaptan dahil 5 kişi)
+- **Takım Kaptanı** — [esrazaricc](https://github.com/esrazaricc)
+- **Üyeler** — [SahranurTuna](https://github.com/SahranurTuna), [Arzunur20](https://github.com/Arzunur20), [sevde-nr](https://github.com/sevde-nr)
+- **GitHub hesabı olmayan üye sayısı** — 1
+- **Danışman** — Var
+- **Lisans** — [Referans depo lisansı](LICENSE)
+- **Üçüncü taraf bileşenler** — [NumPy](https://github.com/numpy/numpy) (BSD-3-Clause), [ONNX Runtime](https://github.com/microsoft/onnxruntime) (MIT). Kart paketi, model ağırlıkları ve veri kaynaklarına ilişkin lisans bilgileri henüz doğrulanmadı.
