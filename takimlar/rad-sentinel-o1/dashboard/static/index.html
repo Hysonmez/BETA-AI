@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>RAD-SENTINEL O1 · Çevresel izleme</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="tune" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.4"/><circle cx="15" cy="17" r="2.4"/></symbol>
+  <symbol id="data" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></symbol>
+  <symbol id="chip" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></symbol>
+  <symbol id="display" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8m-4-3v3"/></symbol>
+  <symbol id="cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></symbol>
+  <symbol id="layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+  <symbol id="time" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="temp" viewBox="0 0 24 24"><path d="M9 14.4V5a3 3 0 0 1 6 0v9.4a4.7 4.7 0 1 1-6 0ZM12 11v7m6-12h2m-2 4h1"/><circle cx="12" cy="18" r="1"/></symbol>
+  <symbol id="drop" viewBox="0 0 24 24"><path d="M12 2C9 7 5 10.4 5 14a7 7 0 0 0 14 0c0-3.6-4-7-7-12ZM8.6 14.5a3.3 3.3 0 0 0 2.4 3"/></symbol>
+  <symbol id="gauge" viewBox="0 0 24 24"><path d="M4 19a10 10 0 1 1 16 0H4ZM6 10l1 1m5-5v2m6 2-1 1m-5 4 3-4"/><circle cx="12" cy="15" r="1.4"/></symbol>
+  <symbol id="activity" viewBox="0 0 24 24"><path d="M1 12h5l4-9 4 18 4-9h5"/></symbol>
+  <symbol id="log" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l14-8Z"/></symbol>
+  <symbol id="stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4m0-4v.2"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="filter-icon" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v5l-4 2v-7Z"/></symbol>
+</svg>
+<header>
+  <div class="wrap top">
+    <div class="brand">
+      <svg class="brandmark" viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M41 17V12L24 3 7 12v11c0 10 9 17 17 22 8-5 17-12 17-22" stroke-width="3"/>
+        <path d="M2 24h12l5-9 6 17 5-12 3 4h12" stroke-width="3"/>
+      </svg>
+      <div><h1>RAD-SENTINEL <em>O1</em></h1><p lang="en">Environmental Sensor Data Integrity</p></div>
+    </div>
+    <div class="actions">
+      <span class="live" id="live" role="status">Bağlanıyor</span>
+      <button id="settings"><svg><use href="#tune"/></svg>Simülasyon ayarları</button>
+      <button id="toggle" class="primary" disabled><svg><use href="#play"/></svg><span>Başlat</span></button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div id="error" class="error" role="alert" hidden></div>
+  <section class="strip panel" aria-label="Çalışma ortamı">
+    <div><svg><use href="#data"/></svg><div>Veri kaynağı<strong id="source">—</strong></div></div>
+    <div><svg><use href="#display"/></svg><div>Cihaz<strong id="device">—</strong></div></div>
+    <div><svg><use href="#chip"/></svg><div>Çıkarım sağlayıcısı<strong id="provider">—</strong></div></div>
+    <div><svg><use href="#cube"/></svg><div>Model<strong id="version">—</strong></div></div>
+    <div><svg><use href="#layers"/></svg><div>Ön işleme<strong id="prep">—</strong></div></div>
+    <div><svg><use href="#time"/></svg><div>Son veri · UTC<strong id="timestamp">—</strong></div></div>
+  </section>
+  <section aria-label="Çevresel sensörler">
+    <div class="section-head">
+      <div class="line"><h2>Çevresel sensörler</h2><span class="synthetic" id="origin" hidden>SYNTHETIC</span><span id="sensor"></span><span id="gaps" hidden></span></div>
+      <div class="segmented" aria-label="Gösterilecek gözlem sayısı" role="group">
+        <button data-range="30" aria-pressed="false" aria-label="Son 30 gözlem">30</button>
+        <button data-range="60" aria-pressed="true" aria-label="Son 60 gözlem">60</button>
+        <button data-range="120" aria-pressed="false" aria-label="Son 120 gözlem">120</button>
+      </div>
+    </div>
+    <div id="sensors" class="sensors"></div>
+  </section>
+  <template id="sensor-card">
+    <article class="panel sensor">
+      <div class="line"><span class="tile"><svg><use/></svg></span><h3></h3><span class="delta"></span></div>
+      <div class="reading"><strong></strong> <span></span></div>
+      <div class="plot"><canvas></canvas><output hidden></output></div>
+    </article>
+  </template>
+  <div class="analysis">
+    <section class="panel prediction">
+      <div class="panel-head">
+        <h2><svg><use href="#chip"/></svg>Yapay zekâ sınıflandırması</h2>
+        <span class="muted" id="model-tag"></span>
+      </div>
+      <div class="classification">
+        <div class="decision">
+          <div class="donut">
+            <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="53"/><circle id="arc" cx="60" cy="60" r="53" pathLength="100" stroke-dasharray="0 100"/></svg>
+            <div><strong id="score">—</strong>Softmax</div>
+          </div>
+          <span class="class-tag" id="prediction">Bekleniyor</span>
+        </div>
+        <div id="scores"></div>
+      </div>
+      <div class="meta"><span id="window">Pencere bekleniyor</span><span id="pred-time">Tahmin bekleniyor</span></div>
+    </section>
+    <section class="panel performance">
+      <div class="panel-head">
+        <h2><svg><use href="#activity"/></svg>Çıkarım performansı</h2>
+        <span class="muted" id="latency-count"></span>
+      </div>
+      <div class="timings">
+        <div>Son çıkarım<strong id="last_ms"></strong></div>
+        <div>Ortalama<strong id="mean_ms"></strong></div>
+        <div>P95 gecikme<strong id="p95_ms"></strong></div>
+        <div>Uçtan uca<strong id="end_to_end_ms"></strong></div>
+      </div>
+      <div class="latency"><canvas id="latency" aria-label="Ölçülen çıkarım gecikmeleri" title="En son tahminlerin çıkarım süreleri (ms)"></canvas></div>
+      <div class="stats">
+        <div>İşlenen pencere<strong id="windows_created">—</strong></div>
+        <div>Başarılı tahmin<strong id="successful_inferences">—</strong></div>
+        <div>Başarısız işlem<strong id="failed_operations">—</strong></div>
+      </div>
+    </section>
+  </div>
+  <section class="panel log">
+    <div class="panel-head">
+      <h2><svg><use href="#log"/></svg>Veri kalitesi olayları<span class="counter" id="event-count">0</span></h2>
+      <label class="filter"><svg><use href="#filter-icon"/></svg><select aria-label="Olayları sınıfa göre filtrele" id="filter"><option value="">Tüm sınıflar</option></select></label>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Tahmin zamanı (UTC)</th><th>Kaynak</th><th>Tahmin edilen sınıf</th><th>Softmax</th><th>İşlem durumu</th><th>Gecikme</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p id="empty">İlk tahmin için altı gözlem bekleniyor.</p>
+  </section>
+  <footer><svg><use href="#info"/></svg><div>Softmax skoru kalibre edilmiş bir güven olasılığı değildir. Sınıflar yalnızca kayıt bütünlüğünü gösterir. Birleşik hatalar gözden kaçabilir. <code>valid_record</code> fiziksel güvenlik anlamına gelmez.</div></footer>
+</main>
+<dialog id="dialog" aria-labelledby="dialog-title">
+  <form id="controls">
+    <div class="panel-head"><h2 id="dialog-title">Simülasyon ayarları</h2><button class="icon" type="button" id="cancel" aria-label="Kapat"><svg><use href="#close"/></svg></button></div>
+    <label>Veri kaynağı<select id="format"><option value="simulation">Sentetik simülatör</option><option value="csv">CSV tekrar oynatma</option><option value="json">JSON tekrar oynatma</option></select></label>
+    <label id="file-wrap" hidden>Sentetik simülatör dosyası<input type="file" id="file" accept=".csv,.json"><small>UTF-8 · JSON istek boyutu en fazla 2 MiB</small></label>
+    <div class="pair">
+      <label>Örnek aralığı (sn)<input type="number" id="interval" value="1" min="0.05" max="60" step="any" required></label>
+      <label>Kayıt sayısı<input type="number" id="count" value="3600" min="1" max="100000" required></label>
+    </div>
+    <div id="simulation">
+      <label>Seed<input type="number" id="seed" value="42" min="0" max="4294967295" required></label>
+      <div class="pair">
+        <label>Kayıt hatası<select id="fault">
+          <option value="">Hata ekleme</option><option value="missing">Eksik kayıt</option>
+          <option value="duplicate">Tekrarlı kayıt</option><option value="wrong_type">Hatalı veri tipi</option>
+          <option value="timestamp">Tutarsız zaman</option>
+        </select></label>
+        <label id="fault-position" hidden>Özgün sıra no.<input id="fault-at" type="number" min="1" value="7"></label>
+      </div>
+    </div>
+    <p id="hint"></p>
+    <p role="alert" class="error" id="form-error" hidden></p>
+    <button class="primary" id="apply"><svg><use href="#play"/></svg>Yeni akış başlat</button>
+  </form>
+</dialog>
+</body>
+</html>

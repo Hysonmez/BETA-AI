@@ -1,0 +1,1 @@
+"""Cihaza hazırlık araçları."""

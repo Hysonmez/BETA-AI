@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RAD-SENTINEL O1 değerlendirme çıktısı",
+  "description": "olcum/calistir.py içindeki sonucu_dogrula işlevine göre hazırlanmış yerel şema. Sayılar sonlu olmalıdır.",
+  "type": "object",
+  "required": ["metrik_adi", "metrik_degeri"],
+  "properties": {
+    "metrik_adi": {"type": "string", "pattern": "\\S"},
+    "metrik_degeri": {"type": "number"},
+    "fps": {"type": ["number", "null"]},
+    "gecikme_ort_ms": {"type": ["number", "null"]},
+    "gecikme_p95_ms": {"type": ["number", "null"]},
+    "ornek_sayisi": {"type": ["number", "null"]},
+    "ek_metrikler": {
+      "type": ["object", "null"],
+      "additionalProperties": {"type": "number"}
+    }
+  }
+}

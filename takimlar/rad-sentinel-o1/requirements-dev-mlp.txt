@@ -1,0 +1,8 @@
+# PC üzerinde MLP geliştirme ve tüm testler. Sürümler eğitim dosyasından gelir.
+-r requirements-dev.txt
+-c requirements-training.txt
+numpy
+scipy
+scikit-learn
+threadpoolctl
+torch

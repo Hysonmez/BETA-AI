@@ -1,0 +1,106 @@
+{
+  "model_name": "rad_sentinel",
+  "model_version": "1.0.0",
+  "framework": "PyTorch",
+  "framework_version": "2.6.0",
+  "format": "ONNX",
+  "opset": 17,
+  "ir_version": 8,
+  "input_name": "features",
+  "input_shape": [
+    1,
+    66
+  ],
+  "input_dtype": "float32",
+  "output_name": "logits",
+  "output_shape": [
+    1,
+    5
+  ],
+  "output_dtype": "float32",
+  "output_kind": "logits",
+  "class_labels": [
+    "valid_record",
+    "missing_record",
+    "duplicate_record",
+    "invalid_format",
+    "timestamp_inconsistent"
+  ],
+  "feature_order": [
+    "has_previous",
+    "sequence_delta",
+    "elapsed_seconds",
+    "temperature_numeric",
+    "temperature_c",
+    "temperature_delta_available",
+    "temperature_delta_c",
+    "humidity_pct",
+    "humidity_delta_pct",
+    "pressure_hpa",
+    "pressure_delta_hpa"
+  ],
+  "window_shape": [
+    6,
+    11
+  ],
+  "flatten_order": "C",
+  "preprocessing_version": "1.0.0",
+  "preprocessing_sha256": "3d9b72e90c3ffcd49ae40cf3eb5a8a85a339786bde8894b75817645187e6d3a6",
+  "dataset_version": 1,
+  "data_origin": "synthetic",
+  "parameter_count": 2757,
+  "operators": [
+    "Gemm",
+    "Relu",
+    "Gemm",
+    "Relu",
+    "Gemm"
+  ],
+  "operator_counts": {
+    "Gemm": 3,
+    "Relu": 2
+  },
+  "gemm": [
+    {
+      "transA": 0,
+      "transB": 1,
+      "alpha": 1.0,
+      "beta": 1.0,
+      "weight_shape": [
+        32,
+        66
+      ],
+      "bias_shape": [
+        32
+      ]
+    },
+    {
+      "transA": 0,
+      "transB": 1,
+      "alpha": 1.0,
+      "beta": 1.0,
+      "weight_shape": [
+        16,
+        32
+      ],
+      "bias_shape": [
+        16
+      ]
+    },
+    {
+      "transA": 0,
+      "transB": 1,
+      "alpha": 1.0,
+      "beta": 1.0,
+      "weight_shape": [
+        5,
+        16
+      ],
+      "bias_shape": [
+        5
+      ]
+    }
+  ],
+  "model_size_bytes": 13415,
+  "sha256": "9c8bbb53280873aef5fedd8d5fa88dd637e349f76f14a228cf1791e1fa6a8f9e"
+}

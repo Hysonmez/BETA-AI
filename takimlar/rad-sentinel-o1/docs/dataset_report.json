@@ -1,0 +1,366 @@
+{
+  "version": 1,
+  "data_origin": "synthetic",
+  "physical_validation": false,
+  "seed": 20261220,
+  "window_length": 6,
+  "source_stride": 7,
+  "feature_names": [
+    "has_previous",
+    "sequence_delta",
+    "elapsed_seconds",
+    "temperature_numeric",
+    "temperature_c",
+    "temperature_delta_available",
+    "temperature_delta_c",
+    "humidity_pct",
+    "humidity_delta_pct",
+    "pressure_hpa",
+    "pressure_delta_hpa"
+  ],
+  "class_order": [
+    "valid_record",
+    "missing_record",
+    "duplicate_record",
+    "invalid_format",
+    "timestamp_inconsistent"
+  ],
+  "splits": {
+    "train": {
+      "examples": 1600,
+      "class_counts": {
+        "valid_record": 320,
+        "missing_record": 320,
+        "duplicate_record": 320,
+        "invalid_format": 320,
+        "timestamp_inconsistent": 320
+      },
+      "sessions": [
+        {
+          "id": "session_023",
+          "seed": 2026122023,
+          "start": "2026-01-24T00:00:00+00:00",
+          "first_example": 1151,
+          "examples": 50
+        },
+        {
+          "id": "session_001",
+          "seed": 2026122001,
+          "start": "2026-01-02T00:00:00+00:00",
+          "first_example": 51,
+          "examples": 50
+        },
+        {
+          "id": "session_024",
+          "seed": 2026122024,
+          "start": "2026-01-25T00:00:00+00:00",
+          "first_example": 1201,
+          "examples": 50
+        },
+        {
+          "id": "session_014",
+          "seed": 2026122014,
+          "start": "2026-01-15T00:00:00+00:00",
+          "first_example": 701,
+          "examples": 50
+        },
+        {
+          "id": "session_018",
+          "seed": 2026122018,
+          "start": "2026-01-19T00:00:00+00:00",
+          "first_example": 901,
+          "examples": 50
+        },
+        {
+          "id": "session_008",
+          "seed": 2026122008,
+          "start": "2026-01-09T00:00:00+00:00",
+          "first_example": 401,
+          "examples": 50
+        },
+        {
+          "id": "session_036",
+          "seed": 2026122036,
+          "start": "2026-02-06T00:00:00+00:00",
+          "first_example": 1801,
+          "examples": 50
+        },
+        {
+          "id": "session_035",
+          "seed": 2026122035,
+          "start": "2026-02-05T00:00:00+00:00",
+          "first_example": 1751,
+          "examples": 50
+        },
+        {
+          "id": "session_007",
+          "seed": 2026122007,
+          "start": "2026-01-08T00:00:00+00:00",
+          "first_example": 351,
+          "examples": 50
+        },
+        {
+          "id": "session_015",
+          "seed": 2026122015,
+          "start": "2026-01-16T00:00:00+00:00",
+          "first_example": 751,
+          "examples": 50
+        },
+        {
+          "id": "session_025",
+          "seed": 2026122025,
+          "start": "2026-01-26T00:00:00+00:00",
+          "first_example": 1251,
+          "examples": 50
+        },
+        {
+          "id": "session_011",
+          "seed": 2026122011,
+          "start": "2026-01-12T00:00:00+00:00",
+          "first_example": 551,
+          "examples": 50
+        },
+        {
+          "id": "session_030",
+          "seed": 2026122030,
+          "start": "2026-01-31T00:00:00+00:00",
+          "first_example": 1501,
+          "examples": 50
+        },
+        {
+          "id": "session_022",
+          "seed": 2026122022,
+          "start": "2026-01-23T00:00:00+00:00",
+          "first_example": 1101,
+          "examples": 50
+        },
+        {
+          "id": "session_017",
+          "seed": 2026122017,
+          "start": "2026-01-18T00:00:00+00:00",
+          "first_example": 851,
+          "examples": 50
+        },
+        {
+          "id": "session_034",
+          "seed": 2026122034,
+          "start": "2026-02-04T00:00:00+00:00",
+          "first_example": 1701,
+          "examples": 50
+        },
+        {
+          "id": "session_003",
+          "seed": 2026122003,
+          "start": "2026-01-04T00:00:00+00:00",
+          "first_example": 151,
+          "examples": 50
+        },
+        {
+          "id": "session_006",
+          "seed": 2026122006,
+          "start": "2026-01-07T00:00:00+00:00",
+          "first_example": 301,
+          "examples": 50
+        },
+        {
+          "id": "session_019",
+          "seed": 2026122019,
+          "start": "2026-01-20T00:00:00+00:00",
+          "first_example": 951,
+          "examples": 50
+        },
+        {
+          "id": "session_002",
+          "seed": 2026122002,
+          "start": "2026-01-03T00:00:00+00:00",
+          "first_example": 101,
+          "examples": 50
+        },
+        {
+          "id": "session_032",
+          "seed": 2026122032,
+          "start": "2026-02-02T00:00:00+00:00",
+          "first_example": 1601,
+          "examples": 50
+        },
+        {
+          "id": "session_027",
+          "seed": 2026122027,
+          "start": "2026-01-28T00:00:00+00:00",
+          "first_example": 1351,
+          "examples": 50
+        },
+        {
+          "id": "session_020",
+          "seed": 2026122020,
+          "start": "2026-01-21T00:00:00+00:00",
+          "first_example": 1001,
+          "examples": 50
+        },
+        {
+          "id": "session_004",
+          "seed": 2026122004,
+          "start": "2026-01-05T00:00:00+00:00",
+          "first_example": 201,
+          "examples": 50
+        },
+        {
+          "id": "session_039",
+          "seed": 2026122039,
+          "start": "2026-02-09T00:00:00+00:00",
+          "first_example": 1951,
+          "examples": 50
+        },
+        {
+          "id": "session_012",
+          "seed": 2026122012,
+          "start": "2026-01-13T00:00:00+00:00",
+          "first_example": 601,
+          "examples": 50
+        },
+        {
+          "id": "session_031",
+          "seed": 2026122031,
+          "start": "2026-02-01T00:00:00+00:00",
+          "first_example": 1551,
+          "examples": 50
+        },
+        {
+          "id": "session_013",
+          "seed": 2026122013,
+          "start": "2026-01-14T00:00:00+00:00",
+          "first_example": 651,
+          "examples": 50
+        },
+        {
+          "id": "session_033",
+          "seed": 2026122033,
+          "start": "2026-02-03T00:00:00+00:00",
+          "first_example": 1651,
+          "examples": 50
+        },
+        {
+          "id": "session_037",
+          "seed": 2026122037,
+          "start": "2026-02-07T00:00:00+00:00",
+          "first_example": 1851,
+          "examples": 50
+        },
+        {
+          "id": "session_016",
+          "seed": 2026122016,
+          "start": "2026-01-17T00:00:00+00:00",
+          "first_example": 801,
+          "examples": 50
+        },
+        {
+          "id": "session_000",
+          "seed": 2026122000,
+          "start": "2026-01-01T00:00:00+00:00",
+          "first_example": 1,
+          "examples": 50
+        }
+      ]
+    },
+    "validation": {
+      "examples": 200,
+      "class_counts": {
+        "valid_record": 40,
+        "missing_record": 40,
+        "duplicate_record": 40,
+        "invalid_format": 40,
+        "timestamp_inconsistent": 40
+      },
+      "sessions": [
+        {
+          "id": "session_009",
+          "seed": 2026122009,
+          "start": "2026-01-10T00:00:00+00:00",
+          "first_example": 451,
+          "examples": 50
+        },
+        {
+          "id": "session_021",
+          "seed": 2026122021,
+          "start": "2026-01-22T00:00:00+00:00",
+          "first_example": 1051,
+          "examples": 50
+        },
+        {
+          "id": "session_029",
+          "seed": 2026122029,
+          "start": "2026-01-30T00:00:00+00:00",
+          "first_example": 1451,
+          "examples": 50
+        },
+        {
+          "id": "session_026",
+          "seed": 2026122026,
+          "start": "2026-01-27T00:00:00+00:00",
+          "first_example": 1301,
+          "examples": 50
+        }
+      ]
+    },
+    "test": {
+      "examples": 200,
+      "class_counts": {
+        "valid_record": 40,
+        "missing_record": 40,
+        "duplicate_record": 40,
+        "invalid_format": 40,
+        "timestamp_inconsistent": 40
+      },
+      "sessions": [
+        {
+          "id": "session_028",
+          "seed": 2026122028,
+          "start": "2026-01-29T00:00:00+00:00",
+          "first_example": 1401,
+          "examples": 50
+        },
+        {
+          "id": "session_038",
+          "seed": 2026122038,
+          "start": "2026-02-08T00:00:00+00:00",
+          "first_example": 1901,
+          "examples": 50
+        },
+        {
+          "id": "session_005",
+          "seed": 2026122005,
+          "start": "2026-01-06T00:00:00+00:00",
+          "first_example": 251,
+          "examples": 50
+        },
+        {
+          "id": "session_010",
+          "seed": 2026122010,
+          "start": "2026-01-11T00:00:00+00:00",
+          "first_example": 501,
+          "examples": 50
+        }
+      ]
+    }
+  },
+  "overlap": {
+    "train_validation": {
+      "sessions": 0,
+      "seeds": 0,
+      "measurements": 0,
+      "inputs": 0
+    },
+    "train_test": {
+      "sessions": 0,
+      "seeds": 0,
+      "measurements": 0,
+      "inputs": 0
+    },
+    "validation_test": {
+      "sessions": 0,
+      "seeds": 0,
+      "measurements": 0,
+      "inputs": 0
+    }
+  }
+}

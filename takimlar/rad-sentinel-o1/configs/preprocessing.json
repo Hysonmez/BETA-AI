@@ -1,0 +1,76 @@
+{
+  "preprocessing_version": "1.0.0",
+  "training_dataset_version": 1,
+  "data_origin": "synthetic",
+  "fit_split": "train",
+  "training_seed": 20261220,
+  "training_windows": 1600,
+  "input_shape": [
+    6,
+    11
+  ],
+  "dtype": "float64",
+  "feature_names": [
+    "has_previous",
+    "sequence_delta",
+    "elapsed_seconds",
+    "temperature_numeric",
+    "temperature_c",
+    "temperature_delta_available",
+    "temperature_delta_c",
+    "humidity_pct",
+    "humidity_delta_pct",
+    "pressure_hpa",
+    "pressure_delta_hpa"
+  ],
+  "transformations": {
+    "identity": [
+      "has_previous",
+      "sequence_delta",
+      "elapsed_seconds",
+      "temperature_numeric",
+      "temperature_delta_available"
+    ],
+    "ddof": 0,
+    "masked_fill": 0.0,
+    "constant_scale": 1.0,
+    "zscore": {
+      "temperature_c": {
+        "mask": "temperature_numeric",
+        "mean": 21.612103448275864,
+        "scale": 2.8365758661581517,
+        "count": 9280
+      },
+      "temperature_delta_c": {
+        "mask": "temperature_delta_available",
+        "mean": -0.0014375000000000056,
+        "scale": 0.08744764835286116,
+        "count": 7360
+      },
+      "humidity_pct": {
+        "mask": null,
+        "mean": 51.026470833333335,
+        "scale": 8.171513870808516,
+        "count": 9600
+      },
+      "humidity_delta_pct": {
+        "mask": "has_previous",
+        "mean": 0.0012174999999999968,
+        "scale": 0.23132162176015889,
+        "count": 8000
+      },
+      "pressure_hpa": {
+        "mask": null,
+        "mean": 1011.8795875,
+        "scale": 8.754285966780905,
+        "count": 9600
+      },
+      "pressure_delta_hpa": {
+        "mask": "has_previous",
+        "mean": 0.0009137499999995242,
+        "scale": 0.04651776607853673,
+        "count": 8000
+      }
+    }
+  }
+}

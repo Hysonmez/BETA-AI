@@ -1,0 +1,288 @@
+{
+  "stage": 12,
+  "date": "2026-12-20",
+  "scope": "Yalnızca PC üzerinde geçici sentetik entegrasyon örnekleri. Bağımsız jüri testi çalıştırılmadı.",
+  "independent_test_evaluated": false,
+  "windows_amd64": {
+    "scope": "temporary_synthetic_fixture",
+    "seed": 91234000,
+    "sonuc.json": {
+      "metrik_adi": "macro_f1",
+      "metrik_degeri": 1,
+      "fps": 261.08760742449607,
+      "gecikme_ort_ms": 0.177908,
+      "gecikme_p95_ms": 0.2889599999999999,
+      "ornek_sayisi": 25,
+      "ek_metrikler": {
+        "accuracy": 1,
+        "macro_precision": 1,
+        "macro_recall": 1
+      }
+    },
+    "evaluation_details.json": {
+      "data_origin": "synthetic",
+      "model": {
+        "status": "ok",
+        "model_version": "1.0.0",
+        "sha256": "9c8bbb53280873aef5fedd8d5fa88dd637e349f76f14a228cf1791e1fa6a8f9e",
+        "preprocessing_version": "1.0.0",
+        "execution_provider": "CPUExecutionProvider",
+        "class_labels": [
+          "valid_record",
+          "missing_record",
+          "duplicate_record",
+          "invalid_format",
+          "timestamp_inconsistent"
+        ],
+        "input_shape": [
+          1,
+          66
+        ],
+        "output_shape": [
+          1,
+          5
+        ],
+        "dtype": "float32"
+      },
+      "environment": {
+        "os": "Windows",
+        "machine": "AMD64",
+        "python": "3.10.19",
+        "numpy": "1.26.4",
+        "onnxruntime": "1.20.1"
+      },
+      "metrics": {
+        "accuracy": 1,
+        "macro_f1": 1,
+        "macro_precision": 1,
+        "macro_recall": 1,
+        "per_class_precision": {
+          "valid_record": 1,
+          "missing_record": 1,
+          "duplicate_record": 1,
+          "invalid_format": 1,
+          "timestamp_inconsistent": 1
+        },
+        "per_class_recall": {
+          "valid_record": 1,
+          "missing_record": 1,
+          "duplicate_record": 1,
+          "invalid_format": 1,
+          "timestamp_inconsistent": 1
+        },
+        "per_class_f1": {
+          "valid_record": 1,
+          "missing_record": 1,
+          "duplicate_record": 1,
+          "invalid_format": 1,
+          "timestamp_inconsistent": 1
+        },
+        "confusion_matrix": [
+          [
+            5,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            5,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            5,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            5,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            5
+          ]
+        ],
+        "support": {
+          "valid_record": 5,
+          "missing_record": 5,
+          "duplicate_record": 5,
+          "invalid_format": 5,
+          "timestamp_inconsistent": 5
+        },
+        "total_samples": 25,
+        "evaluated_samples": 25,
+        "failed_samples": 0
+      },
+      "performance": {
+        "inference_ms": {
+          "mean": 0.177908,
+          "median": 0.125,
+          "p95": 0.2889599999999999,
+          "p99": 0.8627519999999986
+        },
+        "end_to_end_ms": {
+          "mean": 3.8257760000000003,
+          "median": 3.1395,
+          "p95": 5.816339999999999,
+          "p99": 5.889652
+        },
+        "sample_loop_seconds": 0.0957533,
+        "windows_per_second": 261.08760742449607,
+        "evaluation_seconds": 0.1037812
+      }
+    }
+  },
+  "wsl_ubuntu_24_04_x86_64": {
+    "scope": "temporary_synthetic_fixture",
+    "seed": 91234000,
+    "sonuc.json": {
+      "metrik_adi": "macro_f1",
+      "metrik_degeri": 1,
+      "fps": 189.61522467056687,
+      "gecikme_ort_ms": 0.27874764,
+      "gecikme_p95_ms": 0.4383989999999993,
+      "ornek_sayisi": 25,
+      "ek_metrikler": {
+        "accuracy": 1,
+        "macro_precision": 1,
+        "macro_recall": 1
+      }
+    },
+    "evaluation_details.json": {
+      "data_origin": "synthetic",
+      "model": {
+        "status": "ok",
+        "model_version": "1.0.0",
+        "sha256": "9c8bbb53280873aef5fedd8d5fa88dd637e349f76f14a228cf1791e1fa6a8f9e",
+        "preprocessing_version": "1.0.0",
+        "execution_provider": "CPUExecutionProvider",
+        "class_labels": [
+          "valid_record",
+          "missing_record",
+          "duplicate_record",
+          "invalid_format",
+          "timestamp_inconsistent"
+        ],
+        "input_shape": [
+          1,
+          66
+        ],
+        "output_shape": [
+          1,
+          5
+        ],
+        "dtype": "float32"
+      },
+      "environment": {
+        "os": "Linux",
+        "machine": "x86_64",
+        "python": "3.12.3",
+        "numpy": "1.26.4",
+        "onnxruntime": "1.20.1"
+      },
+      "metrics": {
+        "accuracy": 1,
+        "macro_f1": 1,
+        "macro_precision": 1,
+        "macro_recall": 1,
+        "per_class_precision": {
+          "valid_record": 1,
+          "missing_record": 1,
+          "duplicate_record": 1,
+          "invalid_format": 1,
+          "timestamp_inconsistent": 1
+        },
+        "per_class_recall": {
+          "valid_record": 1,
+          "missing_record": 1,
+          "duplicate_record": 1,
+          "invalid_format": 1,
+          "timestamp_inconsistent": 1
+        },
+        "per_class_f1": {
+          "valid_record": 1,
+          "missing_record": 1,
+          "duplicate_record": 1,
+          "invalid_format": 1,
+          "timestamp_inconsistent": 1
+        },
+        "confusion_matrix": [
+          [
+            5,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            5,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            5,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            5,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            5
+          ]
+        ],
+        "support": {
+          "valid_record": 5,
+          "missing_record": 5,
+          "duplicate_record": 5,
+          "invalid_format": 5,
+          "timestamp_inconsistent": 5
+        },
+        "total_samples": 25,
+        "evaluated_samples": 25,
+        "failed_samples": 0
+      },
+      "performance": {
+        "inference_ms": {
+          "mean": 0.27874764,
+          "median": 0.104502,
+          "p95": 0.4383989999999993,
+          "p99": 3.185037199999993
+        },
+        "end_to_end_ms": {
+          "mean": 5.269549120000001,
+          "median": 4.986675,
+          "p95": 7.5697163999999955,
+          "p99": 11.07924423999999
+        },
+        "sample_loop_seconds": 0.131845953,
+        "windows_per_second": 189.61522467056687,
+        "evaluation_seconds": 0.226836223
+      }
+    }
+  }
+}

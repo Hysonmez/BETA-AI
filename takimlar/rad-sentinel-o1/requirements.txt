@@ -1,0 +1,4 @@
+# Bilgisayarda CPU ile çıkarım. ARM64 kartta SDK'nın ONNX Runtime ve NumPy
+# ortamını koru. TIDL sağlayıcısını standart PyPI paketiyle değiştirme.
+numpy==1.26.4 ; platform_machine == "x86_64" or platform_machine == "AMD64"
+onnxruntime==1.20.1 ; platform_machine == "x86_64" or platform_machine == "AMD64"

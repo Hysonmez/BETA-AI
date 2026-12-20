@@ -1,0 +1,5 @@
+valid_record
+missing_record
+duplicate_record
+invalid_format
+timestamp_inconsistent

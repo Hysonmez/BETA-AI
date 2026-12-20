@@ -1,0 +1,319 @@
+{
+  "generated_at": "2026-12-20T01:24:21+03:00",
+  "data_origin": "synthetic",
+  "physical_validation": false,
+  "dataset_version": 1,
+  "dataset_seed": 20261220,
+  "preprocessing_version": "1.0.0",
+  "preprocessing_sha256": "3d9b72e90c3ffcd49ae40cf3eb5a8a85a339786bde8894b75817645187e6d3a6",
+  "feature_names": [
+    "has_previous",
+    "sequence_delta",
+    "elapsed_seconds",
+    "temperature_numeric",
+    "temperature_c",
+    "temperature_delta_available",
+    "temperature_delta_c",
+    "humidity_pct",
+    "humidity_delta_pct",
+    "pressure_hpa",
+    "pressure_delta_hpa"
+  ],
+  "input_shape": [
+    6,
+    11
+  ],
+  "flatten_order": "C",
+  "input_width": 66,
+  "class_order": [
+    "valid_record",
+    "missing_record",
+    "duplicate_record",
+    "invalid_format",
+    "timestamp_inconsistent"
+  ],
+  "confusion_matrix_rows": "actual",
+  "zero_division": 0,
+  "training": {
+    "split": "train",
+    "windows": 1600,
+    "sessions": 32
+  },
+  "evaluation": {
+    "split": "validation",
+    "windows": 200,
+    "sessions": 4
+  },
+  "test_evaluated": false,
+  "environment": {
+    "device": "PC CPU",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "architecture": "AMD64",
+    "processor": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+    "python": "3.10.19",
+    "numpy": "1.26.4",
+    "scipy": "1.15.3",
+    "scikit_learn": "1.6.1",
+    "thread_limit": 1
+  },
+  "timing": {
+    "clock": "perf_counter_ns",
+    "training": "one fit call",
+    "inference": "predict only, preprocessed input",
+    "serialization": "pickle protocol 5, uncompressed"
+  },
+  "models": {
+    "rule_based": {
+      "learned": false,
+      "parameters": null,
+      "training_time_ms": null,
+      "model_size_bytes": null,
+      "inference": {
+        "batch_size": 1,
+        "warmup_calls": 10,
+        "repeats": 3,
+        "timed_calls": 600,
+        "mean_us": 12.981,
+        "median_us": 12.1,
+        "p95_us": 15.8
+      },
+      "metrics": {
+        "accuracy": 1.0,
+        "macro_f1": 1.0,
+        "macro_precision": 1.0,
+        "macro_recall": 1.0,
+        "per_class_f1": {
+          "valid_record": 1.0,
+          "missing_record": 1.0,
+          "duplicate_record": 1.0,
+          "invalid_format": 1.0,
+          "timestamp_inconsistent": 1.0
+        },
+        "confusion_matrix": [
+          [
+            40,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            40,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            40,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            40,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            40
+          ]
+        ],
+        "support": {
+          "valid_record": 40,
+          "missing_record": 40,
+          "duplicate_record": 40,
+          "invalid_format": 40,
+          "timestamp_inconsistent": 40
+        }
+      }
+    },
+    "logistic_regression": {
+      "learned": true,
+      "parameters": {
+        "C": 1.0,
+        "class_weight": null,
+        "dual": false,
+        "fit_intercept": true,
+        "intercept_scaling": 1,
+        "l1_ratio": null,
+        "max_iter": 2000,
+        "multi_class": "deprecated",
+        "n_jobs": null,
+        "penalty": "l2",
+        "random_state": null,
+        "solver": "lbfgs",
+        "tol": 1e-06,
+        "verbose": 0,
+        "warm_start": false
+      },
+      "training_time_ms": 111.3038,
+      "model_size_bytes": 3385,
+      "inference": {
+        "batch_size": 1,
+        "warmup_calls": 10,
+        "repeats": 3,
+        "timed_calls": 600,
+        "mean_us": 57.44266666666667,
+        "median_us": 52.8,
+        "p95_us": 67.205
+      },
+      "metrics": {
+        "accuracy": 1.0,
+        "macro_f1": 1.0,
+        "macro_precision": 1.0,
+        "macro_recall": 1.0,
+        "per_class_f1": {
+          "valid_record": 1.0,
+          "missing_record": 1.0,
+          "duplicate_record": 1.0,
+          "invalid_format": 1.0,
+          "timestamp_inconsistent": 1.0
+        },
+        "confusion_matrix": [
+          [
+            40,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            40,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            40,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            40,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            40
+          ]
+        ],
+        "support": {
+          "valid_record": 40,
+          "missing_record": 40,
+          "duplicate_record": 40,
+          "invalid_format": 40,
+          "timestamp_inconsistent": 40
+        }
+      }
+    },
+    "random_forest": {
+      "learned": true,
+      "parameters": {
+        "bootstrap": true,
+        "ccp_alpha": 0.0,
+        "class_weight": null,
+        "criterion": "gini",
+        "max_depth": null,
+        "max_features": "sqrt",
+        "max_leaf_nodes": null,
+        "max_samples": null,
+        "min_impurity_decrease": 0.0,
+        "min_samples_leaf": 1,
+        "min_samples_split": 2,
+        "min_weight_fraction_leaf": 0.0,
+        "monotonic_cst": null,
+        "n_estimators": 100,
+        "n_jobs": 1,
+        "oob_score": false,
+        "random_state": 42,
+        "verbose": 0,
+        "warm_start": false
+      },
+      "training_time_ms": 368.9058,
+      "model_size_bytes": 1928606,
+      "inference": {
+        "batch_size": 1,
+        "warmup_calls": 10,
+        "repeats": 3,
+        "timed_calls": 600,
+        "mean_us": 3262.8585,
+        "median_us": 2961.25,
+        "p95_us": 4861.119999999996
+      },
+      "metrics": {
+        "accuracy": 1.0,
+        "macro_f1": 1.0,
+        "macro_precision": 1.0,
+        "macro_recall": 1.0,
+        "per_class_f1": {
+          "valid_record": 1.0,
+          "missing_record": 1.0,
+          "duplicate_record": 1.0,
+          "invalid_format": 1.0,
+          "timestamp_inconsistent": 1.0
+        },
+        "confusion_matrix": [
+          [
+            40,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            40,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            40,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            40,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            40
+          ]
+        ],
+        "support": {
+          "valid_record": 40,
+          "missing_record": 40,
+          "duplicate_record": 40,
+          "invalid_format": 40,
+          "timestamp_inconsistent": 40
+        }
+      }
+    }
+  }
+}
