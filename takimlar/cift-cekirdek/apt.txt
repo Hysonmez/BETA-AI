@@ -1,8 +1,5 @@
 python3-tk=3.10.8-1~22.04
-python3-venv=3.10.6-1~22.04.1
 libportaudio2=19.6.0-1.1
-portaudio19-dev=19.6.0-1.1
 libasound2=1.2.6.1-1ubuntu1.4
-alsa-utils=1.2.6-1ubuntu1
 libsndfile1=1.0.31-2ubuntu0.4
 ffmpeg=7:4.4.1-3ubuntu5
