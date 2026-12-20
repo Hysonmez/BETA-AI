@@ -1,0 +1,6 @@
+{"profiller": {
+  "zybo": {"entegre": 4, "usb_a": 1, "ethernet": 1, "pin_header": 6, "buton": 8, "dc_jak": 1, "hdmi": 2, "ses_jaki": 3, "anahtar": 5, "usb_b": 0, "usb_c": 0, "usb_micro": 1, "sogutucu": 1, "jumper": 3},
+  "nucleo": {"entegre": 3, "usb_a": 0, "ethernet": 1, "pin_header": 5, "buton": 2, "dc_jak": 0, "hdmi": 0, "ses_jaki": 0, "anahtar": 0, "usb_b": 0, "usb_c": 0, "usb_micro": 2, "sogutucu": 0, "jumper": 4},
+  "o1": {"entegre": 9, "usb_a": 2, "ethernet": 1, "pin_header": 1, "buton": 0, "dc_jak": 0, "hdmi": 1, "ses_jaki": 0, "anahtar": 0, "usb_b": 0, "usb_c": 1, "usb_micro": 0, "sogutucu": 0, "jumper": 0},
+  "uno": {"entegre": 3, "usb_a": 0, "ethernet": 0, "pin_header": 5, "buton": 1, "dc_jak": 1, "hdmi": 0, "ses_jaki": 0, "anahtar": 0, "usb_b": 1, "usb_c": 0, "usb_micro": 0, "sogutucu": 0, "jumper": 0}
+}}

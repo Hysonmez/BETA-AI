@@ -1,0 +1,1 @@
+# No extra apt packages for evaluation. Live demo tools (v4l-utils, gstreamer) are checked by scripts/kart_ortam.sh.

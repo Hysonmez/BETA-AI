@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# Host quality gate. Usage: bash scripts/check fast|full   (from the repo root or the team folder)
+# fast (<2 min): ruff (src tests training scripts), compileall, unit tests, bash -n, LF,
+#                official kontrol.py (C01) when olcum/ is next to takimlar/.
+# full (<15 min): fast + pycocotools present + CPU evaluation of the real model if model/model.onnx exists.
+# Exit: 0 pass, 1 first failing step, 2 usage. Board-only tests are NOT run here (see docs/testler.md).
+set -euo pipefail
+MODE="${1:-}"
+case "$MODE" in fast|full) ;; *) echo "kullanım: bash scripts/check fast|full" >&2; exit 2 ;; esac
+T="$(cd "$(dirname "$0")/.." && pwd)"
+R="$(cd "$T/../.." && pwd)"
+export PYTHONDONTWRITEBYTECODE=1 RUFF_CACHE_DIR="${RUFF_CACHE_DIR:-/tmp/ruff-cache}"
+step() { echo "== $1"; }
+pass() { echo "PASS $1"; }
+die() { echo "FAIL $1" >&2; exit 1; }
+
+step ruff
+command -v ruff >/dev/null || die "ruff yok (training/requirements-audit.txt kur)"
+(cd "$T" && ruff check src tests training scripts) || die ruff
+pass ruff
+
+step compileall
+python3 -m compileall -q "$T/src" "$T/tests" "$T/training" "$T/scripts" >/dev/null || die compileall
+pass compileall
+
+step unittest
+(cd "$T" && PYTHONPATH=src:tests python3 -m unittest discover -s tests) || die unittest
+pass unittest
+
+step bash_n
+for f in "$T"/degerlendir.sh "$T"/kurulum.sh "$T"/scripts/check "$T"/scripts/*.sh; do bash -n "$f" || die "bash -n $f"; done
+pass bash_n
+
+step lf
+if grep -rlI $'\r' "$T" --exclude-dir=.git --exclude-dir=test-seti --exclude-dir=artifacts >/dev/null; then
+  grep -rlI $'\r' "$T" --exclude-dir=.git --exclude-dir=test-seti --exclude-dir=artifacts >&2; die crlf
+fi
+pass lf
+
+
+if [ -f "$R/olcum/kontrol.py" ]; then
+  step kontrol
+  (cd "$R" && python3 olcum/kontrol.py --takim devregoz) || die kontrol
+  pass kontrol
+else
+  echo "NOT_RUN kontrol (olcum/ yok: $R)"
+fi
+
+if [ "$MODE" = full ]; then
+  step pycocotools
+  python3 -c "import pycocotools" || die "pycocotools yok"
+  pass pycocotools
+  if [ -f "$T/model/model.onnx" ] && [ -d "$T/test-seti/goruntuler" ]; then
+    step cpu_eval
+    out="$(mktemp -d)"
+    PYTHONPATH="$T/src" python3 -m devregoz.evaluate --test-seti "$T/test-seti" \
+      --manifest "$T/model/manifest.json" --sonuc "$out/sonuc.json" --mod cpu || die "cpu_eval ($out)"
+    pass "cpu_eval ($out/sonuc.json)"
+  else
+    echo "NOT_RUN cpu_eval (model/model.onnx yok)"
+  fi
+fi
+echo "OK check $MODE"
