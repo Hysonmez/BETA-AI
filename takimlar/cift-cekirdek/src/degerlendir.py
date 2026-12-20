@@ -73,8 +73,8 @@ score = float(
 )
 
 result = {
-    "metrik": "F1",
-    "deger": score
+    "metrik_adi": "F1",
+    "metrik_degeri": score
 }
 
 output = Path(args.sonuc)
