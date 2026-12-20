@@ -1,0 +1,13 @@
+{
+  "esik": 0.7170975208282471,
+  "gun_disi_benzerlik_min_medyan": [
+    0.670794665813446,
+    0.9923202991485596
+  ],
+  "test_benzerlik_min_medyan": [
+    0.7139400243759155,
+    0.9318521618843079
+  ],
+  "test_reddedilen_orani": 0.0020833333333333333,
+  "kontrol_goruntuleri": {}
+}
