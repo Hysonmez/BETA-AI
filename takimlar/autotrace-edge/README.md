@@ -84,9 +84,9 @@ Parçalama küçük insanların görünürlüğünü artırır (1×1 → 3×2: 3
 
 ## Demo videosu
 
-**Bağlantı:** YOUTUBE_BAGLANTISI (liste dışı)
+**Bağlantı:** https://youtu.be/ycgkdcrYlyA (liste dışı)
 
-T3 uzak erişim kartında kesintisiz ve kurgusuz canlı çalışma çekimi. Ekranda aynı anda kartın rezervasyon sayfası (kart adı), kartta çalışan uygulamanın terminal çıktısı (`sağlayıcı: TIDL`, saniyelik FPS ve çıkarım süresi) ve tarayıcıda kartın yayınladığı tespit görüntüsü görünür. Kendi kartımız olmadığından T3 uzak erişim kartı kullanıldı. Kartlarda kamera bulunmadığından girdi olarak eğitimde ve testte kullanılmayan bir dron videosu (VisDrone2019-VID) verildi; video `--gercek-zaman` ile kamera gibi kendi hızında akar. Test seti görüntüleri videoda kullanılmadı, bu yüzden videodaki çalışma test setindeki sonuca avantaj sağlamaz.
+T3 uzak erişim kartında (o1-06) kesintisiz ve kurgusuz canlı çalışma çekimi; görüntüye yalnızca Türkçe açıklama altyazısı eklendi. Solda kartın terminali görünür: SSH ile o1-06 kartına bağlanma, kart kimliği (`T3 Gemstone O1 Obsidian`), modelin 271 düğümünün tamamının TIDL'e aktarıldığı satır, `sağlayıcı: TIDL` ve saniyelik FPS ile çıkarım süresi. Sağda tarayıcıda kartın SSH tüneliyle yayınladığı tespit görüntüsü ve canlı ölçümler (sağlayıcı, FPS, insan sayısı) yer alır. Kendi kartımız olmadığından T3 uzak erişim kartı kullanıldı. Kartlarda kamera, takımımızda dron bulunmadığından girdi olarak eğitimde ve testte kullanılmayan gerçek bir dron çekimi (VisDrone2019-VID val) verildi; video `--gercek-zaman` ile kamera gibi kendi hızında akar. Test seti görüntüleri videoda kullanılmadı, bu yüzden videodaki çalışma test setindeki sonuca avantaj sağlamaz.
 
 ## Bu yarışmadaki katkı
 
