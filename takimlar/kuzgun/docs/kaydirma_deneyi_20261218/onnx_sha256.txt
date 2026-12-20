@@ -1,0 +1,2 @@
+679ba312b625d589812b230ec3aa458e1da24612666305e5a11b45e0e99359e9  bulanik/sismonet.onnx
+bb20baa48b454e5eeec304e9f2f10e0bcbfb9cdc3e2099c3bd8f60735e334ad7  tutarlilik/sismonet.onnx

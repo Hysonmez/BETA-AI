@@ -1,0 +1,12 @@
+Cloning into 'challenge-01'...
+HEAD 17209db16e7743038e02893b350f6e9bfe8d8274
+0
+1 takım değerlendirilecek; çıktı: ~/son_deneme/challenge-01/sonuclar/20261220-113508
+[1/1] kuzgun ...
+      basarili: P dalgasi F1 (+-0.5 s) = 0.837838
+
+Özet:
+  kuzgun  basarili           P dalgasi F1 (+-0.5 s) = 0.837838
+
+Sonuçlar: ~/son_deneme/challenge-01/sonuclar/20261220-113508/ozet.csv
+CIKIS=0 SURE=94s

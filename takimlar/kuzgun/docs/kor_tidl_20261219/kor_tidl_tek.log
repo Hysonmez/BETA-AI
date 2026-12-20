@@ -1,0 +1,36 @@
+imu_C_20261218_085432.npz (kaydırma 0.00 s, canlı tohum None): 74.5 dk, 0 olay [] -> saatte 0.0 yanlış alarm (P maks olasılık medyan 0.0486, %99 0.3303; 80.2 s)
+imu_D_20261218_101738.npz (kaydırma 0.00 s, canlı tohum None): 87.5 dk, 1 olay [65.68] -> saatte 0.69 yanlış alarm (P maks olasılık medyan 0.0484, %99 0.3546; 94.3 s)
+imu_E_20261218_190110.npz (kaydırma 0.00 s, canlı tohum None): 89.5 dk, 0 olay [] -> saatte 0.0 yanlış alarm (P maks olasılık medyan 0.0429, %99 0.2226; 96.3 s)
+TOPLAM: 251.5 dk, 1 olay, saatte 0.24 yanlış alarm
+libtidl_onnxrt_EP loaded 0xaaaae17dd550 
+Final number of subgraphs created are : 1, - Offloaded Nodes - 39, Total Nodes - 39 
+APP: Init ... !!!
+ 74418.454942 s: MEM: Init ... !!!
+ 74418.455001 s: MEM: Initialized DMA HEAP (fd=5) !!!
+ 74418.455270 s: MEM: Init ... Done !!!
+ 74418.455288 s: IPC: Init ... !!!
+ 74418.463523 s: IPC: Init ... Done !!!
+REMOTE_SERVICE: Init ... !!!
+REMOTE_SERVICE: Init ... Done !!!
+ 74418.470982 s: GTC Frequency = 200 MHz
+APP: Init ... Done !!!
+ 74418.471215 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_ERROR
+ 74418.471223 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_WARNING
+ 74418.471227 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_INFO
+ 74418.473154 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-0 
+ 74418.473497 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-1 
+ 74418.473744 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-2 
+ 74418.473979 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-3 
+ 74418.473989 s:  VX_ZONE_INFO: [tivxInitLocal:202] Initialization Done !!!
+ 74418.474013 s:  VX_ZONE_INFO: Globally Disabled VX_ZONE_INFO
+APP: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... Done !!!
+ 74690.407007 s: IPC: Deinit ... !!!
+ 74690.407896 s: IPC: DeInit ... Done !!!
+ 74690.407921 s: MEM: Deinit ... !!!
+ 74690.407930 s: DDR_SHARED_MEM: Alloc's: 7 alloc's of 2249656 bytes 
+ 74690.407935 s: DDR_SHARED_MEM: Free's : 7 free's  of 2249656 bytes 
+ 74690.407939 s: DDR_SHARED_MEM: Open's : 0 allocs  of 0 bytes 
+ 74690.407954 s: MEM: Deinit ... Done !!!
+APP: Deinit ... Done !!!

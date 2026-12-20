@@ -1,0 +1,39 @@
+{
+  "aygit": "/dev/spidev0.3",
+  "spidev_listesi": [
+    "/dev/spidev0.0",
+    "/dev/spidev0.1",
+    "/dev/spidev0.2",
+    "/dev/spidev0.3"
+  ],
+  "root": true,
+  "who_am_i": "0xEA",
+  "anlik_ort_mg": [
+    -18.2,
+    66.8,
+    -1004.0
+  ],
+  "anlik_buyukluk_mg": 1006.4,
+  "yoklama_okuma_us": 9994.170999561902,
+  "fifo_ornek": 2040,
+  "fifo_olculen_odr_hz": 101.792,
+  "fifo_nominal_odr_hz": 102.273,
+  "fifo_tasma": 0,
+  "fifo_en_fazla_bayt": 36,
+  "fifo_ort_mg": [
+    -17.1,
+    66.0,
+    -1009.8
+  ],
+  "gurultu_rms_mg": [
+    0.965,
+    0.896,
+    0.887
+  ],
+  "gurultu_tepe_mg": [
+    3.63,
+    3.53,
+    3.13
+  ],
+  "ardisik_ayni_ornek_orani": 0.0
+}

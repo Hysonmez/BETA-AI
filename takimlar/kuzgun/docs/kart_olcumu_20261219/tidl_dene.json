@@ -1,0 +1,36 @@
+{
+  "ort_surum": "1.15.0",
+  "saglayicilar": [
+    "TIDLExecutionProvider",
+    "TIDLCompilationProvider",
+    "CPUExecutionProvider"
+  ],
+  "artifact_dosyalari": [
+    "allowedNode.txt",
+    "derleme_raporu.json",
+    "derleme_secenekleri.json",
+    "onnxrtMetaData.txt",
+    "subgraph_0_tidl_io_1.bin",
+    "subgraph_0_tidl_net.bin"
+  ],
+  "altgraf_sayisi": 1,
+  "cpu": {
+    "ort_ms": 19.729,
+    "p95_ms": 20.664,
+    "en_az_ms": 19.058
+  },
+  "tidl_etkin": [
+    "TIDLExecutionProvider",
+    "CPUExecutionProvider"
+  ],
+  "tidl": {
+    "ort_ms": 2.045,
+    "p95_ms": 2.231,
+    "en_az_ms": 1.936,
+    "c7x_islem_ort_ms": 1.371,
+    "ti_altgraf": 1
+  },
+  "olasilik_farki_maks": 0.05121,
+  "logit_farki_maks": 1.59485,
+  "hizlanma_kat": 9.65
+}

@@ -1,0 +1,12 @@
+{
+  "tidl_tools_path": "/workspace/edgeai-tidl-tools/tools/AM67A/tidl_tools",
+  "artifacts_folder": "/workspace/s12/artifacts_t16",
+  "tensor_bits": 16,
+  "debug_level": 1,
+  "accuracy_level": 1,
+  "advanced_options:calibration_frames": 50,
+  "advanced_options:calibration_iterations": 5,
+  "advanced_options:quantization_scale_type": 0,
+  "advanced_options:add_data_convert_ops": 3,
+  "advanced_options:temp_buffer_dir": "/tmp/kuzgun_tidl"
+}

@@ -1,0 +1,39 @@
+# o1-10, Minimal imaj, 19.12.2026 (UTC saatleri)
+kurulum_basla_utc: Sat Dec 19 06:47:02 UTC 2026
+kurulum_komutu: sudo apt-get install -y t3-gem-o1-edgeai (konu 1088: sudo apt install t3-gem-o1-edgeai)
+The following packages will be upgraded:
+16 upgraded, 388 newly installed, 0 to remove and 202 not upgraded.
+A reboot is required to replace the running dbus-daemon.
+Please reboot the system when convenient.
+
+## os
+PRETTY_NAME="Ubuntu 22.04.5 LTS"
+6.12.24-ti
+Python 3.10.12
+
+## paketler
+arm-tidl-j722s 11.0.0-2~ubuntu22.04
+libti-vision-apps-j722s 11.0.0-ubuntu.22.04
+python3-numpy 1:1.21.5-1ubuntu22.04.1
+t3-edgeai-firmware 11.0.1
+t3-gem-o1-edgeai 11.0-3~ubuntu22.04
+t3-onnxruntime 1.15.0-3~ubuntu22.04
+ti-rpmsg-char 0.6.7-2~ubuntu22.04
+numpy 1.26.4 onnxruntime 1.15.0 ['TIDLExecutionProvider', 'TIDLCompilationProvider', 'CPUExecutionProvider']
+
+## C7x
+remoteproc0 7e000000.dsp running
+remoteproc1 7e200000.dsp running
+j722s-c71_0-fw -> /usr/lib/firmware/vision_apps_eaik/vx_app_rtos_linux_c7x_1.out
+sha256 2472e5a3aec826829fc007e714736cd95f3dce033892f7d82863d6874b5ba694 (kurulumdan önce ve sonra aynı)
+sürüm dizgisi: 11_00_00_06 
+dpkg -S /lib/firmware/vision_apps_eaik/vx_app_rtos_linux_c7x_1.out: diversion by t3-edgeai-firmware (11.0.1); paketin kurduğu dosyanın SHA-256 değeri imajdakiyle aynı
+
+## uEnv.txt overlays (yalnız okundu)
+overlays=k3-am67a-t3-gem-o1-i2c1-400000.dtbo k3-am67a-t3-gem-o1-pwm-ecap0-gpio12.dtbo k3-am67a-t3-gem-o1-pwm-epwm1-gpio13.dtbo k3-am67a-t3-gem-o1-spidev0-2cs.dtbo k3-am67a-t3-gem-o1-edgeai-apps.dtbo
+
+## IMU
+/dev/spidev0.0
+/dev/spidev0.1
+/dev/spidev0.2
+/dev/spidev0.3

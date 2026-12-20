@@ -1,0 +1,13 @@
+{
+  "onnx_dugum": 39,
+  "allowedNode_satir": 41,
+  "allowedNode_ilk_satir": "1",
+  "altgraf_dosyalari": [
+    "subgraph_0_tidl_net.bin"
+  ],
+  "altgraf_sayisi": 1,
+  "tidl_cpu_logit_farki_maks": 0.6432161331176758,
+  "tidl_cpu_olasilik_farki_maks": 0.04704529047012329,
+  "bit": 16,
+  "runtimes_svg": "/workspace/challenge-01/takimlar/kuzgun/docs/tidl_runtimes.svg"
+}

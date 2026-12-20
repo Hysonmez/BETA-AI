@@ -1,0 +1,57 @@
+{
+ "kayit": "imu_A_20261217_224914.npz",
+ "bolum": "0.8:1",
+ "aralik_s": 2.0,
+ "kaydirma_ornek": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7
+ ],
+ "esik": 0.5,
+ "modeller": [
+  {
+   "model": "sismonet.onnx",
+   "pencere": 240,
+   "fark_medyan": 0.0185,
+   "fark_p90": 0.08054,
+   "fark_maks": 0.13019,
+   "esigi_bir_kaydirmada_asan": 0,
+   "esigi_tum_kaydirmalarda_asan": 0,
+   "p_maks_medyan": 0.04248,
+   "ad": "model 2 (repoda)",
+   "onnx_sha256": "cbb5019dae688f9e22d9f185cce54a03e63b15a52c4b8bb877ecdcd52ac37f10"
+  },
+  {
+   "model": "sismonet.onnx",
+   "pencere": 240,
+   "fark_medyan": 0.01393,
+   "fark_p90": 0.04174,
+   "fark_maks": 0.04621,
+   "esigi_bir_kaydirmada_asan": 0,
+   "esigi_tum_kaydirmalarda_asan": 0,
+   "p_maks_medyan": 0.03628,
+   "fark_medyan_azalma": 0.247,
+   "ad": "aday 1: bulanik (blur-pool)",
+   "onnx_sha256": "679ba312b625d589812b230ec3aa458e1da24612666305e5a11b45e0e99359e9"
+  },
+  {
+   "model": "sismonet.onnx",
+   "pencere": 240,
+   "fark_medyan": 0.0098,
+   "fark_p90": 0.03069,
+   "fark_maks": 0.07867,
+   "esigi_bir_kaydirmada_asan": 0,
+   "esigi_tum_kaydirmalarda_asan": 0,
+   "p_maks_medyan": 0.03299,
+   "fark_medyan_azalma": 0.4703,
+   "ad": "aday 2: tutarlilik kaybi",
+   "onnx_sha256": "bb20baa48b454e5eeec304e9f2f10e0bcbfb9cdc3e2099c3bd8f60735e334ad7"
+  }
+ ],
+ "not": "ad ve onnx_sha256 alanları 19.12.2026'da eklendi (üç modelin dosya adı da sismonet.onnx idi); sayılar değişmedi."
+}

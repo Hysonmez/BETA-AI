@@ -1,0 +1,64 @@
+{
+  "saglayici": "tidl",
+  "p_esik": 0.5,
+  "s_esik": 0.5,
+  "adim_s": 0.5,
+  "toplam_dk": 251.5,
+  "toplam_olay": 1,
+  "kaydirmalar_s": [
+    0.0
+  ],
+  "canli_tohumlar": [
+    null
+  ],
+  "yanlis_alarm_saat": 0.24,
+  "kayitlar": [
+    {
+      "kayit": "imu_C_20261218_085432.npz",
+      "kaydirma_s": 0.0,
+      "canli_tohum": null,
+      "taranan_dk": 74.5,
+      "pencere": 8941,
+      "olay": 0,
+      "p_olay": 0,
+      "yalniz_s_olay": 0,
+      "yanlis_alarm_saat": 0.0,
+      "p_olasilik_maks_p50": 0.0486,
+      "p_olasilik_maks_p99": 0.3303,
+      "olay_anlari_dk": [],
+      "sure_s": 80.2
+    },
+    {
+      "kayit": "imu_D_20261218_101738.npz",
+      "kaydirma_s": 0.0,
+      "canli_tohum": null,
+      "taranan_dk": 87.5,
+      "pencere": 10500,
+      "olay": 1,
+      "p_olay": 1,
+      "yalniz_s_olay": 0,
+      "yanlis_alarm_saat": 0.69,
+      "p_olasilik_maks_p50": 0.0484,
+      "p_olasilik_maks_p99": 0.3546,
+      "olay_anlari_dk": [
+        65.68
+      ],
+      "sure_s": 94.3
+    },
+    {
+      "kayit": "imu_E_20261218_190110.npz",
+      "kaydirma_s": 0.0,
+      "canli_tohum": null,
+      "taranan_dk": 89.5,
+      "pencere": 10741,
+      "olay": 0,
+      "p_olay": 0,
+      "yalniz_s_olay": 0,
+      "yanlis_alarm_saat": 0.0,
+      "p_olasilik_maks_p50": 0.0429,
+      "p_olasilik_maks_p99": 0.2226,
+      "olay_anlari_dk": [],
+      "sure_s": 96.3
+    }
+  ]
+}

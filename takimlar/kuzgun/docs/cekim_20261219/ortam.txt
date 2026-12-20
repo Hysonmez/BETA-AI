@@ -1,0 +1,35 @@
+# o1-03, 19.12.2026 (UTC saatleri; TSİ = UTC+3)
+oturum_basi: kart boş ev klasörüyle geldi; Edge AI paketi kurulu değildi, onnxruntime yoktu
+kurulum_1 (17:02 UTC): sudo apt-get install -y t3-gem-o1-edgeai -> "E: Unable to locate package t3-gem-o1-edgeai" (paket listesi eskiydi)
+kurulum_2 (17:03-17:13 UTC): sudo apt-get update && sudo apt-get install -y t3-gem-o1-edgeai -> çıkış kodu 0 (konu 1088: sudo apt install t3-gem-o1-edgeai)
+6 upgraded, 178 newly installed, 0 to remove and 271 not upgraded.
+yeniden başlatma: yapılmadı
+
+## os
+PRETTY_NAME="Ubuntu 22.04.5 LTS"
+6.12.24-ti
+
+## paketler (kurulum günlüğünden)
+libti-vision-apps-j722s 11.0.0-ubuntu.22.04
+t3-edgeai-firmware 11.0.1
+arm-tidl-j722s 11.0.0-2~ubuntu22.04
+t3-onnxruntime 1.15.0-3~ubuntu22.04
+ti-rpmsg-char 0.6.7-2~ubuntu22.04
+t3-gem-o1-edgeai 11.0-3~ubuntu22.04
+numpy 1.26.4 onnxruntime 1.15.0 ['TIDLExecutionProvider', 'TIDLCompilationProvider', 'CPUExecutionProvider']
+
+## C7x
+7e000000.dsp running (kurulumdan önce ve sonra)
+7e200000.dsp running (kurulumdan önce ve sonra)
+j722s-c71_0-fw -> vision_apps_eaik/vx_app_rtos_linux_c7x_1.out
+sha256 2472e5a3aec826829fc007e714736cd95f3dce033892f7d82863d6874b5ba694 (kurulumdan önce ve sonra aynı; o1-10 ile aynı)
+sürüm dizgisi: 11_00_00_06
+
+## uEnv.txt overlays (yalnız okundu)
+overlays=k3-am67a-t3-gem-o1-i2c1-400000.dtbo k3-am67a-t3-gem-o1-pwm-ecap0-gpio12.dtbo k3-am67a-t3-gem-o1-pwm-epwm1-gpio13.dtbo k3-am67a-t3-gem-o1-spidev0-2cs.dtbo k3-am67a-t3-gem-o1-edgeai-apps.dtbo
+
+## IMU
+/dev/spidev0.0 /dev/spidev0.1 /dev/spidev0.2 /dev/spidev0.3
+
+## sudo
+sudo -n true: parolasız (demo.sh'in `sudo -v` adımı bu yüzden atlanır)

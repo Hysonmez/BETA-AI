@@ -1,0 +1,64 @@
+imu_C_20261218_085432.npz (kaydırma 0.00 s, canlı tohum None): 74.5 dk, 0 olay [] -> saatte 0.0 yanlış alarm (P maks olasılık medyan 0.0486, %99 0.3303; 80.4 s)
+imu_C_20261218_085432.npz (kaydırma 0.01 s, canlı tohum None): 74.5 dk, 0 olay [] -> saatte 0.0 yanlış alarm (P maks olasılık medyan 0.0472, %99 0.379; 80.5 s)
+imu_C_20261218_085432.npz (kaydırma 0.02 s, canlı tohum None): 74.5 dk, 0 olay [] -> saatte 0.0 yanlış alarm (P maks olasılık medyan 0.0486, %99 0.331; 80.7 s)
+imu_C_20261218_085432.npz (kaydırma 0.03 s, canlı tohum None): 74.5 dk, 0 olay [] -> saatte 0.0 yanlış alarm (P maks olasılık medyan 0.0472, %99 0.3882; 80.6 s)
+imu_C_20261218_085432.npz (kaydırma 0.04 s, canlı tohum None): 74.5 dk, 0 olay [] -> saatte 0.0 yanlış alarm (P maks olasılık medyan 0.0486, %99 0.331; 80.7 s)
+imu_C_20261218_085432.npz (kaydırma 0.05 s, canlı tohum None): 74.5 dk, 0 olay [] -> saatte 0.0 yanlış alarm (P maks olasılık medyan 0.0472, %99 0.3882; 80.6 s)
+imu_C_20261218_085432.npz (kaydırma 0.06 s, canlı tohum None): 74.5 dk, 0 olay [] -> saatte 0.0 yanlış alarm (P maks olasılık medyan 0.0486, %99 0.331; 80.6 s)
+imu_C_20261218_085432.npz (kaydırma 0.07 s, canlı tohum None): 74.5 dk, 0 olay [] -> saatte 0.0 yanlış alarm (P maks olasılık medyan 0.0472, %99 0.3882; 80.6 s)
+imu_C_20261218_085432.npz (kaydırma 0.08 s, canlı tohum None): 74.5 dk, 0 olay [] -> saatte 0.0 yanlış alarm (P maks olasılık medyan 0.0486, %99 0.331; 80.7 s)
+imu_C_20261218_085432.npz (kaydırma 0.09 s, canlı tohum None): 74.5 dk, 0 olay [] -> saatte 0.0 yanlış alarm (P maks olasılık medyan 0.0472, %99 0.3842; 80.6 s)
+imu_D_20261218_101738.npz (kaydırma 0.00 s, canlı tohum None): 87.5 dk, 1 olay [65.68] -> saatte 0.69 yanlış alarm (P maks olasılık medyan 0.0484, %99 0.3546; 94.8 s)
+imu_D_20261218_101738.npz (kaydırma 0.01 s, canlı tohum None): 87.5 dk, 2 olay [3.2, 65.68] -> saatte 1.37 yanlış alarm (P maks olasılık medyan 0.0485, %99 0.3638; 94.7 s)
+imu_D_20261218_101738.npz (kaydırma 0.02 s, canlı tohum None): 87.5 dk, 1 olay [65.68] -> saatte 0.69 yanlış alarm (P maks olasılık medyan 0.0484, %99 0.3831; 94.8 s)
+imu_D_20261218_101738.npz (kaydırma 0.03 s, canlı tohum None): 87.5 dk, 2 olay [3.2, 65.68] -> saatte 1.37 yanlış alarm (P maks olasılık medyan 0.0484, %99 0.342; 94.8 s)
+imu_D_20261218_101738.npz (kaydırma 0.04 s, canlı tohum None): 87.5 dk, 1 olay [65.68] -> saatte 0.69 yanlış alarm (P maks olasılık medyan 0.0484, %99 0.3542; 94.8 s)
+imu_D_20261218_101738.npz (kaydırma 0.05 s, canlı tohum None): 87.5 dk, 2 olay [3.2, 65.68] -> saatte 1.37 yanlış alarm (P maks olasılık medyan 0.0485, %99 0.3632; 94.8 s)
+imu_D_20261218_101738.npz (kaydırma 0.06 s, canlı tohum None): 87.5 dk, 1 olay [65.68] -> saatte 0.69 yanlış alarm (P maks olasılık medyan 0.0483, %99 0.3547; 94.7 s)
+imu_D_20261218_101738.npz (kaydırma 0.07 s, canlı tohum None): 87.5 dk, 2 olay [3.2, 65.68] -> saatte 1.37 yanlış alarm (P maks olasılık medyan 0.0483, %99 0.3592; 94.8 s)
+imu_D_20261218_101738.npz (kaydırma 0.08 s, canlı tohum None): 87.5 dk, 1 olay [65.68] -> saatte 0.69 yanlış alarm (P maks olasılık medyan 0.0483, %99 0.3547; 94.8 s)
+imu_D_20261218_101738.npz (kaydırma 0.09 s, canlı tohum None): 87.5 dk, 2 olay [3.2, 65.68] -> saatte 1.37 yanlış alarm (P maks olasılık medyan 0.0484, %99 0.3889; 94.8 s)
+imu_E_20261218_190110.npz (kaydırma 0.00 s, canlı tohum None): 89.5 dk, 0 olay [] -> saatte 0.0 yanlış alarm (P maks olasılık medyan 0.0429, %99 0.2226; 96.9 s)
+imu_E_20261218_190110.npz (kaydırma 0.01 s, canlı tohum None): 89.5 dk, 0 olay [] -> saatte 0.0 yanlış alarm (P maks olasılık medyan 0.0415, %99 0.2405; 96.9 s)
+imu_E_20261218_190110.npz (kaydırma 0.02 s, canlı tohum None): 89.5 dk, 0 olay [] -> saatte 0.0 yanlış alarm (P maks olasılık medyan 0.0424, %99 0.2226; 97.0 s)
+imu_E_20261218_190110.npz (kaydırma 0.03 s, canlı tohum None): 89.5 dk, 0 olay [] -> saatte 0.0 yanlış alarm (P maks olasılık medyan 0.0415, %99 0.2414; 96.8 s)
+imu_E_20261218_190110.npz (kaydırma 0.04 s, canlı tohum None): 89.5 dk, 0 olay [] -> saatte 0.0 yanlış alarm (P maks olasılık medyan 0.0427, %99 0.2226; 96.8 s)
+imu_E_20261218_190110.npz (kaydırma 0.05 s, canlı tohum None): 89.5 dk, 0 olay [] -> saatte 0.0 yanlış alarm (P maks olasılık medyan 0.0417, %99 0.2394; 97.0 s)
+imu_E_20261218_190110.npz (kaydırma 0.06 s, canlı tohum None): 89.5 dk, 0 olay [] -> saatte 0.0 yanlış alarm (P maks olasılık medyan 0.0423, %99 0.2226; 97.0 s)
+imu_E_20261218_190110.npz (kaydırma 0.07 s, canlı tohum None): 89.5 dk, 0 olay [] -> saatte 0.0 yanlış alarm (P maks olasılık medyan 0.0414, %99 0.2425; 96.9 s)
+imu_E_20261218_190110.npz (kaydırma 0.08 s, canlı tohum None): 89.5 dk, 0 olay [] -> saatte 0.0 yanlış alarm (P maks olasılık medyan 0.0423, %99 0.2247; 96.9 s)
+imu_E_20261218_190110.npz (kaydırma 0.09 s, canlı tohum None): 89.5 dk, 0 olay [] -> saatte 0.0 yanlış alarm (P maks olasılık medyan 0.0416, %99 0.2414; 96.9 s)
+TOPLAM: 2515.0 dk, 15 olay, saatte 0.36 yanlış alarm
+libtidl_onnxrt_EP loaded 0xaaaaf6046dd0 
+Final number of subgraphs created are : 1, - Offloaded Nodes - 39, Total Nodes - 39 
+APP: Init ... !!!
+ 74706.747904 s: MEM: Init ... !!!
+ 74706.747960 s: MEM: Initialized DMA HEAP (fd=5) !!!
+ 74706.748187 s: MEM: Init ... Done !!!
+ 74706.748205 s: IPC: Init ... !!!
+ 74706.755873 s: IPC: Init ... Done !!!
+REMOTE_SERVICE: Init ... !!!
+REMOTE_SERVICE: Init ... Done !!!
+ 74706.764952 s: GTC Frequency = 200 MHz
+APP: Init ... Done !!!
+ 74706.765123 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_ERROR
+ 74706.765129 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_WARNING
+ 74706.765134 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_INFO
+ 74706.766351 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-0 
+ 74706.766540 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-1 
+ 74706.766698 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-2 
+ 74706.766868 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-3 
+ 74706.766874 s:  VX_ZONE_INFO: [tivxInitLocal:202] Initialization Done !!!
+ 74706.766890 s:  VX_ZONE_INFO: Globally Disabled VX_ZONE_INFO
+APP: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... Done !!!
+ 77439.311123 s: IPC: Deinit ... !!!
+ 77439.312227 s: IPC: DeInit ... Done !!!
+ 77439.312254 s: MEM: Deinit ... !!!
+ 77439.312263 s: DDR_SHARED_MEM: Alloc's: 7 alloc's of 2249656 bytes 
+ 77439.312268 s: DDR_SHARED_MEM: Free's : 7 free's  of 2249656 bytes 
+ 77439.312272 s: DDR_SHARED_MEM: Open's : 0 allocs  of 0 bytes 
+ 77439.312286 s: MEM: Deinit ... Done !!!
+APP: Deinit ... Done !!!
+BITTI

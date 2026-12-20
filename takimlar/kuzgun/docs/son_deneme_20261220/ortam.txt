@@ -1,0 +1,32 @@
+# o1-10, 20.12.2026 (UTC saatleri; TSİ = UTC+3)
+oturum_basi: boş ev klasörü; t3-gem-o1-edgeai kurulu değil, /opt/t3-edgeai-env yok; git kurulu (1:2.34.1-1ubuntu1.18)
+kurulum (11:25-11:34 UTC): sudo apt update && sudo apt install -y t3-gem-o1-edgeai -> çıkış kodu 0
+  (README'nin 17209db'deki satırı; şartname v1.3 "Referans Ortam Kurulumu" adım 2'de ayrıca git var, bu kartta zaten kuruluydu)
+16 upgraded, 388 newly installed, 0 to remove and 202 not upgraded.
+yeniden başlatma: yapılmadı (paketin dbus notu TIDL'ı etkilemiyor; overlay zaten etkindi)
+klon (11:35 UTC): mkdir ~/son_deneme && cd ~/son_deneme && git clone -b kuzgun-sismo https://github.com/0smanturgut/challenge-01.git && cd challenge-01
+HEAD 17209db16e7743038e02893b350f6e9bfe8d8274, git status temiz
+ölçüm: sudo python3 olcum/calistir.py --takim kuzgun -> çıkış kodu 0, 94 s
+
+## os
+PRETTY_NAME="Ubuntu 22.04.5 LTS"
+6.12.24-ti
+Python 3.10.12
+
+## paketler (kurulumdan sonra)
+arm-tidl-j722s 11.0.0-2~ubuntu22.04
+git 1:2.34.1-1ubuntu1.18
+libti-vision-apps-j722s 11.0.0-ubuntu.22.04
+t3-edgeai-firmware 11.0.1
+t3-gem-o1-edgeai 11.0-3~ubuntu22.04
+t3-onnxruntime 1.15.0-3~ubuntu22.04
+ti-rpmsg-char 0.6.7-2~ubuntu22.04
+numpy 1.26.4 onnxruntime 1.15.0 ['TIDLExecutionProvider', 'TIDLCompilationProvider', 'CPUExecutionProvider']
+
+## C7x
+7e000000.dsp running (kurulumdan önce ve sonra)
+7e200000.dsp running (kurulumdan önce ve sonra)
+vx_app_rtos_linux_c7x_1.out sha256 2472e5a3aec826829fc007e714736cd95f3dce033892f7d82863d6874b5ba694 (kurulumdan önce ve sonra aynı)
+
+## uEnv.txt overlays (yalnız okundu)
+overlays=k3-am67a-t3-gem-o1-i2c1-400000.dtbo k3-am67a-t3-gem-o1-pwm-ecap0-gpio12.dtbo k3-am67a-t3-gem-o1-pwm-epwm1-gpio13.dtbo k3-am67a-t3-gem-o1-spidev0-2cs.dtbo k3-am67a-t3-gem-o1-edgeai-apps.dtbo

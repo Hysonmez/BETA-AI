@@ -1,0 +1,28 @@
+{
+ "kayit": "imu_A_20261217_224914.npz",
+ "bolum": "0.8:1",
+ "aralik_s": 2.0,
+ "kaydirma_ornek": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7
+ ],
+ "esik": 0.5,
+ "modeller": [
+  {
+   "model": "sismonet.onnx",
+   "pencere": 240,
+   "fark_medyan": 0.0185,
+   "fark_p90": 0.08054,
+   "fark_maks": 0.13019,
+   "esigi_bir_kaydirmada_asan": 0,
+   "esigi_tum_kaydirmalarda_asan": 0,
+   "p_maks_medyan": 0.04248
+  }
+ ]
+}

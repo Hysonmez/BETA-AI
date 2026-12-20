@@ -1,0 +1,62 @@
+[
+ {
+  "dosya": "imu_A_20261217_224914.npz",
+  "oturum": "A",
+  "kart": "o1-01",
+  "baslangic": "20261217_224914",
+  "sure_sn": 2700.1,
+  "ornek": 276487,
+  "odr_hz": 102.401,
+  "fifo_tasma": 3,
+  "sha256": "0dc2a8abf45ab49a8de940d8fe85aac287b7dfdf6d314cbc44ebe2ba0e387056",
+  "bayt": 2944021
+ },
+ {
+  "dosya": "imu_B_20261217_233552.npz",
+  "oturum": "B",
+  "kart": "o1-01",
+  "baslangic": "20261217_233552",
+  "sure_sn": 4000.1,
+  "ornek": 409140,
+  "odr_hz": 102.285,
+  "fifo_tasma": 5,
+  "sha256": "a222f387fe5ba9b7f8580602c0b769c8ebff2bf208ac2258aa639094b240d3de",
+  "bayt": 4351159
+ },
+ {
+  "dosya": "imu_C_20261218_085432.npz",
+  "oturum": "C",
+  "kart": "o1-03",
+  "baslangic": "20261218_085432",
+  "sure_sn": 4500.0,
+  "ornek": 466105,
+  "odr_hz": 103.579,
+  "fifo_tasma": 0,
+  "sha256": "5ebf80ac62b3299a364f4cb3f002a88a647d90a9bb452c85d11ec3c9227ff1ec",
+  "bayt": 4862798
+ },
+ {
+  "dosya": "imu_D_20261218_101738.npz",
+  "oturum": "D",
+  "kart": "o1-03",
+  "baslangic": "20261218_101738",
+  "sure_sn": 5280.0,
+  "ornek": 546761,
+  "odr_hz": 103.553,
+  "fifo_tasma": 0,
+  "sha256": "67e79f31c716e067ceba02ba3f6955ef017ffa725288ffceeca545a901339892",
+  "bayt": 5707533
+ },
+ {
+  "dosya": "imu_E_20261218_190110.npz",
+  "oturum": "E",
+  "kart": "o1-05",
+  "baslangic": "20261218_190110",
+  "sure_sn": 5400.0,
+  "ornek": 558807,
+  "odr_hz": 103.482,
+  "fifo_tasma": 0,
+  "sha256": "0bff4291750dcb507ce62b2010bb47232c4a7fdde61fbfcecbbce333c1e1a56a",
+  "bayt": 5959002
+ }
+]

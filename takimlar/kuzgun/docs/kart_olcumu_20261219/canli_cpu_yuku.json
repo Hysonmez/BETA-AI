@@ -1,0 +1,19 @@
+{
+ "saglayici": "tidl",
+ "kaynak": "imu",
+ "ekransiz": true,
+ "sure_s": 95.3,
+ "adim_sayisi": 131,
+ "cekirdek_sayisi": 4,
+ "a53_cpu_yuzde_tek_cekirdek": 6.1,
+ "a53_cpu_yuzde_tum_cekirdekler": 1.5,
+ "model_ms_p50": 2.365,
+ "model_ms_p95": 2.449,
+ "model_ms_maks": 2.926,
+ "adim_ms_p50": 38.34,
+ "adim_ms_p95": 40.88,
+ "canli_p_olasiligi_maks": 0.1005,
+ "canli_p_olasiligi_p99": 0.0958,
+ "canli_olay_sayisi": 0,
+ "p_esik": 0.5
+}

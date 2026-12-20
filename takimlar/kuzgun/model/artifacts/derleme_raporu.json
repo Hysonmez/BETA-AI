@@ -1,0 +1,24 @@
+{
+  "onnx_dugum": 39,
+  "allowedNode_satir": 41,
+  "allowedNode_ilk_satir": "1",
+  "altgraf_dosyalari": [
+    "subgraph_0_tidl_net.bin"
+  ],
+  "altgraf_sayisi": 1,
+  "tidl_cpu_logit_farki_maks": 2.7920007705688477,
+  "tidl_cpu_olasilik_farki_maks": 0.040839970111846924,
+  "bit": 16,
+  "runtimes_svg": "docs/tidl_runtimes.svg",
+  "kalibrasyon": "training/tidl_dogruluk.py uret --bolum train --gurultu imu_A --adet 600 --tohum 7 havuzundan en yüksek genlikli 50 pencere (tidl_derle.py --secim tepe, varsayılan)",
+  "kart_c7x_gelistirme_600": {
+    "p_f1": 0.8241,
+    "s_f1": 0.9007,
+    "cpu_p_f1": 0.8241,
+    "cpu_s_f1": 0.9007,
+    "olasilik_farki_p99": 0.0337,
+    "olasilik_farki_maks": 0.2427,
+    "gurultu_alarm": "0/230",
+    "olcum": "18.12.2026, o1-03, training/tidl_dogruluk.py olc"
+  }
+}

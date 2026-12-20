@@ -1,0 +1,161 @@
+{
+ "aciklama": "kuzgun-sismo dalına yapılan push'ların GitHub'daki saatleri (depo etkinliği API'si). Ön kayıtların verilerden önce gönderildiğini gösterir. Kişi bilgisi çıkarıldı.",
+ "kaynak": "gh api \"repos/0smanturgut/challenge-01/activity?ref=refs/heads/kuzgun-sismo&per_page=100\"",
+ "alindi": "18.12.2026 23:12",
+ "pushlar": [
+  {
+   "utc": "2026-12-17T17:35:30Z",
+   "tsi": "17.12.2026 20:35:30",
+   "tur": "branch_creation",
+   "once": "0000000000000000000000000000000000000000",
+   "sonra": "18e98d0967379fb96b2e22990f53b3948e8759f9"
+  },
+  {
+   "utc": "2026-12-17T17:52:25Z",
+   "tsi": "17.12.2026 20:52:25",
+   "tur": "push",
+   "once": "18e98d0967379fb96b2e22990f53b3948e8759f9",
+   "sonra": "938e8a2b47e4962769e236798536a7dc34740316"
+  },
+  {
+   "utc": "2026-12-18T05:05:53Z",
+   "tsi": "18.12.2026 08:05:53",
+   "tur": "push",
+   "once": "938e8a2b47e4962769e236798536a7dc34740316",
+   "sonra": "3ed12fccf6db5d7a98cc91ef74aa773a9731809e"
+  },
+  {
+   "utc": "2026-12-18T06:23:27Z",
+   "tsi": "18.12.2026 09:23:27",
+   "tur": "push",
+   "once": "3ed12fccf6db5d7a98cc91ef74aa773a9731809e",
+   "sonra": "a4fd9a8188b76767b7d72a3f94857f28a1f4bc12"
+  },
+  {
+   "utc": "2026-12-18T08:58:20Z",
+   "tsi": "18.12.2026 11:58:20",
+   "tur": "push",
+   "once": "a4fd9a8188b76767b7d72a3f94857f28a1f4bc12",
+   "sonra": "8e0b85c6752536e7fe3053aad5ae6f712014cfa2"
+  },
+  {
+   "utc": "2026-12-18T11:40:30Z",
+   "tsi": "18.12.2026 14:40:30",
+   "tur": "push",
+   "once": "8e0b85c6752536e7fe3053aad5ae6f712014cfa2",
+   "sonra": "43e8de66f0da944b6b38dfd166cc8489dcd2cbbe"
+  },
+  {
+   "utc": "2026-12-18T11:46:11Z",
+   "tsi": "18.12.2026 14:46:11",
+   "tur": "push",
+   "once": "43e8de66f0da944b6b38dfd166cc8489dcd2cbbe",
+   "sonra": "bef7ea0c8fe3e6aa4ee82b134d43456005f7703c"
+  },
+  {
+   "utc": "2026-12-18T11:46:40Z",
+   "tsi": "18.12.2026 14:46:40",
+   "tur": "push",
+   "once": "bef7ea0c8fe3e6aa4ee82b134d43456005f7703c",
+   "sonra": "1e3de0f0634f6ca5352825e1063629f1fee42d50"
+  },
+  {
+   "utc": "2026-12-18T12:40:27Z",
+   "tsi": "18.12.2026 15:40:27",
+   "tur": "push",
+   "once": "1e3de0f0634f6ca5352825e1063629f1fee42d50",
+   "sonra": "dab8627093d57fb6a63c4a3b2e1ef070e7bfef6d"
+  },
+  {
+   "utc": "2026-12-18T15:27:25Z",
+   "tsi": "18.12.2026 18:27:25",
+   "tur": "push",
+   "once": "dab8627093d57fb6a63c4a3b2e1ef070e7bfef6d",
+   "sonra": "d3acd691f8ca0852d50e001cdbfd947796449f6c"
+  },
+  {
+   "utc": "2026-12-18T16:06:50Z",
+   "tsi": "18.12.2026 19:06:50",
+   "tur": "push",
+   "once": "d3acd691f8ca0852d50e001cdbfd947796449f6c",
+   "sonra": "be262d2c3bb78a5c580e11d98a53b17a6faccab1"
+  },
+  {
+   "utc": "2026-12-18T16:16:14Z",
+   "tsi": "18.12.2026 19:16:14",
+   "tur": "push",
+   "once": "be262d2c3bb78a5c580e11d98a53b17a6faccab1",
+   "sonra": "8c8b5006359e7a8415a0f7976cd10690fd1285b8"
+  },
+  {
+   "utc": "2026-12-18T16:24:53Z",
+   "tsi": "18.12.2026 19:24:53",
+   "tur": "push",
+   "once": "8c8b5006359e7a8415a0f7976cd10690fd1285b8",
+   "sonra": "c35f636629a4c55c46efed91580159a2524af6a0"
+  },
+  {
+   "utc": "2026-12-18T16:44:58Z",
+   "tsi": "18.12.2026 19:44:58",
+   "tur": "push",
+   "once": "c35f636629a4c55c46efed91580159a2524af6a0",
+   "sonra": "cf3a0c01348ebbf4dd33b02e4744b03fd4112a89"
+  },
+  {
+   "utc": "2026-12-18T17:02:55Z",
+   "tsi": "18.12.2026 20:02:55",
+   "tur": "push",
+   "once": "cf3a0c01348ebbf4dd33b02e4744b03fd4112a89",
+   "sonra": "977a2989f1d593fad5e5c9ebecebf4407a42d1b4"
+  },
+  {
+   "utc": "2026-12-18T17:08:17Z",
+   "tsi": "18.12.2026 20:08:17",
+   "tur": "push",
+   "once": "977a2989f1d593fad5e5c9ebecebf4407a42d1b4",
+   "sonra": "cf9db3654b0de37727b866d6c63f7f7c0be82eea"
+  },
+  {
+   "utc": "2026-12-18T17:22:16Z",
+   "tsi": "18.12.2026 20:22:16",
+   "tur": "push",
+   "once": "cf9db3654b0de37727b866d6c63f7f7c0be82eea",
+   "sonra": "219d8bb99b8ba774c39330387f12319ae0c3d76e"
+  },
+  {
+   "utc": "2026-12-18T17:35:01Z",
+   "tsi": "18.12.2026 20:35:01",
+   "tur": "push",
+   "once": "219d8bb99b8ba774c39330387f12319ae0c3d76e",
+   "sonra": "912f591281ffe50e01433b0b8bc397a77fa1e701"
+  },
+  {
+   "utc": "2026-12-18T17:37:57Z",
+   "tsi": "18.12.2026 20:37:57",
+   "tur": "push",
+   "once": "912f591281ffe50e01433b0b8bc397a77fa1e701",
+   "sonra": "b6b21030946c669e4fa985677afbea4bfab92c88"
+  },
+  {
+   "utc": "2026-12-18T18:50:01Z",
+   "tsi": "18.12.2026 21:50:01",
+   "tur": "push",
+   "once": "b6b21030946c669e4fa985677afbea4bfab92c88",
+   "sonra": "493274c47d203078994798e4f51007d3f26a30c2"
+  },
+  {
+   "utc": "2026-12-18T18:58:33Z",
+   "tsi": "18.12.2026 21:58:33",
+   "tur": "push",
+   "once": "493274c47d203078994798e4f51007d3f26a30c2",
+   "sonra": "829d4589bdb0493277d25a966dbe0a1530eb8de5"
+  },
+  {
+   "utc": "2026-12-18T19:46:05Z",
+   "tsi": "18.12.2026 22:46:05",
+   "tur": "push",
+   "once": "829d4589bdb0493277d25a966dbe0a1530eb8de5",
+   "sonra": "5dfa4540a6b592fad533b75e00f4b0bb67382cdb"
+  }
+ ]
+}

@@ -1,0 +1,2 @@
+
+$ /usr/bin/python3 -m venv --system-site-packages --without-pip ~/son_deneme/challenge-01/sonuclar/20261220-113508/.calisma/kuzgun/venv

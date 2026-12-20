@@ -1,0 +1,37 @@
+{
+  "pencere": 600,
+  "esik": 0.5,
+  "cpu_float": {
+    "p_f1": 0.8241,
+    "p_kesinlik": 0.9288,
+    "p_duyarlilik": 0.7405,
+    "p_hata_s": 0.0668,
+    "s_f1": 0.9007,
+    "gurultu_alarm": 0,
+    "gurultu_pencere": 230
+  },
+  "artifacts": {
+    "p_f1": 0.8,
+    "p_kesinlik": 0.9286,
+    "p_duyarlilik": 0.7027,
+    "p_hata_s": 0.0688,
+    "s_f1": 0.8374,
+    "gurultu_alarm": 0,
+    "gurultu_pencere": 230,
+    "olasilik_farki_ort": 0.00353,
+    "olasilik_farki_p99": 0.8799,
+    "olasilik_farki_maks": 0.959
+  },
+  "artifacts16": {
+    "p_f1": 0.8182,
+    "p_kesinlik": 0.931,
+    "p_duyarlilik": 0.7297,
+    "p_hata_s": 0.0695,
+    "s_f1": 0.8645,
+    "gurultu_alarm": 0,
+    "gurultu_pencere": 230,
+    "olasilik_farki_ort": 0.00178,
+    "olasilik_farki_p99": 0.7703,
+    "olasilik_farki_maks": 0.8703
+  }
+}

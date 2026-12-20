@@ -1,0 +1,1647 @@
+Script started on 2026-12-19 20:15:36+03:00 [<not executed on terminal>]
+]0;KUZGUN-SİSMO demoÖn denetim: IMU ve C7x sınanıyor (en çok ~1 dk)...
+IMU : /dev/spidev0.3, WHO_AM_I 0xEA tamam
+C7x : 1 alt graf, TIDL oturumu açıldı, tamam
+SONUÇ: hazır
+[H[2JKUZGUN-SİSMO canlı demo hazır. Ekran kaydını başlatıp Enter'a basın.
+
+[H[2JKUZGUN-SİSMO  ·  depremde P ve S dalgalarını kart üstünde yakalama
+
+  Kart     : T3 Gemstone O1 Obsidian, uzaktan erişim kartı o1-03
+  Zaman    : 19.12.2026 20:16:21
+  Sensör   : kartın kendi ICM-20948 ivmeölçeri; kartın durduğu ortamın gerçek titreşimi
+             /dev/spidev0.3, WHO_AM_I 0xEA
+  Model    : SismoNet-Lite (198 bin parametre), TIDL ile C7x/MMA'da
+
+  Veri ayrımı: test verisi eğitimde kullanılmadı, demo verisini model hiç görmedi
+    Eğitim   : STEAD eğitim bölümü + o1-01 kartının gürültü kaydı (oturum A, 17.12.2026)
+    Test seti: STEAD test olayları (deprem kimliğine göre ayrık) + ayrı gürültü kaydı (oturum B)
+    Bu demo  : kartın şu anki canlı akışı; bu kartın (o1-03) hiçbir verisi eğitimde kullanılmadı
+               + kopyaya eklenen STEAD test olayı #939210 (test setinde de yok)
+
+Program başlıyor...
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:32  |  çalışma   0.0 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -68.60 mg   ay    51.57 mg   az  -989.56 mg   |  5 örnek, 127.8 Hz
+
+Model penceresi doluyor (30 s): [........................................]  0.0 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:33  |  çalışma   0.6 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -65.49 mg   ay    52.49 mg   az  -987.24 mg   |  58 örnek, 104.1 Hz
+
+Model penceresi doluyor (30 s): [........................................]  0.6 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:33  |  çalışma   1.1 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -66.04 mg   ay    54.57 mg   az  -986.27 mg   |  111 örnek, 103.2 Hz
+
+Model penceresi doluyor (30 s): [#.......................................]  1.1 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:34  |  çalışma   1.6 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -64.64 mg   ay    54.26 mg   az  -987.00 mg   |  163 örnek, 102.9 Hz
+
+Model penceresi doluyor (30 s): [##......................................]  1.6 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:34  |  çalışma   2.1 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -64.58 mg   ay    55.30 mg   az  -986.27 mg   |  216 örnek, 102.7 Hz
+
+Model penceresi doluyor (30 s): [##......................................]  2.1 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:35  |  çalışma   2.6 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -65.80 mg   ay    53.47 mg   az  -988.65 mg   |  269 örnek, 102.7 Hz
+
+Model penceresi doluyor (30 s): [###.....................................]  2.6 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:35  |  çalışma   3.1 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -66.16 mg   ay    52.86 mg   az  -991.09 mg   |  322 örnek, 102.6 Hz
+
+Model penceresi doluyor (30 s): [####....................................]  3.1 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:36  |  çalışma   3.7 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -66.22 mg   ay    53.16 mg   az  -987.12 mg   |  375 örnek, 102.5 Hz
+
+Model penceresi doluyor (30 s): [####....................................]  3.7 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:36  |  çalışma   4.2 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -66.28 mg   ay    50.96 mg   az  -988.89 mg   |  427 örnek, 102.5 Hz
+
+Model penceresi doluyor (30 s): [#####...................................]  4.2 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:37  |  çalışma   4.7 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -65.12 mg   ay    53.28 mg   az  -988.83 mg   |  480 örnek, 102.5 Hz
+
+Model penceresi doluyor (30 s): [######..................................]  4.7 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:37  |  çalışma   5.2 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -66.28 mg   ay    53.22 mg   az  -989.75 mg   |  538 örnek, 103.7 Hz
+
+Model penceresi doluyor (30 s): [######..................................]  5.2 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:38  |  çalışma   5.7 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -67.44 mg   ay    54.20 mg   az  -987.79 mg   |  591 örnek, 103.8 Hz
+
+Model penceresi doluyor (30 s): [#######.................................]  5.7 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:38  |  çalışma   6.2 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -66.83 mg   ay    52.86 mg   az  -990.91 mg   |  643 örnek, 103.7 Hz
+
+Model penceresi doluyor (30 s): [########................................]  6.2 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:39  |  çalışma   6.7 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -67.99 mg   ay    54.14 mg   az  -988.16 mg   |  696 örnek, 103.7 Hz
+
+Model penceresi doluyor (30 s): [########................................]  6.7 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:39  |  çalışma   7.2 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -68.12 mg   ay    52.92 mg   az  -987.67 mg   |  749 örnek, 103.7 Hz
+
+Model penceresi doluyor (30 s): [#########...............................]  7.2 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:40  |  çalışma   7.7 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -67.69 mg   ay    52.73 mg   az  -989.07 mg   |  802 örnek, 103.8 Hz
+
+Model penceresi doluyor (30 s): [##########..............................]  7.7 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:40  |  çalışma   8.2 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -63.66 mg   ay    54.38 mg   az  -985.90 mg   |  854 örnek, 103.7 Hz
+
+Model penceresi doluyor (30 s): [##########..............................]  8.2 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:41  |  çalışma   8.7 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -65.19 mg   ay    54.32 mg   az  -986.21 mg   |  907 örnek, 103.7 Hz
+
+Model penceresi doluyor (30 s): [###########.............................]  8.7 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:41  |  çalışma   9.3 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -67.14 mg   ay    50.90 mg   az  -986.63 mg   |  960 örnek, 103.7 Hz
+
+Model penceresi doluyor (30 s): [############............................]  9.3 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:42  |  çalışma   9.8 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -66.71 mg   ay    52.43 mg   az  -988.53 mg   |  1013 örnek, 103.7 Hz
+
+Model penceresi doluyor (30 s): [#############...........................]  9.8 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:42  |  çalışma  10.3 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -65.00 mg   ay    51.82 mg   az  -986.15 mg   |  1065 örnek, 103.7 Hz
+
+Model penceresi doluyor (30 s): [#############...........................] 10.3 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:43  |  çalışma  10.8 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -67.14 mg   ay    50.96 mg   az  -990.42 mg   |  1118 örnek, 103.7 Hz
+
+Model penceresi doluyor (30 s): [##############..........................] 10.8 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:43  |  çalışma  11.3 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -67.14 mg   ay    52.86 mg   az  -987.98 mg   |  1171 örnek, 103.7 Hz
+
+Model penceresi doluyor (30 s): [###############.........................] 11.3 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:44  |  çalışma  11.8 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -66.28 mg   ay    50.90 mg   az  -987.12 mg   |  1224 örnek, 103.7 Hz
+
+Model penceresi doluyor (30 s): [###############.........................] 11.8 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:44  |  çalışma  12.3 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -64.94 mg   ay    52.00 mg   az  -986.02 mg   |  1276 örnek, 103.7 Hz
+
+Model penceresi doluyor (30 s): [################........................] 12.3 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:45  |  çalışma  12.8 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -67.08 mg   ay    53.83 mg   az  -988.10 mg   |  1329 örnek, 103.7 Hz
+
+Model penceresi doluyor (30 s): [#################.......................] 12.8 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:45  |  çalışma  13.3 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -68.36 mg   ay    52.55 mg   az  -986.94 mg   |  1382 örnek, 103.7 Hz
+
+Model penceresi doluyor (30 s): [#################.......................] 13.3 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:46  |  çalışma  13.8 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -66.35 mg   ay    52.98 mg   az  -987.73 mg   |  1435 örnek, 103.7 Hz
+
+Model penceresi doluyor (30 s): [##################......................] 13.8 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:47  |  çalışma  14.3 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -64.51 mg   ay    55.79 mg   az  -987.79 mg   |  1487 örnek, 103.7 Hz
+
+Model penceresi doluyor (30 s): [###################.....................] 14.3 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:47  |  çalışma  14.9 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -66.47 mg   ay    51.51 mg   az  -988.34 mg   |  1540 örnek, 103.7 Hz
+
+Model penceresi doluyor (30 s): [###################.....................] 14.9 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:48  |  çalışma  15.4 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -66.04 mg   ay    52.61 mg   az  -989.93 mg   |  1593 örnek, 103.7 Hz
+
+Model penceresi doluyor (30 s): [####################....................] 15.4 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:48  |  çalışma  15.9 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -67.81 mg   ay    55.05 mg   az  -990.97 mg   |  1646 örnek, 103.7 Hz
+
+Model penceresi doluyor (30 s): [#####################...................] 15.9 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:49  |  çalışma  16.4 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -67.50 mg   ay    53.89 mg   az  -989.07 mg   |  1698 örnek, 103.7 Hz
+
+Model penceresi doluyor (30 s): [#####################...................] 16.4 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:49  |  çalışma  16.9 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -65.92 mg   ay    51.15 mg   az  -987.00 mg   |  1751 örnek, 103.7 Hz
+
+Model penceresi doluyor (30 s): [######################..................] 16.9 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:50  |  çalışma  17.4 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -66.10 mg   ay    52.67 mg   az  -987.55 mg   |  1804 örnek, 103.7 Hz
+
+Model penceresi doluyor (30 s): [#######################.................] 17.4 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:50  |  çalışma  17.9 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -65.43 mg   ay    50.90 mg   az  -987.73 mg   |  1856 örnek, 103.6 Hz
+
+Model penceresi doluyor (30 s): [#######################.................] 17.9 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:51  |  çalışma  18.4 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -65.86 mg   ay    51.88 mg   az  -987.06 mg   |  1909 örnek, 103.7 Hz
+
+Model penceresi doluyor (30 s): [########################................] 18.4 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:51  |  çalışma  18.9 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -68.48 mg   ay    51.03 mg   az  -986.82 mg   |  1962 örnek, 103.7 Hz
+
+Model penceresi doluyor (30 s): [#########################...............] 18.9 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:52  |  çalışma  19.4 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -67.38 mg   ay    53.71 mg   az  -989.56 mg   |  2015 örnek, 103.7 Hz
+
+Model penceresi doluyor (30 s): [#########################...............] 19.4 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:52  |  çalışma  19.9 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -67.93 mg   ay    53.71 mg   az  -989.87 mg   |  2067 örnek, 103.7 Hz
+
+Model penceresi doluyor (30 s): [##########################..............] 19.9 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:53  |  çalışma  20.5 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -66.28 mg   ay    52.67 mg   az  -989.20 mg   |  2120 örnek, 103.7 Hz
+
+Model penceresi doluyor (30 s): [###########################.............] 20.5 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:53  |  çalışma  21.0 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -66.96 mg   ay    54.50 mg   az  -987.67 mg   |  2173 örnek, 103.7 Hz
+
+Model penceresi doluyor (30 s): [###########################.............] 21.0 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:54  |  çalışma  21.5 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -65.19 mg   ay    54.08 mg   az  -988.46 mg   |  2226 örnek, 103.7 Hz
+
+Model penceresi doluyor (30 s): [############################............] 21.5 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:54  |  çalışma  22.0 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -65.25 mg   ay    52.61 mg   az  -989.93 mg   |  2278 örnek, 103.6 Hz
+
+Model penceresi doluyor (30 s): [#############################...........] 22.0 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:55  |  çalışma  22.5 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -65.73 mg   ay    54.81 mg   az  -987.85 mg   |  2331 örnek, 103.7 Hz
+
+Model penceresi doluyor (30 s): [#############################...........] 22.5 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:55  |  çalışma  23.0 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -68.12 mg   ay    55.11 mg   az  -986.45 mg   |  2384 örnek, 103.7 Hz
+
+Model penceresi doluyor (30 s): [##############################..........] 23.0 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:56  |  çalışma  23.5 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -67.14 mg   ay    54.81 mg   az  -984.74 mg   |  2437 örnek, 103.7 Hz
+
+Model penceresi doluyor (30 s): [###############################.........] 23.5 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:56  |  çalışma  24.0 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -65.61 mg   ay    51.57 mg   az  -985.66 mg   |  2489 örnek, 103.7 Hz
+
+Model penceresi doluyor (30 s): [################################........] 24.0 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:57  |  çalışma  24.5 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -67.57 mg   ay    52.25 mg   az  -987.73 mg   |  2542 örnek, 103.7 Hz
+
+Model penceresi doluyor (30 s): [################################........] 24.5 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:57  |  çalışma  25.0 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -66.35 mg   ay    52.61 mg   az  -988.65 mg   |  2595 örnek, 103.7 Hz
+
+Model penceresi doluyor (30 s): [#################################.......] 25.0 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:58  |  çalışma  25.5 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -67.38 mg   ay    52.55 mg   az  -986.76 mg   |  2647 örnek, 103.6 Hz
+
+Model penceresi doluyor (30 s): [##################################......] 25.5 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:58  |  çalışma  26.0 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -66.77 mg   ay    54.81 mg   az  -985.53 mg   |  2700 örnek, 103.7 Hz
+
+Model penceresi doluyor (30 s): [##################################......] 26.0 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:59  |  çalışma  26.6 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -66.83 mg   ay    51.33 mg   az  -987.85 mg   |  2753 örnek, 103.7 Hz
+
+Model penceresi doluyor (30 s): [###################################.....] 26.6 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:16:59  |  çalışma  27.1 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -66.22 mg   ay    52.12 mg   az  -987.55 mg   |  2806 örnek, 103.7 Hz
+
+Model penceresi doluyor (30 s): [####################################....] 27.1 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:17:00  |  çalışma  27.6 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -65.12 mg   ay    52.43 mg   az  -984.62 mg   |  2858 örnek, 103.6 Hz
+
+Model penceresi doluyor (30 s): [####################################....] 27.6 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:17:00  |  çalışma  28.1 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -66.28 mg   ay    51.94 mg   az  -986.57 mg   |  2911 örnek, 103.7 Hz
+
+Model penceresi doluyor (30 s): [#####################################...] 28.1 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:17:01  |  çalışma  28.6 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -67.02 mg   ay    51.27 mg   az  -986.15 mg   |  2964 örnek, 103.7 Hz
+
+Model penceresi doluyor (30 s): [######################################..] 28.6 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:17:01  |  çalışma  29.1 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -68.36 mg   ay    53.53 mg   az  -986.33 mg   |  3017 örnek, 103.7 Hz
+
+Model penceresi doluyor (30 s): [######################################..] 29.1 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  20:17:02  |  çalışma  29.6 s
+------------------------------------------------------------------------------------------------------------------------------
+Kart üstü ICM-20948 ivmeölçerden canlı akış (değiştirilmemiş):
+  son örnek  ax   -65.49 mg   ay    53.34 mg   az  -985.53 mg   |  3069 örnek, 103.6 Hz
+
+Model penceresi doluyor (30 s): [#######################################.] 29.6 s
+
+Model: SismoNet-Lite, TIDL ile derlenmiş; 1 alt graf, tüm katmanlar C7x/MMA'da.
+Pencere dolunca her 0.5 s'de son 30 s iki şerit için modelden geçer:
+  [1] canlı akışın kendisi (hiç değiştirilmez),
+  [2] aynı akışın kopyası; üzerine kayıtlı bir deprem eklenir (YAPAY VERİ).
+Kopyaya ekleme: 40. saniyede STEAD test olayı #939210 (60 mg)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.38 ms  |  20:17:02  |  çalışma  30.0 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃  tepe     4.2 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.02
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃  tepe     4.2 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.02
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.37 ms  |  20:17:03  |  çalışma  30.5 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▄▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃  tepe     4.2 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.03
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▄▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃  tepe     4.2 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.03
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.38 ms  |  20:17:03  |  çalışma  31.0 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄  tepe     4.2 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.03
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄  tepe     4.2 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.03
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.32 ms  |  20:17:04  |  çalışma  31.5 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃  tepe     4.2 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.02
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃  tepe     4.2 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.02
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.47 ms  |  20:17:04  |  çalışma  32.0 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃  tepe     4.2 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.02
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃  tepe     4.2 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.02
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.39 ms  |  20:17:05  |  çalışma  32.5 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▄  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.03
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▄  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.03
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.39 ms  |  20:17:05  |  çalışma  33.0 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▄▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃  tepe     4.4 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.03
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▄▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃  tepe     4.4 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.03
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.37 ms  |  20:17:06  |  çalışma  33.5 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▄▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▄▃▃▃  tepe     4.4 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.02
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▄▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▄▃▃▃  tepe     4.4 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.02
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.41 ms  |  20:17:06  |  çalışma  34.0 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▄▃▃▃▃▃▃▄▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃  tepe     4.4 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.02
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▄▃▃▃▃▃▃▄▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃  tepe     4.4 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.02
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.36 ms  |  20:17:07  |  çalışma  34.5 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▄▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▄▃▃▃▃▃▃  tepe     4.4 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.03
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▄▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▄▃▃▃▃▃▃  tepe     4.4 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.03
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.43 ms  |  20:17:07  |  çalışma  35.0 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▄▃▃▃▃▃▃▄▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃  tepe     4.4 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.03
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▄▃▃▃▃▃▃▄▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃  tepe     4.4 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.03
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.42 ms  |  20:17:08  |  çalışma  35.5 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▄▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▄▃▃▃▃▃▃▃▃▃  tepe     4.4 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.02
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▄▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▄▃▃▃▃▃▃▃▃▃  tepe     4.4 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.02
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.36 ms  |  20:17:08  |  çalışma  36.0 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▄▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃  tepe     4.4 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.02
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▄▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃  tepe     4.4 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.02
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.35 ms  |  20:17:09  |  çalışma  36.5 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▄▃▃▃▃▃▃▃▃▃▄▄▃  tepe     4.4 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.03
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▄▃▃▃▃▃▃▃▃▃▄▄▃  tepe     4.4 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.03
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.32 ms  |  20:17:09  |  çalışma  37.0 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▄▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▄▃▃  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.03
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▄▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▄▃▃  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.03
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.31 ms  |  20:17:10  |  çalışma  37.5 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃▃▃▄▄▃▃▃▃  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.02
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃▃▃▄▄▃▃▃▃  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.02
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.34 ms  |  20:17:10  |  çalışma  38.0 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▄▃▃▃▃▃  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.02
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▄▃▃▃▃▃  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.02
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.37 ms  |  20:17:11  |  çalışma  38.5 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃▃▃▄▄▃▃▃▃▃▃▃  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.03
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃▃▃▄▄▃▃▃▃▃▃▃  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.03
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.31 ms  |  20:17:11  |  çalışma  39.0 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▄▃▃▃▃▃▃▃▃  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.03
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▄▃▃▃▃▃▃▃▃  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.03
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.33 ms  |  20:17:12  |  çalışma  39.5 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃▃▃▄▄▃▃▃▃▃▃▃▃▃▃  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.02
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃▃▃▄▄▃▃▃▃▃▃▃▃▃▃  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.02
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.31 ms  |  20:17:12  |  çalışma  40.0 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▄▃▃▃▃▃▃▃▃▃▃▃  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.02
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▄▃▃▃▃▃▃▃▃▃▃▃  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.02
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.40 ms  |  20:17:13  |  çalışma  40.5 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▄▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃▃▃▄▄▃▃▃▃▃▃▃▃▃▃▃▃▄  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.03
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [41;97m P DALGASI ALGILANDI - UYARI [0m
+  |ivme| son 30 s  ▃▄▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃▃▃▄▄▃▃▃▃▃▃▃▃▃▃▃▅▆  tepe    13.4 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▅▄▃  maks 0.62
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▁  maks 0.20
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+    40.5 s  [2] P dalgası algılandı, olasılık 0.62, gecikme 0.7 s, gerçek P'ye göre hata -0.23 s
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.33 ms  |  20:17:13  |  çalışma  41.0 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▄▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.03
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [41;97m P DALGASI ALGILANDI - UYARI [0m
+  |ivme| son 30 s  ▄▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▄▃▃▃▃▃▃▃▃▃▃▃▆▅▄  tepe    13.2 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▅▆▆▁▁  maks 0.74
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.03
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+    40.5 s  [2] P dalgası algılandı, olasılık 0.62, gecikme 0.7 s, gerçek P'ye göre hata -0.23 s
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.34 ms  |  20:17:14  |  çalışma  41.5 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃▃▃▄▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.02
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [41;97m P DALGASI ALGILANDI - UYARI [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃▃▃▄▄▃▃▃▃▃▃▃▃▃▃▃▄▆▅▅▄  tepe    13.2 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▃▇▇▃▁▁▁  maks 0.87
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.05
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+    40.5 s  [2] P dalgası algılandı, olasılık 0.62, gecikme 0.7 s, gerçek P'ye göre hata -0.23 s
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.37 ms  |  20:17:14  |  çalışma  42.0 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▄▃▃▃▃▃▃▃▃▃▄▄▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.02
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [41;97m P DALGASI ALGILANDI - UYARI [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▄▃▃▃▃▃▃▃▃▃▄▄▄▃▃▃▃▃▃▃▃▃▃▃▆▅▄▅▅▅  tepe    13.2 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▆█▇▂▁▁▁▁  maks 0.95
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.06
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+    40.5 s  [2] P dalgası algılandı, olasılık 0.62, gecikme 0.7 s, gerçek P'ye göre hata -0.23 s
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.43 ms  |  20:17:15  |  çalışma  42.5 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.03
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [41;97m P DALGASI ALGILANDI - UYARI [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▄▃▃▃▃▃▃▃▃▃▃▃▄▆▅▅▄▅▅▅  tepe    13.2 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▄██▅▁▁▁▁▁▁  maks 0.97
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.01
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+    40.5 s  [2] P dalgası algılandı, olasılık 0.62, gecikme 0.7 s, gerçek P'ye göre hata -0.23 s
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.32 ms  |  20:17:15  |  çalışma  43.0 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▄▃▃▃▃▃▃▃▃▃▄▄▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.03
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [41;97m P DALGASI ALGILANDI - UYARI [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▄▃▃▃▃▃▃▃▃▃▄▄▄▃▃▃▃▃▃▃▃▃▃▃▆▅▄▅▅▄▅▅▅  tepe    13.2 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▆█▇▂▁▁▁▁▁▁▁  maks 0.97
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.01
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+    40.5 s  [2] P dalgası algılandı, olasılık 0.62, gecikme 0.7 s, gerçek P'ye göre hata -0.23 s
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.34 ms  |  20:17:16  |  çalışma  43.5 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.02
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [41;97m P DALGASI ALGILANDI - UYARI [0m
+  |ivme| son 30 s  ▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▄▃▃▃▃▃▃▃▃▃▃▃▄▆▅▅▄▅▅▅▅▄▅  tepe    13.2 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▄██▅▁▁▁▁▁▁▁▁▁  maks 0.97
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.01
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+    40.5 s  [2] P dalgası algılandı, olasılık 0.62, gecikme 0.7 s, gerçek P'ye göre hata -0.23 s
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.53 ms  |  20:17:16  |  çalışma  44.0 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▄▃▃▃▃▃▃▃▃▃▄▄▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.02
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [41;97m P DALGASI ALGILANDI - UYARI [0m
+  |ivme| son 30 s  ▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▄▃▃▃▃▃▃▃▃▃▄▄▄▃▃▃▃▃▃▃▃▃▃▃▆▅▄▅▅▄▅▅▅▅▅▅  tepe    13.2 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▇█▇▂▁▁▁▁▁▁▁▁▁▁  maks 0.96
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.01
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+    40.5 s  [2] P dalgası algılandı, olasılık 0.62, gecikme 0.7 s, gerçek P'ye göre hata -0.23 s
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.37 ms  |  20:17:17  |  çalışma  44.5 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.03
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [41;97m P DALGASI ALGILANDI - UYARI [0m
+  |ivme| son 30 s  ▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▄▃▃▃▃▃▃▃▃▃▃▃▄▆▅▅▄▅▅▅▅▅▅▅▅▅  tepe    13.2 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▅██▄▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.97
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.01
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+    40.5 s  [2] P dalgası algılandı, olasılık 0.62, gecikme 0.7 s, gerçek P'ye göre hata -0.23 s
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.46 ms  |  20:17:17  |  çalışma  45.0 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▄▃▃▃▃▃▃▃▃▃▄▄▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.03
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [41;97m P DALGASI ALGILANDI - UYARI [0m
+  |ivme| son 30 s  ▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▄▃▃▃▃▃▃▃▃▃▄▄▄▃▃▃▃▃▃▃▃▃▃▃▆▅▄▅▅▅▅▅▅▅▅▅▅▅▆  tepe    16.3 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▃▇█▆▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.97
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.02
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+    40.5 s  [2] P dalgası algılandı, olasılık 0.62, gecikme 0.7 s, gerçek P'ye göre hata -0.23 s
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.34 ms  |  20:17:18  |  çalışma  45.5 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.02
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [41;97m P DALGASI ALGILANDI - UYARI [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▄▃▃▃▃▃▃▃▃▃▃▃▅▆▅▅▄▅▅▄▅▅▅▅▅▅▅▆▆  tepe    16.9 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▆█▇▃▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.97
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▂▁▁▁  maks 0.09
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+    40.5 s  [2] P dalgası algılandı, olasılık 0.62, gecikme 0.7 s, gerçek P'ye göre hata -0.23 s
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.32 ms  |  20:17:18  |  çalışma  46.0 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▄▃▃▃▃▃▃▃▃▃▄▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.02
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [41;97m P DALGASI ALGILANDI - UYARI [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▄▃▃▃▃▃▃▃▃▃▄▄▃▃▃▃▃▃▃▃▃▃▃▃▆▅▅▅▅▅▅▅▄▅▅▅▅▅▆▆▅▅  tepe    16.9 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▃▇█▅▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.96
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▁▁▁▁▁▁  maks 0.08
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+    40.5 s  [2] P dalgası algılandı, olasılık 0.62, gecikme 0.7 s, gerçek P'ye göre hata -0.23 s
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.35 ms  |  20:17:19  |  çalışma  46.5 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.03
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [41;97m P DALGASI ALGILANDI - UYARI [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▄▃▃▃▃▃▃▃▃▃▃▃▅▆▅▅▄▅▅▄▅▅▅▅▅▅▅▆▆▅▅▅  tepe    16.9 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▆█▇▂▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.97
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▂▂▁▁▁▁▁▁  maks 0.11
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+    40.5 s  [2] P dalgası algılandı, olasılık 0.62, gecikme 0.7 s, gerçek P'ye göre hata -0.23 s
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.34 ms  |  20:17:19  |  çalışma  47.0 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▄▃▃▃▃▃▃▃▃▃▄▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.03
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [41;97m P DALGASI ALGILANDI - UYARI [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▄▃▃▃▃▃▃▃▃▃▄▄▃▃▃▃▃▃▃▃▃▃▃▃▆▅▅▅▅▅▅▅▄▅▅▅▅▅▆▆▅▅▅▅▄  tepe    16.9 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▄██▅▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.97
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▂▂▁▁▁▁▁▁▁  maks 0.14
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+    40.5 s  [2] P dalgası algılandı, olasılık 0.62, gecikme 0.7 s, gerçek P'ye göre hata -0.23 s
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.34 ms  |  20:17:20  |  çalışma  47.5 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.02
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [41;97m P DALGASI ALGILANDI - UYARI [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▄▃▃▃▃▃▃▃▃▃▃▃▅▆▅▅▄▅▅▄▅▅▅▅▅▅▅▆▆▅▅▅▅▅▅  tepe    16.9 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▇█▇▂▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.97
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▂▂▂▁▁▁▁▁▁▁▁  maks 0.18
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+    40.5 s  [2] P dalgası algılandı, olasılık 0.62, gecikme 0.7 s, gerçek P'ye göre hata -0.23 s
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.39 ms  |  20:17:20  |  çalışma  48.0 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▄▃▃▃▃▃▃▃▃▃▄▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.02
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [41;97m P DALGASI ALGILANDI - UYARI [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▄▃▃▃▃▃▃▃▃▃▄▄▃▃▃▃▃▃▃▃▃▃▃▄▆▅▅▅▅▅▅▅▄▅▅▅▅▅▆▆▅▅▅▅▄▅▅▅  tepe    16.9 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▅██▄▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.96
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▂▂▁▁▁▁▁▁▁▁▁▁  maks 0.15
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+    40.5 s  [2] P dalgası algılandı, olasılık 0.62, gecikme 0.7 s, gerçek P'ye göre hata -0.23 s
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.45 ms  |  20:17:21  |  çalışma  48.5 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.03
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [41;97m P DALGASI ALGILANDI - UYARI [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▄▃▃▃▃▃▃▃▃▃▃▃▅▆▅▅▄▅▅▄▅▅▅▅▅▅▅▆▆▅▅▅▅▅▅▄▅▄  tepe    16.9 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▃▇█▆▂▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.97
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▂▂▂▁▁▁▁▁▁▁▁▁▁▁  maks 0.14
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+    40.5 s  [2] P dalgası algılandı, olasılık 0.62, gecikme 0.7 s, gerçek P'ye göre hata -0.23 s
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.32 ms  |  20:17:21  |  çalışma  49.0 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▄▃▃▃▃▃▃▃▃▃▄▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.03
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [41;97m P DALGASI ALGILANDI - UYARI [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▄▃▃▃▃▃▃▃▃▃▄▄▃▃▃▃▃▃▃▃▃▃▃▄▆▅▅▅▅▅▅▅▄▅▅▅▅▅▆▆▅▅▅▅▄▅▅▅▄▅▄  tepe    16.9 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▅██▃▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.97
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▂▂▂▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.14
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+    40.5 s  [2] P dalgası algılandı, olasılık 0.62, gecikme 0.7 s, gerçek P'ye göre hata -0.23 s
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.41 ms  |  20:17:22  |  çalışma  49.5 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.02
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [41;97m P DALGASI ALGILANDI - UYARI [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▄▃▃▃▃▃▃▃▃▃▃▃▅▆▅▅▄▅▅▅▅▅▅▅▅▅▅▆▆▅▅▅▅▅▅▄▅▅▅▅▆  tepe    23.3 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▃▇█▆▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.97
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▂▂▂▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.18
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+    40.5 s  [2] P dalgası algılandı, olasılık 0.62, gecikme 0.7 s, gerçek P'ye göre hata -0.23 s
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.35 ms  |  20:17:22  |  çalışma  50.0 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▄▃▃▃▃▃▃▃▃▃▄▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.02
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [43;30m S DALGASI [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▄▃▃▃▃▃▃▃▃▃▄▄▃▃▃▃▃▃▃▃▃▃▃▄▆▅▅▅▅▅▅▅▄▅▅▅▅▅▆▆▅▅▅▅▄▅▄▅▄▅▄▅▇█  tepe    48.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▆█▇▃▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.96
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▁▂▂▁▁▁▁▁▁▁▁▁▁▁▁▃▇▇▃  maks 0.90
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+    40.5 s  [2] P dalgası algılandı, olasılık 0.62, gecikme 0.7 s, gerçek P'ye göre hata -0.23 s
+    50.0 s  [2] S dalgası algılandı, olasılık 0.90; P alarmı S'den 8.8 s önce verildi (gerçek S'ye göre hata -0.09 s)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.56 ms  |  20:17:23  |  çalışma  50.5 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.03
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [43;30m S DALGASI [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▄▃▃▃▃▃▃▃▃▃▃▃▅▆▅▅▅▅▅▅▅▅▅▅▅▅▅▆▆▅▅▅▅▅▅▄▅▅▅▅▇▇█▇  tepe    56.4 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▄██▅▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.97
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▂▂▁▁▁▁▁▁▁▁▁▁▁▁▂▇█▆▁▁  maks 0.97
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+    40.5 s  [2] P dalgası algılandı, olasılık 0.62, gecikme 0.7 s, gerçek P'ye göre hata -0.23 s
+    50.0 s  [2] S dalgası algılandı, olasılık 0.90; P alarmı S'den 8.8 s önce verildi (gerçek S'ye göre hata -0.09 s)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.38 ms  |  20:17:23  |  çalışma  51.0 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▄▃▃▃▃▃▃▃▃▃▄▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.03
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [43;30m S DALGASI [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▄▃▃▃▃▃▃▃▃▃▄▄▃▃▃▃▃▃▃▃▃▃▃▄▆▅▅▄▅▅▅▅▄▅▅▅▅▅▆▆▅▅▅▅▄▅▄▅▄▅▅▄▇██▇█  tepe    57.8 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▆█▇▂▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.97
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▁▂▂▁▁▁▁▁▁▁▁▁▁▁▁▅██▄▁▁▁  maks 0.97
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+    40.5 s  [2] P dalgası algılandı, olasılık 0.62, gecikme 0.7 s, gerçek P'ye göre hata -0.23 s
+    50.0 s  [2] S dalgası algılandı, olasılık 0.90; P alarmı S'den 8.8 s önce verildi (gerçek S'ye göre hata -0.09 s)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.31 ms  |  20:17:24  |  çalışma  51.5 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.01
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [43;30m S DALGASI [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▄▃▃▃▃▃▃▃▃▃▃▃▅▆▄▅▅▄▅▅▅▅▅▅▅▅▅▆▆▅▅▅▅▅▅▄▅▅▅▅▇▇█▇█▇▇  tepe    57.8 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▄██▅▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.97
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▂▂▁▁▁▁▁▁▁▁▁▁▁▁▂▇█▆▂▁▁▁▁  maks 0.96
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+    40.5 s  [2] P dalgası algılandı, olasılık 0.62, gecikme 0.7 s, gerçek P'ye göre hata -0.23 s
+    50.0 s  [2] S dalgası algılandı, olasılık 0.90; P alarmı S'den 8.8 s önce verildi (gerçek S'ye göre hata -0.09 s)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.41 ms  |  20:17:24  |  çalışma  52.0 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▄▃▃▃▃▃▃▃▃▃▄▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.01
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [43;30m S DALGASI [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▄▃▃▃▃▃▃▃▃▃▄▄▃▃▃▃▃▃▃▃▃▃▃▄▆▅▅▄▅▅▅▅▄▅▅▅▅▅▆▆▅▅▅▅▄▅▄▅▄▅▅▄▇██▇█▇▇▇  tepe    57.8 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▇█▇▂▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▂▁▁▁▁▁▁▁  maks 0.96
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▂▂▂▁▁▁▁▁▁▁▁▁▁▁▁▅▇▇▃▁▁▁▁▁▁  maks 0.88
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+    40.5 s  [2] P dalgası algılandı, olasılık 0.62, gecikme 0.7 s, gerçek P'ye göre hata -0.23 s
+    50.0 s  [2] S dalgası algılandı, olasılık 0.90; P alarmı S'den 8.8 s önce verildi (gerçek S'ye göre hata -0.09 s)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.44 ms  |  20:17:25  |  çalışma  52.5 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.01
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [43;30m S DALGASI [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▄▃▃▃▃▃▃▃▃▃▃▃▅▆▄▅▅▄▅▅▅▅▅▅▅▅▅▆▆▅▅▅▅▅▅▄▅▅▅▅▇▇█▇█▇▇▇▇▇  tepe    57.8 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▅██▄▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.97
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▂▂▂▁▁▁▁▁▁▁▁▁▁▁▁▃▇▇▅▁▁▁▁▁▁▁▁  maks 0.91
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+    40.5 s  [2] P dalgası algılandı, olasılık 0.62, gecikme 0.7 s, gerçek P'ye göre hata -0.23 s
+    50.0 s  [2] S dalgası algılandı, olasılık 0.90; P alarmı S'den 8.8 s önce verildi (gerçek S'ye göre hata -0.09 s)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.42 ms  |  20:17:25  |  çalışma  53.0 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▄▃▃▃▃▃▃▃▃▃▄▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.01
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [43;30m S DALGASI [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▄▃▃▃▃▃▃▃▃▃▄▄▃▃▃▃▃▃▃▃▃▃▃▄▆▅▅▄▅▅▅▅▄▅▅▅▅▅▆▆▅▅▅▅▄▅▄▅▄▅▅▅▇██▇█▇▇▇▇▇▆  tepe    57.8 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▃▇█▆▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▂▁▁▁▁▁▁▁▁▁▁  maks 0.97
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▂▂▁▁▁▁▁▁▁▁▁▁▁▁▂▆▇▇▃▁▁▁▁▁▁▁▁▁  maks 0.88
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+    40.5 s  [2] P dalgası algılandı, olasılık 0.62, gecikme 0.7 s, gerçek P'ye göre hata -0.23 s
+    50.0 s  [2] S dalgası algılandı, olasılık 0.90; P alarmı S'den 8.8 s önce verildi (gerçek S'ye göre hata -0.09 s)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.31 ms  |  20:17:26  |  çalışma  53.5 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.01
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [43;30m S DALGASI [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▄▃▃▃▃▃▃▃▃▃▃▃▅▆▄▅▅▄▅▅▅▅▅▅▅▅▆▆▆▅▅▅▅▅▅▄▅▅▅▅▇▇█▇█▇▇▇▇▇▇▆▆  tepe    57.8 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▆█▇▃▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.97
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▂▂▂▁▁▁▁▁▁▁▁▁▁▁▁▄▇▇▄▁▁▁▁▁▁▁▁▁▁▁  maks 0.89
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+    40.5 s  [2] P dalgası algılandı, olasılık 0.62, gecikme 0.7 s, gerçek P'ye göre hata -0.23 s
+    50.0 s  [2] S dalgası algılandı, olasılık 0.90; P alarmı S'den 8.8 s önce verildi (gerçek S'ye göre hata -0.09 s)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.40 ms  |  20:17:26  |  çalışma  54.0 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▄▃▃▃▃▃▃▃▃▃▄▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.01
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [43;30m S DALGASI [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▃▄▃▃▃▃▃▃▃▃▃▄▄▃▃▃▃▃▃▃▃▃▃▃▄▆▅▅▄▅▅▅▅▄▅▅▅▅▅▆▆▅▅▅▅▄▅▄▅▄▅▅▅▇██▇█▇▇▇▇▇▆▆▆▆  tepe    57.8 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▃▇█▅▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.96
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▂▂▁▁▁▁▁▁▁▁▁▁▁▁▂▆▇▆▂▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.88
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+    40.5 s  [2] P dalgası algılandı, olasılık 0.62, gecikme 0.7 s, gerçek P'ye göre hata -0.23 s
+    50.0 s  [2] S dalgası algılandı, olasılık 0.90; P alarmı S'den 8.8 s önce verildi (gerçek S'ye göre hata -0.09 s)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.36 ms  |  20:17:27  |  çalışma  54.5 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.02
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [43;30m S DALGASI [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▄▃▃▃▃▃▃▃▃▃▃▃▆▅▄▅▅▄▅▅▅▅▅▅▅▅▆▆▆▅▅▅▄▅▅▄▅▅▅▅▇▇█▇█▇▇▇▇▇▇▆▆▆▆▆  tepe    57.8 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▆█▇▂▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.97
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▂▂▂▁▁▁▁▁▁▁▁▁▁▁▁▄▇▇▄▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.91
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+    40.5 s  [2] P dalgası algılandı, olasılık 0.62, gecikme 0.7 s, gerçek P'ye göre hata -0.23 s
+    50.0 s  [2] S dalgası algılandı, olasılık 0.90; P alarmı S'den 8.8 s önce verildi (gerçek S'ye göre hata -0.09 s)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.38 ms  |  20:17:27  |  çalışma  55.0 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▄▃▃▃▃▄▃▃▃▃▃▃▃▃▃▄▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.02
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [43;30m S DALGASI [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▄▃▃▃▃▄▃▃▃▃▃▃▃▃▃▄▄▃▃▃▃▃▃▃▃▃▃▃▄▆▅▅▄▅▅▅▅▄▅▅▅▅▅▆▆▅▅▅▅▅▅▄▅▄▅▅▅▇██▇█▇▇▇▇▇▆▆▆▆▆▆▆  tepe    57.8 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▄██▅▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▂▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.97
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▂▂▁▁▁▁▁▁▁▁▁▁▁▁▂▇▇▆▂▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.88
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+    40.5 s  [2] P dalgası algılandı, olasılık 0.62, gecikme 0.7 s, gerçek P'ye göre hata -0.23 s
+    50.0 s  [2] S dalgası algılandı, olasılık 0.90; P alarmı S'den 8.8 s önce verildi (gerçek S'ye göre hata -0.09 s)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.29 ms  |  20:17:28  |  çalışma  55.5 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.02
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [43;30m S DALGASI [0m
+  |ivme| son 30 s  ▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▄▃▃▃▄▃▃▃▃▃▃▃▃▃▄▃▄▃▃▃▃▃▃▃▃▃▃▃▆▅▄▅▅▄▅▅▅▅▅▅▅▅▆▆▆▅▅▅▄▅▅▄▅▅▅▅▇▇█▇█▇▇▇▇▇▆▆▆▆▆▆▆▆▆  tepe    57.8 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▇█▇▂▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▂▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.97
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▂▂▂▁▁▁▁▁▁▁▁▁▁▁▁▅▇▇▃▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.89
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+    40.5 s  [2] P dalgası algılandı, olasılık 0.62, gecikme 0.7 s, gerçek P'ye göre hata -0.23 s
+    50.0 s  [2] S dalgası algılandı, olasılık 0.90; P alarmı S'den 8.8 s önce verildi (gerçek S'ye göre hata -0.09 s)
+[H[J
+[1mKUZGUN-SİSMO[0m  T3 Gemstone O1  |  model: C7x/MMA (TIDLExecutionProvider)  |  çıkarım 2.30 ms  |  20:17:28  |  çalışma  56.0 s
+------------------------------------------------------------------------------------------------------------------------------
+[1m[1] CANLI IMU AKIŞI (değiştirilmemiş, gerçek ortam)[0m   durum: [42;30m SESSİZ [0m
+  |ivme| son 30 s  ▃▃▃▃▃▄▃▃▃▃▃▃▃▄▃▃▃▃▄▃▃▃▃▃▃▃▃▃▄▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▄▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃▃  tepe     4.5 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.02
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.00
+
+[1m[2] KOPYA + YAPAY DEPREM (kayıtlı STEAD olayı eklenmiş YAPAY VERİ)[0m   durum: [43;30m S DALGASI [0m
+  |ivme| son 30 s  ▃▃▃▃▃▄▃▃▃▃▃▃▃▄▃▃▃▃▄▃▃▃▃▃▃▃▃▃▄▄▃▃▃▃▃▃▃▃▃▃▃▄▆▅▅▄▅▅▅▅▄▅▅▅▅▅▆▆▅▅▅▅▅▅▄▅▄▅▅▅▇██▇█▇▇▇▇▇▆▆▆▆▆▆▆▆▆▅  tepe    57.8 mg
+  P olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▅██▄▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.96
+  S olasılığı      ▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▂▂▂▁▁▁▁▁▁▁▁▁▁▁▁▃▇▇▅▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁▁  maks 0.88
+
+Kopyaya yapay deprem ekleme anları: 40 s (STEAD test olayı #939210, 60 mg)
+Olay günlüğü:
+    40.5 s  [2] P dalgası algılandı, olasılık 0.62, gecikme 0.7 s, gerçek P'ye göre hata -0.23 s
+    50.0 s  [2] S dalgası algılandı, olasılık 0.90; P alarmı S'den 8.8 s önce verildi (gerçek S'ye göre hata -0.09 s)
+Final number of subgraphs created are : 1, - Offloaded Nodes - 39, Total Nodes - 39 
+
+Bitti. Adım kayıtları: /tmp/kuzgun_canli_20261219_201630_5485.csv
+Kaynak kullanımı (C7x): A53 CPU yükü %1.7 (4 çekirdeğin), model p50 2.407 ms / p95 2.528 ms, adım (2 şerit) p95 36.14 ms
+[1] canlı şerit: en yüksek P olasılığı 0.03 (eşik 0.5), açılan olay 0
+    40.5 s  [2] P dalgası algılandı, olasılık 0.62, gecikme 0.7 s, gerçek P'ye göre hata -0.23 s
+    50.0 s  [2] S dalgası algılandı, olasılık 0.90; P alarmı S'den 8.8 s önce verildi (gerçek S'ye göre hata -0.09 s)
+
+Son resmî ölçüm (olcum/calistir.py, 19.12.2026 20:13, 368 test örneği):
+  P dalgası F1 0.838 [%95 GA 0.79-0.88] (aynı model CPU'da 0.838)   S dalgası F1 0.915   (STA/LTA P F1 0.561)
+  Model gecikmesi: C7x 2.40 ms, CPU 20.19 ms (8.4 kat hızlı)   TIDL etkin: evet
+  Test oturumunun 63.5 dakikalık sürekli kaydında yanlış alarm (sabit 0.5 s adımlı tarama): 0
+  Uyarı süresi: doğru seçilen P'den S dalgasına medyan 6.0 s (186 test depremi)
+
+Demo bitti.
+
+
+Script done on 2026-12-19 20:18:01+03:00 [COMMAND_EXIT_CODE="0"]

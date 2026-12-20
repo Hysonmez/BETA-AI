@@ -1,0 +1,101 @@
+
+$ unshare --net sh -c 'ip link set lo up && exec "$@"' sh bash degerlendir.sh
+[kuzgun] 368 örnek okundu (240 deprem, 128 gürültü)
+libtidl_onnxrt_EP loaded 0xaaaae21d4cd0 
+Final number of subgraphs created are : 1, - Offloaded Nodes - 39, Total Nodes - 39 
+APP: Init ... !!!
+160869.057904 s: MEM: Init ... !!!
+160869.058001 s: MEM: Initialized DMA HEAP (fd=5) !!!
+160869.058252 s: MEM: Init ... Done !!!
+160869.058299 s: IPC: Init ... !!!
+160869.065493 s: IPC: Init ... Done !!!
+REMOTE_SERVICE: Init ... !!!
+REMOTE_SERVICE: Init ... Done !!!
+160869.073833 s: GTC Frequency = 200 MHz
+APP: Init ... Done !!!
+160869.074160 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_ERROR
+160869.074218 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_WARNING
+160869.074248 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_INFO
+160869.075195 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-0 
+160869.075544 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-1 
+160869.075773 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-2 
+160869.075994 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-3 
+160869.076042 s:  VX_ZONE_INFO: [tivxInitLocal:202] Initialization Done !!!
+160869.076085 s:  VX_ZONE_INFO: Globally Disabled VX_ZONE_INFO
+[kuzgun] sağlayıcı: tidl  etkin: ['TIDLExecutionProvider', 'CPUExecutionProvider']  TIDL alt graf: 1
+[kuzgun] C7x/MMA KULLANILDI: evet (1 TIDL alt grafı, sonuc.json ek_metrikler.tidl_aktif = 1)
+[kuzgun] sürekli kayıt: 63.5 dk, 0 yanlış alarm (saatte 0.00)
+{
+  "metrik_adi": "P dalgasi F1 (+-0.5 s)",
+  "metrik_degeri": 0.837838,
+  "fps": 136.157,
+  "gecikme_ort_ms": 2.3842,
+  "gecikme_p95_ms": 2.454,
+  "ornek_sayisi": 368,
+  "ek_metrikler": {
+    "p_kesinlik": 0.911765,
+    "p_duyarlilik": 0.775,
+    "p_mutlak_hata_ort_s": 0.069725,
+    "s_f1": 0.91453,
+    "s_kesinlik": 0.938596,
+    "s_duyarlilik": 0.891667,
+    "s_mutlak_hata_ort_s": 0.089601,
+    "yanlis_alarm_saat": 0.9375,
+    "gurultu_penceresi_alarm_orani": 0.007812,
+    "sta_lta_p_f1": 0.561475,
+    "sta_lta_p_kesinlik": 0.552419,
+    "sta_lta_p_duyarlilik": 0.570833,
+    "uctan_uca_gecikme_ort_ms": 7.34445,
+    "uctan_uca_gecikme_p95_ms": 7.684845,
+    "tidl_aktif": 1.0,
+    "c7x_altgraf_sayisi": 1.0,
+    "duyarlilik_pga_5_20mg": 0.56962,
+    "ornek_pga_5_20mg": 79.0,
+    "duyarlilik_pga_20_100mg": 0.880435,
+    "ornek_pga_20_100mg": 92.0,
+    "duyarlilik_pga_100mg_ustu": 0.909091,
+    "ornek_pga_100mg_ustu": 66.0,
+    "duyarlilik_mmi_2_3": 0.515625,
+    "ornek_mmi_2_3": 64.0,
+    "duyarlilik_mmi_4": 0.8,
+    "ornek_mmi_4": 60.0,
+    "duyarlilik_mmi_5": 0.888889,
+    "ornek_mmi_5": 45.0,
+    "duyarlilik_mmi_6": 0.972973,
+    "ornek_mmi_6": 37.0,
+    "duyarlilik_mmi_7_ustu": 0.852941,
+    "ornek_mmi_7_ustu": 34.0,
+    "uyari_suresi_medyan_s": 6.003258,
+    "uyari_suresi_p10_s": 1.971134,
+    "uyari_suresi_p90_s": 11.993948,
+    "uyari_suresi_ornek": 186.0,
+    "p_f1_ga95_alt": 0.793722,
+    "p_f1_ga95_ust": 0.879828,
+    "p_f1_sta_lta_farki_ga95_alt": 0.221274,
+    "p_f1_sta_lta_farki_ga95_ust": 0.334895,
+    "s_f1_ga95_alt": 0.880342,
+    "s_f1_ga95_ust": 0.945534,
+    "c7x_islem_ort_ms": 1.398635,
+    "surekli_kayit_dk": 63.5,
+    "surekli_yanlis_alarm_sayisi": 0.0,
+    "surekli_yanlis_alarm_saat": 0.0,
+    "cpu_gecikme_ort_ms": 20.006506,
+    "cpu_gecikme_p95_ms": 20.519852,
+    "cpu_p_f1": 0.837838,
+    "cpu_s_f1": 0.91453,
+    "hizlanma_kat": 8.391306,
+    "tidl_cpu_olasilik_farki_maks": 0.099281
+  }
+}
+[kuzgun] C7x/MMA KULLANILDI: evet (1 TIDL alt grafı, sonuc.json ek_metrikler.tidl_aktif = 1)
+APP: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... Done !!!
+160952.670445 s: IPC: Deinit ... !!!
+160952.672436 s: IPC: DeInit ... Done !!!
+160952.672579 s: MEM: Deinit ... !!!
+160952.672620 s: DDR_SHARED_MEM: Alloc's: 7 alloc's of 2249656 bytes 
+160952.672649 s: DDR_SHARED_MEM: Free's : 7 free's  of 2249656 bytes 
+160952.672674 s: DDR_SHARED_MEM: Open's : 0 allocs  of 0 bytes 
+160952.672712 s: MEM: Deinit ... Done !!!
+APP: Deinit ... Done !!!
