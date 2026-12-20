@@ -1,0 +1,14 @@
+[Unit]
+Description=Gelidonya Sera (T3 Gemstone, cevrimdisi)
+After=multi-user.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/gelidonya-sera/src
+ExecStart=/opt/gelidonya-sera/.venv/bin/python ana.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

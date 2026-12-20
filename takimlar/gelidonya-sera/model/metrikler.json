@@ -1,0 +1,14 @@
+{
+ "6_saat": {
+  "egitim_saat": 33858,
+  "test_saat": 8466,
+  "ortalama_hata_c": 0.91,
+  "naif_hata_c": 3.11
+ },
+ "12_saat": {
+  "egitim_saat": 33852,
+  "test_saat": 8460,
+  "ortalama_hata_c": 1.1,
+  "naif_hata_c": 4.78
+ }
+}
