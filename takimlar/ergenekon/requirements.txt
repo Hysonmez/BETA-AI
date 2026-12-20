@@ -1,0 +1,3 @@
+# Referans ortamda (T3 Gemstone OS Minimal v2026.1 + t3-gem-o1-edgeai 11.0) hazır gelen numpy ve
+# onnxruntime (TIDLExecutionProvider) kullanılır; aşağıdaki paket görüntü okuma/ölçekleme içindir.
+opencv-python-headless==4.10.0.84

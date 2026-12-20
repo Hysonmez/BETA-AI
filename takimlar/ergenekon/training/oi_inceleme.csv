@@ -1,0 +1,118 @@
+open_images_id,karar,eski_sinif,yeni_sinif,neden
+1779d4c01aa42f26,çıkarıldı,hatchback,,"eğitim verisine görsel olarak benziyor (dHash, Hamming <= 10)"
+368fa5d92013278d,çıkarıldı,suv,,"eğitim verisine görsel olarak benziyor (dHash, Hamming <= 10)"
+3cdf51b4a3904c8b,çıkarıldı,kamyon,,"eğitim verisine görsel olarak benziyor (dHash, Hamming <= 10)"
+3f288e8a78932327,çıkarıldı,sedan,,"eğitim verisine görsel olarak benziyor (dHash, Hamming <= 10)"
+436bf8c499ecd231,çıkarıldı,suv,,"eğitim verisine görsel olarak benziyor (dHash, Hamming <= 10)"
+4b53ff43a0414f83,çıkarıldı,hatchback,,"eğitim verisine görsel olarak benziyor (dHash, Hamming <= 10)"
+55229893484ce19c,çıkarıldı,suv,,"eğitim verisine görsel olarak benziyor (dHash, Hamming <= 10)"
+59b095c9816dc2fd,çıkarıldı,kamyon,,"eğitim verisine görsel olarak benziyor (dHash, Hamming <= 10)"
+59ee77ca3207be29,çıkarıldı,pickup,,"eğitim verisine görsel olarak benziyor (dHash, Hamming <= 10)"
+6372eb1218e9ef34,çıkarıldı,suv,,"eğitim verisine görsel olarak benziyor (dHash, Hamming <= 10)"
+8c9c1b9f638ca376,çıkarıldı,kamyon,,"eğitim verisine görsel olarak benziyor (dHash, Hamming <= 10)"
+919aafdb9a1b9e10,çıkarıldı,suv,,"eğitim verisine görsel olarak benziyor (dHash, Hamming <= 10)"
+932452c80ba0521f,çıkarıldı,sedan,,"eğitim verisine görsel olarak benziyor (dHash, Hamming <= 10)"
+a65dd71544b4895f,çıkarıldı,kamyon,,"eğitim verisine görsel olarak benziyor (dHash, Hamming <= 10)"
+abaf465547ea3c17,çıkarıldı,sedan,,"eğitim verisine görsel olarak benziyor (dHash, Hamming <= 10)"
+b199eeb7b7cd9718,çıkarıldı,kamyon,,"eğitim verisine görsel olarak benziyor (dHash, Hamming <= 10)"
+b1c7fcfed4259f1a,çıkarıldı,suv,,"eğitim verisine görsel olarak benziyor (dHash, Hamming <= 10)"
+bb09dda759bf5f42,çıkarıldı,suv,,"eğitim verisine görsel olarak benziyor (dHash, Hamming <= 10)"
+c229e10e777f703a,çıkarıldı,suv,,"eğitim verisine görsel olarak benziyor (dHash, Hamming <= 10)"
+c749575735f1edd9,çıkarıldı,panelvan,,"eğitim verisine görsel olarak benziyor (dHash, Hamming <= 10)"
+d6a128d44c67b126,çıkarıldı,kamyon,,"eğitim verisine görsel olarak benziyor (dHash, Hamming <= 10)"
+dd680c679436a059,çıkarıldı,hatchback,,"eğitim verisine görsel olarak benziyor (dHash, Hamming <= 10)"
+f5da99089fec98b7,çıkarıldı,suv,,"eğitim verisine görsel olarak benziyor (dHash, Hamming <= 10)"
+d565d93637d4e76d,çıkarıldı,hatchback,,MPV
+5290f4027491d09b,çıkarıldı,hatchback,,station wagon
+91a758c4ec5a86f9,çıkarıldı,kamyon,,modifiye pickup
+5713c90c55692a3a,çıkarıldı,kamyon,,yalnız römork
+b88b87eff43f60cd,çıkarıldı,kamyon,,modifiye pickup
+5405ec2441b5c002,çıkarıldı,kamyon,,karavan
+fe638946af26e52f,çıkarıldı,kamyon,,tarım traktörü
+72ab355a890823b1,çıkarıldı,kamyon,,otobüs olabilir
+e7e082861923cb01,çıkarıldı,kamyon,,yalnız konteyner römork
+09ecc579416988ba,çıkarıldı,kamyon,,belirsiz tip
+9ff70a3ea47fffa4,çıkarıldı,kamyon,,golf aracı
+fc53c0583bb0121d,çıkarıldı,kamyon,,karavan
+ae6ce06268ee9794,çıkarıldı,kamyon,,yalnız konteyner
+ad6c618f561b2068,çıkarıldı,kamyon,,"pickup tabanlı, belirsiz"
+2246c7f043c68f23,çıkarıldı,kamyon,,belirsiz tip
+1ccd9b26933e5ec6,çıkarıldı,kamyon,,"yiyecek aracı, belirsiz"
+66280465985b3685,çıkarıldı,kamyon,,römork
+e224442431ebaaf0,çıkarıldı,minibus,,belirsiz tip
+8c9748726f6d2006,çıkarıldı,minibus,,"karavan/otobüs, belirsiz"
+96e3d3f197b6c469,çıkarıldı,panelvan,,karavan
+1d37f8589ed0c6da,çıkarıldı,panelvan,,karavan
+777495cd91d5551b,çıkarıldı,panelvan,,karavan
+861715acabc7a181,çıkarıldı,panelvan,,karavan
+494bcd6a2a3befeb,çıkarıldı,panelvan,,yalnız kapı görünüyor
+5997dfc639378522,çıkarıldı,panelvan,,karavan
+7b82688cb3ad0d20,çıkarıldı,panelvan,,karavan
+9c4b6a96b85355e9,çıkarıldı,panelvan,,oyuncak model
+87702e69501554ee,çıkarıldı,panelvan,,taksi
+f0c040ead4b9e94d,çıkarıldı,panelvan,,arazi aracı
+5701b72c6bcbebb6,çıkarıldı,panelvan,,arazi aracı
+c721bc34b31fac83,çıkarıldı,panelvan,,kalabalık
+10958b17a7deb801,çıkarıldı,panelvan,,dönüştürülmüş karavan
+5e9bc08e47a70ef7,çıkarıldı,panelvan,,zırhlı araç
+99bf02f364f13868,çıkarıldı,panelvan,,karavan
+58f90a028eefc1c5,çıkarıldı,panelvan,,"kamp aracı, belirsiz"
+69b3cd3740edd263,çıkarıldı,panelvan,,karavan
+5dc9d736294c5da7,çıkarıldı,panelvan,,römork
+7fa1ff35251c41b0,çıkarıldı,panelvan,,"çift kabin, belirsiz"
+733a2f1bf0e67f18,çıkarıldı,panelvan,,karavan
+f5da99089fec98b7,çıkarıldı,suv,,belirsiz tip
+3edb49dd5b8399dc,çıkarıldı,panelvan,,belirsiz tip
+eaec00aab072d752,çıkarıldı,panelvan,,karavan
+341d697a9bcf375f,çıkarıldı,panelvan,,karavan
+c30b78c0969fd83d,çıkarıldı,pickup,,monster truck
+4d3099ffbf917e8d,çıkarıldı,pickup,,üç tekerlekli
+69b389b59a7c89dc,çıkarıldı,pickup,,kalabalık
+bf4e1843d83cfabe,çıkarıldı,sedan,,klasik coupe
+500e127b95028a6d,çıkarıldı,sedan,,konsept araç
+964c7ed8d624ca5a,çıkarıldı,sedan,,"fastback, belirsiz"
+a0a4adf4d099e82f,çıkarıldı,sedan,,hatchback olabilir
+261b2db1983a700a,çıkarıldı,sedan,,coupe
+df7a77714c4e9b95,çıkarıldı,sedan,,hatchback olabilir
+c4af522564989fd1,çıkarıldı,sedan,,cabrio
+90191d5d074c6692,çıkarıldı,sedan,,klasik coupe
+dcf4c539bbba0cc0,çıkarıldı,sedan,,coupe
+753acf44af225360,çıkarıldı,sedan,,coupe
+f35ef3493a359ddf,çıkarıldı,sedan,,belirsiz tip
+8401d6b8d6eb0c09,çıkarıldı,sedan,,coupe
+2e7529caa552e459,çıkarıldı,suv,,şehir aracı
+352dff96427e8d81,çıkarıldı,suv,,uygunsuz yazı
+9dec44267fc919cd,çıkarıldı,suv,,pickup/SUV belirsiz
+aadef81388081a8d,çıkarıldı,suv,,yakın çekim
+153b5ce3ed03e152,çıkarıldı,suv,,"crossover, belirsiz"
+f54eb4df523d5fde,çıkarıldı,suv,,yakın çekim
+605b570da5155d1a,çıkarıldı,suv,,MPV
+3451dcf063142c48,çıkarıldı,suv,,yakın çekim
+7a452a7197f0d295,çıkarıldı,suv,,belirsiz tip
+7cceae5cebc2462e,çıkarıldı,suv,,stilize görüntü
+80d08a7d9f1ad055,sınıf düzeltildi,kamyon,pickup,görsel inceleme
+286e77e6b5a24aef,sınıf düzeltildi,kamyon,pickup,görsel inceleme
+1b83478720b5e4ec,sınıf düzeltildi,minibus,panelvan,görsel inceleme
+853b19f2a2a60dbc,sınıf düzeltildi,minibus,panelvan,görsel inceleme
+1d4756dd43ae63d8,sınıf düzeltildi,minibus,panelvan,görsel inceleme
+3b9816a1a534bfa3,sınıf düzeltildi,panelvan,minibus,görsel inceleme
+6d8038338f092e92,sınıf düzeltildi,panelvan,minibus,görsel inceleme
+00ac7126e6e3fc39,sınıf düzeltildi,panelvan,minibus,görsel inceleme
+104057d722f87434,sınıf düzeltildi,panelvan,minibus,görsel inceleme
+1edfbe8c28a86caf,sınıf düzeltildi,sedan,hatchback,görsel inceleme
+84f2cc8c6a7c3738,sınıf düzeltildi,suv,pickup,görsel inceleme
+f0e68de1ecd1525e,çıkarıldı,suv,,oyuncak/maket olabilir
+439b7b657366c712,çıkarıldı,minibus,,görüntüde e-posta ve telefon yazısı
+1d5aeaec241c8266,çıkarıldı,minibus,,siyasi içerikli yazı
+256edee7784c4ff4,çıkarıldı,panelvan,,oyuncak/maket olabilir
+fc507e51c42514b8,çıkarıldı,kamyon,,kalabalık/belirgin kişiler
+5e62e3e9d47e8763,çıkarıldı,panelvan,,kalabalık/belirgin kişiler
+1539a5edc6016394,çıkarıldı,hatchback,,yüzü tam gizlenemeyen kişi
+8194e728da121419,çıkarıldı,sedan,,yüzü tam gizlenemeyen kişi
+3c3bd5ca4520c072,çıkarıldı,minibus,,yüzü tam gizlenemeyen kişi
+b5a13ea39f870755,çıkarıldı,kamyon,,bulanıklaştırma aracın büyük kısmını kapatıyor
+9cd654ace535902c,çıkarıldı,kamyon,,bulanıklaştırma aracın büyük kısmını kapatıyor
+3ec024b1f254332a,çıkarıldı,minibus,,bulanıklaştırma aracın büyük kısmını kapatıyor
+762a0af3ba694ae9,çıkarıldı,panelvan,,kalabalık/belirgin kişiler
+564f8edc2965ffef,çıkarıldı,pickup,,kalabalık/belirgin kişiler
+a52b5a97e6e07588,çıkarıldı,pickup,,kalabalık/belirgin kişiler

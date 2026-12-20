@@ -1,0 +1,7 @@
+hatchback
+kamyon
+minibus
+panelvan
+pickup
+sedan
+suv
