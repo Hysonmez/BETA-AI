@@ -1,0 +1,29 @@
+# Jüri kurulum yolunun model adımı: referans olcum/calistir.py'nin modelleri_indir() işlevi (referans repo 4b76cf7) model/indir.txt'deki
+# Hugging Face adreslerinden 4 tar'ı indirip SHA256'yı doğruladı, ardından kurulum.sh açtı. 19.12.2026, Pi 5 (aarch64; TIDL çıkarımı yok, yalnız indirme + açma).
+# Açılan 4 model klasörü, kart koşularında kullanılan arşivdeki model klasörleriyle dosya dosya aynı (diff -r).
+# Yeniden üretme: olcum/ dizininden python3 -c "import calistir as c,sys;from pathlib import Path;c.modelleri_indir(Path('../takimlar/<takim>'),sys.stdout)" && (cd ../takimlar/<takim> && bash kurulum.sh)
+# (Tam jüri yolu kartta: sudo python3 olcum/calistir.py --takim <takim>; bu adımları kendisi yapar.)
+
+indiriliyor: tidl16_pcb1.tar <- https://huggingface.co/manil-max/t3-efficientad-pcb/resolve/main/tidl16_pcb1.tar
+tamam: tidl16_pcb1.tar sha256=b112348883d73e3562e3c0d0c77f1849c74ed5d70cf8a70228367ed53c91f828
+
+indiriliyor: tidl16_pcb2.tar <- https://huggingface.co/manil-max/t3-efficientad-pcb/resolve/main/tidl16_pcb2.tar
+tamam: tidl16_pcb2.tar sha256=14cbeb7fc7635c6fd6b534fafa12abc1a222ff7f6e5a1a8044c08c6a48ea86e7
+
+indiriliyor: tidl16_pcb3.tar <- https://huggingface.co/manil-max/t3-efficientad-pcb/resolve/main/tidl16_pcb3.tar
+tamam: tidl16_pcb3.tar sha256=b6c4ec4d766495b1d813a4ba50a235f15ba654235896af8a73de525d0a0e6377
+
+indiriliyor: tidl16_pcb4.tar <- https://huggingface.co/manil-max/t3-efficientad-pcb/resolve/main/tidl16_pcb4.tar
+tamam: tidl16_pcb4.tar sha256=7099d5592f240505cff6ed6382d6a33f7e28a52e472014b2dca05673df18512d
+
+modelleri_indir: tamam, 52.9 s
+$ bash kurulum.sh
+açıldı: model/tidl16_pcb1
+açıldı: model/tidl16_pcb2
+açıldı: model/tidl16_pcb3
+açıldı: model/tidl16_pcb4
+kurulum.sh çıkış 0
+diff -r tidl16_pcb1: aynı
+diff -r tidl16_pcb2: aynı
+diff -r tidl16_pcb3: aynı
+diff -r tidl16_pcb4: aynı

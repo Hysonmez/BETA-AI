@@ -1,0 +1,25 @@
+{
+  "takim": "efficientad-pcb1",
+  "durum": "basarili",
+  "hata": null,
+  "commit": null,
+  "commit_disi_degisiklik": null,
+  "baslangic": "2026-12-16T20:13:07+03:00",
+  "kurulum_sn": 15.48,
+  "calistirma_sn": 533.91,
+  "sonuc": {
+    "metrik_adi": "goruntu_AUROC",
+    "metrik_degeri": 0.9844,
+    "fps": 0.12,
+    "gecikme_ort_ms": 8664.38,
+    "gecikme_p95_ms": 9209.75,
+    "ornek_sayisi": 60,
+    "ek_metrikler": {
+      "piksel_AUROC": 0.9991,
+      "AUPRO_0.3": 0.962,
+      "kusurlu_oran": 0.5,
+      "ag_gecikme_ort_ms": 8664.36
+    }
+  },
+  "bitis": "2026-12-16T20:22:17+03:00"
+}

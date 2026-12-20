@@ -1,0 +1,43 @@
+# Canlı mod (canli.sh --kaynak klasor --en-cok 8), kart o1-08, 18.12.2026 22:3x, model tidl16, kart üstü HDC2010 sensörü her karede.
+# Girdi: test-seti/goruntuler (kamera yok, uzaktan erişim kartı). Eşikler model/esikler.json (test seti kullanılmadan, doğrulama normallerinden).
+# Yeniden üretme (kartta, takım klasöründen): sudo -E ./canli.sh --kaynak klasor --en-cok 8   (TIDL çalışma zamanı günlük satırları süzüldü)
+[INFO] T3 EdgeAI environment successfully loaded!
+SOC: j722s | DEVICE: AM67A | SDK: 11_00_00
+kaynak: klasör takimlar/efficientad-pcb/test-seti/goruntuler (32 görüntü) | model türü: tidl16 | sensörler: hdc2010:sicaklik_c, hdc2010:nem_yuzde
+kare | ad | kategori | skor | esik | karar | ms | ortam
+[pcb1] model tidl16_pcb1/efficientad_s.onnx (TIDL), eşik 0.4089
+    0 | pcb1_006 | pcb1 |  0.1782 |  0.4089 | NORMAL  |  1151.9 ms | sicaklik_c=37.45 nem_yuzde=16.6 | gercek=NORMAL
+    1 | pcb1_007 | pcb1 |  0.2419 |  0.4089 | NORMAL  |   899.6 ms | sicaklik_c=37.45 nem_yuzde=16.6 | gercek=NORMAL
+    2 | pcb1_008 | pcb1 |  6.0733 |  0.4089 | KUSURLU |   882.2 ms | sicaklik_c=37.45 nem_yuzde=16.62 | gercek=KUSURLU
+    3 | pcb1_009 | pcb1 |  1.4946 |  0.4089 | KUSURLU |   852.0 ms | sicaklik_c=37.45 nem_yuzde=16.62 | gercek=KUSURLU
+    4 | pcb1_011 | pcb1 |  0.1545 |  0.4089 | NORMAL  |   870.3 ms | sicaklik_c=37.44 nem_yuzde=16.65 | gercek=NORMAL
+    5 | pcb1_021 | pcb1 |  0.1832 |  0.4089 | NORMAL  |   842.8 ms | sicaklik_c=37.44 nem_yuzde=16.65 | gercek=NORMAL
+    6 | pcb1_024 | pcb1 |  0.1240 |  0.4089 | NORMAL  |   833.7 ms | sicaklik_c=37.44 nem_yuzde=16.59 | gercek=NORMAL
+    7 | pcb1_026 | pcb1 |  0.6999 |  0.4089 | KUSURLU |   856.1 ms | sicaklik_c=37.44 nem_yuzde=16.59 | gercek=KUSURLU
+[pcb2] model tidl16_pcb2/efficientad_s.onnx (TIDL), eşik 0.62
+    8 | pcb2_002 | pcb2 |  0.1513 |  0.6200 | NORMAL  |  1095.0 ms | sicaklik_c=37.46 nem_yuzde=16.58 | gercek=NORMAL
+    9 | pcb2_003 | pcb2 |  0.1302 |  0.6200 | NORMAL  |   931.9 ms | sicaklik_c=37.46 nem_yuzde=16.58 | gercek=NORMAL
+   10 | pcb2_004 | pcb2 |  0.1235 |  0.6200 | NORMAL  |   875.6 ms | sicaklik_c=37.46 nem_yuzde=16.53 | gercek=NORMAL
+   11 | pcb2_005 | pcb2 |  0.1334 |  0.6200 | NORMAL  |   828.1 ms | sicaklik_c=37.46 nem_yuzde=16.53 | gercek=NORMAL
+   12 | pcb2_017 | pcb2 |  0.1198 |  0.6200 | NORMAL  |   830.1 ms | sicaklik_c=37.47 nem_yuzde=16.5 | gercek=NORMAL
+   13 | pcb2_028 | pcb2 |  1.1668 |  0.6200 | KUSURLU |   843.9 ms | sicaklik_c=37.47 nem_yuzde=16.5 | gercek=KUSURLU
+   14 | pcb2_035 | pcb2 |  0.5920 |  0.6200 | NORMAL  |   915.8 ms | sicaklik_c=37.49 nem_yuzde=16.48 | gercek=KUSURLU
+   15 | pcb2_036 | pcb2 |  1.8416 |  0.6200 | KUSURLU |   842.4 ms | sicaklik_c=37.49 nem_yuzde=16.48 | gercek=KUSURLU
+   16 | pcb3_000 | pcb3 |  1.2837 |  0.4177 | KUSURLU |  1096.3 ms | sicaklik_c=37.49 nem_yuzde=16.4 | gercek=KUSURLU
+   17 | pcb3_012 | pcb3 |  0.1748 |  0.4177 | NORMAL  |   936.7 ms | sicaklik_c=37.49 nem_yuzde=16.4 | gercek=NORMAL
+   18 | pcb3_013 | pcb3 |  0.1207 |  0.4177 | NORMAL  |   905.5 ms | sicaklik_c=37.5 nem_yuzde=16.36 | gercek=NORMAL
+   19 | pcb3_016 | pcb3 |  1.2239 |  0.4177 | KUSURLU |   882.9 ms | sicaklik_c=37.5 nem_yuzde=16.36 | gercek=KUSURLU
+   20 | pcb3_018 | pcb3 |  0.4115 |  0.4177 | NORMAL  |   880.4 ms | sicaklik_c=37.48 nem_yuzde=16.31 | gercek=KUSURLU
+   21 | pcb3_019 | pcb3 |  0.8036 |  0.4177 | KUSURLU |   857.2 ms | sicaklik_c=37.48 nem_yuzde=16.31 | gercek=KUSURLU
+   22 | pcb3_027 | pcb3 |  0.3344 |  0.4177 | NORMAL  |   839.5 ms | sicaklik_c=37.51 nem_yuzde=16.33 | gercek=KUSURLU
+   23 | pcb3_038 | pcb3 |  0.2744 |  0.4177 | NORMAL  |   872.4 ms | sicaklik_c=37.51 nem_yuzde=16.33 | gercek=NORMAL
+[pcb4] model tidl16_pcb4/efficientad_s.onnx (TIDL), eşik 0.3113
+   24 | pcb4_001 | pcb4 |  0.4985 |  0.3113 | KUSURLU |  1048.7 ms | sicaklik_c=37.53 nem_yuzde=16.28 | gercek=KUSURLU
+   25 | pcb4_010 | pcb4 |  0.1940 |  0.3113 | NORMAL  |   947.1 ms | sicaklik_c=37.53 nem_yuzde=16.28 | gercek=NORMAL
+   26 | pcb4_014 | pcb4 |  1.4303 |  0.3113 | KUSURLU |   879.6 ms | sicaklik_c=37.54 nem_yuzde=16.23 | gercek=KUSURLU
+   27 | pcb4_015 | pcb4 |  0.1162 |  0.3113 | NORMAL  |   869.7 ms | sicaklik_c=37.54 nem_yuzde=16.23 | gercek=NORMAL
+   28 | pcb4_020 | pcb4 |  1.2883 |  0.3113 | KUSURLU |   853.4 ms | sicaklik_c=37.55 nem_yuzde=16.22 | gercek=KUSURLU
+   29 | pcb4_022 | pcb4 |  0.0779 |  0.3113 | NORMAL  |   840.9 ms | sicaklik_c=37.55 nem_yuzde=16.22 | gercek=NORMAL
+   30 | pcb4_023 | pcb4 |  0.0739 |  0.3113 | NORMAL  |   870.7 ms | sicaklik_c=37.57 nem_yuzde=16.22 | gercek=NORMAL
+   31 | pcb4_025 | pcb4 |  0.1237 |  0.3113 | NORMAL  |   831.4 ms | sicaklik_c=37.57 nem_yuzde=16.22 | gercek=NORMAL
+özet: {"kare": 32, "ort_ms": 898.9, "p95_ms": 1095.6, "NORMAL": 21, "KUSURLU": 11, "dogruluk": 0.9062, "etiketli": 32}

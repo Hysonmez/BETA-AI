@@ -1,0 +1,2 @@
+# Referans ortamda (t3-gem-o1-edgeai 11.0) numpy ve onnxruntime(-tidl) hazır gelir; Pillow gelmez.
+pillow==10.4.0

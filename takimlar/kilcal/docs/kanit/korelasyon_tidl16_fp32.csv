@@ -1,0 +1,15 @@
+# 16 bit TIDL haritası ile aynı ağın CPU FP32 haritası arasındaki Pearson korelasyonu (64x64 anomali haritası, görüntü başına; ortalama).
+# Ölçüm: kart o1-08, 18.12.2026 19:14-20:22; her PCB'de test-seti/'nin ilk 10 görüntüsü (sıra numarasına göre); etiket kullanılmaz.
+# Yöntem: uret/harita_kor.py ile aynı görüntüler önce TIDL (C7x), sonra yalnız CPU (FP32, aynı ONNX parçaları) ile işlenip haritalar .npz'ye yazıldı;
+#   korelasyon = mean(corrcoef(tidl.ravel(), cpu.ravel())). Ham .npz dosyaları kartta kaldı (randevu sonunda kart sıfırlandı); değerler kart oturum kaydından.
+# Yeniden üretme (kartta, takım klasöründen; kurulum.sh sonrası):
+#   for n in 1 2 3 4; do sudo -E python3 docs/kanit/uret/harita_kor.py --kategori pcb$n --n 10; done
+# Satırlar: teslim düzeni (PCB1 varsayılan ölçek; PCB2-4 öğrencisi kanal başına ölçek, quantization_scale_type 4) ve karşılaştırma için varsayılan ölçek.
+pcb,duzen,n_goruntu,harita_kor_ort,teslimde
+pcb1,varsayilan_olcek,10,0.999,evet
+pcb2,ogrenci_qst4,10,0.9999,evet
+pcb3,ogrenci_qst4,10,0.9998,evet
+pcb4,ogrenci_qst4,10,0.9998,evet
+pcb2,varsayilan_olcek,10,0.735,hayir
+pcb3,varsayilan_olcek,10,0.10,hayir
+pcb4,varsayilan_olcek,10,0.911,hayir

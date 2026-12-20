@@ -1,0 +1,73 @@
+training/ içeriği: teslim modellerini üreten eğitim, nicemleme ve TIDL dönüşüm betikleri.
+Betikler PC'de (x86, PyTorch + GPU; TIDL derleme edgeai-tidl-tools 11_00 ile) çalışır; kartta değil.
+Zincir: egitim/egit.py (temel_pcbN) -> donusum/onnx_aktar.py / cpu_varyant.py -> cpu_nicemle.py (cpu_q8)
+        TIDL ilk deneme: onnx_aktar.py (özellik çıkışı) -> pad_ac -> pad_fazla [-> slice_bol] -> tidl_derle (kartta açılmadı)
+        TESLİM tidl16 [d] (tam parça): onnx_aktar (özellik çıkışı) -> pad_ac -> kirpsiz2 -> ae_reshape -> k5f2 -> hibrit
+          -> duz -> havuz_conv -> tam_parca (PCB1: _ttf öğretmen, _stf öğrenci, _atf AE) / tam_aktar (PCB2-4, tam_kuyruk2.sh)
+          -> derle_relu.sh -> tidl_derle (16 bit, deny_list Relu; öğretmen C7x_1) ; öğrenci PCB2-4: k219_pcbN_stf.sh
+          (quantization_scale_type 4) -> tidl_paketle.sh (tidl/, tidl_ogrenci/, ae.onnx ARM FP32)
+          -> paket klasörü tar'lanır: tar -cf model/tidl16_pcbN.tar --owner=0 --group=0 --numeric-owner -C <paket> .
+          Kart: dört PCB harita CPU ile kor >= 0,999; 240 görüntü 0,9881 / 247 s (18.12).
+        hibrit (deney, teslimde yok): pad_ac -> kirpsiz2 -> ae_reshape -> k5f2 -> hibrit -> tidl_derle (c7x) + arm_nicemle (arm)
+Öğretmen: teslim modelleri nelson1425/EfficientAD'in ImageNet'ten damıtılmış hazır öğretmenini kullanır (Apache-2.0):
+        curl -fsSL -o teacher_small.pth https://github.com/nelson1425/EfficientAD/raw/main/models/teacher_small.pth
+        echo 'b98a6a139087a0d743783ee59f367f0284af6003eb1a5fed0ce92bd9c0acd337  teacher_small.pth' | sha256sum -c -
+        python egitim/egit.py --veri /veri/visa --kategori pcbN --ogretmen teacher_small.pth --cikti ciktilar/temel_pcbN --adim 70000
+        (egitim/ogretmen_damit.py ve pcb_temel.sh'taki kendi öğretmenimiz yalnız deneydir; teslim modellerinde yok.)
+        Yol değişkenleri: ${TIDL_KOK} = TIDL çalışma kökü (tools_11_00_06_00, model/, veri_pcbN/kalib), ${DEPO} = depo kökü.
+
+dosya                              | adım                                                        | model
+egitim/requirements-egitim.txt     | PC eğitim ortamı (PyTorch, GPU)                            | hepsi
+egitim/visa_indir.sh               | VisA veri setini indirir (CC BY 4.0)                         | hepsi
+egitim/veri.py                     | VisA PCB1-4 okuma; resmi split: train normalleri eğitim/doğrulama, test bölümü ayrı | hepsi
+egitim/modeller.py                 | EfficientAD-S mimarisi (PDN öğretmen/öğrenci + otokodlayıcı) | hepsi
+egitim/sentetik.py                 | sentetik kusur üretimi (egit.py --sentetik; teslim modellerinde 0) | egit.py bağımlılığı
+egitim/egit.py                     | öğrenci + otokodlayıcı eğitimi, 70.000 adım, kantil normalizasyonu, VisA test ölçümü | temel_pcb1-4 (bütün teslim modellerinin kaynağı)
+egitim/pcb_temel.sh                | eğitim + ONNX aktarımı koşu betiği                      | temel_pcb1-4
+egitim/ogretmen_damit.py           | öğretmen damıtma (WRN-101 -> PDN); teslim modelleri hazır EfficientAD öğretmenini kullanır, bu betik kendi öğretmen deneyi içindir | deney (teslimde yok)
+degerlendir/test_seti_sec.py       | test-seti/ üretimi: yalnız VisA test bölümü, PCB başına 30 normal + 30 kusurlu, tohum sabit | test-seti/
+degerlendir/dogrulama_sec.py       | canlı mod eşikleri için test-dışı normal kareler: EfficientAD doğrulama ayrımı (train normallerinin %10u, tohum 0, PCB başına 90), kesişim kanıtı (ad + SHA256) | model/esikler.json
+donusum/onnx_aktar.py              | PyTorch -> ONNX (opset 11, 1x3x256x256, harita ya da özellik çıkışlı) | hepsi (cpu_tam = doğrudan bu çıktı)
+donusum/cpu_varyant.py             | kart CPU yolu için harita çıkışlı ONNX (256 girdi; nicemleme girdisi) | cpu_q8
+donusum/cpu_nicemle.py             | onnxruntime statik INT8 (QLinearConv); --haric ile bazı Conv fp32 (pcb3 q8h: öğretmen fp32, pcb4 q8s: öğrenci + öğretmen.0 fp32) | cpu_q8
+donusum/tidl_derle.py              | TIDL derleme (edgeai-tidl-tools 11_00, AM67A), 8/16 bit, PC emülasyonunda FP32 kıyası | tidl16, hibrit
+donusum/pad_ac.py                  | TIDL: Conv dolgusunu açık Pad düğümüne çevirir        | tidl16, hibrit
+donusum/pad_fazla.py               | TIDL: havuz sonrası Pad alt/sağ +1, Conv sonrası Slice (kenar hatası) | deney (pf16_06, teslimde yok)
+donusum/slice_bol.py               | TIDL: çok eksenli Slice -> tek eksenli (tek alt grafik, C7x DDR sınırı) | deney (pf2, teslimde yok)
+donusum/kirpsiz2.py                | TIDL: iç dolgu + CropLayer üretmeyen Conv biçimi (kip 4)  | hibrit (ozk4)
+donusum/ae_reshape.py              | TIDL: AE 8x8 darboğaz Conv -> Reshape + 1x1 Conv            | hibrit (ozk5)
+donusum/k5f2.py                    | TIDL: 4x4 adım 1 Conv -> 5x5 "same", bütün boyutlar çift (tek çözünürlük hatası) | hibrit (ozk9)
+donusum/hibrit.py                  | modeli ikiye böler: c7x.onnx (TIDL, Conv3'e kadar) + arm.onnx (son Conv katmanları, CPU) | hibrit
+donusum/arm_nicemle.py             | hibritin ARM parçasını INT8'e çevirir (kalibrasyon girdisi C7x parçasının FP32 çıktısı) | deney (hibrit, teslimde yok)
+donusum/duz.py                     | TIDL tam parça 1: Pad'siz, bütün boyutlar 2'nin kuvveti (4x4 Conv -> 5x5 pad2, W4 gömülü), FP32 eşdeğer | tidl16 [d]
+donusum/havuz_conv.py              | TIDL tam parça 2: AveragePool k2s2 -> derinlemesine 2x2 Conv (ağırlık 0,25), FP32 eşdeğer | tidl16 [d]
+donusum/parcala.py                 | TIDL: C7x modelini Relu öncesi Conv çıkışlı parçalara böler (Relu ARM'a) | tidl16 [d] ara adım
+donusum/tam_parca.py               | TIDL tam parça 3: son Conv'lar da C7x'e; öğretmen / öğrenci / AE ayrı ONNX (_ttf/_stf/_atf) + kenar_bant | tidl16 [d] (PCB1)
+donusum/tam_aktar.py               | tam parça yapısını PCB1'den PCB2-4'e ağırlık aktarımıyla kurar (graf aynı) | tidl16 [d] (PCB2-4)
+pc/tam_kuyruk2.sh                  | PCB2-4 tam parça kurulumu (tam_aktar) + 16 bit derleme kuyruğu | tidl16 [d]
+pc/derle_relu.sh                   | 16 bit TIDL derleme (11_00_06, 16 kalib., accuracy 0, deny_list Relu) + emülatör kıyası | tidl16 [d] öğretmen + PCB1 öğrenci
+pc/k219_pcb2_stf.sh                | PCB2 öğrencisi yeniden derleme, quantization_scale_type 4 (varsayılanla ilk alt grafikte kanal kayması) | tidl16 [d] PCB2 öğrenci
+pc/k219_pcb3_stf.sh                | PCB3 öğrencisi, quantization_scale_type 4                  | tidl16 [d] PCB3 öğrenci
+pc/k219_pcb4_stf.sh                | PCB4 öğrencisi, quantization_scale_type 4                  | tidl16 [d] PCB4 öğrenci
+pc/tidl_paketle.sh                 | kart paketi: öğretmen tidl/ (C7x_1), öğrenci tidl_ogrenci/ (C7x_2), AE ARM FP32, birim ARM modeli, _parcalar.json | tidl16 [d] (model/tidl16_pcbN.tar)
+pc/emu_sg.py                       | TIDL emülatöründe alt grafikleri tek tek CPU girdisiyle kıyaslar (öğrenci kanal kayması teşhisi) | teşhis
+pc/emu_kiyas.py                    | emülatör haritası ile CPU FP32 haritası korelasyonu      | teşhis
+
+tidl_denemeler/: denemeler, teslim yolunda değil. TIDL kart hatalarını teşhis için kartta denenip teslim modeline
+girmeyen dönüşümler (çalışma kaydı olarak duruyor); teslim zinciri yukarıdaki donusum/ ve pc/ dosyalarıdır.
+tidl_denemeler/cift_genislik.py    | TIDL kart hatası teşhis/düzeltme denemesi (dosya başı açıklamada) | teslimde yok
+tidl_denemeler/kirpsiz.py          | TIDL kart hatası teşhis/düzeltme denemesi (dosya başı açıklamada) | teslimde yok
+tidl_denemeler/k4a.py              | TIDL kart hatası teşhis/düzeltme denemesi (dosya başı açıklamada) | teslimde yok
+tidl_denemeler/k5.py               | TIDL kart hatası teşhis/düzeltme denemesi (dosya başı açıklamada) | teslimde yok
+tidl_denemeler/k5f.py              | TIDL kart hatası teşhis/düzeltme denemesi (dosya başı açıklamada) | teslimde yok
+tidl_denemeler/k5s.py              | TIDL kart hatası teşhis/düzeltme denemesi (dosya başı açıklamada) | teslimde yok
+tidl_denemeler/pad_havuz.py        | TIDL kart hatası teşhis/düzeltme denemesi (dosya başı açıklamada) | teslimde yok
+tidl_denemeler/ofset.py            | TIDL kart hatası teşhis/düzeltme denemesi (dosya başı açıklamada) | teslimde yok
+tidl_denemeler/pozneg.py           | TIDL kart hatası teşhis/düzeltme denemesi (dosya başı açıklamada) | teslimde yok
+tidl_denemeler/kukla.py            | TIDL kart hatası teşhis/düzeltme denemesi (dosya başı açıklamada) | teslimde yok
+tidl_denemeler/son_bol.py          | TIDL kart hatası teşhis/düzeltme denemesi (dosya başı açıklamada) | teslimde yok
+tidl_denemeler/son_grup.py         | TIDL kart hatası teşhis/düzeltme denemesi (dosya başı açıklamada) | teslimde yok
+tidl_denemeler/son_kanal.py        | TIDL kart hatası teşhis/düzeltme denemesi (dosya başı açıklamada) | teslimde yok
+tidl_denemeler/son_kes.py          | TIDL kart hatası teşhis/düzeltme denemesi (dosya başı açıklamada) | teslimde yok
+tidl_denemeler/son_pad.py          | TIDL kart hatası teşhis/düzeltme denemesi (dosya başı açıklamada) | teslimde yok
+tidl_denemeler/tidl_iz_kiyas.py    | TIDL kart hatası teşhis/düzeltme denemesi (dosya başı açıklamada) | teslimde yok

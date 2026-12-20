@@ -1,0 +1,24 @@
+# Model dosyalarının SHA256 özetleri ve boyutları (sha256sum -c ile denetlenebilir: model/ dizininde).
+# tidl16_pcbN.tar: Hugging Face manil-max/t3-efficientad-pcb (model/indir.txt); HF API'deki LFS sha256 ve boyut bu satırlarla aynı (19.12.2026 denetimi).
+# cpu_q8_pcbN.onnx: yedek CPU modelleri (MODEL_TURU=cpu_q8). esikler.json: canlı mod eşikleri.
+# Kart koşularında kullanılan aktarım arşivi (takım klasörünün tamamı, yayımlanmadı): 37b451595b5f229429694ae5c6e9093a2fb28a3e2658eebfdd254fa5cb4d08b0  227134428 B
+# Üretim: (cd model && sha256sum tidl16_pcb?.tar cpu_q8_pcb?.onnx esikler.json); boyut: stat -c %s
+b112348883d73e3562e3c0d0c77f1849c74ed5d70cf8a70228367ed53c91f828  tidl16_pcb1.tar
+14cbeb7fc7635c6fd6b534fafa12abc1a222ff7f6e5a1a8044c08c6a48ea86e7  tidl16_pcb2.tar
+b6c4ec4d766495b1d813a4ba50a235f15ba654235896af8a73de525d0a0e6377  tidl16_pcb3.tar
+7099d5592f240505cff6ed6382d6a33f7e28a52e472014b2dca05673df18512d  tidl16_pcb4.tar
+ceab5ef2089743c7eeb87b2b33e0059db881dab79a8f4efe9a5129d35a9ccd56  cpu_q8_pcb1.onnx
+54f7e341e95f294f4ae76ff7d37bedcfe4bca934c540962b538331226a5f02e2  cpu_q8_pcb2.onnx
+008f09642796daa68a1495fc8752859a32a7ddec1df26129cc2054e0522c5107  cpu_q8_pcb3.onnx
+ea3d90819ae119d3e6d1b8cc7579f7df91d32b7d5092d1696146e5afd9d02aad  cpu_q8_pcb4.onnx
+8795528bd35dc673610f2d0374d8c6391f28420527c87363d803ae2bebb2fc25  esikler.json
+# boyutlar (bayt):
+# tidl16_pcb1.tar 76759040
+# tidl16_pcb2.tar 76759040
+# tidl16_pcb3.tar 76759040
+# tidl16_pcb4.tar 76759040
+# cpu_q8_pcb1.onnx 7960229
+# cpu_q8_pcb2.onnx 7960230
+# cpu_q8_pcb3.onnx 16030280
+# cpu_q8_pcb4.onnx 20764090
+# esikler.json 9401

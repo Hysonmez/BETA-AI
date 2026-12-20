@@ -1,0 +1,71 @@
+{
+ "aciklama": "Canlı mod eşiklerinin hesaplandığı doğrulama normalleri (VisA split=train, label=normal içinden %10, tohum 0; ağ bunlarla eğitilmedi) ile eğitim, test-seti ve VisA test bölümü arasındaki kesişim. Üretim: training/degerlendir/dogrulama_sec.py --veri <VisA> --test-kaynak test-seti/kaynak.json --cikti /tmp/dogrulama --kanit <çıktı>.json (18.12.2026, PC). Dosya listeleri (ad, VisA yolu, SHA256) bu özetten çıkarıldı; betik aynı listeyi yeniden üretir.",
+ "yontem": "VisA split_csv/1cls.csv; split=train,label=normal -> egitim_dogrulama_ayir(0.1, tohum 0) (veri.py); ön işlem test-seti ile aynı (uzun kenar 512, JPEG q=92)",
+ "kesisim_hepsi_sifir": true,
+ "kategoriler": {
+  "pcb1": {
+   "egitim_n": 814,
+   "dogrulama_n": 90,
+   "visa_test_n": 200,
+   "kesisim_dogrulama_egitim_ad": 0,
+   "kesisim_dogrulama_egitim_sha256": 0,
+   "kesisim_dogrulama_testseti_ad": 0,
+   "kesisim_dogrulama_testseti_sha256": 0,
+   "kesisim_dogrulama_visatest_ad": 0,
+   "kesisim_dogrulama_visatest_sha256": 0,
+   "kesisim_dogrulama_tidl_kalib_ad_bilgi": 2,
+   "testseti_n": 60,
+   "gunluk_tohum": "0",
+   "gunluk_uyumlu": true,
+   "kesisim_dogrulama_tidl_kalib_ad_bilgi_aciklama": "bilgi: TIDL 16 bit kalibrasyon listesiyle ortak kare (ikisi de eğitim normali; etiket yok)"
+  },
+  "pcb2": {
+   "egitim_n": 811,
+   "dogrulama_n": 90,
+   "visa_test_n": 200,
+   "kesisim_dogrulama_egitim_ad": 0,
+   "kesisim_dogrulama_egitim_sha256": 0,
+   "kesisim_dogrulama_testseti_ad": 0,
+   "kesisim_dogrulama_testseti_sha256": 0,
+   "kesisim_dogrulama_visatest_ad": 0,
+   "kesisim_dogrulama_visatest_sha256": 0,
+   "kesisim_dogrulama_tidl_kalib_ad_bilgi": 1,
+   "testseti_n": 60,
+   "gunluk_tohum": "0",
+   "gunluk_uyumlu": true,
+   "kesisim_dogrulama_tidl_kalib_ad_bilgi_aciklama": "bilgi: TIDL 16 bit kalibrasyon listesiyle ortak kare (ikisi de eğitim normali; etiket yok)"
+  },
+  "pcb3": {
+   "egitim_n": 815,
+   "dogrulama_n": 90,
+   "visa_test_n": 201,
+   "kesisim_dogrulama_egitim_ad": 0,
+   "kesisim_dogrulama_egitim_sha256": 0,
+   "kesisim_dogrulama_testseti_ad": 0,
+   "kesisim_dogrulama_testseti_sha256": 0,
+   "kesisim_dogrulama_visatest_ad": 0,
+   "kesisim_dogrulama_visatest_sha256": 0,
+   "kesisim_dogrulama_tidl_kalib_ad_bilgi": 5,
+   "testseti_n": 60,
+   "gunluk_tohum": "0",
+   "gunluk_uyumlu": true,
+   "kesisim_dogrulama_tidl_kalib_ad_bilgi_aciklama": "bilgi: TIDL 16 bit kalibrasyon listesiyle ortak kare (ikisi de eğitim normali; etiket yok)"
+  },
+  "pcb4": {
+   "egitim_n": 814,
+   "dogrulama_n": 90,
+   "visa_test_n": 201,
+   "kesisim_dogrulama_egitim_ad": 0,
+   "kesisim_dogrulama_egitim_sha256": 0,
+   "kesisim_dogrulama_testseti_ad": 0,
+   "kesisim_dogrulama_testseti_sha256": 0,
+   "kesisim_dogrulama_visatest_ad": 0,
+   "kesisim_dogrulama_visatest_sha256": 0,
+   "kesisim_dogrulama_tidl_kalib_ad_bilgi": 2,
+   "testseti_n": 60,
+   "gunluk_tohum": "0",
+   "gunluk_uyumlu": true,
+   "kesisim_dogrulama_tidl_kalib_ad_bilgi_aciklama": "bilgi: TIDL 16 bit kalibrasyon listesiyle ortak kare (ikisi de eğitim normali; etiket yok)"
+  }
+ }
+}

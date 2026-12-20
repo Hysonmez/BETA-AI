@@ -1,0 +1,1445 @@
+{
+ "tohum": 2026,
+ "ornekler": [
+  {
+   "ad": "pcb3_000",
+   "kaynak": "pcb3/Data/Images/Anomaly/028.JPG",
+   "kategori": "pcb3",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb4_001",
+   "kaynak": "pcb4/Data/Images/Anomaly/022.JPG",
+   "kategori": "pcb4",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb2_002",
+   "kaynak": "pcb2/Data/Images/Normal/0654.JPG",
+   "kategori": "pcb2",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb2_003",
+   "kaynak": "pcb2/Data/Images/Normal/0684.JPG",
+   "kategori": "pcb2",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb2_004",
+   "kaynak": "pcb2/Data/Images/Normal/0974.JPG",
+   "kategori": "pcb2",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb2_005",
+   "kaynak": "pcb2/Data/Images/Normal/0214.JPG",
+   "kategori": "pcb2",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb1_006",
+   "kaynak": "pcb1/Data/Images/Normal/0684.JPG",
+   "kategori": "pcb1",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb1_007",
+   "kaynak": "pcb1/Data/Images/Normal/0735.JPG",
+   "kategori": "pcb1",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb1_008",
+   "kaynak": "pcb1/Data/Images/Anomaly/046.JPG",
+   "kategori": "pcb1",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb1_009",
+   "kaynak": "pcb1/Data/Images/Anomaly/011.JPG",
+   "kategori": "pcb1",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb4_010",
+   "kaynak": "pcb4/Data/Images/Normal/0215.JPG",
+   "kategori": "pcb4",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb1_011",
+   "kaynak": "pcb1/Data/Images/Normal/0168.JPG",
+   "kategori": "pcb1",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb3_012",
+   "kaynak": "pcb3/Data/Images/Normal/0920.JPG",
+   "kategori": "pcb3",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb3_013",
+   "kaynak": "pcb3/Data/Images/Normal/0977.JPG",
+   "kategori": "pcb3",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb4_014",
+   "kaynak": "pcb4/Data/Images/Anomaly/090.JPG",
+   "kategori": "pcb4",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb4_015",
+   "kaynak": "pcb4/Data/Images/Normal/0871.JPG",
+   "kategori": "pcb4",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb3_016",
+   "kaynak": "pcb3/Data/Images/Anomaly/000.JPG",
+   "kategori": "pcb3",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb2_017",
+   "kaynak": "pcb2/Data/Images/Normal/0659.JPG",
+   "kategori": "pcb2",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb3_018",
+   "kaynak": "pcb3/Data/Images/Anomaly/093.JPG",
+   "kategori": "pcb3",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb3_019",
+   "kaynak": "pcb3/Data/Images/Anomaly/074.JPG",
+   "kategori": "pcb3",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb4_020",
+   "kaynak": "pcb4/Data/Images/Anomaly/069.JPG",
+   "kategori": "pcb4",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb1_021",
+   "kaynak": "pcb1/Data/Images/Normal/0172.JPG",
+   "kategori": "pcb1",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb4_022",
+   "kaynak": "pcb4/Data/Images/Normal/0659.JPG",
+   "kategori": "pcb4",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb4_023",
+   "kaynak": "pcb4/Data/Images/Normal/0811.JPG",
+   "kategori": "pcb4",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb1_024",
+   "kaynak": "pcb1/Data/Images/Normal/0619.JPG",
+   "kategori": "pcb1",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb4_025",
+   "kaynak": "pcb4/Data/Images/Normal/0545.JPG",
+   "kategori": "pcb4",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb1_026",
+   "kaynak": "pcb1/Data/Images/Anomaly/063.JPG",
+   "kategori": "pcb1",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb3_027",
+   "kaynak": "pcb3/Data/Images/Anomaly/064.JPG",
+   "kategori": "pcb3",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb2_028",
+   "kaynak": "pcb2/Data/Images/Anomaly/076.JPG",
+   "kategori": "pcb2",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb4_029",
+   "kaynak": "pcb4/Data/Images/Normal/0261.JPG",
+   "kategori": "pcb4",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb1_030",
+   "kaynak": "pcb1/Data/Images/Anomaly/059.JPG",
+   "kategori": "pcb1",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb4_031",
+   "kaynak": "pcb4/Data/Images/Normal/0174.JPG",
+   "kategori": "pcb4",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb4_032",
+   "kaynak": "pcb4/Data/Images/Anomaly/024.JPG",
+   "kategori": "pcb4",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb4_033",
+   "kaynak": "pcb4/Data/Images/Anomaly/070.JPG",
+   "kategori": "pcb4",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb4_034",
+   "kaynak": "pcb4/Data/Images/Normal/0518.JPG",
+   "kategori": "pcb4",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb2_035",
+   "kaynak": "pcb2/Data/Images/Anomaly/059.JPG",
+   "kategori": "pcb2",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb2_036",
+   "kaynak": "pcb2/Data/Images/Anomaly/064.JPG",
+   "kategori": "pcb2",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb1_037",
+   "kaynak": "pcb1/Data/Images/Anomaly/014.JPG",
+   "kategori": "pcb1",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb3_038",
+   "kaynak": "pcb3/Data/Images/Normal/0631.JPG",
+   "kategori": "pcb3",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb1_039",
+   "kaynak": "pcb1/Data/Images/Normal/0187.JPG",
+   "kategori": "pcb1",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb3_040",
+   "kaynak": "pcb3/Data/Images/Anomaly/075.JPG",
+   "kategori": "pcb3",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb2_041",
+   "kaynak": "pcb2/Data/Images/Anomaly/079.JPG",
+   "kategori": "pcb2",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb3_042",
+   "kaynak": "pcb3/Data/Images/Anomaly/076.JPG",
+   "kategori": "pcb3",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb3_043",
+   "kaynak": "pcb3/Data/Images/Normal/0417.JPG",
+   "kategori": "pcb3",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb1_044",
+   "kaynak": "pcb1/Data/Images/Normal/0427.JPG",
+   "kategori": "pcb1",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb1_045",
+   "kaynak": "pcb1/Data/Images/Anomaly/070.JPG",
+   "kategori": "pcb1",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb3_046",
+   "kaynak": "pcb3/Data/Images/Normal/0730.JPG",
+   "kategori": "pcb3",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb3_047",
+   "kaynak": "pcb3/Data/Images/Anomaly/005.JPG",
+   "kategori": "pcb3",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb3_048",
+   "kaynak": "pcb3/Data/Images/Normal/0168.JPG",
+   "kategori": "pcb3",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb1_049",
+   "kaynak": "pcb1/Data/Images/Anomaly/081.JPG",
+   "kategori": "pcb1",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb1_050",
+   "kaynak": "pcb1/Data/Images/Normal/0755.JPG",
+   "kategori": "pcb1",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb3_051",
+   "kaynak": "pcb3/Data/Images/Normal/0214.JPG",
+   "kategori": "pcb3",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb4_052",
+   "kaynak": "pcb4/Data/Images/Anomaly/016.JPG",
+   "kategori": "pcb4",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb2_053",
+   "kaynak": "pcb2/Data/Images/Anomaly/055.JPG",
+   "kategori": "pcb2",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb1_054",
+   "kaynak": "pcb1/Data/Images/Normal/0797.JPG",
+   "kategori": "pcb1",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb4_055",
+   "kaynak": "pcb4/Data/Images/Normal/0159.JPG",
+   "kategori": "pcb4",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb2_056",
+   "kaynak": "pcb2/Data/Images/Anomaly/089.JPG",
+   "kategori": "pcb2",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb1_057",
+   "kaynak": "pcb1/Data/Images/Normal/0994.JPG",
+   "kategori": "pcb1",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb2_058",
+   "kaynak": "pcb2/Data/Images/Normal/0024.JPG",
+   "kategori": "pcb2",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb1_059",
+   "kaynak": "pcb1/Data/Images/Anomaly/065.JPG",
+   "kategori": "pcb1",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb1_060",
+   "kaynak": "pcb1/Data/Images/Normal/0011.JPG",
+   "kategori": "pcb1",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb2_061",
+   "kaynak": "pcb2/Data/Images/Normal/0779.JPG",
+   "kategori": "pcb2",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb4_062",
+   "kaynak": "pcb4/Data/Images/Normal/0804.JPG",
+   "kategori": "pcb4",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb1_063",
+   "kaynak": "pcb1/Data/Images/Normal/0400.JPG",
+   "kategori": "pcb1",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb1_064",
+   "kaynak": "pcb1/Data/Images/Normal/0796.JPG",
+   "kategori": "pcb1",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb3_065",
+   "kaynak": "pcb3/Data/Images/Normal/0654.JPG",
+   "kategori": "pcb3",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb1_066",
+   "kaynak": "pcb1/Data/Images/Anomaly/047.JPG",
+   "kategori": "pcb1",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb4_067",
+   "kaynak": "pcb4/Data/Images/Anomaly/058.JPG",
+   "kategori": "pcb4",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb4_068",
+   "kaynak": "pcb4/Data/Images/Normal/0648.JPG",
+   "kategori": "pcb4",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb2_069",
+   "kaynak": "pcb2/Data/Images/Normal/0920.JPG",
+   "kategori": "pcb2",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb4_070",
+   "kaynak": "pcb4/Data/Images/Normal/0694.JPG",
+   "kategori": "pcb4",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb3_071",
+   "kaynak": "pcb3/Data/Images/Anomaly/020.JPG",
+   "kategori": "pcb3",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb3_072",
+   "kaynak": "pcb3/Data/Images/Normal/0402.JPG",
+   "kategori": "pcb3",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb1_073",
+   "kaynak": "pcb1/Data/Images/Anomaly/039.JPG",
+   "kategori": "pcb1",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb3_074",
+   "kaynak": "pcb3/Data/Images/Normal/0483.JPG",
+   "kategori": "pcb3",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb2_075",
+   "kaynak": "pcb2/Data/Images/Anomaly/025.JPG",
+   "kategori": "pcb2",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb4_076",
+   "kaynak": "pcb4/Data/Images/Anomaly/076.JPG",
+   "kategori": "pcb4",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb2_077",
+   "kaynak": "pcb2/Data/Images/Normal/0187.JPG",
+   "kategori": "pcb2",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb4_078",
+   "kaynak": "pcb4/Data/Images/Anomaly/027.JPG",
+   "kategori": "pcb4",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb3_079",
+   "kaynak": "pcb3/Data/Images/Anomaly/039.JPG",
+   "kategori": "pcb3",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb4_080",
+   "kaynak": "pcb4/Data/Images/Anomaly/079.JPG",
+   "kategori": "pcb4",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb3_081",
+   "kaynak": "pcb3/Data/Images/Normal/0107.JPG",
+   "kategori": "pcb3",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb2_082",
+   "kaynak": "pcb2/Data/Images/Normal/0046.JPG",
+   "kategori": "pcb2",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb4_083",
+   "kaynak": "pcb4/Data/Images/Anomaly/043.JPG",
+   "kategori": "pcb4",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb3_084",
+   "kaynak": "pcb3/Data/Images/Anomaly/079.JPG",
+   "kategori": "pcb3",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb3_085",
+   "kaynak": "pcb3/Data/Images/Anomaly/081.JPG",
+   "kategori": "pcb3",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb1_086",
+   "kaynak": "pcb1/Data/Images/Normal/0811.JPG",
+   "kategori": "pcb1",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb3_087",
+   "kaynak": "pcb3/Data/Images/Normal/0940.JPG",
+   "kategori": "pcb3",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb4_088",
+   "kaynak": "pcb4/Data/Images/Anomaly/086.JPG",
+   "kategori": "pcb4",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb3_089",
+   "kaynak": "pcb3/Data/Images/Normal/0617.JPG",
+   "kategori": "pcb3",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb4_090",
+   "kaynak": "pcb4/Data/Images/Anomaly/057.JPG",
+   "kategori": "pcb4",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb3_091",
+   "kaynak": "pcb3/Data/Images/Anomaly/053.JPG",
+   "kategori": "pcb3",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb2_092",
+   "kaynak": "pcb2/Data/Images/Anomaly/085.JPG",
+   "kategori": "pcb2",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb2_093",
+   "kaynak": "pcb2/Data/Images/Anomaly/063.JPG",
+   "kategori": "pcb2",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb4_094",
+   "kaynak": "pcb4/Data/Images/Normal/0552.JPG",
+   "kategori": "pcb4",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb3_095",
+   "kaynak": "pcb3/Data/Images/Anomaly/037.JPG",
+   "kategori": "pcb3",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb3_096",
+   "kaynak": "pcb3/Data/Images/Anomaly/095.JPG",
+   "kategori": "pcb3",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb4_097",
+   "kaynak": "pcb4/Data/Images/Anomaly/067.JPG",
+   "kategori": "pcb4",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb1_098",
+   "kaynak": "pcb1/Data/Images/Normal/0688.JPG",
+   "kategori": "pcb1",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb3_099",
+   "kaynak": "pcb3/Data/Images/Anomaly/034.JPG",
+   "kategori": "pcb3",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb4_100",
+   "kaynak": "pcb4/Data/Images/Normal/0046.JPG",
+   "kategori": "pcb4",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb1_101",
+   "kaynak": "pcb1/Data/Images/Anomaly/054.JPG",
+   "kategori": "pcb1",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb4_102",
+   "kaynak": "pcb4/Data/Images/Normal/0013.JPG",
+   "kategori": "pcb4",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb1_103",
+   "kaynak": "pcb1/Data/Images/Anomaly/043.JPG",
+   "kategori": "pcb1",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb4_104",
+   "kaynak": "pcb4/Data/Images/Anomaly/051.JPG",
+   "kategori": "pcb4",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb2_105",
+   "kaynak": "pcb2/Data/Images/Anomaly/037.JPG",
+   "kategori": "pcb2",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb4_106",
+   "kaynak": "pcb4/Data/Images/Anomaly/006.JPG",
+   "kategori": "pcb4",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb2_107",
+   "kaynak": "pcb2/Data/Images/Anomaly/039.JPG",
+   "kategori": "pcb2",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb3_108",
+   "kaynak": "pcb3/Data/Images/Normal/0457.JPG",
+   "kategori": "pcb3",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb1_109",
+   "kaynak": "pcb1/Data/Images/Anomaly/037.JPG",
+   "kategori": "pcb1",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb4_110",
+   "kaynak": "pcb4/Data/Images/Anomaly/005.JPG",
+   "kategori": "pcb4",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb1_111",
+   "kaynak": "pcb1/Data/Images/Anomaly/009.JPG",
+   "kategori": "pcb1",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb3_112",
+   "kaynak": "pcb3/Data/Images/Anomaly/083.JPG",
+   "kategori": "pcb3",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb2_113",
+   "kaynak": "pcb2/Data/Images/Anomaly/088.JPG",
+   "kategori": "pcb2",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb3_114",
+   "kaynak": "pcb3/Data/Images/Normal/0621.JPG",
+   "kategori": "pcb3",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb3_115",
+   "kaynak": "pcb3/Data/Images/Anomaly/073.JPG",
+   "kategori": "pcb3",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb2_116",
+   "kaynak": "pcb2/Data/Images/Anomaly/070.JPG",
+   "kategori": "pcb2",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb1_117",
+   "kaynak": "pcb1/Data/Images/Normal/0779.JPG",
+   "kategori": "pcb1",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb4_118",
+   "kaynak": "pcb4/Data/Images/Anomaly/017.JPG",
+   "kategori": "pcb4",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb4_119",
+   "kaynak": "pcb4/Data/Images/Normal/0690.JPG",
+   "kategori": "pcb4",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb1_120",
+   "kaynak": "pcb1/Data/Images/Anomaly/092.JPG",
+   "kategori": "pcb1",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb1_121",
+   "kaynak": "pcb1/Data/Images/Anomaly/003.JPG",
+   "kategori": "pcb1",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb1_122",
+   "kaynak": "pcb1/Data/Images/Anomaly/048.JPG",
+   "kategori": "pcb1",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb3_123",
+   "kaynak": "pcb3/Data/Images/Normal/0294.JPG",
+   "kategori": "pcb3",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb2_124",
+   "kaynak": "pcb2/Data/Images/Normal/0796.JPG",
+   "kategori": "pcb2",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb2_125",
+   "kaynak": "pcb2/Data/Images/Normal/0569.JPG",
+   "kategori": "pcb2",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb2_126",
+   "kaynak": "pcb2/Data/Images/Anomaly/062.JPG",
+   "kategori": "pcb2",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb2_127",
+   "kaynak": "pcb2/Data/Images/Anomaly/082.JPG",
+   "kategori": "pcb2",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb4_128",
+   "kaynak": "pcb4/Data/Images/Anomaly/055.JPG",
+   "kategori": "pcb4",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb2_129",
+   "kaynak": "pcb2/Data/Images/Anomaly/066.JPG",
+   "kategori": "pcb2",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb4_130",
+   "kaynak": "pcb4/Data/Images/Anomaly/025.JPG",
+   "kategori": "pcb4",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb4_131",
+   "kaynak": "pcb4/Data/Images/Normal/0303.JPG",
+   "kategori": "pcb4",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb4_132",
+   "kaynak": "pcb4/Data/Images/Anomaly/002.JPG",
+   "kategori": "pcb4",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb2_133",
+   "kaynak": "pcb2/Data/Images/Anomaly/034.JPG",
+   "kategori": "pcb2",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb1_134",
+   "kaynak": "pcb1/Data/Images/Normal/0739.JPG",
+   "kategori": "pcb1",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb4_135",
+   "kaynak": "pcb4/Data/Images/Normal/0469.JPG",
+   "kategori": "pcb4",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb3_136",
+   "kaynak": "pcb3/Data/Images/Anomaly/069.JPG",
+   "kategori": "pcb3",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb2_137",
+   "kaynak": "pcb2/Data/Images/Normal/0400.JPG",
+   "kategori": "pcb2",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb4_138",
+   "kaynak": "pcb4/Data/Images/Normal/0990.JPG",
+   "kategori": "pcb4",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb1_139",
+   "kaynak": "pcb1/Data/Images/Anomaly/045.JPG",
+   "kategori": "pcb1",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb2_140",
+   "kaynak": "pcb2/Data/Images/Normal/0797.JPG",
+   "kategori": "pcb2",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb1_141",
+   "kaynak": "pcb1/Data/Images/Normal/0174.JPG",
+   "kategori": "pcb1",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb2_142",
+   "kaynak": "pcb2/Data/Images/Normal/0688.JPG",
+   "kategori": "pcb2",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb4_143",
+   "kaynak": "pcb4/Data/Images/Anomaly/020.JPG",
+   "kategori": "pcb4",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb1_144",
+   "kaynak": "pcb1/Data/Images/Normal/0768.JPG",
+   "kategori": "pcb1",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb3_145",
+   "kaynak": "pcb3/Data/Images/Normal/0303.JPG",
+   "kategori": "pcb3",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb4_146",
+   "kaynak": "pcb4/Data/Images/Anomaly/008.JPG",
+   "kategori": "pcb4",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb3_147",
+   "kaynak": "pcb3/Data/Images/Anomaly/015.JPG",
+   "kategori": "pcb3",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb2_148",
+   "kaynak": "pcb2/Data/Images/Anomaly/004.JPG",
+   "kategori": "pcb2",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb1_149",
+   "kaynak": "pcb1/Data/Images/Normal/0690.JPG",
+   "kategori": "pcb1",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb3_150",
+   "kaynak": "pcb3/Data/Images/Anomaly/085.JPG",
+   "kategori": "pcb3",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb2_151",
+   "kaynak": "pcb2/Data/Images/Normal/0705.JPG",
+   "kategori": "pcb2",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb2_152",
+   "kaynak": "pcb2/Data/Images/Normal/0402.JPG",
+   "kategori": "pcb2",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb1_153",
+   "kaynak": "pcb1/Data/Images/Anomaly/068.JPG",
+   "kategori": "pcb1",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb3_154",
+   "kaynak": "pcb3/Data/Images/Anomaly/019.JPG",
+   "kategori": "pcb3",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb2_155",
+   "kaynak": "pcb2/Data/Images/Normal/0333.JPG",
+   "kategori": "pcb2",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb1_156",
+   "kaynak": "pcb1/Data/Images/Normal/0377.JPG",
+   "kategori": "pcb1",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb3_157",
+   "kaynak": "pcb3/Data/Images/Anomaly/031.JPG",
+   "kategori": "pcb3",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb4_158",
+   "kaynak": "pcb4/Data/Images/Normal/0755.JPG",
+   "kategori": "pcb4",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb2_159",
+   "kaynak": "pcb2/Data/Images/Normal/0621.JPG",
+   "kategori": "pcb2",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb3_160",
+   "kaynak": "pcb3/Data/Images/Normal/0648.JPG",
+   "kategori": "pcb3",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb3_161",
+   "kaynak": "pcb3/Data/Images/Anomaly/017.JPG",
+   "kategori": "pcb3",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb3_162",
+   "kaynak": "pcb3/Data/Images/Anomaly/040.JPG",
+   "kategori": "pcb3",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb4_163",
+   "kaynak": "pcb4/Data/Images/Anomaly/085.JPG",
+   "kategori": "pcb4",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb2_164",
+   "kaynak": "pcb2/Data/Images/Anomaly/051.JPG",
+   "kategori": "pcb2",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb1_165",
+   "kaynak": "pcb1/Data/Images/Normal/0631.JPG",
+   "kategori": "pcb1",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb1_166",
+   "kaynak": "pcb1/Data/Images/Normal/0306.JPG",
+   "kategori": "pcb1",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb1_167",
+   "kaynak": "pcb1/Data/Images/Anomaly/036.JPG",
+   "kategori": "pcb1",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb2_168",
+   "kaynak": "pcb2/Data/Images/Anomaly/046.JPG",
+   "kategori": "pcb2",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb4_169",
+   "kaynak": "pcb4/Data/Images/Normal/0657.JPG",
+   "kategori": "pcb4",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb4_170",
+   "kaynak": "pcb4/Data/Images/Anomaly/082.JPG",
+   "kategori": "pcb4",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb1_171",
+   "kaynak": "pcb1/Data/Images/Normal/0892.JPG",
+   "kategori": "pcb1",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb1_172",
+   "kaynak": "pcb1/Data/Images/Anomaly/095.JPG",
+   "kategori": "pcb1",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb4_173",
+   "kaynak": "pcb4/Data/Images/Normal/0617.JPG",
+   "kategori": "pcb4",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb4_174",
+   "kaynak": "pcb4/Data/Images/Normal/0024.JPG",
+   "kategori": "pcb4",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb2_175",
+   "kaynak": "pcb2/Data/Images/Normal/0751.JPG",
+   "kategori": "pcb2",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb3_176",
+   "kaynak": "pcb3/Data/Images/Normal/0170.JPG",
+   "kategori": "pcb3",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb2_177",
+   "kaynak": "pcb2/Data/Images/Normal/0196.JPG",
+   "kategori": "pcb2",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb4_178",
+   "kaynak": "pcb4/Data/Images/Normal/0688.JPG",
+   "kategori": "pcb4",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb4_179",
+   "kaynak": "pcb4/Data/Images/Normal/0685.JPG",
+   "kategori": "pcb4",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb3_180",
+   "kaynak": "pcb3/Data/Images/Normal/0011.JPG",
+   "kategori": "pcb3",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb3_181",
+   "kaynak": "pcb3/Data/Images/Normal/0964.JPG",
+   "kategori": "pcb3",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb2_182",
+   "kaynak": "pcb2/Data/Images/Normal/0694.JPG",
+   "kategori": "pcb2",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb3_183",
+   "kaynak": "pcb3/Data/Images/Anomaly/045.JPG",
+   "kategori": "pcb3",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb1_184",
+   "kaynak": "pcb1/Data/Images/Normal/0569.JPG",
+   "kategori": "pcb1",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb1_185",
+   "kaynak": "pcb1/Data/Images/Anomaly/051.JPG",
+   "kategori": "pcb1",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb3_186",
+   "kaynak": "pcb3/Data/Images/Normal/0525.JPG",
+   "kategori": "pcb3",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb3_187",
+   "kaynak": "pcb3/Data/Images/Normal/0796.JPG",
+   "kategori": "pcb3",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb3_188",
+   "kaynak": "pcb3/Data/Images/Anomaly/010.JPG",
+   "kategori": "pcb3",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb3_189",
+   "kaynak": "pcb3/Data/Images/Normal/0013.JPG",
+   "kategori": "pcb3",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb4_190",
+   "kaynak": "pcb4/Data/Images/Normal/0514.JPG",
+   "kategori": "pcb4",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb1_191",
+   "kaynak": "pcb1/Data/Images/Anomaly/071.JPG",
+   "kategori": "pcb1",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb2_192",
+   "kaynak": "pcb2/Data/Images/Anomaly/071.JPG",
+   "kategori": "pcb2",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb1_193",
+   "kaynak": "pcb1/Data/Images/Normal/0333.JPG",
+   "kategori": "pcb1",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb1_194",
+   "kaynak": "pcb1/Data/Images/Anomaly/082.JPG",
+   "kategori": "pcb1",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb3_195",
+   "kaynak": "pcb3/Data/Images/Anomaly/016.JPG",
+   "kategori": "pcb3",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb3_196",
+   "kaynak": "pcb3/Data/Images/Normal/0297.JPG",
+   "kategori": "pcb3",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb2_197",
+   "kaynak": "pcb2/Data/Images/Anomaly/001.JPG",
+   "kategori": "pcb2",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb2_198",
+   "kaynak": "pcb2/Data/Images/Normal/0363.JPG",
+   "kategori": "pcb2",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb3_199",
+   "kaynak": "pcb3/Data/Images/Anomaly/062.JPG",
+   "kategori": "pcb3",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb2_200",
+   "kaynak": "pcb2/Data/Images/Anomaly/065.JPG",
+   "kategori": "pcb2",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb1_201",
+   "kaynak": "pcb1/Data/Images/Normal/0648.JPG",
+   "kategori": "pcb1",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb1_202",
+   "kaynak": "pcb1/Data/Images/Normal/0483.JPG",
+   "kategori": "pcb1",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb1_203",
+   "kaynak": "pcb1/Data/Images/Anomaly/076.JPG",
+   "kategori": "pcb1",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb1_204",
+   "kaynak": "pcb1/Data/Images/Anomaly/090.JPG",
+   "kategori": "pcb1",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb1_205",
+   "kaynak": "pcb1/Data/Images/Normal/0013.JPG",
+   "kategori": "pcb1",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb2_206",
+   "kaynak": "pcb2/Data/Images/Normal/0690.JPG",
+   "kategori": "pcb2",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb4_207",
+   "kaynak": "pcb4/Data/Images/Normal/0974.JPG",
+   "kategori": "pcb4",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb4_208",
+   "kaynak": "pcb4/Data/Images/Anomaly/026.JPG",
+   "kategori": "pcb4",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb4_209",
+   "kaynak": "pcb4/Data/Images/Normal/0187.JPG",
+   "kategori": "pcb4",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb3_210",
+   "kaynak": "pcb3/Data/Images/Normal/0844.JPG",
+   "kategori": "pcb3",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb1_211",
+   "kaynak": "pcb1/Data/Images/Anomaly/044.JPG",
+   "kategori": "pcb1",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb2_212",
+   "kaynak": "pcb2/Data/Images/Anomaly/033.JPG",
+   "kategori": "pcb2",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb3_213",
+   "kaynak": "pcb3/Data/Images/Normal/0172.JPG",
+   "kategori": "pcb3",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb3_214",
+   "kaynak": "pcb3/Data/Images/Normal/0674.JPG",
+   "kategori": "pcb3",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb2_215",
+   "kaynak": "pcb2/Data/Images/Normal/0935.JPG",
+   "kategori": "pcb2",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb1_216",
+   "kaynak": "pcb1/Data/Images/Anomaly/018.JPG",
+   "kategori": "pcb1",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb2_217",
+   "kaynak": "pcb2/Data/Images/Anomaly/084.JPG",
+   "kategori": "pcb2",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb2_218",
+   "kaynak": "pcb2/Data/Images/Normal/0755.JPG",
+   "kategori": "pcb2",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb4_219",
+   "kaynak": "pcb4/Data/Images/Anomaly/061.JPG",
+   "kategori": "pcb4",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb4_220",
+   "kaynak": "pcb4/Data/Images/Normal/0977.JPG",
+   "kategori": "pcb4",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb4_221",
+   "kaynak": "pcb4/Data/Images/Normal/0484.JPG",
+   "kategori": "pcb4",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb3_222",
+   "kaynak": "pcb3/Data/Images/Normal/0690.JPG",
+   "kategori": "pcb3",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb2_223",
+   "kaynak": "pcb2/Data/Images/Anomaly/092.JPG",
+   "kategori": "pcb2",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb2_224",
+   "kaynak": "pcb2/Data/Images/Normal/0619.JPG",
+   "kategori": "pcb2",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb1_225",
+   "kaynak": "pcb1/Data/Images/Anomaly/058.JPG",
+   "kategori": "pcb1",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb2_226",
+   "kaynak": "pcb2/Data/Images/Normal/0730.JPG",
+   "kategori": "pcb2",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb4_227",
+   "kaynak": "pcb4/Data/Images/Anomaly/066.JPG",
+   "kategori": "pcb4",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb2_228",
+   "kaynak": "pcb2/Data/Images/Normal/0174.JPG",
+   "kategori": "pcb2",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb2_229",
+   "kaynak": "pcb2/Data/Images/Anomaly/061.JPG",
+   "kategori": "pcb2",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb1_230",
+   "kaynak": "pcb1/Data/Images/Normal/0178.JPG",
+   "kategori": "pcb1",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb4_231",
+   "kaynak": "pcb4/Data/Images/Anomaly/004.JPG",
+   "kategori": "pcb4",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb2_232",
+   "kaynak": "pcb2/Data/Images/Anomaly/019.JPG",
+   "kategori": "pcb2",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb3_233",
+   "kaynak": "pcb3/Data/Images/Normal/0685.JPG",
+   "kategori": "pcb3",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb2_234",
+   "kaynak": "pcb2/Data/Images/Anomaly/058.JPG",
+   "kategori": "pcb2",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb2_235",
+   "kaynak": "pcb2/Data/Images/Normal/0674.JPG",
+   "kategori": "pcb2",
+   "etiket": "normal"
+  },
+  {
+   "ad": "pcb2_236",
+   "kaynak": "pcb2/Data/Images/Anomaly/098.JPG",
+   "kategori": "pcb2",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb1_237",
+   "kaynak": "pcb1/Data/Images/Anomaly/073.JPG",
+   "kategori": "pcb1",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb4_238",
+   "kaynak": "pcb4/Data/Images/Anomaly/029.JPG",
+   "kategori": "pcb4",
+   "etiket": "anomaly"
+  },
+  {
+   "ad": "pcb3_239",
+   "kaynak": "pcb3/Data/Images/Anomaly/060.JPG",
+   "kategori": "pcb3",
+   "etiket": "anomaly"
+  }
+ ]
+}

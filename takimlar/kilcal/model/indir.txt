@@ -1,0 +1,9 @@
+# Model dosyaları repo dışında, HuggingFace'te barındırılıyor (TIDL 16 bit artefaktları, her biri 73,2 MiB).
+# Şartname gereği repo dışındaki model dosyaları yalnızca HuggingFace ya da Kaggle'da barındırılabilir.
+# Her satır: dosya adı, doğrudan indirme adresi, SHA256 özeti (boşlukla ayrılmış).
+# Bağlantılar herkese açıktır ve en az Final Günü'ne (23 Ocak 2027) kadar erişilebilir kalacaktır.
+# Kurulumda olcum/calistir.py dosyaları indirip SHA256'yı doğrular; kurulum.sh tar'ları model/tidl16_pcbN/ altına açar.
+tidl16_pcb1.tar https://huggingface.co/manil-max/t3-efficientad-pcb/resolve/main/tidl16_pcb1.tar b112348883d73e3562e3c0d0c77f1849c74ed5d70cf8a70228367ed53c91f828
+tidl16_pcb2.tar https://huggingface.co/manil-max/t3-efficientad-pcb/resolve/main/tidl16_pcb2.tar 14cbeb7fc7635c6fd6b534fafa12abc1a222ff7f6e5a1a8044c08c6a48ea86e7
+tidl16_pcb3.tar https://huggingface.co/manil-max/t3-efficientad-pcb/resolve/main/tidl16_pcb3.tar b6c4ec4d766495b1d813a4ba50a235f15ba654235896af8a73de525d0a0e6377
+tidl16_pcb4.tar https://huggingface.co/manil-max/t3-efficientad-pcb/resolve/main/tidl16_pcb4.tar 7099d5592f240505cff6ed6382d6a33f7e28a52e472014b2dca05673df18512d

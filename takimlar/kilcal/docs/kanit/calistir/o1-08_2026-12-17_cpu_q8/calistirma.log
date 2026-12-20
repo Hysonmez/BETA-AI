@@ -1,0 +1,11 @@
+
+$ unshare --net sh -c 'ip link set lo up && exec "$@"' sh bash degerlendir.sh
+[pcb1] cpu_q8_pcb1.onnx (CPU), 60 görüntü
+[pcb1] görüntü AUROC 0.9856, piksel AUROC 0.9991, n=60
+[pcb2] cpu_q8_pcb2.onnx (CPU), 60 görüntü
+[pcb2] görüntü AUROC 0.9878, piksel AUROC 0.9867, n=60
+[pcb3] cpu_q8_pcb3.onnx (CPU), 60 görüntü
+[pcb3] görüntü AUROC 0.9767, piksel AUROC 0.9939, n=60
+[pcb4] cpu_q8_pcb4.onnx (CPU), 60 görüntü
+[pcb4] görüntü AUROC 0.9689, piksel AUROC 0.9881, n=60
+{"metrik_adi": "goruntu_AUROC (kategori ortalamasi)", "metrik_degeri": 0.9797, "fps": 0.191, "gecikme_ort_ms": 5244.71, "gecikme_p95_ms": 6707.04, "ornek_sayisi": 240, "ek_metrikler": {"goruntu_AUROC_havuz": 0.9751, "piksel_AUROC": 0.9919, "AUPRO_0.3": 0.9186, "goruntu_AUROC_pcb1": 0.9856, "piksel_AUROC_pcb1": 0.9991, "goruntu_AUROC_pcb2": 0.9878, "piksel_AUROC_pcb2": 0.9867, "goruntu_AUROC_pcb3": 0.9767, "piksel_AUROC_pcb3": 0.9939, "goruntu_AUROC_pcb4": 0.9689, "piksel_AUROC_pcb4": 0.9881, "kusurlu_oran": 0.5, "islenen_oran": 1.0, "tidl": 0, "ag_gecikme_ort_ms": 5244.69, "toplam_sure_sn": 1284.0}, "model_turu": "cpu_q8", "calisma": "CPU"}

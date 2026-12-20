@@ -1,0 +1,1 @@
+paket: yayımlanan takım klasörünün test kopyası; pcb1 TIDL klasörleri bilerek gizlendi (kurulum.log: TEST satırı), yedek model cpu_q8 çalıştı
