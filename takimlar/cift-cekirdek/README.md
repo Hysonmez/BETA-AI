@@ -352,8 +352,8 @@ OpenAI ChatGPT; proje planlama, yazılım geliştirme, hata ayıklama, model eğ
 
 | Görev | GitHub | T3 Gemstone Community |
 |---|---|---|
-| Takım kaptanı | [@sabanerkan](https://github.com/sabanerkan) | [sabanerkan](https://community.t3gemstone.org/u/sabanerkan/summary) |
-| Takım üyesi | [@sule1453](https://github.com/sule1453) | [sule1453](https://community.t3gemstone.org/u/sule1453/summary) |
+| Takım kaptanı | [@sabanerkan](https://github.com/sabanerkan) | [sabanerkan](https://community.t3gemstone.org/u/sabanerkan) |
+| Takım üyesi | [@sule1453](https://github.com/sule1453) | [sule1453](https://community.t3gemstone.org/u/sule1453) |
 
 ### Takım üyeleri ve görev dağılımı
 
