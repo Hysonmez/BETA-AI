@@ -29,6 +29,12 @@ bash degerlendir.sh
 cat "$CIKTI_DIZINI/sonuc.json"
 ```
 
+### Ağdan izole kart ön testi
+
+[Donanım, çalıştırma komutu ve simülasyon sonuçları](docs/README.md)
+
+Bu isteğe bağlı test model ile veri dosyalarının SHA256 özetlerini kontrol eder. Resmî ölçüm için depo kökündeki `olcum/calistir.py` kullanılır.
+
 ## Model
 
 - **Mimari ve biçim** — Masked Temporal VLA V2 initial, ONNX opset 17, 244.336 parametre. 13 girdi ve 6 çıktı.
@@ -41,7 +47,7 @@ cat "$CIKTI_DIZINI/sonuc.json"
 
 ## Sonuçlar
 
-O1 kartında ayrı bir ön testte yalnızca yerel ağ döngüsü bulunan ortamda 10/10 referans eşleşmesi gözlendi. v4_current için 20 çıkarımda medyan 111,49 ms, p95 125,24 ms ve saniyede 8,82 çıkarım ölçüldü. Gazebo'daki 7/7 sonucu ayrı bir bilgisayar simülasyonuna aittir.
+O1 kartında ayrı bir ön testte yalnızca yerel ağ döngüsü bulunan ortamda 10/10 referans eşleşmesi gözlendi. v4_current için 20 çıkarımda medyan 111,49 ms, p95 125,24 ms ve saniyede 8,82 çıkarım ölçüldü. Gazebo oturumunda 7 adayın tamamı ziyaret edildi ve doğrulandı. Önceki görevden aktarılan kayıt sayısı 0 idi. Bu ölçüm bilgisayarda ayrı olarak yapıldı.
 
 ### Değerlendirme betiğinin yerel kontrolü
 
