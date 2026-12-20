@@ -1,0 +1,13 @@
+yontem,grup,ozellik_sayisi,ozellikler,macro_f1,accuracy,balanced_accuracy,macro_precision,macro_recall,failed_to_healthy,failed_to_degraded,healthy_to_failed,fold_macro_f1_ort,fold_macro_f1_std,fold_macro_f1_min
+Çoğunluk sınıfı,baseline,1,-,0.1572,0.2167,0.1724,0.1445,0.1724,0.7400,0.0000,0.7429,0.0957,0.0727,0.0000
+Eşik: genlik (amplitude),baseline,1,signal_amplitude,0.5895,0.6373,0.5901,0.6138,0.5901,0.0310,0.3604,0.0565,0.4918,0.1966,0.1515
+Eşik: standart sapma (std),baseline,1,signal_std,0.8549,0.8971,0.8564,0.8538,0.8564,0.0018,0.0666,0.0000,0.7042,0.1716,0.4593
+Karar ağacı: genlik + std (2 özellik),baseline,2,signal_amplitude+signal_std,0.8321,0.8691,0.8509,0.8260,0.8509,0.0018,0.0794,0.0000,0.7015,0.1768,0.3960
+Lojistik regresyon (8 özellik),baseline,8,signal_mean+signal_std+signal_amplitude+ambient_lux+saturation_ratio+shape_ratio+coefficient_of_variation+saturation_flag,0.7989,0.8416,0.8159,0.7949,0.8159,0.0119,0.0566,0.0000,0.6883,0.1794,0.4121
+Karar ağacı (8 özellik),baseline,8,signal_mean+signal_std+signal_amplitude+ambient_lux+saturation_ratio+shape_ratio+coefficient_of_variation+saturation_flag,0.8126,0.8544,0.8288,0.8079,0.8288,0.0009,0.0821,0.0000,0.7070,0.1222,0.4919
+RF: 5 ham özellik,ablasyon,5,signal_mean+signal_std+signal_amplitude+ambient_lux+saturation_ratio,0.7996,0.8419,0.8151,0.7956,0.8151,0.0137,0.0876,0.0000,0.6777,0.1722,0.3918
+RF: 5 ham + shape_ratio,ablasyon,6,signal_mean+signal_std+signal_amplitude+ambient_lux+saturation_ratio+shape_ratio,0.8385,0.8726,0.8614,0.8325,0.8614,0.0009,0.0712,0.0000,0.7236,0.1870,0.3970
+RF: 5 ham + coefficient_of_variation,ablasyon,6,signal_mean+signal_std+signal_amplitude+ambient_lux+saturation_ratio+coefficient_of_variation,0.8355,0.8707,0.8566,0.8294,0.8566,0.0009,0.0885,0.0000,0.7116,0.1854,0.4122
+RF: 5 ham + saturation_flag,ablasyon,6,signal_mean+signal_std+signal_amplitude+ambient_lux+saturation_ratio+saturation_flag,0.8010,0.8443,0.8149,0.7966,0.8149,0.0137,0.0803,0.0000,0.6830,0.1768,0.3988
+"RF: 8 özellik, ambient_lux hariç (7)",ablasyon,7,signal_mean+signal_std+signal_amplitude+saturation_ratio+shape_ratio+coefficient_of_variation+saturation_flag,0.8639,0.8975,0.8776,0.8560,0.8776,0.0018,0.0648,0.0000,0.7543,0.1545,0.4828
+RF: 8 özellik (teslim modeli),onerilen,8,signal_mean+signal_std+signal_amplitude+ambient_lux+saturation_ratio+shape_ratio+coefficient_of_variation+saturation_flag,0.8691,0.9010,0.8843,0.8607,0.8843,0.0009,0.0703,0.0000,0.7401,0.1689,0.4818

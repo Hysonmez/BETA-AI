@@ -1,0 +1,31 @@
+senaryo,simulasyon,yontem,tekrar,macro_f1,accuracy,FAILED_iken_HEALTHY,FAILED_iken_kullanilabilir,kullanilabilirken_FAILED,ilk_3s_accuracy,kopma_sayisi,kopma_kacirilan,kopma_algilama_ort_s,donus_sayisi,donus_kacirilan,donus_algilama_ort_s,durum_degisimi_100s,gercek_durum_degisimi_100s
+"ideal (gecikmesiz, kayıpsız)",False,Yalnız model,1,0.8691,0.9010,0.0009,0.0712,0.0169,0.8578,49,26.0000,0.0000,51,17.0000,0.0588,5.3981,7.8058
+"ideal (gecikmesiz, kayıpsız)",False,Yalnız eşik (std),1,0.8549,0.8971,0.0018,0.0684,0.0250,0.8578,49,24.0000,0.2000,51,19.0000,0.2500,3.1456,7.8058
+"ideal (gecikmesiz, kayıpsız)",False,Yalnız sayaç (2 s pencere),1,0.9181,0.9328,0.0000,0.0146,0.0751,0.6178,49,10.0000,0.1538,51,20.0000,0.3871,5.2427,7.8058
+"ideal (gecikmesiz, kayıpsız)",False,"Hibrit: güncel canlı kural (6 paket sınırı, iki yönlü)",1,0.8881,0.9192,0.0000,0.0219,0.0216,0.8711,49,11.0000,0.1579,51,18.0000,0.3636,5.2427,7.8058
+"ideal (gecikmesiz, kayıpsız)",False,"Hibrit: önceki canlı kural (2 paket, v3)",1,0.8326,0.8621,0.0009,0.1834,0.0014,0.8489,49,33.0000,1.6250,51,0.0000,0.0000,7.3786,7.8058
+sayaç 1 s gecikmeli,True,Yalnız model,1,0.8691,0.9010,0.0009,0.0712,0.0169,0.8578,49,26.0000,0.0000,51,17.0000,0.0588,5.3981,7.8058
+sayaç 1 s gecikmeli,True,Yalnız eşik (std),1,0.8549,0.8971,0.0018,0.0684,0.0250,0.8578,49,24.0000,0.2000,51,19.0000,0.2500,3.1456,7.8058
+sayaç 1 s gecikmeli,True,Yalnız sayaç (2 s pencere),1,0.8596,0.8874,0.0009,0.0301,0.1143,0.4667,49,18.0000,0.3871,51,33.0000,0.6111,5.2039,7.8058
+sayaç 1 s gecikmeli,True,"Hibrit: güncel canlı kural (6 paket sınırı, iki yönlü)",1,0.8667,0.9033,0.0000,0.0420,0.0352,0.8578,49,21.0000,0.4643,51,31.0000,0.4500,5.2427,7.8058
+sayaç 1 s gecikmeli,True,"Hibrit: önceki canlı kural (2 paket, v3)",1,0.8280,0.8590,0.0000,0.1834,0.0068,0.8578,49,37.0000,2.2500,51,7.0000,0.0227,7.1068,7.8058
+sayaç 2 s gecikmeli,True,Yalnız model,1,0.8691,0.9010,0.0009,0.0712,0.0169,0.8578,49,26.0000,0.0000,51,17.0000,0.0588,5.3981,7.8058
+sayaç 2 s gecikmeli,True,Yalnız eşik (std),1,0.8549,0.8971,0.0018,0.0684,0.0250,0.8578,49,24.0000,0.2000,51,19.0000,0.2500,3.1456,7.8058
+sayaç 2 s gecikmeli,True,Yalnız sayaç (2 s pencere),1,0.8431,0.8715,0.0018,0.0255,0.1386,0.4667,49,12.0000,0.0811,51,28.0000,0.4783,5.0874,7.8058
+sayaç 2 s gecikmeli,True,"Hibrit: güncel canlı kural (6 paket sınırı, iki yönlü)",1,0.8709,0.9064,0.0000,0.0383,0.0318,0.8578,49,15.0000,0.1471,51,24.0000,0.2593,5.2039,7.8058
+sayaç 2 s gecikmeli,True,"Hibrit: önceki canlı kural (2 paket, v3)",1,0.8333,0.8641,0.0000,0.1724,0.0061,0.8578,49,35.0000,1.0000,51,6.0000,0.0000,7.1068,7.8058
+sayaç 3 s gecikmeli,True,Yalnız model,1,0.8691,0.9010,0.0009,0.0712,0.0169,0.8578,49,26.0000,0.0000,51,17.0000,0.0588,5.3981,7.8058
+sayaç 3 s gecikmeli,True,Yalnız eşik (std),1,0.8549,0.8971,0.0018,0.0684,0.0250,0.8578,49,24.0000,0.2000,51,19.0000,0.2500,3.1456,7.8058
+sayaç 3 s gecikmeli,True,Yalnız sayaç (2 s pencere),1,0.8231,0.8528,0.0018,0.0274,0.1684,0.4667,49,14.0000,0.0857,51,29.0000,0.7727,5.0097,7.8058
+sayaç 3 s gecikmeli,True,"Hibrit: güncel canlı kural (6 paket sınırı, iki yönlü)",1,0.8663,0.9029,0.0000,0.0429,0.0352,0.8578,49,19.0000,0.1000,51,25.0000,0.4231,5.2427,7.8058
+sayaç 3 s gecikmeli,True,"Hibrit: önceki canlı kural (2 paket, v3)",1,0.8343,0.8652,0.0000,0.1688,0.0068,0.8578,49,34.0000,0.9333,51,7.0000,0.0227,6.9903,7.8058
+sayaç %10 kayıp (ort. 5 s patlama),True,Yalnız model,20,0.8691,0.9010,0.0009,0.0712,0.0169,0.8578,49,26.0000,0.0000,51,17.0000,0.0588,5.3981,7.8058
+sayaç %10 kayıp (ort. 5 s patlama),True,Yalnız eşik (std),20,0.8549,0.8971,0.0018,0.0684,0.0250,0.8578,49,24.0000,0.2000,51,19.0000,0.2500,3.1456,7.8058
+sayaç %10 kayıp (ort. 5 s patlama),True,Yalnız sayaç (2 s pencere),20,0.9001,0.9191,0.0013,0.0191,0.0843,0.6056,49,11.1000,0.1634,51,20.2500,0.4132,5.4447,7.8058
+sayaç %10 kayıp (ort. 5 s patlama),True,"Hibrit: güncel canlı kural (6 paket sınırı, iki yönlü)",20,0.8852,0.9165,0.0000,0.0292,0.0209,0.8709,49,12.9500,0.1651,51,17.7000,0.3262,5.3146,7.8058
+sayaç %10 kayıp (ort. 5 s patlama),True,"Hibrit: önceki canlı kural (2 paket, v3)",20,0.8352,0.8651,0.0009,0.1742,0.0030,0.8498,49,31.8000,1.3778,51,1.7000,0.0052,7.4485,7.8058
+sayaç %30 kayıp (ort. 5 s patlama),True,Yalnız model,20,0.8691,0.9010,0.0009,0.0712,0.0169,0.8578,49,26.0000,0.0000,51,17.0000,0.0588,5.3981,7.8058
+sayaç %30 kayıp (ort. 5 s patlama),True,Yalnız eşik (std),20,0.8549,0.8971,0.0018,0.0684,0.0250,0.8578,49,24.0000,0.2000,51,19.0000,0.2500,3.1456,7.8058
+sayaç %30 kayıp (ort. 5 s patlama),True,Yalnız sayaç (2 s pencere),20,0.8505,0.8817,0.0048,0.0323,0.1137,0.5809,49,13.8500,0.2155,51,21.9000,0.5287,5.4777,7.8058
+sayaç %30 kayıp (ort. 5 s patlama),True,"Hibrit: güncel canlı kural (6 paket sınırı, iki yönlü)",20,0.8785,0.9099,0.0002,0.0486,0.0181,0.8678,49,17.8500,0.2036,51,16.2000,0.2148,5.6117,7.8058
+sayaç %30 kayıp (ort. 5 s patlama),True,"Hibrit: önceki canlı kural (2 paket, v3)",20,0.8376,0.8680,0.0009,0.1641,0.0053,0.8511,49,31.1500,0.9439,51,4.3500,0.0142,7.6155,7.8058

@@ -1,0 +1,4 @@
+# Ek Python paketleri, sürümleriyle. numpy ve onnxruntime referans ortamdaki Edge AI paketiyle hazır gelir.
+# Değerlendirme (degerlendir.sh) için yalnızca JPEG okumak üzere Pillow gerekir.
+# Kurulum: pip install -r requirements.txt
+Pillow==12.3.0

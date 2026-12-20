@@ -1,0 +1,105 @@
+{
+  "selected_model": "random_forest_v1v2",
+  "sklearn_version": "1.9.1",
+  "model_files": {
+    "joblib": "model.joblib",
+    "onnx": "model.onnx",
+    "threshold_fallback": "threshold_fallback.json"
+  },
+  "onnx_io": {
+    "input": "features: float32 [N, 9]",
+    "outputs": [
+      "label: int64 [N]",
+      "probabilities: float32 [N, 3]"
+    ]
+  },
+  "preprocessing": "Yok (Random Forest ölçeksiz çalışır). MLP seçilseydi StandardScaler pipeline içinde ve yalnızca eğitim verisine uydurulmuş olarak model dosyasına gömülüdür.",
+  "feature_order": [
+    "aoi_s",
+    "since_last_rx_s",
+    "loss_rate_w",
+    "loss_rate_short",
+    "lat_mean_w_s",
+    "lat_p95_w_s",
+    "lat_mean_short_s",
+    "jitter_w_s",
+    "max_seq_gap_w"
+  ],
+  "features": {
+    "aoi_s": {
+      "index": 0,
+      "unit": "s",
+      "definition": "t_now - max(tx_ts) (alınmış paketler). Son geçerli paketin yaşı. SAAT SENKRONU GEREKİR."
+    },
+    "since_last_rx_s": {
+      "index": 1,
+      "unit": "s",
+      "definition": "t_now - son alım zamanı. Yalnızca alıcı saati; senkron gerekmez."
+    },
+    "loss_rate_w": {
+      "index": 2,
+      "unit": "oran [0,1]",
+      "definition": "1 - (pencerede alınan paket sayısı)/(pencere/paket periyodu). Nominal periyot bilinir varsayılır."
+    },
+    "loss_rate_short": {
+      "index": 3,
+      "unit": "oran [0,1]",
+      "definition": "Aynısı, kısa pencere için."
+    },
+    "lat_mean_w_s": {
+      "index": 4,
+      "unit": "s",
+      "definition": "Pencerede alınan paketlerin ortalama tek yönlü gecikmesi rx_time - tx_ts. SENKRON GEREKİR. Paket yoksa lat_fill_s."
+    },
+    "lat_p95_w_s": {
+      "index": 5,
+      "unit": "s",
+      "definition": "Aynı gecikmelerin %95 yüzdeliği (numpy lineer interpolasyon). Paket yoksa lat_fill_s."
+    },
+    "lat_mean_short_s": {
+      "index": 6,
+      "unit": "s",
+      "definition": "Kısa penceredeki ortalama gecikme. Paket yoksa lat_fill_s."
+    },
+    "jitter_w_s": {
+      "index": 7,
+      "unit": "s",
+      "definition": "Alım sırasıyla ardışık paket gecikme farklarının mutlak ortalaması (RFC3550 benzeri). <2 paket: jitter_fill_s."
+    },
+    "max_seq_gap_w": {
+      "index": 8,
+      "unit": "paket",
+      "definition": "Pencerede alınan sıralı seq'ler arasındaki en büyük boşluk - 1. <2 paket: beklenen paket sayısı."
+    }
+  },
+  "timing": {
+    "packet_period_s": 0.1,
+    "window_s": 5.0,
+    "short_window_s": 1.0,
+    "decision_period_s": 0.5,
+    "first_decision_after_s": 5.0
+  },
+  "fill_values": {
+    "lat_fill_s": 2.0,
+    "jitter_fill_s": 0.5,
+    "age_clip_s": 30.0
+  },
+  "class_map": {
+    "0": "saglikli",
+    "1": "bozulmus",
+    "2": "kullanilamaz"
+  },
+  "label_definition": {
+    "horizon_s": 1.0,
+    "fresh_latency_s": 0.2,
+    "usable_latency_s": 0.5,
+    "healthy_min_fresh_ratio": 0.9,
+    "unusable_max_usable_ratio": 0.5,
+    "note": "GEÇİCİ görev sınırları; etiketler yalnızca simülatör referans kaydından üretildi."
+  },
+  "clock_assumption": "tx_ts, gönderici saatinde paket üretim zamanıdır ve pakete gömülüdür. aoi_s ve gecikme öznitelikleri alıcı-verici saatlerinin ~birkaç ms içinde senkron olduğunu (GNSS/PTP) varsayar; eğitimde N(0, 2 ms) ofset simüle edildi. since_last_rx_s senkron gerektirmez.",
+  "input_contract": "Her alınan paket için on_packet(seq, tx_ts_s, rx_time_s) alım sırasıyla çağrılır; her decision_period_s'de paket gelmese de features(t_now) çağrılıp model çalıştırılır.",
+  "model_version": "v2 — v1 (zamana bağlı) + v2 (konuma bağlı) simülasyon verisiyle eğitildi; 300 ağaç, max_depth=15, min_samples_leaf=1",
+  "training_note": "Koşu bazlı ayrım; hiperparametre doğrulama macro-F1 ile seçildi. Ayrıntı: results/retrain_v2/.",
+  "state_machine_note": "Kanal seçimindeki kayıp koruması (loss_rate_short >= 0.6 -> kullanılamaz) modelin DIŞINDA, durum makinesindedir."
+}

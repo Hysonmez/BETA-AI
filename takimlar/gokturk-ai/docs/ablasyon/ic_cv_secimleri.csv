@@ -1,0 +1,51 @@
+fold,yontem,t1,t2,yon,egitim_macro_f1,max_depth,min_samples_leaf,logisticregression__C
+0,Eşik: genlik (amplitude),171.0,195.0,yüksek=HEALTHY,0.6237885821990878,,,
+0,Eşik: standart sapma (std),18.180800323486327,26.43799972534178,yüksek=HEALTHY,0.8716374566458978,,,
+0,Karar ağacı: genlik + std (2 özellik),,,,,6,20,
+0,Lojistik regresyon (8 özellik),,,,,,,10
+0,Karar ağacı (8 özellik),,,,,3,5,
+1,Eşik: genlik (amplitude),172.0,196.0,yüksek=HEALTHY,0.6051744858263278,,,
+1,Eşik: standart sapma (std),18.955999660491944,26.510000228881836,yüksek=HEALTHY,0.8735491875912688,,,
+1,Karar ağacı: genlik + std (2 özellik),,,,,6,20,
+1,Lojistik regresyon (8 özellik),,,,,,,10
+1,Karar ağacı (8 özellik),,,,,3,5,
+2,Eşik: genlik (amplitude),172.0,195.0,yüksek=HEALTHY,0.6112502774691073,,,
+2,Eşik: standart sapma (std),18.420000076293945,26.24899997711182,yüksek=HEALTHY,0.8648493074150996,,,
+2,Karar ağacı: genlik + std (2 özellik),,,,,6,5,
+2,Lojistik regresyon (8 özellik),,,,,,,10
+2,Karar ağacı (8 özellik),,,,,8,1,
+3,Eşik: genlik (amplitude),172.0,199.0,yüksek=HEALTHY,0.6154608957318306,,,
+3,Eşik: standart sapma (std),18.81439956665039,26.71519943237305,yüksek=HEALTHY,0.8642897476626374,,,
+3,Karar ağacı: genlik + std (2 özellik),,,,,2,1,
+3,Lojistik regresyon (8 özellik),,,,,,,10
+3,Karar ağacı (8 özellik),,,,,2,1,
+4,Eşik: genlik (amplitude),171.12,201.0,yüksek=HEALTHY,0.6521508046566019,,,
+4,Eşik: standart sapma (std),18.335600051879883,26.25,yüksek=HEALTHY,0.8679944068219153,,,
+4,Karar ağacı: genlik + std (2 özellik),,,,,4,20,
+4,Lojistik regresyon (8 özellik),,,,,,,10
+4,Karar ağacı (8 özellik),,,,,4,5,
+5,Eşik: genlik (amplitude),171.0,195.0,yüksek=HEALTHY,0.6149093684214728,,,
+5,Eşik: standart sapma (std),18.793399505615234,26.139999389648438,yüksek=HEALTHY,0.8724334495856816,,,
+5,Karar ağacı: genlik + std (2 özellik),,,,,4,20,
+5,Lojistik regresyon (8 özellik),,,,,,,10
+5,Karar ağacı (8 özellik),,,,,2,1,
+6,Eşik: genlik (amplitude),172.0,196.0,yüksek=HEALTHY,0.6057103167637501,,,
+6,Eşik: standart sapma (std),18.799999237060547,25.279000663757326,yüksek=HEALTHY,0.882751684251544,,,
+6,Karar ağacı: genlik + std (2 özellik),,,,,6,5,
+6,Lojistik regresyon (8 özellik),,,,,,,100
+6,Karar ağacı (8 özellik),,,,,2,1,
+7,Eşik: genlik (amplitude),172.0,195.0,yüksek=HEALTHY,0.6272301983708491,,,
+7,Eşik: standart sapma (std),19.209600067138673,26.214499778747548,yüksek=HEALTHY,0.8651887519817253,,,
+7,Karar ağacı: genlik + std (2 özellik),,,,,6,5,
+7,Lojistik regresyon (8 özellik),,,,,,,10
+7,Karar ağacı (8 özellik),,,,,3,20,
+8,Eşik: genlik (amplitude),175.0,201.0,yüksek=HEALTHY,0.6204137374171567,,,
+8,Eşik: standart sapma (std),18.62310031890869,25.52040046691895,yüksek=HEALTHY,0.8626701215114734,,,
+8,Karar ağacı: genlik + std (2 özellik),,,,,6,20,
+8,Lojistik regresyon (8 özellik),,,,,,,10
+8,Karar ağacı (8 özellik),,,,,2,1,
+9,Eşik: genlik (amplitude),166.0,194.0,yüksek=HEALTHY,0.6519502165399608,,,
+9,Eşik: standart sapma (std),18.623000621795654,26.464500427246104,yüksek=HEALTHY,0.8735068685182541,,,
+9,Karar ağacı: genlik + std (2 özellik),,,,,3,20,
+9,Lojistik regresyon (8 özellik),,,,,,,10
+9,Karar ağacı (8 özellik),,,,,3,20,

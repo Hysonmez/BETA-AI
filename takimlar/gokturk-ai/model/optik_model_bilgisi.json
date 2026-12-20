@@ -1,0 +1,73 @@
+{
+  "model": "GEM-SWARM optik kanal sağlığı RandomForest v2",
+  "egitim_tarihi_utc": "2026-12-19T10:15:48+00:00",
+  "algoritma": "sklearn.ensemble.RandomForestClassifier",
+  "hiperparametreler": {
+    "n_estimators": 50,
+    "max_depth": 8,
+    "min_samples_leaf": 5,
+    "max_features": "sqrt",
+    "class_weight": "balanced",
+    "bootstrap": true,
+    "random_state": 2026
+  },
+  "ozellik_sirasi": [
+    "signal_mean",
+    "signal_std",
+    "signal_amplitude",
+    "ambient_lux",
+    "saturation_ratio",
+    "shape_ratio",
+    "coefficient_of_variation",
+    "saturation_flag"
+  ],
+  "siniflar": {
+    "0": "HEALTHY",
+    "1": "DEGRADED",
+    "2": "FAILED"
+  },
+  "etiketleme": "1 s pencerede paket teslim oranı (PDR): >%80 HEALTHY, %30-80 DEGRADED, <%30 FAILED",
+  "egitim": {
+    "ornek": 2161,
+    "oturum": 8,
+    "sinif_sayilari": {
+      "HEALTHY": 825,
+      "DEGRADED": 348,
+      "FAILED": 988
+    }
+  },
+  "test": {
+    "ornek": 414,
+    "oturumlar": [
+      "20261210_145158_388434",
+      "20261210_162958_090690"
+    ],
+    "sinif_sayilari": {
+      "HEALTHY": 237,
+      "DEGRADED": 69,
+      "FAILED": 108
+    },
+    "macro_f1": 0.8975511550854017,
+    "accuracy": 0.9178743961352657,
+    "balanced_accuracy": 0.919680045115745,
+    "failed_as_healthy_rate": 0.0,
+    "confusion_matrix_rows_true_cols_pred": [
+      [
+        213,
+        24,
+        0
+      ],
+      [
+        5,
+        60,
+        4
+      ],
+      [
+        0,
+        1,
+        107
+      ]
+    ]
+  },
+  "loso_10_oturum_accuracy_ortalama": 0.898232138801674
+}

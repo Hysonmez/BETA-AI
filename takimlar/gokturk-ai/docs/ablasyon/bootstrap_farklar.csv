@@ -1,0 +1,12 @@
+karsilastirma,pooled_macro_f1_farki,bootstrap_ci95_alt,bootstrap_ci95_ust,fold_kazanma
+RF: 8 özellik (teslim modeli) − Çoğunluk sınıfı,0.7119,0.6720,0.7734,10/10
+RF: 8 özellik (teslim modeli) − Eşik: genlik (amplitude),0.2796,0.1920,0.3649,10/10
+RF: 8 özellik (teslim modeli) − Eşik: standart sapma (std),0.0142,-0.0292,0.0526,8/10
+RF: 8 özellik (teslim modeli) − Karar ağacı: genlik + std (2 özellik),0.0369,0.0056,0.0771,8/10
+RF: 8 özellik (teslim modeli) − Lojistik regresyon (8 özellik),0.0702,0.0155,0.1228,7/10
+RF: 8 özellik (teslim modeli) − Karar ağacı (8 özellik),0.0565,0.0412,0.0758,8/10
+RF: 8 özellik (teslim modeli) − RF: 5 ham özellik,0.0694,0.0193,0.1201,8/10
+RF: 8 özellik (teslim modeli) − RF: 5 ham + shape_ratio,0.0306,-0.0001,0.0775,6/10
+RF: 8 özellik (teslim modeli) − RF: 5 ham + coefficient_of_variation,0.0335,0.0042,0.0725,7/10
+RF: 8 özellik (teslim modeli) − RF: 5 ham + saturation_flag,0.0681,0.0194,0.1177,8/10
+"RF: 8 özellik (teslim modeli) − RF: 8 özellik, ambient_lux hariç (7)",0.0052,-0.0042,0.0174,3/10

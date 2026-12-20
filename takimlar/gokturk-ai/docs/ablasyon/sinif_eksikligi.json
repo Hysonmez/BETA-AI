@@ -1,0 +1,116 @@
+{
+ "20261210_143409_717489": {
+  "aile": "distance",
+  "test_ornek": 355,
+  "test_sinif_sayilari": {
+   "HEALTHY": 200,
+   "DEGRADED": 60,
+   "FAILED": 95
+  },
+  "testte_olmayan_siniflar": [],
+  "egitimde_olmayan_siniflar": []
+ },
+ "20261210_145158_388434": {
+  "aile": "distance",
+  "test_ornek": 357,
+  "test_sinif_sayilari": {
+   "HEALTHY": 231,
+   "DEGRADED": 21,
+   "FAILED": 105
+  },
+  "testte_olmayan_siniflar": [],
+  "egitimde_olmayan_siniflar": []
+ },
+ "20261210_152529_790637": {
+  "aile": "angle",
+  "test_ornek": 276,
+  "test_sinif_sayilari": {
+   "HEALTHY": 58,
+   "DEGRADED": 47,
+   "FAILED": 171
+  },
+  "testte_olmayan_siniflar": [],
+  "egitimde_olmayan_siniflar": []
+ },
+ "20261210_154203_306522": {
+  "aile": "angle",
+  "test_ornek": 276,
+  "test_sinif_sayilari": {
+   "HEALTHY": 55,
+   "DEGRADED": 25,
+   "FAILED": 196
+  },
+  "testte_olmayan_siniflar": [],
+  "egitimde_olmayan_siniflar": []
+ },
+ "20261210_155600_907169": {
+  "aile": "light",
+  "test_ornek": 288,
+  "test_sinif_sayilari": {
+   "HEALTHY": 277,
+   "DEGRADED": 11,
+   "FAILED": 0
+  },
+  "testte_olmayan_siniflar": [
+   "FAILED"
+  ],
+  "egitimde_olmayan_siniflar": []
+ },
+ "20261210_161813_147281": {
+  "aile": "obstacle",
+  "test_ornek": 165,
+  "test_sinif_sayilari": {
+   "HEALTHY": 71,
+   "DEGRADED": 12,
+   "FAILED": 82
+  },
+  "testte_olmayan_siniflar": [],
+  "egitimde_olmayan_siniflar": []
+ },
+ "20261210_162551_919011": {
+  "aile": "obstacle",
+  "test_ornek": 165,
+  "test_sinif_sayilari": {
+   "HEALTHY": 13,
+   "DEGRADED": 67,
+   "FAILED": 85
+  },
+  "testte_olmayan_siniflar": [],
+  "egitimde_olmayan_siniflar": []
+ },
+ "20261210_162958_090690": {
+  "aile": "partial",
+  "test_ornek": 57,
+  "test_sinif_sayilari": {
+   "HEALTHY": 6,
+   "DEGRADED": 48,
+   "FAILED": 3
+  },
+  "testte_olmayan_siniflar": [],
+  "egitimde_olmayan_siniflar": []
+ },
+ "20261210_163115_314567": {
+  "aile": "partial",
+  "test_ornek": 57,
+  "test_sinif_sayilari": {
+   "HEALTHY": 4,
+   "DEGRADED": 53,
+   "FAILED": 0
+  },
+  "testte_olmayan_siniflar": [
+   "FAILED"
+  ],
+  "egitimde_olmayan_siniflar": []
+ },
+ "20261210_163940_090398": {
+  "aile": "mixed",
+  "test_ornek": 579,
+  "test_sinif_sayilari": {
+   "HEALTHY": 147,
+   "DEGRADED": 73,
+   "FAILED": 359
+  },
+  "testte_olmayan_siniflar": [],
+  "egitimde_olmayan_siniflar": []
+ }
+}
