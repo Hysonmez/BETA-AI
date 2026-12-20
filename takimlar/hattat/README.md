@@ -254,9 +254,9 @@ AUTO'ya döndürdü (60 sn'de dört inceleme).
 
 ## Demo videosu
 
-Video teslimden önce buraya eklenecek.
+**Video:** https://youtu.be/28GgN2IscSo
 
-Video, kartın canlı panosunun kesintisiz kaydıdır (`canli.py --pano --kayit`, `src/kayit_videoya.py`).
+Video telefonla tek parça, kesintisiz ve kurgusuz çekilmiştir. Kart ve bilgisayar ekranı aynı karededir: solda kartın kendi terminali (ENTER ile `src/canli.py --pano` kartta başlar), sağda karttan (`http://<kart-ip>:8765`) gelen canlı pano. Bilgisayar yalnız ekran olarak kullanılır. Görüntüler, eğitime hiç girmeyen test videolarından gelir. Panonun kesme olmadan kartta kaydı için: `canli.py --pano --kayit`, `src/kayit_videoya.py`.
 Panonun bölümleri:
 - **Üst şerit:** kart, hızlandırıcı, FPS ve otopilot durumu.
 - **Sol:** C7x'teki tespitler.
