@@ -1,0 +1,24 @@
+{
+  "source": "O1-14 stationary log, accelerated replay",
+  "source_sha": "b0af6702725b6eb8eea88e54ea109bf63e1fd36d11217bcffc72df8066a89f91",
+  "seconds": 50.121089101,
+  "counts": {
+    "blocks": 53979,
+    "requests": 1080,
+    "accepted": 1080,
+    "selected": 1075,
+    "yes": 1075,
+    "delivered": 1075,
+    "checked": 1075,
+    "wrong": 0,
+    "missed_ticks": 6,
+    "dropped_blocks": 6,
+    "interrupted": 0,
+    "unfinished": 5
+  },
+  "step_ms": {
+    "median": 8.877133,
+    "p95": 9.49857375,
+    "max": 11.960612
+  }
+}

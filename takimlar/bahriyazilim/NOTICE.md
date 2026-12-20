@@ -49,3 +49,39 @@ data/replay13 içindeki CANOE özetlerinde V1.0'ın dört kesitini sürekli gör
 - [CANOE, UTIAS Autonomous Space Robotics Lab](https://registry.opendata.aws/canoe/). Yukarıdaki CANOE atfı ve [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) geçerlidir. Aynı dört seyrin daha sonraki bölümlerinden gövde açısal hızı, göreli zaman ve RMS özetleri üretildi. Dosya konumları ve kaynak özetleri [sources.json](docs/v14/sources.json) içinde.
 - Niazmand Bilandi, Rasul, Roshan, Fatemeh, Mancini, Simone ve Vitiello, Luigi (2026). [Dataset for Sea-Trial Data Processing and Manoeuvring Analysis of a Rigid Inflatable Boat (RIB) MITO 31](https://data.mendeley.com/datasets/pz37h8vtjt/1). Mendeley Data, V1, DOI 10.17632/pz37h8vtjt.1, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Üç ham kayıttaki PRDID açıları ve zaman damgaları kullanılarak gövde dönüş hızları türetildi. data/mito14 altında yalnız hız özeti, RMS ve sıra numarası var. Dönüşüm ve sonuçların yorumu ekibe aittir. Kaynak yazarlar tarafından onaylandığı anlamına gelmez.
 - DMIAN ve Pohang için bu belgedeki önceki atıflar ve lisanslar uygulanır. Yeni modeller kaynak kayıtların konumsuz özetleri üzerinden çalışır. Üreticiye özgü TI ikili dosyaları proje ZIP'ine dahil edilmez.
+
+## V1.5 ve V1.6 ekleri
+
+- **E. Shami ve M. Namvar**. *Drift-Bounded Geomagnetic Navigation Using Low-Cost Inertial Sensors and a Fluxgate Magnetometer*. [85 km yüzey teknesi deneyi, Zenodo 18390431](https://doi.org/10.5281/zenodo.18390431), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Yalnız jiroskop kullanıldı. Birimleri dönüştürdük, blok ortalamaları ve RMS hesapladık, konum içermeyen istekler hazırladık. [Kaynak ve yöntem](docs/v16/extra/extra16.md). Bu yazarlar STABIL’e onay vermiş sayılmaz.
+- V1.5 ve V1.6 eğitim özetleri ile model karşılaştırmaları, yukarıda anılan Pohang ve DMIAN kayıtlarından yararlanır. Pohang için ticari olmayan kullanım kısıtı korunur. V1.6 model ve deney dosyaları için genel bir ticari izin verilmez. DMIAN kayıtlarından ivme, jiroskop ve konum içermeyen hız değerlendirmeleri türetilmiştir. [Doppler](docs/v16/doppler/README.md) ve [ek sensör karşılaştırmaları](docs/v16/predictability/README.md) bu kaynağa dayanır.
+- [CANOE](https://github.com/utiasASRL/pycanoe/blob/main/DATA_LICENSE.md) CC BY 4.0 koşulları yeni tarih kesitleri ve 20 ms / 100 ms jiroskop özetleri için de geçerlidir. [Bayt aralıkları](docs/v16/cuts.json), [son iki kesit](docs/v16/fast/cuts.json) ve [zamanlama deneyi](docs/v16/pace/plan.md) dönüşümleri belgeler. [MITO 31](https://data.mendeley.com/datasets/pz37h8vtjt/1) verisinden türetilen karşılaştırmalar için önceki CC BY 4.0 atfı ve [yöntem](docs/v16/mito/README.md) geçerlidir.
+- Başka ekiplerin kodu, ağırlıkları ve görsel materyalleri eklenmedi. Kullanılan TI araçlarına ve çalıştırma ortamına üreticinin koşulları uygulanır. Demo için ek olarak Node.js, yerel Playwright ve H.264 dönüştürmesinde FFmpeg kullanıldı.
+
+## V1.7
+
+[CANOE, UTIAS Autonomous Space Robotics Lab](https://registry.opendata.aws/canoe/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Beş eski takip parçası eğitim veya geliştirmeye ayrıldı. İki yeni son parçadan göreli zaman ve hareket özetleri çıkarıldı. DMIAN ve CANOE'nin seçili kesitlerinden jiroskop ve ivme pencereleri türetildi. DMIAN'ın yukarıdaki kaynak ve Apache 2.0 koşulları, Pohang'ın ticari olmayan kullanım koşulları geçerlidir. [Veri ayrımı](docs/v17/sources.json) · [Hareket kesitleri](data/confirm17/manifest.json)
+
+Aleksander Chernyavskiy, 2022. [Realistic GPS and IMU data, Zenodo](https://doi.org/10.5281/zenodo.6557994) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Üç açısal hız sütunu derece/saniyeye çevrildi. Konum, mutlak zaman ve teknenin rota bilgileri çıkarıldı. [Kapsam, dönüşüm ve sınırlamalar](docs/v17/blind/README.md). İşlem ve yorumlar STABIL ekibine aittir. Kaynak sahiplerinin desteği ima edilmez.
+
+O1-11 araştırma denemesinde kullanılan ONNX Runtime 1.16.3 ve NumPy 1.26.4 sistemden ayrı geçici dizindeydi. Bunların kurulum dosyaları veya kart erişim bilgileri pakette yer almaz.
+
+## V1.8
+
+Anum Pirkani (2024), veri toplama Dillon Kumar, University of Birmingham. [STREAM · Maritime Environment, Side-looking Perspective](https://doi.org/10.5281/zenodo.14174138), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Valkyrie VI üzerine sabitlenen PC4 Xsens cihazının üç eksenli açısal hızları derece/saniyeye çevrildi. Konumsuz ve göreli zamanlı IMU pencereleri, kararlar ve paneli Bahriyazılım ekibi üretti. [Hazırlama, dönüşümler ve doğrulama](docs/v18/novel/README.md). Kaynak sahiplerinin projeyi onayladığı ima edilmez.
+
+V1.8 eski kaynaklardan türetilmiş test pencereleri ve önceki sürümlerin modellerini de kullanır. Bunların yukarıdaki lisans ve kullanım koşulları devam eder. Kartın geçici bağımlılıkları paketlenmedi.
+
+## V2.0 için ek kaynaklar
+
+- [DIMDA, DTU, sürüm 1](https://doi.org/10.11583/DTU.35249317.v1). Morgan Pierre André Louédec, Dimitrios Dagdilelis, Mogens Blanke, Rasmus H. Andersen ve Roberto Galeazzi. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). IMU ölçümleri birleştirildi. Her dört tam örneğin ortalaması alındı. Zaman başlangıca göre, jiroskop °/s cinsinde saklandı. Konum ve yönelim çıkarıldı. Türetilen dosya ve değişiklikler [veri bildiriminde](data/dimda20/manifest.json).
+- [Shipborne Heave Measurement Dataset for Multi Antenna GNSS and IMU Fusion](https://doi.org/10.17632/wv5bwx694m.1), Pengfei Sun, Shengli Wang, Ranshuo Zhao, Mendeley Data. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Yalnız açık deniz IMU kaydı ek eğitimde kullanıldı. Kesintilerde ayrılan bölümler ve yorumlanan birimler [veri bildiriminde](docs/v20/sources/heave.json). Kaynak dosyalar bu pakette dağıtılmıyor.
+- [Pohang Canal Dataset](https://github.com/dhchung/pohang_canal_dataset), Dongha Chung, Jonghwi Kim, Changyu Lee ve Jinwhan Kim. [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). 00–02 kayıtlarının altı ham ekseni jiroskop birim dönüşümüyle ek eğitimde kullanıldı. [Dönüştürücü](training/import_train20.py) ve [özetler](docs/v20/sources/pohang.json) sağlandı.
+
+## V2.1 için ek kaynak
+
+Daniel Filipe Campos, INESC TEC (2020), [ROAM@CRAS](https://doi.org/10.25747/66gt-m481), SENSE aracının harbor0 kaydı. [Araştırmacının arşivi](https://github.com/danielfbcampos/ROAM-CRAS) ve arşiv koşulları uyarınca türetilen hareket kesiti [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) kapsamındadır. Bahriyazılım ekibi ilk bölümden altı IMU eksenini seçti, jiroskop birimlerini derece/saniyeye çevirdi, ikişer okumayı ortaladı ve göreli zaman kullandı. Konum ve görüntüler dahil edilmedi. [Kaynak ve dönüşüm](data/sense21/KAYNAK.md) · [Kesit bilgileri](data/sense21/manifest.json)
+
+## V2.1 ek karşılaştırmalar
+
+- Kristopher Krasnosky, Christopher Roman ve David Casagrande. [Pontoon of Science, Beach Pond · Seaward Science](https://seaward.science/data/pos/) ve [IJRR makalesi](https://doi.org/10.1177/02783649211044749). IMU ve Norbit sonar kayıtlarından hareket kararları ve yerel geometrik sapma karşılaştırmaları üretildi. Ham kayıtlar ve yeniden örneklenmiş sensör dizileri dağıtılmıyor. [Dönüşüm ve sınırlamalar](docs/final21/quality/README.md).
+- jclboeng. [Sualtı görüntü, IMU ve sonar arşivi](https://huggingface.co/datasets/jclboeng/underwater-img-imu-sonar-datasets/tree/96385ed27da0eb6802a0538cf47de1da04e755d8). [Apache License 2.0](docs/DMIAN-APACHE.txt) kapsamında, dörder satırdan ortalama ve göreli saatle altı eksene dönüştürülen [GX-MTI verisi](data/sea_final/KAYNAK.md). Su üstü seyri olarak tanımlanmadı.

@@ -1,0 +1,5 @@
+# Sonar saati denetimi
+
+İlk 706 MiB içinde 300.479 IMU örneğinin tamamı sıralı. 33.807 Norbit paketinin zaman denetiminde bir bölümde saat yaklaşık 1,595 × 10¹⁸ ns geri gidiyor. İlk ve son bölümlerle aynı zaman tabanında olmayan 1.792 paket var. Saat denetimi özgün okuyucuyu durdurdu. Bu not, sonar puanları ilk kez hareket kararlarına bağlanmadan önce eklendi. İsteklerin IMU başarı sayıları bu sırada biliniyordu. Ön plan ve özgün okuyucu donduruldu.
+
+Ek saat denetiminde ilk IMU saatinden bir saniyeden daha önce görünen veya son IMU saatinden bir saniyeden daha sonra görünen paketleri geçersiz sayıyoruz. Bu tek aralıkta cihaz saatini düzeltmiyoruz. Atlanan bölümden sonra saat normale döndüğünde ilk paketi de kullanılamaz işaretliyoruz. Böylece sorunun başladığı son geçerli paketten itibaren ilk geri dönen pakete kadar hiçbir istek, sonraki pakete atlayarak puan alamaz. Paketin hazırlık sonuna en çok 300 ms uzaklıkta olması kuralı aynen sürer. Dışlanacak istekler seçimle eşleştirme sonrasında sayılacak. Her iki geçerli bölümün sonucu ayrı verilecek. Bu veri kalitesi sınırlaması ana IMU kararlarını etkilemez.

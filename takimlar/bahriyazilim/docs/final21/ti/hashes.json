@@ -1,0 +1,20 @@
+{
+  "model": "0996cfa50687131326459dc0488281583ba478d404592402c6b2436f691de85c",
+  "calibration_raw": "1ca3ee56efbe262c736b0707ed3969a744a2ed136fe0ce938c95fd5b51978b2d",
+  "calibration_probes": "d5fd85ffe6793c3757df4660fd2e5d3028df575aa935fc8f4b4a4f8d09982403",
+  "files": {
+    "core.onnx": "f22a5c90c3e7c911c9735d6bb2ff0edce11e64ba42a25e86297bc0361af7ff48",
+    "post.onnx": "6371f604343c8e16e96dcf29d973cf1d4bc2426b2b9fafec4663dbb081ea522d",
+    "pre.onnx": "ea157c4ef98d8f87087f8590dda97e7483d0cd05ae373613ae622aa83abee72d",
+    "tidl16/allowedNode.txt": "2322d7c151fb9d103e347a23c875fb3689f7b34f5721d68ead79411367824c0f",
+    "tidl16/onnxrtMetaData.txt": "d38a5c6509fff67cf5639a72941b2e32e72d82bcf013011cb8bc7cebd00ad275",
+    "tidl16/subgraph_0_tidl_io_1.bin": "7557d45070db4d4454afb5cab56b71f9301887d6b4eb1ac8082caa77ff1f2fa7",
+    "tidl16/subgraph_0_tidl_net.bin": "f99a91444825b3949bb6b62e0fc4b158d439db13210f7d7e49111dbeeb5ae2a1",
+    "tidl8/allowedNode.txt": "2322d7c151fb9d103e347a23c875fb3689f7b34f5721d68ead79411367824c0f",
+    "tidl8/onnxrtMetaData.txt": "d38a5c6509fff67cf5639a72941b2e32e72d82bcf013011cb8bc7cebd00ad275",
+    "tidl8/subgraph_0_tidl_io_1.bin": "00903f5be05ee86c77e09c2764c52beba17c27ad1821c7ed95e093bee33911ac",
+    "tidl8/subgraph_0_tidl_net.bin": "40ab62223da0de3ec37159d9c973a8c61026124d0884decaa9f07ecb12a2bd49",
+    "transition.onnx": "0996cfa50687131326459dc0488281583ba478d404592402c6b2436f691de85c",
+    "windows.npy": "1238f24e79f356c4b2d3b5581a8790f0678e109014951f7cda0091273a3183bd"
+  }
+}

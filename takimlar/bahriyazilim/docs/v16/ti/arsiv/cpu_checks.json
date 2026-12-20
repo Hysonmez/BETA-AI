@@ -1,0 +1,34 @@
+[
+  {
+    "size": 1,
+    "examples": 173,
+    "ref_cpu_max": 0.0,
+    "repack_max": 4.76837158203125e-06,
+    "permutation_max": 0.0,
+    "tail_padding_max": 0.0
+  },
+  {
+    "size": 16,
+    "examples": 173,
+    "ref_cpu_max": 0.0,
+    "repack_max": 7.62939453125e-06,
+    "permutation_max": 0.0,
+    "tail_padding_max": 0.0
+  },
+  {
+    "size": 32,
+    "examples": 173,
+    "ref_cpu_max": 0.0,
+    "repack_max": 5.7220458984375e-06,
+    "permutation_max": 0.0,
+    "tail_padding_max": 0.0
+  },
+  {
+    "size": 96,
+    "examples": 173,
+    "ref_cpu_max": 0.0,
+    "repack_max": 5.7220458984375e-06,
+    "permutation_max": 0.0,
+    "tail_padding_max": 0.0
+  }
+]

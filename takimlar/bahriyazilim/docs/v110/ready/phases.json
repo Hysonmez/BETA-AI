@@ -1,0 +1,8906 @@
+{
+  "offer": {
+    "winner": {
+      "policy": {
+        "p": 0.9,
+        "maximum": 1.2
+      },
+      "valid": true,
+      "all": {
+        "n": 91943,
+        "yes": 54392,
+        "wrong": 2,
+        "blocks": 3619,
+        "errors": 2
+      },
+      "rough": {
+        "n": 28699,
+        "yes": 209,
+        "wrong": 0,
+        "blocks": 8,
+        "errors": 0
+      },
+      "mild": {
+        "n": 3953,
+        "yes": 2604,
+        "wrong": 1,
+        "blocks": 229,
+        "errors": 1
+      },
+      "canoe": {
+        "n": 59291,
+        "yes": 51579,
+        "wrong": 1,
+        "blocks": 3382,
+        "errors": 1
+      }
+    },
+    "eligible": 46,
+    "minimum": 5,
+    "limited": false,
+    "trials": [
+      {
+        "policy": {
+          "p": 0.9,
+          "maximum": 1.5
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 57591,
+          "wrong": 591,
+          "blocks": 4942,
+          "errors": 157
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 630,
+          "wrong": 48,
+          "blocks": 28,
+          "errors": 7
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2822,
+          "wrong": 17,
+          "blocks": 253,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 54139,
+          "wrong": 526,
+          "blocks": 4661,
+          "errors": 147
+        }
+      },
+      {
+        "policy": {
+          "p": 0.9,
+          "maximum": 1.4
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 57092,
+          "wrong": 206,
+          "blocks": 4690,
+          "errors": 57
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 532,
+          "wrong": 22,
+          "blocks": 23,
+          "errors": 3
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2785,
+          "wrong": 5,
+          "blocks": 250,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53775,
+          "wrong": 179,
+          "blocks": 4417,
+          "errors": 52
+        }
+      },
+      {
+        "policy": {
+          "p": 0.9,
+          "maximum": 1.3
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 56191,
+          "wrong": 34,
+          "blocks": 4231,
+          "errors": 12
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 350,
+          "wrong": 8,
+          "blocks": 13,
+          "errors": 1
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2719,
+          "wrong": 5,
+          "blocks": 245,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53122,
+          "wrong": 21,
+          "blocks": 3973,
+          "errors": 9
+        }
+      },
+      {
+        "policy": {
+          "p": 0.9,
+          "maximum": 1.2
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.9,
+          "maximum": 1.1
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 51049,
+          "wrong": 1,
+          "blocks": 2845,
+          "errors": 1
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 64,
+          "wrong": 0,
+          "blocks": 6,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2465,
+          "wrong": 0,
+          "blocks": 212,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 48520,
+          "wrong": 1,
+          "blocks": 2627,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.9,
+          "maximum": 1.0
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 43640,
+          "wrong": 0,
+          "blocks": 1993,
+          "errors": 0
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 9,
+          "wrong": 0,
+          "blocks": 1,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2347,
+          "wrong": 0,
+          "blocks": 195,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 41284,
+          "wrong": 0,
+          "blocks": 1797,
+          "errors": 0
+        }
+      },
+      {
+        "policy": {
+          "p": 0.91,
+          "maximum": 1.5
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 57484,
+          "wrong": 551,
+          "blocks": 4921,
+          "errors": 144
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 553,
+          "wrong": 47,
+          "blocks": 26,
+          "errors": 7
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2817,
+          "wrong": 17,
+          "blocks": 253,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 54114,
+          "wrong": 487,
+          "blocks": 4642,
+          "errors": 134
+        }
+      },
+      {
+        "policy": {
+          "p": 0.91,
+          "maximum": 1.4
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 57026,
+          "wrong": 204,
+          "blocks": 4688,
+          "errors": 56
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 474,
+          "wrong": 22,
+          "blocks": 22,
+          "errors": 3
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2782,
+          "wrong": 5,
+          "blocks": 250,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53770,
+          "wrong": 177,
+          "blocks": 4416,
+          "errors": 51
+        }
+      },
+      {
+        "policy": {
+          "p": 0.91,
+          "maximum": 1.3
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 56155,
+          "wrong": 34,
+          "blocks": 4231,
+          "errors": 12
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 314,
+          "wrong": 8,
+          "blocks": 13,
+          "errors": 1
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2719,
+          "wrong": 5,
+          "blocks": 245,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53122,
+          "wrong": 21,
+          "blocks": 3973,
+          "errors": 9
+        }
+      },
+      {
+        "policy": {
+          "p": 0.91,
+          "maximum": 1.2
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54356,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 173,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.91,
+          "maximum": 1.1
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 51040,
+          "wrong": 1,
+          "blocks": 2845,
+          "errors": 1
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 55,
+          "wrong": 0,
+          "blocks": 6,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2465,
+          "wrong": 0,
+          "blocks": 212,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 48520,
+          "wrong": 1,
+          "blocks": 2627,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.91,
+          "maximum": 1.0
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 43640,
+          "wrong": 0,
+          "blocks": 1993,
+          "errors": 0
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 9,
+          "wrong": 0,
+          "blocks": 1,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2347,
+          "wrong": 0,
+          "blocks": 195,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 41284,
+          "wrong": 0,
+          "blocks": 1797,
+          "errors": 0
+        }
+      },
+      {
+        "policy": {
+          "p": 0.92,
+          "maximum": 1.5
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 57323,
+          "wrong": 488,
+          "blocks": 4897,
+          "errors": 132
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 503,
+          "wrong": 56,
+          "blocks": 23,
+          "errors": 6
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2791,
+          "wrong": 11,
+          "blocks": 253,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 54029,
+          "wrong": 421,
+          "blocks": 4621,
+          "errors": 123
+        }
+      },
+      {
+        "policy": {
+          "p": 0.92,
+          "maximum": 1.4
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 56970,
+          "wrong": 202,
+          "blocks": 4686,
+          "errors": 56
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 448,
+          "wrong": 22,
+          "blocks": 20,
+          "errors": 3
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2767,
+          "wrong": 5,
+          "blocks": 250,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53755,
+          "wrong": 175,
+          "blocks": 4416,
+          "errors": 51
+        }
+      },
+      {
+        "policy": {
+          "p": 0.92,
+          "maximum": 1.3
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 56136,
+          "wrong": 34,
+          "blocks": 4229,
+          "errors": 12
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 296,
+          "wrong": 8,
+          "blocks": 11,
+          "errors": 1
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2719,
+          "wrong": 5,
+          "blocks": 245,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53121,
+          "wrong": 21,
+          "blocks": 3973,
+          "errors": 9
+        }
+      },
+      {
+        "policy": {
+          "p": 0.92,
+          "maximum": 1.2
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54347,
+          "wrong": 2,
+          "blocks": 3618,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 164,
+          "wrong": 0,
+          "blocks": 7,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.92,
+          "maximum": 1.1
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 51040,
+          "wrong": 1,
+          "blocks": 2845,
+          "errors": 1
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 55,
+          "wrong": 0,
+          "blocks": 6,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2465,
+          "wrong": 0,
+          "blocks": 212,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 48520,
+          "wrong": 1,
+          "blocks": 2627,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.92,
+          "maximum": 1.0
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 43640,
+          "wrong": 0,
+          "blocks": 1993,
+          "errors": 0
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 9,
+          "wrong": 0,
+          "blocks": 1,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2347,
+          "wrong": 0,
+          "blocks": 195,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 41284,
+          "wrong": 0,
+          "blocks": 1797,
+          "errors": 0
+        }
+      },
+      {
+        "policy": {
+          "p": 0.93,
+          "maximum": 1.5
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 57200,
+          "wrong": 406,
+          "blocks": 4867,
+          "errors": 112
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 449,
+          "wrong": 47,
+          "blocks": 23,
+          "errors": 6
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2776,
+          "wrong": 5,
+          "blocks": 252,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53975,
+          "wrong": 354,
+          "blocks": 4592,
+          "errors": 104
+        }
+      },
+      {
+        "policy": {
+          "p": 0.93,
+          "maximum": 1.4
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 56927,
+          "wrong": 199,
+          "blocks": 4683,
+          "errors": 55
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 412,
+          "wrong": 22,
+          "blocks": 20,
+          "errors": 3
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2763,
+          "wrong": 5,
+          "blocks": 250,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53752,
+          "wrong": 172,
+          "blocks": 4413,
+          "errors": 50
+        }
+      },
+      {
+        "policy": {
+          "p": 0.93,
+          "maximum": 1.3
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 56105,
+          "wrong": 34,
+          "blocks": 4228,
+          "errors": 12
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 269,
+          "wrong": 8,
+          "blocks": 11,
+          "errors": 1
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2717,
+          "wrong": 5,
+          "blocks": 245,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53119,
+          "wrong": 21,
+          "blocks": 3972,
+          "errors": 9
+        }
+      },
+      {
+        "policy": {
+          "p": 0.93,
+          "maximum": 1.2
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54328,
+          "wrong": 2,
+          "blocks": 3617,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 146,
+          "wrong": 0,
+          "blocks": 6,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2603,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.93,
+          "maximum": 1.1
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 51031,
+          "wrong": 1,
+          "blocks": 2844,
+          "errors": 1
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 46,
+          "wrong": 0,
+          "blocks": 5,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2465,
+          "wrong": 0,
+          "blocks": 212,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 48520,
+          "wrong": 1,
+          "blocks": 2627,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.93,
+          "maximum": 1.0
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 43640,
+          "wrong": 0,
+          "blocks": 1993,
+          "errors": 0
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 9,
+          "wrong": 0,
+          "blocks": 1,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2347,
+          "wrong": 0,
+          "blocks": 195,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 41284,
+          "wrong": 0,
+          "blocks": 1797,
+          "errors": 0
+        }
+      },
+      {
+        "policy": {
+          "p": 0.94,
+          "maximum": 1.5
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 57068,
+          "wrong": 354,
+          "blocks": 4819,
+          "errors": 99
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 403,
+          "wrong": 43,
+          "blocks": 19,
+          "errors": 6
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2757,
+          "wrong": 5,
+          "blocks": 251,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53908,
+          "wrong": 306,
+          "blocks": 4549,
+          "errors": 91
+        }
+      },
+      {
+        "policy": {
+          "p": 0.94,
+          "maximum": 1.4
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 56849,
+          "wrong": 199,
+          "blocks": 4673,
+          "errors": 55
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 374,
+          "wrong": 22,
+          "blocks": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2748,
+          "wrong": 5,
+          "blocks": 249,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53727,
+          "wrong": 172,
+          "blocks": 4407,
+          "errors": 50
+        }
+      },
+      {
+        "policy": {
+          "p": 0.94,
+          "maximum": 1.3
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 56068,
+          "wrong": 34,
+          "blocks": 4225,
+          "errors": 12
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 252,
+          "wrong": 8,
+          "blocks": 9,
+          "errors": 1
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2707,
+          "wrong": 5,
+          "blocks": 244,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53109,
+          "wrong": 21,
+          "blocks": 3972,
+          "errors": 9
+        }
+      },
+      {
+        "policy": {
+          "p": 0.94,
+          "maximum": 1.2
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54328,
+          "wrong": 2,
+          "blocks": 3617,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 146,
+          "wrong": 0,
+          "blocks": 6,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2603,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.94,
+          "maximum": 1.1
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 51031,
+          "wrong": 1,
+          "blocks": 2844,
+          "errors": 1
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 46,
+          "wrong": 0,
+          "blocks": 5,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2465,
+          "wrong": 0,
+          "blocks": 212,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 48520,
+          "wrong": 1,
+          "blocks": 2627,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.94,
+          "maximum": 1.0
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 43640,
+          "wrong": 0,
+          "blocks": 1993,
+          "errors": 0
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 9,
+          "wrong": 0,
+          "blocks": 1,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2347,
+          "wrong": 0,
+          "blocks": 195,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 41284,
+          "wrong": 0,
+          "blocks": 1797,
+          "errors": 0
+        }
+      },
+      {
+        "policy": {
+          "p": 0.95,
+          "maximum": 1.5
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 56823,
+          "wrong": 280,
+          "blocks": 4769,
+          "errors": 80
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 350,
+          "wrong": 47,
+          "blocks": 16,
+          "errors": 4
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2740,
+          "wrong": 5,
+          "blocks": 250,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53733,
+          "wrong": 228,
+          "blocks": 4503,
+          "errors": 74
+        }
+      },
+      {
+        "policy": {
+          "p": 0.95,
+          "maximum": 1.4
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 56702,
+          "wrong": 200,
+          "blocks": 4658,
+          "errors": 53
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 331,
+          "wrong": 35,
+          "blocks": 16,
+          "errors": 3
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2733,
+          "wrong": 5,
+          "blocks": 249,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53638,
+          "wrong": 160,
+          "blocks": 4393,
+          "errors": 48
+        }
+      },
+      {
+        "policy": {
+          "p": 0.95,
+          "maximum": 1.3
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 56026,
+          "wrong": 34,
+          "blocks": 4222,
+          "errors": 12
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 243,
+          "wrong": 8,
+          "blocks": 9,
+          "errors": 1
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2700,
+          "wrong": 5,
+          "blocks": 243,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53083,
+          "wrong": 21,
+          "blocks": 3970,
+          "errors": 9
+        }
+      },
+      {
+        "policy": {
+          "p": 0.95,
+          "maximum": 1.2
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54325,
+          "wrong": 2,
+          "blocks": 3617,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 146,
+          "wrong": 0,
+          "blocks": 6,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2600,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.95,
+          "maximum": 1.1
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 51031,
+          "wrong": 1,
+          "blocks": 2844,
+          "errors": 1
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 46,
+          "wrong": 0,
+          "blocks": 5,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2465,
+          "wrong": 0,
+          "blocks": 212,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 48520,
+          "wrong": 1,
+          "blocks": 2627,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.95,
+          "maximum": 1.0
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 43640,
+          "wrong": 0,
+          "blocks": 1993,
+          "errors": 0
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 9,
+          "wrong": 0,
+          "blocks": 1,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2347,
+          "wrong": 0,
+          "blocks": 195,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 41284,
+          "wrong": 0,
+          "blocks": 1797,
+          "errors": 0
+        }
+      },
+      {
+        "policy": {
+          "p": 0.96,
+          "maximum": 1.5
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 56568,
+          "wrong": 208,
+          "blocks": 4701,
+          "errors": 62
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 287,
+          "wrong": 24,
+          "blocks": 13,
+          "errors": 3
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2723,
+          "wrong": 4,
+          "blocks": 245,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53558,
+          "wrong": 180,
+          "blocks": 4443,
+          "errors": 57
+        }
+      },
+      {
+        "policy": {
+          "p": 0.96,
+          "maximum": 1.4
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 56525,
+          "wrong": 173,
+          "blocks": 4630,
+          "errors": 50
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 284,
+          "wrong": 21,
+          "blocks": 12,
+          "errors": 2
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2723,
+          "wrong": 4,
+          "blocks": 245,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53518,
+          "wrong": 148,
+          "blocks": 4373,
+          "errors": 46
+        }
+      },
+      {
+        "policy": {
+          "p": 0.96,
+          "maximum": 1.3
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 55949,
+          "wrong": 33,
+          "blocks": 4219,
+          "errors": 12
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 243,
+          "wrong": 8,
+          "blocks": 9,
+          "errors": 1
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2696,
+          "wrong": 4,
+          "blocks": 241,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53010,
+          "wrong": 21,
+          "blocks": 3969,
+          "errors": 9
+        }
+      },
+      {
+        "policy": {
+          "p": 0.96,
+          "maximum": 1.2
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54324,
+          "wrong": 2,
+          "blocks": 3615,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 146,
+          "wrong": 0,
+          "blocks": 6,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2599,
+          "wrong": 1,
+          "blocks": 227,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.96,
+          "maximum": 1.1
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 51030,
+          "wrong": 1,
+          "blocks": 2844,
+          "errors": 1
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 46,
+          "wrong": 0,
+          "blocks": 5,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2464,
+          "wrong": 0,
+          "blocks": 212,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 48520,
+          "wrong": 1,
+          "blocks": 2627,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.96,
+          "maximum": 1.0
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 43640,
+          "wrong": 0,
+          "blocks": 1993,
+          "errors": 0
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 9,
+          "wrong": 0,
+          "blocks": 1,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2347,
+          "wrong": 0,
+          "blocks": 195,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 41284,
+          "wrong": 0,
+          "blocks": 1797,
+          "errors": 0
+        }
+      },
+      {
+        "policy": {
+          "p": 0.97,
+          "maximum": 1.5
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 56221,
+          "wrong": 143,
+          "blocks": 4613,
+          "errors": 46
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 244,
+          "wrong": 17,
+          "blocks": 11,
+          "errors": 2
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2676,
+          "wrong": 3,
+          "blocks": 239,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53301,
+          "wrong": 123,
+          "blocks": 4363,
+          "errors": 43
+        }
+      },
+      {
+        "policy": {
+          "p": 0.97,
+          "maximum": 1.4
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 56210,
+          "wrong": 130,
+          "blocks": 4583,
+          "errors": 41
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 244,
+          "wrong": 17,
+          "blocks": 11,
+          "errors": 2
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2676,
+          "wrong": 3,
+          "blocks": 239,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53290,
+          "wrong": 110,
+          "blocks": 4333,
+          "errors": 38
+        }
+      },
+      {
+        "policy": {
+          "p": 0.97,
+          "maximum": 1.3
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 55815,
+          "wrong": 31,
+          "blocks": 4212,
+          "errors": 11
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 225,
+          "wrong": 8,
+          "blocks": 9,
+          "errors": 1
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2654,
+          "wrong": 3,
+          "blocks": 235,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 52936,
+          "wrong": 20,
+          "blocks": 3968,
+          "errors": 9
+        }
+      },
+      {
+        "policy": {
+          "p": 0.97,
+          "maximum": 1.2
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54272,
+          "wrong": 1,
+          "blocks": 3612,
+          "errors": 1
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 146,
+          "wrong": 0,
+          "blocks": 6,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2583,
+          "wrong": 0,
+          "blocks": 225,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51543,
+          "wrong": 1,
+          "blocks": 3381,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.97,
+          "maximum": 1.1
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 51029,
+          "wrong": 1,
+          "blocks": 2844,
+          "errors": 1
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 46,
+          "wrong": 0,
+          "blocks": 5,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2463,
+          "wrong": 0,
+          "blocks": 212,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 48520,
+          "wrong": 1,
+          "blocks": 2627,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.97,
+          "maximum": 1.0
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 43640,
+          "wrong": 0,
+          "blocks": 1993,
+          "errors": 0
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 9,
+          "wrong": 0,
+          "blocks": 1,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2347,
+          "wrong": 0,
+          "blocks": 195,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 41284,
+          "wrong": 0,
+          "blocks": 1797,
+          "errors": 0
+        }
+      },
+      {
+        "policy": {
+          "p": 0.98,
+          "maximum": 1.5
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 55743,
+          "wrong": 78,
+          "blocks": 4472,
+          "errors": 29
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 165,
+          "wrong": 9,
+          "blocks": 8,
+          "errors": 1
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2646,
+          "wrong": 2,
+          "blocks": 231,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 52932,
+          "wrong": 67,
+          "blocks": 4233,
+          "errors": 27
+        }
+      },
+      {
+        "policy": {
+          "p": 0.98,
+          "maximum": 1.4
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 55743,
+          "wrong": 72,
+          "blocks": 4470,
+          "errors": 27
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 165,
+          "wrong": 9,
+          "blocks": 8,
+          "errors": 1
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2646,
+          "wrong": 2,
+          "blocks": 231,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 52932,
+          "wrong": 61,
+          "blocks": 4231,
+          "errors": 25
+        }
+      },
+      {
+        "policy": {
+          "p": 0.98,
+          "maximum": 1.3
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 55513,
+          "wrong": 21,
+          "blocks": 4192,
+          "errors": 10
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 156,
+          "wrong": 0,
+          "blocks": 7,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2632,
+          "wrong": 2,
+          "blocks": 230,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 52725,
+          "wrong": 19,
+          "blocks": 3955,
+          "errors": 9
+        }
+      },
+      {
+        "policy": {
+          "p": 0.98,
+          "maximum": 1.2
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54184,
+          "wrong": 1,
+          "blocks": 3608,
+          "errors": 1
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 137,
+          "wrong": 0,
+          "blocks": 6,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2569,
+          "wrong": 0,
+          "blocks": 223,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51478,
+          "wrong": 1,
+          "blocks": 3379,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.98,
+          "maximum": 1.1
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 51025,
+          "wrong": 1,
+          "blocks": 2844,
+          "errors": 1
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 46,
+          "wrong": 0,
+          "blocks": 5,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2459,
+          "wrong": 0,
+          "blocks": 212,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 48520,
+          "wrong": 1,
+          "blocks": 2627,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.98,
+          "maximum": 1.0
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 43639,
+          "wrong": 0,
+          "blocks": 1993,
+          "errors": 0
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 9,
+          "wrong": 0,
+          "blocks": 1,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2346,
+          "wrong": 0,
+          "blocks": 195,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 41284,
+          "wrong": 0,
+          "blocks": 1797,
+          "errors": 0
+        }
+      },
+      {
+        "policy": {
+          "p": 0.99,
+          "maximum": 1.5
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54669,
+          "wrong": 25,
+          "blocks": 4224,
+          "errors": 10
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 55,
+          "wrong": 0,
+          "blocks": 4,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2536,
+          "wrong": 0,
+          "blocks": 217,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 52078,
+          "wrong": 25,
+          "blocks": 4003,
+          "errors": 10
+        }
+      },
+      {
+        "policy": {
+          "p": 0.99,
+          "maximum": 1.4
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54669,
+          "wrong": 25,
+          "blocks": 4224,
+          "errors": 10
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 55,
+          "wrong": 0,
+          "blocks": 4,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2536,
+          "wrong": 0,
+          "blocks": 217,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 52078,
+          "wrong": 25,
+          "blocks": 4003,
+          "errors": 10
+        }
+      },
+      {
+        "policy": {
+          "p": 0.99,
+          "maximum": 1.3
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54610,
+          "wrong": 14,
+          "blocks": 4109,
+          "errors": 7
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 55,
+          "wrong": 0,
+          "blocks": 4,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2536,
+          "wrong": 0,
+          "blocks": 217,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 52019,
+          "wrong": 14,
+          "blocks": 3888,
+          "errors": 7
+        }
+      },
+      {
+        "policy": {
+          "p": 0.99,
+          "maximum": 1.2
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 53736,
+          "wrong": 1,
+          "blocks": 3583,
+          "errors": 1
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 46,
+          "wrong": 0,
+          "blocks": 3,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2512,
+          "wrong": 0,
+          "blocks": 215,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51178,
+          "wrong": 1,
+          "blocks": 3365,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.99,
+          "maximum": 1.1
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 50943,
+          "wrong": 1,
+          "blocks": 2838,
+          "errors": 1
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 28,
+          "wrong": 0,
+          "blocks": 3,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2446,
+          "wrong": 0,
+          "blocks": 210,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 48469,
+          "wrong": 1,
+          "blocks": 2625,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.99,
+          "maximum": 1.0
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 43626,
+          "wrong": 0,
+          "blocks": 1993,
+          "errors": 0
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 9,
+          "wrong": 0,
+          "blocks": 1,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2338,
+          "wrong": 0,
+          "blocks": 195,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 41279,
+          "wrong": 0,
+          "blocks": 1797,
+          "errors": 0
+        }
+      },
+      {
+        "policy": {
+          "p": 0.995,
+          "maximum": 1.5
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 53433,
+          "wrong": 8,
+          "blocks": 3966,
+          "errors": 4
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 18,
+          "wrong": 0,
+          "blocks": 2,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2432,
+          "wrong": 0,
+          "blocks": 205,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 50983,
+          "wrong": 8,
+          "blocks": 3759,
+          "errors": 4
+        }
+      },
+      {
+        "policy": {
+          "p": 0.995,
+          "maximum": 1.4
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 53433,
+          "wrong": 8,
+          "blocks": 3966,
+          "errors": 4
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 18,
+          "wrong": 0,
+          "blocks": 2,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2432,
+          "wrong": 0,
+          "blocks": 205,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 50983,
+          "wrong": 8,
+          "blocks": 3759,
+          "errors": 4
+        }
+      },
+      {
+        "policy": {
+          "p": 0.995,
+          "maximum": 1.3
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 53423,
+          "wrong": 8,
+          "blocks": 3948,
+          "errors": 4
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 18,
+          "wrong": 0,
+          "blocks": 2,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2432,
+          "wrong": 0,
+          "blocks": 205,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 50973,
+          "wrong": 8,
+          "blocks": 3741,
+          "errors": 4
+        }
+      },
+      {
+        "policy": {
+          "p": 0.995,
+          "maximum": 1.2
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 52884,
+          "wrong": 1,
+          "blocks": 3526,
+          "errors": 1
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 18,
+          "wrong": 0,
+          "blocks": 2,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2426,
+          "wrong": 0,
+          "blocks": 204,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 50440,
+          "wrong": 1,
+          "blocks": 3320,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.995,
+          "maximum": 1.1
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 50580,
+          "wrong": 1,
+          "blocks": 2815,
+          "errors": 1
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 18,
+          "wrong": 0,
+          "blocks": 2,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2393,
+          "wrong": 0,
+          "blocks": 202,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 48169,
+          "wrong": 1,
+          "blocks": 2611,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.995,
+          "maximum": 1.0
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 43565,
+          "wrong": 0,
+          "blocks": 1989,
+          "errors": 0
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 9,
+          "wrong": 0,
+          "blocks": 1,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2311,
+          "wrong": 0,
+          "blocks": 192,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 41245,
+          "wrong": 0,
+          "blocks": 1796,
+          "errors": 0
+        }
+      },
+      {
+        "policy": {
+          "p": 0.999,
+          "maximum": 1.5
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 48595,
+          "wrong": 0,
+          "blocks": 3154,
+          "errors": 0
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 9,
+          "wrong": 0,
+          "blocks": 1,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2031,
+          "wrong": 0,
+          "blocks": 165,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 46555,
+          "wrong": 0,
+          "blocks": 2988,
+          "errors": 0
+        }
+      },
+      {
+        "policy": {
+          "p": 0.999,
+          "maximum": 1.4
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 48595,
+          "wrong": 0,
+          "blocks": 3154,
+          "errors": 0
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 9,
+          "wrong": 0,
+          "blocks": 1,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2031,
+          "wrong": 0,
+          "blocks": 165,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 46555,
+          "wrong": 0,
+          "blocks": 2988,
+          "errors": 0
+        }
+      },
+      {
+        "policy": {
+          "p": 0.999,
+          "maximum": 1.3
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 48595,
+          "wrong": 0,
+          "blocks": 3154,
+          "errors": 0
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 9,
+          "wrong": 0,
+          "blocks": 1,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2031,
+          "wrong": 0,
+          "blocks": 165,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 46555,
+          "wrong": 0,
+          "blocks": 2988,
+          "errors": 0
+        }
+      },
+      {
+        "policy": {
+          "p": 0.999,
+          "maximum": 1.2
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 48568,
+          "wrong": 0,
+          "blocks": 3133,
+          "errors": 0
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 9,
+          "wrong": 0,
+          "blocks": 1,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2031,
+          "wrong": 0,
+          "blocks": 165,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 46528,
+          "wrong": 0,
+          "blocks": 2967,
+          "errors": 0
+        }
+      },
+      {
+        "policy": {
+          "p": 0.999,
+          "maximum": 1.1
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 47492,
+          "wrong": 0,
+          "blocks": 2656,
+          "errors": 0
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 9,
+          "wrong": 0,
+          "blocks": 1,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2031,
+          "wrong": 0,
+          "blocks": 165,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 45452,
+          "wrong": 0,
+          "blocks": 2490,
+          "errors": 0
+        }
+      },
+      {
+        "policy": {
+          "p": 0.999,
+          "maximum": 1.0
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 41567,
+          "wrong": 0,
+          "blocks": 1910,
+          "errors": 0
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 9,
+          "wrong": 0,
+          "blocks": 1,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2018,
+          "wrong": 0,
+          "blocks": 163,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 39540,
+          "wrong": 0,
+          "blocks": 1746,
+          "errors": 0
+        }
+      }
+    ]
+  },
+  "watch": {
+    "winner": {
+      "policy": {
+        "p": 0.82,
+        "maximum": 1.3
+      },
+      "valid": true,
+      "all": {
+        "n": 91943,
+        "yes": 56230,
+        "wrong": 34,
+        "blocks": 4233,
+        "errors": 12
+      },
+      "rough": {
+        "n": 28699,
+        "yes": 388,
+        "wrong": 8,
+        "blocks": 15,
+        "errors": 1
+      },
+      "mild": {
+        "n": 3953,
+        "yes": 2720,
+        "wrong": 5,
+        "blocks": 245,
+        "errors": 2
+      },
+      "canoe": {
+        "n": 59291,
+        "yes": 53122,
+        "wrong": 21,
+        "blocks": 3973,
+        "errors": 9
+      }
+    },
+    "eligible": 128,
+    "minimum": 10,
+    "limited": false,
+    "trials": [
+      {
+        "policy": {
+          "p": 0.5,
+          "maximum": 1.5
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 58041,
+          "wrong": 895,
+          "blocks": 5031,
+          "errors": 204
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 886,
+          "wrong": 134,
+          "blocks": 37,
+          "errors": 14
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2903,
+          "wrong": 46,
+          "blocks": 259,
+          "errors": 8
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 54252,
+          "wrong": 715,
+          "blocks": 4735,
+          "errors": 182
+        }
+      },
+      {
+        "policy": {
+          "p": 0.5,
+          "maximum": 1.4
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 57217,
+          "wrong": 225,
+          "blocks": 4695,
+          "errors": 59
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 633,
+          "wrong": 31,
+          "blocks": 26,
+          "errors": 4
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2798,
+          "wrong": 6,
+          "blocks": 250,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53786,
+          "wrong": 188,
+          "blocks": 4419,
+          "errors": 53
+        }
+      },
+      {
+        "policy": {
+          "p": 0.5,
+          "maximum": 1.3
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 56230,
+          "wrong": 34,
+          "blocks": 4233,
+          "errors": 12
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 388,
+          "wrong": 8,
+          "blocks": 15,
+          "errors": 1
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2720,
+          "wrong": 5,
+          "blocks": 245,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53122,
+          "wrong": 21,
+          "blocks": 3973,
+          "errors": 9
+        }
+      },
+      {
+        "policy": {
+          "p": 0.5,
+          "maximum": 1.2
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54402,
+          "wrong": 2,
+          "blocks": 3620,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 219,
+          "wrong": 0,
+          "blocks": 9,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.5,
+          "maximum": 1.1
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.5,
+          "maximum": 1.0
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.6,
+          "maximum": 1.5
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 58041,
+          "wrong": 895,
+          "blocks": 5031,
+          "errors": 204
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 886,
+          "wrong": 134,
+          "blocks": 37,
+          "errors": 14
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2903,
+          "wrong": 46,
+          "blocks": 259,
+          "errors": 8
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 54252,
+          "wrong": 715,
+          "blocks": 4735,
+          "errors": 182
+        }
+      },
+      {
+        "policy": {
+          "p": 0.6,
+          "maximum": 1.4
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 57217,
+          "wrong": 225,
+          "blocks": 4695,
+          "errors": 59
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 633,
+          "wrong": 31,
+          "blocks": 26,
+          "errors": 4
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2798,
+          "wrong": 6,
+          "blocks": 250,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53786,
+          "wrong": 188,
+          "blocks": 4419,
+          "errors": 53
+        }
+      },
+      {
+        "policy": {
+          "p": 0.6,
+          "maximum": 1.3
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 56230,
+          "wrong": 34,
+          "blocks": 4233,
+          "errors": 12
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 388,
+          "wrong": 8,
+          "blocks": 15,
+          "errors": 1
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2720,
+          "wrong": 5,
+          "blocks": 245,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53122,
+          "wrong": 21,
+          "blocks": 3973,
+          "errors": 9
+        }
+      },
+      {
+        "policy": {
+          "p": 0.6,
+          "maximum": 1.2
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54402,
+          "wrong": 2,
+          "blocks": 3620,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 219,
+          "wrong": 0,
+          "blocks": 9,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.6,
+          "maximum": 1.1
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.6,
+          "maximum": 1.0
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.7,
+          "maximum": 1.5
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 58039,
+          "wrong": 895,
+          "blocks": 5031,
+          "errors": 204
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 885,
+          "wrong": 134,
+          "blocks": 37,
+          "errors": 14
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2903,
+          "wrong": 46,
+          "blocks": 259,
+          "errors": 8
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 54251,
+          "wrong": 715,
+          "blocks": 4735,
+          "errors": 182
+        }
+      },
+      {
+        "policy": {
+          "p": 0.7,
+          "maximum": 1.4
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 57216,
+          "wrong": 225,
+          "blocks": 4695,
+          "errors": 59
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 632,
+          "wrong": 31,
+          "blocks": 26,
+          "errors": 4
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2798,
+          "wrong": 6,
+          "blocks": 250,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53786,
+          "wrong": 188,
+          "blocks": 4419,
+          "errors": 53
+        }
+      },
+      {
+        "policy": {
+          "p": 0.7,
+          "maximum": 1.3
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 56230,
+          "wrong": 34,
+          "blocks": 4233,
+          "errors": 12
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 388,
+          "wrong": 8,
+          "blocks": 15,
+          "errors": 1
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2720,
+          "wrong": 5,
+          "blocks": 245,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53122,
+          "wrong": 21,
+          "blocks": 3973,
+          "errors": 9
+        }
+      },
+      {
+        "policy": {
+          "p": 0.7,
+          "maximum": 1.2
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54402,
+          "wrong": 2,
+          "blocks": 3620,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 219,
+          "wrong": 0,
+          "blocks": 9,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.7,
+          "maximum": 1.1
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.7,
+          "maximum": 1.0
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.75,
+          "maximum": 1.5
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 58033,
+          "wrong": 893,
+          "blocks": 5031,
+          "errors": 204
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 884,
+          "wrong": 134,
+          "blocks": 37,
+          "errors": 14
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2901,
+          "wrong": 44,
+          "blocks": 259,
+          "errors": 8
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 54248,
+          "wrong": 715,
+          "blocks": 4735,
+          "errors": 182
+        }
+      },
+      {
+        "policy": {
+          "p": 0.75,
+          "maximum": 1.4
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 57216,
+          "wrong": 225,
+          "blocks": 4695,
+          "errors": 59
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 632,
+          "wrong": 31,
+          "blocks": 26,
+          "errors": 4
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2798,
+          "wrong": 6,
+          "blocks": 250,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53786,
+          "wrong": 188,
+          "blocks": 4419,
+          "errors": 53
+        }
+      },
+      {
+        "policy": {
+          "p": 0.75,
+          "maximum": 1.3
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 56230,
+          "wrong": 34,
+          "blocks": 4233,
+          "errors": 12
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 388,
+          "wrong": 8,
+          "blocks": 15,
+          "errors": 1
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2720,
+          "wrong": 5,
+          "blocks": 245,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53122,
+          "wrong": 21,
+          "blocks": 3973,
+          "errors": 9
+        }
+      },
+      {
+        "policy": {
+          "p": 0.75,
+          "maximum": 1.2
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54402,
+          "wrong": 2,
+          "blocks": 3620,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 219,
+          "wrong": 0,
+          "blocks": 9,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.75,
+          "maximum": 1.1
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.75,
+          "maximum": 1.0
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.76,
+          "maximum": 1.5
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 58021,
+          "wrong": 884,
+          "blocks": 5030,
+          "errors": 204
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 873,
+          "wrong": 125,
+          "blocks": 36,
+          "errors": 14
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2901,
+          "wrong": 44,
+          "blocks": 259,
+          "errors": 8
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 54247,
+          "wrong": 715,
+          "blocks": 4735,
+          "errors": 182
+        }
+      },
+      {
+        "policy": {
+          "p": 0.76,
+          "maximum": 1.4
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 57216,
+          "wrong": 225,
+          "blocks": 4695,
+          "errors": 59
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 632,
+          "wrong": 31,
+          "blocks": 26,
+          "errors": 4
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2798,
+          "wrong": 6,
+          "blocks": 250,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53786,
+          "wrong": 188,
+          "blocks": 4419,
+          "errors": 53
+        }
+      },
+      {
+        "policy": {
+          "p": 0.76,
+          "maximum": 1.3
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 56230,
+          "wrong": 34,
+          "blocks": 4233,
+          "errors": 12
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 388,
+          "wrong": 8,
+          "blocks": 15,
+          "errors": 1
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2720,
+          "wrong": 5,
+          "blocks": 245,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53122,
+          "wrong": 21,
+          "blocks": 3973,
+          "errors": 9
+        }
+      },
+      {
+        "policy": {
+          "p": 0.76,
+          "maximum": 1.2
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54402,
+          "wrong": 2,
+          "blocks": 3620,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 219,
+          "wrong": 0,
+          "blocks": 9,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.76,
+          "maximum": 1.1
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.76,
+          "maximum": 1.0
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.77,
+          "maximum": 1.5
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 58018,
+          "wrong": 877,
+          "blocks": 5029,
+          "errors": 202
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 873,
+          "wrong": 124,
+          "blocks": 36,
+          "errors": 13
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2899,
+          "wrong": 43,
+          "blocks": 258,
+          "errors": 7
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 54246,
+          "wrong": 710,
+          "blocks": 4735,
+          "errors": 182
+        }
+      },
+      {
+        "policy": {
+          "p": 0.77,
+          "maximum": 1.4
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 57216,
+          "wrong": 225,
+          "blocks": 4695,
+          "errors": 59
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 632,
+          "wrong": 31,
+          "blocks": 26,
+          "errors": 4
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2798,
+          "wrong": 6,
+          "blocks": 250,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53786,
+          "wrong": 188,
+          "blocks": 4419,
+          "errors": 53
+        }
+      },
+      {
+        "policy": {
+          "p": 0.77,
+          "maximum": 1.3
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 56230,
+          "wrong": 34,
+          "blocks": 4233,
+          "errors": 12
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 388,
+          "wrong": 8,
+          "blocks": 15,
+          "errors": 1
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2720,
+          "wrong": 5,
+          "blocks": 245,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53122,
+          "wrong": 21,
+          "blocks": 3973,
+          "errors": 9
+        }
+      },
+      {
+        "policy": {
+          "p": 0.77,
+          "maximum": 1.2
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54402,
+          "wrong": 2,
+          "blocks": 3620,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 219,
+          "wrong": 0,
+          "blocks": 9,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.77,
+          "maximum": 1.1
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.77,
+          "maximum": 1.0
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.78,
+          "maximum": 1.5
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 58007,
+          "wrong": 877,
+          "blocks": 5029,
+          "errors": 202
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 864,
+          "wrong": 124,
+          "blocks": 36,
+          "errors": 13
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2897,
+          "wrong": 42,
+          "blocks": 258,
+          "errors": 7
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 54246,
+          "wrong": 711,
+          "blocks": 4735,
+          "errors": 182
+        }
+      },
+      {
+        "policy": {
+          "p": 0.78,
+          "maximum": 1.4
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 57207,
+          "wrong": 225,
+          "blocks": 4695,
+          "errors": 59
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 623,
+          "wrong": 31,
+          "blocks": 26,
+          "errors": 4
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2798,
+          "wrong": 6,
+          "blocks": 250,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53786,
+          "wrong": 188,
+          "blocks": 4419,
+          "errors": 53
+        }
+      },
+      {
+        "policy": {
+          "p": 0.78,
+          "maximum": 1.3
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 56230,
+          "wrong": 34,
+          "blocks": 4233,
+          "errors": 12
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 388,
+          "wrong": 8,
+          "blocks": 15,
+          "errors": 1
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2720,
+          "wrong": 5,
+          "blocks": 245,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53122,
+          "wrong": 21,
+          "blocks": 3973,
+          "errors": 9
+        }
+      },
+      {
+        "policy": {
+          "p": 0.78,
+          "maximum": 1.2
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54402,
+          "wrong": 2,
+          "blocks": 3620,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 219,
+          "wrong": 0,
+          "blocks": 9,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.78,
+          "maximum": 1.1
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.78,
+          "maximum": 1.0
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.79,
+          "maximum": 1.5
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 58001,
+          "wrong": 873,
+          "blocks": 5027,
+          "errors": 202
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 864,
+          "wrong": 124,
+          "blocks": 35,
+          "errors": 13
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2891,
+          "wrong": 38,
+          "blocks": 258,
+          "errors": 7
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 54246,
+          "wrong": 711,
+          "blocks": 4734,
+          "errors": 182
+        }
+      },
+      {
+        "policy": {
+          "p": 0.79,
+          "maximum": 1.4
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 57207,
+          "wrong": 225,
+          "blocks": 4694,
+          "errors": 59
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 623,
+          "wrong": 31,
+          "blocks": 25,
+          "errors": 4
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2798,
+          "wrong": 6,
+          "blocks": 250,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53786,
+          "wrong": 188,
+          "blocks": 4419,
+          "errors": 53
+        }
+      },
+      {
+        "policy": {
+          "p": 0.79,
+          "maximum": 1.3
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 56230,
+          "wrong": 34,
+          "blocks": 4233,
+          "errors": 12
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 388,
+          "wrong": 8,
+          "blocks": 15,
+          "errors": 1
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2720,
+          "wrong": 5,
+          "blocks": 245,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53122,
+          "wrong": 21,
+          "blocks": 3973,
+          "errors": 9
+        }
+      },
+      {
+        "policy": {
+          "p": 0.79,
+          "maximum": 1.2
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54402,
+          "wrong": 2,
+          "blocks": 3620,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 219,
+          "wrong": 0,
+          "blocks": 9,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.79,
+          "maximum": 1.1
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.79,
+          "maximum": 1.0
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.8,
+          "maximum": 1.5
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 57999,
+          "wrong": 872,
+          "blocks": 5027,
+          "errors": 202
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 864,
+          "wrong": 124,
+          "blocks": 35,
+          "errors": 13
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2890,
+          "wrong": 37,
+          "blocks": 258,
+          "errors": 7
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 54245,
+          "wrong": 711,
+          "blocks": 4734,
+          "errors": 182
+        }
+      },
+      {
+        "policy": {
+          "p": 0.8,
+          "maximum": 1.4
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 57207,
+          "wrong": 225,
+          "blocks": 4694,
+          "errors": 59
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 623,
+          "wrong": 31,
+          "blocks": 25,
+          "errors": 4
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2798,
+          "wrong": 6,
+          "blocks": 250,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53786,
+          "wrong": 188,
+          "blocks": 4419,
+          "errors": 53
+        }
+      },
+      {
+        "policy": {
+          "p": 0.8,
+          "maximum": 1.3
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 56230,
+          "wrong": 34,
+          "blocks": 4233,
+          "errors": 12
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 388,
+          "wrong": 8,
+          "blocks": 15,
+          "errors": 1
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2720,
+          "wrong": 5,
+          "blocks": 245,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53122,
+          "wrong": 21,
+          "blocks": 3973,
+          "errors": 9
+        }
+      },
+      {
+        "policy": {
+          "p": 0.8,
+          "maximum": 1.2
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54402,
+          "wrong": 2,
+          "blocks": 3620,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 219,
+          "wrong": 0,
+          "blocks": 9,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.8,
+          "maximum": 1.1
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.8,
+          "maximum": 1.0
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.81,
+          "maximum": 1.5
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 57981,
+          "wrong": 841,
+          "blocks": 5023,
+          "errors": 199
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 855,
+          "wrong": 115,
+          "blocks": 34,
+          "errors": 12
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2882,
+          "wrong": 29,
+          "blocks": 257,
+          "errors": 7
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 54244,
+          "wrong": 697,
+          "blocks": 4732,
+          "errors": 180
+        }
+      },
+      {
+        "policy": {
+          "p": 0.81,
+          "maximum": 1.4
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 57207,
+          "wrong": 225,
+          "blocks": 4694,
+          "errors": 59
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 623,
+          "wrong": 31,
+          "blocks": 25,
+          "errors": 4
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2798,
+          "wrong": 6,
+          "blocks": 250,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53786,
+          "wrong": 188,
+          "blocks": 4419,
+          "errors": 53
+        }
+      },
+      {
+        "policy": {
+          "p": 0.81,
+          "maximum": 1.3
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 56230,
+          "wrong": 34,
+          "blocks": 4233,
+          "errors": 12
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 388,
+          "wrong": 8,
+          "blocks": 15,
+          "errors": 1
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2720,
+          "wrong": 5,
+          "blocks": 245,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53122,
+          "wrong": 21,
+          "blocks": 3973,
+          "errors": 9
+        }
+      },
+      {
+        "policy": {
+          "p": 0.81,
+          "maximum": 1.2
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54402,
+          "wrong": 2,
+          "blocks": 3620,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 219,
+          "wrong": 0,
+          "blocks": 9,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.81,
+          "maximum": 1.1
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.81,
+          "maximum": 1.0
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.82,
+          "maximum": 1.5
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 57967,
+          "wrong": 841,
+          "blocks": 5022,
+          "errors": 199
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 845,
+          "wrong": 115,
+          "blocks": 34,
+          "errors": 12
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2880,
+          "wrong": 29,
+          "blocks": 257,
+          "errors": 7
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 54242,
+          "wrong": 697,
+          "blocks": 4731,
+          "errors": 180
+        }
+      },
+      {
+        "policy": {
+          "p": 0.82,
+          "maximum": 1.4
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 57198,
+          "wrong": 225,
+          "blocks": 4694,
+          "errors": 59
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 614,
+          "wrong": 31,
+          "blocks": 25,
+          "errors": 4
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2798,
+          "wrong": 6,
+          "blocks": 250,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53786,
+          "wrong": 188,
+          "blocks": 4419,
+          "errors": 53
+        }
+      },
+      {
+        "policy": {
+          "p": 0.82,
+          "maximum": 1.3
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 56230,
+          "wrong": 34,
+          "blocks": 4233,
+          "errors": 12
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 388,
+          "wrong": 8,
+          "blocks": 15,
+          "errors": 1
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2720,
+          "wrong": 5,
+          "blocks": 245,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53122,
+          "wrong": 21,
+          "blocks": 3973,
+          "errors": 9
+        }
+      },
+      {
+        "policy": {
+          "p": 0.82,
+          "maximum": 1.2
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54402,
+          "wrong": 2,
+          "blocks": 3620,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 219,
+          "wrong": 0,
+          "blocks": 9,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.82,
+          "maximum": 1.1
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.82,
+          "maximum": 1.0
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.83,
+          "maximum": 1.5
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 57957,
+          "wrong": 831,
+          "blocks": 5016,
+          "errors": 197
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 836,
+          "wrong": 115,
+          "blocks": 34,
+          "errors": 12
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2880,
+          "wrong": 31,
+          "blocks": 257,
+          "errors": 7
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 54241,
+          "wrong": 685,
+          "blocks": 4725,
+          "errors": 178
+        }
+      },
+      {
+        "policy": {
+          "p": 0.83,
+          "maximum": 1.4
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 57188,
+          "wrong": 225,
+          "blocks": 4694,
+          "errors": 59
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 605,
+          "wrong": 31,
+          "blocks": 25,
+          "errors": 4
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2797,
+          "wrong": 6,
+          "blocks": 250,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53786,
+          "wrong": 188,
+          "blocks": 4419,
+          "errors": 53
+        }
+      },
+      {
+        "policy": {
+          "p": 0.83,
+          "maximum": 1.3
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 56221,
+          "wrong": 34,
+          "blocks": 4232,
+          "errors": 12
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 379,
+          "wrong": 8,
+          "blocks": 14,
+          "errors": 1
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2720,
+          "wrong": 5,
+          "blocks": 245,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53122,
+          "wrong": 21,
+          "blocks": 3973,
+          "errors": 9
+        }
+      },
+      {
+        "policy": {
+          "p": 0.83,
+          "maximum": 1.2
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54402,
+          "wrong": 2,
+          "blocks": 3620,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 219,
+          "wrong": 0,
+          "blocks": 9,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.83,
+          "maximum": 1.1
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.83,
+          "maximum": 1.0
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.84,
+          "maximum": 1.5
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 57926,
+          "wrong": 803,
+          "blocks": 5014,
+          "errors": 196
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 817,
+          "wrong": 97,
+          "blocks": 34,
+          "errors": 12
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2877,
+          "wrong": 30,
+          "blocks": 257,
+          "errors": 7
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 54232,
+          "wrong": 676,
+          "blocks": 4723,
+          "errors": 177
+        }
+      },
+      {
+        "policy": {
+          "p": 0.84,
+          "maximum": 1.4
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 57188,
+          "wrong": 225,
+          "blocks": 4694,
+          "errors": 59
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 605,
+          "wrong": 31,
+          "blocks": 25,
+          "errors": 4
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2797,
+          "wrong": 6,
+          "blocks": 250,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53786,
+          "wrong": 188,
+          "blocks": 4419,
+          "errors": 53
+        }
+      },
+      {
+        "policy": {
+          "p": 0.84,
+          "maximum": 1.3
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 56221,
+          "wrong": 34,
+          "blocks": 4232,
+          "errors": 12
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 379,
+          "wrong": 8,
+          "blocks": 14,
+          "errors": 1
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2720,
+          "wrong": 5,
+          "blocks": 245,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53122,
+          "wrong": 21,
+          "blocks": 3973,
+          "errors": 9
+        }
+      },
+      {
+        "policy": {
+          "p": 0.84,
+          "maximum": 1.2
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54402,
+          "wrong": 2,
+          "blocks": 3620,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 219,
+          "wrong": 0,
+          "blocks": 9,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.84,
+          "maximum": 1.1
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.84,
+          "maximum": 1.0
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.85,
+          "maximum": 1.5
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 57885,
+          "wrong": 798,
+          "blocks": 5007,
+          "errors": 193
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 791,
+          "wrong": 97,
+          "blocks": 34,
+          "errors": 12
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2876,
+          "wrong": 30,
+          "blocks": 257,
+          "errors": 7
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 54218,
+          "wrong": 671,
+          "blocks": 4716,
+          "errors": 174
+        }
+      },
+      {
+        "policy": {
+          "p": 0.85,
+          "maximum": 1.4
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 57179,
+          "wrong": 225,
+          "blocks": 4694,
+          "errors": 59
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 596,
+          "wrong": 31,
+          "blocks": 25,
+          "errors": 4
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2797,
+          "wrong": 6,
+          "blocks": 250,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53786,
+          "wrong": 188,
+          "blocks": 4419,
+          "errors": 53
+        }
+      },
+      {
+        "policy": {
+          "p": 0.85,
+          "maximum": 1.3
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 56221,
+          "wrong": 34,
+          "blocks": 4232,
+          "errors": 12
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 379,
+          "wrong": 8,
+          "blocks": 14,
+          "errors": 1
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2720,
+          "wrong": 5,
+          "blocks": 245,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53122,
+          "wrong": 21,
+          "blocks": 3973,
+          "errors": 9
+        }
+      },
+      {
+        "policy": {
+          "p": 0.85,
+          "maximum": 1.2
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54402,
+          "wrong": 2,
+          "blocks": 3620,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 219,
+          "wrong": 0,
+          "blocks": 9,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.85,
+          "maximum": 1.1
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.85,
+          "maximum": 1.0
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.86,
+          "maximum": 1.5
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 57815,
+          "wrong": 772,
+          "blocks": 4999,
+          "errors": 191
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 736,
+          "wrong": 88,
+          "blocks": 32,
+          "errors": 11
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2872,
+          "wrong": 29,
+          "blocks": 257,
+          "errors": 7
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 54207,
+          "wrong": 655,
+          "blocks": 4710,
+          "errors": 173
+        }
+      },
+      {
+        "policy": {
+          "p": 0.86,
+          "maximum": 1.4
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 57168,
+          "wrong": 225,
+          "blocks": 4693,
+          "errors": 59
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 586,
+          "wrong": 31,
+          "blocks": 24,
+          "errors": 4
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2797,
+          "wrong": 6,
+          "blocks": 250,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53785,
+          "wrong": 188,
+          "blocks": 4419,
+          "errors": 53
+        }
+      },
+      {
+        "policy": {
+          "p": 0.86,
+          "maximum": 1.3
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 56220,
+          "wrong": 34,
+          "blocks": 4232,
+          "errors": 12
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 378,
+          "wrong": 8,
+          "blocks": 14,
+          "errors": 1
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2720,
+          "wrong": 5,
+          "blocks": 245,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53122,
+          "wrong": 21,
+          "blocks": 3973,
+          "errors": 9
+        }
+      },
+      {
+        "policy": {
+          "p": 0.86,
+          "maximum": 1.2
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54402,
+          "wrong": 2,
+          "blocks": 3620,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 219,
+          "wrong": 0,
+          "blocks": 9,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.86,
+          "maximum": 1.1
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.86,
+          "maximum": 1.0
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.87,
+          "maximum": 1.5
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 57787,
+          "wrong": 738,
+          "blocks": 4989,
+          "errors": 186
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 719,
+          "wrong": 84,
+          "blocks": 31,
+          "errors": 10
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2865,
+          "wrong": 25,
+          "blocks": 257,
+          "errors": 7
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 54203,
+          "wrong": 629,
+          "blocks": 4701,
+          "errors": 169
+        }
+      },
+      {
+        "policy": {
+          "p": 0.87,
+          "maximum": 1.4
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 57155,
+          "wrong": 225,
+          "blocks": 4693,
+          "errors": 59
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 578,
+          "wrong": 31,
+          "blocks": 24,
+          "errors": 4
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2793,
+          "wrong": 6,
+          "blocks": 250,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53784,
+          "wrong": 188,
+          "blocks": 4419,
+          "errors": 53
+        }
+      },
+      {
+        "policy": {
+          "p": 0.87,
+          "maximum": 1.3
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 56220,
+          "wrong": 34,
+          "blocks": 4232,
+          "errors": 12
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 378,
+          "wrong": 8,
+          "blocks": 14,
+          "errors": 1
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2720,
+          "wrong": 5,
+          "blocks": 245,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53122,
+          "wrong": 21,
+          "blocks": 3973,
+          "errors": 9
+        }
+      },
+      {
+        "policy": {
+          "p": 0.87,
+          "maximum": 1.2
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54402,
+          "wrong": 2,
+          "blocks": 3620,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 219,
+          "wrong": 0,
+          "blocks": 9,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.87,
+          "maximum": 1.1
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.87,
+          "maximum": 1.0
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.88,
+          "maximum": 1.5
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 57708,
+          "wrong": 680,
+          "blocks": 4977,
+          "errors": 176
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 688,
+          "wrong": 66,
+          "blocks": 31,
+          "errors": 9
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2847,
+          "wrong": 24,
+          "blocks": 255,
+          "errors": 5
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 54173,
+          "wrong": 590,
+          "blocks": 4691,
+          "errors": 162
+        }
+      },
+      {
+        "policy": {
+          "p": 0.88,
+          "maximum": 1.4
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 57139,
+          "wrong": 216,
+          "blocks": 4692,
+          "errors": 58
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 569,
+          "wrong": 31,
+          "blocks": 24,
+          "errors": 4
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2791,
+          "wrong": 6,
+          "blocks": 250,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53779,
+          "wrong": 179,
+          "blocks": 4418,
+          "errors": 52
+        }
+      },
+      {
+        "policy": {
+          "p": 0.88,
+          "maximum": 1.3
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 56220,
+          "wrong": 34,
+          "blocks": 4232,
+          "errors": 12
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 378,
+          "wrong": 8,
+          "blocks": 14,
+          "errors": 1
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2720,
+          "wrong": 5,
+          "blocks": 245,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53122,
+          "wrong": 21,
+          "blocks": 3973,
+          "errors": 9
+        }
+      },
+      {
+        "policy": {
+          "p": 0.88,
+          "maximum": 1.2
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54402,
+          "wrong": 2,
+          "blocks": 3620,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 219,
+          "wrong": 0,
+          "blocks": 9,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.88,
+          "maximum": 1.1
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.88,
+          "maximum": 1.0
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.89,
+          "maximum": 1.5
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 57643,
+          "wrong": 645,
+          "blocks": 4965,
+          "errors": 172
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 657,
+          "wrong": 57,
+          "blocks": 29,
+          "errors": 8
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2836,
+          "wrong": 23,
+          "blocks": 254,
+          "errors": 5
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 54150,
+          "wrong": 565,
+          "blocks": 4682,
+          "errors": 159
+        }
+      },
+      {
+        "policy": {
+          "p": 0.89,
+          "maximum": 1.4
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 57120,
+          "wrong": 215,
+          "blocks": 4692,
+          "errors": 58
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 560,
+          "wrong": 31,
+          "blocks": 24,
+          "errors": 4
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2785,
+          "wrong": 5,
+          "blocks": 250,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53775,
+          "wrong": 179,
+          "blocks": 4418,
+          "errors": 52
+        }
+      },
+      {
+        "policy": {
+          "p": 0.89,
+          "maximum": 1.3
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 56210,
+          "wrong": 34,
+          "blocks": 4232,
+          "errors": 12
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 369,
+          "wrong": 8,
+          "blocks": 14,
+          "errors": 1
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2719,
+          "wrong": 5,
+          "blocks": 245,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53122,
+          "wrong": 21,
+          "blocks": 3973,
+          "errors": 9
+        }
+      },
+      {
+        "policy": {
+          "p": 0.89,
+          "maximum": 1.2
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54402,
+          "wrong": 2,
+          "blocks": 3620,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 219,
+          "wrong": 0,
+          "blocks": 9,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.89,
+          "maximum": 1.1
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.89,
+          "maximum": 1.0
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.9,
+          "maximum": 1.5
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 57591,
+          "wrong": 591,
+          "blocks": 4942,
+          "errors": 157
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 630,
+          "wrong": 48,
+          "blocks": 28,
+          "errors": 7
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2822,
+          "wrong": 17,
+          "blocks": 253,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 54139,
+          "wrong": 526,
+          "blocks": 4661,
+          "errors": 147
+        }
+      },
+      {
+        "policy": {
+          "p": 0.9,
+          "maximum": 1.4
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 57092,
+          "wrong": 206,
+          "blocks": 4690,
+          "errors": 57
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 532,
+          "wrong": 22,
+          "blocks": 23,
+          "errors": 3
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2785,
+          "wrong": 5,
+          "blocks": 250,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53775,
+          "wrong": 179,
+          "blocks": 4417,
+          "errors": 52
+        }
+      },
+      {
+        "policy": {
+          "p": 0.9,
+          "maximum": 1.3
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 56191,
+          "wrong": 34,
+          "blocks": 4231,
+          "errors": 12
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 350,
+          "wrong": 8,
+          "blocks": 13,
+          "errors": 1
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2719,
+          "wrong": 5,
+          "blocks": 245,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53122,
+          "wrong": 21,
+          "blocks": 3973,
+          "errors": 9
+        }
+      },
+      {
+        "policy": {
+          "p": 0.9,
+          "maximum": 1.2
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.9,
+          "maximum": 1.1
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.9,
+          "maximum": 1.0
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.91,
+          "maximum": 1.5
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 57518,
+          "wrong": 551,
+          "blocks": 4921,
+          "errors": 144
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 587,
+          "wrong": 47,
+          "blocks": 26,
+          "errors": 7
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2817,
+          "wrong": 17,
+          "blocks": 253,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 54114,
+          "wrong": 487,
+          "blocks": 4642,
+          "errors": 134
+        }
+      },
+      {
+        "policy": {
+          "p": 0.91,
+          "maximum": 1.4
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 57060,
+          "wrong": 204,
+          "blocks": 4688,
+          "errors": 56
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 508,
+          "wrong": 22,
+          "blocks": 22,
+          "errors": 3
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2782,
+          "wrong": 5,
+          "blocks": 250,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53770,
+          "wrong": 177,
+          "blocks": 4416,
+          "errors": 51
+        }
+      },
+      {
+        "policy": {
+          "p": 0.91,
+          "maximum": 1.3
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 56191,
+          "wrong": 34,
+          "blocks": 4231,
+          "errors": 12
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 350,
+          "wrong": 8,
+          "blocks": 13,
+          "errors": 1
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2719,
+          "wrong": 5,
+          "blocks": 245,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53122,
+          "wrong": 21,
+          "blocks": 3973,
+          "errors": 9
+        }
+      },
+      {
+        "policy": {
+          "p": 0.91,
+          "maximum": 1.2
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.91,
+          "maximum": 1.1
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.91,
+          "maximum": 1.0
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.92,
+          "maximum": 1.5
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 57366,
+          "wrong": 488,
+          "blocks": 4898,
+          "errors": 132
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 546,
+          "wrong": 56,
+          "blocks": 24,
+          "errors": 6
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2791,
+          "wrong": 11,
+          "blocks": 253,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 54029,
+          "wrong": 421,
+          "blocks": 4621,
+          "errors": 123
+        }
+      },
+      {
+        "policy": {
+          "p": 0.92,
+          "maximum": 1.4
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 57013,
+          "wrong": 202,
+          "blocks": 4687,
+          "errors": 56
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 491,
+          "wrong": 22,
+          "blocks": 21,
+          "errors": 3
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2767,
+          "wrong": 5,
+          "blocks": 250,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53755,
+          "wrong": 175,
+          "blocks": 4416,
+          "errors": 51
+        }
+      },
+      {
+        "policy": {
+          "p": 0.92,
+          "maximum": 1.3
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 56181,
+          "wrong": 34,
+          "blocks": 4230,
+          "errors": 12
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 341,
+          "wrong": 8,
+          "blocks": 12,
+          "errors": 1
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2719,
+          "wrong": 5,
+          "blocks": 245,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53121,
+          "wrong": 21,
+          "blocks": 3973,
+          "errors": 9
+        }
+      },
+      {
+        "policy": {
+          "p": 0.92,
+          "maximum": 1.2
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.92,
+          "maximum": 1.1
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.92,
+          "maximum": 1.0
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.93,
+          "maximum": 1.5
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 57261,
+          "wrong": 406,
+          "blocks": 4868,
+          "errors": 112
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 510,
+          "wrong": 47,
+          "blocks": 24,
+          "errors": 6
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2776,
+          "wrong": 5,
+          "blocks": 252,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53975,
+          "wrong": 354,
+          "blocks": 4592,
+          "errors": 104
+        }
+      },
+      {
+        "policy": {
+          "p": 0.93,
+          "maximum": 1.4
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 56988,
+          "wrong": 199,
+          "blocks": 4684,
+          "errors": 55
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 473,
+          "wrong": 22,
+          "blocks": 21,
+          "errors": 3
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2763,
+          "wrong": 5,
+          "blocks": 250,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53752,
+          "wrong": 172,
+          "blocks": 4413,
+          "errors": 50
+        }
+      },
+      {
+        "policy": {
+          "p": 0.93,
+          "maximum": 1.3
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 56168,
+          "wrong": 34,
+          "blocks": 4229,
+          "errors": 12
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 332,
+          "wrong": 8,
+          "blocks": 12,
+          "errors": 1
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2717,
+          "wrong": 5,
+          "blocks": 245,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53119,
+          "wrong": 21,
+          "blocks": 3972,
+          "errors": 9
+        }
+      },
+      {
+        "policy": {
+          "p": 0.93,
+          "maximum": 1.2
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.93,
+          "maximum": 1.1
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.93,
+          "maximum": 1.0
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.94,
+          "maximum": 1.5
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 57129,
+          "wrong": 354,
+          "blocks": 4821,
+          "errors": 99
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 464,
+          "wrong": 43,
+          "blocks": 21,
+          "errors": 6
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2757,
+          "wrong": 5,
+          "blocks": 251,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53908,
+          "wrong": 306,
+          "blocks": 4549,
+          "errors": 91
+        }
+      },
+      {
+        "policy": {
+          "p": 0.94,
+          "maximum": 1.4
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 56910,
+          "wrong": 199,
+          "blocks": 4675,
+          "errors": 55
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 435,
+          "wrong": 22,
+          "blocks": 19,
+          "errors": 3
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2748,
+          "wrong": 5,
+          "blocks": 249,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53727,
+          "wrong": 172,
+          "blocks": 4407,
+          "errors": 50
+        }
+      },
+      {
+        "policy": {
+          "p": 0.94,
+          "maximum": 1.3
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 56131,
+          "wrong": 34,
+          "blocks": 4227,
+          "errors": 12
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 315,
+          "wrong": 8,
+          "blocks": 11,
+          "errors": 1
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2707,
+          "wrong": 5,
+          "blocks": 244,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53109,
+          "wrong": 21,
+          "blocks": 3972,
+          "errors": 9
+        }
+      },
+      {
+        "policy": {
+          "p": 0.94,
+          "maximum": 1.2
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.94,
+          "maximum": 1.1
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.94,
+          "maximum": 1.0
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.95,
+          "maximum": 1.5
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 56888,
+          "wrong": 280,
+          "blocks": 4771,
+          "errors": 80
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 412,
+          "wrong": 47,
+          "blocks": 18,
+          "errors": 4
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2743,
+          "wrong": 5,
+          "blocks": 250,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53733,
+          "wrong": 228,
+          "blocks": 4503,
+          "errors": 74
+        }
+      },
+      {
+        "policy": {
+          "p": 0.95,
+          "maximum": 1.4
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 56767,
+          "wrong": 200,
+          "blocks": 4660,
+          "errors": 53
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 393,
+          "wrong": 35,
+          "blocks": 18,
+          "errors": 3
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2736,
+          "wrong": 5,
+          "blocks": 249,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53638,
+          "wrong": 160,
+          "blocks": 4393,
+          "errors": 48
+        }
+      },
+      {
+        "policy": {
+          "p": 0.95,
+          "maximum": 1.3
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 56092,
+          "wrong": 34,
+          "blocks": 4224,
+          "errors": 12
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 306,
+          "wrong": 8,
+          "blocks": 11,
+          "errors": 1
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2703,
+          "wrong": 5,
+          "blocks": 243,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53083,
+          "wrong": 21,
+          "blocks": 3970,
+          "errors": 9
+        }
+      },
+      {
+        "policy": {
+          "p": 0.95,
+          "maximum": 1.2
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.95,
+          "maximum": 1.1
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.95,
+          "maximum": 1.0
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.96,
+          "maximum": 1.5
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 56635,
+          "wrong": 208,
+          "blocks": 4705,
+          "errors": 62
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 350,
+          "wrong": 24,
+          "blocks": 15,
+          "errors": 3
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2727,
+          "wrong": 4,
+          "blocks": 247,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53558,
+          "wrong": 180,
+          "blocks": 4443,
+          "errors": 57
+        }
+      },
+      {
+        "policy": {
+          "p": 0.96,
+          "maximum": 1.4
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 56592,
+          "wrong": 173,
+          "blocks": 4634,
+          "errors": 50
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 347,
+          "wrong": 21,
+          "blocks": 14,
+          "errors": 2
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2727,
+          "wrong": 4,
+          "blocks": 247,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53518,
+          "wrong": 148,
+          "blocks": 4373,
+          "errors": 46
+        }
+      },
+      {
+        "policy": {
+          "p": 0.96,
+          "maximum": 1.3
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 56016,
+          "wrong": 33,
+          "blocks": 4223,
+          "errors": 12
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 306,
+          "wrong": 8,
+          "blocks": 11,
+          "errors": 1
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2700,
+          "wrong": 4,
+          "blocks": 243,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53010,
+          "wrong": 21,
+          "blocks": 3969,
+          "errors": 9
+        }
+      },
+      {
+        "policy": {
+          "p": 0.96,
+          "maximum": 1.2
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.96,
+          "maximum": 1.1
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.96,
+          "maximum": 1.0
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.97,
+          "maximum": 1.5
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 56340,
+          "wrong": 144,
+          "blocks": 4619,
+          "errors": 47
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 307,
+          "wrong": 17,
+          "blocks": 13,
+          "errors": 2
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2696,
+          "wrong": 4,
+          "blocks": 243,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53337,
+          "wrong": 123,
+          "blocks": 4363,
+          "errors": 43
+        }
+      },
+      {
+        "policy": {
+          "p": 0.97,
+          "maximum": 1.4
+        },
+        "valid": false,
+        "all": {
+          "n": 91943,
+          "yes": 56329,
+          "wrong": 131,
+          "blocks": 4589,
+          "errors": 42
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 307,
+          "wrong": 17,
+          "blocks": 13,
+          "errors": 2
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2696,
+          "wrong": 4,
+          "blocks": 243,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53326,
+          "wrong": 110,
+          "blocks": 4333,
+          "errors": 38
+        }
+      },
+      {
+        "policy": {
+          "p": 0.97,
+          "maximum": 1.3
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 55934,
+          "wrong": 32,
+          "blocks": 4218,
+          "errors": 12
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 288,
+          "wrong": 8,
+          "blocks": 11,
+          "errors": 1
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2674,
+          "wrong": 4,
+          "blocks": 239,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 52972,
+          "wrong": 20,
+          "blocks": 3968,
+          "errors": 9
+        }
+      },
+      {
+        "policy": {
+          "p": 0.97,
+          "maximum": 1.2
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.97,
+          "maximum": 1.1
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.97,
+          "maximum": 1.0
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.98,
+          "maximum": 1.5
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 55947,
+          "wrong": 79,
+          "blocks": 4482,
+          "errors": 30
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 237,
+          "wrong": 9,
+          "blocks": 10,
+          "errors": 1
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2677,
+          "wrong": 3,
+          "blocks": 237,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53033,
+          "wrong": 67,
+          "blocks": 4235,
+          "errors": 27
+        }
+      },
+      {
+        "policy": {
+          "p": 0.98,
+          "maximum": 1.4
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 55947,
+          "wrong": 73,
+          "blocks": 4480,
+          "errors": 28
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 237,
+          "wrong": 9,
+          "blocks": 10,
+          "errors": 1
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2677,
+          "wrong": 3,
+          "blocks": 237,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 53033,
+          "wrong": 61,
+          "blocks": 4233,
+          "errors": 25
+        }
+      },
+      {
+        "policy": {
+          "p": 0.98,
+          "maximum": 1.3
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 55717,
+          "wrong": 22,
+          "blocks": 4202,
+          "errors": 11
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 228,
+          "wrong": 0,
+          "blocks": 9,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2663,
+          "wrong": 3,
+          "blocks": 236,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 52826,
+          "wrong": 19,
+          "blocks": 3957,
+          "errors": 9
+        }
+      },
+      {
+        "policy": {
+          "p": 0.98,
+          "maximum": 1.2
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.98,
+          "maximum": 1.1
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.98,
+          "maximum": 1.0
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.99,
+          "maximum": 1.5
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 55303,
+          "wrong": 26,
+          "blocks": 4258,
+          "errors": 11
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 218,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2622,
+          "wrong": 1,
+          "blocks": 231,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 52463,
+          "wrong": 25,
+          "blocks": 4019,
+          "errors": 10
+        }
+      },
+      {
+        "policy": {
+          "p": 0.99,
+          "maximum": 1.4
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 55303,
+          "wrong": 26,
+          "blocks": 4258,
+          "errors": 11
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 218,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2622,
+          "wrong": 1,
+          "blocks": 231,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 52463,
+          "wrong": 25,
+          "blocks": 4019,
+          "errors": 10
+        }
+      },
+      {
+        "policy": {
+          "p": 0.99,
+          "maximum": 1.3
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 55244,
+          "wrong": 15,
+          "blocks": 4143,
+          "errors": 8
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 218,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2622,
+          "wrong": 1,
+          "blocks": 231,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 52404,
+          "wrong": 14,
+          "blocks": 3904,
+          "errors": 7
+        }
+      },
+      {
+        "policy": {
+          "p": 0.99,
+          "maximum": 1.2
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.99,
+          "maximum": 1.1
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.99,
+          "maximum": 1.0
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.995,
+          "maximum": 1.5
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54927,
+          "wrong": 9,
+          "blocks": 4059,
+          "errors": 5
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2605,
+          "wrong": 1,
+          "blocks": 230,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 52113,
+          "wrong": 8,
+          "blocks": 3821,
+          "errors": 4
+        }
+      },
+      {
+        "policy": {
+          "p": 0.995,
+          "maximum": 1.4
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54927,
+          "wrong": 9,
+          "blocks": 4059,
+          "errors": 5
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2605,
+          "wrong": 1,
+          "blocks": 230,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 52113,
+          "wrong": 8,
+          "blocks": 3821,
+          "errors": 4
+        }
+      },
+      {
+        "policy": {
+          "p": 0.995,
+          "maximum": 1.3
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54917,
+          "wrong": 9,
+          "blocks": 4041,
+          "errors": 5
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2605,
+          "wrong": 1,
+          "blocks": 230,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 52103,
+          "wrong": 8,
+          "blocks": 3803,
+          "errors": 4
+        }
+      },
+      {
+        "policy": {
+          "p": 0.995,
+          "maximum": 1.2
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.995,
+          "maximum": 1.1
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.995,
+          "maximum": 1.0
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.999,
+          "maximum": 1.5
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54403,
+          "wrong": 2,
+          "blocks": 3634,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51590,
+          "wrong": 1,
+          "blocks": 3397,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.999,
+          "maximum": 1.4
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54403,
+          "wrong": 2,
+          "blocks": 3634,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51590,
+          "wrong": 1,
+          "blocks": 3397,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.999,
+          "maximum": 1.3
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54403,
+          "wrong": 2,
+          "blocks": 3634,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51590,
+          "wrong": 1,
+          "blocks": 3397,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.999,
+          "maximum": 1.2
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.999,
+          "maximum": 1.1
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.999,
+          "maximum": 1.0
+        },
+        "valid": true,
+        "all": {
+          "n": 91943,
+          "yes": 54392,
+          "wrong": 2,
+          "blocks": 3619,
+          "errors": 2
+        },
+        "rough": {
+          "n": 28699,
+          "yes": 209,
+          "wrong": 0,
+          "blocks": 8,
+          "errors": 0
+        },
+        "mild": {
+          "n": 3953,
+          "yes": 2604,
+          "wrong": 1,
+          "blocks": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 59291,
+          "yes": 51579,
+          "wrong": 1,
+          "blocks": 3382,
+          "errors": 1
+        }
+      }
+    ]
+  }
+}

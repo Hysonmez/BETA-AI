@@ -1,0 +1,7 @@
+# Farklı başlangıçlarda ayar
+
+İlk ayar tek ham başlangıçla yüksek hareket grubunda yeterli sayıda farklı hedef bulamadı. O sonuç ve ilk kurallar nominal/ altında saklandı. İkinci deneyde henüz son kontrol dilimleri açılmadan, aynı ağ ve aynı eşik ayarı kayıtlarında on olası ham başlangıcın tümünü kullanıyoruz. Her fazda adımlar on ham örnek aralıklı. Bir seçim birden fazla kez gerçekleşirse ya da aynı 100 ms bloğundaki komşu hedefler seçilirse tek blok sayılır. İçlerinden biri bile başarısızsa o blok hatalı kabul edilir. Bu tekrarlar bağımsız veri değildir.
+
+İlk deneyin hata üst sınırları korunur. Hata oranları hem kaydırmalı ilk kabul hem blok sayımında geçerli olmalıdır. Merkez ve üst tahminin 1,50 °/s'yi geçmemesi gerekir. Ayrıca üst tahmini 1,40, 1,30, 1,20, 1,10 ve 1,00 ile sınırlamayı dene. Onay için olasılık seçenekleri 0,90–0,99 ve 0,995 / 0,999. İzleme için ayrıca 0,50, 0,60, 0,70, 0,75–0,89. Sıralamada yüksek hareket grubundaki farklı doğru blok sayısını, toplam doğru öneriyi, az hatayı, yüksek olasılık tabanını ve dar hız tavanını tercih et. Onayda yüksek hareket için beş ve izlemede on blok alt sınırını kullan. Aranan sayının altında kalırsa hata sınırlarını koruyan, en az bir yüksek hareket bloğu olan adayı yalnız sınırlı destekli araştırma işletim noktası diye işaretle. Hiç aday yoksa öneri verme.
+
+Ayarı dondurduktan sonra doğrulama diliminde tek başlangıç üzerinden denetle. Bu sonuçlar nedeniyle ağ ve eşik yeniden değiştirilmeyecek.

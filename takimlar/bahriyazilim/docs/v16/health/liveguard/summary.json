@@ -1,0 +1,35 @@
+{
+  "events": {
+    "calibration": 1,
+    "block": 1180
+  },
+  "states": {
+    "idle": 998,
+    "wait": 158,
+    "selected": 24
+  },
+  "accepted_requests": 24,
+  "selected": 24,
+  "approved": 24,
+  "delivered": 24,
+  "verified": 24,
+  "observed_within": 24,
+  "invalid_delivered": 0,
+  "observation_only": 0,
+  "total_ms": {
+    "p50": 805.586092,
+    "p95": 806.0911924,
+    "p99": 806.28787744,
+    "max": 806.345095
+  },
+  "last_sample_ms": {
+    "p50": 6.0495265,
+    "p95": 6.903220549999999,
+    "p99": 7.9365324799999994,
+    "max": 8.220404
+  },
+  "samples": 12000,
+  "missed_ticks": 0,
+  "requested": 120,
+  "seconds": 119.99343829900135
+}

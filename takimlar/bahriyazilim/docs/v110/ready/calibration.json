@@ -1,0 +1,8196 @@
+{
+  "offer": {
+    "winner": {
+      "policy": null,
+      "valid": false,
+      "all": {
+        "n": 9198,
+        "opportunities": 6050,
+        "yes": 0,
+        "wrong": 0,
+        "distinct": 0,
+        "errors": 0
+      },
+      "rough": {
+        "n": 2872,
+        "opportunities": 243,
+        "yes": 0,
+        "wrong": 0,
+        "distinct": 0,
+        "errors": 0
+      },
+      "mild": {
+        "n": 396,
+        "opportunities": 306,
+        "yes": 0,
+        "wrong": 0,
+        "distinct": 0,
+        "errors": 0
+      },
+      "canoe": {
+        "n": 5930,
+        "opportunities": 5501,
+        "yes": 0,
+        "wrong": 0,
+        "distinct": 0,
+        "errors": 0
+      }
+    },
+    "eligible": 0,
+    "trials": [
+      {
+        "policy": {
+          "p": 0.5,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.5,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 6032,
+          "wrong": 387,
+          "distinct": 5013,
+          "errors": 194
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 235,
+          "wrong": 89,
+          "distinct": 45,
+          "errors": 15
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 313,
+          "wrong": 23,
+          "distinct": 267,
+          "errors": 11
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5484,
+          "wrong": 275,
+          "distinct": 4701,
+          "errors": 168
+        }
+      },
+      {
+        "policy": {
+          "p": 0.51,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.51,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 6022,
+          "wrong": 376,
+          "distinct": 5007,
+          "errors": 191
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 226,
+          "wrong": 89,
+          "distinct": 44,
+          "errors": 15
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 313,
+          "wrong": 23,
+          "distinct": 267,
+          "errors": 11
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5483,
+          "wrong": 264,
+          "distinct": 4696,
+          "errors": 165
+        }
+      },
+      {
+        "policy": {
+          "p": 0.52,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.52,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5995,
+          "wrong": 377,
+          "distinct": 5000,
+          "errors": 189
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 199,
+          "wrong": 80,
+          "distinct": 41,
+          "errors": 14
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 313,
+          "wrong": 27,
+          "distinct": 266,
+          "errors": 11
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5483,
+          "wrong": 270,
+          "distinct": 4693,
+          "errors": 164
+        }
+      },
+      {
+        "policy": {
+          "p": 0.53,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.53,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5994,
+          "wrong": 376,
+          "distinct": 4993,
+          "errors": 186
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 198,
+          "wrong": 80,
+          "distinct": 40,
+          "errors": 14
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 313,
+          "wrong": 27,
+          "distinct": 266,
+          "errors": 11
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5483,
+          "wrong": 269,
+          "distinct": 4687,
+          "errors": 161
+        }
+      },
+      {
+        "policy": {
+          "p": 0.54,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.54,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5994,
+          "wrong": 372,
+          "distinct": 4985,
+          "errors": 184
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 198,
+          "wrong": 80,
+          "distinct": 40,
+          "errors": 14
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 313,
+          "wrong": 27,
+          "distinct": 266,
+          "errors": 11
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5483,
+          "wrong": 265,
+          "distinct": 4679,
+          "errors": 159
+        }
+      },
+      {
+        "policy": {
+          "p": 0.55,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.55,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5993,
+          "wrong": 369,
+          "distinct": 4978,
+          "errors": 181
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 198,
+          "wrong": 80,
+          "distinct": 40,
+          "errors": 14
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 313,
+          "wrong": 26,
+          "distinct": 265,
+          "errors": 10
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5482,
+          "wrong": 263,
+          "distinct": 4673,
+          "errors": 157
+        }
+      },
+      {
+        "policy": {
+          "p": 0.56,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.56,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5991,
+          "wrong": 358,
+          "distinct": 4972,
+          "errors": 179
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 198,
+          "wrong": 80,
+          "distinct": 40,
+          "errors": 14
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 313,
+          "wrong": 26,
+          "distinct": 265,
+          "errors": 10
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5480,
+          "wrong": 252,
+          "distinct": 4667,
+          "errors": 155
+        }
+      },
+      {
+        "policy": {
+          "p": 0.57,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.57,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5980,
+          "wrong": 345,
+          "distinct": 4967,
+          "errors": 175
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 189,
+          "wrong": 71,
+          "distinct": 39,
+          "errors": 13
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 311,
+          "wrong": 24,
+          "distinct": 264,
+          "errors": 9
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5480,
+          "wrong": 250,
+          "distinct": 4664,
+          "errors": 153
+        }
+      },
+      {
+        "policy": {
+          "p": 0.58,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.58,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5979,
+          "wrong": 331,
+          "distinct": 4957,
+          "errors": 169
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 188,
+          "wrong": 70,
+          "distinct": 38,
+          "errors": 12
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 311,
+          "wrong": 24,
+          "distinct": 264,
+          "errors": 9
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5480,
+          "wrong": 237,
+          "distinct": 4655,
+          "errors": 148
+        }
+      },
+      {
+        "policy": {
+          "p": 0.59,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.59,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5968,
+          "wrong": 328,
+          "distinct": 4947,
+          "errors": 166
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 178,
+          "wrong": 69,
+          "distinct": 36,
+          "errors": 11
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 310,
+          "wrong": 24,
+          "distinct": 263,
+          "errors": 9
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5480,
+          "wrong": 235,
+          "distinct": 4648,
+          "errors": 146
+        }
+      },
+      {
+        "policy": {
+          "p": 0.6,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.6,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5968,
+          "wrong": 326,
+          "distinct": 4935,
+          "errors": 164
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 178,
+          "wrong": 69,
+          "distinct": 35,
+          "errors": 11
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 310,
+          "wrong": 24,
+          "distinct": 263,
+          "errors": 9
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5480,
+          "wrong": 233,
+          "distinct": 4637,
+          "errors": 144
+        }
+      },
+      {
+        "policy": {
+          "p": 0.61,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.61,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5959,
+          "wrong": 314,
+          "distinct": 4925,
+          "errors": 162
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 169,
+          "wrong": 60,
+          "distinct": 33,
+          "errors": 10
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 310,
+          "wrong": 24,
+          "distinct": 262,
+          "errors": 9
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5480,
+          "wrong": 230,
+          "distinct": 4630,
+          "errors": 143
+        }
+      },
+      {
+        "policy": {
+          "p": 0.62,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.62,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5950,
+          "wrong": 301,
+          "distinct": 4910,
+          "errors": 153
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 160,
+          "wrong": 60,
+          "distinct": 32,
+          "errors": 10
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 310,
+          "wrong": 24,
+          "distinct": 261,
+          "errors": 8
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5480,
+          "wrong": 217,
+          "distinct": 4617,
+          "errors": 135
+        }
+      },
+      {
+        "policy": {
+          "p": 0.63,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.63,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5949,
+          "wrong": 295,
+          "distinct": 4899,
+          "errors": 148
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 160,
+          "wrong": 60,
+          "distinct": 31,
+          "errors": 9
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 310,
+          "wrong": 24,
+          "distinct": 261,
+          "errors": 8
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5479,
+          "wrong": 211,
+          "distinct": 4607,
+          "errors": 131
+        }
+      },
+      {
+        "policy": {
+          "p": 0.64,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.64,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5949,
+          "wrong": 294,
+          "distinct": 4884,
+          "errors": 145
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 160,
+          "wrong": 60,
+          "distinct": 30,
+          "errors": 9
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 310,
+          "wrong": 26,
+          "distinct": 260,
+          "errors": 8
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5479,
+          "wrong": 208,
+          "distinct": 4594,
+          "errors": 128
+        }
+      },
+      {
+        "policy": {
+          "p": 0.65,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.65,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5949,
+          "wrong": 287,
+          "distinct": 4871,
+          "errors": 138
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 160,
+          "wrong": 60,
+          "distinct": 30,
+          "errors": 9
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 310,
+          "wrong": 26,
+          "distinct": 260,
+          "errors": 8
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5479,
+          "wrong": 201,
+          "distinct": 4581,
+          "errors": 121
+        }
+      },
+      {
+        "policy": {
+          "p": 0.66,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.66,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5949,
+          "wrong": 286,
+          "distinct": 4865,
+          "errors": 136
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 160,
+          "wrong": 60,
+          "distinct": 30,
+          "errors": 9
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 310,
+          "wrong": 26,
+          "distinct": 260,
+          "errors": 8
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5479,
+          "wrong": 200,
+          "distinct": 4575,
+          "errors": 119
+        }
+      },
+      {
+        "policy": {
+          "p": 0.67,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.67,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5946,
+          "wrong": 272,
+          "distinct": 4854,
+          "errors": 130
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 159,
+          "wrong": 60,
+          "distinct": 29,
+          "errors": 9
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 310,
+          "wrong": 26,
+          "distinct": 260,
+          "errors": 8
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5477,
+          "wrong": 186,
+          "distinct": 4565,
+          "errors": 113
+        }
+      },
+      {
+        "policy": {
+          "p": 0.68,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.68,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5935,
+          "wrong": 248,
+          "distinct": 4844,
+          "errors": 126
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 148,
+          "wrong": 42,
+          "distinct": 27,
+          "errors": 7
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 310,
+          "wrong": 26,
+          "distinct": 260,
+          "errors": 8
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5477,
+          "wrong": 180,
+          "distinct": 4557,
+          "errors": 111
+        }
+      },
+      {
+        "policy": {
+          "p": 0.69,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.69,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5930,
+          "wrong": 236,
+          "distinct": 4835,
+          "errors": 122
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 148,
+          "wrong": 42,
+          "distinct": 27,
+          "errors": 7
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 305,
+          "wrong": 16,
+          "distinct": 258,
+          "errors": 6
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5477,
+          "wrong": 178,
+          "distinct": 4550,
+          "errors": 109
+        }
+      },
+      {
+        "policy": {
+          "p": 0.7,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.7,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5930,
+          "wrong": 245,
+          "distinct": 4826,
+          "errors": 120
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 148,
+          "wrong": 45,
+          "distinct": 26,
+          "errors": 7
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 305,
+          "wrong": 15,
+          "distinct": 257,
+          "errors": 5
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5477,
+          "wrong": 185,
+          "distinct": 4543,
+          "errors": 108
+        }
+      },
+      {
+        "policy": {
+          "p": 0.71,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.71,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5916,
+          "wrong": 231,
+          "distinct": 4811,
+          "errors": 115
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 144,
+          "wrong": 45,
+          "distinct": 25,
+          "errors": 7
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 304,
+          "wrong": 15,
+          "distinct": 256,
+          "errors": 5
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5468,
+          "wrong": 171,
+          "distinct": 4530,
+          "errors": 103
+        }
+      },
+      {
+        "policy": {
+          "p": 0.72,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.72,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5912,
+          "wrong": 227,
+          "distinct": 4801,
+          "errors": 113
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 144,
+          "wrong": 45,
+          "distinct": 25,
+          "errors": 7
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 304,
+          "wrong": 15,
+          "distinct": 256,
+          "errors": 5
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5464,
+          "wrong": 167,
+          "distinct": 4520,
+          "errors": 101
+        }
+      },
+      {
+        "policy": {
+          "p": 0.73,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.73,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5903,
+          "wrong": 216,
+          "distinct": 4788,
+          "errors": 108
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 135,
+          "wrong": 36,
+          "distinct": 23,
+          "errors": 5
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 304,
+          "wrong": 15,
+          "distinct": 256,
+          "errors": 5
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5464,
+          "wrong": 165,
+          "distinct": 4509,
+          "errors": 98
+        }
+      },
+      {
+        "policy": {
+          "p": 0.74,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.74,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5896,
+          "wrong": 217,
+          "distinct": 4763,
+          "errors": 103
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 135,
+          "wrong": 36,
+          "distinct": 23,
+          "errors": 5
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 304,
+          "wrong": 15,
+          "distinct": 256,
+          "errors": 5
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5457,
+          "wrong": 166,
+          "distinct": 4484,
+          "errors": 93
+        }
+      },
+      {
+        "policy": {
+          "p": 0.75,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.75,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5895,
+          "wrong": 212,
+          "distinct": 4752,
+          "errors": 99
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 135,
+          "wrong": 36,
+          "distinct": 23,
+          "errors": 5
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 304,
+          "wrong": 15,
+          "distinct": 254,
+          "errors": 5
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5456,
+          "wrong": 161,
+          "distinct": 4475,
+          "errors": 89
+        }
+      },
+      {
+        "policy": {
+          "p": 0.76,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5812,
+          "wrong": 106,
+          "distinct": 4519,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 101,
+          "wrong": 18,
+          "distinct": 16,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.76,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5893,
+          "wrong": 207,
+          "distinct": 4730,
+          "errors": 96
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 134,
+          "wrong": 36,
+          "distinct": 22,
+          "errors": 5
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 304,
+          "wrong": 15,
+          "distinct": 254,
+          "errors": 5
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5455,
+          "wrong": 156,
+          "distinct": 4454,
+          "errors": 86
+        }
+      },
+      {
+        "policy": {
+          "p": 0.77,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5810,
+          "wrong": 100,
+          "distinct": 4517,
+          "errors": 45
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 101,
+          "wrong": 18,
+          "distinct": 16,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 289,
+          "wrong": 5,
+          "distinct": 245,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5420,
+          "wrong": 77,
+          "distinct": 4256,
+          "errors": 40
+        }
+      },
+      {
+        "policy": {
+          "p": 0.77,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5888,
+          "wrong": 189,
+          "distinct": 4713,
+          "errors": 89
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 134,
+          "wrong": 36,
+          "distinct": 22,
+          "errors": 5
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 302,
+          "wrong": 13,
+          "distinct": 252,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5452,
+          "wrong": 140,
+          "distinct": 4439,
+          "errors": 81
+        }
+      },
+      {
+        "policy": {
+          "p": 0.78,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5810,
+          "wrong": 100,
+          "distinct": 4517,
+          "errors": 45
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 101,
+          "wrong": 18,
+          "distinct": 16,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 289,
+          "wrong": 5,
+          "distinct": 245,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5420,
+          "wrong": 77,
+          "distinct": 4256,
+          "errors": 40
+        }
+      },
+      {
+        "policy": {
+          "p": 0.78,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5861,
+          "wrong": 162,
+          "distinct": 4696,
+          "errors": 83
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 107,
+          "wrong": 18,
+          "distinct": 19,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 302,
+          "wrong": 13,
+          "distinct": 252,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5452,
+          "wrong": 131,
+          "distinct": 4425,
+          "errors": 77
+        }
+      },
+      {
+        "policy": {
+          "p": 0.79,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5809,
+          "wrong": 100,
+          "distinct": 4514,
+          "errors": 45
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 101,
+          "wrong": 18,
+          "distinct": 15,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 288,
+          "wrong": 5,
+          "distinct": 244,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5420,
+          "wrong": 77,
+          "distinct": 4255,
+          "errors": 40
+        }
+      },
+      {
+        "policy": {
+          "p": 0.79,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5855,
+          "wrong": 150,
+          "distinct": 4677,
+          "errors": 78
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 107,
+          "wrong": 18,
+          "distinct": 18,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 297,
+          "wrong": 4,
+          "distinct": 250,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5451,
+          "wrong": 128,
+          "distinct": 4409,
+          "errors": 73
+        }
+      },
+      {
+        "policy": {
+          "p": 0.8,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5809,
+          "wrong": 100,
+          "distinct": 4514,
+          "errors": 45
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 101,
+          "wrong": 18,
+          "distinct": 15,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 288,
+          "wrong": 5,
+          "distinct": 244,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5420,
+          "wrong": 77,
+          "distinct": 4255,
+          "errors": 40
+        }
+      },
+      {
+        "policy": {
+          "p": 0.8,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5852,
+          "wrong": 143,
+          "distinct": 4653,
+          "errors": 72
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 106,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 297,
+          "wrong": 4,
+          "distinct": 250,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5449,
+          "wrong": 121,
+          "distinct": 4386,
+          "errors": 67
+        }
+      },
+      {
+        "policy": {
+          "p": 0.81,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5800,
+          "wrong": 90,
+          "distinct": 4511,
+          "errors": 43
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 92,
+          "wrong": 9,
+          "distinct": 14,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 288,
+          "wrong": 5,
+          "distinct": 243,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5420,
+          "wrong": 76,
+          "distinct": 4254,
+          "errors": 39
+        }
+      },
+      {
+        "policy": {
+          "p": 0.81,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5833,
+          "wrong": 131,
+          "distinct": 4636,
+          "errors": 68
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 97,
+          "wrong": 9,
+          "distinct": 16,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 297,
+          "wrong": 4,
+          "distinct": 248,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5439,
+          "wrong": 118,
+          "distinct": 4372,
+          "errors": 64
+        }
+      },
+      {
+        "policy": {
+          "p": 0.82,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5798,
+          "wrong": 90,
+          "distinct": 4508,
+          "errors": 43
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 92,
+          "wrong": 9,
+          "distinct": 14,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 287,
+          "wrong": 5,
+          "distinct": 242,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5419,
+          "wrong": 76,
+          "distinct": 4252,
+          "errors": 39
+        }
+      },
+      {
+        "policy": {
+          "p": 0.82,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5829,
+          "wrong": 124,
+          "distinct": 4619,
+          "errors": 63
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 97,
+          "wrong": 9,
+          "distinct": 15,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 296,
+          "wrong": 4,
+          "distinct": 247,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5436,
+          "wrong": 111,
+          "distinct": 4357,
+          "errors": 59
+        }
+      },
+      {
+        "policy": {
+          "p": 0.83,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5797,
+          "wrong": 86,
+          "distinct": 4501,
+          "errors": 42
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 92,
+          "wrong": 9,
+          "distinct": 14,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 287,
+          "wrong": 6,
+          "distinct": 241,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5418,
+          "wrong": 71,
+          "distinct": 4246,
+          "errors": 38
+        }
+      },
+      {
+        "policy": {
+          "p": 0.83,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5828,
+          "wrong": 118,
+          "distinct": 4600,
+          "errors": 61
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 97,
+          "wrong": 9,
+          "distinct": 15,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 296,
+          "wrong": 4,
+          "distinct": 245,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5435,
+          "wrong": 105,
+          "distinct": 4340,
+          "errors": 57
+        }
+      },
+      {
+        "policy": {
+          "p": 0.84,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5797,
+          "wrong": 86,
+          "distinct": 4494,
+          "errors": 42
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 92,
+          "wrong": 9,
+          "distinct": 14,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 287,
+          "wrong": 6,
+          "distinct": 240,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5418,
+          "wrong": 71,
+          "distinct": 4240,
+          "errors": 38
+        }
+      },
+      {
+        "policy": {
+          "p": 0.84,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5823,
+          "wrong": 104,
+          "distinct": 4574,
+          "errors": 55
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 92,
+          "wrong": 9,
+          "distinct": 14,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 296,
+          "wrong": 6,
+          "distinct": 243,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5435,
+          "wrong": 89,
+          "distinct": 4317,
+          "errors": 51
+        }
+      },
+      {
+        "policy": {
+          "p": 0.85,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5794,
+          "wrong": 86,
+          "distinct": 4485,
+          "errors": 42
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 92,
+          "wrong": 9,
+          "distinct": 14,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 287,
+          "wrong": 6,
+          "distinct": 240,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5415,
+          "wrong": 71,
+          "distinct": 4231,
+          "errors": 38
+        }
+      },
+      {
+        "policy": {
+          "p": 0.85,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5812,
+          "wrong": 99,
+          "distinct": 4553,
+          "errors": 53
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 92,
+          "wrong": 9,
+          "distinct": 14,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 296,
+          "wrong": 6,
+          "distinct": 242,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5424,
+          "wrong": 84,
+          "distinct": 4297,
+          "errors": 49
+        }
+      },
+      {
+        "policy": {
+          "p": 0.86,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5785,
+          "wrong": 86,
+          "distinct": 4477,
+          "errors": 42
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 83,
+          "wrong": 9,
+          "distinct": 13,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 287,
+          "wrong": 6,
+          "distinct": 239,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5415,
+          "wrong": 71,
+          "distinct": 4225,
+          "errors": 38
+        }
+      },
+      {
+        "policy": {
+          "p": 0.86,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5794,
+          "wrong": 98,
+          "distinct": 4531,
+          "errors": 52
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 83,
+          "wrong": 9,
+          "distinct": 13,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 287,
+          "wrong": 6,
+          "distinct": 240,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5424,
+          "wrong": 83,
+          "distinct": 4278,
+          "errors": 48
+        }
+      },
+      {
+        "policy": {
+          "p": 0.87,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5785,
+          "wrong": 84,
+          "distinct": 4465,
+          "errors": 41
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 83,
+          "wrong": 9,
+          "distinct": 13,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 287,
+          "wrong": 6,
+          "distinct": 238,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5415,
+          "wrong": 69,
+          "distinct": 4214,
+          "errors": 37
+        }
+      },
+      {
+        "policy": {
+          "p": 0.87,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5794,
+          "wrong": 92,
+          "distinct": 4504,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 83,
+          "wrong": 9,
+          "distinct": 13,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 287,
+          "wrong": 6,
+          "distinct": 239,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5424,
+          "wrong": 77,
+          "distinct": 4252,
+          "errors": 43
+        }
+      },
+      {
+        "policy": {
+          "p": 0.88,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5785,
+          "wrong": 81,
+          "distinct": 4453,
+          "errors": 40
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 83,
+          "wrong": 9,
+          "distinct": 13,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 287,
+          "wrong": 6,
+          "distinct": 238,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5415,
+          "wrong": 66,
+          "distinct": 4202,
+          "errors": 36
+        }
+      },
+      {
+        "policy": {
+          "p": 0.88,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5785,
+          "wrong": 89,
+          "distinct": 4481,
+          "errors": 46
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 83,
+          "wrong": 9,
+          "distinct": 13,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 287,
+          "wrong": 6,
+          "distinct": 238,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5415,
+          "wrong": 74,
+          "distinct": 4230,
+          "errors": 42
+        }
+      },
+      {
+        "policy": {
+          "p": 0.89,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5785,
+          "wrong": 80,
+          "distinct": 4435,
+          "errors": 38
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 83,
+          "wrong": 9,
+          "distinct": 13,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 287,
+          "wrong": 6,
+          "distinct": 238,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5415,
+          "wrong": 65,
+          "distinct": 4184,
+          "errors": 34
+        }
+      },
+      {
+        "policy": {
+          "p": 0.89,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5785,
+          "wrong": 85,
+          "distinct": 4458,
+          "errors": 42
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 83,
+          "wrong": 9,
+          "distinct": 13,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 287,
+          "wrong": 6,
+          "distinct": 238,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5415,
+          "wrong": 70,
+          "distinct": 4207,
+          "errors": 38
+        }
+      },
+      {
+        "policy": {
+          "p": 0.9,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5777,
+          "wrong": 68,
+          "distinct": 4412,
+          "errors": 33
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 83,
+          "wrong": 9,
+          "distinct": 13,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 282,
+          "wrong": 1,
+          "distinct": 236,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5412,
+          "wrong": 58,
+          "distinct": 4163,
+          "errors": 30
+        }
+      },
+      {
+        "policy": {
+          "p": 0.9,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5777,
+          "wrong": 68,
+          "distinct": 4422,
+          "errors": 34
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 83,
+          "wrong": 9,
+          "distinct": 13,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 282,
+          "wrong": 1,
+          "distinct": 236,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5412,
+          "wrong": 58,
+          "distinct": 4173,
+          "errors": 31
+        }
+      },
+      {
+        "policy": {
+          "p": 0.91,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5767,
+          "wrong": 66,
+          "distinct": 4382,
+          "errors": 31
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 74,
+          "wrong": 9,
+          "distinct": 12,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 281,
+          "wrong": 1,
+          "distinct": 234,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5412,
+          "wrong": 56,
+          "distinct": 4136,
+          "errors": 28
+        }
+      },
+      {
+        "policy": {
+          "p": 0.91,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5767,
+          "wrong": 66,
+          "distinct": 4385,
+          "errors": 32
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 74,
+          "wrong": 9,
+          "distinct": 12,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 281,
+          "wrong": 1,
+          "distinct": 234,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5412,
+          "wrong": 56,
+          "distinct": 4139,
+          "errors": 29
+        }
+      },
+      {
+        "policy": {
+          "p": 0.92,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5758,
+          "wrong": 55,
+          "distinct": 4341,
+          "errors": 27
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 73,
+          "wrong": 9,
+          "distinct": 11,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 280,
+          "wrong": 1,
+          "distinct": 233,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5405,
+          "wrong": 45,
+          "distinct": 4097,
+          "errors": 24
+        }
+      },
+      {
+        "policy": {
+          "p": 0.92,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5758,
+          "wrong": 55,
+          "distinct": 4342,
+          "errors": 27
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 73,
+          "wrong": 9,
+          "distinct": 11,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 280,
+          "wrong": 1,
+          "distinct": 233,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5405,
+          "wrong": 45,
+          "distinct": 4098,
+          "errors": 24
+        }
+      },
+      {
+        "policy": {
+          "p": 0.93,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5747,
+          "wrong": 50,
+          "distinct": 4302,
+          "errors": 24
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 64,
+          "wrong": 9,
+          "distinct": 10,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 278,
+          "wrong": 1,
+          "distinct": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5405,
+          "wrong": 40,
+          "distinct": 4063,
+          "errors": 21
+        }
+      },
+      {
+        "policy": {
+          "p": 0.93,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5747,
+          "wrong": 50,
+          "distinct": 4303,
+          "errors": 24
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 64,
+          "wrong": 9,
+          "distinct": 10,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 278,
+          "wrong": 1,
+          "distinct": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5405,
+          "wrong": 40,
+          "distinct": 4064,
+          "errors": 21
+        }
+      },
+      {
+        "policy": {
+          "p": 0.94,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5735,
+          "wrong": 41,
+          "distinct": 4236,
+          "errors": 21
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 56,
+          "wrong": 9,
+          "distinct": 9,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 277,
+          "wrong": 1,
+          "distinct": 226,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5402,
+          "wrong": 31,
+          "distinct": 4001,
+          "errors": 18
+        }
+      },
+      {
+        "policy": {
+          "p": 0.94,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5735,
+          "wrong": 41,
+          "distinct": 4236,
+          "errors": 21
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 56,
+          "wrong": 9,
+          "distinct": 9,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 277,
+          "wrong": 1,
+          "distinct": 226,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5402,
+          "wrong": 31,
+          "distinct": 4001,
+          "errors": 18
+        }
+      },
+      {
+        "policy": {
+          "p": 0.95,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5687,
+          "wrong": 35,
+          "distinct": 4156,
+          "errors": 17
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 37,
+          "wrong": 9,
+          "distinct": 5,
+          "errors": 1
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 274,
+          "wrong": 1,
+          "distinct": 220,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5376,
+          "wrong": 25,
+          "distinct": 3931,
+          "errors": 15
+        }
+      },
+      {
+        "policy": {
+          "p": 0.95,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5687,
+          "wrong": 35,
+          "distinct": 4156,
+          "errors": 17
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 37,
+          "wrong": 9,
+          "distinct": 5,
+          "errors": 1
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 274,
+          "wrong": 1,
+          "distinct": 220,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5376,
+          "wrong": 25,
+          "distinct": 3931,
+          "errors": 15
+        }
+      },
+      {
+        "policy": {
+          "p": 0.96,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5675,
+          "wrong": 29,
+          "distinct": 4066,
+          "errors": 14
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 32,
+          "wrong": 13,
+          "distinct": 5,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 271,
+          "wrong": 1,
+          "distinct": 215,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5372,
+          "wrong": 15,
+          "distinct": 3846,
+          "errors": 11
+        }
+      },
+      {
+        "policy": {
+          "p": 0.96,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5675,
+          "wrong": 29,
+          "distinct": 4066,
+          "errors": 14
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 32,
+          "wrong": 13,
+          "distinct": 5,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 271,
+          "wrong": 1,
+          "distinct": 215,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5372,
+          "wrong": 15,
+          "distinct": 3846,
+          "errors": 11
+        }
+      },
+      {
+        "policy": {
+          "p": 0.97,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5620,
+          "wrong": 20,
+          "distinct": 3966,
+          "errors": 10
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 19,
+          "wrong": 9,
+          "distinct": 3,
+          "errors": 1
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 265,
+          "wrong": 1,
+          "distinct": 211,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5336,
+          "wrong": 10,
+          "distinct": 3752,
+          "errors": 8
+        }
+      },
+      {
+        "policy": {
+          "p": 0.97,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5620,
+          "wrong": 20,
+          "distinct": 3966,
+          "errors": 10
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 19,
+          "wrong": 9,
+          "distinct": 3,
+          "errors": 1
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 265,
+          "wrong": 1,
+          "distinct": 211,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5336,
+          "wrong": 10,
+          "distinct": 3752,
+          "errors": 8
+        }
+      },
+      {
+        "policy": {
+          "p": 0.98,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5586,
+          "wrong": 19,
+          "distinct": 3797,
+          "errors": 7
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 19,
+          "wrong": 9,
+          "distinct": 3,
+          "errors": 1
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 261,
+          "wrong": 1,
+          "distinct": 205,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5306,
+          "wrong": 9,
+          "distinct": 3589,
+          "errors": 5
+        }
+      },
+      {
+        "policy": {
+          "p": 0.98,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5586,
+          "wrong": 19,
+          "distinct": 3797,
+          "errors": 7
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 19,
+          "wrong": 9,
+          "distinct": 3,
+          "errors": 1
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 261,
+          "wrong": 1,
+          "distinct": 205,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5306,
+          "wrong": 9,
+          "distinct": 3589,
+          "errors": 5
+        }
+      },
+      {
+        "policy": {
+          "p": 0.99,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5468,
+          "wrong": 2,
+          "distinct": 3490,
+          "errors": 1
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 10,
+          "wrong": 0,
+          "distinct": 2,
+          "errors": 0
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 256,
+          "wrong": 0,
+          "distinct": 188,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5202,
+          "wrong": 2,
+          "distinct": 3300,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.99,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5468,
+          "wrong": 2,
+          "distinct": 3490,
+          "errors": 1
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 10,
+          "wrong": 0,
+          "distinct": 2,
+          "errors": 0
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 256,
+          "wrong": 0,
+          "distinct": 188,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5202,
+          "wrong": 2,
+          "distinct": 3300,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.995,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5360,
+          "wrong": 0,
+          "distinct": 3160,
+          "errors": 0
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 9,
+          "wrong": 0,
+          "distinct": 1,
+          "errors": 0
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 255,
+          "wrong": 0,
+          "distinct": 168,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5096,
+          "wrong": 0,
+          "distinct": 2991,
+          "errors": 0
+        }
+      },
+      {
+        "policy": {
+          "p": 0.995,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5360,
+          "wrong": 0,
+          "distinct": 3160,
+          "errors": 0
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 9,
+          "wrong": 0,
+          "distinct": 1,
+          "errors": 0
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 255,
+          "wrong": 0,
+          "distinct": 168,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5096,
+          "wrong": 0,
+          "distinct": 2991,
+          "errors": 0
+        }
+      },
+      {
+        "policy": {
+          "p": 0.999,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 4903,
+          "wrong": 0,
+          "distinct": 2285,
+          "errors": 0
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 0,
+          "wrong": 0,
+          "distinct": 0,
+          "errors": 0
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 200,
+          "wrong": 0,
+          "distinct": 115,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 4703,
+          "wrong": 0,
+          "distinct": 2170,
+          "errors": 0
+        }
+      },
+      {
+        "policy": {
+          "p": 0.999,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 4903,
+          "wrong": 0,
+          "distinct": 2285,
+          "errors": 0
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 0,
+          "wrong": 0,
+          "distinct": 0,
+          "errors": 0
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 200,
+          "wrong": 0,
+          "distinct": 115,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 4703,
+          "wrong": 0,
+          "distinct": 2170,
+          "errors": 0
+        }
+      }
+    ]
+  },
+  "watch": {
+    "winner": {
+      "policy": null,
+      "valid": false,
+      "all": {
+        "n": 9198,
+        "opportunities": 6050,
+        "yes": 0,
+        "wrong": 0,
+        "distinct": 0,
+        "errors": 0
+      },
+      "rough": {
+        "n": 2872,
+        "opportunities": 243,
+        "yes": 0,
+        "wrong": 0,
+        "distinct": 0,
+        "errors": 0
+      },
+      "mild": {
+        "n": 396,
+        "opportunities": 306,
+        "yes": 0,
+        "wrong": 0,
+        "distinct": 0,
+        "errors": 0
+      },
+      "canoe": {
+        "n": 5930,
+        "opportunities": 5501,
+        "yes": 0,
+        "wrong": 0,
+        "distinct": 0,
+        "errors": 0
+      }
+    },
+    "eligible": 0,
+    "trials": [
+      {
+        "policy": {
+          "p": 0.5,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.5,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 6032,
+          "wrong": 387,
+          "distinct": 5013,
+          "errors": 194
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 235,
+          "wrong": 89,
+          "distinct": 45,
+          "errors": 15
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 313,
+          "wrong": 23,
+          "distinct": 267,
+          "errors": 11
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5484,
+          "wrong": 275,
+          "distinct": 4701,
+          "errors": 168
+        }
+      },
+      {
+        "policy": {
+          "p": 0.51,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.51,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 6022,
+          "wrong": 376,
+          "distinct": 5007,
+          "errors": 191
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 226,
+          "wrong": 89,
+          "distinct": 44,
+          "errors": 15
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 313,
+          "wrong": 23,
+          "distinct": 267,
+          "errors": 11
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5483,
+          "wrong": 264,
+          "distinct": 4696,
+          "errors": 165
+        }
+      },
+      {
+        "policy": {
+          "p": 0.52,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.52,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5995,
+          "wrong": 377,
+          "distinct": 5000,
+          "errors": 189
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 199,
+          "wrong": 80,
+          "distinct": 41,
+          "errors": 14
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 313,
+          "wrong": 27,
+          "distinct": 266,
+          "errors": 11
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5483,
+          "wrong": 270,
+          "distinct": 4693,
+          "errors": 164
+        }
+      },
+      {
+        "policy": {
+          "p": 0.53,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.53,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5994,
+          "wrong": 376,
+          "distinct": 4993,
+          "errors": 186
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 198,
+          "wrong": 80,
+          "distinct": 40,
+          "errors": 14
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 313,
+          "wrong": 27,
+          "distinct": 266,
+          "errors": 11
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5483,
+          "wrong": 269,
+          "distinct": 4687,
+          "errors": 161
+        }
+      },
+      {
+        "policy": {
+          "p": 0.54,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.54,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5994,
+          "wrong": 372,
+          "distinct": 4985,
+          "errors": 184
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 198,
+          "wrong": 80,
+          "distinct": 40,
+          "errors": 14
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 313,
+          "wrong": 27,
+          "distinct": 266,
+          "errors": 11
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5483,
+          "wrong": 265,
+          "distinct": 4679,
+          "errors": 159
+        }
+      },
+      {
+        "policy": {
+          "p": 0.55,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.55,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5993,
+          "wrong": 369,
+          "distinct": 4978,
+          "errors": 181
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 198,
+          "wrong": 80,
+          "distinct": 40,
+          "errors": 14
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 313,
+          "wrong": 26,
+          "distinct": 265,
+          "errors": 10
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5482,
+          "wrong": 263,
+          "distinct": 4673,
+          "errors": 157
+        }
+      },
+      {
+        "policy": {
+          "p": 0.56,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.56,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5991,
+          "wrong": 358,
+          "distinct": 4972,
+          "errors": 179
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 198,
+          "wrong": 80,
+          "distinct": 40,
+          "errors": 14
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 313,
+          "wrong": 26,
+          "distinct": 265,
+          "errors": 10
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5480,
+          "wrong": 252,
+          "distinct": 4667,
+          "errors": 155
+        }
+      },
+      {
+        "policy": {
+          "p": 0.57,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.57,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5980,
+          "wrong": 345,
+          "distinct": 4967,
+          "errors": 175
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 189,
+          "wrong": 71,
+          "distinct": 39,
+          "errors": 13
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 311,
+          "wrong": 24,
+          "distinct": 264,
+          "errors": 9
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5480,
+          "wrong": 250,
+          "distinct": 4664,
+          "errors": 153
+        }
+      },
+      {
+        "policy": {
+          "p": 0.58,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.58,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5979,
+          "wrong": 331,
+          "distinct": 4957,
+          "errors": 169
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 188,
+          "wrong": 70,
+          "distinct": 38,
+          "errors": 12
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 311,
+          "wrong": 24,
+          "distinct": 264,
+          "errors": 9
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5480,
+          "wrong": 237,
+          "distinct": 4655,
+          "errors": 148
+        }
+      },
+      {
+        "policy": {
+          "p": 0.59,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.59,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5968,
+          "wrong": 328,
+          "distinct": 4947,
+          "errors": 166
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 178,
+          "wrong": 69,
+          "distinct": 36,
+          "errors": 11
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 310,
+          "wrong": 24,
+          "distinct": 263,
+          "errors": 9
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5480,
+          "wrong": 235,
+          "distinct": 4648,
+          "errors": 146
+        }
+      },
+      {
+        "policy": {
+          "p": 0.6,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.6,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5968,
+          "wrong": 326,
+          "distinct": 4935,
+          "errors": 164
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 178,
+          "wrong": 69,
+          "distinct": 35,
+          "errors": 11
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 310,
+          "wrong": 24,
+          "distinct": 263,
+          "errors": 9
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5480,
+          "wrong": 233,
+          "distinct": 4637,
+          "errors": 144
+        }
+      },
+      {
+        "policy": {
+          "p": 0.61,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.61,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5959,
+          "wrong": 314,
+          "distinct": 4925,
+          "errors": 162
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 169,
+          "wrong": 60,
+          "distinct": 33,
+          "errors": 10
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 310,
+          "wrong": 24,
+          "distinct": 262,
+          "errors": 9
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5480,
+          "wrong": 230,
+          "distinct": 4630,
+          "errors": 143
+        }
+      },
+      {
+        "policy": {
+          "p": 0.62,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.62,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5950,
+          "wrong": 301,
+          "distinct": 4910,
+          "errors": 153
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 160,
+          "wrong": 60,
+          "distinct": 32,
+          "errors": 10
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 310,
+          "wrong": 24,
+          "distinct": 261,
+          "errors": 8
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5480,
+          "wrong": 217,
+          "distinct": 4617,
+          "errors": 135
+        }
+      },
+      {
+        "policy": {
+          "p": 0.63,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.63,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5949,
+          "wrong": 295,
+          "distinct": 4899,
+          "errors": 148
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 160,
+          "wrong": 60,
+          "distinct": 31,
+          "errors": 9
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 310,
+          "wrong": 24,
+          "distinct": 261,
+          "errors": 8
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5479,
+          "wrong": 211,
+          "distinct": 4607,
+          "errors": 131
+        }
+      },
+      {
+        "policy": {
+          "p": 0.64,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.64,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5949,
+          "wrong": 294,
+          "distinct": 4884,
+          "errors": 145
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 160,
+          "wrong": 60,
+          "distinct": 30,
+          "errors": 9
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 310,
+          "wrong": 26,
+          "distinct": 260,
+          "errors": 8
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5479,
+          "wrong": 208,
+          "distinct": 4594,
+          "errors": 128
+        }
+      },
+      {
+        "policy": {
+          "p": 0.65,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.65,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5949,
+          "wrong": 287,
+          "distinct": 4871,
+          "errors": 138
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 160,
+          "wrong": 60,
+          "distinct": 30,
+          "errors": 9
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 310,
+          "wrong": 26,
+          "distinct": 260,
+          "errors": 8
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5479,
+          "wrong": 201,
+          "distinct": 4581,
+          "errors": 121
+        }
+      },
+      {
+        "policy": {
+          "p": 0.66,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.66,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5949,
+          "wrong": 286,
+          "distinct": 4865,
+          "errors": 136
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 160,
+          "wrong": 60,
+          "distinct": 30,
+          "errors": 9
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 310,
+          "wrong": 26,
+          "distinct": 260,
+          "errors": 8
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5479,
+          "wrong": 200,
+          "distinct": 4575,
+          "errors": 119
+        }
+      },
+      {
+        "policy": {
+          "p": 0.67,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.67,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5946,
+          "wrong": 272,
+          "distinct": 4854,
+          "errors": 130
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 159,
+          "wrong": 60,
+          "distinct": 29,
+          "errors": 9
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 310,
+          "wrong": 26,
+          "distinct": 260,
+          "errors": 8
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5477,
+          "wrong": 186,
+          "distinct": 4565,
+          "errors": 113
+        }
+      },
+      {
+        "policy": {
+          "p": 0.68,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.68,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5935,
+          "wrong": 248,
+          "distinct": 4844,
+          "errors": 126
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 148,
+          "wrong": 42,
+          "distinct": 27,
+          "errors": 7
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 310,
+          "wrong": 26,
+          "distinct": 260,
+          "errors": 8
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5477,
+          "wrong": 180,
+          "distinct": 4557,
+          "errors": 111
+        }
+      },
+      {
+        "policy": {
+          "p": 0.69,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.69,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5930,
+          "wrong": 236,
+          "distinct": 4835,
+          "errors": 122
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 148,
+          "wrong": 42,
+          "distinct": 27,
+          "errors": 7
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 305,
+          "wrong": 16,
+          "distinct": 258,
+          "errors": 6
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5477,
+          "wrong": 178,
+          "distinct": 4550,
+          "errors": 109
+        }
+      },
+      {
+        "policy": {
+          "p": 0.7,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.7,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5930,
+          "wrong": 245,
+          "distinct": 4826,
+          "errors": 120
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 148,
+          "wrong": 45,
+          "distinct": 26,
+          "errors": 7
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 305,
+          "wrong": 15,
+          "distinct": 257,
+          "errors": 5
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5477,
+          "wrong": 185,
+          "distinct": 4543,
+          "errors": 108
+        }
+      },
+      {
+        "policy": {
+          "p": 0.71,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.71,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5916,
+          "wrong": 231,
+          "distinct": 4811,
+          "errors": 115
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 144,
+          "wrong": 45,
+          "distinct": 25,
+          "errors": 7
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 304,
+          "wrong": 15,
+          "distinct": 256,
+          "errors": 5
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5468,
+          "wrong": 171,
+          "distinct": 4530,
+          "errors": 103
+        }
+      },
+      {
+        "policy": {
+          "p": 0.72,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.72,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5912,
+          "wrong": 227,
+          "distinct": 4801,
+          "errors": 113
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 144,
+          "wrong": 45,
+          "distinct": 25,
+          "errors": 7
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 304,
+          "wrong": 15,
+          "distinct": 256,
+          "errors": 5
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5464,
+          "wrong": 167,
+          "distinct": 4520,
+          "errors": 101
+        }
+      },
+      {
+        "policy": {
+          "p": 0.73,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.73,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5903,
+          "wrong": 216,
+          "distinct": 4788,
+          "errors": 108
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 135,
+          "wrong": 36,
+          "distinct": 23,
+          "errors": 5
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 304,
+          "wrong": 15,
+          "distinct": 256,
+          "errors": 5
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5464,
+          "wrong": 165,
+          "distinct": 4509,
+          "errors": 98
+        }
+      },
+      {
+        "policy": {
+          "p": 0.74,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.74,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5896,
+          "wrong": 217,
+          "distinct": 4763,
+          "errors": 103
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 135,
+          "wrong": 36,
+          "distinct": 23,
+          "errors": 5
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 304,
+          "wrong": 15,
+          "distinct": 256,
+          "errors": 5
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5457,
+          "wrong": 166,
+          "distinct": 4484,
+          "errors": 93
+        }
+      },
+      {
+        "policy": {
+          "p": 0.75,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5813,
+          "wrong": 106,
+          "distinct": 4520,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 102,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.75,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5895,
+          "wrong": 212,
+          "distinct": 4752,
+          "errors": 99
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 135,
+          "wrong": 36,
+          "distinct": 23,
+          "errors": 5
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 304,
+          "wrong": 15,
+          "distinct": 254,
+          "errors": 5
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5456,
+          "wrong": 161,
+          "distinct": 4475,
+          "errors": 89
+        }
+      },
+      {
+        "policy": {
+          "p": 0.76,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5812,
+          "wrong": 106,
+          "distinct": 4519,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 101,
+          "wrong": 18,
+          "distinct": 16,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 290,
+          "wrong": 6,
+          "distinct": 246,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5421,
+          "wrong": 82,
+          "distinct": 4257,
+          "errors": 41
+        }
+      },
+      {
+        "policy": {
+          "p": 0.76,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5893,
+          "wrong": 207,
+          "distinct": 4730,
+          "errors": 96
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 134,
+          "wrong": 36,
+          "distinct": 22,
+          "errors": 5
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 304,
+          "wrong": 15,
+          "distinct": 254,
+          "errors": 5
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5455,
+          "wrong": 156,
+          "distinct": 4454,
+          "errors": 86
+        }
+      },
+      {
+        "policy": {
+          "p": 0.77,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5810,
+          "wrong": 100,
+          "distinct": 4517,
+          "errors": 45
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 101,
+          "wrong": 18,
+          "distinct": 16,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 289,
+          "wrong": 5,
+          "distinct": 245,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5420,
+          "wrong": 77,
+          "distinct": 4256,
+          "errors": 40
+        }
+      },
+      {
+        "policy": {
+          "p": 0.77,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5888,
+          "wrong": 189,
+          "distinct": 4713,
+          "errors": 89
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 134,
+          "wrong": 36,
+          "distinct": 22,
+          "errors": 5
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 302,
+          "wrong": 13,
+          "distinct": 252,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5452,
+          "wrong": 140,
+          "distinct": 4439,
+          "errors": 81
+        }
+      },
+      {
+        "policy": {
+          "p": 0.78,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5810,
+          "wrong": 100,
+          "distinct": 4517,
+          "errors": 45
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 101,
+          "wrong": 18,
+          "distinct": 16,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 289,
+          "wrong": 5,
+          "distinct": 245,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5420,
+          "wrong": 77,
+          "distinct": 4256,
+          "errors": 40
+        }
+      },
+      {
+        "policy": {
+          "p": 0.78,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5861,
+          "wrong": 162,
+          "distinct": 4696,
+          "errors": 83
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 107,
+          "wrong": 18,
+          "distinct": 19,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 302,
+          "wrong": 13,
+          "distinct": 252,
+          "errors": 3
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5452,
+          "wrong": 131,
+          "distinct": 4425,
+          "errors": 77
+        }
+      },
+      {
+        "policy": {
+          "p": 0.79,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5809,
+          "wrong": 100,
+          "distinct": 4514,
+          "errors": 45
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 101,
+          "wrong": 18,
+          "distinct": 15,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 288,
+          "wrong": 5,
+          "distinct": 244,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5420,
+          "wrong": 77,
+          "distinct": 4255,
+          "errors": 40
+        }
+      },
+      {
+        "policy": {
+          "p": 0.79,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5855,
+          "wrong": 150,
+          "distinct": 4677,
+          "errors": 78
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 107,
+          "wrong": 18,
+          "distinct": 18,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 297,
+          "wrong": 4,
+          "distinct": 250,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5451,
+          "wrong": 128,
+          "distinct": 4409,
+          "errors": 73
+        }
+      },
+      {
+        "policy": {
+          "p": 0.8,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5809,
+          "wrong": 100,
+          "distinct": 4514,
+          "errors": 45
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 101,
+          "wrong": 18,
+          "distinct": 15,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 288,
+          "wrong": 5,
+          "distinct": 244,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5420,
+          "wrong": 77,
+          "distinct": 4255,
+          "errors": 40
+        }
+      },
+      {
+        "policy": {
+          "p": 0.8,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5852,
+          "wrong": 143,
+          "distinct": 4653,
+          "errors": 72
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 106,
+          "wrong": 18,
+          "distinct": 17,
+          "errors": 3
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 297,
+          "wrong": 4,
+          "distinct": 250,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5449,
+          "wrong": 121,
+          "distinct": 4386,
+          "errors": 67
+        }
+      },
+      {
+        "policy": {
+          "p": 0.81,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5800,
+          "wrong": 90,
+          "distinct": 4511,
+          "errors": 43
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 92,
+          "wrong": 9,
+          "distinct": 14,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 288,
+          "wrong": 5,
+          "distinct": 243,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5420,
+          "wrong": 76,
+          "distinct": 4254,
+          "errors": 39
+        }
+      },
+      {
+        "policy": {
+          "p": 0.81,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5833,
+          "wrong": 131,
+          "distinct": 4636,
+          "errors": 68
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 97,
+          "wrong": 9,
+          "distinct": 16,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 297,
+          "wrong": 4,
+          "distinct": 248,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5439,
+          "wrong": 118,
+          "distinct": 4372,
+          "errors": 64
+        }
+      },
+      {
+        "policy": {
+          "p": 0.82,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5798,
+          "wrong": 90,
+          "distinct": 4508,
+          "errors": 43
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 92,
+          "wrong": 9,
+          "distinct": 14,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 287,
+          "wrong": 5,
+          "distinct": 242,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5419,
+          "wrong": 76,
+          "distinct": 4252,
+          "errors": 39
+        }
+      },
+      {
+        "policy": {
+          "p": 0.82,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5829,
+          "wrong": 124,
+          "distinct": 4619,
+          "errors": 63
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 97,
+          "wrong": 9,
+          "distinct": 15,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 296,
+          "wrong": 4,
+          "distinct": 247,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5436,
+          "wrong": 111,
+          "distinct": 4357,
+          "errors": 59
+        }
+      },
+      {
+        "policy": {
+          "p": 0.83,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5797,
+          "wrong": 86,
+          "distinct": 4501,
+          "errors": 42
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 92,
+          "wrong": 9,
+          "distinct": 14,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 287,
+          "wrong": 6,
+          "distinct": 241,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5418,
+          "wrong": 71,
+          "distinct": 4246,
+          "errors": 38
+        }
+      },
+      {
+        "policy": {
+          "p": 0.83,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5828,
+          "wrong": 118,
+          "distinct": 4600,
+          "errors": 61
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 97,
+          "wrong": 9,
+          "distinct": 15,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 296,
+          "wrong": 4,
+          "distinct": 245,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5435,
+          "wrong": 105,
+          "distinct": 4340,
+          "errors": 57
+        }
+      },
+      {
+        "policy": {
+          "p": 0.84,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5797,
+          "wrong": 86,
+          "distinct": 4494,
+          "errors": 42
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 92,
+          "wrong": 9,
+          "distinct": 14,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 287,
+          "wrong": 6,
+          "distinct": 240,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5418,
+          "wrong": 71,
+          "distinct": 4240,
+          "errors": 38
+        }
+      },
+      {
+        "policy": {
+          "p": 0.84,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5823,
+          "wrong": 104,
+          "distinct": 4574,
+          "errors": 55
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 92,
+          "wrong": 9,
+          "distinct": 14,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 296,
+          "wrong": 6,
+          "distinct": 243,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5435,
+          "wrong": 89,
+          "distinct": 4317,
+          "errors": 51
+        }
+      },
+      {
+        "policy": {
+          "p": 0.85,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5794,
+          "wrong": 86,
+          "distinct": 4485,
+          "errors": 42
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 92,
+          "wrong": 9,
+          "distinct": 14,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 287,
+          "wrong": 6,
+          "distinct": 240,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5415,
+          "wrong": 71,
+          "distinct": 4231,
+          "errors": 38
+        }
+      },
+      {
+        "policy": {
+          "p": 0.85,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5812,
+          "wrong": 99,
+          "distinct": 4553,
+          "errors": 53
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 92,
+          "wrong": 9,
+          "distinct": 14,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 296,
+          "wrong": 6,
+          "distinct": 242,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5424,
+          "wrong": 84,
+          "distinct": 4297,
+          "errors": 49
+        }
+      },
+      {
+        "policy": {
+          "p": 0.86,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5785,
+          "wrong": 86,
+          "distinct": 4477,
+          "errors": 42
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 83,
+          "wrong": 9,
+          "distinct": 13,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 287,
+          "wrong": 6,
+          "distinct": 239,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5415,
+          "wrong": 71,
+          "distinct": 4225,
+          "errors": 38
+        }
+      },
+      {
+        "policy": {
+          "p": 0.86,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5794,
+          "wrong": 98,
+          "distinct": 4531,
+          "errors": 52
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 83,
+          "wrong": 9,
+          "distinct": 13,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 287,
+          "wrong": 6,
+          "distinct": 240,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5424,
+          "wrong": 83,
+          "distinct": 4278,
+          "errors": 48
+        }
+      },
+      {
+        "policy": {
+          "p": 0.87,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5785,
+          "wrong": 84,
+          "distinct": 4465,
+          "errors": 41
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 83,
+          "wrong": 9,
+          "distinct": 13,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 287,
+          "wrong": 6,
+          "distinct": 238,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5415,
+          "wrong": 69,
+          "distinct": 4214,
+          "errors": 37
+        }
+      },
+      {
+        "policy": {
+          "p": 0.87,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5794,
+          "wrong": 92,
+          "distinct": 4504,
+          "errors": 47
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 83,
+          "wrong": 9,
+          "distinct": 13,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 287,
+          "wrong": 6,
+          "distinct": 239,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5424,
+          "wrong": 77,
+          "distinct": 4252,
+          "errors": 43
+        }
+      },
+      {
+        "policy": {
+          "p": 0.88,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5785,
+          "wrong": 81,
+          "distinct": 4453,
+          "errors": 40
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 83,
+          "wrong": 9,
+          "distinct": 13,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 287,
+          "wrong": 6,
+          "distinct": 238,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5415,
+          "wrong": 66,
+          "distinct": 4202,
+          "errors": 36
+        }
+      },
+      {
+        "policy": {
+          "p": 0.88,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5785,
+          "wrong": 89,
+          "distinct": 4481,
+          "errors": 46
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 83,
+          "wrong": 9,
+          "distinct": 13,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 287,
+          "wrong": 6,
+          "distinct": 238,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5415,
+          "wrong": 74,
+          "distinct": 4230,
+          "errors": 42
+        }
+      },
+      {
+        "policy": {
+          "p": 0.89,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5785,
+          "wrong": 80,
+          "distinct": 4435,
+          "errors": 38
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 83,
+          "wrong": 9,
+          "distinct": 13,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 287,
+          "wrong": 6,
+          "distinct": 238,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5415,
+          "wrong": 65,
+          "distinct": 4184,
+          "errors": 34
+        }
+      },
+      {
+        "policy": {
+          "p": 0.89,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5785,
+          "wrong": 85,
+          "distinct": 4458,
+          "errors": 42
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 83,
+          "wrong": 9,
+          "distinct": 13,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 287,
+          "wrong": 6,
+          "distinct": 238,
+          "errors": 2
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5415,
+          "wrong": 70,
+          "distinct": 4207,
+          "errors": 38
+        }
+      },
+      {
+        "policy": {
+          "p": 0.9,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5777,
+          "wrong": 68,
+          "distinct": 4412,
+          "errors": 33
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 83,
+          "wrong": 9,
+          "distinct": 13,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 282,
+          "wrong": 1,
+          "distinct": 236,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5412,
+          "wrong": 58,
+          "distinct": 4163,
+          "errors": 30
+        }
+      },
+      {
+        "policy": {
+          "p": 0.9,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5777,
+          "wrong": 68,
+          "distinct": 4422,
+          "errors": 34
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 83,
+          "wrong": 9,
+          "distinct": 13,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 282,
+          "wrong": 1,
+          "distinct": 236,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5412,
+          "wrong": 58,
+          "distinct": 4173,
+          "errors": 31
+        }
+      },
+      {
+        "policy": {
+          "p": 0.91,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5767,
+          "wrong": 66,
+          "distinct": 4382,
+          "errors": 31
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 74,
+          "wrong": 9,
+          "distinct": 12,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 281,
+          "wrong": 1,
+          "distinct": 234,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5412,
+          "wrong": 56,
+          "distinct": 4136,
+          "errors": 28
+        }
+      },
+      {
+        "policy": {
+          "p": 0.91,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5767,
+          "wrong": 66,
+          "distinct": 4385,
+          "errors": 32
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 74,
+          "wrong": 9,
+          "distinct": 12,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 281,
+          "wrong": 1,
+          "distinct": 234,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5412,
+          "wrong": 56,
+          "distinct": 4139,
+          "errors": 29
+        }
+      },
+      {
+        "policy": {
+          "p": 0.92,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5758,
+          "wrong": 55,
+          "distinct": 4341,
+          "errors": 27
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 73,
+          "wrong": 9,
+          "distinct": 11,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 280,
+          "wrong": 1,
+          "distinct": 233,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5405,
+          "wrong": 45,
+          "distinct": 4097,
+          "errors": 24
+        }
+      },
+      {
+        "policy": {
+          "p": 0.92,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5758,
+          "wrong": 55,
+          "distinct": 4342,
+          "errors": 27
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 73,
+          "wrong": 9,
+          "distinct": 11,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 280,
+          "wrong": 1,
+          "distinct": 233,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5405,
+          "wrong": 45,
+          "distinct": 4098,
+          "errors": 24
+        }
+      },
+      {
+        "policy": {
+          "p": 0.93,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5747,
+          "wrong": 50,
+          "distinct": 4302,
+          "errors": 24
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 64,
+          "wrong": 9,
+          "distinct": 10,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 278,
+          "wrong": 1,
+          "distinct": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5405,
+          "wrong": 40,
+          "distinct": 4063,
+          "errors": 21
+        }
+      },
+      {
+        "policy": {
+          "p": 0.93,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5747,
+          "wrong": 50,
+          "distinct": 4303,
+          "errors": 24
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 64,
+          "wrong": 9,
+          "distinct": 10,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 278,
+          "wrong": 1,
+          "distinct": 229,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5405,
+          "wrong": 40,
+          "distinct": 4064,
+          "errors": 21
+        }
+      },
+      {
+        "policy": {
+          "p": 0.94,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5735,
+          "wrong": 41,
+          "distinct": 4236,
+          "errors": 21
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 56,
+          "wrong": 9,
+          "distinct": 9,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 277,
+          "wrong": 1,
+          "distinct": 226,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5402,
+          "wrong": 31,
+          "distinct": 4001,
+          "errors": 18
+        }
+      },
+      {
+        "policy": {
+          "p": 0.94,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5735,
+          "wrong": 41,
+          "distinct": 4236,
+          "errors": 21
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 56,
+          "wrong": 9,
+          "distinct": 9,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 277,
+          "wrong": 1,
+          "distinct": 226,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5402,
+          "wrong": 31,
+          "distinct": 4001,
+          "errors": 18
+        }
+      },
+      {
+        "policy": {
+          "p": 0.95,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5687,
+          "wrong": 35,
+          "distinct": 4156,
+          "errors": 17
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 37,
+          "wrong": 9,
+          "distinct": 5,
+          "errors": 1
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 274,
+          "wrong": 1,
+          "distinct": 220,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5376,
+          "wrong": 25,
+          "distinct": 3931,
+          "errors": 15
+        }
+      },
+      {
+        "policy": {
+          "p": 0.95,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5687,
+          "wrong": 35,
+          "distinct": 4156,
+          "errors": 17
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 37,
+          "wrong": 9,
+          "distinct": 5,
+          "errors": 1
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 274,
+          "wrong": 1,
+          "distinct": 220,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5376,
+          "wrong": 25,
+          "distinct": 3931,
+          "errors": 15
+        }
+      },
+      {
+        "policy": {
+          "p": 0.96,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5675,
+          "wrong": 29,
+          "distinct": 4066,
+          "errors": 14
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 32,
+          "wrong": 13,
+          "distinct": 5,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 271,
+          "wrong": 1,
+          "distinct": 215,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5372,
+          "wrong": 15,
+          "distinct": 3846,
+          "errors": 11
+        }
+      },
+      {
+        "policy": {
+          "p": 0.96,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5675,
+          "wrong": 29,
+          "distinct": 4066,
+          "errors": 14
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 32,
+          "wrong": 13,
+          "distinct": 5,
+          "errors": 2
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 271,
+          "wrong": 1,
+          "distinct": 215,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5372,
+          "wrong": 15,
+          "distinct": 3846,
+          "errors": 11
+        }
+      },
+      {
+        "policy": {
+          "p": 0.97,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5620,
+          "wrong": 20,
+          "distinct": 3966,
+          "errors": 10
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 19,
+          "wrong": 9,
+          "distinct": 3,
+          "errors": 1
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 265,
+          "wrong": 1,
+          "distinct": 211,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5336,
+          "wrong": 10,
+          "distinct": 3752,
+          "errors": 8
+        }
+      },
+      {
+        "policy": {
+          "p": 0.97,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5620,
+          "wrong": 20,
+          "distinct": 3966,
+          "errors": 10
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 19,
+          "wrong": 9,
+          "distinct": 3,
+          "errors": 1
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 265,
+          "wrong": 1,
+          "distinct": 211,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5336,
+          "wrong": 10,
+          "distinct": 3752,
+          "errors": 8
+        }
+      },
+      {
+        "policy": {
+          "p": 0.98,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5586,
+          "wrong": 19,
+          "distinct": 3797,
+          "errors": 7
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 19,
+          "wrong": 9,
+          "distinct": 3,
+          "errors": 1
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 261,
+          "wrong": 1,
+          "distinct": 205,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5306,
+          "wrong": 9,
+          "distinct": 3589,
+          "errors": 5
+        }
+      },
+      {
+        "policy": {
+          "p": 0.98,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5586,
+          "wrong": 19,
+          "distinct": 3797,
+          "errors": 7
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 19,
+          "wrong": 9,
+          "distinct": 3,
+          "errors": 1
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 261,
+          "wrong": 1,
+          "distinct": 205,
+          "errors": 1
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5306,
+          "wrong": 9,
+          "distinct": 3589,
+          "errors": 5
+        }
+      },
+      {
+        "policy": {
+          "p": 0.99,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5468,
+          "wrong": 2,
+          "distinct": 3490,
+          "errors": 1
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 10,
+          "wrong": 0,
+          "distinct": 2,
+          "errors": 0
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 256,
+          "wrong": 0,
+          "distinct": 188,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5202,
+          "wrong": 2,
+          "distinct": 3300,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.99,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5468,
+          "wrong": 2,
+          "distinct": 3490,
+          "errors": 1
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 10,
+          "wrong": 0,
+          "distinct": 2,
+          "errors": 0
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 256,
+          "wrong": 0,
+          "distinct": 188,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5202,
+          "wrong": 2,
+          "distinct": 3300,
+          "errors": 1
+        }
+      },
+      {
+        "policy": {
+          "p": 0.995,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5360,
+          "wrong": 0,
+          "distinct": 3160,
+          "errors": 0
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 9,
+          "wrong": 0,
+          "distinct": 1,
+          "errors": 0
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 255,
+          "wrong": 0,
+          "distinct": 168,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5096,
+          "wrong": 0,
+          "distinct": 2991,
+          "errors": 0
+        }
+      },
+      {
+        "policy": {
+          "p": 0.995,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 5360,
+          "wrong": 0,
+          "distinct": 3160,
+          "errors": 0
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 9,
+          "wrong": 0,
+          "distinct": 1,
+          "errors": 0
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 255,
+          "wrong": 0,
+          "distinct": 168,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 5096,
+          "wrong": 0,
+          "distinct": 2991,
+          "errors": 0
+        }
+      },
+      {
+        "policy": {
+          "p": 0.999,
+          "bound": true
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 4903,
+          "wrong": 0,
+          "distinct": 2285,
+          "errors": 0
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 0,
+          "wrong": 0,
+          "distinct": 0,
+          "errors": 0
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 200,
+          "wrong": 0,
+          "distinct": 115,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 4703,
+          "wrong": 0,
+          "distinct": 2170,
+          "errors": 0
+        }
+      },
+      {
+        "policy": {
+          "p": 0.999,
+          "bound": false
+        },
+        "valid": false,
+        "all": {
+          "n": 9198,
+          "opportunities": 6050,
+          "yes": 4903,
+          "wrong": 0,
+          "distinct": 2285,
+          "errors": 0
+        },
+        "rough": {
+          "n": 2872,
+          "opportunities": 243,
+          "yes": 0,
+          "wrong": 0,
+          "distinct": 0,
+          "errors": 0
+        },
+        "mild": {
+          "n": 396,
+          "opportunities": 306,
+          "yes": 200,
+          "wrong": 0,
+          "distinct": 115,
+          "errors": 0
+        },
+        "canoe": {
+          "n": 5930,
+          "opportunities": 5501,
+          "yes": 4703,
+          "wrong": 0,
+          "distinct": 2170,
+          "errors": 0
+        }
+      }
+    ]
+  }
+}

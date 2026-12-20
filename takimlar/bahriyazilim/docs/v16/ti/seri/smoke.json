@@ -1,0 +1,42 @@
+{
+  "cpu": {
+    "n": 173,
+    "sha": "d7725ec013f122ca9185e3f21067ffcff4e2146020b517eb3fb2169e6410aa5a",
+    "steps": 895,
+    "cpu": 895,
+    "matches": 173,
+    "advice": 0
+  },
+  "tidl": {
+    "n": 173,
+    "sha": "d7725ec013f122ca9185e3f21067ffcff4e2146020b517eb3fb2169e6410aa5a",
+    "steps": 890,
+    "cpu": 0,
+    "matches": 171,
+    "advice": 0
+  },
+  "edge": {
+    "n": 173,
+    "sha": "d7725ec013f122ca9185e3f21067ffcff4e2146020b517eb3fb2169e6410aa5a",
+    "steps": 895,
+    "cpu": 35,
+    "matches": 173,
+    "advice": 0
+  },
+  "possible": {
+    "n": 173,
+    "sha": "d7725ec013f122ca9185e3f21067ffcff4e2146020b517eb3fb2169e6410aa5a",
+    "steps": 895,
+    "cpu": 35,
+    "matches": 173,
+    "advice": 0
+  },
+  "commit": {
+    "n": 173,
+    "sha": "d7725ec013f122ca9185e3f21067ffcff4e2146020b517eb3fb2169e6410aa5a",
+    "steps": 895,
+    "cpu": 189,
+    "matches": 173,
+    "advice": 0
+  }
+}

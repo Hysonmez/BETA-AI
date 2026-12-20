@@ -1,0 +1,45 @@
+{
+  "locks": {
+    "v18": "4d57f67b71555db17660fb81c2fdaa9be83e53d00b949dbb89d21e0bf884e988",
+    "v19": "fe8220b84d458d90e909a40dbc79eabe1936cc43df00c510135c6f98cac0bbbf"
+  },
+  "groups": [
+    "legacy",
+    "fresh",
+    "prior",
+    "seen",
+    "mito",
+    "holdout",
+    "external",
+    "seafar",
+    "canoe17",
+    "novel"
+  ],
+  "keys": 37,
+  "requests": 12496,
+  "engine": "CPUExecutionProvider",
+  "numpy": "1.26.4",
+  "ort": "1.21.0",
+  "direction": "comparator to full",
+  "decision_sha256": {
+    "full": "899e97f60afd7ec33d25bfa5cb663d69cdd98a6cdaa6b69b7f4d574b6d189595",
+    "v18": "5133cfa9f9375c02118a46c2944fe51fdd823d848fbe6c8cf6b1b61682deb3ce",
+    "static": "cf673a7c33d7a06e54e5433b40ba7f2d99b0ab82b38a6e466f1c437726ded5e4",
+    "no_risk": "e255bfd83b627a1f078c72906069b7b9c48e3d2253bc7942e8ccb1c57c3a0bde",
+    "no_mix": "c8f4227fdf46f913d4074c666654775772d7d9e14094227e32b70ea21a601e5d",
+    "no_physics": "637db6ef108ca3482d4c43623f38b0802de84888dcafcd2401d0664a36adf262",
+    "blocks": "a8615445f93a0f2785d15c914635313ca227ae092d0814eeb4ccb34a520837be",
+    "strict_hf": "5df24306d9c10bf25406aefd1e63a37af2c9d7466df869c6d743c14e85ea6b94"
+  },
+  "changed_sources": {
+    "full": 0,
+    "v18": 31,
+    "static": 13,
+    "no_risk": 13,
+    "no_mix": 7,
+    "no_physics": 7,
+    "blocks": 27,
+    "strict_hf": 27
+  },
+  "mix_physics_common_edits": 9
+}

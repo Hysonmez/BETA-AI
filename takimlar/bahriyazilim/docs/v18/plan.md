@@ -1,0 +1,9 @@
+# V1.8 · Deney planı
+
+Amaç, her isteğin başında teknenin hareketine göre üç dondurulmuş karar yönteminden birini seçmektir. İlk dokuz karar anı ve 1,50 °/s sınırı bütün adaylarda aynı kalacak. Bir blok hazırlık ve en fazla 900 ms ek bekleme korunacak. Karar için 20 geçmiş jiroskop vektörü, daha önce tamamlanmış hedefler ve bu hedefler için adayların önceden verdiği kararlar kullanılabilir. Tekne kimliği, kaynak adı, konum, gelecekteki hareket ve gelecekteki saat bilgisi seçiciye verilmez.
+
+Her yeni kayıtta hafıza boş. V1.7 ile başla. Hareket büyüklüğü, ardışık vektör değişimi ve yön tutarlılığını ölç. Geçmişte benzer ve yakın zamanlı koşullara daha çok ağırlık ver. En çok 96 isteklik bellekte modellerin V1.7’ye göre eşli maliyet farkını izle. Hareket, bekleme, kaçan isabet ve yanlış öneri birlikte değerlendirilecek. Az örnek, düşük kazanç veya artan hata durumunda V1.7’ye dön. Anlık seçimi aynı istek içinde değiştirme. Üç modelin de tahminini sakla. Son adayın hedefi gözlendikten sonra güncelle. Sürekli IMU kaydı gereklidir.
+
+V1.7'nin dokuz grubu daha önce görüldü. Sonuçlar geriye dönük. Ana kıyasta V1.7’ye göre hareket ve doğru öneri kaybı en fazla %1 göreli, sınır aşımı en fazla 27 olmalı. 85 km’de en az %10 hareket azalması bekliyoruz. Bilinen dört CANOE kesitinde en fazla 13, yeni iki kesitte en fazla 5 aşım ve sırasıyla en az 486 ve 44 doğru öneri hedefliyoruz. Her grupta geç öneri sıfır olmalı. H2OmniX 01–05’te ilk doğru erken öneri ayrı bir hedef. Hiç öneri vermemek başarı sayılmayacak. V1.4 ve V1.7 korunacak.
+
+Önceki 40 istekli seçiciyi, sabit adayları ve bağlamı kullanmayan benzer hafıza kuralını da aynı pencerelerde karşılaştır. Varsa yeni ayrılan kayıtlara bakmadan önce seçici ve ayarları sabitle. Sonraki derlemelerde bu ayarları değiştirme. Model maliyeti için yalnız seçilen yöntemin süresini ve üçlü hesabın tamamını ayır. Canlı IMU kimliği doğrulanamazsa önceki akışın hızlandırılmış tekrarı ayrıca raporlanacak.

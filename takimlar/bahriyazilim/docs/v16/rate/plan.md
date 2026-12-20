@@ -1,0 +1,9 @@
+# Geçmiş kesitle öneri sıklığı kontrolü
+
+Bu sonradan tasarlanmış tanıda [ilk karşılaştırmanın](../fast/results.json) ve [geriye dönük kota sıralamasının](../fast/quota.csv) sonuçları biliniyor. Anlık kararı, eğitimi ve teslim modelini değiştirmiyoruz. Deneyin sorusu, daha sık öneri üreten modelin avantajının yalnızca geçmişe dayanarak öneri sayısı kısılınca ne ölçüde korunduğu.
+
+* Eşleşmiş CANOE seyirlerini ayrı tut. 20-18-07 için ilk 429, 21-14-08 için ilk 431 isteğin tamamını geçmiş kesiti olarak kullan. Her seyirde 143 saniyeden daha sonra başlayan 258 isteğe ait kesiti değerlendir. Diğer iki seyrin sonraki kesiti yok. Başka bir seyirden veya değerlendirme kesitinden bilgi aktarma.
+* 100 ve 20 ms modellerinin her birinin ilk uygun anını aynı kuralla ayrı ayrı bul. Tahmini üst sınır en çok 1,50 °/s ve tahmini olasılık en az 0,90 olmalı. Her istek en fazla bir aday verir. Hiç aday yoksa öneri yok. Sonraki bir adayla değiştirme yok.
+* Her seyir ve yöntem için geçmişteki bütün isteklerin dörtte biri ve yarısını hedefle. Geçmişte N istek varsa k = ⌊N / 4⌋ veya ⌊N / 2⌋. Eşik ilk uygun adayların en küçük k'ncı tahmini üst sınırı. Eşitlik kotayı aşarsa sınırdaki eşitlerin tamamını çıkar. Aday sayısı k'nın altında kaldığında mevcut 1,50 sınırını koru. Sıfır hedef veya sıfır adayda öneri verme. Kalibrasyon gerçek hedefleri kullanmaz.
+* Eşikleri geçmiş kesit bittiğinde dondur. Sonraki kesit boyunca ilk aday eşiği aşıyorsa çekimser kal. Hedefi tutturmak için geri besleme, tamamlayıcı seçim ve sonradan sıralama yok. Özgün filtresiz sonuçları da aynı kesitlerde denetle.
+* İki seyrin her birinde ve toplamda önerileri, gerçek hız ihlallerini, gecikmeyi ve zamanında duyarlılığı raporla. Payda önceki deneydeki gibi on hedefin herhangi birinde 900 ms içinde 1,50 °/s veya altı görülen istekler. İki modelin öneri sayısı eşit çıkmayabilir. Yalnız iki seyirle genelleme veya yeni bir doğrulama iddiası kurma.

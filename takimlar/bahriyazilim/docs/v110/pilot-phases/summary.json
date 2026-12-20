@@ -1,0 +1,87 @@
+{
+  "500": {
+    "requests": 173,
+    "reachable": 19,
+    "base": {
+      "count": 1,
+      "errors": 0,
+      "unique": 1,
+      "unique_errors": 0
+    },
+    "decay": {
+      "count": 1,
+      "errors": 0,
+      "unique": 1,
+      "unique_errors": 0
+    },
+    "combined": {
+      "count": 2,
+      "errors": 0,
+      "unique": 2,
+      "unique_errors": 0
+    },
+    "watch": {
+      "count": 1,
+      "errors": 0,
+      "unique": 1,
+      "unique_errors": 0
+    }
+  },
+  "10": {
+    "requests": 8405,
+    "reachable": 1023,
+    "base": {
+      "count": 7,
+      "errors": 2,
+      "unique": 3,
+      "unique_errors": 1
+    },
+    "decay": {
+      "count": 2,
+      "errors": 0,
+      "unique": 2,
+      "unique_errors": 0
+    },
+    "combined": {
+      "count": 9,
+      "errors": 2,
+      "unique": 5,
+      "unique_errors": 1
+    },
+    "watch": {
+      "count": 19,
+      "errors": 7,
+      "unique": 8,
+      "unique_errors": 3
+    }
+  },
+  "1": {
+    "requests": 84005,
+    "reachable": 10077,
+    "base": {
+      "count": 34,
+      "errors": 15,
+      "unique": 12,
+      "unique_errors": 6
+    },
+    "decay": {
+      "count": 27,
+      "errors": 6,
+      "unique": 21,
+      "unique_errors": 6
+    },
+    "combined": {
+      "count": 61,
+      "errors": 21,
+      "unique": 33,
+      "unique_errors": 12
+    },
+    "watch": {
+      "count": 88,
+      "errors": 34,
+      "unique": 60,
+      "unique_errors": 22
+    }
+  },
+  "lock": "a40aa83893de76860131012b12b40397973a868578883efa4cb3ef8c0da869ad"
+}

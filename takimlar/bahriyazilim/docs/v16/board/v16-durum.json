@@ -1,0 +1,25 @@
+{
+  "takim": "bahriyazilim",
+  "durum": "basarili",
+  "hata": null,
+  "commit": null,
+  "commit_disi_degisiklik": null,
+  "baslangic": "2026-12-20T02:08:15+00:00",
+  "kurulum_sn": 0.37,
+  "calistirma_sn": 53.78,
+  "sonuc": {
+    "metrik_adi": "ilk_firsata_gore_acisal_hiz_azalmasi_yuzde",
+    "metrik_degeri": 11.061524934143474,
+    "gecikme_ort_ms": 15.155290331710287,
+    "gecikme_p95_ms": 38.2638645,
+    "ornek_sayisi": 3286,
+    "ek_metrikler": {
+      "mean_wait_s": 0.25453987438393305,
+      "approved": 1704,
+      "wrong": 45,
+      "late": 0,
+      "on_time_correct": 1659
+    }
+  },
+  "bitis": "2026-12-20T02:09:11+00:00"
+}

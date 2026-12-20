@@ -1,0 +1,16 @@
+# V2.1 · Gerçek sensör deneyi için ön plan
+
+Bu plan yeni sonuçlar hesaplanmadan önce yerel olarak yazıldı. DMIAN’ın önceki sürümle elde edilen sonuçları biliniyor. Önceden dondurulan modeller ve kurallar korunacak. Ölçüm paketleri, yalnız hareket kararları oluşturulduktan sonra puanlamaya girecek.
+
+## Doppler ve gecikme
+
+- Ana inceleme H2OmniX’in daha önce kullanılan yedi seyrinde yapılacak. İlk seçenek temkinli V2.1, karşılaştırmalar ilk fırsat ve sabit dört adım bekleme. Karar arşivlerinden 01–05 ile 12–13 alınacak. Ek olarak V2.0, temkinli sabit, olağan V2.1 ile onun sabit sürümü aynı tabanda karşılaştırılacak.
+- [Daha önce hazırlanan eşlemeyi](../../v16/benefit/plan.md) kullanacağız. Seçilen adımda bir hazırlık bloğundan sonra kesinlikle ilk DVL paketini alacağız, yerine başka paket koymayacağız. Ana sonuç fiziksel olarak öneri verilen istekler için, hazırlıktan sonra en çok 300 ms içinde gelen geçerli ortak paketlerde. İlk fırsat ve dört adımla ikili karşılaştırmalar ayrı olacak. Öneri verilmeyenler sayı olarak bildirilecek. Tüm isteklere ait karar zamanları ayrıca karşılaştırılacak. Bu ikinci kıyas çekimser kararları da içeren varsayımsal bir ölçüm.
+- Sonuç ölçütü DVL ve aynı andaki referans yatay hızının Öklid uzaklığı. Referans zaman aralığı üst sınırı 200 ms. Kazanç 100 × (1 − yöntem ortalaması / karşılaştırma ortalaması). Toplam, iki grup ve her seyir için eşli değerler, geçerli çift sayısı, seçim ve paketlere bağlı ek bekleme, hedef blokta kalan paketler, ilk pakete göre 900 ms sınırını aşanlar raporlanacak. Yöntemlerin farklı paketleri seçtiği durumlar ve tam eşitlik ayrı sayılacak. Seyirleri topluca 5.000 kez eşli örnekleyip yüzdelik 2,5 ve 97,5 sınırlarını sadece betimleme için hesaplayacağız. Tohum 21041. Ek denetimde 100, 200 ve 400 ms paket süreleri ile referans saatinin ±50 ve ±100 ms kayması incelenecek.
+- Canlı algılayıcıyla görev başarısı veya bağımsız genelleme iddia edilmeyecek. İstek zamanı, karar ve paket saatleri göreli. Konum ve görsel veriler dışarı çıkarılmayacak.
+
+## Ayrı tekne ve sonar
+
+[Beach Pond](https://seaward.science/data/pos/) kaydı alınabilirse ve topic tanımları doğrulanabilirse yalnız /nav/sensors/microstrain/imu/raw ile seçimi yapacağız. Sıra boşluğunda ya da bozuk zamanda durumu sıfırlayacağız. Altı eksen ham ölçümü 100 Hz kabul edilecek, hız rad/s’den °/s’ye dönüştürülecek. Tekrarsız beş saniyelik isteklerin her birinde 200 geçmiş IMU örneği, 10 hazırlık ve 10 hedef örneği kullanılacak. Uygulama protokolüyle aynı hareket kuralları korunacak.
+ 
+İlk uygun Norbit sonar paketinin merkeze yakın geçerli noktalarında yerel taban düzleminden düşey sapmanın ortanca mutlak büyüklüğü incelenecek. Noktalar sensör çatısında, merkez bölüm yatay mesafenin derinliğin yarısını aşmadığı bölge. Geçerli derinlik sonlu ve sıfırdan farklı, tek bir kesit için en az 10 nokta şart. Düzlem uyumu tek kesitin yatay en geniş yönüne karşı doğrusal olacak. Eşleştirme 300 ms sınırıyla yine ilk paket, temkinli V2.1 ve ilk fırsat. Yedi seyirli Doppler deneyinden ayrı raporlanacak. Sonar ölçütü yerel tutarlılık göstergesidir. Fiziksel taban eğimleri, bitki, akustik etkiler de sonucu değiştirebilir. Erişim ya da zaman eşleşmesi yetersiz olursa sınırlama açıklanacak. Ham kaydın yeniden dağıtımı yapılmayacak.

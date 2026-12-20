@@ -1,0 +1,42 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STABIL 2.0 • Ölçüm kararları</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#e6eff7;background:#081621;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1080px;margin:auto;padding:2.4rem 5%}header,.inputs,.stats,.line{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header{font-weight:700;letter-spacing:.12em;color:#78e7d1;font-size:13px}h1{font-size:clamp(26px,5vw,42px);letter-spacing:-.04em;line-height:1.15;margin:25px 0 10px}p{color:#b5c9d8;margin:8px 0 22px;max-width:76ch}label,.stats div{flex:1;min-width:0;font-size:14px;color:#adc7d9}select,button{font:inherit;background:#142c3e;color:white;border:1px solid #395569;border-radius:8px;padding:10px}select{width:100%;font-weight:600;display:block;margin-top:5px}button{cursor:pointer}.stats{margin:26px 0;padding:18px 0;border-block:1px solid #2c4354}.stats b{display:block;color:white;font-size:30px}.card{padding:20px;background:#0e2332;border-radius:14px;margin-top:12px}.dots{display:grid;grid-template-columns:repeat(auto-fill,minmax(14px,1fr));gap:5px;padding:7px 0}.dot{padding:0;width:100%;aspect-ratio:1;border:0;border-radius:3px;background:#324959}.dot:focus,.current{outline:2px solid white;outline-offset:1px}.hit{background:#56e0be}.miss{background:#f5c060}.error{background:#ff787c}.legend{font-size:12px;display:flex;flex-wrap:wrap;gap:12px;color:#bdd0df}i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}h2{font-size:18px}small{color:#91aabb}#tip{font-size:14px;margin-bottom:2px}.chart{height:168px;display:flex;align-items:stretch;gap:5px;position:relative;margin:16px 0 8px}.col{flex:1;display:flex;justify-content:end;align-items:center;flex-direction:column;font-size:13px;position:relative;z-index:1}.col div{width:75%;max-width:62px;border-radius:5px 5px 0 0}.col span{background:#0e2332;line-height:1.4}.limit{position:absolute;border-top:1px dashed #ffcf83;width:100%;left:0}.note{font-size:13px;color:#b0c8d9;margin-top:22px}#dots{max-height:270px;overflow:auto;padding:5px}button:hover{filter:brightness(1.4)}@media(max-width:620px){main{padding:20px 14px}.inputs label{flex-basis:100%}.stats div{flex-basis:43%}.card{padding:12px}.chart{gap:1px}.col{font-size:10px}.stats b{font-size:24px}}
+</style>
+<main><header><span>BAHRİROTA &nbsp; / &nbsp; STABIL 2.0</span><span>YEREL TEST</span></header>
+<h1>Ölçüm için uygun anı bulabildik mi?</h1><p>Her kutu bir isteği gösterir. Bir kutuya dokunarak dokuz olası ölçüm anını ve verilen kararı inceleyebilirsin.</p>
+<div class="inputs"><label>Seyir<select id="boat"><option>H2OmniX · 5 seyir</option><option>DIMDA · yeni tekne, 1 seyir</option></select></label>
+<label>Yöntem<select id="model"><option>V1.10</option><option selected>V2.0 · ana deney</option><option>V2.0 · sıkı onay</option><option>Geçiş ağının oyu olmadan</option><option>Ek Pohang eğitimi</option><option>Ek Pohang ve açık deniz eğitimi</option><option>Seyreltilmiş ek eğitim</option></select></label></div>
+<div class="stats" id="stats"></div>
+<div class="line"><div class="legend"><span><i class="hit"></i>Doğru öneri</span><span><i class="error"></i>Hatalı öneri</span><span><i class="miss"></i>Fırsat kaçtı</span><span><i style="background:#324959"></i>Uygun an yok</span></div><button id="focus">Yalnız önerileri göster</button></div>
+<div id="dots" class="dots"></div>
+<section class="card"><div class="line"><h2 id="record"></h2><small>Hedefteki gerçek hız · °/s</small></div>
+<div id="curve" class="chart"></div><small>Soldan sağa dokuz aday. Kesikli çizgi 1,50 °/s sınırını gösterir.</small><p id="tip" aria-live="polite"></p></section>
+<p class="note">Her adayda iki saniyelik geçmiş kullanıldı. Grafikteki gerçek değerler karar verildikten sonra hesaplandı. Pasif kayıt, sensöre erken başlatma izni vermez. H2OmniX sonuçları geliştirme sırasında incelendi. DIMDA tek bir dış seyirdir. Başlangıç kaydırıldığında hatalar artabildi. Bu ekran yerel tekrar testlerini gösterir.</p>
+</main><script>
+const all=DATA_ROWS,el=id=>document.getElementById(id),fmt=(n,d=0)=>n.toLocaleString('tr-TR',{maximumFractionDigits:d,minimumFractionDigits:d})
+let focusOnly=false,index=0,data,mode
+function tag(r){let j=r[3][mode];return j<0?(r[2]?'miss':'idle'):(r[4][j]<=1.5?'hit':'error')}
+function show(i){
+index=i;let r=data[i],j=r[3][mode],orig=r[3][0],max=Math.max(...r[4],1.5)
+document.querySelectorAll('.dot').forEach(d=>d.classList.toggle('current',+d.dataset.i===i))
+el('record').textContent=r[0].toUpperCase()+' · İstek '+(i+1)
+el('curve').innerHTML='<div class="limit" style="bottom:'+1.5/max*75+'%"></div>'+r[4].map((v,k)=>'<div class="col"><span>'+(j===k?'▼ ':'')+fmt(v,2)+'</span><div style="height:'+v/max*75+'%;background:'+(v<=1.5?'#56e0be':j===k?'#ff787c':'#49748e')+'"></div></div>').join('')
+el('tip').textContent=(j<0?'Erken öneri yok.':(j+1)+'. aday için '+(tag(r)==='hit'?'doğru':'hatalı')+' öneri verildi.')+' V1.10 '+(orig<0?'öneri vermedi.':(orig+1)+'. adayı önerdi.')+' Pasif kayıtta '+(r[5]+1)+'. aday tutuldu.'
+}
+function draw(keep=false){
+mode=el('model').selectedIndex
+data=all.filter(r=>(r[0]==='dimda01')===Boolean(el('boat').selectedIndex))
+let n=k=>data.filter(r=>tag(r)===k).length,a=data.filter(r=>r[2]).length
+el('stats').innerHTML=[['İstek',data.length],['Uygun an var',a],['Doğru öneri',n('hit')],['Hatalı öneri',n('error')]].map(([k,v])=>'<div>'+k+'<b>'+fmt(v)+'</b></div>').join('')
+el('dots').innerHTML=data.map((r,i)=>focusOnly&&r[3][mode]<0?'':'<button class="dot '+tag(r)+'" data-i="'+i+'" aria-label="İstek '+(i+1)+'" title="İstek '+(i+1)+'"></button>').join('')
+el('focus').textContent=focusOnly?'Tüm istekleri göster':'Yalnız önerileri göster'
+let first=data.findIndex(r=>r[3][mode]>=0&&r[3][0]<0)
+if(first<0)first=data.findIndex(r=>r[3][mode]>=0)
+show(keep&&data[index]&&(!focusOnly||data[index][3][mode]>=0)?index:Math.max(0,first))
+}
+el('dots').onclick=e=>{if(e.target.dataset.i!==undefined)show(+e.target.dataset.i)}
+el('model').onchange=()=>draw(true);el('boat').onchange=()=>draw()
+el('focus').onclick=()=>{focusOnly=!focusOnly;draw(true)}
+draw()
+</script></html>

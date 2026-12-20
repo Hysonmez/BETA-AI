@@ -1,0 +1,17 @@
+profile,ref_good,ref_bad,method,criterion,cut,offered,correct,wrong,precision
+cautious,437,10,threshold,max_correct,0.44,492,483,9,0.9817073170731707
+cautious,437,10,threshold,min_wrong,0.44,492,483,9,0.9817073170731707
+adaptive,479,18,threshold,max_correct,0.61,533,515,18,0.9662288930581614
+adaptive,479,18,threshold,min_wrong,0.44,492,483,9,0.9817073170731707
+cautious,437,10,ma5,max_correct,0.52,453,443,10,0.977924944812362
+cautious,437,10,ma5,min_wrong,0.52,453,443,10,0.977924944812362
+adaptive,479,18,ma5,max_correct,0.61,475,458,17,0.9642105263157895
+adaptive,479,18,ma5,min_wrong,0.78,511,486,25,0.9510763209393346
+cautious,437,10,kalman,max_correct,,,,,
+cautious,437,10,kalman,min_wrong,0.18,473,452,21,0.9556025369978859
+adaptive,479,18,kalman,max_correct,0.08,419,402,17,0.9594272076372315
+adaptive,479,18,kalman,min_wrong,0.34,520,491,29,0.9442307692307692
+cautious,437,10,neural,max_correct,0.61,464,455,9,0.9806034482758621
+cautious,437,10,neural,min_wrong,0.6,462,454,8,0.9826839826839827
+adaptive,479,18,neural,max_correct,0.73,496,478,18,0.9637096774193549
+adaptive,479,18,neural,min_wrong,0.75,499,480,19,0.9619238476953907

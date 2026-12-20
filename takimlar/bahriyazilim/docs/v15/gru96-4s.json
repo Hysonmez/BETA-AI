@@ -1,0 +1,111 @@
+{
+  "name": "gru96",
+  "seconds": 4,
+  "parameters": 32074,
+  "device": "mps",
+  "torch": "2.13.0",
+  "seed": 1515,
+  "batch": 512,
+  "train": {
+    "0": 22093,
+    "1": 26764,
+    "2": 22750,
+    "6": 2806,
+    "7": 6577,
+    "8": 5091,
+    "9": 5094
+  },
+  "dev_first_half": {
+    "3": 12223,
+    "10": 763,
+    "11": 574
+  },
+  "best_epoch": 5,
+  "score": 0.11462946981191635,
+  "trace": [
+    {
+      "epoch": 1,
+      "train_loss": 0.1792699098587036,
+      "validation_log_mae": 0.12106215953826904
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.150417760014534,
+      "validation_log_mae": 0.1175137609243393
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.1435679793357849,
+      "validation_log_mae": 0.11947111785411835
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.13931705057621002,
+      "validation_log_mae": 0.11968793720006943
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.1366891860961914,
+      "validation_log_mae": 0.11462946981191635
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.13460677862167358,
+      "validation_log_mae": 0.11608388274908066
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.13275857269763947,
+      "validation_log_mae": 0.1170724481344223
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.13128472864627838,
+      "validation_log_mae": 0.11620119959115982
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.12994539737701416,
+      "validation_log_mae": 0.1163875088095665
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.12863560020923615,
+      "validation_log_mae": 0.11827016621828079
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.12761570513248444,
+      "validation_log_mae": 0.11576894670724869
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.12684012949466705,
+      "validation_log_mae": 0.118553027510643
+    },
+    {
+      "epoch": 13,
+      "train_loss": 0.12613312900066376,
+      "validation_log_mae": 0.11642928421497345
+    },
+    {
+      "epoch": 14,
+      "train_loss": 0.1256326586008072,
+      "validation_log_mae": 0.11607975512742996
+    },
+    {
+      "epoch": 15,
+      "train_loss": 0.12533336877822876,
+      "validation_log_mae": 0.11643533408641815
+    }
+  ],
+  "elapsed_s": 46.06717574998038,
+  "onnx": {
+    "inputs": 96,
+    "distinct": 58,
+    "runtime": "1.21.0",
+    "sha256": "b297479b6d85618264ac6b64b4e6a81204e0a1a22b510612ce5aa88689e720c2",
+    "bytes": 130284,
+    "max_error": 2.384185791015625e-07
+  }
+}

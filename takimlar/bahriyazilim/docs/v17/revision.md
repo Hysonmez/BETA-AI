@@ -1,0 +1,3 @@
+# İkinci çalışma noktasının gerekçesi
+
+İlk karar kuralı, seçilen öneriler içinde geliştirme hatasını tüm kaynaklarda birlikte %3, geçmiş CANOE'de %3,5 ile sınırladı. Bu kural q=0,70 seçti. Bilinen 1.032 kayıt üzerinde 569 doğruya karşı 33 yanlış çıktı. Bu artış nedeniyle daha tutucu adayın ayar seçiminde, toplam istek başına hatayı da geçmiş kalibrasyon grubunda ve onun CANOE kısmında ayrı ayrı en çok %1,5 ile sınırlıyoruz. Amaç her 200 istekte en fazla üç hata. Bu değer gerçek bir garanti vermez. Hareket eşiği ve 900 ms sınırı aynı. İlk sonuçlar dahil yedi eski grup bu karar nedeniyle keşifseldir. İkinci nokta için yalnız önceki kalibrasyon tablosu kullanılır. Yeni Seafar ve iki devam kesitine henüz hiçbir model uygulanmadı.

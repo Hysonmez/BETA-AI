@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Bahrirota STABIL · Ölçüm zamanı</title>
+<style>@@STYLE@@</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand">
+<svg class="logo" viewBox="0 0 48 38" aria-hidden="true"><path fill="#60f5cc" d="M2 28L42 1l-9 32-7-15z"/><path fill="#ff9f5e" d="M13 29l12-8 4 9-5-4z"/><path stroke="#daedf8" stroke-width="3" fill="none" d="M1 32Q8 32 13 34Q19 36 26 33Q34 30 45 34"/></svg>
+<div><b>STABIL</b><small>BAHRİROTA</small></div>
+<span class="tag">V2.1</span></div>
+<h1>Ölçüm zamanı seçimi</h1>
+<div class="select"><span data-icon="database"></span><select id="source" aria-label="Seyir kaydı"></select><span data-icon="down"></span></div>
+<button id="info" aria-label="Yöntem ve kaynaklar"><span data-icon="info"></span><span>Yöntem</span></button>
+<button id="full" title="Tam ekran" aria-label="Tam ekran"><span data-icon="full"></span></button>
+</header>
+<div class="grid">
+<section class="ocean" aria-label="Tekne hareketi">
+<div id="viewer"></div>
+<div class="badges"><span><i></i> Kayıtlı IMU</span><span>3B simülasyon</span></div>
+<div class="views" aria-label="Kamera">
+<button data-view="free" class="active" title="Serbest bakış"><span data-icon="cube"></span><span>Serbest</span></button>
+<button data-view="top">Üst</button>
+<button data-view="side">Yan</button>
+<button data-view="orbit" title="Yörüngede dön" aria-label="Yörüngede dön"><span data-icon="orbit"></span></button>
+</div>
+<div class="gauges">
+<div class="primary"><small>Açısal hız · RMS</small><strong id="current">—</strong> <em>°/s</em></div>
+<div><small>Yalpa</small><strong id="roll">—</strong></div>
+<div><small>Yunuslama</small><strong id="pitch">—</strong></div>
+<div class="attitude"><svg viewBox="-34 -34 68 68" aria-label="Yatay durum göstergesi"><defs><clipPath id="dial"><circle r="29"/></clipPath></defs><g clip-path="url(#dial)"><rect x="-33" y="-33" width="66" height="66" fill="#a4e7ff40"/><g id="horizon"><rect x="-60" y="0" width="120" height="65" fill="#122333bf"/><path d="M-40 0H40 M-8 -9H8 M-8 9H8" stroke="#fff"/></g></g><circle r="29" fill="none" stroke="#f7fdff80"/><path d="M-34 0h19L0 6L15 0h19" stroke-width="2.5" stroke="#ffb15c" fill="none"/></svg></div>
+</div>
+</section>
+<section class="rail">
+<article id="decision" class="card">
+<div class="cap"><h2>Ölçüm kararı</h2><span id="req"></span></div>
+<div class="state"><strong id="choice">—</strong><span id="outcome"></span></div>
+<div id="slots" aria-label="Dokuz aday zaman"></div>
+<div class="pair">
+<div><small>Tahmin</small><b id="estimate">—</b><em> °/s</em></div>
+<div><small>Hedefte ölçülen</small><b id="actual">—</b><em> °/s</em></div>
+<div><small>Bekleme</small><b id="delay">—</b><em> ms</em></div>
+</div>
+</article>
+<article class="card cal">
+<div class="cap"><h2>Tekneye uyum</h2><span id="closed">—</span></div>
+<div class="mrow"><span>Hafif</span><div class="bar"><b id="mild"></b></div><span id="mn"></span></div>
+<div class="mrow"><span>Sert</span><div class="bar"><b id="rough"></b></div><span id="rn"></span></div>
+</article>
+<article class="card scores">
+<div class="cap"><h2>Aynı seyirde kararlar</h2><span id="progress"></span></div>
+<table>
+<thead><tr><th>Yöntem</th><th>Doğru</th><th>Hata</th><th>Çekimser</th></tr></thead>
+<tbody><tr><th>STABIL</th><td id="ay"></td><td id="ax"></td><td id="an"></td></tr>
+<tr><th>Basit eşik</th><td id="by"></td><td id="bx"></td><td id="bn"></td></tr></tbody>
+</table>
+</article>
+</section>
+<section class="history card">
+<div class="cap">
+<h2>Son 8 s <em>°/s</em></h2>
+<div class="legends">
+<span><i class="swatch measured"></i>IMU</span><span><i class="swatch raw"></i>Ham tahmin <b id="forecast"></b> °/s</span><span><i class="swatch line"></i>1,50 sınırı</span>
+</div>
+</div>
+<canvas id="chart" aria-label="Son sekiz saniyedeki açısal hız ve iki blok ileri tahmin"></canvas>
+<div class="player">
+<button id="prev" aria-label="Önceki istek" title="Önceki istek"><span data-icon="prev"></span></button>
+<button id="play" aria-label="Oynat"></button>
+<button id="next" aria-label="Sonraki istek" title="Sonraki istek"><span data-icon="next"></span></button>
+<div id="clock">00.00</div>
+<div id="range"><input aria-label="Kayıt zamanı" type="range" min="0" max="100" step="0.01" id="time"></div>
+<span id="length"></span>
+<div class="select speed"><select id="rate" aria-label="Oynatma hızı"><option value="0.25">0,25×</option><option value="0.5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="5">5×</option></select><span data-icon="down"></span></div>
+</div>
+</section>
+<section class="card board" id="board">
+<div class="cap"><h2 id="boardName">O1-14 · V1.6</h2><span id="archive">Arşiv · 90 dk</span></div>
+<div class="pair">
+<div><small id="cpuTitle">CPU ort.</small><b id="cpu"></b><em> %</em></div>
+<div><small id="rssTitle">RSS tepe</small><b id="rss"></b><em> MiB</em></div>
+<div><small id="tempTitle">En sıcak</small><b id="temp"></b><em> °C</em></div>
+</div>
+<div id="sensor">Ayrı kart deneyi · Sabit IMU</div>
+</section>
+</div>
+<footer>
+<span>V2.1 temkinli profil<span class="extended">  ·  100 Hz kayıt  /  10 Hz gösterim</span></span>
+<div id="jumps">
+<button data-jump="good">Doğru öneri</button>
+<button data-jump="error">Hatalı öneri</button>
+<button data-jump="cal">Hafif hareket</button>
+</div>
+</footer>
+</main>
+<dialog id="method">
+<form method="dialog"><button title="Kapat" aria-label="Kapat"><span data-icon="close"></span></button></form>
+<h2>İDA ne zaman ölçüm önerebilir?</h2>
+<p>STABIL, son iki saniyenin hareketini kullanır. Her istekte yüz milisaniye arayla en çok dokuz aday incelenir. Modelin seçtiği an için bir blok hazırlık süresi ayrılır. Sonraki on örnekteki açısal hızın RMS değeri 1,50 °/s’yi aşmıyorsa ve ilk hedefe göre 900 ms sınırı korunuyorsa öneri doğru sayılır. Bir cihaz tetiklenmez.</p>
+<h3>Grafik ve ölçüm kararı</h3>
+<p>Turkuaz çizgi kapanmış IMU bloklarını gösterir. Mor çizgi, her blokta aynı üç modelin birleşiminden iki blok ileriye hesaplanan ham tahmindir. Son iki nokta henüz gözlenmemişse zamanları yaklaşık gösterilir. Bu çizim kararları değiştirmez. Karar kutusu V2.1’in seçtiği tahmini ve o hedefin ölçümünü gösterir. Bekleme, istekten seçime kadar geçen kayıt süresidir. Çekimser kaldığında son değerlendirilen adayın tahmini ve ölçümü gösterilir.</p>
+<h3>Öğrenme ve karşılaştırma</h3>
+<p>Hafif ve sert hareket için son 48 tamamlanmış istekte bulunan destek sayıları karar başlangıcında sabitlenir. Bir istek iki gruba da girebilir. Altı gözlemden sonra hareket ölçeği ve hata payı, en az on iki gözlemden sonra yararı gösterilmiş düzeltmeler kullanılabilir. Bellek kayıt başında temizlenir.</p>
+<p>Basit eşik, son 100 ms’deki RMS değeri 1,50 °/s’yi geçmeyen ilk adayda ölçüm önerir. Tabloda yalnızca son adayın hedefi de kapanmış istekler bulunur. Kısayollar gerçek karar örneklerine gider. Her kısayolda kamera teknenin o andaki göreli baş açısına göre ayarlanır. Altı kesit geliştirme kayıtlarından seçildi. Bu ekran bağımsız sınama veya canlı tekne seyri göstermez.</p>
+<h3>Kaynaklar</h3>
+<p>IMU’dan hesaplanan göreli duruş, temsili bir İDA’ya uygulanır. Tekneyi sürükleyerek döndürün, çift tıklayarak açıyı sıfırlayın. Deniz ve kıyı çizimi simülasyondur. Kart kutusu ayrı bir O1-14 deneyinin arşiv değerlerini veya bağlı kaynağın telemetrisini gösterir.</p>
+<p>DMIAN · H2OmniX 01–05, Matko Batoš ve Đula Nađ, Apache 2.0. DIMDA · DTU, Louédec ve diğerleri, <a href="https://doi.org/10.11583/DTU.35249317.v1">sürüm 1</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Dönüşümde jiroskop birimi °/s olarak alındı, ivme ve bağıl zaman kullanıldı. Blok ortalamaları, tahminler ve kararlar Bahriyazılım tarafından eklendi. Three.js · MIT.</p>
+</dialog>
+<script>@@SCRIPT@@</script>
+</body></html>

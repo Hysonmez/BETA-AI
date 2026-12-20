@@ -1,0 +1,2 @@
+group,key,ix,reachable,baseline_slot,old_slot,old_yes,old_ok,slot,yes,ok,truth,delay,lead_ms,source,mean,upper,closed,n_mild,n_rough,bias_mild,bias_rough,first,passive,ms
+outside,sense00,0,0,3,8,0,0,8,0,0,1.7445649739714857,0.800069094,109.98821199999999,v20,1.6280031204223633,2.069488048553467,0,0,0,0.0,0.0,4.2799607784500395,2.981051959762858,0.287

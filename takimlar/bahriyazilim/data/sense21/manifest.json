@@ -1,0 +1,27 @@
+{
+  "source": "ROAM@CRAS, Daniel Filipe Campos, INESC TEC, 2020",
+  "vessel": "SENSE",
+  "doi": "https://doi.org/10.25747/66gt-m481",
+  "url": "https://rdm.inesctec.pt/dataset/a5e032b6-dd33-4d06-a176-e97e9871fccf/resource/89088eb0-7733-4389-8993-c0ebbc6f6bc1/download/harbor0.bag",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "repository": "https://github.com/danielfbcampos/ROAM-CRAS",
+  "changes": "Extract only Xsens MTi-30 /imu/data. Convert gyro xyz rad/s to deg/s. Keep acceleration xyz in m/s². Relative nanoseconds at the end of each nonoverlapping two-reading average. No location, imagery or absolute time. Split at missing packets or abnormal intervals, discard runs under 300 pairs.",
+  "role": "held_out_one_short_trial",
+  "bytes_read": 500000000,
+  "file_bytes": 734479771,
+  "bytes_sha256": "14bf0a538e099efbb96d7ed002525eb9d6cd86d3ebdb2770f64bab07570ca5c4",
+  "raw_count": 1900,
+  "duration_s": 9.500879049,
+  "median_dt_ns": 5000114,
+  "breaks": 1,
+  "segments": [
+    {
+      "name": "sense00.npz",
+      "rows": 707,
+      "requests": 1,
+      "start": 0,
+      "stop": 1414,
+      "sha256": "ccca80caa7ec86db1242d27cc4e15a3d1ec2b2b4ffe7ec40da23b61d619938cc"
+    }
+  ]
+}

@@ -1,0 +1,218 @@
+{
+  "prior.base": {
+    "distinct": 0,
+    "distinct_wrong": 0,
+    "n": 8513,
+    "yes": 0,
+    "correct": 0,
+    "wrong": 0,
+    "late": 0
+  },
+  "prior.context": {
+    "distinct": 4,
+    "distinct_wrong": 2,
+    "n": 8513,
+    "yes": 36,
+    "correct": 18,
+    "wrong": 18,
+    "late": 0
+  },
+  "prior.fixed": {
+    "distinct": 4,
+    "distinct_wrong": 2,
+    "n": 8513,
+    "yes": 36,
+    "correct": 18,
+    "wrong": 18,
+    "late": 0
+  },
+  "prior.explore": {
+    "distinct": 106,
+    "distinct_wrong": 55,
+    "n": 8513,
+    "yes": 573,
+    "correct": 306,
+    "wrong": 267,
+    "late": 0
+  },
+  "seen.base": {
+    "distinct": 2108,
+    "distinct_wrong": 9,
+    "n": 9068,
+    "yes": 4326,
+    "correct": 4309,
+    "wrong": 17,
+    "late": 0
+  },
+  "seen.context": {
+    "distinct": 2403,
+    "distinct_wrong": 26,
+    "n": 9068,
+    "yes": 4998,
+    "correct": 4922,
+    "wrong": 76,
+    "late": 0
+  },
+  "seen.fixed": {
+    "distinct": 3678,
+    "distinct_wrong": 60,
+    "n": 9068,
+    "yes": 5831,
+    "correct": 5681,
+    "wrong": 150,
+    "late": 0
+  },
+  "seen.explore": {
+    "distinct": 5352,
+    "distinct_wrong": 321,
+    "n": 9068,
+    "yes": 7080,
+    "correct": 6448,
+    "wrong": 632,
+    "late": 0
+  },
+  "canoe.base": {
+    "distinct": 9543,
+    "distinct_wrong": 39,
+    "n": 51477,
+    "yes": 22017,
+    "correct": 21831,
+    "wrong": 186,
+    "late": 0
+  },
+  "canoe.context": {
+    "distinct": 10085,
+    "distinct_wrong": 91,
+    "n": 51477,
+    "yes": 24284,
+    "correct": 23873,
+    "wrong": 411,
+    "late": 0
+  },
+  "canoe.fixed": {
+    "distinct": 22353,
+    "distinct_wrong": 884,
+    "n": 51477,
+    "yes": 38852,
+    "correct": 36463,
+    "wrong": 2389,
+    "late": 0
+  },
+  "canoe.explore": {
+    "distinct": 35030,
+    "distinct_wrong": 4725,
+    "n": 51477,
+    "yes": 47488,
+    "correct": 38408,
+    "wrong": 9080,
+    "late": 0
+  },
+  "extra.base": {
+    "distinct": 1668,
+    "distinct_wrong": 10,
+    "n": 25784,
+    "yes": 8132,
+    "correct": 8061,
+    "wrong": 71,
+    "late": 0
+  },
+  "extra.context": {
+    "distinct": 1677,
+    "distinct_wrong": 12,
+    "n": 25784,
+    "yes": 8189,
+    "correct": 8100,
+    "wrong": 89,
+    "late": 0
+  },
+  "extra.fixed": {
+    "distinct": 9741,
+    "distinct_wrong": 453,
+    "n": 25784,
+    "yes": 18786,
+    "correct": 17293,
+    "wrong": 1493,
+    "late": 0
+  },
+  "extra.explore": {
+    "distinct": 17965,
+    "distinct_wrong": 2924,
+    "n": 25784,
+    "yes": 23531,
+    "correct": 17986,
+    "wrong": 5545,
+    "late": 0
+  },
+  "prior-imu2.base": {
+    "distinct": 0,
+    "distinct_wrong": 0,
+    "n": 8523,
+    "yes": 0,
+    "correct": 0,
+    "wrong": 0,
+    "late": 0
+  },
+  "prior-imu2.context": {
+    "distinct": 8,
+    "distinct_wrong": 3,
+    "n": 8523,
+    "yes": 64,
+    "correct": 37,
+    "wrong": 27,
+    "late": 0
+  },
+  "prior-imu2.fixed": {
+    "distinct": 8,
+    "distinct_wrong": 3,
+    "n": 8523,
+    "yes": 64,
+    "correct": 37,
+    "wrong": 27,
+    "late": 0
+  },
+  "prior-imu2.explore": {
+    "distinct": 115,
+    "distinct_wrong": 55,
+    "n": 8523,
+    "yes": 589,
+    "correct": 334,
+    "wrong": 255,
+    "late": 0
+  },
+  "prior-imu3.base": {
+    "distinct": 0,
+    "distinct_wrong": 0,
+    "n": 8514,
+    "yes": 0,
+    "correct": 0,
+    "wrong": 0,
+    "late": 0
+  },
+  "prior-imu3.context": {
+    "distinct": 5,
+    "distinct_wrong": 2,
+    "n": 8514,
+    "yes": 45,
+    "correct": 27,
+    "wrong": 18,
+    "late": 0
+  },
+  "prior-imu3.fixed": {
+    "distinct": 7,
+    "distinct_wrong": 4,
+    "n": 8514,
+    "yes": 63,
+    "correct": 27,
+    "wrong": 36,
+    "late": 0
+  },
+  "prior-imu3.explore": {
+    "distinct": 102,
+    "distinct_wrong": 52,
+    "n": 8514,
+    "yes": 560,
+    "correct": 322,
+    "wrong": 238,
+    "late": 0
+  }
+}

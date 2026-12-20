@@ -1,0 +1,285 @@
+{
+  "fit": {
+    "dm6-1": {
+      "samples": 20278,
+      "valid": 20058,
+      "rough": 16620,
+      "transitions": 126,
+      "kept": 4118,
+      "kept_transitions": 126,
+      "signal_hash": "d4c7d10a2a934920459a841e5ffe7811b23ff899827944121b72d0bb35596596"
+    },
+    "dm6-2": {
+      "samples": 20276,
+      "valid": 20057,
+      "rough": 16589,
+      "transitions": 141,
+      "kept": 4140,
+      "kept_transitions": 138,
+      "signal_hash": "f087e949ec8718f8b42ee6077b41f4c9552eea5e761c04719d0e60c00b159eb1"
+    },
+    "dm6-3": {
+      "samples": 20163,
+      "valid": 19944,
+      "rough": 16644,
+      "transitions": 131,
+      "kept": 4168,
+      "kept_transitions": 129,
+      "signal_hash": "69ae9db9cd3a5d380b8c474462b2487de090e6f3c379be37db53cc9eb2684091"
+    },
+    "dm7-1": {
+      "samples": 46671,
+      "valid": 46452,
+      "rough": 41044,
+      "transitions": 256,
+      "kept": 12169,
+      "kept_transitions": 250,
+      "signal_hash": "c86fbd541aca91d1fe1710adfdfb6e70e37ceef72e4aff14805afa045b06f20f"
+    },
+    "dm7-2": {
+      "samples": 46577,
+      "valid": 46358,
+      "rough": 40892,
+      "transitions": 340,
+      "kept": 12178,
+      "kept_transitions": 323,
+      "signal_hash": "31d6f0f45e039ce2a72e459b592bf727728eb35045fabcac885067d66eb7e57f"
+    },
+    "dm7-3": {
+      "samples": 46578,
+      "valid": 46359,
+      "rough": 41075,
+      "transitions": 273,
+      "kept": 12140,
+      "kept_transitions": 253,
+      "signal_hash": "95f0d0ba03d85491ea1dc11206aed4eeb8c530231bf8112a81afdd72ec6ede86"
+    },
+    "dm8-1": {
+      "samples": 36269,
+      "valid": 36050,
+      "rough": 13225,
+      "transitions": 385,
+      "kept": 8465,
+      "kept_transitions": 374,
+      "signal_hash": "018f7aeed3a8960180df115eaa25a4058317600e9827e2a9667fbd23698308da"
+    },
+    "dm8-2": {
+      "samples": 36267,
+      "valid": 36048,
+      "rough": 13192,
+      "transitions": 407,
+      "kept": 8402,
+      "kept_transitions": 393,
+      "signal_hash": "1aaea7cf2ceca729d1a09afffb14eb80a928fcfefce947ea4c5821f2ffe239f6"
+    },
+    "dm8-3": {
+      "samples": 36267,
+      "valid": 36048,
+      "rough": 13229,
+      "transitions": 372,
+      "kept": 8410,
+      "kept_transitions": 358,
+      "signal_hash": "ca12a17e7c23a4435592bedda44308859eea7d72662c868aec6ebdd1a44bd937"
+    },
+    "dm9-1": {
+      "samples": 36292,
+      "valid": 36073,
+      "rough": 31019,
+      "transitions": 954,
+      "kept": 17368,
+      "kept_transitions": 930,
+      "signal_hash": "9d011661100ae06203f4c7d00845bf617da9a4b066205cfba617879a98367d58"
+    },
+    "dm9-2": {
+      "samples": 36172,
+      "valid": 35953,
+      "rough": 31034,
+      "transitions": 1004,
+      "kept": 17506,
+      "kept_transitions": 978,
+      "signal_hash": "25c7dcbbae043db80b75b7ff4f27c4ae4055e971d3cc639a0acea0d6f5de390a"
+    },
+    "dm9-3": {
+      "samples": 36168,
+      "valid": 35949,
+      "rough": 31123,
+      "transitions": 916,
+      "kept": 17446,
+      "kept_transitions": 895,
+      "signal_hash": "8229831a5e13d9b57243b33d65a76f1c11a753415b4288754cae52dda0bfd5af"
+    },
+    "canoe20-16-07": {
+      "samples": 100010,
+      "valid": 99791,
+      "rough": 13053,
+      "transitions": 372,
+      "kept": 12633,
+      "kept_transitions": 349,
+      "signal_hash": "a0d1024237089ba59b4684ba321e362efe5cf5f8ce0dc51df77747f8d4fac4c1"
+    },
+    "canoe28-14-13": {
+      "samples": 84500,
+      "valid": 84281,
+      "rough": 9238,
+      "transitions": 184,
+      "kept": 8896,
+      "kept_transitions": 184,
+      "signal_hash": "881d98aac9c7d8460ddc2bf4c5090b00c77eef7b499f084ef6b8169380c3dbc5"
+    },
+    "canoe20-18-07": {
+      "samples": 100290,
+      "valid": 100071,
+      "rough": 0,
+      "transitions": 0,
+      "kept": 4471,
+      "kept_transitions": 0,
+      "signal_hash": "cd77dda01972cf7a54ee96251e0942f66e530d8ebb2393845afb679b171a9714"
+    }
+  },
+  "dev": {
+    "dm6-1": {
+      "samples": 2897,
+      "valid": 2678,
+      "rough": 2547,
+      "transitions": 6,
+      "kept": 644,
+      "kept_transitions": 6,
+      "signal_hash": "ba09ac912237252458c5b2a37836b243e760aed5063089420bde4c10bab10d43"
+    },
+    "dm7-1": {
+      "samples": 6667,
+      "valid": 6448,
+      "rough": 6266,
+      "transitions": 8,
+      "kept": 1319,
+      "kept_transitions": 6,
+      "signal_hash": "5faf6a80861c3f91b0fd367310357670d1092c37465326f81ed75bf442900b58"
+    },
+    "dm8-1": {
+      "samples": 5182,
+      "valid": 4963,
+      "rough": 4163,
+      "transitions": 62,
+      "kept": 1778,
+      "kept_transitions": 55,
+      "signal_hash": "82e354e33b1072034149f7c35b54f5ebdf0c3a8b4a87c848e0c5a3853285b4a9"
+    },
+    "dm9-1": {
+      "samples": 5184,
+      "valid": 4965,
+      "rough": 4423,
+      "transitions": 71,
+      "kept": 2282,
+      "kept_transitions": 70,
+      "signal_hash": "976ad749fece975b4c62575c423bd5d7d47c6d3fe10ff463edfb1fef9dfc50c4"
+    },
+    "mild10": {
+      "samples": 4266,
+      "valid": 4047,
+      "rough": 835,
+      "transitions": 0,
+      "kept": 450,
+      "kept_transitions": 0,
+      "signal_hash": "2e6d747104b9db7ccbc5e099e3dc27557c506256b38a5c46fa76f37fb6c50630"
+    },
+    "mild11": {
+      "samples": 3321,
+      "valid": 3102,
+      "rough": 585,
+      "transitions": 9,
+      "kept": 718,
+      "kept_transitions": 9,
+      "signal_hash": "4007dee1c09aeb2ced43b00e8395b94b226db33cd6bddba9f948188146e887a0"
+    },
+    "canoe21-11-31": {
+      "samples": 49930,
+      "valid": 49711,
+      "rough": 987,
+      "transitions": 0,
+      "kept": 2908,
+      "kept_transitions": 0,
+      "signal_hash": "461386453531fdc16afab6302deed3cc8ecc0930cbd6a73a70574e1c16130f77"
+    },
+    "canoe21-14-08": {
+      "samples": 49885,
+      "valid": 49666,
+      "rough": 0,
+      "transitions": 0,
+      "kept": 2205,
+      "kept_transitions": 0,
+      "signal_hash": "0ef181b98b41f5c79431caa34b392c3754b21f4cb4fb05160962751f57f906d6"
+    }
+  },
+  "runs": [
+    {
+      "seed": 2027,
+      "best_epoch": 2,
+      "dev_loss": [
+        0.3007304072380066,
+        0.29026782512664795,
+        0.3156971335411072,
+        0.3354984521865845,
+        0.3318774104118347,
+        0.36008667945861816,
+        0.3734705448150635,
+        0.38912683725357056,
+        0.38258227705955505,
+        0.3928462862968445,
+        0.43606317043304443,
+        0.4325580596923828,
+        0.40952467918395996,
+        0.45416080951690674,
+        0.44754156470298767,
+        0.46523022651672363,
+        0.4734978675842285,
+        0.476926326751709,
+        0.48123741149902344,
+        0.4878554344177246,
+        0.5055326819419861,
+        0.5105090141296387,
+        0.5093475580215454,
+        0.5152711272239685
+      ],
+      "parameters": 95279
+    },
+    {
+      "seed": 2051,
+      "best_epoch": 1,
+      "dev_loss": [
+        0.28251397609710693,
+        0.33186978101730347,
+        0.37038910388946533,
+        0.3492327928543091,
+        0.36169224977493286,
+        0.3945766091346741,
+        0.44448161125183105,
+        0.4220300316810608,
+        0.3997611403465271,
+        0.4827767014503479,
+        0.4630683958530426,
+        0.45342305302619934,
+        0.47278404235839844,
+        0.454770565032959,
+        0.46614357829093933,
+        0.49917295575141907,
+        0.49956461787223816,
+        0.508346676826477,
+        0.517031192779541,
+        0.5230539441108704,
+        0.5269314050674438,
+        0.5362399816513062,
+        0.5481899380683899,
+        0.5430264472961426
+      ],
+      "parameters": 95279
+    }
+  ],
+  "export_test": 540,
+  "max_abs": [
+    4.1961669921875e-05,
+    1.4603137969970703e-06,
+    8.344650268554688e-07,
+    8.493661880493164e-07
+  ],
+  "sha256": "0996cfa50687131326459dc0488281583ba478d404592402c6b2436f691de85c"
+}

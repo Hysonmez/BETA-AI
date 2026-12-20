@@ -1,0 +1,10 @@
+# V2.0 sınama planı
+
+Bu planın kilitlendiği sırada ilk modelin eski H2OmniX, CANOE, 85 km ve ana grup sonuçları görülmüştü. 173 isteği geliştirme ölçümü olarak raporluyoruz. Yeni DIMDA seyri kapalı. Girdi biçimini, zaman sırasını ve eski girdilerle birebir çakışmayı denetledik. Bu seyirde hiçbir model çalıştırılmadı.
+
+* DMIAN 06–09 ilk %70, önceden ayrılmış üç CANOE kesiti, varsa Pohang 00–02 ve ayrı gemi IMU kayıtları eğitime girer. Sonradan eklenen seyirler yalnız eğitimde kullanılır. Hiçbiri DIMDA kaydından alınmaz.
+* İki ağın en iyi eğitim turu yalnız geliştirme kaybıyla seçilir. İlk model ile genişletilmiş eğitimi aynı kalibrasyon kümesinde karşılaştırırız. Karışımın Brier hatası en düşük olan geçerli çalışma noktasını seçeriz. Eski 173 istekte kaç doğru çıktığı seçim ölçütü olamaz. Eşitlikte daha az kaynak kullanan ilk model kalır.
+* Son iki saniyedeki 20 bloğun ortanca dönme hızı en az 3 °/s ve son blok en çok 6 °/s ise yeni yol etkinleşebilir. İki uzman ve geçiş ağının ağırlıkları kalibrasyonda belirlenir. Aynı kesitte ilk öneri geri alınmaz. 1,50 °/s, dokuz aday, on hazırlık örneği, on hedef örneği ve 900 ms sınırı sabittir.
+* İlk denemede 500 zaman kaydırmasında yüksek yanlış öneri oranı görüldü. Bu nedenle yeni yol deneyseldir. Ayrıca yalnız daha güçlü uzlaşmayı kabul eden bir araştırma profili raporlanır. Her üç olasılık en az 0,50, ortalama puan en az 0,75 ve kalibrasyon üst sınırı en fazla 1,50 olmalıdır. Sonuçlara bakarak profiller arasında geçiş yapılmaz.
+* DIMDA, farklı bir teknenin tek seyridir. 400 Hz verisinde her dört ardışık okuma tek bir 100 Hz okumaya indirilir. Eksik grup atılır, eksik zaman aralığından geçilmez. Her kesintisiz parçadaki ilk 300 örnekten başlayarak her 500 örnekte bir istek açılır. Bütün uygun istekler raporlanır. Bu testten sonra aynı seyirle ayar yapılmaz.
+* Ölçütler doğru ve yanlış erken öneriler, uygun an içeren istekler, atlanan geçişler, eski ve yeni kararın farkı, öğrenilen ek ağ olmadan sonuç, saat sınırları ve yalnız pasif işaretle elde edilen hareket azalmasıdır. Tekne başına sonuçlar ayrıdır. Geriye dönük 500 kaydırma bağımsız gözlem sayılmaz.

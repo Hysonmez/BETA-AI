@@ -1,0 +1,7 @@
+group,method,n,agreed_opportunity,approval,marked,agreed,extra,unconfirmed,in_block,packet_match,mean_end_ms
+prior,first,173,18,,5,4,,1,1,1,198.7
+prior,gru,173,18,0,4,4,4,0,2,2,628.8
+prior,stop,173,18,0,10,9,9,1,4,2,659.1
+seen,first,182,141,,118,115,,3,63,62,199.9
+seen,gru,182,141,76,125,118,48,7,69,69,491.9
+seen,stop,182,141,86,128,123,40,5,69,69,405.8

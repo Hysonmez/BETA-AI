@@ -1,0 +1,80 @@
+{
+  "DMIAN-01": {
+    "group": "prior",
+    "n": 18,
+    "source": "8bebe5469f0a97ddc0e099ccb305aea17ba6341a608fc52546e08af63ad8124c",
+    "sha256": "8f7834f9566a3212fe89d1a390fe37c9ccf83b541dc408e8502dbbffe13a958b"
+  },
+  "DMIAN-02": {
+    "group": "prior",
+    "n": 49,
+    "source": "4eb698110f881a092b875bae0bf8f4c160127ae85cd3c128ddb87d5413580e90",
+    "sha256": "f62855fd5ef4e5c3c8ae108e74e7cb9e729c7745b0b07abc0a52a534076e6e58"
+  },
+  "DMIAN-03": {
+    "group": "prior",
+    "n": 28,
+    "source": "63db2c6a7c44f443160bdaecf006b765d2cb91a7044d6c747c6af0166981100a",
+    "sha256": "9f5f9233d5a8c7762c0693d402a4723b20c078df99c235cd4fc8ea21d37d9f2b"
+  },
+  "DMIAN-04": {
+    "group": "prior",
+    "n": 44,
+    "source": "fa74a0ae7bb78e23a289f3ef14317f68d2c304ec7890043217feb71961396f77",
+    "sha256": "5d691a5ef30c10384f184952881305f2c3d9f4573f0c0e58ecf271637fd1c00a"
+  },
+  "DMIAN-05": {
+    "group": "prior",
+    "n": 34,
+    "source": "8c2df3f43d2eb769140afcce70ac6ef4961ab85b1d9d93180eeb0b1ff75f7884",
+    "sha256": "b801bdde7db5ee7db1f350a0f7f499d5a389592e70ac3b441a107fa446630bf9"
+  },
+  "DMIAN-12": {
+    "group": "seen",
+    "n": 56,
+    "source": "7f1374e59c6bc87b628812f9a0621bb67aa7df6950fa3ca8916a14f81f589791",
+    "sha256": "22a8deb5e9f5805c00c25be6b9dbc44068e59321d8415f831d1088609a3cf6dc"
+  },
+  "DMIAN-13": {
+    "group": "seen",
+    "n": 126,
+    "source": "4936581e301f34e50bf98ed626883305270b6ae3397a73a3d32b5ba0e89f8a6d",
+    "sha256": "dbaaaedf48b7d58b6f11f5627c68467030ec7c69495f7d91b71da61f7c94a70f"
+  },
+  "20-16-07": {
+    "group": "canoe",
+    "n": 86,
+    "source": "155306c746a79fcd78f7f0edaa8f663a19a13707a3e71a58fad978138700a2ad",
+    "sha256": "06747e160ab14d8cebc9f09d8d3bb072206b81eef19b57e5a039ac64b64c93ca"
+  },
+  "21-11-31": {
+    "group": "canoe",
+    "n": 86,
+    "source": "3683123db2a35b527f4c851a0f5878b56d15f50c76a1db521119da2b79bf9f55",
+    "sha256": "34c88d53d0f2f03bf9dc0d58b8b67b774e2c045c514c472ea324eaff776b03cc"
+  },
+  "20-18-07": {
+    "group": "canoe",
+    "n": 429,
+    "source": "c401a7a1114f96887e94ff32b4860599728a07c1f675e7513bd81a8ec1d919dc",
+    "sha256": "6e7d3c6882c43171c6a1342666e35733a3531f5182fdc0befc320f4559c89b34"
+  },
+  "21-14-08": {
+    "group": "canoe",
+    "n": 431,
+    "source": "d2e639f57202ae894bee1fcdf6b74f5b009b258a89782a44283d6040f0285086",
+    "sha256": "da00a1cc38026eede098da9edd6fe74495a5ac09dcb2581832b2f1e67335e523"
+  },
+  "fast-20-18-07": {
+    "group": "extra",
+    "n": 258,
+    "source": "5e6a1a15db8da23773a8b7fe84559821452a0d2570bb4cd19468af4f120ef6b3",
+    "sha256": "b264c559372f750bb96f6c3db337c79bbedf1c21875b2ae7dd65a5488030d706"
+  },
+  "fast-21-14-08": {
+    "group": "extra",
+    "n": 258,
+    "source": "e93d64d8ace9698cc9d18d87bd8b0c44f197b1f04db2200e9d1d5ade6863a75d",
+    "sha256": "21401fd7d430fa967de2c626f95d2768e3a89169ed672546d53dd8328737b65d"
+  }
+}

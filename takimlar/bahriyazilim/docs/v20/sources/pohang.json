@@ -1,0 +1,59 @@
+{
+  "pohang00.npz": {
+    "samples": 221839,
+    "duration_s": 2218.336444855,
+    "average_hz": 100.00196341475167,
+    "dt_ms_q01_q50_q99_max": [
+      3.263712,
+      3.339053,
+      63.32865457,
+      66.830635
+    ],
+    "blocks": 22183,
+    "dropped_tail_for_statistics": 9,
+    "down_crossings_2_blocks": 1413,
+    "abrupt_2_blocks": 125,
+    "before_reserved_s_min": 1205931,
+    "source_sha256": "db8158e0398748e604706e7aa330506f9c5c7eae730ddd3d1b48d6251afe98db",
+    "source_name": "pohang00-nav.zip",
+    "source_url": "https://pohang-canal-dataset.s3.amazonaws.com/pohang00/navigation.zip"
+  },
+  "pohang01.npz": {
+    "samples": 268540,
+    "duration_s": 2685.316454887,
+    "average_hz": 100.00273878755951,
+    "dt_ms_q01_q50_q99_max": [
+      3.25608238,
+      3.338576,
+      66.62216656,
+      66.827059
+    ],
+    "blocks": 26854,
+    "dropped_tail_for_statistics": 0,
+    "down_crossings_2_blocks": 432,
+    "abrupt_2_blocks": 66,
+    "before_reserved_s_min": 1192847,
+    "source_sha256": "ab0d2a49d3152916a87c2ca49a501098461d46821751b35cb197bea962ce1c10",
+    "source_name": "pohang01-nav.zip",
+    "source_url": "https://pohang-canal-dataset.s3.amazonaws.com/pohang01/navigation.zip"
+  },
+  "pohang02.npz": {
+    "samples": 228402,
+    "duration_s": 2283.956486225,
+    "average_hz": 100.00234302953331,
+    "dt_ms_q01_q50_q99_max": [
+      3.263712,
+      3.338814,
+      63.319444,
+      67.052603
+    ],
+    "blocks": 22840,
+    "dropped_tail_for_statistics": 2,
+    "down_crossings_2_blocks": 763,
+    "abrupt_2_blocks": 30,
+    "before_reserved_s_min": 1124079,
+    "source_sha256": "463cb6c96eac3649a379a7c189ae05ec64be9ec665e6352665181c8ada8196a4",
+    "source_name": "pohang02-nav.zip",
+    "source_url": "https://pohang-canal-dataset.s3.amazonaws.com/pohang02/navigation.zip"
+  }
+}

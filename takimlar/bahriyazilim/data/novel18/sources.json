@@ -1,0 +1,45 @@
+[
+  {
+    "group": "novel",
+    "key": "valkyrie",
+    "doi": "10.5281/zenodo.14174138",
+    "title": "STREAM - Sub-THz Radar sensing of the Environment for future Autonomous Marine platforms: Multi-Perspective Sensing - Maritime Environment - Side-looking Perspective",
+    "author": "Pirkani, Anum",
+    "license": "CC BY 4.0",
+    "record": "https://zenodo.org/api/records/14174138",
+    "url": "https://zenodo.org/api/records/14174138/files/PC4_Forward_RLG.zip/content",
+    "sha256": "84e17ed67860761686a7047ef968a08fd0602308086a5b2dbd7b8492dd40dbcc",
+    "bytes": 45526922,
+    "published_checksum": "md5:63ba42710be4f9069704b2851d26beb1",
+    "sensor": "PC4 roof Xsens 680G",
+    "raw_unit": "rad/s",
+    "unit": "deg/s",
+    "clock_hz": 10000,
+    "clocks_matched": 215763,
+    "npz_sha256": "4917e1ebe6cd73796c65daa674e0940eabf08f1e854caba8226cf593bc2b2fab",
+    "rows": 215763,
+    "duration_s": 5530.8098,
+    "complete_bins": 55308,
+    "n": 1106,
+    "excluded": 0,
+    "clock_steps_100us": {
+      "200": 11637,
+      "201": 12,
+      "250": 164823,
+      "251": 297,
+      "300": 38904,
+      "301": 89
+    },
+    "packet_steps": {
+      "4": 11649,
+      "5": 165120,
+      "6": 38993
+    },
+    "samples_per_bin": {
+      "3": 5604,
+      "4": 49570,
+      "5": 134
+    },
+    "clipped_rows": 0
+  }
+]

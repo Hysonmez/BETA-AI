@@ -1,0 +1,35 @@
+{
+  "doi": "10.5281/zenodo.18390431",
+  "record": "https://zenodo.org/api/records/18390431",
+  "title": "Experimental Dataset for Low-Cost Geomagnetic-Aided Inertial Navigation: 85 km Surface Vessel Trial with MEMS IMU, Fluxgate Magnetometer, and Odometry",
+  "publication_date": "2026-01-27",
+  "credit": "E. Shami and M. Namvar (as requested in Readme.txt)",
+  "access": "open",
+  "license": "cc-by-4.0",
+  "terms": "https://creativecommons.org/licenses/by/4.0/",
+  "files": {
+    "Gyro.txt": {
+      "bytes": 19103700,
+      "sha256": "a83c7a6282f605ef1f872b9af517812f77a429c341d2c5720501f5f08e9d7302",
+      "zenodo_checksum": "md5:a3449a1febf021818f74a7a436cab2cd",
+      "url": "https://zenodo.org/api/records/18390431/files/Gyro.txt/content"
+    },
+    "Readme.txt": {
+      "bytes": 4740,
+      "sha256": "c4d16a9ec09d51e459bef6481719bc441f5fa33003a58a1e29711490421dc175",
+      "zenodo_checksum": "md5:258605965c8f9406c1bff755d268e96b",
+      "url": "https://zenodo.org/api/records/18390431/files/Readme.txt/content"
+    }
+  },
+  "source_rows": 382074,
+  "nominal_hz": 40,
+  "timing": "nominal, no timestamp column",
+  "input_units": "rad/s",
+  "output_units": "deg/s",
+  "samples_per_block": 4,
+  "rows_per_window": 124,
+  "stride_rows": 200,
+  "windows": 1910,
+  "file": "extra16-zenodo18390431.npz",
+  "sha256": "611d101043ccd4b09c10e4781c2296a861641559cac773b93553b3abeb8e9ade"
+}

@@ -1,0 +1,91 @@
+[
+  {
+    "tag": "v14-gru",
+    "rows": 5249,
+    "decision_differences": [],
+    "max_mu_error_on_matching": 0.0,
+    "matched_subset_vs_full_stream": {
+      "rows": 4979,
+      "slot_changes": 0,
+      "approval_changes": 19
+    },
+    "sha256": "1668ba06df849ff52140d6b62eb4da1f9938ab78c4ae6f5275a17b8df37c91d3"
+  },
+  {
+    "tag": "v14-recal",
+    "rows": 5249,
+    "decision_differences": [],
+    "max_mu_error_on_matching": 0.0,
+    "sha256": "138953ee396a49e49f997e849162f648fbf616d5d7ccfda8cc0aa1788448d9ba"
+  },
+  {
+    "tag": "trend",
+    "rows": 5249,
+    "decision_differences": [],
+    "max_mu_error_on_matching": 0.0,
+    "sha256": "301627585c426e7be230e59033fa8fa1b8083407e5a125dedc3d554d6136affe"
+  },
+  {
+    "tag": "gru96-2s",
+    "rows": 5249,
+    "decision_differences": [],
+    "max_mu_error_on_matching": 0.0,
+    "sha256": "74aa7b14cae8ae71bf3df65d88802d5a14bb0153e53c70f82cc6e8041dcf83db"
+  },
+  {
+    "tag": "cnn2-2s",
+    "rows": 5249,
+    "decision_differences": [],
+    "max_mu_error_on_matching": 0.0,
+    "sha256": "51cdf6a7edd64eb93a2274cfb44264f1adc030450db3677cae46dd0e0b0259dc"
+  },
+  {
+    "tag": "cnn4-2s",
+    "rows": 5249,
+    "decision_differences": [],
+    "max_mu_error_on_matching": 0.0,
+    "sha256": "5813724b156e1236aaa320f0eb004267a9b8c71ed0503fe9eed9b2a117ff5109"
+  },
+  {
+    "tag": "gru96-4s",
+    "rows": 5249,
+    "decision_differences": [],
+    "max_mu_error_on_matching": 0.0,
+    "sha256": "2126950091b62c5760c3b1c49d06e55f16d825edf0de2b722bd531ae9922625f"
+  },
+  {
+    "tag": "cnn2-4s",
+    "rows": 5249,
+    "decision_differences": [],
+    "max_mu_error_on_matching": 0.0,
+    "sha256": "004d2775e6613ef2421d9eef44cede54dda8244142c66e7cd9bfa650c27ad5df"
+  },
+  {
+    "tag": "cnn4-4s",
+    "rows": 5249,
+    "decision_differences": [],
+    "max_mu_error_on_matching": 0.0,
+    "sha256": "5294f11c5836f3b3dc2fd1ba12f43ee2673ce185796f85879cfa0219978fb12f"
+  },
+  {
+    "tag": "gru96-8s",
+    "rows": 5249,
+    "decision_differences": [],
+    "max_mu_error_on_matching": 0.0,
+    "sha256": "733ca6b1a03600d6d16500e79a83bda97753dcec6ec8b63429203a373ff9c008"
+  },
+  {
+    "tag": "cnn2-8s",
+    "rows": 5249,
+    "decision_differences": [],
+    "max_mu_error_on_matching": 0.0,
+    "sha256": "6045795faa1cf7ea9361ec10848e77c0cd25b9fd10e621d525920b8e8b8c5e61"
+  },
+  {
+    "tag": "cnn4-8s",
+    "rows": 5249,
+    "decision_differences": [],
+    "max_mu_error_on_matching": 0.0,
+    "sha256": "fb06948cc3ce8acd38f7a66c1fe150d477748d3f22a413f9866774b9895615f0"
+  }
+]

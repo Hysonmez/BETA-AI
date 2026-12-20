@@ -1,0 +1,399 @@
+{
+  "names": [
+    "dm6-1",
+    "dm7-1",
+    "dm8-1",
+    "dm9-1",
+    "mild10",
+    "mild11",
+    "canoe21-11-31",
+    "canoe21-14-08"
+  ],
+  "calibration_rows": 14473,
+  "near": 199,
+  "pool": {
+    "weights": [
+      0.2,
+      0.6,
+      0.2
+    ],
+    "pad": 0.09770827303814622,
+    "cutoff": 0.61
+  },
+  "brier": {
+    "transition": 0.030421560849431935,
+    "hf": 0.026305561601412227,
+    "six": 0.028978898392850533,
+    "mix": 0.0262183499227332
+  },
+  "grid": [
+    {
+      "pc": 50,
+      "n": 128,
+      "bad": 14,
+      "blocks": 14,
+      "wrong": 3,
+      "ok": false
+    },
+    {
+      "pc": 51,
+      "n": 128,
+      "bad": 14,
+      "blocks": 14,
+      "wrong": 3,
+      "ok": false
+    },
+    {
+      "pc": 52,
+      "n": 128,
+      "bad": 14,
+      "blocks": 14,
+      "wrong": 3,
+      "ok": false
+    },
+    {
+      "pc": 53,
+      "n": 127,
+      "bad": 13,
+      "blocks": 14,
+      "wrong": 3,
+      "ok": false
+    },
+    {
+      "pc": 54,
+      "n": 126,
+      "bad": 12,
+      "blocks": 13,
+      "wrong": 2,
+      "ok": false
+    },
+    {
+      "pc": 55,
+      "n": 124,
+      "bad": 10,
+      "blocks": 13,
+      "wrong": 2,
+      "ok": false
+    },
+    {
+      "pc": 56,
+      "n": 123,
+      "bad": 10,
+      "blocks": 13,
+      "wrong": 2,
+      "ok": false
+    },
+    {
+      "pc": 57,
+      "n": 120,
+      "bad": 9,
+      "blocks": 12,
+      "wrong": 2,
+      "ok": false
+    },
+    {
+      "pc": 58,
+      "n": 118,
+      "bad": 8,
+      "blocks": 12,
+      "wrong": 2,
+      "ok": false
+    },
+    {
+      "pc": 59,
+      "n": 117,
+      "bad": 8,
+      "blocks": 12,
+      "wrong": 2,
+      "ok": false
+    },
+    {
+      "pc": 60,
+      "n": 115,
+      "bad": 8,
+      "blocks": 12,
+      "wrong": 2,
+      "ok": false
+    },
+    {
+      "pc": 61,
+      "n": 110,
+      "bad": 4,
+      "blocks": 11,
+      "wrong": 1,
+      "ok": true
+    },
+    {
+      "pc": 62,
+      "n": 104,
+      "bad": 4,
+      "blocks": 11,
+      "wrong": 1,
+      "ok": true
+    },
+    {
+      "pc": 63,
+      "n": 93,
+      "bad": 1,
+      "blocks": 9,
+      "wrong": 0,
+      "ok": true
+    },
+    {
+      "pc": 64,
+      "n": 88,
+      "bad": 1,
+      "blocks": 9,
+      "wrong": 0,
+      "ok": true
+    },
+    {
+      "pc": 65,
+      "n": 81,
+      "bad": 1,
+      "blocks": 8,
+      "wrong": 0,
+      "ok": true
+    },
+    {
+      "pc": 66,
+      "n": 76,
+      "bad": 0,
+      "blocks": 8,
+      "wrong": 0,
+      "ok": true
+    },
+    {
+      "pc": 67,
+      "n": 73,
+      "bad": 0,
+      "blocks": 8,
+      "wrong": 0,
+      "ok": true
+    },
+    {
+      "pc": 68,
+      "n": 68,
+      "bad": 0,
+      "blocks": 8,
+      "wrong": 0,
+      "ok": true
+    },
+    {
+      "pc": 69,
+      "n": 56,
+      "bad": 0,
+      "blocks": 7,
+      "wrong": 0,
+      "ok": false
+    },
+    {
+      "pc": 70,
+      "n": 49,
+      "bad": 0,
+      "blocks": 7,
+      "wrong": 0,
+      "ok": false
+    },
+    {
+      "pc": 71,
+      "n": 47,
+      "bad": 0,
+      "blocks": 7,
+      "wrong": 0,
+      "ok": false
+    },
+    {
+      "pc": 72,
+      "n": 45,
+      "bad": 0,
+      "blocks": 7,
+      "wrong": 0,
+      "ok": false
+    },
+    {
+      "pc": 73,
+      "n": 44,
+      "bad": 0,
+      "blocks": 7,
+      "wrong": 0,
+      "ok": false
+    },
+    {
+      "pc": 74,
+      "n": 37,
+      "bad": 0,
+      "blocks": 6,
+      "wrong": 0,
+      "ok": false
+    },
+    {
+      "pc": 75,
+      "n": 32,
+      "bad": 0,
+      "blocks": 6,
+      "wrong": 0,
+      "ok": false
+    },
+    {
+      "pc": 76,
+      "n": 29,
+      "bad": 0,
+      "blocks": 6,
+      "wrong": 0,
+      "ok": false
+    },
+    {
+      "pc": 77,
+      "n": 22,
+      "bad": 0,
+      "blocks": 5,
+      "wrong": 0,
+      "ok": false
+    },
+    {
+      "pc": 78,
+      "n": 18,
+      "bad": 0,
+      "blocks": 5,
+      "wrong": 0,
+      "ok": false
+    },
+    {
+      "pc": 79,
+      "n": 16,
+      "bad": 0,
+      "blocks": 5,
+      "wrong": 0,
+      "ok": false
+    },
+    {
+      "pc": 80,
+      "n": 14,
+      "bad": 0,
+      "blocks": 5,
+      "wrong": 0,
+      "ok": false
+    },
+    {
+      "pc": 81,
+      "n": 11,
+      "bad": 0,
+      "blocks": 4,
+      "wrong": 0,
+      "ok": false
+    },
+    {
+      "pc": 82,
+      "n": 9,
+      "bad": 0,
+      "blocks": 4,
+      "wrong": 0,
+      "ok": false
+    },
+    {
+      "pc": 83,
+      "n": 8,
+      "bad": 0,
+      "blocks": 3,
+      "wrong": 0,
+      "ok": false
+    },
+    {
+      "pc": 84,
+      "n": 4,
+      "bad": 0,
+      "blocks": 2,
+      "wrong": 0,
+      "ok": false
+    },
+    {
+      "pc": 85,
+      "n": 4,
+      "bad": 0,
+      "blocks": 2,
+      "wrong": 0,
+      "ok": false
+    },
+    {
+      "pc": 86,
+      "n": 3,
+      "bad": 0,
+      "blocks": 2,
+      "wrong": 0,
+      "ok": false
+    },
+    {
+      "pc": 87,
+      "n": 2,
+      "bad": 0,
+      "blocks": 1,
+      "wrong": 0,
+      "ok": false
+    },
+    {
+      "pc": 88,
+      "n": 2,
+      "bad": 0,
+      "blocks": 1,
+      "wrong": 0,
+      "ok": false
+    },
+    {
+      "pc": 89,
+      "n": 2,
+      "bad": 0,
+      "blocks": 1,
+      "wrong": 0,
+      "ok": false
+    },
+    {
+      "pc": 90,
+      "n": 1,
+      "bad": 0,
+      "blocks": 1,
+      "wrong": 0,
+      "ok": false
+    },
+    {
+      "pc": 91,
+      "n": 1,
+      "bad": 0,
+      "blocks": 1,
+      "wrong": 0,
+      "ok": false
+    },
+    {
+      "pc": 92,
+      "n": 0,
+      "bad": 0,
+      "blocks": 0,
+      "wrong": 0,
+      "ok": false
+    },
+    {
+      "pc": 93,
+      "n": 0,
+      "bad": 0,
+      "blocks": 0,
+      "wrong": 0,
+      "ok": false
+    },
+    {
+      "pc": 94,
+      "n": 0,
+      "bad": 0,
+      "blocks": 0,
+      "wrong": 0,
+      "ok": false
+    },
+    {
+      "pc": 95,
+      "n": 0,
+      "bad": 0,
+      "blocks": 0,
+      "wrong": 0,
+      "ok": false
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+# DVL kontrol planı · V1.6
+
+20 Aralık 2026 · Sonuçlar üretilmeden belirlenen yerel protokol. V1.3’ün sonucu zaten biliniyor.
+
+- Amaç, hız ölçerin tamamlanmış 900 ms’lik arşivinden bir paket seçmek. Ana erken ölçüm önerisi ve kart çıkarım süresi bu deneyin dışında.
+- V1.3’teki 01–11 geliştirme seyirlerinin 629 penceresi. 12–13 kullanılmayacak. Başlangıçlar eğitimde saniyede bir, değerlendirmede beş saniyede bir. Aynı seyir ve aynı pencere bütün iç ve dış kullanımlarda aynı etiket sırasını koruyacak. Bir paketten oluşan pencereler puana dahil, eğitime kapalı.
+- Bir gerçek tekrar, 20 karıştırma. PCG64 çekirdeği (1601, tekrar, seyir), tekrarlar 1–20. Her pencere içindeki yatay hız hata etiketlerinin yerleri bağımsız karışacak. Girdi sırası, pencere başına paket sayısı, yöntemler, tohumlar ve eğitim ayarları değişmeyecek.
+- Her tekrarda bütün modeller yeniden eğitilecek. 11 dış eğitimde 10 seyir, 55 çifte ait iç eğitimde 9 seyir, her eğitim için aynı beş tohum. İç katmanda bir çiftin iki yönü aynı ağı paylaşabilir. Ölçek yalnız eğitilen seyirlerden. Eşik seçiminde ilgili dış seyir kesinlikle görülmeyecek. Eşikler ve sıralama V1.3 kurallarını koruyacak.
+- Ana istatistik, iç eşikle seçilen yöntem ile en düşük yatay hız kuralı arasındaki, pencere başına ortalama hataların oranından hesaplanan yüzde iyileşme. Karıştırmalarda iç doğrulama, dış puan ve iki yöntemin karşılaştırması da karıştırılmış etiketlerde yapılacak. İkincil olarak aynı tahminler ve aynı eşikler gerçek dış etiketlerle puanlanacak. Eşiksiz ağ da gösterilecek.
+- Gerçek değere eşit veya ondan büyük karıştırma kazancı sayısı b ise karşılaştırma (b+1)/21. Bu ölçü, etiketlerin pencere içinde değiştirilebilirliği varsayımına bağlı. Ardışık örneklerin bağımlılığı ve geliştirme sırasında görülen seyirler, sonuçları keşif amaçlı kılıyor.
+- Saat duyarlılığı için referans zamanı −200, −100, −50, −25, 0, +25, +50, +100 ve +200 ms kaydırılacak. Ortak geçerli pencerelerde paket seçimleri sabit tutulacak. Yön ve birincil sıfır kayması değişmeyecek. Eğitim seyirlerinin 06–09 bölümünde tüm paketler için en küçük ortalama hatayı veren ofset ayrıca raporlanacak. Bu yalnız bir duyarlılık kontrolü, kesin saat kalibrasyonu sağlamaz.

@@ -1,0 +1,30 @@
+{
+  "schedule": "joint",
+  "source": "O1-14 stationary log, accelerated replay",
+  "source_sha": "b0af6702725b6eb8eea88e54ea109bf63e1fd36d11217bcffc72df8066a89f91",
+  "seconds": 90.53790894400001,
+  "counts": {
+    "blocks": 53979,
+    "requests": 1080,
+    "settled": 1075,
+    "accepted": 1080,
+    "selected": 1074,
+    "recommended": 1074,
+    "delivered": 1074,
+    "verified": 1074,
+    "wrong": 0,
+    "aborted": 3,
+    "missed_ticks": 6,
+    "lost_target": 0,
+    "unfinished": 3
+  },
+  "models": {
+    "v17": 987,
+    "v14cap8": 90
+  },
+  "step_ms": {
+    "median": 5.0598405,
+    "p95": 17.306123749999998,
+    "max": 23.711945
+  }
+}

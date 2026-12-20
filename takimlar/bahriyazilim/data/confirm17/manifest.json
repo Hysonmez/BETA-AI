@@ -1,0 +1,68 @@
+[
+  {
+    "key": "DMIAN-01",
+    "group": "prior",
+    "n": 18,
+    "sha256": "5a69f4b329f4f13f8d395fdbd18e052f2734891778e2f53e78876f87c68b9c9a"
+  },
+  {
+    "key": "DMIAN-02",
+    "group": "prior",
+    "n": 49,
+    "sha256": "a6a57c244630f9c8739050cfd6c7d0a63c35dfc100184e1c25dc3bdd11416133"
+  },
+  {
+    "key": "DMIAN-03",
+    "group": "prior",
+    "n": 28,
+    "sha256": "d19ae18771c1ebb34ea973bab0c7556524fd6993ec2f0de1d3fbbd62d61458cc"
+  },
+  {
+    "key": "DMIAN-04",
+    "group": "prior",
+    "n": 44,
+    "sha256": "7fb63483d3337f3cdd908a7ec817e86792214cfa47141251f33f3d7878525a36"
+  },
+  {
+    "key": "DMIAN-05",
+    "group": "prior",
+    "n": 34,
+    "sha256": "1fbbe26f5975208e7d34675374d81f372e5fa36a4cefa84e2a3ea992aaa907d8"
+  },
+  {
+    "key": "DMIAN-12",
+    "group": "seen",
+    "n": 56,
+    "sha256": "54c46ef5242ad4b70a794ae6377682d62552c5384e88b933038d6de634a15422"
+  },
+  {
+    "key": "DMIAN-13",
+    "group": "seen",
+    "n": 126,
+    "sha256": "9d750ac74783566593e06f36d2e251e697774b41048e852817497a00a067a492"
+  },
+  {
+    "key": "20-16-07",
+    "group": "canoe",
+    "n": 86,
+    "sha256": "98a9a36391c877e89a7e837d003685bd94fd1e6e7498b46a610d3c63ef493c8d"
+  },
+  {
+    "key": "21-11-31",
+    "group": "canoe",
+    "n": 86,
+    "sha256": "c0e068e71c5f18372eb192da13355a75943c9111f09c8f3ba2de719d78531e02"
+  },
+  {
+    "key": "20-18-07",
+    "group": "canoe",
+    "n": 429,
+    "sha256": "f52f531c765ddd8248d4560d1cb6b479586441eab0f359075cfdc309ea0837c9"
+  },
+  {
+    "key": "21-14-08",
+    "group": "canoe",
+    "n": 431,
+    "sha256": "5fdbbbaa04b0e7428b7fdec880af2d3835e54bbfc6e732862ac9cc44652fa857"
+  }
+]

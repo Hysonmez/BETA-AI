@@ -1,0 +1,146 @@
+{
+  "a": {
+    "start": 1797732709.8533125,
+    "runner": "e3fbc4b5099b9750613bcea2a115a30c53b665dcb4a1348572ea0f1a02d42a65",
+    "order": "a",
+    "numpy": "1.26.4",
+    "columns": [
+      "slot",
+      "approved",
+      "first",
+      "selected",
+      "delay",
+      "estimate",
+      "upper",
+      "probability"
+    ],
+    "trace": [
+      "elapsed_ns",
+      "cpu_ns",
+      "ti_ns",
+      "guard_ns",
+      "cpu_used",
+      "trigger"
+    ],
+    "mark": [
+      "clipped_first",
+      "gap",
+      "abs_max",
+      "logit0"
+    ],
+    "first": {
+      "legacy": "c18f28ef7b74c2d6a9820e7f51b4ad34139f5c669680b497b5c8671807665322",
+      "prior": "85ea3ae5ad7c9657a3eb5a5e2ce6b2a10826304be6e2994adf7f635309bba24c",
+      "holdout": "0f1e195d60fe98702a6c60450aaa4076233b771b9fa656598892b109fc42e3f4",
+      "external": "118cfdd45a2039e4424718536162a4d1b995c4a9fc852f65c98e1e83effe6ce3"
+    },
+    "groups": {
+      "legacy": 3286,
+      "prior": 173,
+      "holdout": 1032,
+      "external": 1910
+    },
+    "sources": {
+      "src.model14": "626b0f67e804bf59f83e03dacfc750b05a886bebc962a35f29ee08183f056304",
+      "src.policy14": "06ed148b31a2a1bf2f2969388d78fc760591d88f812e1195d0f4bc3c4a40fa41",
+      "training.eval14": "6ffb0a2c33adebba0593867330e7ca93be2f315d4a881502d0be02f717837742",
+      "training.extra16": "14c2fc0a3260870de6481b359dca228a60355e2d1c6188eaa1720097766e865d",
+      "training.cuts16": "dbe1355e32b456ad679dc3ac37c2281a1abc8862f8cf03847001c870f724ff82"
+    },
+    "cpu": {
+      "runtime": "1.15.0",
+      "engine": "cpu",
+      "model": "2da2a20084f6e6dce7ef48e3cbe70ae9c1de619002a7e77d667ea91c9ccf2856",
+      "threads": 1,
+      "machine": "aarch64",
+      "batch": 1,
+      "startup_ms": 20.398381
+    },
+    "ti": {
+      "runtime": "1.15.0",
+      "engine": "tidl16",
+      "model": "cf30a18f2c856e6bd3705441b887df1a3704084937935ee00ad605daca632f37",
+      "threads": 1,
+      "machine": "aarch64",
+      "batch": 1,
+      "artifacts": {
+        "subgraph_0_tidl_io_1.bin": "50a1ef109ad64144ae2e125ded270944f6ae3ecc1d2cb19989bc37e59ce877a7",
+        "subgraph_0_tidl_net.bin": "0ae6b54b141932e1b6a3b9493cc9aca8e54b023633205eed09f025f023dc4251"
+      },
+      "startup_ms": 99.4726
+    },
+    "end": 1797733197.6038141
+  },
+  "b": {
+    "start": 1797733200.5050683,
+    "runner": "e3fbc4b5099b9750613bcea2a115a30c53b665dcb4a1348572ea0f1a02d42a65",
+    "order": "b",
+    "numpy": "1.26.4",
+    "columns": [
+      "slot",
+      "approved",
+      "first",
+      "selected",
+      "delay",
+      "estimate",
+      "upper",
+      "probability"
+    ],
+    "trace": [
+      "elapsed_ns",
+      "cpu_ns",
+      "ti_ns",
+      "guard_ns",
+      "cpu_used",
+      "trigger"
+    ],
+    "mark": [
+      "clipped_first",
+      "gap",
+      "abs_max",
+      "logit0"
+    ],
+    "first": {
+      "external": "118cfdd45a2039e4424718536162a4d1b995c4a9fc852f65c98e1e83effe6ce3",
+      "holdout": "0f1e195d60fe98702a6c60450aaa4076233b771b9fa656598892b109fc42e3f4",
+      "prior": "85ea3ae5ad7c9657a3eb5a5e2ce6b2a10826304be6e2994adf7f635309bba24c",
+      "legacy": "c18f28ef7b74c2d6a9820e7f51b4ad34139f5c669680b497b5c8671807665322"
+    },
+    "groups": {
+      "legacy": 3286,
+      "prior": 173,
+      "holdout": 1032,
+      "external": 1910
+    },
+    "sources": {
+      "src.model14": "626b0f67e804bf59f83e03dacfc750b05a886bebc962a35f29ee08183f056304",
+      "src.policy14": "06ed148b31a2a1bf2f2969388d78fc760591d88f812e1195d0f4bc3c4a40fa41",
+      "training.eval14": "6ffb0a2c33adebba0593867330e7ca93be2f315d4a881502d0be02f717837742",
+      "training.extra16": "14c2fc0a3260870de6481b359dca228a60355e2d1c6188eaa1720097766e865d",
+      "training.cuts16": "dbe1355e32b456ad679dc3ac37c2281a1abc8862f8cf03847001c870f724ff82"
+    },
+    "cpu": {
+      "runtime": "1.15.0",
+      "engine": "cpu",
+      "model": "2da2a20084f6e6dce7ef48e3cbe70ae9c1de619002a7e77d667ea91c9ccf2856",
+      "threads": 1,
+      "machine": "aarch64",
+      "batch": 1,
+      "startup_ms": 18.93441
+    },
+    "ti": {
+      "runtime": "1.15.0",
+      "engine": "tidl16",
+      "model": "cf30a18f2c856e6bd3705441b887df1a3704084937935ee00ad605daca632f37",
+      "threads": 1,
+      "machine": "aarch64",
+      "batch": 1,
+      "artifacts": {
+        "subgraph_0_tidl_io_1.bin": "50a1ef109ad64144ae2e125ded270944f6ae3ecc1d2cb19989bc37e59ce877a7",
+        "subgraph_0_tidl_net.bin": "0ae6b54b141932e1b6a3b9493cc9aca8e54b023633205eed09f025f023dc4251"
+      },
+      "startup_ms": 80.277599
+    },
+    "end": 1797733663.311848
+  }
+}

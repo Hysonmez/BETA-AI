@@ -1,0 +1,8 @@
+{
+  "sha256": "2b1d2edeecaf4ad85e8521a5b9abe654e9ed50c0199132278d616cb20f6482e6",
+  "source_sha256": "e7ced4ffe92380c877cabb29d7cefeb4daf0cacdb9660964b2f0d9e24c3e3575",
+  "opset": 13,
+  "ir": 7,
+  "dtype": "double",
+  "nodes": 210
+}

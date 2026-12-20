@@ -1,0 +1,290 @@
+{
+  "inputs": {
+    "voyages.csv": "7956a4e7755b79ec6fea9c571649733ae5cb6ee138b286c48211070ae26be9f7",
+    "board/trace.npz": "3b8a04f26253a7c12069860582c508c9fac078e73701e7c9bb3a7fc22e85cb4e"
+  },
+  "groups": {
+    "legacy": {
+      "pooled": {
+        "n": 3286,
+        "voyages": 10,
+        "segments": 14,
+        "gru_gain": 9.718164821256536,
+        "v16_gain": 11.061524934143474,
+        "delta_gain_pp": 1.3433601128869377,
+        "gru_wrong": 50,
+        "v16_wrong": 45,
+        "delta_wrong": -5,
+        "gru_correct": 1550,
+        "v16_correct": 1659,
+        "delta_correct": 109,
+        "gru_late": 75,
+        "v16_late": 0,
+        "delta_late": -75,
+        "gru_both": 0,
+        "v16_both": 0,
+        "delta_both": 0,
+        "gru_yes": 1675,
+        "v16_yes": 1704,
+        "delta_yes": 29,
+        "gru_wait_ms": 277.8036939021198,
+        "v16_wait_ms": 254.53987438393304,
+        "delta_wait_ms": -23.26381951818675,
+        "wrong_new": 24,
+        "wrong_gone": 29,
+        "wrong_both_methods": 21,
+        "correct_new": 352,
+        "correct_gone": 243,
+        "correct_both_methods": 1307
+      },
+      "leave_one_out": {
+        "delta_gain_pp": {
+          "min": {
+            "value": 0.8463720858812991,
+            "voyages": [
+              "20-16-07"
+            ]
+          },
+          "max": {
+            "value": 2.024885603758907,
+            "voyages": [
+              "20-18-07"
+            ]
+          },
+          "positive": 10,
+          "negative": 0,
+          "equal": 0
+        },
+        "delta_wrong": {
+          "min": {
+            "value": -9,
+            "voyages": [
+              "28-14-50"
+            ]
+          },
+          "max": {
+            "value": 1,
+            "voyages": [
+              "20-18-07"
+            ]
+          },
+          "positive": 1,
+          "negative": 9,
+          "equal": 0
+        },
+        "delta_correct": {
+          "min": {
+            "value": 74,
+            "voyages": [
+              "21-11-31"
+            ]
+          },
+          "max": {
+            "value": 113,
+            "voyages": [
+              "28-14-50"
+            ]
+          },
+          "positive": 10,
+          "negative": 0,
+          "equal": 0
+        }
+      },
+      "per_voyage": {
+        "delta_gain_pp": {
+          "min": {
+            "value": -2.8490421664629686,
+            "voyages": [
+              "04"
+            ]
+          },
+          "max": {
+            "value": 15.098663698188595,
+            "voyages": [
+              "21-19-16"
+            ]
+          },
+          "positive": 6,
+          "negative": 4,
+          "equal": 0
+        },
+        "delta_wrong": {
+          "min": {
+            "value": -6,
+            "voyages": [
+              "20-18-07"
+            ]
+          },
+          "max": {
+            "value": 4,
+            "voyages": [
+              "28-14-50"
+            ]
+          },
+          "positive": 2,
+          "negative": 2,
+          "equal": 6
+        },
+        "delta_correct": {
+          "min": {
+            "value": -4,
+            "voyages": [
+              "28-14-50"
+            ]
+          },
+          "max": {
+            "value": 35,
+            "voyages": [
+              "21-11-31"
+            ]
+          },
+          "positive": 8,
+          "negative": 2,
+          "equal": 0
+        }
+      }
+    },
+    "holdout": {
+      "pooled": {
+        "n": 1032,
+        "voyages": 4,
+        "segments": 4,
+        "gru_gain": 8.5465270990285,
+        "v16_gain": 8.51362881452954,
+        "delta_gain_pp": -0.032898284498960706,
+        "gru_wrong": 18,
+        "v16_wrong": 24,
+        "delta_wrong": 6,
+        "gru_correct": 333,
+        "v16_correct": 404,
+        "delta_correct": 71,
+        "gru_late": 17,
+        "v16_late": 0,
+        "delta_late": -17,
+        "gru_both": 0,
+        "v16_both": 0,
+        "delta_both": 0,
+        "gru_yes": 368,
+        "v16_yes": 428,
+        "delta_yes": 60,
+        "gru_wait_ms": 217.4442054263583,
+        "v16_wait_ms": 191.7655591085287,
+        "delta_wait_ms": -25.678646317829617,
+        "wrong_new": 16,
+        "wrong_gone": 10,
+        "wrong_both_methods": 8,
+        "correct_new": 126,
+        "correct_gone": 55,
+        "correct_both_methods": 278
+      },
+      "leave_one_out": {
+        "delta_gain_pp": {
+          "min": {
+            "value": -0.6340398428432028,
+            "voyages": [
+              "20-18-07"
+            ]
+          },
+          "max": {
+            "value": 1.1775426697652076,
+            "voyages": [
+              "21-14-08"
+            ]
+          },
+          "positive": 1,
+          "negative": 3,
+          "equal": 0
+        },
+        "delta_wrong": {
+          "min": {
+            "value": -1,
+            "voyages": [
+              "21-11-31"
+            ]
+          },
+          "max": {
+            "value": 7,
+            "voyages": [
+              "20-16-07",
+              "20-18-07"
+            ]
+          },
+          "positive": 3,
+          "negative": 1,
+          "equal": 0
+        },
+        "delta_correct": {
+          "min": {
+            "value": 37,
+            "voyages": [
+              "21-14-08"
+            ]
+          },
+          "max": {
+            "value": 69,
+            "voyages": [
+              "20-16-07"
+            ]
+          },
+          "positive": 4,
+          "negative": 0,
+          "equal": 0
+        }
+      },
+      "per_voyage": {
+        "delta_gain_pp": {
+          "min": {
+            "value": -1.4007632346800802,
+            "voyages": [
+              "21-14-08"
+            ]
+          },
+          "max": {
+            "value": 2.8394620022133115,
+            "voyages": [
+              "20-16-07"
+            ]
+          },
+          "positive": 3,
+          "negative": 1,
+          "equal": 0
+        },
+        "delta_wrong": {
+          "min": {
+            "value": -1,
+            "voyages": [
+              "20-16-07",
+              "20-18-07"
+            ]
+          },
+          "max": {
+            "value": 7,
+            "voyages": [
+              "21-11-31"
+            ]
+          },
+          "positive": 2,
+          "negative": 2,
+          "equal": 0
+        },
+        "delta_correct": {
+          "min": {
+            "value": 2,
+            "voyages": [
+              "20-16-07"
+            ]
+          },
+          "max": {
+            "value": 34,
+            "voyages": [
+              "21-14-08"
+            ]
+          },
+          "positive": 4,
+          "negative": 0,
+          "equal": 0
+        }
+      }
+    }
+  }
+}

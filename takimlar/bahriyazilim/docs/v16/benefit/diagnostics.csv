@@ -1,0 +1,5 @@
+group,method,approved,paired_approval_timing,target_calm,packet_calm,packet_calm_ontime,both_calm_ontime,packet_extra_late,late_from_open,primary_size,minimum_drop_one,maximum_drop_one,sign_flips
+prior,gru,0,0,0,0,0,0,0,0,150,-3.135244488001665,-1.2373141258986031,0
+prior,stop,0,0,0,0,0,0,0,0,150,-1.3896649329674604,3.8003219651664866,1
+seen,gru,76,76,73,74,73,72,1,4,175,-5.962432454213462,-1.2950073909007154,0
+seen,stop,86,86,84,83,82,81,1,1,175,0.30449267976575545,4.377046096216564,0

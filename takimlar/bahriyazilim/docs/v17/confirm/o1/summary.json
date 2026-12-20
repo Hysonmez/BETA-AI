@@ -1,0 +1,827 @@
+{
+  "machine": "aarch64",
+  "python": "3.10.12",
+  "onnxruntime": "1.16.3",
+  "numpy": "1.26.4",
+  "batch": 1,
+  "engine": "CPUExecutionProvider",
+  "timings": {
+    "initial": {
+      "n": 16061,
+      "ms": {
+        "min": 4.393712,
+        "median": 4.829225,
+        "p95": 5.205876,
+        "p99": 5.669707999999999,
+        "max": 11.90889
+      }
+    },
+    "confirm": {
+      "n": 1010,
+      "ms": {
+        "min": 4.483607999999999,
+        "median": 4.807554,
+        "p95": 5.179171999999999,
+        "p99": 5.452159389999999,
+        "max": 6.2524049999999995
+      }
+    }
+  },
+  "manifest": "2e92062f065c414e1217a24dd52893991ec3457a99e229d177982408ebb8b642",
+  "weights": [
+    "2e069fbfb496e41dc4cf2d8f2052d1e348d7ea9a891c854099802f5be5951ab9",
+    "4523c1f057ac89128b08cde5b781718a548b7745807f172389bfb90e3d7e0166"
+  ],
+  "results": {
+    "canoe.early10": {
+      "n": 1032,
+      "opportunities": 930,
+      "provisional": 0,
+      "offered": 211,
+      "wrong": 2,
+      "late": 0,
+      "correct": 209,
+      "reasons": {
+        "no_candidate": 821,
+        "within_budget": 211
+      },
+      "passed": 211,
+      "passed_correct": 209,
+      "passed_wrong": 2,
+      "proposal_to_start_ms": {
+        "min": 109.996,
+        "median": 110.002,
+        "p95": 110.00999999999999,
+        "p99": 110.01089999999999,
+        "max": 110.011
+      },
+      "passed_to_start_ms": {
+        "min": 109.996,
+        "median": 110.002,
+        "p95": 110.00999999999999,
+        "p99": 110.01089999999999,
+        "max": 110.011
+      },
+      "passed_remaining_ms": {
+        "min": 104.503103,
+        "median": 105.167476,
+        "p95": 105.386062,
+        "p99": 105.43707549999999,
+        "max": 105.46900099999999
+      }
+    },
+    "canoe.confirm2": {
+      "n": 1032,
+      "opportunities": 930,
+      "provisional": 867,
+      "offered": 124,
+      "wrong": 0,
+      "late": 0,
+      "correct": 124,
+      "reasons": {
+        "abstain": 743,
+        "no_candidate": 165,
+        "within_budget": 124
+      },
+      "passed": 124,
+      "passed_correct": 124,
+      "passed_wrong": 0,
+      "proposal_to_start_ms": {
+        "min": 29.996,
+        "median": 30.0005,
+        "p95": 30.003999999999998,
+        "p99": 30.00831,
+        "max": 30.009999999999998
+      },
+      "passed_to_start_ms": {
+        "min": 29.996,
+        "median": 30.0005,
+        "p95": 30.003999999999998,
+        "p99": 30.00831,
+        "max": 30.009999999999998
+      },
+      "passed_remaining_ms": {
+        "min": 24.758063,
+        "median": 25.191161,
+        "p95": 25.42003915,
+        "p99": 25.48778353,
+        "max": 25.517391999999997
+      }
+    },
+    "prior.early10": {
+      "n": 173,
+      "opportunities": 20,
+      "provisional": 0,
+      "offered": 0,
+      "wrong": 0,
+      "late": 0,
+      "correct": 0,
+      "reasons": {
+        "no_candidate": 173
+      },
+      "passed": 0,
+      "passed_correct": 0,
+      "passed_wrong": 0,
+      "proposal_to_start_ms": null,
+      "passed_to_start_ms": null,
+      "passed_remaining_ms": null
+    },
+    "prior.confirm2": {
+      "n": 173,
+      "opportunities": 20,
+      "provisional": 9,
+      "offered": 1,
+      "wrong": 0,
+      "late": 0,
+      "correct": 1,
+      "reasons": {
+        "abstain": 8,
+        "no_candidate": 164,
+        "within_budget": 1
+      },
+      "passed": 1,
+      "passed_correct": 1,
+      "passed_wrong": 0,
+      "proposal_to_start_ms": {
+        "min": 39.455175,
+        "median": 39.455175,
+        "p95": 39.455175,
+        "p99": 39.455175,
+        "max": 39.455175
+      },
+      "passed_to_start_ms": {
+        "min": 39.455175,
+        "median": 39.455175,
+        "p95": 39.455175,
+        "p99": 39.455175,
+        "max": 39.455175
+      },
+      "passed_remaining_ms": {
+        "min": 34.470242999999996,
+        "median": 34.470242999999996,
+        "p95": 34.470242999999996,
+        "p99": 34.470242999999996,
+        "max": 34.470242999999996
+      }
+    },
+    "seen.early10": {
+      "n": 182,
+      "opportunities": 146,
+      "provisional": 0,
+      "offered": 104,
+      "wrong": 2,
+      "late": 0,
+      "correct": 102,
+      "reasons": {
+        "no_candidate": 78,
+        "within_budget": 104
+      },
+      "passed": 104,
+      "passed_correct": 102,
+      "passed_wrong": 2,
+      "proposal_to_start_ms": {
+        "min": 83.759069,
+        "median": 109.94744299999999,
+        "p95": 137.11397725,
+        "p99": 138.64619470999997,
+        "max": 139.999866
+      },
+      "passed_to_start_ms": {
+        "min": 83.759069,
+        "median": 109.94744299999999,
+        "p95": 137.11397725,
+        "p99": 138.64619470999997,
+        "max": 139.999866
+      },
+      "passed_remaining_ms": {
+        "min": 78.895104,
+        "median": 105.1749155,
+        "p95": 132.4157246,
+        "p99": 134.05605427999998,
+        "max": 134.999674
+      }
+    },
+    "seen.confirm2": {
+      "n": 182,
+      "opportunities": 146,
+      "provisional": 134,
+      "offered": 86,
+      "wrong": 1,
+      "late": 0,
+      "correct": 85,
+      "reasons": {
+        "abstain": 48,
+        "expired": 12,
+        "insufficient_lead": 7,
+        "no_candidate": 48,
+        "within_budget": 67
+      },
+      "passed": 67,
+      "passed_correct": 66,
+      "passed_wrong": 1,
+      "proposal_to_start_ms": {
+        "min": 0.730753,
+        "median": 32.6257945,
+        "p95": 42.39875075,
+        "p99": 57.47936975,
+        "max": 57.619811
+      },
+      "passed_to_start_ms": {
+        "min": 26.418447999999998,
+        "median": 38.365364,
+        "p95": 42.8245067,
+        "p99": 57.5107625,
+        "max": 57.619811
+      },
+      "passed_remaining_ms": {
+        "min": 21.622719999999997,
+        "median": 33.434737999999996,
+        "p95": 37.987485199999995,
+        "p99": 52.70972482,
+        "max": 52.893682
+      }
+    },
+    "20-16-07.early10": {
+      "n": 86,
+      "opportunities": 84,
+      "provisional": 0,
+      "offered": 1,
+      "wrong": 0,
+      "late": 0,
+      "correct": 1,
+      "reasons": {
+        "no_candidate": 85,
+        "within_budget": 1
+      },
+      "passed": 1,
+      "passed_correct": 1,
+      "passed_wrong": 0,
+      "proposal_to_start_ms": {
+        "min": 110.003,
+        "median": 110.003,
+        "p95": 110.003,
+        "p99": 110.003,
+        "max": 110.003
+      },
+      "passed_to_start_ms": {
+        "min": 110.003,
+        "median": 110.003,
+        "p95": 110.003,
+        "p99": 110.003,
+        "max": 110.003
+      },
+      "passed_remaining_ms": {
+        "min": 105.232697,
+        "median": 105.232697,
+        "p95": 105.232697,
+        "p99": 105.232697,
+        "max": 105.232697
+      }
+    },
+    "20-16-07.confirm2": {
+      "n": 86,
+      "opportunities": 84,
+      "provisional": 80,
+      "offered": 1,
+      "wrong": 0,
+      "late": 0,
+      "correct": 1,
+      "reasons": {
+        "abstain": 79,
+        "no_candidate": 6,
+        "within_budget": 1
+      },
+      "passed": 1,
+      "passed_correct": 1,
+      "passed_wrong": 0,
+      "proposal_to_start_ms": {
+        "min": 30.003,
+        "median": 30.003,
+        "p95": 30.003,
+        "p99": 30.003,
+        "max": 30.003
+      },
+      "passed_to_start_ms": {
+        "min": 30.003,
+        "median": 30.003,
+        "p95": 30.003,
+        "p99": 30.003,
+        "max": 30.003
+      },
+      "passed_remaining_ms": {
+        "min": 24.863535,
+        "median": 24.863535,
+        "p95": 24.863535,
+        "p99": 24.863535,
+        "max": 24.863535
+      }
+    },
+    "20-18-07.early10": {
+      "n": 429,
+      "opportunities": 408,
+      "provisional": 0,
+      "offered": 210,
+      "wrong": 2,
+      "late": 0,
+      "correct": 208,
+      "reasons": {
+        "no_candidate": 219,
+        "within_budget": 210
+      },
+      "passed": 210,
+      "passed_correct": 208,
+      "passed_wrong": 2,
+      "proposal_to_start_ms": {
+        "min": 109.996,
+        "median": 110.002,
+        "p95": 110.00999999999999,
+        "p99": 110.01091,
+        "max": 110.011
+      },
+      "passed_to_start_ms": {
+        "min": 109.996,
+        "median": 110.002,
+        "p95": 110.00999999999999,
+        "p99": 110.01091,
+        "max": 110.011
+      },
+      "passed_remaining_ms": {
+        "min": 104.503103,
+        "median": 105.166316,
+        "p95": 105.3860663,
+        "p99": 105.43713045,
+        "max": 105.46900099999999
+      }
+    },
+    "20-18-07.confirm2": {
+      "n": 429,
+      "opportunities": 408,
+      "provisional": 396,
+      "offered": 123,
+      "wrong": 0,
+      "late": 0,
+      "correct": 123,
+      "reasons": {
+        "abstain": 273,
+        "no_candidate": 33,
+        "within_budget": 123
+      },
+      "passed": 123,
+      "passed_correct": 123,
+      "passed_wrong": 0,
+      "proposal_to_start_ms": {
+        "min": 29.996,
+        "median": 30.0,
+        "p95": 30.003999999999998,
+        "p99": 30.00834,
+        "max": 30.009999999999998
+      },
+      "passed_to_start_ms": {
+        "min": 29.996,
+        "median": 30.0,
+        "p95": 30.003999999999998,
+        "p99": 30.00834,
+        "max": 30.009999999999998
+      },
+      "passed_remaining_ms": {
+        "min": 24.758063,
+        "median": 25.192366,
+        "p95": 25.420176100000003,
+        "p99": 25.48786842,
+        "max": 25.517391999999997
+      }
+    },
+    "21-11-31.early10": {
+      "n": 86,
+      "opportunities": 71,
+      "provisional": 0,
+      "offered": 0,
+      "wrong": 0,
+      "late": 0,
+      "correct": 0,
+      "reasons": {
+        "no_candidate": 86
+      },
+      "passed": 0,
+      "passed_correct": 0,
+      "passed_wrong": 0,
+      "proposal_to_start_ms": null,
+      "passed_to_start_ms": null,
+      "passed_remaining_ms": null
+    },
+    "21-11-31.confirm2": {
+      "n": 86,
+      "opportunities": 71,
+      "provisional": 67,
+      "offered": 0,
+      "wrong": 0,
+      "late": 0,
+      "correct": 0,
+      "reasons": {
+        "abstain": 67,
+        "no_candidate": 19
+      },
+      "passed": 0,
+      "passed_correct": 0,
+      "passed_wrong": 0,
+      "proposal_to_start_ms": null,
+      "passed_to_start_ms": null,
+      "passed_remaining_ms": null
+    },
+    "21-14-08.early10": {
+      "n": 431,
+      "opportunities": 367,
+      "provisional": 0,
+      "offered": 0,
+      "wrong": 0,
+      "late": 0,
+      "correct": 0,
+      "reasons": {
+        "no_candidate": 431
+      },
+      "passed": 0,
+      "passed_correct": 0,
+      "passed_wrong": 0,
+      "proposal_to_start_ms": null,
+      "passed_to_start_ms": null,
+      "passed_remaining_ms": null
+    },
+    "21-14-08.confirm2": {
+      "n": 431,
+      "opportunities": 367,
+      "provisional": 324,
+      "offered": 0,
+      "wrong": 0,
+      "late": 0,
+      "correct": 0,
+      "reasons": {
+        "abstain": 324,
+        "no_candidate": 107
+      },
+      "passed": 0,
+      "passed_correct": 0,
+      "passed_wrong": 0,
+      "proposal_to_start_ms": null,
+      "passed_to_start_ms": null,
+      "passed_remaining_ms": null
+    },
+    "DMIAN-01.early10": {
+      "n": 18,
+      "opportunities": 2,
+      "provisional": 0,
+      "offered": 0,
+      "wrong": 0,
+      "late": 0,
+      "correct": 0,
+      "reasons": {
+        "no_candidate": 18
+      },
+      "passed": 0,
+      "passed_correct": 0,
+      "passed_wrong": 0,
+      "proposal_to_start_ms": null,
+      "passed_to_start_ms": null,
+      "passed_remaining_ms": null
+    },
+    "DMIAN-01.confirm2": {
+      "n": 18,
+      "opportunities": 2,
+      "provisional": 2,
+      "offered": 0,
+      "wrong": 0,
+      "late": 0,
+      "correct": 0,
+      "reasons": {
+        "abstain": 2,
+        "no_candidate": 16
+      },
+      "passed": 0,
+      "passed_correct": 0,
+      "passed_wrong": 0,
+      "proposal_to_start_ms": null,
+      "passed_to_start_ms": null,
+      "passed_remaining_ms": null
+    },
+    "DMIAN-02.early10": {
+      "n": 49,
+      "opportunities": 7,
+      "provisional": 0,
+      "offered": 0,
+      "wrong": 0,
+      "late": 0,
+      "correct": 0,
+      "reasons": {
+        "no_candidate": 49
+      },
+      "passed": 0,
+      "passed_correct": 0,
+      "passed_wrong": 0,
+      "proposal_to_start_ms": null,
+      "passed_to_start_ms": null,
+      "passed_remaining_ms": null
+    },
+    "DMIAN-02.confirm2": {
+      "n": 49,
+      "opportunities": 7,
+      "provisional": 1,
+      "offered": 0,
+      "wrong": 0,
+      "late": 0,
+      "correct": 0,
+      "reasons": {
+        "abstain": 1,
+        "no_candidate": 48
+      },
+      "passed": 0,
+      "passed_correct": 0,
+      "passed_wrong": 0,
+      "proposal_to_start_ms": null,
+      "passed_to_start_ms": null,
+      "passed_remaining_ms": null
+    },
+    "DMIAN-03.early10": {
+      "n": 28,
+      "opportunities": 4,
+      "provisional": 0,
+      "offered": 0,
+      "wrong": 0,
+      "late": 0,
+      "correct": 0,
+      "reasons": {
+        "no_candidate": 28
+      },
+      "passed": 0,
+      "passed_correct": 0,
+      "passed_wrong": 0,
+      "proposal_to_start_ms": null,
+      "passed_to_start_ms": null,
+      "passed_remaining_ms": null
+    },
+    "DMIAN-03.confirm2": {
+      "n": 28,
+      "opportunities": 4,
+      "provisional": 4,
+      "offered": 1,
+      "wrong": 0,
+      "late": 0,
+      "correct": 1,
+      "reasons": {
+        "abstain": 3,
+        "no_candidate": 24,
+        "within_budget": 1
+      },
+      "passed": 1,
+      "passed_correct": 1,
+      "passed_wrong": 0,
+      "proposal_to_start_ms": {
+        "min": 39.455175,
+        "median": 39.455175,
+        "p95": 39.455175,
+        "p99": 39.455175,
+        "max": 39.455175
+      },
+      "passed_to_start_ms": {
+        "min": 39.455175,
+        "median": 39.455175,
+        "p95": 39.455175,
+        "p99": 39.455175,
+        "max": 39.455175
+      },
+      "passed_remaining_ms": {
+        "min": 34.470242999999996,
+        "median": 34.470242999999996,
+        "p95": 34.470242999999996,
+        "p99": 34.470242999999996,
+        "max": 34.470242999999996
+      }
+    },
+    "DMIAN-04.early10": {
+      "n": 44,
+      "opportunities": 3,
+      "provisional": 0,
+      "offered": 0,
+      "wrong": 0,
+      "late": 0,
+      "correct": 0,
+      "reasons": {
+        "no_candidate": 44
+      },
+      "passed": 0,
+      "passed_correct": 0,
+      "passed_wrong": 0,
+      "proposal_to_start_ms": null,
+      "passed_to_start_ms": null,
+      "passed_remaining_ms": null
+    },
+    "DMIAN-04.confirm2": {
+      "n": 44,
+      "opportunities": 3,
+      "provisional": 1,
+      "offered": 0,
+      "wrong": 0,
+      "late": 0,
+      "correct": 0,
+      "reasons": {
+        "abstain": 1,
+        "no_candidate": 43
+      },
+      "passed": 0,
+      "passed_correct": 0,
+      "passed_wrong": 0,
+      "proposal_to_start_ms": null,
+      "passed_to_start_ms": null,
+      "passed_remaining_ms": null
+    },
+    "DMIAN-05.early10": {
+      "n": 34,
+      "opportunities": 4,
+      "provisional": 0,
+      "offered": 0,
+      "wrong": 0,
+      "late": 0,
+      "correct": 0,
+      "reasons": {
+        "no_candidate": 34
+      },
+      "passed": 0,
+      "passed_correct": 0,
+      "passed_wrong": 0,
+      "proposal_to_start_ms": null,
+      "passed_to_start_ms": null,
+      "passed_remaining_ms": null
+    },
+    "DMIAN-05.confirm2": {
+      "n": 34,
+      "opportunities": 4,
+      "provisional": 1,
+      "offered": 0,
+      "wrong": 0,
+      "late": 0,
+      "correct": 0,
+      "reasons": {
+        "abstain": 1,
+        "no_candidate": 33
+      },
+      "passed": 0,
+      "passed_correct": 0,
+      "passed_wrong": 0,
+      "proposal_to_start_ms": null,
+      "passed_to_start_ms": null,
+      "passed_remaining_ms": null
+    },
+    "DMIAN-12.early10": {
+      "n": 56,
+      "opportunities": 52,
+      "provisional": 0,
+      "offered": 42,
+      "wrong": 0,
+      "late": 0,
+      "correct": 42,
+      "reasons": {
+        "no_candidate": 14,
+        "within_budget": 42
+      },
+      "passed": 42,
+      "passed_correct": 42,
+      "passed_wrong": 0,
+      "proposal_to_start_ms": {
+        "min": 99.769831,
+        "median": 110.53359449999999,
+        "p95": 137.51581925,
+        "p99": 138.00920717,
+        "max": 138.216734
+      },
+      "passed_to_start_ms": {
+        "min": 99.769831,
+        "median": 110.53359449999999,
+        "p95": 137.51581925,
+        "p99": 138.00920717,
+        "max": 138.216734
+      },
+      "passed_remaining_ms": {
+        "min": 94.896506,
+        "median": 105.7830915,
+        "p95": 132.7886351,
+        "p99": 133.20246916,
+        "max": 133.376934
+      }
+    },
+    "DMIAN-12.confirm2": {
+      "n": 56,
+      "opportunities": 52,
+      "provisional": 50,
+      "offered": 33,
+      "wrong": 0,
+      "late": 0,
+      "correct": 33,
+      "reasons": {
+        "abstain": 17,
+        "expired": 3,
+        "insufficient_lead": 3,
+        "no_candidate": 6,
+        "within_budget": 27
+      },
+      "passed": 27,
+      "passed_correct": 27,
+      "passed_wrong": 0,
+      "proposal_to_start_ms": {
+        "min": 0.730753,
+        "median": 38.365364,
+        "p95": 52.394580799999986,
+        "p99": 57.566939,
+        "max": 57.619811
+      },
+      "passed_to_start_ms": {
+        "min": 27.299643,
+        "median": 38.796901,
+        "p95": 54.92458339999999,
+        "p99": 57.5768525,
+        "max": 57.619811
+      },
+      "passed_remaining_ms": {
+        "min": 22.385632,
+        "median": 34.072469999999996,
+        "p95": 50.07613849999999,
+        "p99": 52.82121402,
+        "max": 52.893682
+      }
+    },
+    "DMIAN-13.early10": {
+      "n": 126,
+      "opportunities": 94,
+      "provisional": 0,
+      "offered": 62,
+      "wrong": 2,
+      "late": 0,
+      "correct": 60,
+      "reasons": {
+        "no_candidate": 64,
+        "within_budget": 62
+      },
+      "passed": 62,
+      "passed_correct": 60,
+      "passed_wrong": 2,
+      "proposal_to_start_ms": {
+        "min": 83.759069,
+        "median": 108.982801,
+        "p95": 134.56256405,
+        "p99": 139.18222870999998,
+        "max": 139.999866
+      },
+      "passed_to_start_ms": {
+        "min": 83.759069,
+        "median": 108.982801,
+        "p95": 134.56256405,
+        "p99": 139.18222870999998,
+        "max": 139.999866
+      },
+      "passed_remaining_ms": {
+        "min": 78.895104,
+        "median": 104.23409949999999,
+        "p95": 129.6957875,
+        "p99": 134.43687824,
+        "max": 134.999674
+      }
+    },
+    "DMIAN-13.confirm2": {
+      "n": 126,
+      "opportunities": 94,
+      "provisional": 84,
+      "offered": 53,
+      "wrong": 1,
+      "late": 0,
+      "correct": 52,
+      "reasons": {
+        "abstain": 31,
+        "expired": 9,
+        "insufficient_lead": 4,
+        "no_candidate": 42,
+        "within_budget": 40
+      },
+      "passed": 40,
+      "passed_correct": 39,
+      "passed_wrong": 1,
+      "proposal_to_start_ms": {
+        "min": 0.758886,
+        "median": 30.827284,
+        "p95": 41.7563436,
+        "p99": 42.25796707999999,
+        "max": 42.529106
+      },
+      "passed_to_start_ms": {
+        "min": 26.418447999999998,
+        "median": 34.440993999999996,
+        "p95": 41.99545375,
+        "p99": 42.32575181,
+        "max": 42.529106
+      },
+      "passed_remaining_ms": {
+        "min": 21.622719999999997,
+        "median": 29.672990999999996,
+        "p95": 36.92315015,
+        "p99": 37.614870579999995,
+        "max": 37.868635
+      }
+    }
+  }
+}

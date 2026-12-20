@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Bahrirota STABIL · Ölçüm zamanı karşılaştırması</title>
+<style>
+:root{--ink:#102c40;--hint:#4e697b;--rule:#dbe5ec;--paper:#fff;--fog:#f1f5f7;--teal:#066d67;--mint:#8bf0d4;--ok:#006343;--bad:#ac3c1d;--v0:#586e88;--v1:#5458c4;--v2:#007770}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--fog);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,2.4vw,34px);letter-spacing:-.035em;line-height:1.15}h2{font-size:20px;letter-spacing:-.02em;line-height:1.25}h3{font-size:15px}
+button,select,input{font:inherit;color:inherit;min-width:0;accent-color:var(--teal)}button,select,input[type=number]{border:1px solid #c2d2dd;background:white;border-radius:8px;padding:8px 11px;font-size:14px;font-weight:550}button,select,summary{cursor:pointer}select{max-width:100%}button:hover,select:hover{border-color:#628398;background:#f7fbfe}button:disabled{cursor:default;opacity:.42}button,input,select,a,summary{touch-action:manipulation}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #1b9e99;outline-offset:2px}[hidden]{display:none!important}
+.wrap{max-width:1488px;margin:auto;width:94%}.row,.brand,.links,.switch,.choice,.evidence,.progress,.legend,.field,.pill,.picks,.rowbtn,.menuitem{display:flex;align-items:center}.row{justify-content:space-between;flex-wrap:wrap;gap:10px}.brand,.links{gap:13px}.brand{font-size:21px;font-weight:760;letter-spacing:.035em}.brand strong{display:block;color:var(--teal);letter-spacing:.19em;font-size:10px;font-weight:700;line-height:1.12}.brand svg{width:41px;height:41px}.brand em{font-style:normal;font-size:14px;padding:3px 0 3px 16px;border-left:1px solid #cad8e1;font-weight:500;color:var(--hint);letter-spacing:0}
+header{background:white;border-bottom:1px solid var(--rule)}header>.wrap{min-height:74px;padding:10px 0}.links{font-size:13px;color:var(--hint)}a{color:var(--teal);text-decoration:underline;text-underline-offset:3px}.links a{text-decoration:none;font-weight:600;background:#e9f6f4;padding:8px 13px;border-radius:9px}
+main{display:grid;grid-template-columns:245px minmax(0,1fr);gap:27px;padding:24px 0 0}main>*,.detail>*,.plot>*{min-width:0}.card{background:white;border:1px solid var(--rule);border-radius:16px;padding:21px;box-shadow:0 3px 8px #17364704}
+aside{align-self:start}.side{padding:15px 11px}.side .mini{padding:7px 10px 3px}.side p{padding:0 10px 14px;font-size:13px;color:var(--hint)}.side h3{padding:15px 10px 7px;border-top:1px solid #e4ebf1;margin-top:7px;font-size:11px;text-transform:uppercase;color:var(--hint);letter-spacing:.11em;font-weight:670}
+.kicker,.mini{font-size:11px;color:var(--teal);font-weight:720;text-transform:uppercase;letter-spacing:.12em}
+.menuitem{width:100%;border:0;justify-content:space-between;gap:5px;font-size:13px;text-align:left;font-weight:530;padding:11px 10px;margin:2px 0}.menuitem b{font-weight:540;color:var(--hint);font-size:12px}.menuitem:hover{background:#eef5f8}.menuitem[aria-current=true]{color:#004f4d;background:#daf3ed;font-weight:700}.menuitem[aria-current=true] b{color:inherit}.smallnote{margin:15px 7px 0;color:var(--hint);font-size:13px}.mobile{display:none}
+.topline{align-items:flex-end;gap:18px}.kicker{margin-bottom:6px}.choice,.legend{gap:10px;flex-wrap:wrap}.switch{padding:3px;background:#dfe8ee;border-radius:9px}.switch button{padding:5px 11px;color:var(--hint);background:none;border:none;font-weight:650}.switch button[aria-pressed=true]{color:var(--ink);background:white;box-shadow:0 1px 4px #1633471c;border-radius:6px}
+label,.choice,.muted,footer,.callout{font-size:13px;color:var(--hint)}label{font-weight:560}.desc{color:var(--hint);font-size:14px;margin-top:8px;max-width:91ch}.muted{line-height:1.5}
+.summary{margin:17px 0;background:#0c2b3f;color:white;border-radius:16px;overflow:hidden;position:relative}.chartlines{position:absolute;right:-5px;top:-2px;width:292px;height:160px;opacity:.3;pointer-events:none}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:20px 0;position:relative}.metric{padding:0 clamp(12px,1.6vw,25px)}.metric+.metric{border-left:1px solid #e1f5ff38}.metric span{display:block;font-size:13px;color:#c5dbe4;font-weight:520}.metric strong{display:block;line-height:1.3;font-size:clamp(24px,2.25vw,34px);letter-spacing:-.035em;margin-top:5px;white-space:nowrap;font-weight:660}.metric small{font-size:13px;display:block;color:#c7dae5;margin-top:3px}.metric .favorable{color:var(--mint)}.metric .worse{color:#ffc1a0}
+.section{margin:16px 0}.heading{gap:12px}.heading .field label{white-space:nowrap}.field{gap:8px}.field select{max-width:260px;color:var(--ink)}.heading p{margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:14px;text-align:right;white-space:nowrap;margin:12px 0 8px}th{font-size:12px;color:var(--hint);font-weight:570}th,td{padding:11px 9px;border-bottom:1px solid #e4ebf0}th:first-child,td:first-child{text-align:left}tbody tr:last-child{background:#eaf7f4}tbody tr:last-child>*{border-bottom:0;font-weight:680}tbody th{color:var(--ink);font-size:14px;letter-spacing:.01em}.stripe{display:inline-block;height:12px;width:4px;border-radius:3px;background:var(--color);vertical-align:-1px;margin-right:7px}.measure{display:flex;align-items:center;justify-content:flex-end;gap:9px}.bar{height:6px;width:clamp(40px,5.5vw,100px);display:block;background:#dce6ed;border-radius:3px;overflow:hidden}.bar i{display:block;background:var(--color);height:100%;border-radius:3px}.measure span{min-width:39px}.measure.wide span{min-width:58px}.twrap{overflow-x:auto}.bad{color:var(--bad)}.ok{color:var(--ok)}.callout{margin:9px 0 0;border-left:3px solid #16887e;padding:3px 0 3px 12px;color:#264459;font-size:14px}.callout em{font-style:normal;font-weight:660}
+.progress{gap:10px;flex-wrap:wrap;margin:17px 0 12px;padding:12px;background:#f1f6f9;border-radius:11px}.progress input[type=range]{flex:1;min-width:80px;cursor:pointer;height:18px}.progress input[type=number]{width:76px;padding:6px 7px}.progress button{padding:5px 10px;line-height:1.45}.progress b{font-size:13px;font-weight:550}.point{font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--hint)}
+.detail{display:grid;grid-template-columns:minmax(0,1.72fr) minmax(252px,1fr);gap:19px;align-items:start}.plot{padding:13px 13px 9px;border:1px solid #dfe8ef;border-radius:12px}.legend{font-size:12px;font-weight:540;gap:13px}.legend i{display:inline-block;width:18px;height:2px;background:#256493;vertical-align:middle;margin-right:5px}.legend .dash{height:0;border-top:2px dashed #b4582a}.plot svg{display:block;width:100%;height:auto;touch-action:pan-y;cursor:crosshair}.picks{gap:7px;flex-direction:column;align-items:stretch}.pick{border:1px solid #d9e5eb;border-radius:11px;padding:11px 13px}.pick:last-child{background:#effaf7;border-color:#b4e0d6}.pick p{font-size:14px;margin:7px 0 2px}.pick p b{font-weight:650}.pick small{font-size:12px;color:var(--hint)}.tag{font-size:12px;border-radius:5px;color:#485f73;background:#edf2f6;padding:3px 7px;font-weight:590}.tag.hit{background:#cff2e4;color:#00563e}.tag.miss{background:#ffeadf;color:#983711}.caption{font-size:13px;margin-top:9px;color:var(--hint)}.cursor{background:#f1f5f7;border-radius:6px;font-size:13px;padding:8px 10px;text-align:center;font-weight:570}.hint{margin:12px 0 0;font-size:13px;color:var(--hint)}.empty{margin-top:16px;padding:17px 12px;background:#f5f8fa;border-radius:9px}
+summary{font-weight:670}details p{margin-top:11px;line-height:1.6;font-size:14px;color:#365366}code{overflow-wrap:anywhere}.rowbtn{gap:10px;flex-wrap:wrap;margin-top:14px}.rowbtn button{font-size:13px}.rowbtn button:first-child{background:var(--teal);color:white;border:1px solid var(--teal)}footer{padding:13px 0 28px}.skip{position:fixed;top:-60px}.skip:focus{top:0;background:#fff;padding:10px;z-index:1}
+@media(max-width:1220px){main{grid-template-columns:211px minmax(0,1fr);gap:18px}.side{padding:12px 7px}.menuitem{font-size:12px;padding:10px 8px}.card.section{padding:17px}.bar{display:none}.choice,.heading{gap:7px}.detail{gap:12px}.metric span,.metric small{font-size:12px}th,td{padding:10px 7px}}
+@media(max-width:1020px){main{display:block;padding-top:17px}.desktop{display:none}.mobile{display:flex;gap:8px;align-items:center;margin-bottom:15px}.mobile select{flex:1;max-width:none}.brand em{display:none}.field select{max-width:235px}}
+@media(max-width:740px){.wrap{width:93%}header>.wrap{min-height:58px;gap:7px}.brand{font-size:17px;gap:7px}.brand strong{font-size:9px}.brand svg{width:32px;height:32px}.links{font-size:11px;gap:6px}.links a{display:none}.metrics{grid-template-columns:repeat(2,minmax(0,1fr));padding:13px 0;row-gap:18px}.metric:nth-child(3){border:0}.metric{padding:0 14px}.metric strong{margin:2px 0}.metric small{margin-top:0}.chartlines{opacity:.16}.desc,.callout{font-size:13px}.detail{display:block}.plot{padding:10px 7px}.picks{margin-top:12px}.pick{padding:9px 11px}.summary,.section{margin:13px 0}.card.section{padding:14px 12px}.field{width:100%}.field select{flex:1;max-width:100%;min-width:0}.topline,.heading{gap:9px}.progress{gap:7px;padding:9px}.progress input[type=range]{min-width:100%;order:9}.progress .point{width:100%}.progress b{flex:1}.choice{font-size:12px}.switch button{padding:4px 10px;font-size:13px}.twrap{overflow:visible}table,tbody{display:block}thead{display:none}tbody tr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 3px;border:1px solid var(--rule);padding:12px 10px;margin:9px 0;border-radius:10px;white-space:normal}tbody tr>*{padding:0;border:none;text-align:left}tbody th{grid-column:span 3}td::before{content:attr(data-label);color:var(--hint);font-size:11px;font-weight:480;display:block}.measure{justify-content:flex-start}.measure span,.measure.wide span{min-width:0}h2{font-size:18px}.legend{font-size:11px}.kicker{font-size:10px}}
+@media print{body{background:white;font-size:12px}.wrap{width:100%}header,aside,.progress,.rowbtn,.choice,.field,#guide{display:none!important}main{display:block}.card,.summary{break-inside:avoid}.summary{color:var(--ink);background:white;border:1px solid var(--rule)}.metric span,.metric small{color:var(--ink)!important}.chartlines{display:none}}
+</style>
+</head>
+<body>
+<a href="#overview" class="skip">Sonuçlara geç</a>
+<header><div class="wrap row"><div class="brand">
+<svg viewBox="0 0 42 42" fill="none" role="img" aria-label="Bahrirota"><circle cx="21" cy="21" r="20" fill="#0d3146"/><path d="M6 29Q13 22 20 28T36 27M10 33Q16 29 22 33T33 32" stroke="#75dfc7" stroke-width="1.6" stroke-linecap="round"/><path d="M21 5L12 24L21 19L30 24Z" fill="white"/><path d="M21 5L21 19L30 24Z" fill="#75dfc7"/></svg>
+<div><strong>BAHRİROTA</strong>STABIL</div><em>Ölçüm zamanı seçimi</em></div>
+<div class="links"><span id="source"></span><a href="#guide" id="help">Nasıl okunur? ↘</a></div></div></header>
+<noscript>Çevrimdışı karar incelemesi için tarayıcıda JavaScript etkin olmalı.</noscript>
+<main class="wrap">
+<aside>
+<div class="card side desktop"><div class="mini">Kayıt grupları</div><p id="total"></p><nav id="nav" aria-label="Kayıt grubu"></nav></div>
+<div class="mobile"><label for="group">Kayıt grubu</label><select id="group"></select></div>
+<p class="smallnote desktop">Her sürüm aynı istekleri gördü. Kayıtlı seyirler kartta tekrar işlendi. Burada kayıtlı sonuçları inceliyorsunuz.</p>
+</aside>
+<div id="overview">
+<div class="row topline"><div><div class="kicker" id="category"></div><h1 id="title"></h1></div><div class="choice">V1.7 için referans<div class="switch" role="group" aria-label="Referans sürüm"><button id="ref0" aria-pressed="false">V1.4</button><button id="ref1" aria-pressed="true">V1.6</button></div></div></div>
+<p id="desc" class="desc"></p>
+<section class="summary" aria-label="V1.7 sonuçları"><svg class="chartlines" viewBox="0 0 292 160" aria-hidden="true"><defs><path id="contour" d="M300 -8C245 4 273 50 212 70S195 145 82 168" fill="none" stroke="#65cabc" stroke-width=".65"/></defs><g id="lines"></g></svg><div id="metrics" class="metrics" aria-live="polite"></div></section>
+<section class="section card">
+<div class="heading row"><div><h2>Üç sürümün sonuçları</h2><p id="scope" class="muted"></p></div><div class="field"><label for="voyage">Seyir</label><select id="voyage"></select></div></div>
+<div class="twrap"><table aria-label="Seçili kayıt grubunda sürüm karşılaştırması"><thead id="thead"></thead><tbody id="scores"></tbody></table></div>
+<div class="muted" id="trade"></div><p id="take" class="callout"></p>
+</section>
+<section class="card section" id="cases">
+<div class="heading row"><div><h2>Hangi anı seçti?</h2><p class="muted" id="count"></p></div><div class="field"><label for="filter">İstekler</label><select id="filter"></select></div></div>
+<div id="nothing" class="empty" role="status">Bu filtreye uyan istek yok. <button id="reset">Tüm istekleri göster</button></div>
+<div id="sample">
+<div class="progress"><button id="prev" aria-label="Önceki istek">←</button><input type="number" id="idx" min="1" value="1" aria-label="Filtrelenmiş istek sırası"><b id="size"></b><button id="next" aria-label="Sonraki istek">→</button><input type="range" id="seek" min="1" value="1" aria-label="İstekler arasında gezin"><span class="point" id="identity"></span></div>
+<div class="detail"><div class="plot"><div class="legend"><span><i></i>Ölçülen hareket</span><span><i class="dash"></i>1,50 °/s sınırı</span></div>
+<div id="graph"></div><div class="cursor" id="cursor" aria-live="polite"></div>
+<p class="caption" id="opportunities"></p></div><div id="picks" class="picks" aria-live="polite"></div></div>
+<p class="hint">Grafik ölçümden sonra ortaya çıkan hareketi gösterir. Renkli noktalar sürümlerin seçtiği anları işaretler. Çekimser kalınan seçimler de görünür. Grafiğe dokunun veya odaklayıp yön tuşlarıyla gezinin.</p>
+</div>
+<div class="rowbtn"><button id="csv">Seçili istekleri indir · CSV</button><button id="print">Yazdır</button></div>
+</section>
+<details id="guide" class="card section"><summary>Yöntem, sınırlar ve kayıt bilgisi</summary>
+<p><b>Deney.</b> Her üç sürüm de aynı kayıtlı jiroskop geçmişini kartın CPU’sunda işledi. Her karar için son 20 tamamlanmış hareket bloğu kullanıldı. İlk ölçüm anı bir hazırlık bloğundan sonradır. Ek bekleme ilk ölçüm anından itibaren sayılır. V1.4 en fazla dokuz, V1.6 ve V1.7 en fazla sekiz adım daha bekleyebilir.</p>
+<p><b>Zamanında doğru.</b> Sistem öneri verdiğinde seçilen andaki hareket en fazla 1,50 °/s ve ek bekleme en fazla 900 ms olmalıdır. Ölçüm sınırını aşan öneriler ve geç gelenler ayrı sayılır. Aynı öneri iki sayaca da girebilir. Çekimserlik hiçbirinde başarı sayılmaz. Fırsat sayısı, belirtilen sayıda hedef içinden en az birinin iki koşulu birlikte sağladığı istekleri gösterir. Dokuz hedef üç sürüme ortak. On hedefli sayı, deney raporundaki tüm fırsatları içerir. Hesaplamada 900 ms süre sınırına 0,0001 ms sayısal tolerans eklenir.</p>
+<p><b>Hareket azalması.</b> İlk hedeflerdeki toplam açısal hıza göre seçilen hedeflerdeki toplam açısal hızın ne kadar azaldığını gösterir. Çekimser seçimler de dahildir. Pozitif sonuç daha sakin bir ölçüm anı anlamına gelir. Harici bir sensörün doğruluğu bu ölçütle kanıtlanamaz.</p>
+<p><b>Süre.</b> Ortalama ek bekleme, seçilen hedefe kadar geçen süredir. İşlem p95, isteklerdeki tüm hesaplama adımlarının süre toplamlarının 95. yüzdelik değeridir. Yeni sensör verisi beklenen süre bu hesaba girmez. Kart üzerindeki eşzamanlı iş yükü işlem sürelerini etkileyebilir. Durum etiketleri yuvarlanmamış değerlerle ve deney betiğindeki süre toleransıyla hesaplanır.</p>
+<p><b>Nasıl karşılaştırılır?</b> V1.4 yarışma yolunu, V1.6 ve V1.7 geliştirme adaylarını gösterir. Üstteki farklar V1.7 eksi seçili referanstır. Seyir seçimi bütün sayfayı, istek filtresi yalnız grafiği ve indirilen satırları değiştirir. Zaman içinde aynı tekneden alınan istekler bağımsız deneyler sayılamaz. Grupların örnekleme hızı ve hareket düzeyi değiştiği için tek bir başarı puanı verilmez.</p>
+<p id="sha"></p></details>
+<footer class="row"><span>Bahrirota STABIL · bahriyazılım</span><span>Çevrimdışı karar incelemesi · 20 Aralık 2026</span></footer>
+</div></main>
+<script>
+'use strict';
+const bundle=/* DATA */null;
+const $=id=>document.getElementById(id);
+if(!bundle){$('source').textContent='Şablon · STABIL-V17.html dosyasını açın';throw Error('Önce python3 -m training.panel17 çalıştırın.')}
+const names=['V1.4','V1.6','V1.7'],palette=['#586e88','#5458c4','#007770'];
+const labels=[
+ ['İnceleme',['legacy','holdout','prior']],
+ ['Ayrı tutulan kayıtlar',['canoe17','seafar']],
+ ['Diğer karşılaştırmalar',['fresh','seen','mito','external']]
+];
+const info={
+legacy:['Ana karşılaştırma','Ana karşılaştırma','Pohang ve CANOE kayıtlarının ortak kıyası. Bu kayıtlar geliştirme sırasında görüldü. Sonuçlar seçilen sürümlerin aynı isteklerde verdiği kararları karşılaştırır.'],
+holdout:['CANOE · 4 kesit','CANOE · Dört kayıt kesiti','V1.6’da ayrılmış olan bu kesitler V1.7’nin hata incelemesinde kullanıldı. Sonuçlar geriye dönük. Yeni zaman dilimleri için CANOE son kesitlerine bakın.'],
+prior:['H2OmniX · 01–05','H2OmniX · 01–05','Hareketli teknede kaydedilmiş verilerle erken öneri sınaması. Uygun anı seçmek tek başına yetmez. Sistemin o an gelmeden önce öneri vermesi de gerekir.'],
+canoe17:['CANOE · Son kesitler','CANOE · Son kesitler','Karar ayarları sabitlendikten sonra açılan iki zaman dilimi. 561 isteğin 512’si tek seyirden. Aynı teknenin daha sonraki hareketini sınar.'],
+seafar:['Seafar · Yeni tekne','Seafar · Yeni tekne','Yeni kaynaktan tek, çoğunlukla sakin seyir. IMU açı hızları 10 Hz hızla kaydedildi. Blok başına tek örnek olduğundan ani hareketlerin bir bölümü kaybolabilir.'],
+fresh:['CANOE · Devam','CANOE · Devam kesitleri','V1.4’te ayrılan dört seyir kesiti. Veriler aynı tekneden ve önceki deneylerde görüldü. Bu sonuçları bağımsız tekne deneyi olarak yorumlamayın.'],
+seen:['H2OmniX · 12–13','H2OmniX · 12–13','İki DMIAN seyrinin geçmiş kayıtları. H2OmniX 01–05 ile aynı teknede, farklı koşullarda alınan hareketler.'],
+mito:['MITO 31','MITO 31 · Yönelimden hareket','Hareket, kaydedilen yönelim açılarından hesaplandı. Örnekleme ve türev işlemi gürültü düzeyini etkileyebilir.'],
+external:['85 km · Yüzey teknesi','85 km · Yüzey teknesi','V1.6’da incelenen ayrı bir teknenin tek seferi. Zamanlar nominal 40 Hz örneklemeden hesaplandı. Donanım saatinin doğruluğu sınanmadı.']
+};
+const formatters=[0,1,2,3,4,5,6].map(n=>new Intl.NumberFormat('tr-TR',{minimumFractionDigits:n,maximumFractionDigits:n}));
+const fmt=(n,d=0)=>formatters[d].format(n);
+const pct=(a,b)=>b?'%'+fmt(100*a/b,1):'—';
+const signed=(n,d=0)=>Math.abs(n)<.5*10**(-d)?fmt(0,d):(n>0?'+':'−')+fmt(Math.abs(n),d);
+const estimate=n=>{const d=Math.abs(n-limit);return d>0&&d<.000005?n.toFixed(8).replace('.',','):fmt(n,d>0&&d<.005?5:2)};
+const timing=t=>fmt(t*1000,Math.abs(t-.9)<.001?3:1);
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const count=(a,f)=>a.reduce((x,y)=>x+Number(f(y)),0);
+const percent95=a=>{a.sort((x,y)=>x-y);let j=(a.length-1)*.95,i=Math.floor(j);return a[i]+(a[Math.ceil(j)]-a[i])*(j-i)};
+const {limit,deadline,data}=bundle;
+let current='legacy',ref=1,all=[],filtered=[],pos=0,focusSlot=0;
+function classify(raw){
+ const [key,id,y,t,...picks]=raw;
+ const valid=y.map((v,i)=>v<=limit&&t[i]<=deadline);
+ const versions=picks.map(([j,a,mu,upper,ms])=>{
+  const yes=!!a,late=yes&&t[j]>deadline,bad=yes&&y[j]>limit,hit=yes&&valid[j];
+  return {j,yes,mu,upper,ms,late,bad,hit,v:y[j],t:t[j],good:valid[j]};
+ });
+ return {key,id,y,t,valid,possible:valid.some(Boolean),versions};
+}
+function stats(i){
+ const a=all.map(r=>r.versions[i]),n=a.length,total=sum(all.map(r=>r.y[0]));
+ return {n,gain:total>0?100*(1-sum(a.map(r=>r.v))/total):null,
+   hit:count(a,r=>r.hit),bad:count(a,r=>r.bad),late:count(a,r=>r.late),
+   yes:count(a,r=>r.yes),good:count(a,r=>r.good),both:count(a,r=>r.late&&r.bad),
+   wait:1000*sum(a.map(r=>r.t))/n,p95:percent95(a.map(r=>r.ms))};
+}
+function voyageName(k){
+ const lookup={'04':'Pohang 04','05':'Pohang 05','seafar':'Seafar','zenodo18390431':'85 km kaydı','drift':'Sürüklenme','turn':'Dönüş','run_turn':'Sürat ve dönüş'};
+ if(k in lookup)return lookup[k];
+ if(k.startsWith('DMIAN-'))return k;
+ return 'CANOE '+k.replace(/^tail-/,'').replace(/^suffix-/,'')+(k.startsWith('suffix-')?' · Devam':'');
+}
+function menu(){
+ const total=sum(Object.values(data).map(a=>a.length));
+ $('source').textContent=bundle.source;
+ $('total').textContent=fmt(total)+' istek · '+fmt(3*total)+' karar';
+ $('sha').textContent='Karar arşivinin SHA-256 özeti ';
+ const code=document.createElement('code');code.textContent=bundle.sha;$('sha').append(code);
+ $('lines').innerHTML=Array.from({length:16},(_,j)=>'<use href="#contour" transform="translate('+((j-6)*10)+' 0)"/>').join('');
+ for(let [title,keys] of labels){
+   const opt=document.createElement('optgroup');opt.label=title;
+   const heading=document.createElement('h3');heading.textContent=title;$('nav').append(heading);
+   for(const key of keys){
+    const b=document.createElement('button');b.className='menuitem';b.id='nav-'+key;
+    b.innerHTML='<span>'+info[key][0]+'</span><b>'+fmt(data[key].length)+'</b>';
+    b.addEventListener('click',()=>chooseGroup(key));$('nav').append(b);
+    opt.append(new Option(info[key][0]+' · '+fmt(data[key].length),key));
+   }
+   $('group').append(opt);
+ }
+}
+function chooseGroup(k){
+ current=k;$('group').value=k;
+ for(const key of Object.keys(info))$('nav-'+key).setAttribute('aria-current',String(key===k));
+ $('title').textContent=info[k][1];$('desc').textContent=info[k][2];
+ $('category').textContent='V1.7  /  '+labels.find(a=>a[1].includes(k))[0];
+ const trips=[...new Set(data[k].map(r=>r[0]))];
+ $('voyage').replaceChildren(new Option('Tüm seyirler',''));
+ for(let key of trips)$('voyage').append(new Option(voyageName(key),key));
+ $('voyage').disabled=trips.length===1;
+ if(trips.length===1)$('voyage').selectedIndex=1;
+ $('filter').value='all';selectVoyage();
+}
+function selectVoyage(){
+ const trip=$('voyage').value;
+ all=data[current].filter(r=>!trip||r[0]===trip).map(classify);
+ compare();
+}
+function compare(){
+ for(let k=0;k<2;k++)$('ref'+k).setAttribute('aria-pressed',String(k===ref));
+ const scores=names.map((_,i)=>stats(i)),a=scores[ref],b=scores[2],n=all.length;
+ const opp=count(all,r=>r.possible),opp9=count(all,r=>r.valid.slice(0,9).some(Boolean));
+ const metric=(label,k,prefix='',suffix='',d=0,sign=1,deltaUnit='')=>{
+    const ok=b[k]!==null&&a[k]!==null,delta=ok?b[k]-a[k]:0;
+    const state=Math.abs(delta)<.5*10**(-d)?'':delta*sign>0?'favorable':'worse';
+    const v=ok?prefix+fmt(b[k],d)+suffix:'—',change=ok?signed(delta,d)+deltaUnit:'—';
+    return '<div class="metric"><span>'+label+'</span><strong>'+v+'</strong><small class="'+state+'">'+change+' <span style="display:inline">/ '+names[ref]+'</span></small></div>';
+ };
+ $('metrics').innerHTML=metric('Zamanında doğru','hit')+metric('Sınır aşımı','bad','','',0,-1)+metric('Geç öneri','late','','',0,-1)+metric('Hareket azalması','gain','%','',2,1,' puan');
+ $('scope').textContent=fmt(n)+' istek · İlk 9 hedefte uygun an olan '+fmt(opp9)+' istek · 10 hedefte '+fmt(opp)+' istek';
+ const heads=['Sürüm','Doğru','Aşım','Geç','Öneri','Çekimser','Azalma','Ek bekleme','İşlem p95'];
+ $('thead').innerHTML='<tr>'+heads.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr>';
+ $('scores').innerHTML=scores.map((s,i)=>{
+  const bar='<span class="measure"><i class="bar" aria-hidden="true"><i style="width:'+(100*s.hit/n)+'%"></i></i><span>'+fmt(s.hit)+'</span></span>';
+  const cells=[bar,fmt(s.bad),fmt(s.late),fmt(s.yes),fmt(n-s.yes),s.gain===null?'—':'%'+fmt(s.gain,2),fmt(s.wait)+' ms',fmt(s.p95,2)+' ms'];
+  return '<tr style="--color:'+palette[i]+'"><th scope="row"><i class="stripe"></i>'+names[i]+'</th>'+cells.map((v,j)=>'<td data-label="'+heads[j+1]+'">'+v+'</td>').join('')+'</tr>';
+ }).join('');
+ const both=scores.filter(s=>s.both);
+ $('trade').textContent='Ek bekleme ortalamadır. Doğru sayısı iki koşulu da sağlayan önerileri gösterir.'+(both.length?' Geç ve sınır üstü öneriler kesişebilir.':'');
+ let meaning='';
+ if(!b.yes){
+    meaning='V1.7 tüm isteklerde çekimser kaldı. '+(opp9?fmt(opp9)+' fırsatın '+fmt(b.good)+' tanesinde uygun anı seçti, ancak önceden öneri vermedi.':'İlk dokuz hedefte uygun fırsat yoktu.')+' Sıfır hata tek başına başarı sağlamıyor.';
+ }else{
+    const lost=count(all,r=>r.versions[ref].hit&&!r.versions[2].hit);
+    const won=count(all,r=>!r.versions[ref].hit&&r.versions[2].hit);
+    meaning='V1.7, '+names[ref]+' ile karşılaştırıldığında '+fmt(won)+' yeni isabet elde etti ve '+fmt(lost)+' eski isabeti kaybetti. V1.7 önerilerinde aşım oranı '+pct(b.bad,b.yes)+'.';
+    if(b.bad<a.bad&&b.hit<a.hit)meaning+=' Hata ve isabet birlikte azaldı.';
+ }
+ $('take').textContent=meaning;
+ updateFilters();
+}
+function filterList(){
+ const newhit=r=>r.versions[2].hit,oldhit=r=>r.versions[ref].hit;
+ return [
+ ['all','Tüm istekler',()=>true],
+ ['diff','Farklı zaman seçimi',r=>r.versions[ref].j!==r.versions[2].j],
+ ['won','V1.7 kazandı · '+names[ref]+' kaçırdı',r=>newhit(r)&&!oldhit(r)],
+ ['lost',names[ref]+' kazandı · V1.7 kaçırdı',r=>oldhit(r)&&!newhit(r)],
+ ['bad','V1.7 sınır aşımı',r=>r.versions[2].bad],
+ ['fixed','V1.7 aşımı önledi',r=>r.versions[ref].bad&&!r.versions[2].bad],
+ ['late','V1.7 geç öneri',r=>r.versions[2].late],
+ ['quiet','Uygun seçim, çekimser',r=>r.versions[2].good&&!r.versions[2].yes],
+ ['missed','Fırsat vardı, V1.7 kaçırdı',r=>r.valid.slice(0,9).some(Boolean)&&!newhit(r)],
+ ['absent','Hiç uygun an yok',r=>!r.possible]
+ ];
+}
+function updateFilters(){
+ const k=$('filter').value||'all';
+ $('filter').replaceChildren(...filterList().map(([key,label,f])=>new Option(label+' · '+fmt(count(all,f)),key)));
+ $('filter').value=k; selectFilter();
+}
+function selectFilter(){
+ const f=filterList().find(x=>x[0]===$('filter').value)[2];
+ filtered=all.filter(f);
+ $('count').textContent=fmt(filtered.length)+' / '+fmt(all.length)+' istek gösteriliyor';
+ $('nothing').hidden=!!filtered.length;$('sample').hidden=!filtered.length;$('csv').disabled=!filtered.length;
+ $('seek').max=$('idx').max=String(filtered.length||1);$('seek').disabled=filtered.length<2;
+ if(filtered.length)show(0);
+}
+function status(v){return !v.yes?'Çekimser':v.hit?'Zamanında doğru':v.bad&&v.late?'Aşım ve geç':v.bad?'Sınır aşımı':'Geç öneri'}
+function show(i){
+ pos=Math.min(Math.max(Math.round(i)||0,0),filtered.length-1);
+ const r=filtered[pos];if(!r)return;
+ $('prev').disabled=pos===0;$('next').disabled=pos+1===filtered.length;
+ $('seek').value=$('idx').value=String(pos+1);$('size').textContent='/ '+fmt(filtered.length);
+ $('identity').textContent=voyageName(r.key)+' · #'+r.id;
+ $('picks').innerHTML=r.versions.map((v,i)=>{
+   return '<div class="pick" style="--color:'+palette[i]+'"><div class="row"><strong><i class="stripe"></i>'+names[i]+'</strong><span class="tag '+(v.hit?'hit':v.yes?'miss':'')+'">'+status(v)+'</span></div>'+
+    '<p><b>'+timing(v.t)+' ms</b> · '+estimate(v.v)+' °/s ölçüldü</p>'+
+    '<small>Tahmin '+estimate(v.mu)+' · Üst sınır '+estimate(v.upper)+' °/s</small></div>';
+ }).join('');
+ const n=count(r.valid,Boolean),n9=count(r.valid.slice(0,9),Boolean);
+ $('opportunities').textContent=(n?fmt(n)+' uygun hedef var.':'Hiçbir hedef iki koşulu birlikte sağlamadı.')+' Son hedefi yalnız V1.4 seçebilir.'+(n9<n?(n9?' Son hedef de uygundu.':' Tek uygun an son hedefti.'):'');
+ focusSlot=r.versions[2].j;draw();
+}
+function draw(){
+ const r=filtered[pos];if(!r)return;
+ const host=$('graph'),w=Math.max(255,Math.round(host.clientWidth)),small=w<440;
+ const x0=small?44:56,x1=w-18,top=23,bottom=small?136:160,h=bottom+118;
+ const xmax=Math.max(...r.t)*1000,ymax=Math.max(limit,...r.y)*1.13;
+ const x=j=>x0+(x1-x0)*r.t[j]*1000/xmax, y=v=>bottom-(bottom-top)*v/ymax;
+ const line=(ax,ay,bx,by,stroke,extra='')=>'<line x1="'+ax+'" y1="'+ay+'" x2="'+bx+'" y2="'+by+'" stroke="'+stroke+'" '+extra+'/>';
+ const txt=(ax,ay,val,align='middle',ink='#536a7c',size=11)=>'<text x="'+ax+'" y="'+ay+'" text-anchor="'+align+'" fill="'+ink+'" font-size="'+size+'">'+val+'</text>';
+ const dot=(ax,ay,color,rad)=>'<circle cx="'+ax+'" cy="'+ay+'" r="'+rad+'" fill="'+color+'" stroke="white" stroke-width="1.3"/>';
+ const ys=r.y.map(y),xs=r.t.map((_,j)=>x(j));
+ let svg='<svg viewBox="0 0 '+w+' '+h+'" aria-label="İncelenen hedef, yön tuşlarıyla değiştirin" role="slider" aria-valuemin="1" aria-valuemax="10" tabindex="0" id="curve">'+
+  '<defs><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#418bc8" stop-opacity=".26"/><stop offset="100%" stop-color="#418bc8" stop-opacity=".025"/></linearGradient></defs>';
+ svg+=txt(x0-7,13,'°/s','end')+txt(x1,13,'Ek bekleme (ms)','end');
+ const above=900/xmax;
+ if(above<1)svg+='<rect x="'+(x0+(x1-x0)*above)+'" y="'+top+'" width="'+(x1-x0)*(1-above)+'" height="'+(bottom-top)+'" fill="#fff0e7"/>';
+ for(let k=0;k<=4;k++){
+    const v=ymax*k/4,py=y(v);
+    svg+=line(x0,py,x1,py,'#e1e9ef');
+    if(Math.abs(py-y(limit))>14)svg+=txt(x0-7,py+4,fmt(v,v>10?0:1),'end');
+ }
+ for(let j=0;j<10;j++)svg+=line(xs[j],top,xs[j],bottom,'#e6edf3','stroke-dasharray="2 3"');
+ const path='M'+xs.map((v,i)=>v+' '+ys[i]).join(' L');
+ svg+='<path d="'+path+' L'+x1+' '+bottom+' L'+x0+' '+bottom+' Z" fill="url(#shade)"/>';
+ svg+=line(x0,y(limit),x1,y(limit),'#b4582a','stroke-width="1.35" stroke-dasharray="5 3"')+txt(x0-7,y(limit)+4,'1,50','end','#a34d22');
+ svg+='<path d="'+path+'" fill="none" stroke="#256493" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"/>';
+ let last=-40;
+ for(let j=0;j<10;j++){
+    svg+=dot(xs[j],ys[j],'#256493',3.5);
+    if((xs[j]-last>32&&xs[j]<x1-34)||j===9){
+      svg+=txt(xs[j],bottom+17,fmt(r.t[j]*1000));last=xs[j];
+    }
+ }
+ svg+='<line id="inspect" y1="'+top+'" y2="'+(h-11)+'" stroke="#294d68" stroke-width="1" stroke-dasharray="3 3"/>';
+ for(let i=0;i<3;i++){
+  const py=bottom+41+i*27,v=r.versions[i],px=xs[v.j];
+  svg+=txt(x0-7,py+4,names[i],'end',palette[i],12)+line(x0,py,x1,py,'#e2eaf1','stroke-width="3" stroke-linecap="round"');
+  svg+=line(x0,py,px,py,palette[i],'stroke-width="3" stroke-linecap="round"')+dot(px,py,palette[i],5.8);
+ }
+ svg+='<circle id="inspect-dot" r="6" stroke="#fff" stroke-width="2" fill="#143958"/></svg>';
+ host.innerHTML=svg;
+ const c=$('curve');
+ function inspect(j){
+   j=Math.max(0,Math.min(9,j));focusSlot=j;
+   $('inspect').setAttribute('x1',xs[j]);$('inspect').setAttribute('x2',xs[j]);
+   $('inspect-dot').setAttribute('cx',xs[j]);$('inspect-dot').setAttribute('cy',ys[j]);
+   const line=(j+1)+'. hedef · '+timing(r.t[j])+' ms · '+estimate(r.y[j])+' °/s';
+   c.setAttribute('aria-valuenow',String(j+1));c.setAttribute('aria-valuetext',line);
+   $('cursor').textContent=line;
+ }
+ function pointer(e){
+  const rect=c.getBoundingClientRect(),px=w*(e.clientX-rect.left)/rect.width;
+  const j=xs.reduce((idx,x,i)=>Math.abs(px-x)<Math.abs(px-xs[idx])?i:idx,0);
+  if(j!==focusSlot)inspect(j);
+ }
+ c.addEventListener('pointermove',pointer);c.addEventListener('pointerdown',pointer);
+ c.addEventListener('keydown',e=>{
+  const action={ArrowRight:focusSlot+1,ArrowLeft:focusSlot-1,ArrowUp:focusSlot+1,ArrowDown:focusSlot-1,Home:0,End:9};
+  if(Object.hasOwn(action,e.key)){e.preventDefault();inspect(action[e.key])}
+ });
+ inspect(focusSlot);
+}
+function exportCsv(){
+ const rows=[['grup','seyir','istek','sürüm','hedef_sırası','öneri','durum','tahmin_dps','üst_dps','ölçülen_dps','ilk_dps','bekleme_ms','işlem_ms','aşım','geç']];
+ for(const r of filtered)r.versions.forEach((v,i)=>{
+  rows.push([current,r.key,r.id,names[i],v.j+1,+v.yes,status(v),v.mu,v.upper,v.v,r.y[0],1000*v.t,v.ms,+v.bad,+v.late]);
+ });
+ const str=rows.map(row=>row.map(x=>typeof x==='number'?String(x).replace('.',','):x).join(';')).join('\r\n');
+ const url=URL.createObjectURL(new Blob(['\ufeff',str],{type:'text/csv;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download=['STABIL',current,$('voyage').value||'tum',$('filter').value,names[ref]].join('-')+'.csv';
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+$('help').addEventListener('click',()=>{$('guide').open=true});
+$('group').addEventListener('change',e=>chooseGroup(e.target.value));
+$('voyage').addEventListener('change',selectVoyage);
+$('filter').addEventListener('change',selectFilter);
+$('reset').addEventListener('click',()=>{$('filter').value='all';selectFilter();$('filter').focus()});
+$('prev').addEventListener('click',()=>show(pos-1));
+$('next').addEventListener('click',()=>show(pos+1));
+$('idx').addEventListener('change',e=>show(+e.target.value-1));
+$('seek').addEventListener('input',e=>show(+e.target.value-1));
+$('csv').addEventListener('click',exportCsv);
+$('print').addEventListener('click',()=>window.print());
+for(let k=0;k<2;k++)$('ref'+k).addEventListener('click',()=>{ref=k;compare()});
+let raf=0;window.addEventListener('resize',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)});
+menu();chooseGroup('legacy');
+</script></body></html>

@@ -1,0 +1,80 @@
+{
+  "requests": 173,
+  "delivered": 16,
+  "checked": 11361,
+  "max_wait_ms": 878.241855,
+  "durations_ms": [
+    100.0
+  ],
+  "lag_ms": 0,
+  "handoff_ms": 0,
+  "profiled": true,
+  "samples": 85500,
+  "faults": [
+    {
+      "voyage": "DMIAN-01",
+      "seq": 4541,
+      "reason": "timestamp",
+      "interrupted": false
+    }
+  ],
+  "voyages": {
+    "DMIAN-01": {
+      "requests": 18,
+      "delivered": 2,
+      "checked": 1117,
+      "max_wait_ms": 218.253525,
+      "durations_ms": [
+        100.0
+      ]
+    },
+    "DMIAN-02": {
+      "requests": 49,
+      "delivered": 4,
+      "checked": 3196,
+      "max_wait_ms": 744.870323,
+      "durations_ms": [
+        100.0
+      ]
+    },
+    "DMIAN-03": {
+      "requests": 28,
+      "delivered": 4,
+      "checked": 1810,
+      "max_wait_ms": 809.98031,
+      "durations_ms": [
+        100.0
+      ]
+    },
+    "DMIAN-04": {
+      "requests": 44,
+      "delivered": 2,
+      "checked": 3044,
+      "max_wait_ms": 878.241855,
+      "durations_ms": [
+        100.0
+      ]
+    },
+    "DMIAN-05": {
+      "requests": 34,
+      "delivered": 4,
+      "checked": 2194,
+      "max_wait_ms": 668.161517,
+      "durations_ms": [
+        100.0
+      ]
+    }
+  },
+  "cpu_ms_per_packet": {
+    "p50": 0.09383699999999999,
+    "p95": 0.13644199999999998,
+    "max": 8.277853
+  },
+  "sha256": {
+    "src/buffer110.py": "8c6d5dad4a4ab1233b3e553eb8bd0adc2b6b8841271f505ea9474801ae196023",
+    "src/window110.py": "f1a0a0d81ddcf99a48306842a39325bf251b620c74c7f48029f5b31ef875b97b",
+    "training/flow19.py": "e72694d875cbdc1b81553eca2ba284f4734de12b9dfa0ad40bfa77f619b844bb",
+    "training/window110.py": "f54b859a06e7786fceab897d16367a65f50f4296c1846f21521fc4648242b5d7",
+    "data/flow19/manifest.json": "c9d5d27b32e17c138b5719c10ff677d39d604d0257c8787fd4a931aaca08c33d"
+  }
+}

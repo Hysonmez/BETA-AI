@@ -1,0 +1,31 @@
+{
+  "cpu": {
+    "runtime": "1.15.0",
+    "engine": "cpu",
+    "model": "2da2a20084f6e6dce7ef48e3cbe70ae9c1de619002a7e77d667ea91c9ccf2856",
+    "threads": 1,
+    "machine": "x86_64",
+    "batch": 1,
+    "startup_ms": 88.067834
+  },
+  "ti": {
+    "runtime": "1.15.0",
+    "engine": "tidl16",
+    "model": "cf30a18f2c856e6bd3705441b887df1a3704084937935ee00ad605daca632f37",
+    "threads": 1,
+    "machine": "x86_64",
+    "batch": 1,
+    "artifacts": {
+      "subgraph_0_tidl_io_1.bin": "50a1ef109ad64144ae2e125ded270944f6ae3ecc1d2cb19989bc37e59ce877a7",
+      "subgraph_0_tidl_net.bin": "0ae6b54b141932e1b6a3b9493cc9aca8e54b023633205eed09f025f023dc4251"
+    },
+    "startup_ms": 40.409333
+  },
+  "first": {
+    "legacy": "472d27c03344127b0075bfb198e27c68fc52552c9964ae9043b7c35259723abb",
+    "prior": "d7725ec013f122ca9185e3f21067ffcff4e2146020b517eb3fb2169e6410aa5a",
+    "holdout": "09eac1a0b00df710d0c807ed4ad49cb758448dd1740c8776a2729a0df62f5379",
+    "external": "ef2ea820a942c03b8180b6cc6fd3a88582abdc06e2fe7ee3a8014c96cf13d77e"
+  },
+  "runner": "e3fbc4b5099b9750613bcea2a115a30c53b665dcb4a1348572ea0f1a02d42a65"
+}

@@ -1,0 +1,144 @@
+{
+  "x86": {
+    "cpu": {
+      "engine": "cpu",
+      "runtime": "1.21.0",
+      "n": 345,
+      "distinct": 345,
+      "repeat_max": 0.0,
+      "raw_mae": 0.0,
+      "raw_max": 0.0,
+      "per_output_head_mae": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "argmin10_matches": 345,
+      "first_is_min_matches": 345,
+      "input_sha256": "a9586ec00d016d286ffb224b6838a234d89d13d9c9baac328f48b0dba63e2ffa",
+      "model_sha256": "fb242ccd0fb3db45711ce3c40632f2a5dfcc6bf5c25432489a941c16c40da7b3",
+      "artifact_sha256": null
+    },
+    "tidl16": {
+      "engine": "tidl16",
+      "runtime": "1.15.0",
+      "n": 345,
+      "distinct": 345,
+      "repeat_max": 0.0,
+      "raw_mae": 0.06271177637305309,
+      "raw_max": 16.608654975891113,
+      "per_output_head_mae": [
+        0.030815228776655334,
+        0.12387257401197069,
+        0.03344752633053324
+      ],
+      "argmin10_matches": 332,
+      "first_is_min_matches": 342,
+      "input_sha256": "a9586ec00d016d286ffb224b6838a234d89d13d9c9baac328f48b0dba63e2ffa",
+      "model_sha256": "fb242ccd0fb3db45711ce3c40632f2a5dfcc6bf5c25432489a941c16c40da7b3",
+      "artifact_sha256": {
+        "subgraph_0_tidl_io_1.bin": "2bc58ac0b35d1540cb7982a78107e58a3201f68c994cebbd94a7842f7eb21b70",
+        "subgraph_0_tidl_net.bin": "e3fceaffb4e56b7177d274fd3fb86bea32f51170833a061c5167e37e86ac752e"
+      }
+    },
+    "tidl8": {
+      "engine": "tidl8",
+      "runtime": "1.15.0",
+      "n": 345,
+      "distinct": 345,
+      "repeat_max": 0.0,
+      "raw_mae": 0.17193496171978936,
+      "raw_max": 16.608654975891113,
+      "per_output_head_mae": [
+        0.0899088810492253,
+        0.3075589502721593,
+        0.1183370538379835
+      ],
+      "argmin10_matches": 224,
+      "first_is_min_matches": 301,
+      "input_sha256": "a9586ec00d016d286ffb224b6838a234d89d13d9c9baac328f48b0dba63e2ffa",
+      "model_sha256": "fb242ccd0fb3db45711ce3c40632f2a5dfcc6bf5c25432489a941c16c40da7b3",
+      "artifact_sha256": {
+        "subgraph_0_tidl_io_1.bin": "1527295ab7e69829e0af4a0658e4c9898cbd4825075a0c94199e2237c08f48a2",
+        "subgraph_0_tidl_net.bin": "8da14e1c79010a5d363d4212b28be20861bd7286cb045bdb1b706a9f48519b89"
+      }
+    }
+  },
+  "board": {
+    "cpu": {
+      "engine": "cpu",
+      "runtime": "1.15.0",
+      "n": 345,
+      "distinct": 345,
+      "repeat_max": 0.0,
+      "raw_mae": 0.0,
+      "raw_max": 0.0,
+      "per_output_head_mae": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "argmin10_matches": 345,
+      "first_is_min_matches": 345,
+      "input_sha256": "a9586ec00d016d286ffb224b6838a234d89d13d9c9baac328f48b0dba63e2ffa",
+      "model_sha256": "fb242ccd0fb3db45711ce3c40632f2a5dfcc6bf5c25432489a941c16c40da7b3",
+      "artifact_sha256": null,
+      "board_x86_mae": 0.0,
+      "board_x86_max": 0.0,
+      "latency_ms_p50": 5.380141,
+      "latency_ms_p95": 5.853486999999999
+    },
+    "tidl16": {
+      "engine": "tidl16",
+      "runtime": "1.15.0",
+      "n": 345,
+      "distinct": 345,
+      "repeat_max": 0.0,
+      "raw_mae": 0.06271177637305309,
+      "raw_max": 16.608654975891113,
+      "per_output_head_mae": [
+        0.030815228776655334,
+        0.12387257401197069,
+        0.03344752633053324
+      ],
+      "argmin10_matches": 332,
+      "first_is_min_matches": 342,
+      "input_sha256": "a9586ec00d016d286ffb224b6838a234d89d13d9c9baac328f48b0dba63e2ffa",
+      "model_sha256": "fb242ccd0fb3db45711ce3c40632f2a5dfcc6bf5c25432489a941c16c40da7b3",
+      "artifact_sha256": {
+        "subgraph_0_tidl_io_1.bin": "2bc58ac0b35d1540cb7982a78107e58a3201f68c994cebbd94a7842f7eb21b70",
+        "subgraph_0_tidl_net.bin": "e3fceaffb4e56b7177d274fd3fb86bea32f51170833a061c5167e37e86ac752e"
+      },
+      "board_x86_mae": 0.0,
+      "board_x86_max": 0.0,
+      "latency_ms_p50": 1.588068,
+      "latency_ms_p95": 1.713549
+    },
+    "tidl8": {
+      "engine": "tidl8",
+      "runtime": "1.15.0",
+      "n": 345,
+      "distinct": 345,
+      "repeat_max": 0.0,
+      "raw_mae": 0.17193496171978936,
+      "raw_max": 16.608654975891113,
+      "per_output_head_mae": [
+        0.0899088810492253,
+        0.3075589502721593,
+        0.1183370538379835
+      ],
+      "argmin10_matches": 224,
+      "first_is_min_matches": 301,
+      "input_sha256": "a9586ec00d016d286ffb224b6838a234d89d13d9c9baac328f48b0dba63e2ffa",
+      "model_sha256": "fb242ccd0fb3db45711ce3c40632f2a5dfcc6bf5c25432489a941c16c40da7b3",
+      "artifact_sha256": {
+        "subgraph_0_tidl_io_1.bin": "1527295ab7e69829e0af4a0658e4c9898cbd4825075a0c94199e2237c08f48a2",
+        "subgraph_0_tidl_net.bin": "8da14e1c79010a5d363d4212b28be20861bd7286cb045bdb1b706a9f48519b89"
+      },
+      "board_x86_mae": 0.0,
+      "board_x86_max": 0.0,
+      "latency_ms_p50": 1.5821729999999998,
+      "latency_ms_p95": 1.765907
+    }
+  }
+}

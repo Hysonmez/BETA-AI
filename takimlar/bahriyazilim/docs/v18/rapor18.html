@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Bahrirota STABIL · V1.8 · Otomatik model seçimi</title>
+<style>
+:root{--ink:#102c40;--hint:#4e697b;--rule:#dbe5ec;--paper:#fff;--fog:#f1f5f7;--teal:#066d67;--mint:#8bf0d4;--ok:#006343;--bad:#ac3c1d;--v0:#586e88;--v1:#5458c4;--v2:#007770}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--fog);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,2.4vw,34px);letter-spacing:-.035em;line-height:1.15}h2{font-size:20px;letter-spacing:-.02em;line-height:1.25}h3{font-size:15px}
+button,select,input{font:inherit;color:inherit;min-width:0;accent-color:var(--teal)}button,select,input[type=number]{border:1px solid #c2d2dd;background:white;border-radius:8px;padding:8px 11px;font-size:14px;font-weight:550}button,select,summary{cursor:pointer}select{max-width:100%}button:hover,select:hover{border-color:#628398;background:#f7fbfe}button:disabled{cursor:default;opacity:.42}button,input,select,a,summary{touch-action:manipulation}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #1b9e99;outline-offset:2px}[hidden]{display:none!important}
+.wrap{max-width:1488px;margin:auto;width:94%}.row,.brand,.links,.switch,.choice,.evidence,.progress,.legend,.field,.pill,.picks,.rowbtn,.menuitem{display:flex;align-items:center}.row{justify-content:space-between;flex-wrap:wrap;gap:10px}.brand,.links{gap:13px}.brand{font-size:21px;font-weight:760;letter-spacing:.035em}.brand strong{display:block;color:var(--teal);letter-spacing:.19em;font-size:10px;font-weight:700;line-height:1.12}.brand svg{width:41px;height:41px}.brand em{font-style:normal;font-size:14px;padding:3px 0 3px 16px;border-left:1px solid #cad8e1;font-weight:500;color:var(--hint);letter-spacing:0}
+header{background:white;border-bottom:1px solid var(--rule)}header>.wrap{min-height:74px;padding:10px 0}.links{font-size:13px;color:var(--hint)}a{color:var(--teal);text-decoration:underline;text-underline-offset:3px}.links a{text-decoration:none;font-weight:600;background:#e9f6f4;padding:8px 13px;border-radius:9px}
+main{display:grid;grid-template-columns:224px minmax(0,1fr);gap:27px;padding:24px 0 0}main>*,.detail>*,.plot>*{min-width:0}.card{background:white;border:1px solid var(--rule);border-radius:16px;padding:21px;box-shadow:0 3px 8px #17364704}
+aside{align-self:start}.side{padding:15px 11px}.side .mini{padding:7px 10px 3px}.side p{padding:0 10px 14px;font-size:13px;color:var(--hint)}.side h3{padding:15px 10px 7px;border-top:1px solid #e4ebf1;margin-top:7px;font-size:11px;text-transform:uppercase;color:var(--hint);letter-spacing:.11em;font-weight:670}
+.kicker,.mini{font-size:11px;color:var(--teal);font-weight:720;text-transform:uppercase;letter-spacing:.12em}
+.menuitem{width:100%;border:0;justify-content:space-between;gap:5px;font-size:13px;text-align:left;font-weight:530;padding:11px 10px;margin:2px 0}.menuitem b{font-weight:540;color:var(--hint);font-size:12px}.menuitem:hover{background:#eef5f8}.menuitem[aria-current=true]{color:#004f4d;background:#daf3ed;font-weight:700}.menuitem[aria-current=true] b{color:inherit}.smallnote{margin:15px 7px 0;color:var(--hint);font-size:13px}.mobile{display:none}
+.topline{align-items:flex-end;gap:18px}.kicker{margin-bottom:6px}.choice,.legend{gap:10px;flex-wrap:wrap}.switch{padding:3px;background:#dfe8ee;border-radius:9px}.switch button{padding:5px 11px;color:var(--hint);background:none;border:none;font-weight:650}.switch button[aria-pressed=true]{color:var(--ink);background:white;box-shadow:0 1px 4px #1633471c;border-radius:6px}
+label,.choice,.muted,footer,.callout{font-size:13px;color:var(--hint)}label{font-weight:560}.desc{color:var(--hint);font-size:14px;margin-top:8px;max-width:91ch}.muted{line-height:1.5}
+.summary{margin:17px 0;background:linear-gradient(110deg,#0b293f,#0c3848);color:white;border-radius:16px;overflow:hidden;position:relative}.chartlines{position:absolute;right:-5px;top:-2px;width:292px;height:160px;opacity:.3;pointer-events:none}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:20px 0;position:relative}.metric{padding:0 clamp(12px,1.6vw,25px)}.metric+.metric{border-left:1px solid #e1f5ff38}.metric span{display:block;font-size:13px;color:#c5dbe4;font-weight:520}.metric strong{display:block;line-height:1.3;font-size:clamp(24px,2.25vw,34px);letter-spacing:-.035em;margin-top:5px;white-space:nowrap;font-weight:660}.metric small{font-size:13px;display:block;color:#c7dae5;margin-top:3px}.metric .favorable{color:var(--mint)}.metric .worse{color:#ffc1a0}
+.section{margin:16px 0}.heading{gap:12px}.heading .field label{white-space:nowrap}.field{gap:8px}.field select{max-width:260px;color:var(--ink)}.heading p{margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:14px;text-align:right;white-space:nowrap;margin:12px 0 8px}th{font-size:12px;color:var(--hint);font-weight:570}th,td{padding:11px 9px;border-bottom:1px solid #e4ebf0}th:first-child,td:first-child{text-align:left}tbody tr:last-child{background:#eaf7f4}tbody tr:last-child>*{border-bottom:0;font-weight:680}tbody th{color:var(--ink);font-size:14px;letter-spacing:.01em}.stripe{display:inline-block;height:12px;width:4px;border-radius:3px;background:var(--color);vertical-align:-1px;margin-right:7px}.measure{display:flex;align-items:center;justify-content:flex-end;gap:9px}.bar{height:6px;width:clamp(40px,5.5vw,100px);display:block;background:#dce6ed;border-radius:3px;overflow:hidden}.bar i{display:block;background:var(--color);height:100%;border-radius:3px}.measure span{min-width:39px}.measure.wide span{min-width:58px}.twrap{overflow-x:auto}.bad{color:var(--bad)}.ok{color:var(--ok)}.callout{margin:9px 0 0;border-left:3px solid #16887e;padding:3px 0 3px 12px;color:#264459;font-size:14px}.callout em{font-style:normal;font-weight:660}
+.progress{gap:10px;flex-wrap:wrap;margin:17px 0 12px;padding:12px;background:#f1f6f9;border-radius:11px}.progress input[type=range]{flex:1;min-width:80px;cursor:pointer;height:18px}.progress input[type=number]{width:76px;padding:6px 7px}.progress button{padding:5px 10px;line-height:1.45}.progress b{font-size:13px;font-weight:550}.point{font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--hint)}
+.detail{display:grid;grid-template-columns:minmax(0,1.72fr) minmax(252px,1fr);gap:19px;align-items:start}.plot{padding:13px 13px 9px;border:1px solid #dfe8ef;border-radius:12px}.legend{font-size:12px;font-weight:540;gap:13px}.legend i{display:inline-block;width:18px;height:2px;background:#256493;vertical-align:middle;margin-right:5px}.legend .dash{height:0;border-top:2px dashed #b4582a}.plot svg{display:block;width:100%;height:auto;touch-action:pan-y;cursor:crosshair}.picks{gap:7px;flex-direction:column;align-items:stretch}.pick{border:1px solid #d9e5eb;border-radius:11px;padding:11px 13px}.pick:last-child{background:#effaf7;border-color:#b4e0d6}.pick p{font-size:14px;margin:7px 0 2px}.pick p b{font-weight:650}.pick small{font-size:12px;color:var(--hint)}.tag{font-size:12px;border-radius:5px;color:#485f73;background:#edf2f6;padding:3px 7px;font-weight:590}.tag.hit{background:#cff2e4;color:#00563e}.tag.miss{background:#ffeadf;color:#983711}.caption{font-size:13px;margin-top:9px;color:var(--hint)}.cursor{background:#f1f5f7;border-radius:6px;font-size:13px;padding:8px 10px;text-align:center;font-weight:570}.hint{margin:12px 0 0;font-size:13px;color:var(--hint)}.empty{margin-top:16px;padding:17px 12px;background:#f5f8fa;border-radius:9px}
+summary{font-weight:670}details p{margin-top:11px;line-height:1.6;font-size:14px;color:#365366}code{overflow-wrap:anywhere}.rowbtn{gap:10px;flex-wrap:wrap;margin-top:14px}.rowbtn button{font-size:13px}.rowbtn button:first-child{background:var(--teal);color:white;border:1px solid var(--teal)}footer{padding:13px 0 28px}.skip{position:fixed;top:-60px}.skip:focus{top:0;background:#fff;padding:10px;z-index:1}
+@media(max-width:1220px){main{grid-template-columns:211px minmax(0,1fr);gap:18px}.side{padding:12px 7px}.menuitem{font-size:12px;padding:10px 8px}.card.section{padding:17px}.bar{display:none}.choice,.heading{gap:7px}.detail{gap:12px}.metric span,.metric small{font-size:12px}th,td{padding:10px 7px}}
+@media(max-width:1020px){main{display:block;padding-top:17px}.desktop{display:none}.mobile{display:flex;gap:8px;align-items:center;margin-bottom:15px}.mobile select{flex:1;max-width:none}.brand em{display:none}.field select{max-width:235px}}
+@media(max-width:740px){.wrap{width:93%}header>.wrap{min-height:58px;gap:7px}.brand{font-size:17px;gap:7px}.brand strong{font-size:9px}.brand svg{width:32px;height:32px}.links{font-size:11px;gap:6px}.links a{display:none}.metrics{grid-template-columns:repeat(2,minmax(0,1fr));padding:13px 0;row-gap:18px}.metric:nth-child(3){border:0}.metric{padding:0 14px}.metric strong{margin:2px 0}.metric small{margin-top:0}.chartlines{opacity:.16}.desc,.callout{font-size:13px}.detail{display:block}.plot{padding:10px 7px}.picks{margin-top:12px}.pick{padding:9px 11px}.summary,.section{margin:13px 0}.card.section{padding:14px 12px}.field{width:100%}.field select{flex:1;max-width:100%;min-width:0}.topline,.heading{gap:9px}.progress{gap:7px;padding:9px}.progress input[type=range]{min-width:100%;order:9}.progress .point{width:100%}.progress b{flex:1}.choice{font-size:12px}.switch button{padding:4px 10px;font-size:13px}.twrap{overflow:visible}table,tbody{display:block}thead{display:none}tbody tr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 3px;border:1px solid var(--rule);padding:12px 10px;margin:9px 0;border-radius:10px;white-space:normal}tbody tr>*{padding:0;border:none;text-align:left}tbody th{grid-column:span 3}td::before{content:attr(data-label);color:var(--hint);font-size:11px;font-weight:480;display:block}.measure{justify-content:flex-start}.measure span,.measure.wide span{min-width:0}h2{font-size:18px}.legend{font-size:11px}.kicker{font-size:10px}}
+@media print{body{background:white;font-size:12px}.wrap{width:100%}header,aside,.progress,.rowbtn,.choice,.field,#guide{display:none!important}main{display:block}.card,.summary{break-inside:avoid}.summary{color:var(--ink);background:white;border:1px solid var(--rule)}.metric span,.metric small{color:var(--ink)!important}.chartlines{display:none}}
+ 
+.modelkey{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.modelkey>span{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:620;color:#355266}
+.swatch{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--c);flex:none}
+.models{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:17px}
+.model{background:#f7fafb;border:1px solid #dee7ed;border-radius:10px;padding:12px;text-align:left;display:grid;grid-template-columns:1fr auto;gap:5px 8px;align-items:center}
+.model strong{font-size:16px}.model b{font-size:15px}.model .line{height:5px;border-radius:10px;background:#e3eaf0;grid-column:1/-1;overflow:hidden;display:block}
+.model .line i{display:block;height:5px;background:var(--c)}.model small{grid-column:1/-1;color:var(--hint);font-weight:450;line-height:1.4}
+.model[aria-pressed=true]{outline:2px solid var(--c);outline-offset:-2px}.model:disabled{opacity:.66}
+#jump{border-color:#bfdfda;background:#ecf8f5;color:#035f57}#jump:hover{background:#dff4ef}
+#ribbon{width:100%;margin:16px 0 7px;border-radius:7px;overflow:hidden;display:block;cursor:crosshair;touch-action:pan-y}
+#traceHint{font-size:13px;color:var(--hint);min-height:20px;margin-top:2px}
+.timeline{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--hint);gap:10px}
+.nextstep{border-radius:11px;background:#eaf4f9;display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;padding:16px;margin-bottom:14px}
+.nextstep h3{font-size:17px;display:flex;align-items:center;gap:8px}.nextstep p{font-size:13px;color:#3c596b;margin-top:4px}
+.reason{display:flex;gap:13px;flex-wrap:wrap}.reason span{display:flex;flex-direction:column;color:var(--hint);font-size:12px}
+.reason b{font-size:18px;color:var(--ink);font-weight:650}.pick p{font-size:14px}.pick .point{margin-top:3px;font-size:12px}
+.version{background:white;border-radius:8px;border:1px solid var(--rule);padding:7px 11px;color:var(--teal);font-size:13px;font-weight:600}
+#srcPairs{font-size:13px}.tag.info{background:#e9f2f8;color:#385570}
+#post{margin-top:2px;font-size:14px;padding:10px;border-radius:8px;background:#f4f7fa}
+#take{margin-bottom:6px}#trade{font-size:12px}.sourceid code{display:block;font-size:11px;padding-top:4px}
+#appNote{font-size:12px;margin-top:12px;color:var(--hint)}
+@media(max-width:1220px){.nextstep{grid-template-columns:1fr}.reason span{flex:1}.model{padding:10px}}
+@media(max-width:740px){.version{display:none}.models{grid-template-columns:1fr;gap:7px}.model{grid-template-columns:1fr auto auto;padding:8px 10px;gap:4px}.model strong,.model b{font-size:14px}.model small{font-size:12px}.model .line{grid-column:auto;grid-row:1;min-width:62px}.model b{text-align:right;min-width:85px}.nextstep{padding:12px}.nextstep h3{font-size:16px}.reason{gap:8px}.reason b{font-size:15px}.reason span{font-size:11px}.progress .point{overflow-wrap:anywhere}.modelkey{gap:7px}.modelkey>span{font-size:11px}}
+@media print{.model{display:grid}.version{display:none}}
+</style>
+</head>
+<body>
+<a href="#overview" class="skip">Sonuçlara geç</a>
+<header><div class="wrap row"><div class="brand">
+<svg viewBox="0 0 42 42" fill="none" role="img" aria-label="Bahrirota"><circle cx="21" cy="21" r="20" fill="#0d3146"/><path d="M6 29Q13 22 20 28T36 27M10 33Q16 29 22 33T33 32" stroke="#75dfc7" stroke-width="1.6" stroke-linecap="round"/><path d="M21 5L12 24L21 19L30 24Z" fill="white"/><path d="M21 5L21 19L30 24Z" fill="#75dfc7"/></svg>
+<div><strong>BAHRİROTA</strong>STABIL</div><em>V1.8 · Otomatik model seçimi</em></div>
+<div class="links"><span id="source"></span><a href="#guide" id="help">Nasıl okunur? ↘</a></div></div></header>
+<noscript>Çevrimdışı karar incelemesi için tarayıcıda JavaScript etkin olmalı.</noscript>
+<main class="wrap">
+<aside>
+<div class="card side desktop"><div class="mini">Kayıt grupları</div><p id="total"></p><nav id="nav" aria-label="Kayıt grubu"></nav></div>
+<div class="mobile"><label for="group">Kayıt grubu</label><select id="group"></select></div>
+<p class="smallnote desktop">Aynı isteklerin kayıtlı kararları karşılaştırılıyor. Canlı sensör akışı yok.</p>
+</aside>
+<div id="overview">
+<div class="row topline"><div><div class="kicker" id="category"></div><h1 id="title"></h1></div><div class="version">V1.8 &nbsp; / &nbsp; V1.7 ile kıyas</div></div>
+<p id="desc" class="desc"></p>
+<section class="summary" aria-label="V1.8 sonuçları"><svg class="chartlines" viewBox="0 0 292 160" aria-hidden="true"><defs><path id="contour" d="M300 -8C245 4 273 50 212 70S195 145 82 168" fill="none" stroke="#65cabc" stroke-width=".65"/></defs><g id="lines"></g></svg><div id="metrics" class="metrics" aria-live="polite"></div></section>
+<section class="section card">
+<div class="heading row"><div><h2>Otomatik seçim ne değiştirdi?</h2><p id="scope" class="muted"></p></div><div class="field"><label for="voyage">Seyir</label><select id="voyage"></select></div></div>
+<div class="twrap"><table aria-label="Aynı istekler için sürüm karşılaştırması"><thead id="thead"></thead><tbody id="scores"></tbody></table></div>
+<p id="take" class="callout"></p><div class="muted" id="trade"></div>
+</section>
+<section class="card section">
+<div class="heading row"><div><h2>Hangi model ne zaman devreye girdi?</h2><p id="switches" class="muted"></p></div><button type="button" id="jump">Model değişimlerini incele ↓</button></div>
+<div id="models" class="models"></div>
+<div id="ribbon" tabindex="0" role="slider" aria-label="Seyir sırasına göre istek seçimi" aria-valuemin="1"></div>
+<div class="timeline"><span>İlk istek</span><span id="boundaries"></span><span>Son istek</span></div>
+<p id="traceHint" aria-live="polite"></p>
+<p class="hint">Renkler model seçimini gösterir. İstekler kayıt sırasındadır. Her modeldeki fark, o modelin seçildiği isteklerdeki V1.7 sonucuna göre hesaplanır. Bir modeli seçerek aşağıdaki istekleri süzebilir veya şeritten tek bir karara gidebilirsiniz.</p>
+</section>
+<section class="card section" id="cases">
+<div class="heading row"><div><h2>Bir kararın ayrıntısı</h2><p class="muted" id="count"></p></div><div class="field"><label for="filter">İstekler</label><select id="filter"></select></div></div>
+<div id="nothing" class="empty" role="status">Bu filtreye uyan istek yok. <button id="reset">Tüm istekleri göster</button></div>
+<div id="sample">
+<div class="progress"><button id="prev" aria-label="Önceki istek">←</button><input type="number" id="idx" min="1" value="1" aria-label="Filtrelenmiş istek sırası"><b id="size"></b><button id="next" aria-label="Sonraki istek">→</button><input type="range" id="seek" min="1" value="1" aria-label="İstekler arasında gezin"><span class="point" id="identity"></span></div>
+<div class="nextstep"><div><h3 id="selected"></h3><p id="why"></p></div><div class="reason" id="reason"></div></div>
+<div class="detail"><div class="plot"><div class="legend"><span><i></i>Ölçülen hareket</span><span><i class="dash"></i>1,50 °/s sınırı</span></div>
+<div id="graph"></div><div class="cursor" id="cursor" aria-live="polite"></div>
+<p class="caption" id="opportunities"></p></div><div id="picks" class="picks" aria-live="polite"></div></div>
+<p class="hint">Grafikte gerçekleşen hareket yer alır. Sistem, seçim anında ilerideki hedeflerin değerlerine erişemedi. Renkli noktalar çekimser seçimleri de kapsar. Grafiğe dokunun veya odaklayıp yön tuşlarıyla gezinin.</p>
+</div>
+<div class="rowbtn"><button id="csv">Seçili istekleri indir · CSV</button><button id="print">Yazdır</button></div>
+</section>
+<details id="guide" class="card section"><summary>Yöntem, sınırlar ve kaynaklar</summary>
+<p><b>Karar yöntemleri.</b> V1.7 bütün isteklere tek yöntem uygular. V1.8 geçmiş gözlemleri kullanarak V1.7, V1.6 veya sekiz ek bekleme adımıyla sınırlandırılmış V1.4 arasında seçim yapar. Bir model seçilse de ölçüm önerisi verilmeyebilir. Bu deney fiziksel bir araca komut göndermez.</p>
+<p id="rule"></p>
+<p><b>Aynı hedefte veto.</b> Seçilen alternatif bir hedefi önerirken aynı anda aynı hedefi seçmiş V1.7 çekimser kalırsa, V1.8 öneriyi geri çeker. Hedef ve tahmin değişmez. Sistem, V1.7’nin gelecekte vereceği kararı beklemez. Bu kural hem sınır aşımını hem de isabetli bir öneriyi engelleyebilir.</p>
+<p><b>Zamanında doğru.</b> Sistem öneri verdiğinde seçilen andaki hareket en fazla 1,50 °/s ve ek bekleme en fazla 900 ms olmalıdır. Geç gelen öneri aynı zamanda hareket sınırını da aşabilir. Çekimserlik başarı sayılmaz. Karar için son 20 tamamlanmış blok kullanılır. İlk hedef bir hazırlık bloğundan sonradır. En fazla sekiz ek adım beklenebilir. İki sürüm de ilk dokuz hedeften birini seçer. Onuncu hedef yalnız geniş fırsat hesabında gösterilir.</p>
+<p><b>Hareket azalması.</b> İlk hedeflerdeki toplam açısal hıza kıyasla seçilen hedeflerdeki toplam açısal hızın ne kadar azaldığını gösterir. Çekimser seçimler de dahildir. Pozitif değer daha sakin anlarda ölçüm anlamına gelir. Harici bir ölçüm cihazının doğruluğu bu değerle kanıtlanamaz.</p>
+<p><b>Hesap süresi.</b> İşlem p95, istek başına hesaplama sürelerinin 95. yüzdeliğidir. V1.8 süresi üç modelin de kararı tamamlanana kadar geçen işlem süresidir. Yeni sensör okumalarını bekleme süresi buna girmez. V1.7 süresi ayrı bir deneyden gelir. Ayrı ölçüm yoksa süre çizgiyle gösterilir ve CSV’de boş bırakılır. Cihaz ve işlemci yükü değişebilir. Ek bekleme sınırında 0,0001 ms tolerans kullanılır. Kararlar yuvarlanmamış değerlerle değerlendirilir.</p>
+<p><b>Kapsam.</b> Üstteki farklar V1.8 eksi V1.7 olarak hesaplanır. Seyir seçimi bütün sayfayı etkiler. İstek filtresi karar ayrıntılarını ve CSV çıktısını değiştirir. Geçmişte incelenmiş verilerle yapılan geriye dönük karşılaştırma yeni bir deniz deneyi sayılmaz. Aynı seyrin istekleri ilişkili olduğu için bağımsız başarı yüzdesi üretmedik.</p>
+<p class="sourceid" id="sha"></p><p class="sourceid" id="refsha"></p></details>
+<footer class="row"><span>Bahrirota STABIL · bahriyazılım</span><span>Çevrimdışı karar incelemesi · 20 Aralık 2026</span></footer>
+</div></main>
+<script>
+'use strict';
+const bundle=/* DATA */null;
+const $=id=>document.getElementById(id);
+if(!bundle){$('source').textContent='Şablon · STABIL-V18.html dosyasını açın';throw Error('Önce python3 -m training.panel18 çalıştırın.')}
+const names=['V1.7','V1.8'],palette=['#5568a8','#007770'];
+const modelNames=['V1.7','V1.6','V1.4 · 8 adım'],colors=['#137972','#6650ac','#b86213'];
+const labels=[
+ ['İnceleme',['legacy','holdout','prior']],
+ ['V1.7 dış sınaması',['canoe17','seafar']],
+ ['Diğer karşılaştırmalar',['fresh','seen','mito','external']]
+];
+if(bundle.data.novel)labels.splice(1,0,['Yeni tekne',['novel']]);
+const info={
+novel:['Valkyrie VI','Valkyrie VI · Ayrı tekne','Tekneye sabitlenmiş Xsens cihazından yaklaşık 40 Hz hızında hareket kaydı. Her blokta 3–5 okuma var. Bu grupta V1.7 ve V1.8 aynı yeni istekleri işledi. Diğer gruplarda V1.7 için önceki deneyin kararları kullanıldı.'],
+legacy:['Ana karşılaştırma','Ana karşılaştırma','Pohang ve CANOE kayıtlarının ortak kıyası. Bu kayıtlar geliştirme sırasında görüldü. Sonuçlar seçilen sürümlerin aynı isteklerde verdiği kararları karşılaştırır.'],
+holdout:['CANOE · 4 kesit','CANOE · Dört kayıt kesiti','V1.6’da ayrılmış olan bu kesitler V1.7’nin hata incelemesinde kullanıldı. Sonuçlar geriye dönük. Yeni zaman dilimleri için CANOE son kesitlerine bakın.'],
+prior:['H2OmniX · 01–05','H2OmniX · 01–05','Hareketli teknede kaydedilmiş verilerle erken öneri sınaması. Uygun anı seçmek tek başına yetmez. Sistemin o an gelmeden önce öneri vermesi de gerekir.'],
+canoe17:['CANOE · Son kesitler','CANOE · Son kesitler','V1.7 ayarları sabitlendikten sonra açılan iki zaman dilimi. V1.8 karşılaştırması geriye dönük. 561 isteğin 512’si tek seyirden. Aynı teknenin daha sonraki hareketini sınar.'],
+seafar:['Seafar · Ayrı tekne','Seafar · Ayrı tekne','V1.7’de incelenen ayrı bir tekneden tek, çoğunlukla sakin seyir. IMU açı hızları 10 Hz hızla kaydedildi. Blok başına tek örnek olduğundan ani hareketlerin bir bölümü kaybolabilir.'],
+fresh:['CANOE · Devam','CANOE · Devam kesitleri','V1.4’te ayrılan dört seyir kesiti. Veriler aynı tekneden ve önceki deneylerde görüldü. Bu sonuçları bağımsız tekne deneyi olarak yorumlamayın.'],
+seen:['H2OmniX · 12–13','H2OmniX · 12–13','İki DMIAN seyrinin geçmiş kayıtları. H2OmniX 01–05 ile aynı teknede, farklı koşullarda alınan hareketler.'],
+mito:['MITO 31','MITO 31 · Yönelimden hareket','Hareket, kaydedilen yönelim açılarından hesaplandı. Örnekleme ve türev işlemi gürültü düzeyini etkileyebilir.'],
+external:['85 km · Yüzey teknesi','85 km · Yüzey teknesi','V1.6’da incelenen ayrı bir teknenin tek seferi. Zamanlar nominal 40 Hz örneklemeden hesaplandı. Donanım saatinin doğruluğu sınanmadı.']
+};
+const formatters=[0,1,2,3,4,5,6].map(n=>new Intl.NumberFormat('tr-TR',{minimumFractionDigits:n,maximumFractionDigits:n}));
+const fmt=(n,d=0)=>formatters[d].format(n);
+const msText=n=>Number.isFinite(n)?fmt(n,2)+' ms':'—';
+const pct=(a,b)=>b?'%'+fmt(100*a/b,1):'—';
+const signed=(n,d=0)=>Math.abs(n)<.5*10**(-d)?fmt(0,d):(n>0?'+':'−')+fmt(Math.abs(n),d);
+const estimate=n=>{const d=Math.abs(n-limit);return d>0&&d<.000005?n.toFixed(8).replace('.',','):fmt(n,d>0&&d<.005?5:2)};
+const timing=t=>fmt(t*1000,Math.abs(t-.9)<.001?3:1);
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const count=(a,f)=>a.reduce((x,y)=>x+Number(f(y)),0);
+const percent95=a=>{a.sort((x,y)=>x-y);let j=(a.length-1)*.95,i=Math.floor(j);return a[i]+(a[Math.ceil(j)]-a[i])*(j-i)};
+const {limit,deadline,data}=bundle;
+let current='legacy',ribbonPos=0,all=[],filtered=[],pos=0,focusSlot=0;
+function classify(raw,order){
+ const [key,id,y,t,[model,recent,reduction,switched,roughness,veto=0],...picks]=raw;
+ const valid=y.map((v,i)=>v<=limit&&t[i]<=deadline);
+ const versions=picks.map(([j,a,mu,upper,ms],i)=>{
+  const yes=!!a,late=yes&&t[j]>deadline,bad=yes&&y[j]>limit,hit=yes&&valid[j];
+  return {j,yes,mu,upper,ms,late,bad,hit,v:y[j],t:t[j],good:valid[j],veto:i===1&&!!veto};
+ });
+ return {key,id,y,t,valid,possible:valid.some(Boolean),versions,order,model,recent,reduction,switched,roughness};
+}
+function stats(i){
+ const a=all.map(r=>r.versions[i]),n=a.length,total=sum(all.map(r=>r.y[0]));
+ return {n,gain:total>0?100*(1-sum(a.map(r=>r.v))/total):null,
+   hit:count(a,r=>r.hit),bad:count(a,r=>r.bad),late:count(a,r=>r.late),
+   yes:count(a,r=>r.yes),good:count(a,r=>r.good),both:count(a,r=>r.late&&r.bad),
+   wait:1000*sum(a.map(r=>r.t))/n,p95:a.every(r=>Number.isFinite(r.ms))?percent95(a.map(r=>r.ms)):null};
+}
+function voyageName(k){
+ if(current==='novel')return k;
+ const lookup={'04':'Pohang 04','05':'Pohang 05','seafar':'Seafar','zenodo18390431':'85 km kaydı','drift':'Sürüklenme','turn':'Dönüş','run_turn':'Sürat ve dönüş'};
+ if(k in lookup)return lookup[k];
+ if(k.startsWith('DMIAN-'))return k;
+ return 'CANOE '+k.replace(/^tail-/,'').replace(/^suffix-/,'')+(k.startsWith('suffix-')?' · Devam':'');
+}
+function menu(){
+ const total=sum(Object.values(data).map(a=>a.length));
+ explainPolicy();
+ $('source').textContent='V1.8 · '+bundle.current.board;
+ $('total').textContent=fmt(total)+' istek · '+fmt(2*total)+' karar';
+ for(const [el,version,src] of [['sha','V1.8',bundle.current],['refsha','V1.7',bundle.ref]]){
+   $(el).textContent=version+' · '+src.board+' · SHA-256';
+   const code=document.createElement('code');code.textContent=src.sha256;$(el).append(code);
+ }
+ if(data.novel)$('sha').append(' Yeni sınamada iki sürümün kararları da bu dosyadadır.');
+ $('lines').innerHTML=Array.from({length:16},(_,j)=>'<use href="#contour" transform="translate('+((j-6)*10)+' 0)"/>').join('');
+ for(let [title,keys] of labels){
+   const opt=document.createElement('optgroup');opt.label=title;
+   const heading=document.createElement('h3');heading.textContent=title;$('nav').append(heading);
+   for(const key of keys){
+    const b=document.createElement('button');b.className='menuitem';b.id='nav-'+key;
+    b.innerHTML='<span>'+info[key][0]+'</span><b>'+fmt(data[key].length)+'</b>';
+    b.addEventListener('click',()=>chooseGroup(key));$('nav').append(b);
+    opt.append(new Option(info[key][0]+' · '+fmt(data[key].length),key));
+   }
+   $('group').append(opt);
+ }
+}
+function chooseGroup(k){
+ current=k;$('group').value=k;
+ for(const key of Object.keys(data))$('nav-'+key).setAttribute('aria-current',String(key===k));
+ $('title').textContent=info[k][1];$('desc').textContent=info[k][2];
+ $('category').textContent='V1.8  /  '+labels.find(a=>a[1].includes(k))[0];
+ const trips=[...new Set(data[k].map(r=>r[0]))];
+ $('voyage').replaceChildren(new Option('Tüm seyirler',''));
+ for(let key of trips)$('voyage').append(new Option(voyageName(key),key));
+ $('voyage').disabled=trips.length===1;
+ if(trips.length===1)$('voyage').selectedIndex=1;
+ $('filter').value='all';selectVoyage();
+}
+function selectVoyage(){
+ const trip=$('voyage').value;
+ all=data[current].filter(r=>!trip||r[0]===trip).map(classify);
+ compare();
+}
+function compare(){
+ const scores=names.map((_,i)=>stats(i)),a=scores[0],b=scores[1],n=all.length;
+ const opp=count(all,r=>r.possible),opp9=count(all,r=>r.valid.slice(0,9).some(Boolean));
+ const metric=(label,k,prefix='',suffix='',d=0,sign=1,deltaUnit='')=>{
+    const ok=b[k]!==null&&a[k]!==null,delta=ok?b[k]-a[k]:0;
+    const state=Math.abs(delta)<.5*10**(-d)?'':delta*sign>0?'favorable':'worse';
+    const v=ok?prefix+fmt(b[k],d)+suffix:'—',change=ok?signed(delta,d)+deltaUnit:'—';
+    return '<div class="metric"><span>'+label+'</span><strong>'+v+'</strong><small class="'+state+'">'+change+' <span style="display:inline">/ '+names[0]+'</span></small></div>';
+ };
+ $('metrics').innerHTML=metric('Zamanında doğru','hit')+metric('Sınır aşımı','bad','','',0,-1)+metric('Ek bekleme','wait','',' ms',0,-1,' ms')+metric('Hareket azalması','gain','%','',2,1,' puan');
+ $('scope').textContent=fmt(n)+' istek · İlk 9 hedefte uygun an olan '+fmt(opp9)+' istek · 10 hedefte '+fmt(opp)+' istek';
+ const heads=['Sürüm','Doğru','Aşım','Geç','Öneri','Çekimser','Azalma','Ek bekleme','İşlem p95'];
+ $('thead').innerHTML='<tr>'+heads.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr>';
+ $('scores').innerHTML=scores.map((s,i)=>{
+  const bar='<span class="measure"><i class="bar" aria-hidden="true"><i style="width:'+(100*s.hit/n)+'%"></i></i><span>'+fmt(s.hit)+'</span></span>';
+  const cells=[bar,fmt(s.bad),fmt(s.late),fmt(s.yes),fmt(n-s.yes),s.gain===null?'—':'%'+fmt(s.gain,2),fmt(s.wait)+' ms',msText(s.p95)];
+  return '<tr style="--color:'+palette[i]+'"><th scope="row"><i class="stripe"></i>'+names[i]+'<small style="display:block;font-size:11px;font-weight:480">'+(i||current==='novel'?bundle.current.board:bundle.ref.board)+'</small></th>'+cells.map((v,j)=>'<td data-label="'+heads[j+1]+'">'+v+'</td>').join('')+'</tr>';
+ }).join('');
+ const both=scores.filter(s=>s.both);
+ $('trade').textContent='Ek bekleme ortalamadır. V1.8 işlem süresi üç modeli de kapsar.'+(a.p95===null?' V1.7 için ayrı süre ölçülmedi.':' V1.7 süresi ayrı bir çalışmadan gelir.')+(both.length?' Geç ve sınır üstü öneriler kesişebilir.':'');
+ let meaning='';
+ if(!b.yes){
+    meaning='V1.8 tüm isteklerde çekimser kaldı. '+(opp9?fmt(opp9)+' fırsatın '+fmt(b.good)+' tanesinde uygun anı seçti, ancak önceden öneri vermedi.':'İlk dokuz hedefte uygun fırsat yoktu.')+' Sıfır hata tek başına başarı sağlamıyor.';
+ }else{
+    const lost=count(all,r=>r.versions[0].hit&&!r.versions[1].hit);
+    const won=count(all,r=>!r.versions[0].hit&&r.versions[1].hit);
+    meaning='V1.8, '+names[0]+' ile karşılaştırıldığında '+fmt(won)+' yeni isabet elde etti ve '+fmt(lost)+' eski isabeti kaybetti. V1.8 önerilerinde aşım oranı '+pct(b.bad,b.yes)+'.';
+    if(b.bad<a.bad&&b.hit<a.hit)meaning+=' Hata ve isabet birlikte azaldı.';
+ }
+ const vetoed=all.map(r=>r.versions[1]).filter(v=>v.veto);
+ if(vetoed.length)meaning+=' Aynı hedefte '+fmt(vetoed.length)+' veto uygulandı. Engellenen sınır aşımı '+fmt(count(vetoed,v=>v.v>limit))+', kaçırılan zamanında isabet '+fmt(count(vetoed,v=>v.good))+'.';
+ $('take').textContent=meaning;
+ drawModels();updateFilters();
+}
+function chooseFilter(value){
+ $('filter').value=value;
+ selectFilter();
+ $('cases').scrollIntoView({block:'start'});
+}
+function drawModels(){
+ const n=all.length,switches=count(all,r=>r.switched),other=count(all,r=>r.model!==0);
+ $('switches').textContent=fmt(switches)+' model değişimi · '+fmt(other)+' istekte V1.7 dışındaki bir model seçildi.';
+ $('jump').disabled=!switches;
+ $('models').replaceChildren();
+ for(let i=0;i<3;i++){
+    const a=all.filter(r=>r.model===i),m=a.length;
+    const b=document.createElement('button');b.className='model';b.disabled=!m;
+    b.style.setProperty('--c',colors[i]);b.setAttribute('aria-pressed','false');
+    const hit=count(a,r=>r.versions[1].hit),wrong=count(a,r=>r.versions[1].bad),offers=count(a,r=>r.versions[1].yes);
+    const deltaHit=hit-count(a,r=>r.versions[0].hit),deltaBad=wrong-count(a,r=>r.versions[0].bad);
+    b.innerHTML='<strong><i class="swatch"></i> '+modelNames[i]+'</strong><b>'+fmt(m)+' · '+pct(m,n)+'</b>'+
+     '<span class="line" aria-hidden="true"><i style="width:'+(100*m/n)+'%"></i></span>'+
+     '<small>'+(m?fmt(offers)+' öneri · '+fmt(hit)+' isabet · '+fmt(wrong)+' aşım':'Seçilen istek yok')+'</small>'+
+     (m?'<small>V1.7’ye göre '+signed(deltaHit)+' isabet · '+signed(deltaBad)+' aşım</small>':'');
+    b.addEventListener('click',()=>chooseFilter($('filter').value==='m'+i?'all':'m'+i));
+    $('models').append(b);
+ }
+ const edge=i=>1000*i/n;
+ let svg='<svg viewBox="0 0 1000 27" preserveAspectRatio="none" width="100%" height="27" aria-hidden="true" style="display:block">';
+ let first=0,borders=[];
+ for(let j=1;j<=n;j++){
+   const end=j===n||all[j].key!==all[j-1].key;
+   if(!end&&all[j].model===all[first].model)continue;
+   svg+='<rect x="'+edge(first)+'" y="0" width="'+(edge(j)-edge(first))+'" height="27" fill="'+colors[all[first].model]+'"/>';
+   if(end&&j<n)borders.push(edge(j));
+   first=j;
+ }
+ for(const x of borders)svg+='<line x1="'+x+'" x2="'+x+'" y1="0" y2="27" stroke="white" stroke-width="2"/>';
+ $('boundaries').textContent=borders.length?'Beyaz çizgiler kesit sınırlarıdır':'Kayıt sırası';
+ $('ribbon').setAttribute('aria-valuemax',String(n));
+ $('ribbon').innerHTML=svg+'<path id="tick" d="M-8 0L0 9L8 0M-8 27L0 18L8 27" fill="white" stroke="#092938" stroke-width="2"/></svg>';
+ highlight(0);
+}
+function highlight(index){
+ ribbonPos=Math.min(Math.max(index,0),all.length-1);
+ const r=all[ribbonPos],v=r.versions[1];
+ const line=fmt(ribbonPos+1)+'. istek · '+voyageName(r.key)+' · '+modelNames[r.model]+(r.switched?' seçildi, model değişti':'')+' · '+status(v);
+ $('ribbon').setAttribute('aria-valuenow',String(ribbonPos+1));$('ribbon').setAttribute('aria-valuetext',line);
+ $('tick').setAttribute('transform','translate('+(1000*(ribbonPos+.5)/all.length)+' 0)');
+ $('traceHint').textContent=line;
+}
+function inspectRibbon(){
+ const i=ribbonPos;
+ $('filter').value='all'; selectFilter(); show(i);
+ $('cases').scrollIntoView({block:'start'});
+}
+function traceEvent(e){
+ const rect=$('ribbon').getBoundingClientRect();
+ highlight(Math.floor(all.length*(e.clientX-rect.left)/rect.width));
+}
+function filterList(){
+ return [
+ ['all','Tüm istekler',()=>true],
+ ['switch','Model değişti',r=>!!r.switched],
+ ['other','V1.7 dışındaki seçimler',r=>r.model!==0],
+ ['veto','Aynı hedefte veto',r=>r.versions[1].veto],
+ ...modelNames.map((m,i)=>['m'+i,m+' seçildi',r=>r.model===i]),
+ ['diff','Farklı zaman seçimi',r=>r.versions[0].j!==r.versions[1].j],
+ ['won','V1.8 kazandı · V1.7 kaçırdı',r=>r.versions[1].hit&&!r.versions[0].hit],
+ ['lost','V1.7 kazandı · V1.8 kaçırdı',r=>r.versions[0].hit&&!r.versions[1].hit],
+ ['bad','V1.8 sınır aşımı',r=>r.versions[1].bad],
+ ['fixed','V1.8 aşımı önledi',r=>r.versions[0].bad&&!r.versions[1].bad],
+ ['late','V1.8 geç öneri',r=>r.versions[1].late],
+ ['quiet','Uygun seçim, çekimser',r=>r.versions[1].good&&!r.versions[1].yes],
+ ['missed','Fırsat vardı, V1.8 kaçırdı',r=>r.valid.slice(0,9).some(Boolean)&&!r.versions[1].hit],
+ ['absent','İlk 9 hedefte fırsat yok',r=>!r.valid.slice(0,9).some(Boolean)]
+ ];
+}
+function updateFilters(){
+ const k=$('filter').value||'all';
+ $('filter').replaceChildren(...filterList().map(([key,label,f])=>new Option(label+' · '+fmt(count(all,f)),key)));
+ $('filter').value=k; selectFilter();
+}
+function selectFilter(){
+ const k=$('filter').value,f=filterList().find(x=>x[0]===k)[2];
+ Array.from($('models').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(k==='m'+i)));
+ filtered=all.filter(f);
+ $('count').textContent=fmt(filtered.length)+' / '+fmt(all.length)+' istek gösteriliyor';
+ $('nothing').hidden=!!filtered.length;$('sample').hidden=!filtered.length;$('csv').disabled=!filtered.length;
+ $('seek').max=$('idx').max=String(filtered.length||1);$('seek').disabled=filtered.length<2;
+ if(filtered.length)show(0);
+}
+function status(v){return v.veto?'Çekimser · veto':!v.yes?'Çekimser':v.hit?'Zamanında doğru':v.bad&&v.late?'Aşım ve geç':v.bad?'Sınır aşımı':'Geç öneri'}
+function show(i){
+ pos=Math.min(Math.max(Math.round(i)||0,0),filtered.length-1);
+ const r=filtered[pos];if(!r)return;
+ highlight(r.order);
+ $('prev').disabled=pos===0;$('next').disabled=pos+1===filtered.length;
+ $('seek').value=$('idx').value=String(pos+1);$('size').textContent='/ '+fmt(filtered.length);
+ $('identity').textContent=voyageName(r.key)+' · #'+r.id;
+ $('selected').innerHTML='<i class="swatch" style="--c:'+colors[r.model]+'"></i>'+modelNames[r.model]+(r.switched?' modeline geçildi':' seçildi');
+ $('reason').innerHTML='<span>Geçmiş istek<b>'+r.recent+'</b></span><span>Maliyet farkı<b>'+signed(r.reduction,4)+'</b></span><span>Hareket değişimi<b>'+fmt(r.roughness,3)+'</b></span>';
+ $('why').textContent=explain(r);
+ $('picks').innerHTML=r.versions.map((v,i)=>{
+   return '<div class="pick" style="--color:'+palette[i]+'"><div class="row"><strong><i class="stripe"></i>'+names[i]+'</strong><span class="tag '+(v.hit?'hit':v.yes?'miss':'')+'">'+status(v)+'</span></div>'+
+    '<p><b>'+timing(v.t)+' ms</b> · '+estimate(v.v)+' °/s ölçüldü</p>'+
+    '<small>Tahmin '+estimate(v.mu)+' · Üst sınır '+estimate(v.upper)+' °/s</small>'+
+    '<div class="point">'+(i?'Üç model ':'İşlem ')+msText(v.ms)+' · '+(i||current==='novel'?bundle.current.board:bundle.ref.board)+'</div></div>';
+ }).join('');
+ const [a,b]=r.versions,d=b.v-a.v,dt=(b.t-a.t)*1000;
+ const result=b.hit&&!a.hit?'Yeni isabet. ':a.hit&&!b.hit?'İsabet kaybı. ':b.bad&&!a.bad?'Yeni sınır aşımı. ':a.bad&&!b.bad?'Sınır aşımı önlendi. ':'';
+ const post=document.createElement('div');post.id='post';
+ post.textContent=result+(b.j===a.j?'İki sürüm de aynı hedefi seçti.':'Ölçülen hareket farkı '+signed(d,3)+' °/s, bekleme farkı '+signed(dt,1)+' ms.');
+ if(b.veto)post.textContent='V1.7 aynı hedefte çekimser kalınca V1.8, '+modelNames[r.model]+' önerisini veto etti. '+(b.good?'Öneri verilseydi zamanında isabet olacaktı.':b.v>limit?'Veto sınır aşımını önledi.':'Öneri geç kalacaktı.');
+ $('picks').append(post);
+ const n=count(r.valid.slice(0,9),Boolean);
+ $('opportunities').textContent=(n?'İlk dokuz hedeften '+fmt(n)+' tanesi zaman ve hareket sınırını sağladı.':'İlk dokuz hedefin hiçbiri iki koşulu birlikte sağlamadı.')+' Onuncu hedef iki sürümün de bekleme sınırının dışında.';
+ focusSlot=r.versions[1].j;draw();
+}
+function explainPolicy(){
+ const p=bundle.policy;
+ $('rule').textContent='Seçici, son '+p.memory+' tamamlanmış isteği saklar. İlk '+p.minimum+' gözlemde V1.7 kullanılır. Ardından yakın ve benzer koşullara daha çok ağırlık verilir. Alternatifin tahmini maliyet avantajı belirsizlik ve model değiştirme payını aşmalıdır. Geçmişteki ağırlıklı hata oranı V1.7’yi aşan alternatif elenir. Maliyet, hareketi ve ek beklemeyi hesaba katar, hatalı önerileri cezalandırır ve zamanında isabeti ödüllendirir. Gösterilen fark V1.7 maliyeti eksi seçilen yöntemin maliyetidir. Birimsizdir. Hareket değişimi, ardışık jiroskop vektörleri farklarının kareli ortalama kökünün hareket büyüklüğüne oranıdır. Paydada en az 0,15 °/s kullanılır.';
+}
+function explain(r){
+ if(!r.recent)return 'Bu kayıt parçasında geçmiş gözlem yok. Seçici başlangıç yöntemi V1.7 ile başlıyor.';
+ if(r.recent<bundle.policy.minimum)return 'Geçmişini oluşturuyor. Bir alternatif için en az '+bundle.policy.minimum+' tamamlanmış istek gerekiyor.';
+ if(r.model===0)return (r.switched?'V1.7’ye döndü. ':'')+'Benzer geçmişte başka bir modele geçmek için yeterli kanıt oluşmadı. Fark V1.7’ye göre hesaplandığından sıfır.';
+ return 'Benzer geçmişte, belirsizlik ve geçiş maliyeti hesaba katıldığında bu yöntemin beklenen maliyeti V1.7’ye göre daha düşük. Bu değer gerçekleşen hareket kazancından ayrı hesaplandı.';
+}
+function draw(){
+ const r=filtered[pos];if(!r)return;
+ const host=$('graph'),w=Math.max(255,Math.round(host.clientWidth)),small=w<440;
+ const x0=small?44:56,x1=w-18,top=23,bottom=small?136:160,h=bottom+93;
+ const xmax=Math.max(...r.t)*1000,ymax=Math.max(limit,...r.y)*1.13;
+ const x=j=>x0+(x1-x0)*r.t[j]*1000/xmax, y=v=>bottom-(bottom-top)*v/ymax;
+ const line=(ax,ay,bx,by,stroke,extra='')=>'<line x1="'+ax+'" y1="'+ay+'" x2="'+bx+'" y2="'+by+'" stroke="'+stroke+'" '+extra+'/>';
+ const txt=(ax,ay,val,align='middle',ink='#536a7c',size=11)=>'<text x="'+ax+'" y="'+ay+'" text-anchor="'+align+'" fill="'+ink+'" font-size="'+size+'">'+val+'</text>';
+ const dot=(ax,ay,color,rad)=>'<circle cx="'+ax+'" cy="'+ay+'" r="'+rad+'" fill="'+color+'" stroke="white" stroke-width="1.3"/>';
+ const ys=r.y.map(y),xs=r.t.map((_,j)=>x(j));
+ let svg='<svg viewBox="0 0 '+w+' '+h+'" aria-label="İncelenen hedef, yön tuşlarıyla değiştirin" role="slider" aria-valuemin="1" aria-valuemax="10" tabindex="0" id="curve">'+
+  '<defs><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#418bc8" stop-opacity=".26"/><stop offset="100%" stop-color="#418bc8" stop-opacity=".025"/></linearGradient></defs>';
+ svg+=txt(x0-7,13,'°/s','end')+txt(x1,13,'Ek bekleme (ms)','end');
+ svg+='<rect x="'+((xs[8]+xs[9])/2)+'" y="'+top+'" width="'+((xs[9]-xs[8])/2)+'" height="'+(bottom-top)+'" fill="#edf0f5"/>';
+ const above=900/xmax;
+ if(above<1)svg+='<rect x="'+(x0+(x1-x0)*above)+'" y="'+top+'" width="'+(x1-x0)*(1-above)+'" height="'+(bottom-top)+'" fill="#fff0e7"/>';
+ for(let k=0;k<=4;k++){
+    const v=ymax*k/4,py=y(v);
+    svg+=line(x0,py,x1,py,'#e1e9ef');
+    if(Math.abs(py-y(limit))>14)svg+=txt(x0-7,py+4,fmt(v,v>10?0:1),'end');
+ }
+ for(let j=0;j<10;j++)svg+=line(xs[j],top,xs[j],bottom,'#e6edf3','stroke-dasharray="2 3"');
+ const path='M'+xs.map((v,i)=>v+' '+ys[i]).join(' L');
+ svg+='<path d="'+path+' L'+x1+' '+bottom+' L'+x0+' '+bottom+' Z" fill="url(#shade)"/>';
+ svg+=line(x0,y(limit),x1,y(limit),'#b4582a','stroke-width="1.35" stroke-dasharray="5 3"')+txt(x0-7,y(limit)+4,'1,50','end','#a34d22');
+ svg+='<path d="'+path+'" fill="none" stroke="#256493" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"/>';
+ let last=-40;
+ for(let j=0;j<10;j++){
+    svg+=dot(xs[j],ys[j],j===9?'#9faabc':'#256493',3.5);
+    if((xs[j]-last>32&&xs[j]<x1-34)||j===9){
+      svg+=txt(xs[j],bottom+17,fmt(r.t[j]*1000));last=xs[j];
+    }
+ }
+ svg+='<line id="inspect" y1="'+top+'" y2="'+(h-11)+'" stroke="#294d68" stroke-width="1" stroke-dasharray="3 3"/>';
+ for(let i=0;i<2;i++){
+  const py=bottom+41+i*27,v=r.versions[i],px=xs[v.j];
+  svg+=txt(x0-7,py+4,names[i],'end',palette[i],12)+line(x0,py,x1,py,'#e2eaf1','stroke-width="3" stroke-linecap="round"');
+  svg+=line(x0,py,px,py,palette[i],'stroke-width="3" stroke-linecap="round"')+dot(px,py,palette[i],5.8);
+ }
+ svg+='<circle id="inspect-dot" r="6" stroke="#fff" stroke-width="2" fill="#143958"/></svg>';
+ host.innerHTML=svg;
+ const c=$('curve');
+ function inspect(j){
+   j=Math.max(0,Math.min(9,j));focusSlot=j;
+   $('inspect').setAttribute('x1',xs[j]);$('inspect').setAttribute('x2',xs[j]);
+   $('inspect-dot').setAttribute('cx',xs[j]);$('inspect-dot').setAttribute('cy',ys[j]);
+   const line=(j+1)+'. hedef · '+timing(r.t[j])+' ms · '+estimate(r.y[j])+' °/s';
+   c.setAttribute('aria-valuenow',String(j+1));c.setAttribute('aria-valuetext',line);
+   $('cursor').textContent=line;
+ }
+ function pointer(e){
+  const rect=c.getBoundingClientRect(),px=w*(e.clientX-rect.left)/rect.width;
+  const j=xs.reduce((idx,x,i)=>Math.abs(px-x)<Math.abs(px-xs[idx])?i:idx,0);
+  if(j!==focusSlot)inspect(j);
+ }
+ c.addEventListener('pointermove',pointer);c.addEventListener('pointerdown',pointer);
+ c.addEventListener('keydown',e=>{
+  const action={ArrowRight:focusSlot+1,ArrowLeft:focusSlot-1,ArrowUp:focusSlot+1,ArrowDown:focusSlot-1,Home:0,End:9};
+  if(Object.hasOwn(action,e.key)){e.preventDefault();inspect(action[e.key])}
+ });
+ inspect(focusSlot);
+}
+function exportCsv(){
+ const rows=[['grup','seyir','istek','sürüm','cihaz','hedef_sırası','öneri','durum','tahmin_dps','üst_dps','ölçülen_dps','ilk_dps','bekleme_ms','işlem_ms','aşım','geç','seçilen_model','geçmiş_istek','maliyet_farkı','model_değişti','hareket_değişimi','veto']];
+ for(const r of filtered)r.versions.forEach((v,i)=>{
+  rows.push([current,r.key,r.id,names[i],(i||current==='novel'?bundle.current:bundle.ref).board,v.j+1,+v.yes,status(v),v.mu,v.upper,v.v,r.y[0],1000*v.t,v.ms??'',+v.bad,+v.late,...(i?[modelNames[r.model],r.recent,r.reduction,r.switched,r.roughness,+v.veto]:['','','','','',''])]);
+ });
+ const str=rows.map(row=>row.map(x=>typeof x==='number'?String(x).replace('.',','):x).join(';')).join('\r\n');
+ const url=URL.createObjectURL(new Blob(['\ufeff',str],{type:'text/csv;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download=['STABIL-V18',current,$('voyage').value||'tum',$('filter').value].join('-')+'.csv';
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+$('help').addEventListener('click',()=>{$('guide').open=true});
+$('group').addEventListener('change',e=>chooseGroup(e.target.value));
+$('voyage').addEventListener('change',selectVoyage);
+$('filter').addEventListener('change',selectFilter);
+$('reset').addEventListener('click',()=>{$('filter').value='all';selectFilter();$('filter').focus()});
+$('prev').addEventListener('click',()=>show(pos-1));
+$('next').addEventListener('click',()=>show(pos+1));
+$('idx').addEventListener('change',e=>show(+e.target.value-1));
+$('seek').addEventListener('input',e=>show(+e.target.value-1));
+$('csv').addEventListener('click',exportCsv);
+$('print').addEventListener('click',()=>window.print());
+$('jump').addEventListener('click',()=>chooseFilter('switch'));
+$('ribbon').addEventListener('pointermove',traceEvent);
+$('ribbon').addEventListener('click',e=>{traceEvent(e);inspectRibbon()});
+$('ribbon').addEventListener('keydown',e=>{
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();inspectRibbon();$('idx').focus();return}
+  const action={ArrowRight:ribbonPos+1,ArrowLeft:ribbonPos-1,ArrowUp:ribbonPos+1,ArrowDown:ribbonPos-1,Home:0,End:all.length-1};
+  if(Object.hasOwn(action,e.key)){e.preventDefault();highlight(action[e.key])}
+});
+let raf=0;window.addEventListener('resize',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(draw)});
+menu();chooseGroup('legacy');
+</script></body></html>

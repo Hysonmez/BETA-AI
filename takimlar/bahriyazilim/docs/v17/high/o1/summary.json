@@ -1,0 +1,70 @@
+{
+  "prior.fixed": {
+    "n": 173,
+    "yes": 0,
+    "correct": 0,
+    "wrong": 0,
+    "late": 0
+  },
+  "prior.cal": {
+    "n": 173,
+    "yes": 0,
+    "correct": 0,
+    "wrong": 0,
+    "late": 0
+  },
+  "prior.prospect": {
+    "n": 173,
+    "yes": 1,
+    "correct": 1,
+    "wrong": 0,
+    "late": 0
+  },
+  "seen.fixed": {
+    "n": 182,
+    "yes": 107,
+    "correct": 103,
+    "wrong": 4,
+    "late": 0
+  },
+  "seen.cal": {
+    "n": 182,
+    "yes": 107,
+    "correct": 102,
+    "wrong": 5,
+    "late": 0
+  },
+  "seen.prospect": {
+    "n": 182,
+    "yes": 133,
+    "correct": 125,
+    "wrong": 8,
+    "late": 0
+  },
+  "canoe.fixed": {
+    "n": 1032,
+    "yes": 280,
+    "correct": 269,
+    "wrong": 11,
+    "late": 0
+  },
+  "canoe.cal": {
+    "n": 1032,
+    "yes": 287,
+    "correct": 274,
+    "wrong": 13,
+    "late": 0
+  },
+  "canoe.prospect": {
+    "n": 1032,
+    "yes": 587,
+    "correct": 497,
+    "wrong": 90,
+    "late": 0
+  },
+  "compute_ms": {
+    "p50": 6.529189,
+    "p95": 7.000617999999999,
+    "max": 15.444906999999999
+  }
+}

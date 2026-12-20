@@ -1,0 +1,28 @@
+{
+  "outside": {
+    "n": 1,
+    "reachable": 0,
+    "old_correct": 0,
+    "old_wrong": 0,
+    "correct": 0,
+    "wrong": 0,
+    "added": 0,
+    "lost": 0,
+    "added_wrong": 0,
+    "prevented": 0,
+    "late": 0,
+    "over20": 0,
+    "passive_gain": 30.34861,
+    "mild": 0,
+    "rough": 0,
+    "probe_count": 9,
+    "series": 1,
+    "all": {
+      "n": 9,
+      "raw_mae": 0.719057080553268,
+      "adapt_mae": 0.719057080553268,
+      "raw_brier": 0.00718263151494664,
+      "adapt_brier": 0.00718263151494664
+    }
+  }
+}

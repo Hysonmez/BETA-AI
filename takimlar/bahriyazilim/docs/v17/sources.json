@@ -1,0 +1,52 @@
+[
+  {
+    "key": "20-16-07",
+    "part": "fit",
+    "retired": 200,
+    "gap_before": 163.311914,
+    "gap_after": 107.021258,
+    "raw_sha": "f660a47c95806635c93025322f0654a1fd94347073d85c4945d887f17d27e82b",
+    "sha": "a9781106c26446c1a6dc8f48771f11f1912378dcdb239b7763467dedbd892a51",
+    "blocks": 10001
+  },
+  {
+    "key": "21-11-31",
+    "part": "dev",
+    "retired": 200,
+    "gap_before": 163.121894,
+    "gap_after": 106.951239,
+    "raw_sha": "c383b933ce6762b8240975db7f4773a48f468032bc409b70f3314e65190e5961",
+    "sha": "0b6eae4efd8e9ec1d4e73473d59535e52680cdf47cd73f1b20c9d3c55bf6116e",
+    "blocks": 9986
+  },
+  {
+    "key": "28-14-13",
+    "part": "fit",
+    "retired": 169,
+    "gap_before": 165.921883,
+    "gap_after": null,
+    "raw_sha": "45b87b7e563ef0ab18d1e0333db7f80795766ced83765e43754056c5ada42dfe",
+    "sha": "733a9a90440037b03ef6df9b219305a74c1adfe543cd72593716f7dcb644695e",
+    "blocks": 8450
+  },
+  {
+    "key": "20-18-07",
+    "part": "fit",
+    "retired": 200,
+    "gap_before": 71.700841,
+    "gap_after": 143.281676,
+    "raw_sha": "9a95b04b11e9f2385234d5f5ab43da2fb996b453b7d3d0794daa7ed08ea9ab01",
+    "sha": "8da4d7f3a324c4b6acd861beafef6d8b41a1023f812a04d47c2bf72b710e5723",
+    "blocks": 10029
+  },
+  {
+    "key": "21-14-08",
+    "part": "dev",
+    "retired": 199,
+    "gap_before": 71.240836,
+    "gap_after": 143.111685,
+    "raw_sha": "00b460abbb2569964bb7b47395849b00053fd509833e9b905f6b9a22b5563af2",
+    "sha": "d3551a53157546e2726eb7da5830095a6b2e06de9af501fe1890daf2b53b966d",
+    "blocks": 9977
+  }
+]

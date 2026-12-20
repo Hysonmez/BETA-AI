@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>STABIL • Seyir defteri</title>
+<style>
+:root{--ink:#122e40;--line:#d9e3e8;--dim:#4f6573;--green:#036653;--blue:#255cc0;--warning:#a7411d;--mint:#6ce5c3;--light:#f3f7f8;--navy:#0d2739}
+*{box-sizing:border-box}body{margin:0;font:15px/1.47 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--light);font-variant-numeric:tabular-nums}main,.top{width:min(1280px,94%);margin:auto}header{background:var(--navy);color:white}.top,.actions,.row,.legend,.head,.filters,.controls{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.top,.row,.head{justify-content:space-between}.top{padding:24px 0}.logo{display:flex;gap:14px;align-items:center;font-size:25px;font-weight:750;letter-spacing:-.5px}.logo small{display:block;letter-spacing:1.6px;color:var(--mint);font-weight:550;font-size:11px}.status{color:var(--mint);font-size:13px;letter-spacing:.6px}.name{padding:0 16px;border-left:1px solid #ffffff4d;font-size:17px;font-weight:450}
+h1,h2,p,h3{margin:0}h1{font-size:clamp(25px,3vw,38px);line-height:1.25;letter-spacing:-.8px}h2{font-size:22px;letter-spacing:-.3px}small,.muted{color:var(--dim)}.muted{font-size:14px}.lead{margin:26px 0 22px}.lead p{margin-top:6px}.filters{margin:16px 0}select,button,input{font:inherit;color:inherit;accent-color:var(--green)}select,button{border-radius:9px;border:1px solid #c8d5dc;background:white;padding:9px 12px;font-weight:550;font-size:14px;cursor:pointer}select{max-width:100%}button:hover{background:#e2eff1}button:disabled{opacity:.4;cursor:default}input[type=range]{width:100%;margin:12px 0 5px}input[type=number]{font-weight:600;max-width:86px;padding:8px;border:1px solid var(--line);border-radius:7px}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #08a485}label{font-size:14px;font-weight:620}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}article,section{border:1px solid var(--line);background:white;border-radius:16px}article{padding:17px 20px}article strong{display:block;font-size:30px;line-height:1.35;margin:5px 0 7px;font-weight:680;letter-spacing:-.7px}article div{font-size:13px}article p{font-size:14px;font-weight:600;color:var(--dim)}.good{color:var(--green)}.bad{color:var(--warning)}.blu{color:var(--blue)}
+section{padding:22px;margin:16px 0}.grid{display:grid;grid-template-columns:1.13fr 1fr;gap:20px;margin:15px 0}.plot{padding:16px 14px 8px;background:var(--light);border-radius:12px;min-width:0}.plot svg{display:block;width:100%;height:auto}.legend{justify-content:center;font-size:12px;color:var(--dim)}.legend b{color:var(--ink)}.legend i{display:inline-block;width:11px;height:11px;margin-right:6px;border-radius:3px}.eyebrow{font-size:12px;color:var(--green);letter-spacing:1px;font-weight:680}.labels{margin-top:8px;background:#f4f7ff;border-radius:9px;padding:13px 15px}.labels.alt{background:#eaf8f4}.labels strong{font-size:16px}.labels p{font-size:14px;margin-top:5px}.labels .row{gap:8px}.badge{font-size:12px;border-radius:5px;display:inline-block;background:white;padding:4px 9px;font-weight:620}.why{font-size:14px;padding:0 0 5px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:20px}.stats>p{background:white;border:1px solid var(--line);padding:17px 20px;border-radius:14px}.stats strong{display:block;margin-bottom:3px}
+.twrap{overflow-x:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;margin:12px 0;font-size:14px}th,td{text-align:right;padding:9px 11px;border-bottom:1px solid var(--line)}th{font-size:13px;color:var(--dim);font-weight:600}tr>:first-child{text-align:left}tbody tr.active{background:#eaf8f4;font-weight:650}tbody tr.ref{background:#f3f6ff}footer{padding:6px 4px 32px;font-size:13px;color:var(--dim)}.notice{margin-top:18px;padding-left:14px;border-left:3px solid #d88932;font-size:14px;color:#7b3e1e}.controls{gap:9px}.filters label{font-size:14px}.controls span{font-size:14px}.actions{gap:8px}.point{font-family:ui-monospace,Menlo,monospace;font-size:13px}.hide{display:none!important}details{margin:14px 0}summary{cursor:pointer;font-weight:600}details p{margin:10px 0}
+@media(max-width:920px){.metrics{grid-template-columns:1fr 1fr}.grid,.stats{grid-template-columns:1fr}.name{display:none}.top{padding:14px 0}.metrics{gap:10px}section{padding:15px}.top{gap:5px}.status{font-size:11px}article{padding:13px 12px}article strong{font-size:24px}.stats{gap:10px}.head{gap:9px}.actions{width:100%}.actions select{flex:1}.plot{padding:8px 3px}.lead{margin:16px 0 10px}}@media print{button,select,input,.filters{display:none}section,article{break-inside:avoid}.grid{display:block}.plot svg{max-height:260px}header{background:white;color:var(--ink)}}
+</style></head><body>
+<header><div class="top"><div class="logo"><svg width="46" height="47" viewBox="0 0 46 47" role="img" aria-label="Pusula"><path d="M23 1L45 40L23 30L1 40Z" fill="#6ce5c3"/><path d="M2 46L23 36L44 46" fill="none" stroke="#79ccff" stroke-width="2"/></svg><div>STABIL<small>BAHRİROTA</small></div><span class="name">Ölçüm zamanı seçimi</span></div><div class="status">O1-14 &nbsp; / &nbsp; CPU &nbsp; • &nbsp; 7.977 kayıtlı istek &nbsp; • &nbsp; 20 Aralık 2026</div></div></header>
+<main>
+<div class="lead"><div class="row"><h1 id="title"></h1><div class="actions"><label for="group">Kayıt grubu</label><select id="group"></select></div></div><p class="muted" id="desc"></p></div>
+<div class="metrics" id="metrics"></div>
+<div class="stats" style="margin-top:14px"><p id="compare"></p><p id="interval"></p></div>
+<section>
+<div class="head"><div><span class="eyebrow">TEK TEK KARARLAR</span><h2>Ölçümü ertelemek işe yaradı mı?</h2></div><div class="actions"><label for="filter">Göster</label><select id="filter">
+<option value="all">Tüm istekler</option><option value="diff">Farklı seçimler</option><option value="won">Yalnız V1.6 zamanında doğru</option><option value="lost">Yalnız V1.4 zamanında doğru</option><option value="falsepos">V1.6 sınır üstü öneri</option><option value="quiet">V1.6 uygun anı seçti, çekimser kaldı</option><option value="absent">Fırsat yok</option>
+</select></div></div>
+<div id="nothing" class="notice hide" role="status">Bu kayıt grubunda filtreye uyan istek yok.</div>
+<div id="sample">
+<div class="filters row"><span id="identity" class="point"></span><div class="controls"><button id="prev" aria-label="Önceki istek">←</button><input type="number" aria-label="İstek sırası" id="id" min="1" value="1"><span id="total"></span><button id="next" aria-label="Sonraki istek">→</button></div></div>
+<div class="grid">
+<div class="plot"><svg id="chart" viewBox="0 0 610 262" role="img" aria-label="Sırayla gözlenen açısal hızlar, seçilen anlar ve ek bekleme"></svg>
+<div class="legend"><span><i style="background:#1d8d7c"></i>İki sınır içinde</span><span><i style="background:#bb7842"></i>Sınır dışı</span><b>Ek bekleme (ms)</b></div></div>
+<div id="cards"></div>
+</div>
+<input id="slider" aria-label="İstekleri tara" type="range" min="1" value="1">
+<p class="muted">Çubuklar karar sonrasında gözlenen RMS açısal hızdır. Model karar verirken yalnızca geçmişi okur. Zaman ekseni kayıttaki ek beklemeyi gösterir. Her iki sürüm de ilk hedef için bir blok hazırlık süresi tanır.</p>
+</div>
+</section>
+<section><div class="head"><h2>Yöntemleri aynı isteklerde karşılaştır</h2><label><input type="checkbox" id="more"> Tüm deneyleri göster</label></div>
+<div class="twrap"><table><thead><tr><th>Yöntem</th><th>Azalma</th><th>Bekleme</th><th>Öneri</th><th>Sınır üstü</th><th>Geç</th><th>Zamanında doğru</th><th>Fırsat yakalama</th></tr></thead><tbody id="results"></tbody></table></div>
+<p class="muted">Azalma, tüm seçimlerdeki hareket toplamını her isteğin ilk anındaki toplamla karşılaştırır. Daha büyük değer daha iyidir. Sınır üstü ve geç sütunları yalnızca önerileri sayar. Tek bir öneri her iki sınırı birden ihlal edebilir. Fırsat yakalama, en az bir uygun hedefi olan isteklerde zamanında doğru öneri oranıdır.</p>
+<p class="notice"><b>Yarışma için V1.4 korunuyor.</b> V1.6, H2OmniX 01–05’te doğru erken öneri veremedi. Yeni CANOE kayıtlarında sınır üstü öneriler 18’den 24’e çıktı. Aynı seyrin ek kesitleri bağımsız tekne sayısını artırmıyor.</p>
+<details><summary>Deneyin sınırları ve ölçütler</summary><p>Geçmiş 20 bitmiş bloktan oluşuyor. V1.4 en çok 9, V1.6 en çok 8 ek blok bekliyor. 1,50 °/s bir hareket eşiği, 900 ms bir ek bekleme sınırı. Ölçüm cihazının doğruluğu yalnız hareketle kanıtlanamaz. Üst tahmin istatistiksel bir tahmindir. Bu ekran kayıtları yeniden gösterir ve hiçbir cihaza komut vermez.</p><p>Azalma farkı için aynı kaynak seyrin kesitlerini birlikte tutarak 5.000 kez eşli örnekleme yaptık. Az sayıda seyir varken bu aralık yalnızca duyarlılık göstergesidir. Süre hesabında kartın bir istek boyunca farklı karar noktalarında harcadığı işlem süreleri toplanır. Donanım algılama, iletişim ve bekleme süresi buna dahil değildir.</p></details>
+</section>
+<footer>bahriyazılım &nbsp; / &nbsp; STABIL V1.6 &nbsp; • &nbsp; Yerel araştırma raporu &nbsp; • &nbsp; Çevrimdışı çalışır. Tablolar ve kararlar paket içindeki docs/v16 dizininden gelir.</footer>
+</main>
+<script>
+'use strict';
+const source=/* DATA */null;
+const $=s=>document.getElementById(s);
+const label={legacy:['Ana karşılaştırma','3.286 istekte yarışma GRU modeli ve dondurulmuş V1.6 adayı. Bu sonuçlar jüri puanı değildir.'],fresh:['CANOE · Ek kesitler','Daha önce incelenen dört seyrin sonraki bölümleri. Bu kayıtlar V1.4 çalışmalarında da kullanıldı.'],prior:['H2OmniX · 01–05','173 isteğin 20’sinde zamanında ve sakin bir hedef var. Uygun anı seçmek ve önceden onay vermek ayrı sonuçlardır.'],seen:['H2OmniX · 12–13','Aynı teknenin daha sakin iki seyri. Ayrı eğitim ve ayar gruplarıyla aynı araç ailesi.'],mito:['MITO · Seyir 31','Açısal hızlar yönelim değişiminden türetildi. Doğrudan jiroskop kaydıyla aynı ölçüm zincirini temsil etmez.'],holdout:['CANOE · Yeni kesitler','Aday dondurulduktan sonra açılan 1.032 istek. Aynı dört seyirden, önceki görevlerle örtüşmeyen bölümler.'],external:['85 km · Başka bir tekne','E. Shami ve M. Namvar, Zenodo 18390431. Yeni tek kaynak, 1.910 istek. Zamanlar nominal 40 Hz üzerinden hesaplandı.']};
+const names={gru:'V1.4 · GRU',v16:'V1.6 · Birleşik karar',gru8:'V1.4 · 8 adım',frequency:'Periyodik uyum',linear:'Doğrusal',last:'Son değer',speed:'V1.6 · Hız',rank:'V1.6 · Sıralama','stop-only':'V1.6 · Bekleme değeri',fixed:'V1.6 · Sabit hata payı',cap9:'V1.6 · 9 adım',seed1601:'Birleşik · Tohum 1601',seed1602:'Birleşik · Tohum 1602',seed1603:'Birleşik · Tohum 1603'};
+const n=(a,d=0)=>Number(a).toLocaleString('tr-TR',{maximumFractionDigits:d,minimumFractionDigits:d}),pct=(v,d=2)=>v===''?'—':'%'+n(v,d),delta=(v,d=0)=>(v>0?'+':'')+n(v,d);
+let group,active;
+const ontime=(y,t)=>y<=1.5&&t<=900.0001;
+function pick(r,i){
+ const [j,yes,mu,upper,cpu]=r[4+i],obs=r[2][j],dt=r[3][j],ok=ontime(obs,dt);
+ return {j,yes,mu,upper,cpu,obs,dt,ok,right:ok&&yes}
+}
+function show(){
+ group=$('group').value;
+ const s=source.stats[group],a=s.gru,b=s.v16;
+ $('title').textContent=label[group][0];$('desc').textContent=label[group][1];
+ let blocks=[['Hareket azalması','gain',v=>pct(v),1],['Zamanında doğru öneri','correct',v=>n(v),1],['Sınır üstü öneri','wrong',v=>n(v),-1],['Ortalama bekleme','wait_ms',v=>n(v)+' ms',-1]];
+ $('metrics').innerHTML=blocks.map(([t,k,f,dir])=>{
+   let diff=(b[k]-a[k])*dir;
+   return '<article><p>'+t+'</p><strong class="'+(diff>0?'good':diff<0?'bad':'')+'">'+f(b[k])+'</strong><div>V1.6 &nbsp; <span class="muted"> / &nbsp; V1.4 &nbsp; '+f(a[k])+'</span></div></article>'
+ }).join('');
+ $('compare').innerHTML='<strong>V1.6 · '+n(b.n)+' istek, '+n(b.opportunities)+' fırsat</strong>'+n(b.selected_ok)+' uygun an seçildi. '+n(b.high_mu)+' seçimde tahmin yüksekti, '+n(b.margin)+' seçimde ek hata payı öneriyi engelledi. '+n(b.missed_slot)+' fırsatta başka bir an seçildi.';
+ const c=source.interval[group];
+ $('interval').innerHTML='<strong>Hareket azalmasında fark &nbsp; '+delta(b.gain-a.gain,2)+' yüzde puan</strong>'+(c?n(c.sources)+' kaynak seyirde %95 yeniden örnekleme aralığı '+delta(+c.gain_pp_lo,2)+' ile '+delta(+c.gain_pp_hi,2)+' yüzde puan.':'Yalnız bir kaynak seyir var. Seyirler arası güven aralığı hesaplanmadı.');
+ $('results').innerHTML=Object.keys(names).filter((k,i)=>i<6||$('more').checked).map(k=>{
+   let r=s[k];
+   return '<tr class="'+(k==='v16'?'active':k==='gru'?'ref':'')+'">'+[names[k],pct(r.gain),n(r.wait_ms)+' ms',n(r.yes),n(r.wrong),n(r.late),n(r.correct),pct(r.recall,1)].map(v=>'<td>'+v+'</td>').join('')+'</tr>'
+ }).join('');
+ filter()
+}
+function filter(){
+ const key=$('filter').value;
+ active=source.data[group].filter(r=>{
+    let a=pick(r,0),b=pick(r,1);
+    return {all:true,diff:a.j!==b.j,won:b.right&&!a.right,lost:a.right&&!b.right,falsepos:b.yes&&b.obs>1.5,quiet:b.ok&&!b.yes,absent:!r[2].some((y,i)=>ontime(y,r[3][i]))}[key]
+ });
+ $('nothing').classList.toggle('hide',active.length>0);$('sample').classList.toggle('hide',active.length===0);
+ $('total').textContent='/ '+n(active.length);$('id').max=$('slider').max=active.length;
+ if(active.length)jump(1)
+}
+function jump(v){
+ let pos=Math.max(1,Math.min(Math.round(+v||1),active.length));
+ if(!active.length)return;
+ $('id').value=$('slider').value=pos;
+ $('prev').disabled=pos===1;$('next').disabled=pos===active.length;
+ const r=active[pos-1],models=[pick(r,0),pick(r,1)],y=r[2],t=r[3],top=Math.max(2,Math.max(...y)*1.08);
+ $('identity').textContent=r[0]+'   ·   Başlangıç '+r[1];
+ const h=v=>183-v*138/top;
+ let s='<text x="4" y="16" fill="#4f6573" font-size="13">°/s</text>';
+ for(let i=0;i<10;i++){
+   let x=48+i*56;
+   s+='<rect x="'+x+'" y="42" width="43" height="141" rx="5" fill="#e3eaec"/><rect x="'+x+'" y="'+h(y[i])+'" width="43" height="'+(183-h(y[i]))+'" rx="4" fill="'+(ontime(y[i],t[i])?'#1d8d7c':'#bb7842')+'"/>';
+   s+='<text text-anchor="middle" x="'+(x+21.5)+'" y="29" font-size="14" font-weight="600" fill="#16384d">'+n(y[i],y[i]>=100?1:2)+'</text><text x="'+(x+21.5)+'" y="203" text-anchor="middle" font-size="13" fill="#506976">'+n(t[i])+'</text>';
+ }
+ let limit=h(1.5);s+='<path d="M44 '+limit+' H601" stroke="#603216" stroke-width="1.4" stroke-dasharray="4 5"/><text x="2" y="'+(limit+4)+'" font-size="13" fill="#783d17">1,50</text>';
+ models.forEach((m,i)=>{
+   let y0=217+19*i,color=i?'#036653':'#255cc0';
+   s+='<rect x="'+(48+m.j*56)+'" y="'+y0+'" width="43" height="9" rx="4" fill="'+color+'"/><text x="2" y="'+(y0+9)+'" font-size="13" fill="'+color+'" font-weight="650">V1.'+(i?6:4)+'</text>'
+ });
+ $('chart').innerHTML=s;
+ $('cards').innerHTML='<div class="why">İlk an <b>'+n(y[0],2)+' °/s</b> &nbsp; · &nbsp; '+(y.some((v,i)=>ontime(v,t[i]))?'Uygun hedef var':'Uygun hedef yok')+'</div>'+models.map((m,i)=>{
+   let why=m.yes?(m.ok?'İki sınır da sağlandı.':(m.obs>1.5?'Hareket sınırı aşıldı. ':'')+(m.dt>900.0001?'Ek bekleme sınırı aşıldı.':'')):(m.mu>1.5?'Tahmin sınırı aştı.':'Tahmine eklenen hata payı sınırı aştı.');
+   return '<div class="labels '+(i?'alt':'')+'"><div class="row"><strong class="'+(i?'good':'blu')+'">V1.'+(i?6:4)+' &nbsp; '+n(m.dt,1)+' ms</strong><span class="badge '+(m.right?'good':m.yes?'bad':'')+'">'+(m.yes?'Önerildi':'Temkinli')+'</span></div><p>Tahmin '+n(m.mu,2)+' &nbsp;·&nbsp; Üst tahmin '+n(m.upper,2)+' &nbsp;·&nbsp; <b>Gözlem '+n(m.obs,2)+' °/s</b></p><p class="muted">'+why+' &nbsp; O1 işlem süresi '+n(m.cpu,2)+' ms.</p></div>'
+ }).join('')
+}
+function start(){
+ $('group').innerHTML=Object.entries(label).map(([k,v])=>'<option value="'+k+'">'+v[0]+'</option>').join('');
+ $('group').onchange=()=>{$('filter').value='all';show()};$('more').onchange=()=>{const p=$('id').value;show();jump(p)};
+ $('filter').onchange=filter;$('slider').oninput=e=>jump(e.target.value);$('id').onchange=e=>jump(e.target.value);
+ $('prev').onclick=()=>jump(+$('id').value-1);$('next').onclick=()=>jump(+$('id').value+1);
+ show()
+}
+if(source)start();else $('title').textContent='Paketteki STABIL-V16.html dosyasını açın.';
+</script></body></html>

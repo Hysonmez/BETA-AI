@@ -1,0 +1,9 @@
+# V1.10 · 200 örnekli hareket tahmini
+
+Tek bir IMU'dan son 200 adet açısal hız ve ivme örneği kullanılır. Girdi anında tamamlanmış son paketten sonra on paket hazırlık için boş bırakılır. Bundan sonraki on paketin üç eksenli açısal hızının RMS değeri hedef olur. Hız sınırı 1,50 °/s, bekleme sınırı 900 ms. En fazla sekiz ek bekleme adımı. İlk kabul iptal edilemez. Gelecek saatler denetimde kullanılır, çıkarıma girmez.
+
+DMIAN 06–09 ilk %70 eğitim, %70–75 arası eğitim turu seçimi, son %25 olasılık ayarı. Ayrım IMU1 zamanına göre bütün aygıtlarda aynı anda yapılır. DMIAN 10–11 ilk çeyrek geliştirme, ikinci çeyrek ayar. V1.7 CANOE eğitim takip kesitleri ve geliştirme takip kesitlerinin ilk / ikinci yarıları aynı mantıkla kullanılır. DMIAN’da eğitim için üç IMU ayrı örneklerdir. Ayar ve değerlendirme tek cihazla yapılır. IMU2 ve IMU3 tekrarı farklı koşullar altında sağlamlık denetimidir. Geminin adı, kayıt kimliği, saat ve konum karar girdisi değildir.
+
+İki bağımsız başlangıçla ölçeğe göre hız dağılımı, olasılık ve sonraki dört yarım bloğun hızları öğrenilir. Uygunluk için tahmini merkez en çok 1,50. İlk öneri üzerinde p=0,50…0,99 ve gerektiğinde 0,90 üst kantil koşulunu karşılaştır. Kaydırmalı ayar grubunda toplam hata en fazla %3, CANOE ve 10–11'de ayrı ayrı en fazla %5, 06–09'da en fazla %10, 06–09 için en az beş farklı zaman önerisi. Uygun adayları 06–09’da yakalanan farklı doğru hedef, toplam doğru ve daha az hata sırasıyla değerlendir. Hiçbiri olmazsa üst kantil ve p=0,90 sabit kuralını koru ve bildir. Ek olarak sınır değişmeden p=0,50 keşif ve p=0,90 üst kantil karşılaştırmaları gösterilecek.
+
+Ayar kararı ilk değerlendirmeden önce dosyalarla kilitlenir. 01–05, 12–13 ve CANOE sınamalarına göre eşik aranmaz. Nominal ve 50 farklı başlangıçlı sonuçlar, tekrar eden hedefler, ortak V1.9 karşılaştırması ayrı raporlanır. Başlangıç kaydırmaları bağımsız değildir.

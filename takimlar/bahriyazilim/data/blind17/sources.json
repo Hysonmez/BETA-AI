@@ -1,0 +1,60 @@
+[
+  {
+    "group": "seafar",
+    "key": "seafar",
+    "record": "https://zenodo.org/api/records/6557994",
+    "doi": "10.5281/zenodo.6557994",
+    "title": "Realistic GPS and IMU data",
+    "author": "Aleksander Chernyavskiy",
+    "fields": [
+      "roll_rate_rad_min",
+      "pitch_rate_rad_min",
+      "yaw_rate_rad_min"
+    ],
+    "unit": "rad/min",
+    "url": "https://zenodo.org/api/records/6557994/files/cleaned_imu_gps_data.json/content",
+    "bytes": 80749864,
+    "sha256": "53eb8f8b07689b07dfd739c7bb7564a90e9e33bc26543de0d30959fde634bcfd",
+    "published_checksum": "md5:e3a39215745ddbda417e96e8b864d74f",
+    "rows": 143318,
+    "duplicates": 14,
+    "gaps": 17,
+    "n": 2852,
+    "excluded": 14,
+    "median_dt": 0.1,
+    "license": "CC BY 4.0",
+    "npz_sha256": "49da7fb814ea31158f3676bd044c86f957d02cd0079f589896ebac28a8bbe265"
+  },
+  {
+    "group": "canoe17",
+    "key": "tail-20-18-07",
+    "url": "https://canoe-data.s3.amazonaws.com/canoe-2025-08-20-18-07/imu/imu.csv",
+    "offset": 162000000,
+    "bytes": 35642797,
+    "sha256": "3c405da475a93455b870f41acbe455cce1baa777887ca24d4e544a25b8f30fcb",
+    "gap_s": 143.701694,
+    "rows": 256232,
+    "unit": "rad/s assumed",
+    "n": 512,
+    "excluded": 0,
+    "median_dt": 0.009999999999990905,
+    "license": "CC BY 4.0",
+    "npz_sha256": "9282bd3bc72fa7d4d2bc2b70fbf760dece21ddab13e5f4902ea31a714561f9e5"
+  },
+  {
+    "group": "canoe17",
+    "key": "tail-21-14-08",
+    "url": "https://canoe-data.s3.amazonaws.com/canoe-2025-08-21-14-08/imu/imu.csv",
+    "offset": 162000000,
+    "bytes": 3428977,
+    "sha256": "a5f612ee1d97ac86c9a0e0b242b11c6ca8aa137c473b3e9aab665fdc1a1326b3",
+    "gap_s": 143.841738,
+    "rows": 24674,
+    "unit": "rad/s assumed",
+    "n": 49,
+    "excluded": 0,
+    "median_dt": 0.010000000000005116,
+    "license": "CC BY 4.0",
+    "npz_sha256": "25890ddebc3837ebb9095c65c4a050d2331e23a29f64b80c380b2eab58eb0cff"
+  }
+]

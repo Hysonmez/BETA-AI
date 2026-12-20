@@ -1,0 +1,59 @@
+{
+  "machine": "aarch64",
+  "summary": {
+    "prior_offer": {
+      "n": 173,
+      "picked": 1,
+      "exceeded": 0,
+      "late": 0,
+      "insufficient": 0,
+      "on_time_good": 1,
+      "on_time_bad": 0
+    },
+    "prior_watch": {
+      "n": 173,
+      "picked": 5,
+      "exceeded": 0,
+      "late": 0,
+      "insufficient": 2,
+      "on_time_good": 3,
+      "on_time_bad": 0
+    },
+    "seen_offer": {
+      "n": 182,
+      "picked": 113,
+      "exceeded": 0,
+      "late": 0,
+      "insufficient": 19,
+      "on_time_good": 94,
+      "on_time_bad": 0
+    },
+    "seen_watch": {
+      "n": 182,
+      "picked": 124,
+      "exceeded": 1,
+      "late": 0,
+      "insufficient": 21,
+      "on_time_good": 102,
+      "on_time_bad": 1
+    },
+    "canoe_offer": {
+      "n": 1032,
+      "picked": 661,
+      "exceeded": 2,
+      "late": 0,
+      "insufficient": 0,
+      "on_time_good": 659,
+      "on_time_bad": 2
+    },
+    "canoe_watch": {
+      "n": 1032,
+      "picked": 761,
+      "exceeded": 8,
+      "late": 0,
+      "insufficient": 0,
+      "on_time_good": 753,
+      "on_time_bad": 8
+    }
+  }
+}

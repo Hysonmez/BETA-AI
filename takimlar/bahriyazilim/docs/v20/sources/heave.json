@@ -1,0 +1,116 @@
+{
+  "role": "training_only",
+  "source": "https://doi.org/10.17632/wv5bwx694m.1",
+  "authors": [
+    "Pengfei Sun",
+    "Shengli Wang",
+    "Ranshuo Zhao"
+  ],
+  "publisher": "Mendeley Data, 2026",
+  "title": "Shipborne Heave Measurement Dataset for Multi Antenna GNSS and IMU Fusion",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "source_sha256": "99e90df2b2ed602e288d7eb2561bff27c78f4a30a78c800d0701b7f33a459983",
+  "changes": "Read IMU channels only. Times in relative nanoseconds. Angular rates in deg/s and acceleration in m/s² in original RFU axes. No interpolation. Split steps outside 5–15 ms and exclude fragments shorter than 300 samples. The retained files all belong to a single open-sea run. No GNSS or heave fields retained.",
+  "trials": [
+    {
+      "source": "scenario_1_2_calm_water_and_artificial_wake/imu/scenario12_i300a_imu_gpst_100hz.txt",
+      "rows": 569886,
+      "peak_axis": 0.912598,
+      "minimum_step_ns": 6200000,
+      "maximum_step_ns": 33300000,
+      "tilt_vs_integrated_rate_2s": [
+        64.76213616072722,
+        50.33732184977924
+      ],
+      "files": [],
+      "excluded": "I300A. The header indicates degrees/s but companion metadata indicate radians/s. Integrated rates vs tilt suggest a different scale. Calm and artificial wake share this one record, excluded in full."
+    },
+    {
+      "source": "scenario_3_open_sea_swell/imu/scenario3_hg4930c_imu_gpst_100hz.txt",
+      "rows": 358942,
+      "peak_axis": 21.47411,
+      "minimum_step_ns": 1226000,
+      "maximum_step_ns": 40000000,
+      "tilt_vs_integrated_rate_2s": [
+        0.5905028954977479,
+        1.4755565749318509
+      ],
+      "files": [
+        {
+          "file": "sea01.npz",
+          "start": 0,
+          "stop": 7801,
+          "rows": 7801,
+          "sha256": "f26f2aca6294fb80a9569f023c22ba8a6d2f6e9966a0a2a097bf4f1981d2ef78"
+        },
+        {
+          "file": "sea02.npz",
+          "start": 7845,
+          "stop": 8308,
+          "rows": 463,
+          "sha256": "9a76eea4fc007bbcc02f7fca3d59ba82b55f9ed44df626a479c7d7fdfeb7c439"
+        },
+        {
+          "file": "sea03.npz",
+          "start": 8308,
+          "stop": 10193,
+          "rows": 1885,
+          "sha256": "21fa6e59497c40392d5de8c639cca9ec7fe477fce9b67eab1275a70ac0847272"
+        },
+        {
+          "file": "sea04.npz",
+          "start": 10195,
+          "stop": 83515,
+          "rows": 73320,
+          "sha256": "15974c7102e6616637156d2ec00409d7beafbfd42df8b7fba928c8add6da5aed"
+        },
+        {
+          "file": "sea05.npz",
+          "start": 83616,
+          "stop": 96976,
+          "rows": 13360,
+          "sha256": "1a5be52c79a0fc1db6fb6a08e75b7c41950d45829060c4a0f2eec2f7c10834ce"
+        },
+        {
+          "file": "sea06.npz",
+          "start": 96976,
+          "stop": 110419,
+          "rows": 13443,
+          "sha256": "db30447419b76300a90768fe4dde782f52afcfc957062ea5348ea37b96182bc5"
+        },
+        {
+          "file": "sea07.npz",
+          "start": 110419,
+          "stop": 116142,
+          "rows": 5723,
+          "sha256": "dee387932e53ef9f76b611d9636e2ff705f00ab1fd72e9c538e51f0f17273391"
+        },
+        {
+          "file": "sea08.npz",
+          "start": 116142,
+          "stop": 140161,
+          "rows": 24019,
+          "sha256": "4f82d835c238148923e3c56d9acc41cce6d12abf29b583810e5a6c0d6e85efae"
+        },
+        {
+          "file": "sea09.npz",
+          "start": 140161,
+          "stop": 311621,
+          "rows": 171460,
+          "sha256": "55c80a103542cd2f1577d24bb3a7e0640665bcb5c2ae13f24a671f8f71a16f2e"
+        },
+        {
+          "file": "sea10.npz",
+          "start": 311621,
+          "stop": 358942,
+          "rows": 47321,
+          "sha256": "8f613f528e454244fb0c8ec626d0f26badf36f3f6ac5e7388a1e5504caeeca90"
+        }
+      ],
+      "reason": "HG4930C. Use the measurement table and DATA_DESCRIPTION header in degrees/s. The companion metadata say rad/s, which would imply a peak outside the same metadata's ±325 deg/s instrument range. The tilt cross-check supports the order of magnitude only. Units not independently certified.",
+      "peak_if_rad_s_deg_s": 1230.3758717996761,
+      "retained": 358795,
+      "short_segment_rows_excluded": 147
+    }
+  ]
+}

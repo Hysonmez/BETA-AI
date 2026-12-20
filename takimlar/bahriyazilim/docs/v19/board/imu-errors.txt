@@ -1,0 +1,3 @@
+RuntimeError: ICM-20948 kimlik kontrolü başarısız (0x00).
+RuntimeError: ICM-20948 kimlik kontrolü başarısız (0x00).
+RuntimeError: ICM-20948 kimlik kontrolü başarısız (0x00).
