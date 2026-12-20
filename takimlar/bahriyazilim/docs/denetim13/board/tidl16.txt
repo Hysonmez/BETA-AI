@@ -1,0 +1,2 @@
+Final number of subgraphs created are : 1, - Offloaded Nodes - 5, Total Nodes - 5 
+Compute on node : TIDLExecutionProvider_TIDL_0_0

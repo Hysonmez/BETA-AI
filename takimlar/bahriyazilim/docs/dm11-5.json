@@ -1,0 +1,7 @@
+{
+  "test/trajectory_05/imu1_data.npy": "8c2df3f43d2eb769140afcce70ac6ef4961ab85b1d9d93180eeb0b1ff75f7884",
+  "test/trajectory_05/imu2_data.npy": "9896a080116cff56009dbc7388d937d1a390359665b077b956e7b0c8601623f5",
+  "test/trajectory_05/imu3_data.npy": "d22825b70a73e262bfc905447dc1b921d4a6111784b558c416ebe2744459e816",
+  "test/trajectory_05/dvl_data.npy": "010cea51743f1633f00735aa9588505174d367da910c33838020fd5f3d6ee921",
+  "test/trajectory_05/ground_truth_data.npy": "e197bc71837dcb84701c6f40779b3d8c2f60dc9a48310a05ea6d638a3f2e43d3"
+}

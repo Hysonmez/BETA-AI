@@ -1,17 +1,98 @@
-# Bahrirota STABIL 1.0
+# Bahrirota STABIL 1.4
 
-**Bir insansız deniz aracı ölçümü hemen mi yapmalı, yoksa biraz beklemeli mi?** STABIL, son iki saniyenin jiroskop verisinden on kısa ölçüm aralığındaki dönüş hızını tahmin eder. O1 kartında bir zaman seçer ve tahmindeki belirsizliği hesaba katarak o anı kullanmayı önerir veya kararı operatöre bırakır.
+**İnsansız deniz aracı ölçümü hemen mi yapmalı, biraz beklemeli mi?** STABIL, teknenin son iki saniyedeki dönüş hareketini izler. T3 Gemstone O1 üzerinde çalışan yapay zekâ modeli, önündeki on kısa zaman aralığı için hareketi tahmin eder. Sistem daha sakin bir an bekleyebilir. Seçtiği anda tahmin ve güven payı birlikte 1,50 °/s sınırını aşarsa ölçüm önermekten kaçınır.
 
-[**STABIL demosunu izle · 76 sn**](https://youtu.be/mQza_kA8VuE) · [Karar paneli](STABIL-V10.html) · [Kurulum](#kurulum-ve-çalıştırma) · [Kart sonuçları](#sonuçlar) · [Yedi yöntemin karşılaştırması](docs/deney10.md#yapay-zekânın-katkısı)
+[**76 saniyelik demo**](https://youtu.be/mQza_kA8VuE) · [Kurulum](#kurulum-ve-çalıştırma) · [Kart sonuçları](#sonuçlar) · [Teknik rapor](docs/v14/README.md) · [Karşılaştırma paneli](STABIL-V14.html)
 
-| Deney | Bulgular |
+## O1 üzerinde ne değişti?
+
+[Resmî değerlendirme betiğini O1-14 üzerinde çalıştırdık](docs/v14/board/durum.json). Ana yöntem, CPU’da çalışan GRU modeli. **3.286 istekte, ilk ölçüm fırsatına göre ortalama RMS açısal hız %9,72 azaldı.** Ortalama 278 ms bekledik. 1.675 önerinin 1.625’inde hareket sınır içinde kaldı, 50’sinde sınırı aştı. Sistem kalan 1.611 istekte öneri vermedi. Ortalama hareket hesabına bütün istekler giriyor.
+
+Aşağıdaki yüzdeler daha sakin bir an seçmenin sağladığı hareket azalmasını gösterir. Yüksek değer daha iyi. Bu ölçüm, fiziksel sensör doğruluğundaki değişimi göstermez.
+
+| Kayıt grubu | İstek | Ana GRU | Deneysel hibrit |
+|---|---:|---:|---:|
+| Ana test | 3.286 | **%9,72** | %9,02 |
+| H2OmniX 01–05 | 173 | %12,01 | **%14,93** |
+| H2OmniX 12–13 | 182 | %7,74 | **%7,83** |
+| CANOE, aynı dört seyrin yeni bölümleri | 859 | **%11,46** | %9,55 |
+| MITO 31, yönelim açılarından türetilen hız | 535 | **%18,11** | %17,42 |
+
+**Neden GRU’yu seçtik?** Hibrit yöntem GRU, yeni evrişimli ağ ve basit eğim tahminini birleştiriyor. H2OmniX’in ilk beş seyrinde hareketi daha çok azalttı. Ancak iki yöntem de bu 173 istekte erken öneri veremedi. Hibrit ana testte 52 hatalı öneri verdi ve yeni CANOE kesitlerinin dördünde de GRU’nun gerisinde kaldı. [Önceden belirlenen ölçütler](docs/v14/kurallar.md) · [Tüm karşılaştırmalar](docs/v14/README.md)
+
+**Canlı kart denemesi** · Sabit O1-14’te hibrit yöntemi 180 saniye çalıştırdık. 1.780 blok ve 36 karar kaydettik. Son SPI okumasının başlangıcından karara p95 süre 9,03 ms, bloğun ilk okumasından itibaren 99,04 ms oldu. Sıfırlama veya 100 ms aşımı gözlemedik. Deniz hareketlerini ayrı olarak seyir kayıtlarından değerlendirdik. [Canlı test özeti](docs/v14/board/summary.json)
+
+**Doppler arşivi** · Tamamlanmış 182 ölçüm penceresindeki 816 paketi toplu hazırlayarak aynı 182 seçimi koruduk. O1-14 CPU’da grubun ortanca işlem süresi 363,46 ms’den 14,37 ms’ye indi. Yaklaşık 25 katlık hızlanma arşiv analizine ait. Ek 60 tekrarda toplu işlem CPU’da 14,44 ms, TIDL16’da 14,02 ms sürdü. Yeni hareket ağında ise TIDL8 ve TIDL16 farklı girdilere sabit çıktı verdi. Bu nedenle hareket tahmininde hızlandırıcıyı devreye almadık. [Süreler](docs/v14/board/fast14.json) · [Çıktı denetimi](docs/v14/board/timing.json)
+
+**Kendiniz inceleyin** · Depoyu indirdikten sonra [STABIL-V14.html](STABIL-V14.html) dosyasını tarayıcıda açın. 5.035 isteği, seçilen anları ve gerçekleşen hızları internet bağlantısı olmadan inceleyebilirsiniz. Takım dizininde `python3 -B -m training.check14` komutu kayıtlı O1 kararlarını yerel CPU sonuçlarıyla karşılaştırır.
+
+[Demo](#demo-videosu) V1.0’da çekildi. Sabit O1-05’in canlı IMU akışını ve aynı kartta işlenen kayıtlı tekne hareketini gösterir. Yarışma betiği V1.4’te de aynı GRU’yu kullanır.
+
+<details>
+<summary>Önceki sürümün kart testleri ve 11 seyirlik Doppler karşılaştırması</summary>
+
+### V1.3 · Önceki sürümün kontrolleri
+
+| Soru | Sonuç |
 |---|---|
-| O1-05 üzerinde 3.286 kayıtlı istek | İlk fırsata göre ortalama RMS açısal hız **%9,72 azaldı**. Ek bekleme ortalama 278 ms oldu. |
-| Güven hesabı değişince | V0.9 ve V1.0 aynı anları seçti. Doğru öneri sayısı **1.490’dan 1.625’e** yükseldi. Her sürümde 50 hatalı öneri vardı. |
-| Aynı teknenin daha sonraki 481 isteği | Doğru öneriler 100’den 120’ye, hatalı öneriler 5’ten 6’ya çıktı. Öneri başına hata iki sürümde de %4,76 oldu. |
-| Sabit O1-05 üzerinde canlı IMU | Beş dakikada 60 karar, sıfırlama yok. Karar adımlarının %95’i 4,11 ms içinde tamamlandı. |
+| Kart yetişiyor mu? | O1-14’te 180 saniye, 1.780 blok, 36 karar. Son SPI okumasının başlangıcından karara p95 **7,21 ms**. On örneğin toplanması dahil p95 **97,19 ms**. Aşım yok. Kart sabit. |
+| Farklı teknede ne oldu? | 173 isteğin **152**’sinde uygun an yoktu. **17**’sinde GRU o anı kaçırdı. **4**’ünde doğru anı seçti ama ham tahmin yüksek kaldı. Ana yöntem hiç öneri vermedi. Daha erken onay deneyleri yanlışları artırdı. |
+| Hızlandırıcıyı neden seçmedik? | Ayrı Doppler arşiv ağında TIDL16, 182 seçimin hepsini korudu. Ön işleme ve seçimle p95 CPU’da 3,44 ms, TIDL16’da 4,76 ms. TIDL8’in 32 seçimi değişti. [Donanım kanıtı](docs/denetim13/board.json) |
 
-**Saha sınırı** · Fiziksel kart sabitken denendi. Hareketli tekne verileri kayıttan işlendi. Daha az dönüşün sensör doğruluğunu artırdığını henüz gösteremedik.
+**Doppler araştırması** · 11 seyirde 629 kayıt için eşik seçimini dış seyirden ayırdık. Seçici ağ, en düşük hız kuralının 72 kararına müdahale etti. 63 seçim iyileşti, 9 seçim kötüleşti. Tüm isteklerde hata %7,12 azaldı. Aynı teknenin daha önce incelenmiş kayıtlarında yapıldı. Ayrı sabit ağın 12–13 karşılaştırmasında en düşük hızla 99/182 seçim aynıydı. Aykırı hızları eleyen basit kural, ortalama hatada sabit ağı geçti. [Deney, karşılaştırmalar ve sınırlar](docs/denetim13/README.md)
+
+Takım klasöründe çevrimdışı denetim için aşağıdaki komutu kullanın. Tekrar eğitim gerekmez.
+
+```bash
+python3 -B -m training.check13
+```
+
+[Ayrıntılı V1.3 raporu](docs/denetim13/README.md)
+
+</details>
+
+<details>
+<summary>İptal edilebilir hazırlık, 3B dijital ikiz ve arşiv deneyleri</summary>
+
+### V1.2 · Tekneye özgü kalibrasyon
+
+[**Karar panelini aç**](STABIL-V12.html) · [Yöntem ve tüm karşılaştırmalar](docs/deney12.md) · [Deney planı](docs/plan12.md)
+
+H2OmniX'in daha önce incelenen 173 isteğinde ana GRU hiç öneri vermedi. İptal edilebilir hazırlık kullanan isteğe bağlı ek yöntem **4 koşullu adaydan 3'ünü korudu**. Üçü de hedef ölçümde 1,50 °/s altında kaldı. Uygun an bulunan 21 isteğin 18'i kaçtı. Aynı son kontrolle basit eşik de 19 adaydan 3'ünü korudu. Ayar seçiminden ayrılan 182 istekte toplam öneri 76'dan 82'ye çıktı. Hatalı öneri sayısı üçte kaldı. İstek zamanı kaydırılınca bir ek hatalı öneri görüldü.
+
+O1-14 üzerinde normal başlangıçta 814 görev yerel sonuçlarla eşleşti. Beş başlangıcın toplamında basit eşik 731 hazırlıktan 111 ek öneri, uyarlamalı yöntem 176 hazırlıktan 62 ek öneri verdi. Her ikisinde birer ek hata görüldü. Ek kontrol hazırlık bloğunun sonuna kadar sürdüğü için tek aşamalı erken tetikleme gereken görevlerde ana GRU geçerlidir. Yarışma betiği ve ana ölçüt değişmedi. Tek komutla yeniden deneyin.
+
+```bash
+python3 -B -m training.check12 --full
+```
+
+### Üç boyutlu İDA gösterimi
+
+[Tek dosyalık dijital ikizi indirip tarayıcıda açın](web/ikiz/build/STABIL-3D.html) · [Kontroller, veri kapsamı ve canlı bağlantı](web/ikiz/README.md)
+
+Seyir 12 açıldığında **GRU · Neden?** düğmesi ilk ölçüm fırsatını ve seçilen andaki hareketi karşılaştırır. Önceki karara giderek beklemenin hareketi artırdığı örneği de görebilirsiniz. **Doppler seçimi** ayrı bir modelin paket tercihlerini gösterir. Bu ekran kayıt modunda üç gerçek tekne seyri ile bir sabit O1-05 kaydını oynatır. Gövde ve çevre temsilidir. Yönelim bağıl bir kestirimdir. Canlı kip ayrı bir kart bağlantısı gerektirir. Bu sürümde canlı bağlantı yalnızca yerel sinyal ve arşiv şemasıyla sınanmıştır.
+
+**Dalga simülasyonu** ayrı bir inceleme ekranıdır. Tarayıcıda Simülasyon düğmesinden açılır. 24 noktada kaldırma kuvveti hesaplanarak düşey hareket, yalpa ve yunuslama gösterilir. Kütle ve boyutlar varsayımdır. Simülasyon çıktıları sensör, eğitim, değerlendirme ya da canlı demo verisi olarak kullanılmaz. Bu isteğe bağlı ekran yarışma betiği tarafından çalıştırılmaz. Çıkarımın tamamı O1 üzerinde yürütülür ve tarayıcı gerektirmez. [Three.js lisansı MIT](web/ikiz/THREE-LICENSE.txt) ve [DMIAN lisansı Apache 2.0](web/ikiz/DMIAN-APACHE.txt) kapsamında kullanılmıştır. [Model, birimler ve sınırlamalar](web/ikiz/README.md#dalga-simülasyonu) açıklanmıştır.
+
+### Sonuçları yeniden üretin
+
+Takım klasöründe NumPy ve ONNX Runtime kurulu Python ile çevrimdışı kontrolü başlatın.
+
+```bash
+python3 -B -m training.jury11
+```
+
+[11 seyir, 629 karşılaştırma ve 2.172 yapay hata deneyi](docs/juri/README.md) · [Sonuç tabloları](docs/juri/oof11.json)
+
+Her seferinde bir seyri dışarıda bırakarak eğittiğimiz ağlar, en düşük hızı seçen kurala göre sekiz seyirde daha düşük, üçünde daha yüksek hata verdi. Tüm ortak isteklerde ortalama hata %9,42 azaldı. Bu geriye dönük çapraz kontrol ayrı eğitilmiş modeller kullanır. Aşağıdaki V1.1 deneyi tek bir sabit modele aittir.
+
+### V1.1 · Sürekli kayıt yapan araçlar için iki ek seçenek
+
+**Hangi hız kaydını saklamalıyız?** H2OmniX teknesinin eğitimden ayrılan iki seyrinde 816 gerçek Doppler paketi içeren 182 isteği karşılaştırdık. Yeni modelin seçtiği kayıtlarda referans hıza göre ortalama hata ilk pakete göre **%29,88 azaldı**. En düşük hız kuralına kıyasla fark %1,26 ve istatistiksel belirsizlik sürüyor. Karar için 900 ms veri birikir. İkinci seçenek, tamamlanmış IMU bloklarını 1,5 °/s sınırına göre denetler. Bu sabit ağ sonradan O1-14 üzerinde de denendi.
+
+[**182 kararı tek tek incele**](STABIL-V11.html) · [Deney ve yeniden üretim](docs/deney11.md) · [Sabitlenen plan](docs/plan11.md)
+
+</details>
 
 ## Problem ve kullanım senaryosu
 
@@ -30,7 +111,7 @@ Bahrirota’nın gelecek İDA çalışmalarında ve benzer araç geliştiren eki
 
 ## Donanım düzeneği
 
-T3 Gemstone O1, dahili ICM-20948, SPI /dev/spidev0.3. Canlı deney sabit O1-05 üzerinde yapıldı. Kartı başta iki saniye düz ve hareketsiz tutun. Nominal 100 Hz okumalar onarlı bloklara ayrılır. Her blokta üç eksen ortalaması ve RMS hız hesaplanır. İki saniyelik geçmiş biriktikten sonra her beş saniyede bir istek oluşur.
+T3 Gemstone O1, dahili ICM-20948, SPI /dev/spidev0.3. Canlı demo sabit O1-05’te, ek gecikme testi sabit O1-14’te yapıldı. Kartı başta iki saniye düz ve hareketsiz tutun. Nominal 100 Hz okumalar onarlı bloklara ayrılır. Her blokta üç eksen ortalaması ve RMS hız hesaplanır. İki saniyelik geçmiş biriktikten sonra her beş saniyede bir istek oluşur.
 
 O1-05’te jiroskop kapalı başladı. Sürücü, tanıdığı 0x07 eksen durumunda jiroskobu ölçüm süresince açıp normal çıkışta ve Python istisnasında eski durumunu geri yazar. Bilinmeyen ayarlarda durur. Aynı SPI aygıtını başka bir uygulamayla paylaşmayın. [Sürücü](src/icm.py) · [TDK DS-000189, bölüm 8.5](https://invensense.tdk.com/wp-content/uploads/2021/07/DS-000189-ICM-20948-v1.4.pdf#page=38)
 
@@ -109,6 +190,8 @@ Olaydaki `slot` ek blok sayısını, `estimate` tahmini hızı, `upper` güven p
 
 Birincil ölçüt, ilk fırsata göre ortalama RMS açısal hızın yüzde azalması. Doğrudan hedef daha sakin bir an bulmaktır. Tüm istekler, temkinli kalanlar dahil, hesaba girer. Hız azalması sensör doğruluğuna eşit değildir.
 
+O1-14 üzerindeki [V1.4 koşusunda](docs/v14/board/durum.json) istek başına ortalama hesap süresi 12,06 ms, p95 süre 31,27 ms oldu. Aşağıda aynı GRU yönteminin O1-05 üzerindeki önceki üç koşusu yer alıyor.
+
 | O1-05 · çevrimdışı ölçüm | [1. koşu](docs/card10/first/ozet.json) | [2. koşu](docs/card10/ozet.json) | [3. koşu](docs/card10/isolated/ozet.json) |
 |---|---:|---:|---:|
 | Resmî betik | Başarılı | Başarılı | Başarılı |
@@ -135,7 +218,7 @@ Yeni kesitlerde öneri başına hata iki sürümde de %4,76. Bir seyirde 7 öner
 
 ## Demo videosu
 
-[**Bahrirota STABIL’i YouTube’da izle**](https://youtu.be/mQza_kA8VuE) · O1-05 · 76 saniyelik kesintisiz uygulama kaydı
+[**Bahrirota STABIL V1.0’ı YouTube’da izle**](https://youtu.be/mQza_kA8VuE) · O1-05 · 76 saniyelik kesintisiz uygulama kaydı
 
 - **Sol panel** sabit O1-05’in ICM-20948 sensöründen canlı jiroskop verisini gösterir.
 - **Sağ panel** CANOE 20-16-07 seyrinin ilk 15 test isteğini aynı kartta sırayla işler. Tekne çizimi jiroskobun bağıl dönüşünü gösterir.
@@ -151,7 +234,7 @@ Bahrirota'nın gelecek İDA projelerinde ve başka ekiplerin araçlarında kulla
 
 ## Kullanılan yapay zekâ araçları
 
-Codex yazılım, model deneyleri, test, arayüz ve belgelendirmede, Claude önceki teknik incelemede kullanıldı.
+Codex yazılım, model deneyleri, test, arayüz ve belgelendirmede, Claude teknik inceleme ve deney önerilerinde kullanıldı.
 
 ## Takım ve lisans
 
@@ -160,7 +243,7 @@ Codex yazılım, model deneyleri, test, arayüz ve belgelendirmede, Claude önce
 | Bileşen | Kaynak ve koşullar |
 |---|---|
 | Ekip yazılımı ve ICM sürücüsü | [MIT](LICENSE) · [Sürücü bildirimi](docs/ICM-LICENSE.txt) |
-| Eğitim ve ölçüm verileri | [Pohang](https://github.com/dhchung/pohang_canal_dataset) CC BY-NC 4.0 · [CANOE](https://github.com/utiasASRL/pycanoe/blob/main/DATA_LICENSE.md) CC BY 4.0 · [DMIAN](https://huggingface.co/datasets/matkodu/dmian-dataset) Apache-2.0 |
+| Eğitim ve ölçüm verileri | [Pohang](https://github.com/dhchung/pohang_canal_dataset) CC BY-NC 4.0 · [CANOE](https://github.com/utiasASRL/pycanoe/blob/main/DATA_LICENSE.md) CC BY 4.0 · [DMIAN](https://huggingface.co/datasets/matkodu/dmian-dataset) Apache-2.0 · [MITO 31](https://data.mendeley.com/datasets/pz37h8vtjt/1) CC BY 4.0 |
 | Çıkarım | [NumPy 1.26.4](https://github.com/numpy/numpy/blob/v1.26.4/LICENSE.txt) BSD-3-Clause · [ONNX Runtime 1.15.0](https://github.com/microsoft/onnxruntime/blob/main/LICENSE) MIT · [python-periphery 2.4.1](https://pypi.org/project/python-periphery/2.4.1/) MIT |
 | Eğitim araçları | [PyTorch](https://github.com/pytorch/pytorch/blob/main/LICENSE) BSD türü · [ONNX](https://github.com/onnx/onnx/blob/main/LICENSE) Apache-2.0 · [Sürümler](training/requirements.txt) |
 | İsteğe bağlı kayıt | [Playwright](https://github.com/microsoft/playwright/blob/main/LICENSE) Apache-2.0 · [FFmpeg](https://ffmpeg.org/legal.html) derleme seçeneklerine bağlı LGPL/GPL |
