@@ -131,6 +131,8 @@ Proje, takımın TEKNOFEST 2026 5G & Yapay Zekâ ile Akıllı Yol Güvenliği Ya
 - Eğitim veri setinin özgün bölümlemesindeki sızıntı (test bölümünün %22'si eğitim görüntülerinin yakın kopyası) tespit edildi; bunun yerine eğitim verisinden bağımsız, lisansı açık bir test seti (Open Images V7, 260 görüntü) hazırlandı, plaka ve yüzler bulanıklaştırıldı.
 - Ultralytics doğrulamasıyla aynı sonucu veren numpy mAP hesabı (`src/metrik.py`), değerlendirme betiği ve test seti hazırlama araçları yazıldı.
 - Kart üzerinde canlı araç takibi ve tip sayımı yapan, görüntüyü dışarı çıkarmadan yalnızca sayım olayı üretebilen uygulama (`src/canli.py`) geliştirildi.
+  - **Yarım görünen araçlar:** Kadrajın sol ya da sağ kenarında yarım kalan araçlar tip oylamasına ve sayıma katılmaz; araç tam göründüğü karelerde sayılır. Takımın çektiği 49 saniyelik gece videosunda (park halindeki araçlar, elde tutulan telefon) bu kural toplam sayımı 21'den 13'e, yanlış "kamyon" sayımını 10'dan 6'ya indirdi.
+  - **Güven eşiği:** INT8 modelin skorları aynı videonun karelerinde float modele göre yaklaşık %30 düşük çıktı (ortanca oran 0,69). Bu yüzden kartta varsayılan güven eşiği 0,25, CPU'da 0,35'tir.
 
 ## Kullanılan yapay zekâ araçları
 

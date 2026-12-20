@@ -76,11 +76,19 @@ class Izleyici:
         k = np.clip(x2 - x1, 0, None) * np.clip(y2 - y1, 0, None)
         return k / ((a[2] - a[0]) * (a[3] - a[1]) + (b[:, 2] - b[:, 0]) * (b[:, 3] - b[:, 1]) - k + 1e-9)
 
-    def guncelle(self, tespitler):
-        """Döndürür: [(kimlik, kutu, tip, skor)], yeni sayılan [(kimlik, tip)]."""
+    def guncelle(self, tespitler, tam=None):
+        """Döndürür: [(kimlik, kutu, tip, skor)], yeni sayılan [(kimlik, tip)].
+
+        tam: her tespit için aracın kadraja yatayda tamamen girip girmediği. Tip oyu ve sayım yalnızca
+        tam görünen karelerden yapılır; kadrajın kenarında yarım kalan araçlar en sık yanlış sınıflanır.
+        Henüz hiç tam görünmemiş araçların tipi None döner (ekranda etiketsiz gösterilir).
+        """
         atanmis, sonuc, yeni = set(), [], []
         kimlikler = list(self.izler)
-        for d in tespitler[np.argsort(-tespitler[:, 4])] if len(tespitler) else []:
+        sira = np.argsort(-tespitler[:, 4]) if len(tespitler) else []
+        for t in sira:
+            d = tespitler[t]
+            tam_mi = True if tam is None else bool(tam[t])
             en_iyi, en_iou = None, self.iou_esik
             if kimlikler:
                 kutular = np.array([self.izler[i]["kutu"] for i in kimlikler])
@@ -95,9 +103,13 @@ class Izleyici:
                 self.izler[en_iyi] = {"oylar": Counter(), "gorulme": 0, "sayildi": False}
             iz = self.izler[en_iyi]
             iz.update(kutu=d[:4], kayip=0)
-            iz["gorulme"] += 1
-            iz["oylar"][int(d[5])] += float(d[4])
             atanmis.add(en_iyi)
+            if tam_mi:
+                iz["gorulme"] += 1
+                iz["oylar"][int(d[5])] += float(d[4])
+            if not iz["oylar"]:
+                sonuc.append((en_iyi, d[:4], None, float(d[4])))
+                continue
             tip = SINIFLAR[iz["oylar"].most_common(1)[0][0]]
             if not iz["sayildi"] and iz["gorulme"] >= self.min_gorulme:
                 iz["sayildi"] = True
@@ -162,6 +174,9 @@ def ciz(kare, izler, sayim, fps, cikarim_ms, yer, plaka_bulanik):
             bolge = kare[yb:y2, x1:x2]
             if bolge.size:
                 kare[yb:y2, x1:x2] = cv2.GaussianBlur(bolge, (0, 0), 12)
+        if tip is None:  # kadraja henüz tam girmemiş araç: tip oyu yok, etiketsiz gri çerçeve
+            cv2.rectangle(kare, (x1, y1), (x2, y2), (150, 150, 150), 1)
+            continue
         renk = RENKLER[SINIFLAR.index(tip)]
         cv2.rectangle(kare, (x1, y1), (x2, y2), renk, 2)
         etiket = f"#{kimlik} {tip} {skor:.2f}"
@@ -185,7 +200,12 @@ def main():
     ap.add_argument("--model", default=str(TAKIM_DIZINI / "model" / "arac_tipi_yolo26m_640_tidl.onnx"))
     ap.add_argument("--artifacts", default=str(TAKIM_DIZINI / "model" / "artifacts"))
     ap.add_argument("--cpu", action="store_true", help="hızlandırıcı yerine yalnız CPU")
-    ap.add_argument("--guven", type=float, default=0.35)
+    ap.add_argument("--guven", type=float, default=None,
+                    help="güven eşiği; varsayılan hızlandırıcıda (INT8) 0.25, CPU'da (float) 0.35. "
+                         "INT8 modelin skorları float modele göre ~%%30 düşük çıkıyor (gece görüntüleriyle ölçüldü)")
+    ap.add_argument("--kenar-payi", type=float, default=0.01,
+                    help="sol/sağ kenara bu oranda (görüntü genişliğine göre) yakın kutular yarım sayılır: "
+                         "tip oyuna ve sayıma katılmaz (0: kapalı)")
     ap.add_argument("--port", type=int, default=8080)
     ap.add_argument("--akis-yok", action="store_true", help="görüntü yayınlama, yalnızca sayım ve olaylar")
     ap.add_argument("--plaka-bulanik", action="store_true", help="yayında araçların alt bölgesini bulanıklaştır")
@@ -197,7 +217,9 @@ def main():
     a = ap.parse_args()
 
     model = AracTipiModeli(a.model, artifacts=a.artifacts, yalniz_cpu=a.cpu)
-    print(f"model hazır: {model.hizlandirici}", flush=True)
+    if a.guven is None:
+        a.guven = 0.25 if "TIDL" in model.hizlandirici else 0.35
+    print(f"model hazır: {model.hizlandirici} | güven eşiği {a.guven:g}", flush=True)
     kaynak = SonKare(a.kaynak)
     izleyici = Izleyici()
     if not a.akis_yok:
@@ -218,7 +240,11 @@ def main():
                 t0 = time.perf_counter()
                 zaman = []
                 tespitler = model.tespit_et(kare, guven=a.guven, zaman=zaman)
-                izler, yeni = izleyici.guncelle(tespitler)
+                pay = a.kenar_payi * kare.shape[1]
+                tam = None
+                if a.kenar_payi > 0 and len(tespitler):
+                    tam = (tespitler[:, 0] > pay) & (tespitler[:, 2] < kare.shape[1] - pay)
+                izler, yeni = izleyici.guncelle(tespitler, tam)
                 sureler.append(time.perf_counter() - t0)
                 sureler = sureler[-30:]
                 fps = len(sureler) / sum(sureler)
