@@ -8,4 +8,4 @@
 set -euo pipefail
 cd "${TAKIM_DIZINI:-$(dirname "$0")}"
 python3 src/degerlendir.py --test-seti "${TEST_SETI:-test-seti}" --model-dizini model \
-    --sonuc "${CIKTI_DIZINI:-/tmp/iha-takip}/sonuc.json"
+    --sonuc "${CIKTI_DIZINI:-/tmp/atmosfer}/sonuc.json"

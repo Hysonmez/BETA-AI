@@ -38,7 +38,7 @@ python3 src/canli.py --kaynak test-seti/girdi/uav_000098.mp4 --hedef test-seti/h
 # --gercek: test videosunda etiketteki gerçek kutuyu (ince mavi) ve IoU'yu da gösterir; --kayit <dosya.mp4>: çıktıyı kaydeder
 
 # test-seti/ ile değerlendirme (repo kök dizininden; degerlendir.sh'ı çalıştırır)
-sudo python3 olcum/calistir.py --takim iha-takip
+sudo python3 olcum/calistir.py --takim atmosfer
 ```
 
 ## Model
@@ -60,7 +60,7 @@ sudo python3 olcum/calistir.py --takim iha-takip
 
 ## Sonuçlar
 
-Kartta (O1, TIDL açık) `sudo python3 olcum/calistir.py --takim iha-takip` ile `test-seti/` üzerinde: **basarili**. Jürinin betiğinin yazdığı sonuç: [docs/kart_sonuc.json](docs/kart_sonuc.json).
+Kartta (O1, TIDL açık) `sudo python3 olcum/calistir.py --takim atmosfer` ile `test-seti/` üzerinde: **basarili**. Jürinin betiğinin yazdığı sonuç: [docs/kart_sonuc.json](docs/kart_sonuc.json).
 
 | | Değer |
 |---|---|
@@ -133,9 +133,9 @@ Claude (Anthropic): kod yazımı (eğitim, dışa aktarma, kart üzerindeki uygu
 
 ## Takım ve lisans
 
-- **Takım:** @@TAKIM@@
-- **Takım Kaptanı:** @@KAPTAN@@
-- **Üyeler:** @@UYELER@@
+- **Takım:** ATMOSFER
+- **Takım Kaptanı:** miraacyagmur
+- **Üyeler:** miraacyagmur
 - **Danışman:** yok
 - **Lisans:** Bu repodaki çalışmalar referans repodaki lisans koşullarına tabidir; [LICENSE](LICENSE) dosyasına bakın.
 - **Üçüncü taraf model, veri seti ve kütüphaneler:**
