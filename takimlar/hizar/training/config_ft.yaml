@@ -1,0 +1,23 @@
+common:
+    target_module: 'vision'
+    task_type: 'detection'
+    target_device: 'AM67A'
+    run_name: 's640_ft/{model_name}'
+
+dataset:
+    enable: True
+    dataset_name: vehicle_visdrone_ft
+    input_data_path: '/home/imrn/veri/vehicle_dataset_ft'
+
+training:
+    enable: True
+    model_name: 'yolox_s_lite'
+    training_epochs: 15
+    batch_size: 8
+    num_gpus: 1
+    learning_rate: 0.0001
+    pretrained_checkpoint_path: '/home/imrn/edgeai-tensorlab/edgeai-modelmaker/data/projects/vehicle_visdrone/run/20261213-213631/yolox_s_lite/training/epoch_30_weights.pth'
+
+compilation:
+    enable: True
+    preset_name: 'high_accuracy_preset'

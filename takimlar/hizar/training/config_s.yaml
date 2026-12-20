@@ -1,0 +1,23 @@
+common:
+    target_module: 'vision'
+    task_type: 'detection'
+    target_device: 'AM67A'
+    run_name: '{date-time}/{model_name}'
+
+dataset:
+    enable: True
+    dataset_name: vehicle_visdrone
+    input_data_path: '/home/imrn/veri/vehicle_dataset'
+
+training:
+    input_resize: 416
+    input_cropsize: 416
+    enable: True
+    model_name: 'yolox_s_lite'
+    training_epochs: 30
+    batch_size: 8
+    num_gpus: 1
+
+compilation:
+    enable: True
+    preset_name: 'high_accuracy_preset'
