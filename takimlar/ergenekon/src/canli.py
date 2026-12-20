@@ -14,6 +14,7 @@ Görüntü karttan dışarı çıkmak zorunda değildir: --akis-yok ile yalnızc
 """
 import argparse
 import json
+import signal
 import sys
 import threading
 import time
@@ -28,6 +29,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from arac_tipi import AracTipiModeli, SINIFLAR  # noqa: E402
 
 TAKIM_DIZINI = Path(__file__).resolve().parent.parent
+# Ekrandaki cihaz adı: yalnızca Edge AI ortamı kurulu kartta "T3-GEM-O1" yazar, bilgisayarda "PC"
+CIHAZ = "T3-GEM-O1" if Path("/opt/t3-edgeai-env").exists() else "PC"
 RENKLER = [(66, 135, 245), (60, 60, 230), (60, 180, 75), (0, 165, 255), (200, 80, 200), (240, 200, 0), (0, 210, 210)]
 
 
@@ -183,7 +186,7 @@ def ciz(kare, izler, sayim, fps, cikarim_ms, yer, plaka_bulanik):
         (tw, th), _ = cv2.getTextSize(etiket, cv2.FONT_HERSHEY_SIMPLEX, 0.6, 2)
         cv2.rectangle(kare, (x1, max(0, y1 - th - 8)), (x1 + tw + 6, y1), renk, -1)
         cv2.putText(kare, etiket, (x1 + 3, y1 - 5), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2)
-    satirlar = [f"T3-GEM-O1 | {yer} | {fps:.1f} FPS | cikarim {cikarim_ms:.0f} ms"]
+    satirlar = [f"{CIHAZ} | {yer} | {fps:.1f} FPS | cikarim {cikarim_ms:.0f} ms"]
     satirlar += [f"{t}: {sayim.get(t, 0)}" for t in SINIFLAR]
     satirlar.append(f"toplam: {sum(sayim.values())}")
     y = 24
@@ -226,6 +229,10 @@ def main():
         threading.Thread(target=ThreadingHTTPServer(("0.0.0.0", a.port), Isleyici).serve_forever, daemon=True).start()
         print(f"yayın: http://0.0.0.0:{a.port}", flush=True)
 
+    def _durdur(*_):  # timeout/kill ile durdurulunca da kayıt dosyası düzgün kapansın
+        raise KeyboardInterrupt
+
+    signal.signal(signal.SIGTERM, _durdur)
     sureler, son_yazim, baslangic = [], time.time(), time.time()
     yazici = None
     try:

@@ -136,13 +136,14 @@ Proje, takımın TEKNOFEST 2026 5G & Yapay Zekâ ile Akıllı Yol Güvenliği Ya
 
 ## Kullanılan yapay zekâ araçları
 
-Claude (Anthropic): yarışma araştırması; ONNX/TIDL dönüştürme ve derleme betikleri, derleme hatalarının ayıklanması ve nicemleme denemeleri; değerlendirme, test seti hazırlama (seçim, sızıntı taraması, anonimleştirme) ve canlı uygulama kodu; dokümantasyon. Üretilen kod takım tarafından incelenmiş ve kartta denenmiştir.
+Claude (Anthropic): yarışma araştırması; ONNX/TIDL dönüştürme ve derleme betikleri, derleme hatalarının ayıklanması ve nicemleme denemeleri; değerlendirme, test seti hazırlama (seçim, sızıntı taraması, anonimleştirme) ve canlı uygulama kodu; dokümantasyon.
 
 ## Takım ve lisans
 
 - **Takım:** ERGENEKON
 - **Takım Kaptanı:** [batuhanturkyilmaz](https://github.com/batuhanturkyilmaz)
 - **Üyeler:** [batuhanturkyilmaz](https://github.com/batuhanturkyilmaz), [AbdullahZeynel](https://github.com/AbdullahZeynel), [asandikci](https://github.com/asandikci)
+- **T3 Gemstone Forum profilleri:** [batuhanturkyilmaz](https://community.t3gemstone.org/u/batuhanturkyilmaz), [Abdullah_Zainel](https://community.t3gemstone.org/u/Abdullah_Zainel), [asandikci](https://community.t3gemstone.org/u/asandikci)
 - **Danışman:** Yok
 - **Lisans:** Bu repodaki çalışmalar referans repodaki lisans koşullarına tabidir; [LICENSE](LICENSE) dosyasına bakın. Model ağırlıkları Ultralytics ile eğitildiği için AGPL-3.0 koşullarına da tabidir.
 - **Üçüncü taraf model, veri seti ve kütüphaneler:**
