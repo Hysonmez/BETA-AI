@@ -82,3 +82,71 @@ ChatGPT, terminal hatalarını yorumlama, test ve değerlendirme betiklerini haz
 - **Danışman** — Var
 - **Lisans** — [Referans depo lisansı](LICENSE)
 - **Üçüncü taraf bileşenler** — [NumPy](https://github.com/numpy/numpy) (BSD-3-Clause), [ONNX Runtime](https://github.com/microsoft/onnxruntime) (MIT). Kart paketi, model ağırlıkları ve veri kaynaklarına ilişkin lisans bilgileri henüz doğrulanmadı.
+
+
+<!-- VLA_PILOT_START -->
+
+## VLA Model Development and Validation
+
+The MONOLIT project includes a pilot Vision-Language-Action
+architecture developed for hazardous-environment search
+and rescue operations.
+
+### Model Architecture
+
+- Vision encoder
+- Language encoder
+- Cross-attention fusion
+- Spatial memory
+- Temporal action policy
+- Safety-oriented action supervision
+
+### Training and Export
+
+| Metric | Result |
+|---|---|
+| Model | Temporal Stop Contrast V2 |
+| Parameters | 243,607 |
+| Pilot training | Completed |
+| Export format | ONNX |
+| Local parity test cases | 60 |
+| Maximum local parity error | 4.410743713378906e-06 |
+| Deployment readiness | Not yet validated |
+| Motion authorization | Disabled |
+
+### Action Space
+
+- EXPLORE
+- VERIFY
+- APPROACH
+- REPORT
+- STOP
+
+### Training Data and Limitations
+
+The pilot training process uses synthetic STOP instruction
+contrasts and simulation-derived observations.
+
+The current validation is not an independent scene-level
+generalization benchmark. Some STOP instruction probes
+and distant thermal candidate cases remain misclassified.
+
+Hidden states are reset between replay cases, aerial inputs
+are masked, and target-selection labels are unavailable
+in this validation configuration.
+
+The offline safety guard demonstrates abstention and
+unverified-report blocking. It is not a deployed watchdog
+or a motion authorization mechanism.
+
+### Reproducibility Artifacts
+
+- [ONNX model](vla_pilot/rescue_temporal_stop_contrast_v2.onnx)
+- [Validation manifest](vla_pilot/manifest.json)
+- [Candidate manifest](vla_pilot/candidate_manifest.json)
+
+This pilot model is provided as a research and validation
+artifact. Full live VLA integration and hardware-accelerated
+TIDL execution require separate verification.
+
+<!-- VLA_PILOT_END -->
