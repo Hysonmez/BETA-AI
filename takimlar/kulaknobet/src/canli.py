@@ -9,6 +9,8 @@
 Every 0.25 s: last 0.96 s of audio -> log-mel (NumPy, CPU) -> CNN on the C7x/MMA (TIDL; CPU fallback is shown in
 red) -> softmax -> k-of-n + hysteresis alarm (src/yumusatma.py, the same code the evaluation uses, thresholds from
 src/esik.json). Audio is kept only in a 4 s RAM ring buffer: NOTHING is written to disk or sent anywhere.
+Energy gate: a window whose RMS is below --sessiz-esik (default -60 dBFS) is not sent to the model and counts as
+p=0; this removes quiet-room false alarms at very low input level (--sessiz-esik -200 turns the gate off).
 Ctrl-C stops cleanly (session released, GPIO off).
 """
 from __future__ import annotations
@@ -193,7 +195,8 @@ def internet_var() -> bool:
 
 
 def ekran(p: float, aktif: bool, ayar: dict, saglayici: str, gec_ms: float, fps: float, kayip: int,
-          sure_s: float, alarm_sayisi: int, renk: bool, cihaz: str = "", net: bool = False) -> str:
+          sure_s: float, alarm_sayisi: int, renk: bool, cihaz: str = "", net: bool = False,
+          seviye: float = 0.0, kapili: bool = False) -> str:
     dolu = int(round(p * 40))
     esik = int(round(ayar["t_on"] * 40))
     bar = "".join("|" if i == esik else ("#" if i < dolu else ".") for i in range(41))
@@ -207,7 +210,8 @@ def ekran(p: float, aktif: bool, ayar: dict, saglayici: str, gec_ms: float, fps:
     ag = "INTERNET VAR" if net else "Internet yok"
     if renk:
         ag = (SARI if net else YESIL) + ag + SIFIRLA
-    return (f"\r{sure_s:7.1f}s [{bar}] p={p:4.2f} {durum} {prov} {gec_ms:5.1f} ms {fps:4.1f}/s "
+    kapi = " gate" if kapili else "     "
+    return (f"\r{sure_s:7.1f}s [{bar}] p={p:4.2f} {seviye:4.0f} dBFS{kapi} {durum} {prov} {gec_ms:5.1f} ms {fps:4.1f}/s "
             f"alarm:{alarm_sayisi} xrun:{kayip} {cihaz} {ag} | Ses kaydedilmiyor ")
 
 
@@ -221,6 +225,9 @@ def main() -> int:
     ap.add_argument("--esik", type=Path, default=SRC / "esik.json")
     ap.add_argument("--sure", type=float, default=0, help="stop after N seconds (0 = until Ctrl-C / end of file)")
     ap.add_argument("--olay-log", type=Path, help="append alarm on/off times (no audio) to this text file")
+    ap.add_argument("--sessiz-esik", type=float, default=-60.0,
+                    help="energy gate: windows with RMS below this (dBFS) skip the model and count as p=0 "
+                         "(default -60; -200 or lower disables the gate)")
     ap.add_argument("--renksiz", action="store_true")
     a = ap.parse_args()
 
@@ -232,7 +239,8 @@ def main() -> int:
     print(f"[canli] {ortam_bilgisi()}")
     cik = Cikarici(takim / "model" / "model.onnx", art if art.is_dir() else None, tidl=not a.cpu, cekirdek=1)
     print(f"[canli] provider {cik.saglayici}, model {cik.meta.get('model_kimligi', '?')}, t_on {ayar['t_on']:.3f} "
-          f"t_off {ayar['t_off']:.3f} k={ayar['k']}/{ayar['n']} kapatma {ayar['kapatma']}")
+          f"t_off {ayar['t_off']:.3f} k={ayar['k']}/{ayar['n']} kapatma {ayar['kapatma']}, energy gate "
+          + (f"{a.sessiz_esik:.1f} dBFS" if a.sessiz_esik > -200 else "off"))
     cihaz = None
     if not a.dosya:
         cihaz = a.cihaz or usb_kart()
@@ -248,7 +256,7 @@ def main() -> int:
     yak.start()
     t_bas = time.monotonic()
     sonraki = t_bas + ozellik.PENCERE / ozellik.SR
-    son_aktif, alarm_sayisi, gecikmeler, zamanlar = False, 0, [], []
+    son_aktif, alarm_sayisi, gecikmeler, zamanlar, kapili_sayisi = False, 0, [], [], 0
     olay_f = open(a.olay_log, "a", encoding="utf-8") if a.olay_log else None
     renk = sys.stdout.isatty() and not a.renksiz
     kaynak_adi = a.dosya.name if a.dosya else cihaz
@@ -274,7 +282,11 @@ def main() -> int:
             if a.sr != ozellik.SR:
                 x = ozellik.yeniden_ornekle(x, a.sr, ozellik.SR)
             w = x[-ozellik.PENCERE:]
-            p = float(softmax(cik(ozellik.ozellik(w, norm)))[1])
+            # energy gate: far below the training levels the model is unreliable, so a near-silent window is p=0
+            seviye = 20.0 * np.log10(float(np.sqrt(np.mean(np.square(w, dtype=np.float64)))) + 1e-10)
+            kapili = seviye < a.sessiz_esik          # level is never below -200, so <= -200 disables the gate
+            kapili_sayisi += kapili
+            p = 0.0 if kapili else float(softmax(cik(ozellik.ozellik(w, norm)))[1])
             aktif = alarm.guncelle(p)
             gecikmeler.append((time.perf_counter() - t0) * 1e3)
             zamanlar.append(time.monotonic())
@@ -293,7 +305,7 @@ def main() -> int:
             if time.monotonic() - net_t > 2.0:
                 net, net_t = internet_var(), time.monotonic()
             sys.stdout.write(ekran(p, aktif, ayar, cik.saglayici, gecikmeler[-1], fps, yak.kayip,
-                                   time.monotonic() - t_bas, alarm_sayisi, renk, kaynak_adi, net))
+                                   time.monotonic() - t_bas, alarm_sayisi, renk, kaynak_adi, net, seviye, kapili))
             sys.stdout.flush()
     except KeyboardInterrupt:
         pass
@@ -305,8 +317,8 @@ def main() -> int:
             olay_f.close()
     if gecikmeler:
         g = np.array(gecikmeler)
-        print(f"\n[canli] {len(g)} decisions, alarms {alarm_sayisi}, processing per window mean {g.mean():.1f} ms "
-              f"p95 {np.percentile(g, 95):.1f} ms max {g.max():.1f} ms, xruns {yak.kayip}, provider {cik.saglayici}")
+        print(f"\n[canli] {len(g)} decisions, gated {kapili_sayisi}, alarms {alarm_sayisi}, processing per window mean "
+              f"{g.mean():.1f} ms p95 {np.percentile(g, 95):.1f} ms max {g.max():.1f} ms, xruns {yak.kayip}, provider {cik.saglayici}")
     return 0
 
 
