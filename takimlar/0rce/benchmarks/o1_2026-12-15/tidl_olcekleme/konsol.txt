@@ -1,0 +1,92 @@
+[tidl_perf] [1/13] tmn-w-375hz-dcyf-sev-v2 (batch 1) / tidl
+[tidl_perf] tidl: boşta ~15 s (en çok 2000 çağrı)
+[tidl_perf] tidl: 3 meşgul süreç altında ~15 s (en çok 2000 çağrı)
+[tidl_perf] [1/13] tmn-w-375hz-dcyf-sev-v2 (batch 1) / cpu
+[tidl_perf] cpu: boşta ~15 s (en çok 2000 çağrı)
+[tidl_perf] cpu: 3 meşgul süreç altında ~15 s (en çok 2000 çağrı)
+[tidl_perf] [2/13] w1_b1 (batch 1) / tidl
+[tidl_perf] w1_b1/tidl: boşta ~15 s (en çok 2000 çağrı)
+[tidl_perf] w1_b1/tidl: 3 meşgul süreç altında ~15 s (en çok 2000 çağrı)
+[tidl_perf] [2/13] w1_b1 (batch 1) / cpu
+[tidl_perf] w1_b1/cpu: boşta ~15 s (en çok 2000 çağrı)
+[tidl_perf] w1_b1/cpu: 3 meşgul süreç altında ~15 s (en çok 2000 çağrı)
+[tidl_perf] [3/13] w1_b8 (batch 8) / tidl
+[tidl_perf] w1_b8/tidl: boşta ~15 s (en çok 2000 çağrı)
+[tidl_perf] w1_b8/tidl: 3 meşgul süreç altında ~15 s (en çok 2000 çağrı)
+[tidl_perf] [3/13] w1_b8 (batch 8) / cpu
+[tidl_perf] w1_b8/cpu: boşta ~15 s (en çok 2000 çağrı)
+[tidl_perf] w1_b8/cpu: 3 meşgul süreç altında ~15 s (en çok 2000 çağrı)
+[tidl_perf] [4/13] w1_b32 (batch 32) / tidl
+[tidl_perf] w1_b32/tidl: boşta ~15 s (en çok 2000 çağrı)
+[tidl_perf] w1_b32/tidl: 3 meşgul süreç altında ~15 s (en çok 2000 çağrı)
+[tidl_perf] [4/13] w1_b32 (batch 32) / cpu
+[tidl_perf] w1_b32/cpu: boşta ~15 s (en çok 2000 çağrı)
+[tidl_perf] w1_b32/cpu: 3 meşgul süreç altında ~15 s (en çok 2000 çağrı)
+[tidl_perf] [5/13] w2_b1 (batch 1) / tidl
+[tidl_perf] w2_b1/tidl: boşta ~15 s (en çok 2000 çağrı)
+[tidl_perf] w2_b1/tidl: 3 meşgul süreç altında ~15 s (en çok 2000 çağrı)
+[tidl_perf] [5/13] w2_b1 (batch 1) / cpu
+[tidl_perf] w2_b1/cpu: boşta ~15 s (en çok 2000 çağrı)
+[tidl_perf] w2_b1/cpu: 3 meşgul süreç altında ~15 s (en çok 2000 çağrı)
+[tidl_perf] [6/13] w2_b8 (batch 8) / tidl
+[tidl_perf] w2_b8/tidl: boşta ~15 s (en çok 2000 çağrı)
+[tidl_perf] w2_b8/tidl: 3 meşgul süreç altında ~15 s (en çok 2000 çağrı)
+[tidl_perf] [6/13] w2_b8 (batch 8) / cpu
+[tidl_perf] w2_b8/cpu: boşta ~15 s (en çok 2000 çağrı)
+[tidl_perf] w2_b8/cpu: 3 meşgul süreç altında ~15 s (en çok 2000 çağrı)
+[tidl_perf] [7/13] w2_b32 (batch 32) / tidl
+[tidl_perf] w2_b32/tidl: boşta ~15 s (en çok 2000 çağrı)
+[tidl_perf] w2_b32/tidl: 3 meşgul süreç altında ~15 s (en çok 2000 çağrı)
+[tidl_perf] [7/13] w2_b32 (batch 32) / cpu
+[tidl_perf] w2_b32/cpu: boşta ~15 s (en çok 2000 çağrı)
+[tidl_perf] w2_b32/cpu: 3 meşgul süreç altında ~15 s (en çok 2000 çağrı)
+[tidl_perf] [8/13] w4_b1 (batch 1) / tidl
+[tidl_perf] w4_b1/tidl: boşta ~15 s (en çok 2000 çağrı)
+[tidl_perf] w4_b1/tidl: 3 meşgul süreç altında ~15 s (en çok 2000 çağrı)
+[tidl_perf] [8/13] w4_b1 (batch 1) / cpu
+[tidl_perf] w4_b1/cpu: boşta ~15 s (en çok 2000 çağrı)
+[tidl_perf] w4_b1/cpu: 3 meşgul süreç altında ~15 s (en çok 2000 çağrı)
+[tidl_perf] [9/13] w4_b8 (batch 8) / tidl
+[tidl_perf] w4_b8/tidl: boşta ~15 s (en çok 2000 çağrı)
+[tidl_perf] w4_b8/tidl: 3 meşgul süreç altında ~15 s (en çok 2000 çağrı)
+[tidl_perf] [9/13] w4_b8 (batch 8) / cpu
+[tidl_perf] w4_b8/cpu: boşta ~15 s (en çok 2000 çağrı)
+[tidl_perf] w4_b8/cpu: 3 meşgul süreç altında ~15 s (en çok 2000 çağrı)
+[tidl_perf] [10/13] w4_b32 (batch 32) / tidl
+[tidl_perf] w4_b32/tidl: boşta ~15 s (en çok 2000 çağrı)
+[tidl_perf] w4_b32/tidl: 3 meşgul süreç altında ~15 s (en çok 2000 çağrı)
+[tidl_perf] [10/13] w4_b32 (batch 32) / cpu
+[tidl_perf] w4_b32/cpu: boşta ~15 s (en çok 2000 çağrı)
+[tidl_perf] w4_b32/cpu: 3 meşgul süreç altında ~15 s (en çok 2000 çağrı)
+[tidl_perf] [11/13] w8_b1 (batch 1) / tidl
+[tidl_perf] w8_b1/tidl: boşta ~15 s (en çok 2000 çağrı)
+[tidl_perf] w8_b1/tidl: 3 meşgul süreç altında ~15 s (en çok 2000 çağrı)
+[tidl_perf] [11/13] w8_b1 (batch 1) / cpu
+[tidl_perf] w8_b1/cpu: boşta ~15 s (en çok 2000 çağrı)
+[tidl_perf] w8_b1/cpu: 3 meşgul süreç altında ~15 s (en çok 2000 çağrı)
+[tidl_perf] [12/13] w8_b8 (batch 8) / tidl
+[tidl_perf] w8_b8/tidl: boşta ~15 s (en çok 2000 çağrı)
+[tidl_perf] w8_b8/tidl: 3 meşgul süreç altında ~15 s (en çok 2000 çağrı)
+[tidl_perf] [12/13] w8_b8 (batch 8) / cpu
+[tidl_perf] w8_b8/cpu: boşta ~15 s (en çok 2000 çağrı)
+[tidl_perf] w8_b8/cpu: 3 meşgul süreç altında ~15 s (en çok 2000 çağrı)
+[tidl_perf] [13/13] w8_b32 (batch 32) / tidl
+[tidl_perf] w8_b32/tidl: boşta ~15 s (en çok 2000 çağrı)
+[tidl_perf] w8_b32/tidl: 3 meşgul süreç altında ~15 s (en çok 2000 çağrı)
+[tidl_perf] [13/13] w8_b32 (batch 32) / cpu
+[tidl_perf] w8_b32/cpu: boşta ~15 s (en çok 2000 çağrı)
+[tidl_perf] w8_b32/cpu: 3 meşgul süreç altında ~15 s (en çok 2000 çağrı)
+[tidl_perf] tmn-w-375hz-dcyf-sev-v2: TIDL 1.1605 ms/pencere; CPU 0.8717 ms/pencere
+[tidl_perf] w1_b1: TIDL 0.9689 ms/pencere; CPU 0.4723 ms/pencere
+[tidl_perf] w1_b8: TIDL 0.2718 ms/pencere; CPU 0.3472 ms/pencere
+[tidl_perf] w1_b32: TIDL 0.1981 ms/pencere; CPU 0.3272 ms/pencere
+[tidl_perf] w2_b1: TIDL 0.9415 ms/pencere; CPU 1.3156 ms/pencere
+[tidl_perf] w2_b8: TIDL 0.2836 ms/pencere; CPU 1.0112 ms/pencere
+[tidl_perf] w2_b32: TIDL 0.2077 ms/pencere; CPU 0.9485 ms/pencere
+[tidl_perf] w4_b1: TIDL 0.9501 ms/pencere; CPU 4.4411 ms/pencere
+[tidl_perf] w4_b8: TIDL 0.3094 ms/pencere; CPU 3.6290 ms/pencere
+[tidl_perf] w4_b32: TIDL 0.2311 ms/pencere; CPU 3.4745 ms/pencere
+[tidl_perf] w8_b1: TIDL 0.9833 ms/pencere; CPU 15.1673 ms/pencere
+[tidl_perf] w8_b8: TIDL 0.3638 ms/pencere; CPU 14.3903 ms/pencere
+[tidl_perf] w8_b32: TIDL 0.2875 ms/pencere; CPU 14.3083 ms/pencere
+[tidl_perf] yazıldı: benchmarks/o1_2026-12-15/tidl_olcekleme/olcekleme_perf.json

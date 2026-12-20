@@ -1,0 +1,34 @@
+{
+  "inputs": "adr26_E09w2_test.npy",
+  "n": 258,
+  "max_abs_diff": 2.7474591732025146,
+  "mean_abs_diff": 0.2918524444103241,
+  "max_abs_diff_rel_to_logit_range": 0.2543632098794209,
+  "logit_range_cpu": [
+    -6.264365196228027,
+    4.53695821762085
+  ],
+  "argmax_agreement": 0.9573643410852714,
+  "argmax_class_counts_cpu": [
+    78,
+    94,
+    86
+  ],
+  "argmax_class_counts_tidl": [
+    89,
+    83,
+    86
+  ],
+  "providers_tidl_session": [
+    "TIDLExecutionProvider",
+    "CPUExecutionProvider"
+  ],
+  "mean_ms_cpu": 0.1216905061588731,
+  "mean_ms_tidl_emulation": 8.9480202327403,
+  "note": "x86 emulation timing is NOT indicative of C7x latency",
+  "ep_offload": {
+    "subgraphs": 1,
+    "offloaded": 11,
+    "total": 11
+  }
+}

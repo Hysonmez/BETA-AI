@@ -1,0 +1,587 @@
+{
+  "rates": {
+    "scale": {
+      "evaluable": 4,
+      "detected": 4,
+      "not_evaluable": 0
+    },
+    "gyro": {
+      "evaluable": 12,
+      "detected": 12,
+      "not_evaluable": 0
+    },
+    "stuck": {
+      "evaluable": 24,
+      "detected": 24,
+      "not_evaluable": 0
+    }
+  },
+  "imus_with_evaluable": {
+    "scale": [
+      "NO_FAULT4/IMU0",
+      "NO_FAULT4/IMU2"
+    ],
+    "gyro": [
+      "NO_FAULT4/IMU0",
+      "NO_FAULT4/IMU2"
+    ],
+    "stuck": [
+      "NO_FAULT4/IMU0",
+      "NO_FAULT4/IMU2"
+    ]
+  },
+  "trials": [
+    {
+      "data": "NO_FAULT4/IMU0",
+      "variant": "scale",
+      "kind": "scale",
+      "t_inj": 63.599,
+      "span_idle_windows_after": 120,
+      "evaluable": true,
+      "detected": true,
+      "detect_idle_window": 2,
+      "other_flags": [],
+      "bias_temp_end_of_span": null
+    },
+    {
+      "data": "NO_FAULT4/IMU0",
+      "variant": "gyro_x",
+      "kind": "gyro",
+      "t_inj": 63.599,
+      "span_idle_windows_after": 120,
+      "evaluable": true,
+      "detected": true,
+      "detect_idle_window": 1,
+      "other_flags": [],
+      "bias_temp_end_of_span": {
+        "tag": "aciklanamayan",
+        "bias_change_dps": 0.9874784587814533,
+        "slope_dps_per_c": null,
+        "r": null,
+        "temp_span_c": 0.10514450073242188
+      }
+    },
+    {
+      "data": "NO_FAULT4/IMU0",
+      "variant": "gyro_y",
+      "kind": "gyro",
+      "t_inj": 63.599,
+      "span_idle_windows_after": 120,
+      "evaluable": true,
+      "detected": true,
+      "detect_idle_window": 1,
+      "other_flags": [],
+      "bias_temp_end_of_span": {
+        "tag": "aciklanamayan",
+        "bias_change_dps": 0.9903815623403477,
+        "slope_dps_per_c": null,
+        "r": null,
+        "temp_span_c": 0.10514450073242188
+      }
+    },
+    {
+      "data": "NO_FAULT4/IMU0",
+      "variant": "gyro_z",
+      "kind": "gyro",
+      "t_inj": 63.599,
+      "span_idle_windows_after": 120,
+      "evaluable": true,
+      "detected": true,
+      "detect_idle_window": 1,
+      "other_flags": [],
+      "bias_temp_end_of_span": {
+        "tag": "aciklanamayan",
+        "bias_change_dps": 0.999445294719622,
+        "slope_dps_per_c": null,
+        "r": null,
+        "temp_span_c": 0.10514450073242188
+      }
+    },
+    {
+      "data": "NO_FAULT4/IMU0",
+      "variant": "stuck_ax",
+      "kind": "stuck",
+      "t_inj": 63.599,
+      "span_idle_windows_after": 120,
+      "evaluable": true,
+      "detected": true,
+      "detect_idle_window": 2,
+      "other_flags": [],
+      "bias_temp_end_of_span": null
+    },
+    {
+      "data": "NO_FAULT4/IMU0",
+      "variant": "stuck_ay",
+      "kind": "stuck",
+      "t_inj": 63.599,
+      "span_idle_windows_after": 120,
+      "evaluable": true,
+      "detected": true,
+      "detect_idle_window": 2,
+      "other_flags": [],
+      "bias_temp_end_of_span": null
+    },
+    {
+      "data": "NO_FAULT4/IMU0",
+      "variant": "stuck_az",
+      "kind": "stuck",
+      "t_inj": 63.599,
+      "span_idle_windows_after": 120,
+      "evaluable": true,
+      "detected": true,
+      "detect_idle_window": 2,
+      "other_flags": [],
+      "bias_temp_end_of_span": null
+    },
+    {
+      "data": "NO_FAULT4/IMU0",
+      "variant": "stuck_gx",
+      "kind": "stuck",
+      "t_inj": 63.599,
+      "span_idle_windows_after": 120,
+      "evaluable": true,
+      "detected": true,
+      "detect_idle_window": 2,
+      "other_flags": [],
+      "bias_temp_end_of_span": null
+    },
+    {
+      "data": "NO_FAULT4/IMU0",
+      "variant": "stuck_gy",
+      "kind": "stuck",
+      "t_inj": 63.599,
+      "span_idle_windows_after": 120,
+      "evaluable": true,
+      "detected": true,
+      "detect_idle_window": 2,
+      "other_flags": [],
+      "bias_temp_end_of_span": null
+    },
+    {
+      "data": "NO_FAULT4/IMU0",
+      "variant": "stuck_gz",
+      "kind": "stuck",
+      "t_inj": 63.599,
+      "span_idle_windows_after": 120,
+      "evaluable": true,
+      "detected": true,
+      "detect_idle_window": 2,
+      "other_flags": [],
+      "bias_temp_end_of_span": null
+    },
+    {
+      "data": "NO_FAULT4/IMU0",
+      "variant": "scale",
+      "kind": "scale",
+      "t_inj": 150.509,
+      "span_idle_windows_after": 42,
+      "evaluable": true,
+      "detected": true,
+      "detect_idle_window": 2,
+      "other_flags": [],
+      "bias_temp_end_of_span": null
+    },
+    {
+      "data": "NO_FAULT4/IMU0",
+      "variant": "gyro_x",
+      "kind": "gyro",
+      "t_inj": 150.509,
+      "span_idle_windows_after": 43,
+      "evaluable": true,
+      "detected": true,
+      "detect_idle_window": 1,
+      "other_flags": [],
+      "bias_temp_end_of_span": {
+        "tag": "aciklanamayan",
+        "bias_change_dps": 0.8587921467302502,
+        "slope_dps_per_c": null,
+        "r": null,
+        "temp_span_c": 0.17887496948242188
+      }
+    },
+    {
+      "data": "NO_FAULT4/IMU0",
+      "variant": "gyro_y",
+      "kind": "gyro",
+      "t_inj": 150.509,
+      "span_idle_windows_after": 43,
+      "evaluable": true,
+      "detected": true,
+      "detect_idle_window": 1,
+      "other_flags": [],
+      "bias_temp_end_of_span": {
+        "tag": "aciklanamayan",
+        "bias_change_dps": 0.8426612486877578,
+        "slope_dps_per_c": null,
+        "r": null,
+        "temp_span_c": 0.17887496948242188
+      }
+    },
+    {
+      "data": "NO_FAULT4/IMU0",
+      "variant": "gyro_z",
+      "kind": "gyro",
+      "t_inj": 150.509,
+      "span_idle_windows_after": 43,
+      "evaluable": true,
+      "detected": true,
+      "detect_idle_window": 1,
+      "other_flags": [],
+      "bias_temp_end_of_span": {
+        "tag": "aciklanamayan",
+        "bias_change_dps": 0.8572824439060215,
+        "slope_dps_per_c": null,
+        "r": null,
+        "temp_span_c": 0.17887496948242188
+      }
+    },
+    {
+      "data": "NO_FAULT4/IMU0",
+      "variant": "stuck_ax",
+      "kind": "stuck",
+      "t_inj": 150.509,
+      "span_idle_windows_after": 43,
+      "evaluable": true,
+      "detected": true,
+      "detect_idle_window": 2,
+      "other_flags": [],
+      "bias_temp_end_of_span": null
+    },
+    {
+      "data": "NO_FAULT4/IMU0",
+      "variant": "stuck_ay",
+      "kind": "stuck",
+      "t_inj": 150.509,
+      "span_idle_windows_after": 43,
+      "evaluable": true,
+      "detected": true,
+      "detect_idle_window": 2,
+      "other_flags": [],
+      "bias_temp_end_of_span": null
+    },
+    {
+      "data": "NO_FAULT4/IMU0",
+      "variant": "stuck_az",
+      "kind": "stuck",
+      "t_inj": 150.509,
+      "span_idle_windows_after": 43,
+      "evaluable": true,
+      "detected": true,
+      "detect_idle_window": 2,
+      "other_flags": [],
+      "bias_temp_end_of_span": null
+    },
+    {
+      "data": "NO_FAULT4/IMU0",
+      "variant": "stuck_gx",
+      "kind": "stuck",
+      "t_inj": 150.509,
+      "span_idle_windows_after": 43,
+      "evaluable": true,
+      "detected": true,
+      "detect_idle_window": 2,
+      "other_flags": [],
+      "bias_temp_end_of_span": null
+    },
+    {
+      "data": "NO_FAULT4/IMU0",
+      "variant": "stuck_gy",
+      "kind": "stuck",
+      "t_inj": 150.509,
+      "span_idle_windows_after": 43,
+      "evaluable": true,
+      "detected": true,
+      "detect_idle_window": 2,
+      "other_flags": [],
+      "bias_temp_end_of_span": null
+    },
+    {
+      "data": "NO_FAULT4/IMU0",
+      "variant": "stuck_gz",
+      "kind": "stuck",
+      "t_inj": 150.509,
+      "span_idle_windows_after": 43,
+      "evaluable": true,
+      "detected": true,
+      "detect_idle_window": 2,
+      "other_flags": [],
+      "bias_temp_end_of_span": null
+    },
+    {
+      "data": "NO_FAULT4/IMU2",
+      "variant": "scale",
+      "kind": "scale",
+      "t_inj": 63.599,
+      "span_idle_windows_after": 120,
+      "evaluable": true,
+      "detected": true,
+      "detect_idle_window": 2,
+      "other_flags": [],
+      "bias_temp_end_of_span": null
+    },
+    {
+      "data": "NO_FAULT4/IMU2",
+      "variant": "gyro_x",
+      "kind": "gyro",
+      "t_inj": 63.599,
+      "span_idle_windows_after": 120,
+      "evaluable": true,
+      "detected": true,
+      "detect_idle_window": 1,
+      "other_flags": [],
+      "bias_temp_end_of_span": {
+        "tag": "aciklanamayan",
+        "bias_change_dps": 1.0001120917227997,
+        "slope_dps_per_c": null,
+        "r": null,
+        "temp_span_c": 0.0940093994140625
+      }
+    },
+    {
+      "data": "NO_FAULT4/IMU2",
+      "variant": "gyro_y",
+      "kind": "gyro",
+      "t_inj": 63.599,
+      "span_idle_windows_after": 120,
+      "evaluable": true,
+      "detected": true,
+      "detect_idle_window": 1,
+      "other_flags": [],
+      "bias_temp_end_of_span": {
+        "tag": "aciklanamayan",
+        "bias_change_dps": 0.9941676890032543,
+        "slope_dps_per_c": null,
+        "r": null,
+        "temp_span_c": 0.0940093994140625
+      }
+    },
+    {
+      "data": "NO_FAULT4/IMU2",
+      "variant": "gyro_z",
+      "kind": "gyro",
+      "t_inj": 63.599,
+      "span_idle_windows_after": 120,
+      "evaluable": true,
+      "detected": true,
+      "detect_idle_window": 1,
+      "other_flags": [],
+      "bias_temp_end_of_span": {
+        "tag": "aciklanamayan",
+        "bias_change_dps": 0.995635372286688,
+        "slope_dps_per_c": null,
+        "r": null,
+        "temp_span_c": 0.0940093994140625
+      }
+    },
+    {
+      "data": "NO_FAULT4/IMU2",
+      "variant": "stuck_ax",
+      "kind": "stuck",
+      "t_inj": 63.599,
+      "span_idle_windows_after": 120,
+      "evaluable": true,
+      "detected": true,
+      "detect_idle_window": 2,
+      "other_flags": [],
+      "bias_temp_end_of_span": null
+    },
+    {
+      "data": "NO_FAULT4/IMU2",
+      "variant": "stuck_ay",
+      "kind": "stuck",
+      "t_inj": 63.599,
+      "span_idle_windows_after": 120,
+      "evaluable": true,
+      "detected": true,
+      "detect_idle_window": 2,
+      "other_flags": [],
+      "bias_temp_end_of_span": null
+    },
+    {
+      "data": "NO_FAULT4/IMU2",
+      "variant": "stuck_az",
+      "kind": "stuck",
+      "t_inj": 63.599,
+      "span_idle_windows_after": 120,
+      "evaluable": true,
+      "detected": true,
+      "detect_idle_window": 2,
+      "other_flags": [],
+      "bias_temp_end_of_span": null
+    },
+    {
+      "data": "NO_FAULT4/IMU2",
+      "variant": "stuck_gx",
+      "kind": "stuck",
+      "t_inj": 63.599,
+      "span_idle_windows_after": 120,
+      "evaluable": true,
+      "detected": true,
+      "detect_idle_window": 2,
+      "other_flags": [],
+      "bias_temp_end_of_span": null
+    },
+    {
+      "data": "NO_FAULT4/IMU2",
+      "variant": "stuck_gy",
+      "kind": "stuck",
+      "t_inj": 63.599,
+      "span_idle_windows_after": 120,
+      "evaluable": true,
+      "detected": true,
+      "detect_idle_window": 2,
+      "other_flags": [],
+      "bias_temp_end_of_span": null
+    },
+    {
+      "data": "NO_FAULT4/IMU2",
+      "variant": "stuck_gz",
+      "kind": "stuck",
+      "t_inj": 63.599,
+      "span_idle_windows_after": 120,
+      "evaluable": true,
+      "detected": true,
+      "detect_idle_window": 2,
+      "other_flags": [],
+      "bias_temp_end_of_span": null
+    },
+    {
+      "data": "NO_FAULT4/IMU2",
+      "variant": "scale",
+      "kind": "scale",
+      "t_inj": 150.509,
+      "span_idle_windows_after": 42,
+      "evaluable": true,
+      "detected": true,
+      "detect_idle_window": 2,
+      "other_flags": [],
+      "bias_temp_end_of_span": null
+    },
+    {
+      "data": "NO_FAULT4/IMU2",
+      "variant": "gyro_x",
+      "kind": "gyro",
+      "t_inj": 150.509,
+      "span_idle_windows_after": 43,
+      "evaluable": true,
+      "detected": true,
+      "detect_idle_window": 1,
+      "other_flags": [],
+      "bias_temp_end_of_span": {
+        "tag": "aciklanamayan",
+        "bias_change_dps": 0.8425430346189758,
+        "slope_dps_per_c": null,
+        "r": null,
+        "temp_span_c": 0.2125244140625
+      }
+    },
+    {
+      "data": "NO_FAULT4/IMU2",
+      "variant": "gyro_y",
+      "kind": "gyro",
+      "t_inj": 150.509,
+      "span_idle_windows_after": 43,
+      "evaluable": true,
+      "detected": true,
+      "detect_idle_window": 1,
+      "other_flags": [],
+      "bias_temp_end_of_span": {
+        "tag": "aciklanamayan",
+        "bias_change_dps": 0.849350293830735,
+        "slope_dps_per_c": null,
+        "r": null,
+        "temp_span_c": 0.2125244140625
+      }
+    },
+    {
+      "data": "NO_FAULT4/IMU2",
+      "variant": "gyro_z",
+      "kind": "gyro",
+      "t_inj": 150.509,
+      "span_idle_windows_after": 43,
+      "evaluable": true,
+      "detected": true,
+      "detect_idle_window": 1,
+      "other_flags": [],
+      "bias_temp_end_of_span": {
+        "tag": "aciklanamayan",
+        "bias_change_dps": 0.852765179841984,
+        "slope_dps_per_c": null,
+        "r": null,
+        "temp_span_c": 0.2125244140625
+      }
+    },
+    {
+      "data": "NO_FAULT4/IMU2",
+      "variant": "stuck_ax",
+      "kind": "stuck",
+      "t_inj": 150.509,
+      "span_idle_windows_after": 43,
+      "evaluable": true,
+      "detected": true,
+      "detect_idle_window": 2,
+      "other_flags": [],
+      "bias_temp_end_of_span": null
+    },
+    {
+      "data": "NO_FAULT4/IMU2",
+      "variant": "stuck_ay",
+      "kind": "stuck",
+      "t_inj": 150.509,
+      "span_idle_windows_after": 43,
+      "evaluable": true,
+      "detected": true,
+      "detect_idle_window": 2,
+      "other_flags": [],
+      "bias_temp_end_of_span": null
+    },
+    {
+      "data": "NO_FAULT4/IMU2",
+      "variant": "stuck_az",
+      "kind": "stuck",
+      "t_inj": 150.509,
+      "span_idle_windows_after": 43,
+      "evaluable": true,
+      "detected": true,
+      "detect_idle_window": 2,
+      "other_flags": [],
+      "bias_temp_end_of_span": null
+    },
+    {
+      "data": "NO_FAULT4/IMU2",
+      "variant": "stuck_gx",
+      "kind": "stuck",
+      "t_inj": 150.509,
+      "span_idle_windows_after": 43,
+      "evaluable": true,
+      "detected": true,
+      "detect_idle_window": 2,
+      "other_flags": [],
+      "bias_temp_end_of_span": null
+    },
+    {
+      "data": "NO_FAULT4/IMU2",
+      "variant": "stuck_gy",
+      "kind": "stuck",
+      "t_inj": 150.509,
+      "span_idle_windows_after": 43,
+      "evaluable": true,
+      "detected": true,
+      "detect_idle_window": 2,
+      "other_flags": [],
+      "bias_temp_end_of_span": null
+    },
+    {
+      "data": "NO_FAULT4/IMU2",
+      "variant": "stuck_gz",
+      "kind": "stuck",
+      "t_inj": 150.509,
+      "span_idle_windows_after": 43,
+      "evaluable": true,
+      "detected": true,
+      "detect_idle_window": 2,
+      "other_flags": [],
+      "bias_temp_end_of_span": null
+    }
+  ]
+}

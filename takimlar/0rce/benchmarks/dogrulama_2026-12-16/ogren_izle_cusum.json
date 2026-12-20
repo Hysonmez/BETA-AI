@@ -1,0 +1,684 @@
+{
+ "protocol": "docs/adr/0024-evidence-accumulating-alarm.md md. 6 (design: docs/adr/0020-in-domain-statistical-rigour.md (c2) multi-session)",
+ "adr_preregistration_commit": "ed22045990ccd22de0d492a1dac584434b1cb7e8",
+ "git_commit": "d8097f4c210a0566d894fafbe812e7ce0e59843b",
+ "test_flights_used": false,
+ "feature_kind": "bands",
+ "learn_s_per_flight": 20.0,
+ "quantile": 0.995,
+ "threshold_rule_k": 4,
+ "healthy": [
+  "NO_FAULT1",
+  "NO_FAULT2",
+  "NO_FAULT3",
+  "NO_FAULT4"
+ ],
+ "faulty": [
+  "FAULT_M1_5",
+  "FAULT_M1_10",
+  "FAULT_M2_5",
+  "FAULT_M2_10",
+  "FAULT_M3_5",
+  "FAULT_M3_10",
+  "FAULT_M5_5",
+  "FAULT_M5_10",
+  "FAULT_M6_5",
+  "FAULT_M6_10"
+ ],
+ "budget": {
+  "healthy_minutes_pooled": 8.28,
+  "allowed_episodes": 0,
+  "rule": "<= 1 episode per 10 min of pooled healthy stream (ADR-0020)"
+ },
+ "summary": [
+  {
+   "rule": "threshold:1.5",
+   "family": "threshold",
+   "p1": 1.5,
+   "p2": null,
+   "false_alarm_episodes": 0,
+   "within_budget": true,
+   "faulty_frac_time_in_alarm_mean": 0.0852,
+   "pre_registered_comparison": true
+  },
+  {
+   "rule": "threshold:2.0",
+   "family": "threshold",
+   "p1": 2.0,
+   "p2": null,
+   "false_alarm_episodes": 0,
+   "within_budget": true,
+   "faulty_frac_time_in_alarm_mean": 0.0027,
+   "pre_registered_comparison": true
+  },
+  {
+   "rule": "cusum:0.5,2.0",
+   "family": "cusum",
+   "p1": 0.5,
+   "p2": 2.0,
+   "false_alarm_episodes": 0,
+   "within_budget": true,
+   "faulty_frac_time_in_alarm_mean": 0.0235,
+   "pre_registered_comparison": true
+  },
+  {
+   "rule": "cusum:0.5,5.0",
+   "family": "cusum",
+   "p1": 0.5,
+   "p2": 5.0,
+   "false_alarm_episodes": 0,
+   "within_budget": true,
+   "faulty_frac_time_in_alarm_mean": 0.0156,
+   "pre_registered_comparison": false
+  },
+  {
+   "rule": "cusum:0.5,10.0",
+   "family": "cusum",
+   "p1": 0.5,
+   "p2": 10.0,
+   "false_alarm_episodes": 0,
+   "within_budget": true,
+   "faulty_frac_time_in_alarm_mean": 0.0113,
+   "pre_registered_comparison": false
+  },
+  {
+   "rule": "cusum:0.5,20.0",
+   "family": "cusum",
+   "p1": 0.5,
+   "p2": 20.0,
+   "false_alarm_episodes": 0,
+   "within_budget": true,
+   "faulty_frac_time_in_alarm_mean": 0.0104,
+   "pre_registered_comparison": false
+  },
+  {
+   "rule": "cusum:1.0,2.0",
+   "family": "cusum",
+   "p1": 1.0,
+   "p2": 2.0,
+   "false_alarm_episodes": 0,
+   "within_budget": true,
+   "faulty_frac_time_in_alarm_mean": 0.0,
+   "pre_registered_comparison": false
+  },
+  {
+   "rule": "cusum:1.0,5.0",
+   "family": "cusum",
+   "p1": 1.0,
+   "p2": 5.0,
+   "false_alarm_episodes": 0,
+   "within_budget": true,
+   "faulty_frac_time_in_alarm_mean": 0.0,
+   "pre_registered_comparison": false
+  },
+  {
+   "rule": "cusum:1.0,10.0",
+   "family": "cusum",
+   "p1": 1.0,
+   "p2": 10.0,
+   "false_alarm_episodes": 0,
+   "within_budget": true,
+   "faulty_frac_time_in_alarm_mean": 0.0,
+   "pre_registered_comparison": false
+  },
+  {
+   "rule": "cusum:1.0,20.0",
+   "family": "cusum",
+   "p1": 1.0,
+   "p2": 20.0,
+   "false_alarm_episodes": 0,
+   "within_budget": true,
+   "faulty_frac_time_in_alarm_mean": 0.0,
+   "pre_registered_comparison": false
+  },
+  {
+   "rule": "cusum:1.5,2.0",
+   "family": "cusum",
+   "p1": 1.5,
+   "p2": 2.0,
+   "false_alarm_episodes": 0,
+   "within_budget": true,
+   "faulty_frac_time_in_alarm_mean": 0.0,
+   "pre_registered_comparison": false
+  },
+  {
+   "rule": "cusum:1.5,5.0",
+   "family": "cusum",
+   "p1": 1.5,
+   "p2": 5.0,
+   "false_alarm_episodes": 0,
+   "within_budget": true,
+   "faulty_frac_time_in_alarm_mean": 0.0,
+   "pre_registered_comparison": false
+  },
+  {
+   "rule": "cusum:1.5,10.0",
+   "family": "cusum",
+   "p1": 1.5,
+   "p2": 10.0,
+   "false_alarm_episodes": 0,
+   "within_budget": true,
+   "faulty_frac_time_in_alarm_mean": 0.0,
+   "pre_registered_comparison": false
+  },
+  {
+   "rule": "cusum:1.5,20.0",
+   "family": "cusum",
+   "p1": 1.5,
+   "p2": 20.0,
+   "false_alarm_episodes": 0,
+   "within_budget": true,
+   "faulty_frac_time_in_alarm_mean": 0.0,
+   "pre_registered_comparison": false
+  }
+ ],
+ "rows": [
+  {
+   "learned_on": [
+    "NO_FAULT1",
+    "NO_FAULT2"
+   ],
+   "evaluated_healthy": [
+    "NO_FAULT3",
+    "NO_FAULT4"
+   ],
+   "healthy_minutes": 1.5,
+   "by_rule": {
+    "threshold:1.5": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.1396,
+     "faulty_flights_with_episode": 6
+    },
+    "threshold:2.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0141,
+     "faulty_flights_with_episode": 2
+    },
+    "cusum:0.5,2.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.1178,
+     "faulty_flights_with_episode": 2
+    },
+    "cusum:0.5,5.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0876,
+     "faulty_flights_with_episode": 1
+    },
+    "cusum:0.5,10.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0676,
+     "faulty_flights_with_episode": 1
+    },
+    "cusum:0.5,20.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0626,
+     "faulty_flights_with_episode": 1
+    },
+    "cusum:1.0,2.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.0,5.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.0,10.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.0,20.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.5,2.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.5,5.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.5,10.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.5,20.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    }
+   }
+  },
+  {
+   "learned_on": [
+    "NO_FAULT1",
+    "NO_FAULT3"
+   ],
+   "evaluated_healthy": [
+    "NO_FAULT2",
+    "NO_FAULT4"
+   ],
+   "healthy_minutes": 1.31,
+   "by_rule": {
+    "threshold:1.5": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0434,
+     "faulty_flights_with_episode": 3
+    },
+    "threshold:2.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:0.5,2.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:0.5,5.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:0.5,10.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:0.5,20.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.0,2.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.0,5.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.0,10.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.0,20.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.5,2.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.5,5.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.5,10.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.5,20.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    }
+   }
+  },
+  {
+   "learned_on": [
+    "NO_FAULT1",
+    "NO_FAULT4"
+   ],
+   "evaluated_healthy": [
+    "NO_FAULT2",
+    "NO_FAULT3"
+   ],
+   "healthy_minutes": 1.37,
+   "by_rule": {
+    "threshold:1.5": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.1082,
+     "faulty_flights_with_episode": 4
+    },
+    "threshold:2.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0013,
+     "faulty_flights_with_episode": 2
+    },
+    "cusum:0.5,2.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.018,
+     "faulty_flights_with_episode": 2
+    },
+    "cusum:0.5,5.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0058,
+     "faulty_flights_with_episode": 1
+    },
+    "cusum:0.5,10.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:0.5,20.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.0,2.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.0,5.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.0,10.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.0,20.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.5,2.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.5,5.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.5,10.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.5,20.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    }
+   }
+  },
+  {
+   "learned_on": [
+    "NO_FAULT2",
+    "NO_FAULT3"
+   ],
+   "evaluated_healthy": [
+    "NO_FAULT1",
+    "NO_FAULT4"
+   ],
+   "healthy_minutes": 1.39,
+   "by_rule": {
+    "threshold:1.5": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0461,
+     "faulty_flights_with_episode": 5
+    },
+    "threshold:2.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:0.5,2.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:0.5,5.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:0.5,10.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:0.5,20.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.0,2.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.0,5.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.0,10.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.0,20.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.5,2.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.5,5.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.5,10.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.5,20.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    }
+   }
+  },
+  {
+   "learned_on": [
+    "NO_FAULT2",
+    "NO_FAULT4"
+   ],
+   "evaluated_healthy": [
+    "NO_FAULT1",
+    "NO_FAULT3"
+   ],
+   "healthy_minutes": 1.45,
+   "by_rule": {
+    "threshold:1.5": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.1031,
+     "faulty_flights_with_episode": 7
+    },
+    "threshold:2.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0007,
+     "faulty_flights_with_episode": 1
+    },
+    "cusum:0.5,2.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0051,
+     "faulty_flights_with_episode": 2
+    },
+    "cusum:0.5,5.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:0.5,10.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:0.5,20.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.0,2.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.0,5.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.0,10.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.0,20.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.5,2.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.5,5.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.5,10.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.5,20.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    }
+   }
+  },
+  {
+   "learned_on": [
+    "NO_FAULT3",
+    "NO_FAULT4"
+   ],
+   "evaluated_healthy": [
+    "NO_FAULT1",
+    "NO_FAULT2"
+   ],
+   "healthy_minutes": 1.26,
+   "by_rule": {
+    "threshold:1.5": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.071,
+     "faulty_flights_with_episode": 4
+    },
+    "threshold:2.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:0.5,2.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:0.5,5.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:0.5,10.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:0.5,20.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.0,2.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.0,5.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.0,10.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.0,20.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.5,2.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.5,5.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.5,10.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    },
+    "cusum:1.5,20.0": {
+     "false_alarm_episodes": 0,
+     "faulty_frac_time_in_alarm_mean": 0.0,
+     "faulty_flights_with_episode": 0
+    }
+   }
+  }
+ ],
+ "runtime_parity_cusum": {
+  "stream_runs": 72,
+  "mismatches": [],
+  "identical": true,
+  "note": "runtime DeviceAnomalyMonitor(rule='cusum') vs training cusum() on the same per-window scores (episodes and per-window active flags)"
+ },
+ "runtime_default_changed": false,
+ "note": "report only: the learn-and-monitor CUSUM stays opt-in whatever the result (ADR-0024)",
+ "seconds": 5.2
+}

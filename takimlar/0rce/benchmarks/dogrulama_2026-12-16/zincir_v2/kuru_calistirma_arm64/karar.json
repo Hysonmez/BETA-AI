@@ -1,0 +1,205 @@
+{
+ "verdict": {
+  "candidate": "ardupilot-1125",
+  "checks": {
+   "rest_run_ge_600s": false,
+   "invalid_windows_0": true,
+   "fifo_resets_0_read_errors_0": true,
+   "rate_375_pm_1pct": true,
+   "idle_share_ge_0_99": true,
+   "anomaly_events_0": true,
+   "cpu_le_dlpf_plus_10": true,
+   "selftest_rehearsal_summary_exit_0": true
+  },
+  "pass": false,
+  "is_board_measurement": false,
+  "quick": true,
+  "min_rest_s": 600.0,
+  "selftest_rehearsal_summary_exit": 0,
+  "cpu_method": "process (user + system) / wall time of the whole `live` process, start-up included; reference and candidate rest runs have the same commanded length (wall: dlpf 60.754 s, candidate 60.884 s)",
+  "rule": "docs/adr/0027-sensor-chain-v2.md (ADR-0023 rule 2 unchanged, via board_chain_check.judge) + v2 / chosen settings visible in sensor_stats",
+  "reason": "quick rehearsal: durations shorter than pre-registered, never a decision",
+  "checks_adr0027": {
+   "candidate_is_v2": true,
+   "candidate_uses_chosen_settings": true
+  }
+ },
+ "candidate_rest": {
+  "source": "dryrun-sim:icm20948-spi+chain-ardupilot-1125",
+  "windows": 703,
+  "invalid_windows": 0.0,
+  "fifo_resets": 0,
+  "read_errors": 0,
+  "dropped": 0,
+  "timestamp_reanchors": 0,
+  "startup_flushes": 0,
+  "chain_resets": {
+   "gap": 0,
+   "fifo_reset": 0,
+   "invalid_sample": 0
+  },
+  "chain_reanchor_continued": 0,
+  "effective_rate_hz": 375.0224359935596,
+  "idle_share": 1.0,
+  "anomaly_events": 0,
+  "cpu_percent": 8.63,
+  "cpu_wall_s": 60.884,
+  "elapsed_s": 60.24172911187634,
+  "error": null
+ },
+ "reference_rest_dlpf": {
+  "source": "dryrun-sim:icm20948-spi",
+  "windows": 703,
+  "invalid_windows": 0.0,
+  "fifo_resets": 0,
+  "read_errors": 0,
+  "dropped": 0,
+  "timestamp_reanchors": 0,
+  "startup_flushes": null,
+  "chain_resets": {},
+  "chain_reanchor_continued": null,
+  "effective_rate_hz": 375.0080173716404,
+  "idle_share": 1.0,
+  "anomaly_events": 0,
+  "cpu_percent": 5.05,
+  "cpu_wall_s": 60.754,
+  "elapsed_s": 60.24404533626512,
+  "error": null
+ },
+ "prerun_choice": {
+  "spi_hz": 1000000,
+  "drain": 8,
+  "clean": true,
+  "cpu_percent_of_one_core": 4.13,
+  "reason": "clean settings 6/6; lowest CPU 3.45 %; 6 within 1.0 point(s): lower SPI clock, then drain 8",
+  "table": [
+   {
+    "spi_hz": 1000000,
+    "drain": 12,
+    "clean": true,
+    "cpu_percent_of_one_core": 3.45,
+    "fifo_resets": 0,
+    "read_errors": 0,
+    "dropped": 0,
+    "output_rate_hz": 375.0047171304953,
+    "mean_abs_accel_ms2": 9.806916168072563,
+    "bus_suspect_outputs": 0,
+    "saturated_outputs": 0
+   },
+   {
+    "spi_hz": 1000000,
+    "drain": 8,
+    "clean": true,
+    "cpu_percent_of_one_core": 4.13,
+    "fifo_resets": 0,
+    "read_errors": 0,
+    "dropped": 0,
+    "output_rate_hz": 374.96782735880197,
+    "mean_abs_accel_ms2": 9.806917303759354,
+    "bus_suspect_outputs": 0,
+    "saturated_outputs": 0
+   },
+   {
+    "spi_hz": 4000000,
+    "drain": 12,
+    "clean": true,
+    "cpu_percent_of_one_core": 3.54,
+    "fifo_resets": 0,
+    "read_errors": 0,
+    "dropped": 0,
+    "output_rate_hz": 375.0042550719109,
+    "mean_abs_accel_ms2": 9.806916168072563,
+    "bus_suspect_outputs": 0,
+    "saturated_outputs": 0
+   },
+   {
+    "spi_hz": 4000000,
+    "drain": 8,
+    "clean": true,
+    "cpu_percent_of_one_core": 3.79,
+    "fifo_resets": 0,
+    "read_errors": 0,
+    "dropped": 0,
+    "output_rate_hz": 375.0029924228759,
+    "mean_abs_accel_ms2": 9.806917303759354,
+    "bus_suspect_outputs": 0,
+    "saturated_outputs": 0
+   },
+   {
+    "spi_hz": 7000000,
+    "drain": 12,
+    "clean": true,
+    "cpu_percent_of_one_core": 3.75,
+    "fifo_resets": 0,
+    "read_errors": 0,
+    "dropped": 0,
+    "output_rate_hz": 374.9669183066865,
+    "mean_abs_accel_ms2": 9.806916168072563,
+    "bus_suspect_outputs": 0,
+    "saturated_outputs": 0
+   },
+   {
+    "spi_hz": 7000000,
+    "drain": 8,
+    "clean": true,
+    "cpu_percent_of_one_core": 3.86,
+    "fifo_resets": 0,
+    "read_errors": 0,
+    "dropped": 0,
+    "output_rate_hz": 375.0029668572461,
+    "mean_abs_accel_ms2": 9.806917303759354,
+    "bus_suspect_outputs": 0,
+    "saturated_outputs": 0
+   }
+  ],
+  "rule": "docs/adr/0027-sensor-chain-v2.md, Kart protokolü A"
+ },
+ "fifo_events": {
+  "prerun_1000000_12_konsol": {
+   "file": "prerun_1000000_12_konsol.txt",
+   "counts": {},
+   "since_prev_drain_ms": []
+  },
+  "prerun_1000000_8_konsol": {
+   "file": "prerun_1000000_8_konsol.txt",
+   "counts": {},
+   "since_prev_drain_ms": []
+  },
+  "prerun_4000000_12_konsol": {
+   "file": "prerun_4000000_12_konsol.txt",
+   "counts": {},
+   "since_prev_drain_ms": []
+  },
+  "prerun_4000000_8_konsol": {
+   "file": "prerun_4000000_8_konsol.txt",
+   "counts": {},
+   "since_prev_drain_ms": []
+  },
+  "prerun_7000000_12_konsol": {
+   "file": "prerun_7000000_12_konsol.txt",
+   "counts": {},
+   "since_prev_drain_ms": []
+  },
+  "prerun_7000000_8_konsol": {
+   "file": "prerun_7000000_8_konsol.txt",
+   "counts": {},
+   "since_prev_drain_ms": []
+  },
+  "rest_ardupilot-1125_konsol": {
+   "file": "rest_ardupilot-1125_konsol.txt",
+   "counts": {},
+   "since_prev_drain_ms": []
+  },
+  "rest_dlpf_konsol": {
+   "file": "rest_dlpf_konsol.txt",
+   "counts": {},
+   "since_prev_drain_ms": []
+  },
+  "selftest_ardupilot-1125_konsol": {
+   "file": "selftest_ardupilot-1125_konsol.txt",
+   "counts": {},
+   "since_prev_drain_ms": []
+  }
+ },
+ "note": "ADR-0027 board check; the classifier accuracy on the board is NOT measured (no labelled vibration)"
+}

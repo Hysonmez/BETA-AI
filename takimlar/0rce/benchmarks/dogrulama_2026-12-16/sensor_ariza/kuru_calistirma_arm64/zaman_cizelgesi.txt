@@ -1,0 +1,9 @@
+125 off
+3 on freeze
+10 off
+3 on dropout
+10 off
+3 on saturate
+10 off
+15 on gyro-drift
+246 off

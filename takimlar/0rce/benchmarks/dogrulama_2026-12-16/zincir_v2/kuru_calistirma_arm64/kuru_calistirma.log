@@ -1,0 +1,97 @@
+== 17:19:17 ortam
+tarih: 2026-12-15T17:19:17Z
+kernel: Linux <kaldirildi> aarch64
+PRETTY_NAME="Ubuntu 22.04.5 LTS"
+python: Python 3.10.12
+edgeai paketi: yok
+root: evet
+spidev0.3: YOK
+git: bilinmiyor
+kip: KURU ÇALIŞTIRMA (simüle IMU, CPU) / kısa
+aday: ardupilot-1125 v2; arka uç: cpu; ön koşu SPI {1000000 4000000 7000000} x boşaltma {8 12}, her biri 8 s
+onnxruntime 1.15.1 ['CPUExecutionProvider']
+== 17:19:17 A. ön koşu + ayar seçimi (ADR-0027)
+   ön koşu: SPI 1000000 Hz, boşaltma 8 çerçeve (8 s)
+   {"spi_hz": 1000000, "drain": 8, "cpu_percent_of_one_core": 4.13, "outputs": 3003, "output_rate_hz": 374.96782735880197, "mean_abs_accel_ms2": 9.806917303759354, "bus_suspect_outputs": 0, "saturated_outputs": 0}
+      sensör {"fifo_resets": 0, "read_errors": 0, "dropped": 0}
+   ön koşu: SPI 1000000 Hz, boşaltma 12 çerçeve (8 s)
+   {"spi_hz": 1000000, "drain": 12, "cpu_percent_of_one_core": 3.45, "outputs": 3005, "output_rate_hz": 375.0047171304953, "mean_abs_accel_ms2": 9.806916168072563, "bus_suspect_outputs": 0, "saturated_outputs": 0}
+      sensör {"fifo_resets": 0, "read_errors": 0, "dropped": 0}
+   ön koşu: SPI 4000000 Hz, boşaltma 8 çerçeve (8 s)
+   {"spi_hz": 4000000, "drain": 8, "cpu_percent_of_one_core": 3.79, "outputs": 3003, "output_rate_hz": 375.0029924228759, "mean_abs_accel_ms2": 9.806917303759354, "bus_suspect_outputs": 0, "saturated_outputs": 0}
+      sensör {"fifo_resets": 0, "read_errors": 0, "dropped": 0}
+   ön koşu: SPI 4000000 Hz, boşaltma 12 çerçeve (8 s)
+   {"spi_hz": 4000000, "drain": 12, "cpu_percent_of_one_core": 3.54, "outputs": 3005, "output_rate_hz": 375.0042550719109, "mean_abs_accel_ms2": 9.806916168072563, "bus_suspect_outputs": 0, "saturated_outputs": 0}
+      sensör {"fifo_resets": 0, "read_errors": 0, "dropped": 0}
+   ön koşu: SPI 7000000 Hz, boşaltma 8 çerçeve (8 s)
+   {"spi_hz": 7000000, "drain": 8, "cpu_percent_of_one_core": 3.86, "outputs": 3003, "output_rate_hz": 375.0029668572461, "mean_abs_accel_ms2": 9.806917303759354, "bus_suspect_outputs": 0, "saturated_outputs": 0}
+      sensör {"fifo_resets": 0, "read_errors": 0, "dropped": 0}
+   ön koşu: SPI 7000000 Hz, boşaltma 12 çerçeve (8 s)
+   {"spi_hz": 7000000, "drain": 12, "cpu_percent_of_one_core": 3.75, "outputs": 3005, "output_rate_hz": 374.9669183066865, "mean_abs_accel_ms2": 9.806916168072563, "bus_suspect_outputs": 0, "saturated_outputs": 0}
+      sensör {"fifo_resets": 0, "read_errors": 0, "dropped": 0}
+{"spi_hz": 1000000, "drain": 8, "clean": true, "reason": "clean settings 6/6; lowest CPU 3.45 %; 6 within 1.0 point(s): lower SPI clock, then drain 8"}
+1000000 8
+   seçilen: SPI 1000000 Hz, boşaltma 8 çerçeve
+== 17:20:07 B. dinlenme: dlpf (60 s, CPU referansı)
+   pencere 703  boşta 1.0  hız 375.0080173716404  olay {'NORMAL': 1}  sensör {'samples': 22592, 'dropped': 0, 'read_errors': 0, 'late': 0, 'duplicates': 0, 'fifo_resets': 0, 'timestamp_reanchors': 0, 'queue_overflow': 0}  CPU %5.05
+   FIFO olay satırı: 0
+== 17:21:08 C. dinlenme: ardupilot-1125 v2, SPI 1000000 Hz, boşaltma 8 (60 s, aday)
+   pencere 703  boşta 1.0  hız 375.0224359935596  olay {'NORMAL': 1}  sensör {'samples': 67777, 'dropped': 0, 'read_errors': 0, 'late': 1, 'duplicates': 0, 'fifo_resets': 0, 'timestamp_reanchors': 0, 'startup_flushes': 0, 'chain_resets_gap': 0, 'chain_resets_fifo_reset': 0, 'chain_resets_invalid_sample': 0, 'chain_reanchor_continued': 0, 'chain_partial_dropped': 0, 'chain_impl_v2': 1, 'spi_hz': 1000000, 'fifo_drain_samples': 8, 'fifo_fast': 1, 'queue_overflow': 0}  CPU %8.63
+   FIFO olay satırı: 0
+== 17:22:09 D. öğren + öz-test 8 Hz: ardupilot-1125 v2
+   17:22:26 uyarım: off (8 s; öz-test, kart hareket etmez)
+   17:22:34 uyarım: square 8 (6 s; öz-test, kart hareket etmez)
+   17:22:40 uyarım: off (6 s; öz-test, kart hareket etmez)
+   17:22:46 uyarım: square 8 (6 s; öz-test, kart hareket etmez)
+   17:22:52 uyarım: off (6 s; öz-test, kart hareket etmez)
+   square:8Hz   cihaz anomalisi 0.333 s sonra; bitiş (kapattıktan sonra) 0.667 s
+   square:8Hz   cihaz anomalisi 0.312 s sonra; bitiş (kapattıktan sonra) 0.645 s
+   dinlenmede yanlış cihaz bölümü: 0; sensör {'samples': 41856, 'dropped': 0, 'read_errors': 0, 'late': 1, 'duplicates': 0, 'fifo_resets': 0, 'timestamp_reanchors': 0, 'startup_flushes': 0, 'chain_resets_gap': 0, 'chain_resets_fifo_reset': 0, 'chain_resets_invalid_sample': 0, 'chain_reanchor_continued': 0, 'chain_partial_dropped': 0, 'chain_impl_v2': 1, 'spi_hz': 1000000, 'fifo_drain_samples': 8, 'fifo_fast': 1, 'queue_overflow': 0}
+== 17:23:03 E. karar (ADR-0027: ADR-0023 kural 2 + v2/ayar)
+{
+ "candidate": "ardupilot-1125",
+ "checks": {
+  "rest_run_ge_600s": false,
+  "invalid_windows_0": true,
+  "fifo_resets_0_read_errors_0": true,
+  "rate_375_pm_1pct": true,
+  "idle_share_ge_0_99": true,
+  "anomaly_events_0": true,
+  "cpu_le_dlpf_plus_10": true,
+  "selftest_rehearsal_summary_exit_0": true
+ },
+ "pass": false,
+ "is_board_measurement": false,
+ "quick": true,
+ "min_rest_s": 600.0,
+ "selftest_rehearsal_summary_exit": 0,
+ "cpu_method": "process (user + system) / wall time of the whole `live` process, start-up included; reference and candidate rest runs have the same commanded length (wall: dlpf 60.754 s, candidate 60.884 s)",
+ "rule": "docs/adr/0027-sensor-chain-v2.md (ADR-0023 rule 2 unchanged, via board_chain_check.judge) + v2 / chosen settings visible in sensor_stats",
+ "reason": "quick rehearsal: durations shorter than pre-registered, never a decision",
+ "checks_adr0027": {
+  "candidate_is_v2": true,
+  "candidate_uses_chosen_settings": true
+ }
+}
+   (kısa/kuru koşu: karar ADR-0027 için GEÇERSİZ, yalnızca prova)
+
+# ADR-0027 sensör zinciri v2 kart denetimi (2026-12-15)
+
+**KURU ÇALIŞTIRMA: simüle IMU ve CPU; bu klasör O1 ölçümü DEĞİLDİR.**
+
+Aday: `ardupilot-1125` v2, seçilen ayar: SPI 1000000 Hz, boşaltma 8 çerçeve (secim.json).
+Süre: 3 dk. Kural: docs/adr/0027-sensor-chain-v2.md.
+
+| Adım | Durum |
+|---|---|
+| ortam | tamam |
+| A. ön koşu + ayar seçimi (ADR-0027) | tamam |
+| B. dinlenme: dlpf (60 s, CPU referansı) | tamam |
+| C. dinlenme: ardupilot-1125 v2, SPI 1000000 Hz, boşaltma 8 (60 s, aday) | tamam |
+| D. öğren + öz-test 8 Hz: ardupilot-1125 v2 | tamam |
+| E. karar (ADR-0027: ADR-0023 kural 2 + v2/ayar) | tamam |
+
+Ayrıntı: karar.json (kontroller, dinlenme ölçüleri, ön koşu seçimi, FIFO olayları). Sınıflandırıcı
+doğruluğu kartta ölçülmez (etiketli titreşim yok).
+çıktılar: /out/zincir_v2_prova
+paket   : /out/zincir_v2_prova_dryrun_2026-12-15.tar.gz (248K); bilgisayara: scp <kart>:/out/zincir_v2_prova_dryrun_2026-12-15.tar.gz .

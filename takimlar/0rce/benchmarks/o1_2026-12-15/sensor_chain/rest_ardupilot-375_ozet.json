@@ -1,0 +1,50 @@
+{
+  "kaynak": "icm20948-spi+chain-ardupilot-375",
+  "pencere": 2109,
+  "etiketler": {
+    "idle": 2109
+  },
+  "olay_durumlari": {
+    "NORMAL": 1
+  },
+  "bosta_orani": 1.0,
+  "bilinmeyen_orani": 0.0,
+  "alarm_orani": 0.0,
+  "ornek": 67584.0,
+  "sure_s": 179.40649943899984,
+  "olculen_hiz_hz": 376.70876033663035,
+  "infer_mean_ms": 1.8526369397818871,
+  "infer_p99_ms": 3.2472538800000037,
+  "e2e_p95_ms": 34.539095734407965,
+  "peak_rss_mb": 59.40234375,
+  "sensor_stats": {
+    "samples": 67591,
+    "dropped": 0,
+    "read_errors": 0,
+    "late": 0,
+    "duplicates": 0,
+    "fifo_resets": 0,
+    "timestamp_reanchors": 0,
+    "startup_flushes": 0,
+    "chain_resets_gap": 0,
+    "chain_resets_fifo_reset": 0,
+    "chain_resets_invalid_sample": 0,
+    "chain_reanchor_continued": 0,
+    "chain_partial_dropped": 0,
+    "queue_overflow": 0
+  },
+  "sensor_sorunlari": [],
+  "hata": null,
+  "ozet_var": true,
+  "bozuk_satir": 0,
+  "kimlik": {
+    "board_model": "T3 Gemstone O1 Obsidian",
+    "host_id": "909fc03f03f2",
+    "kernel": "6.12.24-ti",
+    "edgeai_version": "11.0-3~ubuntu22.04",
+    "onnxruntime_version": "1.15.0",
+    "backend": "tidl",
+    "source": "icm20948-spi+chain-ardupilot-375"
+  },
+  "beklenen": "hareketsiz kartta büyük çoğunluk idle/normal; kaynak icm20948-spi; hız ~375 Hz"
+}

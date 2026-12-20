@@ -1,0 +1,24 @@
+{
+ "model": "tmn-w-375hz-dcyf-sev-v2",
+ "dizin": "model",
+ "pencere": 258,
+ "girdi": "doğrulama bölmesinden ham pencereler, modelin manifestiyle normalize; batch 1",
+ "ortam": {
+  "kart_modeli": null,
+  "mimari": "aarch64",
+  "kuru_calistirma": true
+ },
+ "cpu": {
+  "durum": "olculdu",
+  "saglayicilar": [
+   "CPUExecutionProvider"
+  ],
+  "dogruluk": 0.9069767441860465
+ },
+ "tidl": {
+  "durum": "atlandı",
+  "neden": "kuru çalıştırma (TINY_AERO_DRY_RUN=1): TIDL denenmez"
+ },
+ "uyari": "KURU ÇALIŞTIRMA: TIDL denenmedi; bu dosya O1 sonucu ve ADR-0026 (D) sonucu DEĞİLDİR",
+ "o1_tidl_olcumu": false
+}

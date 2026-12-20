@@ -1,0 +1,20 @@
+{
+ "betik": "scripts/tidl_scaling_session.sh",
+ "adr": "docs/adr/0025-tidl-scaling.md",
+ "kuru_calistirma": false,
+ "butce_s": 15,
+ "varyant_sayisi": 13,
+ "repo_commit": "7478af30fe98f12550e6a1c51e7749e1d29e4f20",
+ "planlanan_olcum_tahmini_s": 1170,
+ "sure_s": {
+  "paket_denetimi": 2,
+  "olcum": 529,
+  "rapor": 1,
+  "toplam": 532
+ },
+ "yuk_ortalamasi_sonda": [
+  "3.19",
+  "2.67",
+  "1.94"
+ ]
+}

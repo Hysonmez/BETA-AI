@@ -1,0 +1,47 @@
+[tiny-aero] model=tmn-w-375hz-dcyf-sev-v2 backend=tidl providers=['TIDLExecutionProvider', 'CPUExecutionProvider']
+[tiny-aero] sensor chain: ardupilot-1125 (chip ACCEL/GYRO_DLPFCFG 7/7, 1125 Hz FIFO, software biquad 20/46 Hz, 1 of 3 kept -> 375 Hz; ADR-0023, simulator only, NOT yet verified on the O1)
+[tiny-aero] sensor chain impl: v2 (ADR-0027; fast drain on, drain every 12 frames, SPI 1000000 Hz; simulator only, NOT yet verified on the O1)
+[tiny-aero] learning   1%  windows=1 skipped_idle=0 skipped_invalid=0
+[tiny-aero] learning  10%  windows=33 skipped_idle=0 skipped_invalid=0
+[tiny-aero] learning  20%  windows=68 skipped_idle=0 skipped_invalid=0
+[tiny-aero] learning  30%  windows=103 skipped_idle=0 skipped_invalid=0
+[tiny-aero] learning  40%  windows=139 skipped_idle=0 skipped_invalid=0
+[tiny-aero] learning  50%  windows=174 skipped_idle=0 skipped_invalid=0
+[tiny-aero] learning  60%  windows=209 skipped_idle=0 skipped_invalid=0
+[tiny-aero] learning  70%  windows=245 skipped_idle=0 skipped_invalid=0
+[tiny-aero] learning  80%  windows=280 skipped_idle=0 skipped_invalid=0
+[tiny-aero] learning  90%  windows=315 skipped_idle=0 skipped_invalid=0
+[tiny-aero] learning 100%  windows=0 skipped_idle=0 skipped_invalid=0
+libtidl_onnxrt_EP loaded 0xaaaacdf21330 
+Final number of subgraphs created are : 1, - Offloaded Nodes - 14, Total Nodes - 14 
+APP: Init ... !!!
+ 13080.358399 s: MEM: Init ... !!!
+ 13080.358454 s: MEM: Initialized DMA HEAP (fd=5) !!!
+ 13080.358681 s: MEM: Init ... Done !!!
+ 13080.358699 s: IPC: Init ... !!!
+ 13080.366643 s: IPC: Init ... Done !!!
+REMOTE_SERVICE: Init ... !!!
+REMOTE_SERVICE: Init ... Done !!!
+ 13080.376376 s: GTC Frequency = 200 MHz
+APP: Init ... Done !!!
+ 13080.376545 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_ERROR
+ 13080.376553 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_WARNING
+ 13080.376558 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_INFO
+ 13080.377563 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-0 
+ 13080.377803 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-1 
+ 13080.378058 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-2 
+ 13080.378242 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-3 
+ 13080.378251 s:  VX_ZONE_INFO: [tivxInitLocal:202] Initialization Done !!!
+ 13080.378273 s:  VX_ZONE_INFO: Globally Disabled VX_ZONE_INFO
+APP: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... Done !!!
+ 13110.658052 s: IPC: Deinit ... !!!
+ 13110.664004 s: IPC: DeInit ... Done !!!
+ 13110.664036 s: MEM: Deinit ... !!!
+ 13110.664045 s: DDR_SHARED_MEM: Alloc's: 9 alloc's of 1781072 bytes 
+ 13110.664050 s: DDR_SHARED_MEM: Free's : 9 free's  of 1781072 bytes 
+ 13110.664054 s: DDR_SHARED_MEM: Open's : 0 allocs  of 0 bytes 
+ 13110.664070 s: MEM: Deinit ... Done !!!
+APP: Deinit ... Done !!!
+{"saved": "takimlar/0rce/benchmarks/o1_2026-12-16/zincir_v2/baseline_ardupilot-1125.json", "feature_kind": "bands", "windows": 350, "learn_seconds": 30.0, "threshold": 10.231}

@@ -1,0 +1,38 @@
+{
+  "veri": "SİMÜLASYON (simüle ICM-20948, gerçek sensör değil)",
+  "simulated": true,
+  "source": "dryrun-sim:icm20948-spi",
+  "backend": "cpu",
+  "seconds_requested": 20.0,
+  "windows": 234,
+  "samples_raw": 7584,
+  "temp_c_range": [
+    21.0,
+    21.0
+  ],
+  "flag_onsets": {},
+  "n_flag_onsets_total": 0,
+  "consistency_final": {
+    "enabled": true,
+    "baseline_ready": true,
+    "n_idle_windows": 227,
+    "last_idle_t": 2667689.59353824,
+    "gravity_norm_g": 0.9999084464184367,
+    "norm_rel_baseline": -8.739717036998496e-05,
+    "tilt_deg": 0.007766730015663016,
+    "rot_perp_deg": 0.028693270147998568,
+    "gyro_residual_dps": 0.026296243370577614,
+    "stuck_channels": [],
+    "flags": [],
+    "reasons": {},
+    "temp_c": 21.0,
+    "bias_temp": {
+      "tag": "kararli",
+      "bias_change_dps": 0.01035685761540978,
+      "slope_dps_per_c": null,
+      "r": null,
+      "temp_span_c": 0.0
+    }
+  },
+  "adr": "docs/adr/0030-rest-cross-sensor-consistency.md"
+}

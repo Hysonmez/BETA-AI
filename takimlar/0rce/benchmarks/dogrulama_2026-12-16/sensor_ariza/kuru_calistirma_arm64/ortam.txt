@@ -1,0 +1,11 @@
+tarih: 2026-12-15T19:56:45Z
+kernel: Linux 7.0.0-1016-oracle aarch64
+PRETTY_NAME="Ubuntu 22.04.5 LTS"
+python: Python 3.10.12
+edgeai paketi: yok
+root: evet
+spidev0.3: YOK
+git: bilinmiyor
+kip: KURU ÇALIŞTIRMA (simüle IMU, CPU); arka uç: cpu
+veri: enjekte arızalar SİMÜLASYON VERİSİDİR (kaynak +inject, günlükte simule)
+onnxruntime 1.15.1 ['CPUExecutionProvider']

@@ -1,0 +1,11 @@
+tarih: 2026-12-15T17:19:17Z
+kernel: Linux <kaldirildi> aarch64
+PRETTY_NAME="Ubuntu 22.04.5 LTS"
+python: Python 3.10.12
+edgeai paketi: yok
+root: evet
+spidev0.3: YOK
+git: bilinmiyor
+kip: KURU ÇALIŞTIRMA (simüle IMU, CPU) / kısa
+aday: ardupilot-1125 v2; arka uç: cpu; ön koşu SPI {1000000 4000000 7000000} x boşaltma {8 12}, her biri 8 s
+onnxruntime 1.15.1 ['CPUExecutionProvider']

@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+runs/
+data/raw/
+data/cache/
+*.pt
+!model/**
+.local/
+cikti/
+device_baseline.json
+docs/TEKNIK_RAPOR.html
+.coverage
+.mypy_cache/
+.setup_reboot_requested
+.demo_remote_state

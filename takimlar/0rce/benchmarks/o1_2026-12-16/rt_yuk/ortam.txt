@@ -1,0 +1,16 @@
+tarih: 2026-12-16T20:11:47Z
+kernel: Linux 6.12.24-ti aarch64
+uname -v: #1 SMP PREEMPT_RT Thu Sep  3 13:04:29 UTC 2026
+realtime: yok
+PRETTY_NAME="Ubuntu 22.04.5 LTS"
+python: Python 3.10.12
+edgeai paketi: t3-gem-o1-edgeai 11.0-3~ubuntu22.04
+root: evet
+spidev0.3: var
+git: b42e3d1
+kip: kart, gerçek sensör
+çekirdek: 4; çıkarım çekirdeği: 3; yük: 3 süreç, çekirdek 0-2; RT önceliği: 50
+hücre süresi: 120 s; arka uçlar: tidl cpu; okuma kipi: fifo; tahmini toplam: ~18 dk
+sched_rt_runtime_us: 950000
+frekans yöneticisi: okunamadı
+onnxruntime 1.15.0 ['TIDLExecutionProvider', 'TIDLCompilationProvider', 'CPUExecutionProvider']

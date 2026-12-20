@@ -1,0 +1,37 @@
+[tiny-aero] model=tmn-w-375hz-dcyf-sev-v2 backend=tidl providers=['TIDLExecutionProvider', 'CPUExecutionProvider']
+[tiny-aero] IMU read mode: fifo (hardware FIFO; verified on the O1 2026-12-14, 240 s soak)
+[tiny-aero] LIVE sensor: icm20948-spi @ 375.0 Hz
+{"samples": 225301.0, "windows": 7031.0, "invalid_windows": 0.0, "peak_rss_mb": 60.71484375, "elapsed_s": 598.0618574800001, "infer_mean_ms": 1.8339465707580713, "infer_p95_ms": 2.145101, "infer_p99_ms": 2.943467799999998, "e2e_mean_ms": 24.497670237976646, "e2e_p95_ms": 34.05661342912936, "e2e_p99_ms": 40.17973921558563}
+libtidl_onnxrt_EP loaded 0xaaaafd2e6530 
+Final number of subgraphs created are : 1, - Offloaded Nodes - 14, Total Nodes - 14 
+APP: Init ... !!!
+350996.481865 s: MEM: Init ... !!!
+350996.481920 s: MEM: Initialized DMA HEAP (fd=5) !!!
+350996.482142 s: MEM: Init ... Done !!!
+350996.482159 s: IPC: Init ... !!!
+350996.490023 s: IPC: Init ... Done !!!
+REMOTE_SERVICE: Init ... !!!
+REMOTE_SERVICE: Init ... Done !!!
+350996.500639 s: GTC Frequency = 200 MHz
+APP: Init ... Done !!!
+350996.500812 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_ERROR
+350996.500820 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_WARNING
+350996.500825 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_INFO
+350996.501832 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-0 
+350996.502030 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-1 
+350996.502239 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-2 
+350996.502416 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-3 
+350996.502424 s:  VX_ZONE_INFO: [tivxInitLocal:202] Initialization Done !!!
+350996.502440 s:  VX_ZONE_INFO: Globally Disabled VX_ZONE_INFO
+APP: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... Done !!!
+351594.949132 s: IPC: Deinit ... !!!
+351594.950613 s: IPC: DeInit ... Done !!!
+351594.950641 s: MEM: Deinit ... !!!
+351594.950651 s: DDR_SHARED_MEM: Alloc's: 9 alloc's of 1781072 bytes 
+351594.950656 s: DDR_SHARED_MEM: Free's : 9 free's  of 1781072 bytes 
+351594.950660 s: DDR_SHARED_MEM: Open's : 0 allocs  of 0 bytes 
+351594.950677 s: MEM: Deinit ... Done !!!
+APP: Deinit ... Done !!!
+{"exit_code": 0, "wall_s": 601.454, "user_s": 150.751, "system_s": 39.014, "cpu_percent_of_one_core": 31.55, "max_rss_mb": 60.7, "note": "child process user+system over wall time"}

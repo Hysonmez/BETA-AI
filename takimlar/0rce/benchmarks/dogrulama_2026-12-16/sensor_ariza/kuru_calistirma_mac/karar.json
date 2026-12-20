@@ -1,0 +1,142 @@
+{
+  "adr": "ADR-0029",
+  "not": "Enjekte arızalar gerçek IMU akışına yazılımda eklenmiş SİMÜLASYON VERİSİDİR (kaynak '+inject', günlükte 'simule'); fiziksel sensör arızası değildir.",
+  "gunluk": "ariza.jsonl",
+  "bozuk_satir": 0,
+  "parametreler": {
+    "rate_hz": 375.0,
+    "window": 128,
+    "stride": 32,
+    "period_s": 0.0026666666666666666,
+    "window_s": 0.3413333333333333,
+    "stride_s": 0.08533333333333333,
+    "bias_limit_dps": 1.0,
+    "bias_tau_s": 5.0,
+    "drift_horizon_s": 120.0,
+    "gyro_drift_dps_per_s": 0.2,
+    "gyro_T_s": 5.426666666666667,
+    "gyro_cross_s": 5.0,
+    "clear_s": 120.512,
+    "rest_s": 120.0
+  },
+  "plan": {
+    "gecti": true,
+    "arizalar": [
+      "freeze",
+      "dropout",
+      "saturate",
+      "gyro-drift"
+    ],
+    "beklenen": [
+      "freeze",
+      "dropout",
+      "saturate",
+      "gyro-drift"
+    ],
+    "pencere": 5097
+  },
+  "K1": {
+    "freeze": {
+      "baslangic": 1799036.151288708,
+      "durus": 1799039.089962708,
+      "sure_s": 2.939,
+      "frozen_pencere": 1,
+      "sensor_invalid_t": 1799036.319317125,
+      "gecti": true
+    },
+    "dropout": {
+      "baslangic": 1799049.161965708,
+      "durus": 1799052.207293416,
+      "sure_s": 3.045,
+      "tampon_sifirlama_t": 1799049.161965708,
+      "ilk_pencere_timestamp_gap": true,
+      "sensor_invalid_t": 1799049.625963916,
+      "gecti": true
+    },
+    "saturate": {
+      "baslangic": 1799062.163920333,
+      "durus": 1799065.204653458,
+      "sure_s": 3.041,
+      "ilk_pencere_saturation": true,
+      "gecti": true
+    },
+    "gyro-drift": {
+      "baslangic": 1799075.23663825,
+      "durus": 1799090.31521725,
+      "sure_s": 15.079,
+      "esik_gecisi_t": 1799080.23663825,
+      "sinir_t": 1799085.6633049168,
+      "bayrak_t": 1799085.884634916,
+      "bayrak_gecikme_esikten_s": 5.648,
+      "baslangicta_etkin": false,
+      "belirsiz": false,
+      "gecti": false
+    }
+  },
+  "K2": {
+    "freeze": {
+      "donus_penceresi": 1,
+      "gecti": true
+    },
+    "dropout": {
+      "donus_penceresi": null,
+      "gecti": false
+    },
+    "saturate": {
+      "donus_penceresi": 1,
+      "gecti": true
+    },
+    "gyro-drift": {
+      "donus_penceresi": null,
+      "gecti": false
+    }
+  },
+  "K3": {
+    "once": {
+      "aralik": [
+        1798916.151288708,
+        1799036.151288708
+      ],
+      "pencere": 1353,
+      "kaplandi": true,
+      "alarmlar": {
+        "gecersiz_pencere": 168,
+        "sensor_invalid_olayi": 33,
+        "tampon_sifirlama": 18,
+        "gyro_bias_drift_etkin": false
+      },
+      "yumusak_nedenler_bilgi": {
+        "excessive_jitter": 78
+      },
+      "gecti": false
+    },
+    "sonra": {
+      "aralik": [
+        1799210.8272172501,
+        1799330.8272172501
+      ],
+      "pencere": 1395,
+      "kaplandi": true,
+      "alarmlar": {
+        "gecersiz_pencere": 53,
+        "sensor_invalid_olayi": 12,
+        "tampon_sifirlama": 3,
+        "gyro_bias_drift_etkin": false
+      },
+      "yumusak_nedenler_bilgi": {
+        "excessive_jitter": 4
+      },
+      "gecti": false
+    }
+  },
+  "K4": {
+    "inject_etiketsiz_pencere": 0,
+    "simule_olmayan_ariza_penceresi": 0,
+    "dinlenmede_simule_ya_da_etiketsiz": 0,
+    "stimulus_kayitlari_simule": true,
+    "gecti": true
+  },
+  "karar": "KALDI",
+  "kaynak": "dryrun-sim:icm20948-spi+inject",
+  "kart_olcumu": false
+}

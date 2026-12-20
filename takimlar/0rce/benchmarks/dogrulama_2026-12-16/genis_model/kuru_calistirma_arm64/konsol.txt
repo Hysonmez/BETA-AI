@@ -1,0 +1,22 @@
+[tidl_perf] [1/3] tmn-w-375hz-dcyf-sev-v2 (batch 1) / tidl
+[tidl_perf] tidl: atlandı (kuru çalıştırma (TINY_AERO_DRY_RUN=1): TIDL denenmez)
+[tidl_perf] [1/3] tmn-w-375hz-dcyf-sev-v2 (batch 1) / cpu
+[tidl_perf] cpu: boşta ~15 s (en çok 2000 çağrı)
+[tidl_perf] cpu: 1 meşgul süreç altında ~15 s (en çok 2000 çağrı)
+[tidl_perf] [2/3] tmn-w2-375hz-dcyf-v1 (batch 1) / tidl
+[tidl_perf] tidl: atlandı (kuru çalıştırma (TINY_AERO_DRY_RUN=1): TIDL denenmez)
+[tidl_perf] [2/3] tmn-w2-375hz-dcyf-v1 (batch 1) / cpu
+[tidl_perf] cpu: boşta ~15 s (en çok 2000 çağrı)
+[tidl_perf] cpu: 1 meşgul süreç altında ~15 s (en çok 2000 çağrı)
+[tidl_perf] [3/3] tmn-w4-375hz-dcyf-v1 (batch 1) / tidl
+[tidl_perf] tidl: atlandı (kuru çalıştırma (TINY_AERO_DRY_RUN=1): TIDL denenmez)
+[tidl_perf] [3/3] tmn-w4-375hz-dcyf-v1 (batch 1) / cpu
+[tidl_perf] cpu: boşta ~15 s (en çok 2000 çağrı)
+[tidl_perf] cpu: 1 meşgul süreç altında ~15 s (en çok 2000 çağrı)
+[tidl_perf] tmn-w-375hz-dcyf-sev-v2: CPU 0.0803 ms/pencere
+[tidl_perf] tmn-w2-375hz-dcyf-v1: CPU 0.1130 ms/pencere
+[tidl_perf] tmn-w4-375hz-dcyf-v1: CPU 0.3729 ms/pencere
+[tidl_perf] yazıldı: benchmarks/dryrun_2026-12-15/genis_model/genis_perf.json
+[uyum] tmn-w-375hz-dcyf-sev-v2: CPU tamam; TIDL atlandı
+[uyum] tmn-w2-375hz-dcyf-v1: CPU tamam; TIDL atlandı
+[uyum] tmn-w4-375hz-dcyf-v1: CPU tamam; TIDL atlandı

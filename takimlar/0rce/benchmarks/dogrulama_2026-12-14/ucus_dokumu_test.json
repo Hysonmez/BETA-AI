@@ -1,0 +1,544 @@
+{
+ "protocol": "docs/adr/0022-lomo-classical-baseline.md (C)",
+ "git_commit": "af5ba7249eec0cb4915555167c3000d9d04f88a4",
+ "inference_run": false,
+ "inputs_note": "prediction files of official runs + test-seti/etiketler.csv and kaynak_bilgisi.json; no model loaded, no sensor window read",
+ "labels_sha256": {
+  "etiketler.csv": "8b481d04554fbbea0002634e937b51ee85b131a7664b3ba9366c23df8f804edb",
+  "kaynak_bilgisi.json": "856b8a27b130712f52c8ef807ad05acabeba2e0309a0b58050ab019e73903220"
+ },
+ "runs": {
+  "final_test_arm64_cpu_2026-12-10": {
+   "predictions": "benchmarks/dogrulama_2026-12-14/tahminler_final_test_arm64_cpu.csv",
+   "predictions_sha256": "10d69eb8edef186a0f01baa8063c321b17a591972afed4778fe85671a46f8f8d",
+   "reference": "benchmarks/final_test_2026-12-10_v2/arm64_cpu_calistir_sonuc.json",
+   "official_check": {
+    "macro_f1_from_file": 0.949951,
+    "macro_f1_committed": 0.949951,
+    "real_macro_f1_from_file": 0.924927,
+    "real_macro_f1_committed": 0.924927,
+    "n": 480,
+    "reproduces_exactly": true,
+    "confusion_matrix": [
+     [
+      153,
+      7,
+      0
+     ],
+     [
+      17,
+      143,
+      0
+     ],
+     [
+      0,
+      0,
+      160
+     ]
+    ]
+   },
+   "breakdown": {
+    "per_flight": {
+     "fault-m4-10": {
+      "all": {
+       "k": 130,
+       "n": 131,
+       "p": 0.9924,
+       "wilson95": [
+        0.958,
+        0.9987
+       ]
+      },
+      "real": {
+       "k": 83,
+       "n": 84,
+       "p": 0.9881,
+       "wilson95": [
+        0.9356,
+        0.9979
+       ]
+      },
+      "impact": {
+       "k": 47,
+       "n": 47,
+       "p": 1.0,
+       "wilson95": [
+        0.9244,
+        1.0
+       ]
+      },
+      "real_true_class": [
+       "abnormal_vibration"
+      ],
+      "real_predictions": {
+       "abnormal_vibration": 83,
+       "normal": 1
+      },
+      "impact_predictions": {
+       "impact_or_shock": 47
+      }
+     },
+     "fault-m4-5": {
+      "all": {
+       "k": 98,
+       "n": 114,
+       "p": 0.8596,
+       "wilson95": [
+        0.7841,
+        0.9117
+       ]
+      },
+      "real": {
+       "k": 60,
+       "n": 76,
+       "p": 0.7895,
+       "wilson95": [
+        0.685,
+        0.866
+       ]
+      },
+      "impact": {
+       "k": 38,
+       "n": 38,
+       "p": 1.0,
+       "wilson95": [
+        0.9082,
+        1.0
+       ]
+      },
+      "real_true_class": [
+       "abnormal_vibration"
+      ],
+      "real_predictions": {
+       "abnormal_vibration": 60,
+       "normal": 16
+      },
+      "impact_predictions": {
+       "impact_or_shock": 38
+      }
+     },
+     "no-fault5": {
+      "all": {
+       "k": 106,
+       "n": 109,
+       "p": 0.9725,
+       "wilson95": [
+        0.9222,
+        0.9906
+       ]
+      },
+      "real": {
+       "k": 69,
+       "n": 72,
+       "p": 0.9583,
+       "wilson95": [
+        0.8845,
+        0.9857
+       ]
+      },
+      "impact": {
+       "k": 37,
+       "n": 37,
+       "p": 1.0,
+       "wilson95": [
+        0.9059,
+        1.0
+       ]
+      },
+      "real_true_class": [
+       "normal"
+      ],
+      "real_predictions": {
+       "normal": 69,
+       "abnormal_vibration": 3
+      },
+      "impact_predictions": {
+       "impact_or_shock": 37
+      }
+     },
+     "no-fault6": {
+      "all": {
+       "k": 122,
+       "n": 126,
+       "p": 0.9683,
+       "wilson95": [
+        0.9212,
+        0.9876
+       ]
+      },
+      "real": {
+       "k": 84,
+       "n": 88,
+       "p": 0.9545,
+       "wilson95": [
+        0.8889,
+        0.9822
+       ]
+      },
+      "impact": {
+       "k": 38,
+       "n": 38,
+       "p": 1.0,
+       "wilson95": [
+        0.9082,
+        1.0
+       ]
+      },
+      "real_true_class": [
+       "normal"
+      ],
+      "real_predictions": {
+       "normal": 84,
+       "abnormal_vibration": 4
+      },
+      "impact_predictions": {
+       "impact_or_shock": 38
+      }
+     }
+    },
+    "impact_base_windows": {
+     "n_impact_samples": 160,
+     "n_distinct_impact_base_windows": 160,
+     "impact_samples_per_base_window": {
+      "1": 160
+     },
+     "impact_samples_whose_base_is_also_a_real_sample": 66,
+     "impact_accuracy_base_also_real": {
+      "k": 66,
+      "n": 66,
+      "p": 1.0,
+      "wilson95": [
+       0.945,
+       1.0
+      ]
+     },
+     "impact_accuracy_base_not_in_set": {
+      "k": 94,
+      "n": 94,
+      "p": 1.0,
+      "wilson95": [
+       0.9607,
+       1.0
+      ]
+     },
+     "real_twin_correct_for_shared_bases": {
+      "k": 61,
+      "n": 66,
+      "p": 0.9242,
+      "wilson95": [
+       0.8346,
+       0.9672
+      ]
+     },
+     "impact_samples_per_flight": {
+      "FAULT_M4_10": 47,
+      "FAULT_M4_5": 38,
+      "NO_FAULT5": 37,
+      "NO_FAULT6": 38
+     },
+     "impact_accuracy_by_base_label": {
+      "abnormal_vibration": {
+       "k": 85,
+       "n": 85,
+       "p": 1.0,
+       "wilson95": [
+        0.9568,
+        1.0
+       ]
+      },
+      "normal": {
+       "k": 75,
+       "n": 75,
+       "p": 1.0,
+       "wilson95": [
+        0.9513,
+        1.0
+       ]
+      }
+     },
+     "n_distinct_base_windows_all_samples": 414
+    },
+    "errors_by_flight_true_pred": {
+     "fault-m4-10:abnormal_vibration->normal": 1,
+     "fault-m4-5:abnormal_vibration->normal": 16,
+     "no-fault5:normal->abnormal_vibration": 3,
+     "no-fault6:normal->abnormal_vibration": 4
+    }
+   }
+  },
+  "o1_tidl_2026-12-11": {
+   "predictions": "benchmarks/dogrulama_2026-12-14/tahminler_o1_tidl.csv",
+   "predictions_sha256": "7750a11046e50c7be49047a2bad4bca6accc5961be0f78d54f1be3a33d839a23",
+   "reference": "benchmarks/o1_2026-12-11/resmi_calistir/0rce/durum.json",
+   "official_check": {
+    "macro_f1_from_file": 0.949904,
+    "macro_f1_committed": 0.949904,
+    "real_macro_f1_from_file": 0.924856,
+    "real_macro_f1_committed": 0.924856,
+    "n": 480,
+    "reproduces_exactly": true,
+    "confusion_matrix": [
+     [
+      155,
+      5,
+      0
+     ],
+     [
+      19,
+      141,
+      0
+     ],
+     [
+      0,
+      0,
+      160
+     ]
+    ]
+   },
+   "breakdown": {
+    "per_flight": {
+     "fault-m4-10": {
+      "all": {
+       "k": 130,
+       "n": 131,
+       "p": 0.9924,
+       "wilson95": [
+        0.958,
+        0.9987
+       ]
+      },
+      "real": {
+       "k": 83,
+       "n": 84,
+       "p": 0.9881,
+       "wilson95": [
+        0.9356,
+        0.9979
+       ]
+      },
+      "impact": {
+       "k": 47,
+       "n": 47,
+       "p": 1.0,
+       "wilson95": [
+        0.9244,
+        1.0
+       ]
+      },
+      "real_true_class": [
+       "abnormal_vibration"
+      ],
+      "real_predictions": {
+       "abnormal_vibration": 83,
+       "normal": 1
+      },
+      "impact_predictions": {
+       "impact_or_shock": 47
+      }
+     },
+     "fault-m4-5": {
+      "all": {
+       "k": 96,
+       "n": 114,
+       "p": 0.8421,
+       "wilson95": [
+        0.7642,
+        0.8977
+       ]
+      },
+      "real": {
+       "k": 58,
+       "n": 76,
+       "p": 0.7632,
+       "wilson95": [
+        0.6564,
+        0.8446
+       ]
+      },
+      "impact": {
+       "k": 38,
+       "n": 38,
+       "p": 1.0,
+       "wilson95": [
+        0.9082,
+        1.0
+       ]
+      },
+      "real_true_class": [
+       "abnormal_vibration"
+      ],
+      "real_predictions": {
+       "abnormal_vibration": 58,
+       "normal": 18
+      },
+      "impact_predictions": {
+       "impact_or_shock": 38
+      }
+     },
+     "no-fault5": {
+      "all": {
+       "k": 107,
+       "n": 109,
+       "p": 0.9817,
+       "wilson95": [
+        0.9356,
+        0.995
+       ]
+      },
+      "real": {
+       "k": 70,
+       "n": 72,
+       "p": 0.9722,
+       "wilson95": [
+        0.9043,
+        0.9923
+       ]
+      },
+      "impact": {
+       "k": 37,
+       "n": 37,
+       "p": 1.0,
+       "wilson95": [
+        0.9059,
+        1.0
+       ]
+      },
+      "real_true_class": [
+       "normal"
+      ],
+      "real_predictions": {
+       "normal": 70,
+       "abnormal_vibration": 2
+      },
+      "impact_predictions": {
+       "impact_or_shock": 37
+      }
+     },
+     "no-fault6": {
+      "all": {
+       "k": 123,
+       "n": 126,
+       "p": 0.9762,
+       "wilson95": [
+        0.9323,
+        0.9919
+       ]
+      },
+      "real": {
+       "k": 85,
+       "n": 88,
+       "p": 0.9659,
+       "wilson95": [
+        0.9045,
+        0.9883
+       ]
+      },
+      "impact": {
+       "k": 38,
+       "n": 38,
+       "p": 1.0,
+       "wilson95": [
+        0.9082,
+        1.0
+       ]
+      },
+      "real_true_class": [
+       "normal"
+      ],
+      "real_predictions": {
+       "normal": 85,
+       "abnormal_vibration": 3
+      },
+      "impact_predictions": {
+       "impact_or_shock": 38
+      }
+     }
+    },
+    "impact_base_windows": {
+     "n_impact_samples": 160,
+     "n_distinct_impact_base_windows": 160,
+     "impact_samples_per_base_window": {
+      "1": 160
+     },
+     "impact_samples_whose_base_is_also_a_real_sample": 66,
+     "impact_accuracy_base_also_real": {
+      "k": 66,
+      "n": 66,
+      "p": 1.0,
+      "wilson95": [
+       0.945,
+       1.0
+      ]
+     },
+     "impact_accuracy_base_not_in_set": {
+      "k": 94,
+      "n": 94,
+      "p": 1.0,
+      "wilson95": [
+       0.9607,
+       1.0
+      ]
+     },
+     "real_twin_correct_for_shared_bases": {
+      "k": 60,
+      "n": 66,
+      "p": 0.9091,
+      "wilson95": [
+       0.8155,
+       0.9577
+      ]
+     },
+     "impact_samples_per_flight": {
+      "FAULT_M4_10": 47,
+      "FAULT_M4_5": 38,
+      "NO_FAULT5": 37,
+      "NO_FAULT6": 38
+     },
+     "impact_accuracy_by_base_label": {
+      "abnormal_vibration": {
+       "k": 85,
+       "n": 85,
+       "p": 1.0,
+       "wilson95": [
+        0.9568,
+        1.0
+       ]
+      },
+      "normal": {
+       "k": 75,
+       "n": 75,
+       "p": 1.0,
+       "wilson95": [
+        0.9513,
+        1.0
+       ]
+      }
+     },
+     "n_distinct_base_windows_all_samples": 414
+    },
+    "errors_by_flight_true_pred": {
+     "fault-m4-10:abnormal_vibration->normal": 1,
+     "fault-m4-5:abnormal_vibration->normal": 18,
+     "no-fault5:normal->abnormal_vibration": 2,
+     "no-fault6:normal->abnormal_vibration": 3
+    }
+   }
+  }
+ },
+ "prediction_differences": {
+  "pair": [
+   "final_test_arm64_cpu_2026-12-10",
+   "o1_tidl_2026-12-11"
+  ],
+  "n_different": 8,
+  "by_flight_true": {
+   "fault-m4-5:abnormal_vibration": 4,
+   "no-fault6:normal": 3,
+   "no-fault5:normal": 1
+  },
+  "transitions": {
+   "normal->abnormal_vibration": 2,
+   "abnormal_vibration->normal": 6
+  }
+ }
+}

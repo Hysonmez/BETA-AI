@@ -1,0 +1,428 @@
+{
+ "adr": "docs/adr/0025-tidl-scaling.md",
+ "not": "ADR-0025 gecikme sondası: tohumlu, EĞİTİLMEMİŞ ağırlıklar; model değildir, doğruluk iddiası yoktur",
+ "base_widths": [
+  16,
+  32,
+  64
+ ],
+ "kernels": [
+  7,
+  5,
+  3
+ ],
+ "classes": 3,
+ "window": 128,
+ "pool": true,
+ "opset": 11,
+ "seed_rule": "torch.manual_seed(20261215 + width_mult), PyTorch default init, BatchNorm folded",
+ "torch": "2.5.1",
+ "onnx": "1.16.2",
+ "onnxruntime": "1.19.2",
+ "variants": [
+  {
+   "id": "w1_b1",
+   "width_mult": 1,
+   "widths": [
+    16,
+    32,
+    64
+   ],
+   "kernels": [
+    7,
+    5,
+    3
+   ],
+   "batch": 1,
+   "seed": 20261216,
+   "macs_per_window": 446656,
+   "params": 9795,
+   "onnx_sha256": "a70be879834e45c072f70ccc238a3da7c4d43bd679bb189762e44b550bbf592c",
+   "onnx_bytes": 40988,
+   "onnx_ir_version": 6,
+   "opset": 11,
+   "input_shape": [
+    1,
+    6,
+    1,
+    128
+   ],
+   "output_shape": [
+    1,
+    3
+   ],
+   "max_abs_diff_vs_torch": 1.4901161193847656e-08
+  },
+  {
+   "id": "w1_b8",
+   "width_mult": 1,
+   "widths": [
+    16,
+    32,
+    64
+   ],
+   "kernels": [
+    7,
+    5,
+    3
+   ],
+   "batch": 8,
+   "seed": 20261216,
+   "macs_per_window": 446656,
+   "params": 9795,
+   "onnx_sha256": "5d912ef4777fda8bff5fa18b4749d8d66eeb8230f99f20def6c77df4ca8caf5d",
+   "onnx_bytes": 40988,
+   "onnx_ir_version": 6,
+   "opset": 11,
+   "input_shape": [
+    8,
+    6,
+    1,
+    128
+   ],
+   "output_shape": [
+    8,
+    3
+   ],
+   "max_abs_diff_vs_torch": 1.4901161193847656e-08,
+   "max_abs_diff_vs_batch1_calls": 0.0
+  },
+  {
+   "id": "w1_b32",
+   "width_mult": 1,
+   "widths": [
+    16,
+    32,
+    64
+   ],
+   "kernels": [
+    7,
+    5,
+    3
+   ],
+   "batch": 32,
+   "seed": 20261216,
+   "macs_per_window": 446656,
+   "params": 9795,
+   "onnx_sha256": "8fc668553ad296824e5312390391370c905b3030f4b002877377a7f8746af39e",
+   "onnx_bytes": 40988,
+   "onnx_ir_version": 6,
+   "opset": 11,
+   "input_shape": [
+    32,
+    6,
+    1,
+    128
+   ],
+   "output_shape": [
+    32,
+    3
+   ],
+   "max_abs_diff_vs_torch": 2.2351741790771484e-08,
+   "max_abs_diff_vs_batch1_calls": 0.0
+  },
+  {
+   "id": "w2_b1",
+   "width_mult": 2,
+   "widths": [
+    32,
+    64,
+    128
+   ],
+   "kernels": [
+    7,
+    5,
+    3
+   ],
+   "batch": 1,
+   "seed": 20261217,
+   "macs_per_window": 1614208,
+   "params": 36995,
+   "onnx_sha256": "d37442700744d0013099791b34c328c2e6c857961126fcae5086539357743fef",
+   "onnx_bytes": 149347,
+   "onnx_ir_version": 6,
+   "opset": 11,
+   "input_shape": [
+    1,
+    6,
+    1,
+    128
+   ],
+   "output_shape": [
+    1,
+    3
+   ],
+   "max_abs_diff_vs_torch": 5.587935447692871e-09
+  },
+  {
+   "id": "w2_b8",
+   "width_mult": 2,
+   "widths": [
+    32,
+    64,
+    128
+   ],
+   "kernels": [
+    7,
+    5,
+    3
+   ],
+   "batch": 8,
+   "seed": 20261217,
+   "macs_per_window": 1614208,
+   "params": 36995,
+   "onnx_sha256": "381f17b91464c554523113c6e231cec7035727cfd8b7559c6f4366b89061807a",
+   "onnx_bytes": 149347,
+   "onnx_ir_version": 6,
+   "opset": 11,
+   "input_shape": [
+    8,
+    6,
+    1,
+    128
+   ],
+   "output_shape": [
+    8,
+    3
+   ],
+   "max_abs_diff_vs_torch": 1.4901161193847656e-08,
+   "max_abs_diff_vs_batch1_calls": 0.0
+  },
+  {
+   "id": "w2_b32",
+   "width_mult": 2,
+   "widths": [
+    32,
+    64,
+    128
+   ],
+   "kernels": [
+    7,
+    5,
+    3
+   ],
+   "batch": 32,
+   "seed": 20261217,
+   "macs_per_window": 1614208,
+   "params": 36995,
+   "onnx_sha256": "a3ad6ddf2650a1e5fda85d938ac258e966a8f982d7c633de46a434ae99d97174",
+   "onnx_bytes": 149347,
+   "onnx_ir_version": 6,
+   "opset": 11,
+   "input_shape": [
+    32,
+    6,
+    1,
+    128
+   ],
+   "output_shape": [
+    32,
+    3
+   ],
+   "max_abs_diff_vs_torch": 1.7695128917694092e-08,
+   "max_abs_diff_vs_batch1_calls": 0.0
+  },
+  {
+   "id": "w4_b1",
+   "width_mult": 4,
+   "widths": [
+    64,
+    128,
+    256
+   ],
+   "kernels": [
+    7,
+    5,
+    3
+   ],
+   "batch": 1,
+   "seed": 20261219,
+   "macs_per_window": 6112000,
+   "params": 143619,
+   "onnx_sha256": "bfc10909def99dbfb4403e94add9f67a0808aa0029cc8bbb38333afe442facd7",
+   "onnx_bytes": 574950,
+   "onnx_ir_version": 6,
+   "opset": 11,
+   "input_shape": [
+    1,
+    6,
+    1,
+    128
+   ],
+   "output_shape": [
+    1,
+    3
+   ],
+   "max_abs_diff_vs_torch": 7.450580596923828e-08
+  },
+  {
+   "id": "w4_b8",
+   "width_mult": 4,
+   "widths": [
+    64,
+    128,
+    256
+   ],
+   "kernels": [
+    7,
+    5,
+    3
+   ],
+   "batch": 8,
+   "seed": 20261219,
+   "macs_per_window": 6112000,
+   "params": 143619,
+   "onnx_sha256": "28f1bf7111580efb0235c0a71e863df09c3b9b74d4fcb50fd97a8b4a04f4d32f",
+   "onnx_bytes": 574950,
+   "onnx_ir_version": 6,
+   "opset": 11,
+   "input_shape": [
+    8,
+    6,
+    1,
+    128
+   ],
+   "output_shape": [
+    8,
+    3
+   ],
+   "max_abs_diff_vs_torch": 1.4901161193847656e-07,
+   "max_abs_diff_vs_batch1_calls": 0.0
+  },
+  {
+   "id": "w4_b32",
+   "width_mult": 4,
+   "widths": [
+    64,
+    128,
+    256
+   ],
+   "kernels": [
+    7,
+    5,
+    3
+   ],
+   "batch": 32,
+   "seed": 20261219,
+   "macs_per_window": 6112000,
+   "params": 143619,
+   "onnx_sha256": "20bf569918a50555a006f2d65a6a9426035039bcebb65b49b0b278a4b8ff0f47",
+   "onnx_bytes": 574950,
+   "onnx_ir_version": 6,
+   "opset": 11,
+   "input_shape": [
+    32,
+    6,
+    1,
+    128
+   ],
+   "output_shape": [
+    32,
+    3
+   ],
+   "max_abs_diff_vs_torch": 5.21540641784668e-08,
+   "max_abs_diff_vs_batch1_calls": 0.0
+  },
+  {
+   "id": "w8_b1",
+   "width_mult": 8,
+   "widths": [
+    128,
+    256,
+    512
+   ],
+   "kernels": [
+    7,
+    5,
+    3
+   ],
+   "batch": 1,
+   "seed": 20261223,
+   "macs_per_window": 23758336,
+   "params": 565763,
+   "onnx_sha256": "f45e2dd220dfa6ef2c6a3586d575e57d899f0fd438105d12ae3535d5b3564266",
+   "onnx_bytes": 2261740,
+   "onnx_ir_version": 6,
+   "opset": 11,
+   "input_shape": [
+    1,
+    6,
+    1,
+    128
+   ],
+   "output_shape": [
+    1,
+    3
+   ],
+   "max_abs_diff_vs_torch": 3.3527612686157227e-08
+  },
+  {
+   "id": "w8_b8",
+   "width_mult": 8,
+   "widths": [
+    128,
+    256,
+    512
+   ],
+   "kernels": [
+    7,
+    5,
+    3
+   ],
+   "batch": 8,
+   "seed": 20261223,
+   "macs_per_window": 23758336,
+   "params": 565763,
+   "onnx_sha256": "241255119d48f4c84e2589d5f45c598982f2349682905e07334964627256db4d",
+   "onnx_bytes": 2261740,
+   "onnx_ir_version": 6,
+   "opset": 11,
+   "input_shape": [
+    8,
+    6,
+    1,
+    128
+   ],
+   "output_shape": [
+    8,
+    3
+   ],
+   "max_abs_diff_vs_torch": 5.960464477539063e-08,
+   "max_abs_diff_vs_batch1_calls": 0.0
+  },
+  {
+   "id": "w8_b32",
+   "width_mult": 8,
+   "widths": [
+    128,
+    256,
+    512
+   ],
+   "kernels": [
+    7,
+    5,
+    3
+   ],
+   "batch": 32,
+   "seed": 20261223,
+   "macs_per_window": 23758336,
+   "params": 565763,
+   "onnx_sha256": "f5c642d39ae22c1624f6cb89e1d6011a8285bdeb9b1894a1f9af81af11b93b0c",
+   "onnx_bytes": 2261740,
+   "onnx_ir_version": 6,
+   "opset": 11,
+   "input_shape": [
+    32,
+    6,
+    1,
+    128
+   ],
+   "output_shape": [
+    32,
+    3
+   ],
+   "max_abs_diff_vs_torch": 7.450580596923828e-08,
+   "max_abs_diff_vs_batch1_calls": 0.0
+  }
+ ]
+}

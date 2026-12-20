@@ -1,0 +1,7 @@
+tarih: 2026-12-15T20:04:25Z
+kernel: Linux [sunucu çekirdek adı repoda gizlendi] aarch64
+PRETTY_NAME="Ubuntu 22.04.5 LTS"
+python: Python 3.10.12
+git: bilinmiyor
+kip: KURU ÇALIŞTIRMA - SİMÜLASYON VERİSİ (simüle IMU, CPU)
+dinlenme: 20 s; arka uç: cpu

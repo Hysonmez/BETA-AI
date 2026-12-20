@@ -1,0 +1,178 @@
+== bekleyen kart denetimleri (tahmini ~35 dk; kart HAREKETSİZ kalmalı)
+== chain_v2 atlandı
+== 15:17:35 sensor_fault (board_sensor_fault_check.sh, ADR-0029)
+[1;32m[INFO] T3 EdgeAI environment successfully loaded![0m
+[1;34mSOC: j722s | DEVICE: AM67A | SDK: 11_00_00[0m
+== 15:17:35 ortam
+tarih: 2026-12-17T15:17:35Z
+kernel: Linux 6.12.24-ti aarch64
+PRETTY_NAME="Ubuntu 22.04.5 LTS"
+python: Python 3.10.12
+edgeai paketi: t3-gem-o1-edgeai 11.0-3~ubuntu22.04
+root: evet
+spidev0.3: var
+git: 52240e5
+kip: kart; arka uç: tidl
+veri: enjekte arızalar SİMÜLASYON VERİSİDİR (kaynak +inject, günlükte simule)
+onnxruntime 1.15.0 ['TIDLExecutionProvider', 'TIDLCompilationProvider', 'CPUExecutionProvider']
+== 15:17:36 canlı koşu: dört enjekte arıza (SİMÜLASYON VERİSİ)
+   zaman çizelgesi: 125 off;3 on freeze;10 off;3 on dropout;10 off;3 on saturate;10 off;15 on gyro-drift;246 off; toplam 435 s
+   15:17:42 uyarım: off (125 s; yazılım enjeksiyonu, SİMÜLASYON VERİSİ)
+   15:19:47 uyarım: on freeze (3 s; yazılım enjeksiyonu, SİMÜLASYON VERİSİ)
+   15:19:50 uyarım: off (10 s; yazılım enjeksiyonu, SİMÜLASYON VERİSİ)
+   15:20:00 uyarım: on dropout (3 s; yazılım enjeksiyonu, SİMÜLASYON VERİSİ)
+   15:20:03 uyarım: off (10 s; yazılım enjeksiyonu, SİMÜLASYON VERİSİ)
+   15:20:13 uyarım: on saturate (3 s; yazılım enjeksiyonu, SİMÜLASYON VERİSİ)
+   15:20:16 uyarım: off (10 s; yazılım enjeksiyonu, SİMÜLASYON VERİSİ)
+   15:20:26 uyarım: on gyro-drift (15 s; yazılım enjeksiyonu, SİMÜLASYON VERİSİ)
+   15:20:41 uyarım: off (246 s; yazılım enjeksiyonu, SİMÜLASYON VERİSİ)
+== 15:25:11 karar (ADR-0029 K1-K4)
+ADR-0029 sensör arızası kapısı: KALDI
+   kaynak icm20948-spi+inject  kart ölçümü True  karar KALDI
+   K1 freeze     geçti  K2 dönüş penceresi 1
+   K1 dropout    geçti  K2 dönüş penceresi 1
+   K1 saturate   geçti  K2 dönüş penceresi 1
+   K1 gyro-drift geçti  K2 dönüş penceresi 1
+   K3 once  KALDI  alarmlar {'gecersiz_pencere': 141, 'sensor_invalid_olayi': 36, 'tampon_sifirlama': 0, 'gyro_bias_drift_etkin': False}
+   K3 sonra KALDI  alarmlar {'gecersiz_pencere': 27, 'sensor_invalid_olayi': 7, 'tampon_sifirlama': 1, 'gyro_bias_drift_etkin': False}
+   K4 geçti
+
+# ADR-0029 canlı sensör arızası enjeksiyonu (2026-12-17)
+
+Bu klasördeki dosyalar T3 Gemstone O1 üzerinde `scripts/board_sensor_fault_check.sh` ile üretildi (kart hareketsiz).
+
+**Enjekte edilen arızalar simülasyon verisidir:** gerçek IMU örneklerine okunduktan sonra yazılımda eklendi
+(kaynak `+inject`, günlükte `simule`). Fiziksel sensör arızası değildir.
+
+Süre: 7 dk. Kural: docs/adr/0029-live-sensor-fault-injection.md.
+
+| Adım | Durum |
+|---|---|
+| ortam | tamam |
+| canlı koşu: dört enjekte arıza (SİMÜLASYON VERİSİ) | tamam |
+| karar (ADR-0029 K1-K4) | HATA (kod 1) |
+
+Ayrıntı: karar.json (K1 neden ve gecikme, K2 dönüş, K3 dinlenme alarmları, K4 etiketler).
+çıktılar: takimlar/0rce/benchmarks/o1_2026-12-17/sensor_ariza
+paket   : takimlar/0rce/benchmarks/o1_2026-12-17/sensor_ariza_o1_2026-12-17.tar.gz (644K); bilgisayara: scp <kart>:takimlar/0rce/benchmarks/o1_2026-12-17/sensor_ariza_o1_2026-12-17.tar.gz .
+== sensor_fault bitti: çıkış kodu 1
+== 15:25:15 consistency (board_consistency_check.sh, ADR-0030)
+[1;32m[INFO] T3 EdgeAI environment successfully loaded![0m
+[1;34mSOC: j722s | DEVICE: AM67A | SDK: 11_00_00[0m
+tarih: 2026-12-17T15:25:15Z
+kernel: Linux 6.12.24-ti aarch64
+PRETTY_NAME="Ubuntu 22.04.5 LTS"
+python: Python 3.10.12
+git: 52240e5
+kip: kart, gerçek sensör
+dinlenme: 480 s; arka uç: auto
+== 15:25:15 dinlenme koşusu (480 s), kart hareketsiz kalmalı
+ 82886.076138 s: DDR_SHARED_MEM: Open's : 0 allocs  of 0 bytes 
+ 82886.076152 s: MEM: Deinit ... Done !!!
+APP: Deinit ... Done !!!
+çıktı: takimlar/0rce/benchmarks/o1_2026-12-17/tutarlilik
+== consistency bitti: çıkış kodu 0
+== 15:33:33 rt_load (board_rt_load_check.sh, ADR-0031)
+[1;32m[INFO] T3 EdgeAI environment successfully loaded![0m
+[1;34mSOC: j722s | DEVICE: AM67A | SDK: 11_00_00[0m
+tarih: 2026-12-17T15:33:33Z
+kernel: Linux 6.12.24-ti aarch64
+uname -v: #1 SMP PREEMPT_RT Thu Sep  3 13:04:29 UTC 2026
+realtime: yok
+PRETTY_NAME="Ubuntu 22.04.5 LTS"
+python: Python 3.10.12
+edgeai paketi: t3-gem-o1-edgeai 11.0-3~ubuntu22.04
+root: evet
+spidev0.3: var
+git: 52240e5
+kip: kart, gerçek sensör
+çekirdek: 4; çıkarım çekirdeği: 3; yük: 3 süreç, çekirdek 0-2; RT önceliği: 50
+hücre süresi: 120 s; arka uçlar: tidl cpu; okuma kipi: fifo; tahmini toplam: ~18 dk
+sched_rt_runtime_us: 950000
+frekans yöneticisi: okunamadı
+onnxruntime 1.15.0 ['TIDLExecutionProvider', 'TIDLCompilationProvider', 'CPUExecutionProvider']
+== tahmini süre: ~18 dk (2 arka uç × 4 hücre × (120 s + açılış))
+== 15:33:35 hücre bosta_tidl_varsayilan (120 s)
+    82890.792196 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_ERROR
+    82890.792202 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_WARNING
+== 15:35:38 hücre bosta_tidl_rt (120 s)
+    83014.057260 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_ERROR
+    83014.057267 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_WARNING
+== 15:37:41 hücre yuk_tidl_varsayilan (120 s)
+    83141.017861 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_ERROR
+    83141.017869 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_WARNING
+== 15:39:49 hücre yuk_tidl_rt (120 s)
+    83268.311394 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_ERROR
+    83268.311400 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_WARNING
+== 15:41:56 hücre bosta_cpu_varsayilan (120 s)
+== 15:43:58 hücre bosta_cpu_rt (120 s)
+== 15:46:00 hücre yuk_cpu_varsayilan (120 s)
+== 15:48:06 hücre yuk_cpu_rt (120 s)
+== 15:50:12 karar (ADR-0031 R1-R4)
+[rt_load_score] karar GEÇTİ (kaynak kart, geçerli karar True); kalan -; eksik -
+
+# ADR-0031 yük altında gerçek zamanlılık
+
+T3 Gemstone O1 üzerinde `scripts/board_rt_load_check.sh` ile üretildi (gerçek sensör, FIFO kipi).
+
+**Karar: GEÇTİ** (geçerli karar: evet). Kalan kurallar: yok; eksik/geçersiz hücreler: yok.
+
+Çekirdek 4, çıkarım çekirdeği 3, yük çekirdekleri [0, 1, 2], hücre başına 120.0 s, RT önceliği 50.
+
+| Hücre | Geçerli | Pencere | Geçersiz (gap) | FIFO sıf. / okuma hata / kayıp / kuyruk taşma | win p50 / p99 / max ms | kaçırılan son tarih | e2e p99 / max ms | çıkarım p99 ms | süreç / sistem CPU % |
+|---|---|---|---|---|---|---|---|---|---|
+| bosta_tidl_varsayilan | evet | 1406 | 0 (0) | 0 / 0 / 0 / 0 | 10.11 / 13.02 / 22.32 | 0 | 34.49 / 43.95 | 2.00 | 29.6 / 9.3 |
+| bosta_tidl_rt | evet | 1406 | 0 (0) | 0 / 0 / 0 / 0 | 9.99 / 12.15 / 13.71 | 0 | 34.21 / 51.41 | 1.89 | 29.0 / 8.3 |
+| yuk_tidl_varsayilan | evet | 1406 | 0 (0) | 0 / 0 / 0 / 0 | 10.24 / 16.78 / 40.72 | 0 | 36.41 / 64.62 | 3.61 | 29.5 / 83.4 |
+| yuk_tidl_rt | evet | 1406 | 0 (0) | 0 / 0 / 0 / 0 | 9.92 / 11.66 / 14.59 | 0 | 34.03 / 52.36 | 1.83 | 28.9 / 83.2 |
+| bosta_cpu_varsayilan | evet | 1406 | 0 (0) | 0 / 0 / 0 / 0 | 9.76 / 13.09 / 17.50 | 0 | 34.25 / 55.80 | 1.68 | 29.7 / 8.7 |
+| bosta_cpu_rt | evet | 1406 | 0 (0) | 0 / 0 / 0 / 0 | 9.57 / 11.81 / 13.23 | 0 | 33.71 / 34.16 | 1.58 | 29.0 / 8.0 |
+| yuk_cpu_varsayilan | evet | 1406 | 0 (0) | 0 / 0 / 0 / 0 | 9.75 / 14.64 / 37.05 | 0 | 35.36 / 51.10 | 2.44 | 29.6 / 83.4 |
+| yuk_cpu_rt | evet | 1406 | 0 (0) | 0 / 0 / 0 / 0 | 9.52 / 11.14 / 12.14 | 0 | 33.62 / 50.19 | 1.49 | 29.1 / 83.0 |
+
+| Arka uç | R1 sensör | R2 geçerlilik | R3 son tarih | R4 RT kötü değil |
+|---|---|---|---|---|
+| tidl | geçti | geçti | geçti | geçti |
+| cpu | geçti | geçti | geçti | geçti |
+
+Bilgi (karara girmez): boşta hücreleri; yük altında varsayılan hücrelerin R1–R3 durumu {"yuk_tidl_varsayilan_R1_R3": {"R1": true, "R2": true, "R3": true}, "yuk_cpu_varsayilan_R1_R3": {"R1": true, "R2": true, "R3": true}}.
+
+Kural: docs/adr/0031-realtime-under-load.md. Ayrıntı: karar.json. Varsayılan canlı davranış değişmez.
+
+Süre: 16 dk.
+
+| Hücre | Koşu |
+|---|---|
+| bosta_tidl_varsayilan | tamam |
+| bosta_tidl_rt | tamam |
+| yuk_tidl_varsayilan | tamam |
+| yuk_tidl_rt | tamam |
+| bosta_cpu_varsayilan | tamam |
+| bosta_cpu_rt | tamam |
+| yuk_cpu_varsayilan | tamam |
+| yuk_cpu_rt | tamam |
+çıktılar: takimlar/0rce/benchmarks/o1_2026-12-17/rt_yuk
+paket   : takimlar/0rce/benchmarks/o1_2026-12-17/rt_yuk_o1_2026-12-17.tar.gz (1.4M); bilgisayara: scp <kart>:takimlar/0rce/benchmarks/o1_2026-12-17/rt_yuk_o1_2026-12-17.tar.gz .
+== rt_load bitti: çıkış kodu 0
+
+# Bekleyen kart denetimleri (2026-12-17)
+
+T3 Gemstone O1 üzerinde `scripts/board_pending.sh` ile sırayla çalıştırıldı.
+
+Durum: tamam. Toplam süre: 32 dk. Kalan/çalışmayan adım: 1.
+
+| Adım | ADR | Çıkış kodu | Süre (dk) | Çıktı |
+|---|---|---|---|---|
+| chain_v2 | ADR-0027 | atlandi |  |  |
+| sensor_fault | ADR-0029 | 1 | 8 | takimlar/0rce/benchmarks/o1_2026-12-17/sensor_ariza |
+| consistency | ADR-0030 | 0 | 8 | takimlar/0rce/benchmarks/o1_2026-12-17/tutarlilik |
+| rt_load | ADR-0031 | 0 | 17 | takimlar/0rce/benchmarks/o1_2026-12-17/rt_yuk |
+
+---
+
+## ADR-0029 canlı sensör arızası enjeksiyonu (2026-12-17)
+
+Bu klasördeki dosyalar T3 Gemstone O1 üzerinde `scripts/board_sensor_fault_check.sh` ile üretildi (kart hareketsiz).
+
+**Enjekte edilen arızalar simülasyon verisidir:** gerçek IMU örneklerine okunduktan sonra yazılımda eklendi
+birleşik özet: takimlar/0rce/benchmarks/o1_2026-12-17/bekleyen/OZET.md; bitiş işareti: /tmp/tiny-aero-pending.done

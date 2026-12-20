@@ -1,0 +1,40 @@
+{
+ "arac": "scripts/cpu_load.py",
+ "procs": 3,
+ "cpus_requested": [
+  0,
+  1,
+  2
+ ],
+ "pinned": true,
+ "workers": [
+  {
+   "pid": 6400,
+   "cpu": 0,
+   "pinned": [
+    0
+   ],
+   "error": null
+  },
+  {
+   "pid": 6405,
+   "cpu": 1,
+   "pinned": [
+    1
+   ],
+   "error": null
+  },
+  {
+   "pid": 6409,
+   "cpu": 2,
+   "pinned": [
+    2
+   ],
+   "error": null
+  }
+ ],
+ "elapsed_s": 126.675,
+ "seconds_requested": 240.0,
+ "stopped_by": "SIGTERM",
+ "platform": "linux"
+}

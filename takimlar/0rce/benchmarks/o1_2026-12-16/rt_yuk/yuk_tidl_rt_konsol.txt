@@ -1,0 +1,38 @@
+[tiny-aero] CPU affinity: [3] (requested [3]); also 3 already running thread(s)
+[tiny-aero] scheduling: SCHED_FIFO priority 50; also 3 already running thread(s)
+[tiny-aero] model=tmn-w-375hz-dcyf-sev-v2 backend=tidl providers=['TIDLExecutionProvider', 'CPUExecutionProvider']
+[tiny-aero] IMU read mode: fifo (hardware FIFO; verified on the O1 2026-12-14, 240 s soak)
+[tiny-aero] LIVE sensor: icm20948-spi @ 375.0 Hz
+{"samples": 45088.0, "windows": 1406.0, "invalid_windows": 0.0, "peak_rss_mb": 59.69140625, "elapsed_s": 119.78603624800007, "infer_mean_ms": 1.7318095064011378, "infer_p95_ms": 1.7887490000000001, "infer_p99_ms": 1.9060430500000012, "e2e_mean_ms": 22.398702455941205, "e2e_p95_ms": 32.253362328333424, "e2e_p99_ms": 33.58131403699645, "hop_ms": 85.33333333333333, "deadline_misses": 0.0, "win_max_ms": 13.10885499970027, "queue_depth_max": 7.0, "win_mean_ms": 9.672690103133576, "win_p50_ms": 9.866724999938015, "win_p99_ms": 11.624530800372668, "e2e_p50_ms": 22.32135716008088, "e2e_max_ms": 35.310694053350744}
+libtidl_onnxrt_EP loaded 0xaaab04281080 
+Final number of subgraphs created are : 1, - Offloaded Nodes - 14, Total Nodes - 14 
+APP: Init ... !!!
+ 13566.858016 s: MEM: Init ... !!!
+ 13566.858071 s: MEM: Initialized DMA HEAP (fd=5) !!!
+ 13566.858301 s: MEM: Init ... Done !!!
+ 13566.858319 s: IPC: Init ... !!!
+ 13566.865985 s: IPC: Init ... Done !!!
+REMOTE_SERVICE: Init ... !!!
+REMOTE_SERVICE: Init ... Done !!!
+ 13566.874720 s: GTC Frequency = 200 MHz
+APP: Init ... Done !!!
+ 13566.874872 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_ERROR
+ 13566.874878 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_WARNING
+ 13566.874883 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_INFO
+ 13566.875789 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-0 
+ 13566.875969 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-1 
+ 13566.876087 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-2 
+ 13566.876197 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-3 
+ 13566.876204 s:  VX_ZONE_INFO: [tivxInitLocal:202] Initialization Done !!!
+ 13566.876217 s:  VX_ZONE_INFO: Globally Disabled VX_ZONE_INFO
+APP: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... Done !!!
+ 13686.981063 s: IPC: Deinit ... !!!
+ 13686.982511 s: IPC: DeInit ... Done !!!
+ 13686.982540 s: MEM: Deinit ... !!!
+ 13686.982549 s: DDR_SHARED_MEM: Alloc's: 9 alloc's of 1781072 bytes 
+ 13686.982554 s: DDR_SHARED_MEM: Free's : 9 free's  of 1781072 bytes 
+ 13686.982558 s: DDR_SHARED_MEM: Open's : 0 allocs  of 0 bytes 
+ 13686.982571 s: MEM: Deinit ... Done !!!
+APP: Deinit ... Done !!!

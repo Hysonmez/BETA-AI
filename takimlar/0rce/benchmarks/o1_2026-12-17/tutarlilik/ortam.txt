@@ -1,0 +1,7 @@
+tarih: 2026-12-17T15:25:15Z
+kernel: Linux 6.12.24-ti aarch64
+PRETTY_NAME="Ubuntu 22.04.5 LTS"
+python: Python 3.10.12
+git: 52240e5
+kip: kart, gerçek sensör
+dinlenme: 480 s; arka uç: auto

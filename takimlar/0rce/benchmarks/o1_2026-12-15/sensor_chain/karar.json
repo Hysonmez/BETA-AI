@@ -1,0 +1,245 @@
+{
+ "verdict": {
+  "candidate": "ardupilot-1125",
+  "checks": {
+   "rest_run_ge_600s": true,
+   "invalid_windows_0": true,
+   "fifo_resets_0_read_errors_0": false,
+   "rate_375_pm_1pct": true,
+   "idle_share_ge_0_99": true,
+   "anomaly_events_0": true,
+   "cpu_le_dlpf_plus_10": false,
+   "selftest_rehearsal_summary_exit_0": true
+  },
+  "pass": false,
+  "is_board_measurement": true,
+  "quick": false,
+  "min_rest_s": 600.0,
+  "selftest_rehearsal_summary_exit": 0,
+  "cpu_method": "process (user + system) / wall time of the whole `live` process, start-up included; reference and candidate rest runs have the same commanded length (wall: dlpf 601.454 s, candidate 601.917 s)",
+  "rule": "docs/adr/0023-ardupilot-sensor-chain.md rule 2; adoption also needs the emulation condition (rule 1)"
+ },
+ "candidate_rest": {
+  "source": "icm20948-spi+chain-ardupilot-1125",
+  "windows": 7031,
+  "invalid_windows": 0.0,
+  "fifo_resets": 3,
+  "read_errors": 1,
+  "dropped": 88,
+  "timestamp_reanchors": 0,
+  "startup_flushes": 0,
+  "chain_resets": {
+   "gap": 0,
+   "fifo_reset": 3,
+   "invalid_sample": 0
+  },
+  "chain_reanchor_continued": 0,
+  "effective_rate_hz": 376.6828741762026,
+  "idle_share": 1.0,
+  "anomaly_events": 0,
+  "cpu_percent": 68.19,
+  "cpu_wall_s": 601.917,
+  "elapsed_s": 598.431772331,
+  "error": null
+ },
+ "other_rest_runs": {
+  "dlpf": {
+   "source": "icm20948-spi",
+   "windows": 7031,
+   "invalid_windows": 0.0,
+   "fifo_resets": 2,
+   "read_errors": 0,
+   "dropped": 33,
+   "timestamp_reanchors": 0,
+   "startup_flushes": null,
+   "chain_resets": {},
+   "chain_reanchor_continued": null,
+   "effective_rate_hz": 376.7311528388683,
+   "idle_share": 1.0,
+   "anomaly_events": 0,
+   "cpu_percent": 31.55,
+   "cpu_wall_s": 601.454,
+   "elapsed_s": 598.041861689,
+   "error": null
+  },
+  "ardupilot-375": {
+   "source": "icm20948-spi+chain-ardupilot-375",
+   "windows": 2109,
+   "invalid_windows": 0.0,
+   "fifo_resets": 0,
+   "read_errors": 0,
+   "dropped": 0,
+   "timestamp_reanchors": 0,
+   "startup_flushes": 0,
+   "chain_resets": {
+    "gap": 0,
+    "fifo_reset": 0,
+    "invalid_sample": 0
+   },
+   "chain_reanchor_continued": 0,
+   "effective_rate_hz": 376.70876033663035,
+   "idle_share": 1.0,
+   "anomaly_events": 0,
+   "cpu_percent": 35.91,
+   "cpu_wall_s": 182.871,
+   "elapsed_s": 179.40649943899984,
+   "error": null
+  }
+ },
+ "step_response": {
+  "dlpf": {
+   "measured": {
+    "ax": {
+     "edges": 34,
+     "rise_10_90_ms_median": 14.705,
+     "t50_ms_median": 6.725,
+     "step_abs_median": 4.259653931572137
+    },
+    "ay": {
+     "edges": 34,
+     "rise_10_90_ms_median": 14.805,
+     "t50_ms_median": 6.73,
+     "step_abs_median": 4.204666888328003
+    },
+    "az": {
+     "edges": 34,
+     "rise_10_90_ms_median": 14.805,
+     "t50_ms_median": 6.775,
+     "step_abs_median": 5.000394576030528
+    },
+    "gx": {
+     "edges": 34,
+     "rise_10_90_ms_median": 7.33,
+     "t50_ms_median": 4.29,
+     "step_abs_median": 1.9339812950353
+    },
+    "gy": {
+     "edges": 34,
+     "rise_10_90_ms_median": 7.3149999999999995,
+     "t50_ms_median": 4.25,
+     "step_abs_median": 2.232556403188741
+    },
+    "gz": {
+     "edges": 34,
+     "rise_10_90_ms_median": 7.36,
+     "t50_ms_median": 4.225,
+     "step_abs_median": 2.5843098234926947
+    }
+   },
+   "analytic_chain_model": {
+    "accel": {
+     "rise_10_90_ms": 14.5,
+     "t50_ms": 9.12
+    },
+    "gyro": {
+     "rise_10_90_ms": 7.14,
+     "t50_ms": 4.06
+    }
+   },
+   "edges_analysed": 34
+  },
+  "ardupilot-375": {
+   "measured": {
+    "ax": {
+     "edges": 39,
+     "rise_10_90_ms_median": 17.44,
+     "t50_ms_median": 13.63,
+     "step_abs_median": 4.258967514994362
+    },
+    "ay": {
+     "edges": 39,
+     "rise_10_90_ms_median": 17.5,
+     "t50_ms_median": 13.59,
+     "step_abs_median": 4.200637640929958
+    },
+    "az": {
+     "edges": 39,
+     "rise_10_90_ms_median": 17.5,
+     "t50_ms_median": 13.68,
+     "step_abs_median": 4.998080145786956
+    },
+    "gx": {
+     "edges": 39,
+     "rise_10_90_ms_median": 8.36,
+     "t50_ms_median": 6.98,
+     "step_abs_median": 1.9347650347875454
+    },
+    "gy": {
+     "edges": 39,
+     "rise_10_90_ms_median": 8.33,
+     "t50_ms_median": 6.95,
+     "step_abs_median": 2.233205745050022
+    },
+    "gz": {
+     "edges": 39,
+     "rise_10_90_ms_median": 8.33,
+     "t50_ms_median": 6.92,
+     "step_abs_median": 2.585397839747904
+    }
+   },
+   "analytic_chain_model": {
+    "accel": {
+     "rise_10_90_ms": 17.28,
+     "t50_ms": 12.95
+    },
+    "gyro": {
+     "rise_10_90_ms": 8.1,
+     "t50_ms": 6.44
+    }
+   },
+   "edges_analysed": 39
+  },
+  "ardupilot-1125": {
+   "measured": {
+    "ax": {
+     "edges": 40,
+     "rise_10_90_ms_median": 17.035,
+     "t50_ms_median": 12.145,
+     "step_abs_median": 4.2601575143019055
+    },
+    "ay": {
+     "edges": 40,
+     "rise_10_90_ms_median": 17.04,
+     "t50_ms_median": 12.11,
+     "step_abs_median": 4.198704473453379
+    },
+    "az": {
+     "edges": 40,
+     "rise_10_90_ms_median": 17.055,
+     "t50_ms_median": 12.19,
+     "step_abs_median": 4.999427345297754
+    },
+    "gx": {
+     "edges": 40,
+     "rise_10_90_ms_median": 7.765,
+     "t50_ms_median": 5.035,
+     "step_abs_median": 1.9347439007295688
+    },
+    "gy": {
+     "edges": 40,
+     "rise_10_90_ms_median": 7.77,
+     "t50_ms_median": 5.005,
+     "step_abs_median": 2.2331707783828127
+    },
+    "gz": {
+     "edges": 40,
+     "rise_10_90_ms_median": 7.785,
+     "t50_ms_median": 4.965,
+     "step_abs_median": 2.585215506127986
+    }
+   },
+   "analytic_chain_model": {
+    "accel": {
+     "rise_10_90_ms": 17.25,
+     "t50_ms": 11.14
+    },
+    "gyro": {
+     "rise_10_90_ms": 7.82,
+     "t50_ms": 4.95
+    }
+   },
+   "edges_analysed": 40
+  }
+ },
+ "note": "board check of ADR-0023; the classifier accuracy on the board is NOT measured (no labelled vibration)"
+}

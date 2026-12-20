@@ -1,0 +1,43 @@
+[tiny-aero] model=tmn-w-375hz-dcyf-sev-v2 backend=tidl providers=['TIDLExecutionProvider', 'CPUExecutionProvider']
+[tiny-aero] IMU read mode: fifo (hardware FIFO; verified on the O1 2026-12-14, 240 s soak)
+[tiny-aero] LIVE sensor: icm20948-spi @ 375.0 Hz
+[tiny-aero] FIFO event: {"error": "implausible FIFO count 564 (> 512 bytes)", "fifo_count": 564, "fifo_resets": 0, "kind": "read_error", "read_errors": 1, "since_prev_drain_ms": 0.053, "status": 0, "t": 331.61899}
+[tiny-aero] FIFO event: {"fifo_count": 564, "fifo_resets": 1, "kind": "fifo_reset", "read_errors": 1, "reason": "read_error", "since_prev_drain_ms": 0.493, "status": 0, "t": 331.61943}
+[tiny-aero] FIFO event: {"fifo_count": 198, "fifo_resets": 2, "kind": "fifo_reset", "read_errors": 1, "reason": "misaligned", "since_prev_drain_ms": 21.244, "status": 0, "t": 365.474514}
+[tiny-aero] FIFO event: {"fifo_count": 198, "fifo_resets": 3, "kind": "fifo_reset", "read_errors": 1, "reason": "misaligned", "since_prev_drain_ms": 21.243, "status": 0, "t": 397.53852}
+[tiny-aero] FIFO event: {"fifo_count": 193, "fifo_resets": 4, "kind": "fifo_reset", "read_errors": 1, "reason": "misaligned", "since_prev_drain_ms": 21.243, "status": 0, "t": 508.962522}
+[tiny-aero] FIFO event: {"fifo_count": 199, "fifo_resets": 5, "kind": "fifo_reset", "read_errors": 1, "reason": "misaligned", "since_prev_drain_ms": 21.249, "status": 0, "t": 705.59185}
+{"samples": 225567.0, "windows": 7031.0, "invalid_windows": 0.0, "peak_rss_mb": 61.44921875, "elapsed_s": 599.341905431, "infer_mean_ms": 1.784328994310909, "infer_p95_ms": 1.8677465, "infer_p99_ms": 2.061445899999997, "e2e_mean_ms": 24.0241424297748, "e2e_p95_ms": 33.59492999499025, "e2e_p99_ms": 34.69102404477553}
+libtidl_onnxrt_EP loaded 0xaaaafa319fd0 
+Final number of subgraphs created are : 1, - Offloaded Nodes - 14, Total Nodes - 14 
+APP: Init ... !!!
+ 11871.288258 s: MEM: Init ... !!!
+ 11871.288311 s: MEM: Initialized DMA HEAP (fd=5) !!!
+ 11871.288535 s: MEM: Init ... Done !!!
+ 11871.288552 s: IPC: Init ... !!!
+ 11871.296493 s: IPC: Init ... Done !!!
+REMOTE_SERVICE: Init ... !!!
+REMOTE_SERVICE: Init ... Done !!!
+ 11871.306085 s: GTC Frequency = 200 MHz
+APP: Init ... Done !!!
+ 11871.306249 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_ERROR
+ 11871.306258 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_WARNING
+ 11871.306263 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_INFO
+ 11871.307411 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-0 
+ 11871.307712 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-1 
+ 11871.307909 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-2 
+ 11871.308080 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-3 
+ 11871.308088 s:  VX_ZONE_INFO: [tivxInitLocal:202] Initialization Done !!!
+ 11871.308105 s:  VX_ZONE_INFO: Globally Disabled VX_ZONE_INFO
+APP: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... Done !!!
+ 12471.067462 s: IPC: Deinit ... !!!
+ 12471.068977 s: IPC: DeInit ... Done !!!
+ 12471.069003 s: MEM: Deinit ... !!!
+ 12471.069012 s: DDR_SHARED_MEM: Alloc's: 9 alloc's of 1781072 bytes 
+ 12471.069017 s: DDR_SHARED_MEM: Free's : 9 free's  of 1781072 bytes 
+ 12471.069021 s: DDR_SHARED_MEM: Open's : 0 allocs  of 0 bytes 
+ 12471.069038 s: MEM: Deinit ... Done !!!
+APP: Deinit ... Done !!!
+{"exit_code": 0, "wall_s": 602.643, "user_s": 157.064, "system_s": 28.711, "cpu_percent_of_one_core": 30.83, "max_rss_mb": 61.4, "note": "child process user+system over wall time"}

@@ -1,0 +1,23 @@
+ADR-0032 sonuç karşılaştırıcı
+Koşu: cikti  (arka uç: tidl)
+durum.json: basarili, commit 7898ee5f4ddd, commit dışı değişiklik: hayır
+KARAR: AYNI  (çıkış 0)
+Referans: O1 TIDL, 2026-12-14 (main'in temiz klonu)
+  aynı tahmin 480/480; en büyük |Δgüven| 0.0000, ortalama 0.000000; macro F1 koşu 0.949904, referans 0.949904, ΔF1 +0.000000
+  K0 girdi        tamam
+  K1 artefakt     tamam
+  K2 tutarlılık   tamam
+  K3 dosya        tamam
+Artefaktlar (beklenen / bulunan):
+  model/tinymotionnet.onnx                 3f25a9a156d0             3f25a9a156d0             eşleşiyor
+  manifest.onnx_sha256                     3f25a9a156d0             3f25a9a156d0             eşleşiyor
+  koşu sonuc_meta.onnx_sha256              3f25a9a156d0             3f25a9a156d0             eşleşiyor
+  manifest.model_version                   tmn-w-375hz-dcyf-sev-v2  tmn-w-375hz-dcyf-sev-v2  eşleşiyor
+  koşu sonuc_meta.model_version            tmn-w-375hz-dcyf-sev-v2  tmn-w-375hz-dcyf-sev-v2  eşleşiyor
+  manifest extra.tidl.files                4 dosya                  4 dosya                  eşleşiyor
+  koşu sonuc_meta.tidl_compile.files       4 dosya                  4 dosya                  eşleşiyor
+  model/tidl/allowedNode.txt               52e066b77407             52e066b77407             eşleşiyor
+  model/tidl/onnxrtMetaData.txt            83cb9ef9a366             83cb9ef9a366             eşleşiyor
+  model/tidl/subgraph_0_tidl_io_1.bin      316b9d09f23b             316b9d09f23b             eşleşiyor
+  model/tidl/subgraph_0_tidl_net.bin       938270e41a75             938270e41a75             eşleşiyor
+İkincil (bilgi): ARM64 CPU FP32, 2026-12-10 (O1 değil): aynı tahmin 472/480, ΔF1 -0.000047; farklı: ornek_0093.csv, ornek_0210.csv, ornek_0244.csv, ornek_0293.csv, ornek_0354.csv, ornek_0403.csv, ornek_0443.csv, ornek_0468.csv

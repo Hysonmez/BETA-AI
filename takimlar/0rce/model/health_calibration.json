@@ -1,0 +1,23 @@
+{
+  "config": {
+    "warn_level": 72.66,
+    "slope_k": 10.0,
+    "slope_h_max": 82.66
+  },
+  "fitted_on": "TRAIN healthy flights only: NO_FAULT1, NO_FAULT2, NO_FAULT3",
+  "rule": "warn_level = max(10, min(H after warm-up) - 10); slope_k = max(10, 1.5 x |most negative slope|); slope_h_max = min(95, min(H))",
+  "onnx_sha256": "3f25a9a156d0f52fd25bf34c7dd8467654e366f3574544c1d92228cee5031853",
+  "observed": {
+    "min_health_index": [
+      82.66,
+      95.85,
+      90.58
+    ],
+    "min_slope_per_min": [
+      0.0,
+      0.0,
+      -1.56
+    ]
+  },
+  "model_version": "tmn-w-375hz-dcyf-sev-v2"
+}

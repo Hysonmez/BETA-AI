@@ -1,0 +1,255 @@
+{
+ "arac": "scripts/tidl_perf.py",
+ "tarih_utc": "2026-12-14T15:40:19Z",
+ "ortam": {
+  "kart_modeli": "T3 Gemstone O1 Obsidian",
+  "mimari": "aarch64",
+  "cekirdek_sayisi": 4,
+  "python": "3.10.12",
+  "onnxruntime": "1.15.0",
+  "saglayicilar": [
+   "TIDLExecutionProvider",
+   "TIDLCompilationProvider",
+   "CPUExecutionProvider"
+  ],
+  "tiny_aero": "0.1.0",
+  "kuru_calistirma": false
+ },
+ "model": {
+  "surum": "tmn-w-375hz-dcyf-sev-v2",
+  "giris_sekli": [
+   1,
+   6,
+   1,
+   128
+  ]
+ },
+ "ayarlar": {
+  "iterations": 2000,
+  "warmup": 100,
+  "load_procs": 3,
+  "profile_runs": 300,
+  "intra_op_threads": 1
+ },
+ "arka_uclar": {
+  "tidl": {
+   "durum": "olculdu",
+   "aktif": "tidl",
+   "oturum_saglayicilari": [
+    "TIDLExecutionProvider",
+    "CPUExecutionProvider"
+   ],
+   "bosta": {
+    "n": 2000,
+    "mean_ms": 1.3993965069999998,
+    "p50_ms": 1.2009555,
+    "p90_ms": 1.8992060000000002,
+    "p99_ms": 3.2285644,
+    "min_ms": 1.094508,
+    "max_ms": 7.854835,
+    "std_ms": 0.4728057195107373,
+    "jitter_p99_p50_ms": 2.0276088999999997,
+    "process_cpu_ms_per_run": 0.85619816,
+    "process_cpu_share_of_wall": 0.6076656165945198
+   },
+   "yuk_altinda": {
+    "n": 2000,
+    "mean_ms": 1.288709088,
+    "p50_ms": 1.266486,
+    "p90_ms": 1.3352501,
+    "p99_ms": 1.5638036,
+    "min_ms": 1.186347,
+    "max_ms": 5.469054,
+    "std_ms": 0.18130597403268392,
+    "jitter_p99_p50_ms": 0.29731759999999996,
+    "process_cpu_ms_per_run": 0.7276662725,
+    "process_cpu_share_of_wall": 0.5609883576927042
+   },
+   "yuk": {
+    "surec": 3,
+    "biten_surec": 3,
+    "dongu_sayilari": [
+     695,
+     698,
+     702
+    ],
+    "tur": "saf Python meşgul döngü (multiprocessing, spawn)"
+   },
+   "yuk_etkisi": {
+    "p50_ms": 1.0545653023779815,
+    "p99_ms": 0.48436500136097643,
+    "std_ms": 0.383468233464478
+   },
+   "ort_profili": {
+    "durum": "olculdu",
+    "calistirma": 300,
+    "model_run_ortalama_us": 1090.8333333333333,
+    "model_run_p99_us": 1326.9699999999991,
+    "cekirdek_ortalama_us_saglayici_basina": {
+     "TIDLExecutionProvider": 891.2766666666666
+    },
+    "orkestrasyon_ek_yuku_us": 199.55666666666662,
+    "en_pahali_dugumler": [
+     {
+      "node": "TIDLExecutionProvider_TIDL_0_0",
+      "op": "TIDL_0",
+      "provider": "TIDLExecutionProvider",
+      "ortalama_us_calistirma_basina": 891.2766666666666
+     }
+    ],
+    "oturum_saglayicilari": [
+     "TIDLExecutionProvider",
+     "CPUExecutionProvider"
+    ]
+   }
+  },
+  "cpu": {
+   "durum": "olculdu",
+   "aktif": "cpu",
+   "oturum_saglayicilari": [
+    "CPUExecutionProvider"
+   ],
+   "bosta": {
+    "n": 2000,
+    "mean_ms": 0.9085783509999998,
+    "p50_ms": 0.887498,
+    "p90_ms": 0.9795465999999999,
+    "p99_ms": 1.1471515099999998,
+    "min_ms": 0.841514,
+    "max_ms": 1.990365,
+    "std_ms": 0.07493364594303283,
+    "jitter_p99_p50_ms": 0.2596535099999998,
+    "process_cpu_ms_per_run": 0.911103845,
+    "process_cpu_share_of_wall": 0.9963615100259402
+   },
+   "yuk_altinda": {
+    "n": 2000,
+    "mean_ms": 1.3358815245,
+    "p50_ms": 1.050598,
+    "p90_ms": 1.4501651000000002,
+    "p99_ms": 6.242086489999998,
+    "min_ms": 0.851507,
+    "max_ms": 17.784272,
+    "std_ms": 1.144418448410632,
+    "jitter_p99_p50_ms": 5.1914884899999985,
+    "process_cpu_ms_per_run": 1.11054764,
+    "process_cpu_share_of_wall": 0.8211038519098293
+   },
+   "yuk": {
+    "surec": 3,
+    "biten_surec": 3,
+    "dongu_sayilari": [
+     557,
+     633,
+     567
+    ],
+    "tur": "saf Python meşgul döngü (multiprocessing, spawn)"
+   },
+   "yuk_etkisi": {
+    "p50_ms": 1.1837750620283087,
+    "p99_ms": 5.4413793083007835,
+    "std_ms": 15.272424476458262
+   },
+   "ort_profili": {
+    "durum": "olculdu",
+    "calistirma": 300,
+    "model_run_ortalama_us": 1480.22,
+    "model_run_p99_us": 2042.009999999999,
+    "cekirdek_ortalama_us_saglayici_basina": {
+     "CPUExecutionProvider": 993.0333333333333
+    },
+    "orkestrasyon_ek_yuku_us": 487.1866666666667,
+    "en_pahali_dugumler": [
+     {
+      "node": "/features/features.2/conv/Conv",
+      "op": "FusedConv",
+      "provider": "CPUExecutionProvider",
+      "ortalama_us_calistirma_basina": 303.16333333333336
+     },
+     {
+      "node": "/features/features.1/conv/Conv",
+      "op": "FusedConv",
+      "provider": "CPUExecutionProvider",
+      "ortalama_us_calistirma_basina": 271.45
+     },
+     {
+      "node": "/features/features.0/conv/Conv",
+      "op": "FusedConv",
+      "provider": "CPUExecutionProvider",
+      "ortalama_us_calistirma_basina": 167.36
+     },
+     {
+      "node": "/features/features.0/pool/MaxPool",
+      "op": "MaxPool",
+      "provider": "CPUExecutionProvider",
+      "ortalama_us_calistirma_basina": 48.413333333333334
+     },
+     {
+      "node": "/features/features.1/pool/MaxPool",
+      "op": "MaxPool",
+      "provider": "CPUExecutionProvider",
+      "ortalama_us_calistirma_basina": 46.35
+     },
+     {
+      "node": "fused /severity_head/severity_head.0/Gemm",
+      "op": "FusedGemm",
+      "provider": "CPUExecutionProvider",
+      "ortalama_us_calistirma_basina": 36.43
+     },
+     {
+      "node": "/gap/GlobalAveragePool",
+      "op": "GlobalAveragePool",
+      "provider": "CPUExecutionProvider",
+      "ortalama_us_calistirma_basina": 34.553333333333335
+     },
+     {
+      "node": "/severity_head/severity_head.2/Gemm",
+      "op": "Gemm",
+      "provider": "CPUExecutionProvider",
+      "ortalama_us_calistirma_basina": 29.626666666666665
+     },
+     {
+      "node": "/head/Gemm",
+      "op": "Gemm",
+      "provider": "CPUExecutionProvider",
+      "ortalama_us_calistirma_basina": 28.713333333333335
+     },
+     {
+      "node": "/Flatten",
+      "op": "Flatten",
+      "provider": "CPUExecutionProvider",
+      "ortalama_us_calistirma_basina": 26.973333333333333
+     }
+    ],
+    "oturum_saglayicilari": [
+     "CPUExecutionProvider"
+    ]
+   }
+  }
+ },
+ "tamamlandi": true,
+ "karsilastirma": {
+  "bosta": {
+   "p50_ms": 1.3531923452221866,
+   "p99_ms": 2.814418472063904,
+   "std_ms": 6.3096585460445995,
+   "process_cpu_ms_per_run": 0.9397371822089062
+  },
+  "yuk_altinda": {
+   "p50_ms": 1.2054905872655384,
+   "p99_ms": 0.2505257821251369,
+   "std_ms": 0.15842629440698167,
+   "process_cpu_ms_per_run": 0.6552319290868063
+  },
+  "aciklama": "TIDL / CPU oranı; 1'den büyük = TIDL daha yavaş ya da ARM CPU'ya daha pahalı"
+ },
+ "bos_graf_ek_yuku": {
+  "durum": "atlandı",
+  "neden": "onnx paketi kurulu değil (hiçbir paket kurulmaz)"
+ },
+ "toplu_dongu": {
+  "durum": "atlandı",
+  "neden": "model statik batch 1 ile derlendi ([1,6,1,128]); N pencerelik toplu döngü bu modelle mümkün değil"
+ },
+ "o1_tidl_olcumu": true
+}

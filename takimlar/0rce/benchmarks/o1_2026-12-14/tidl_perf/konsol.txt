@@ -1,0 +1,74 @@
+libtidl_onnxrt_EP loaded 0xaaaaf22db770 
+Final number of subgraphs created are : 1, - Offloaded Nodes - 14, Total Nodes - 14 
+APP: Init ... !!!
+1060234.429597 s: MEM: Init ... !!!
+1060234.429701 s: MEM: Initialized DMA HEAP (fd=5) !!!
+1060234.430142 s: MEM: Init ... Done !!!
+1060234.430220 s: IPC: Init ... !!!
+1060234.437976 s: IPC: Init ... Done !!!
+REMOTE_SERVICE: Init ... !!!
+REMOTE_SERVICE: Init ... Done !!!
+1060234.448134 s: GTC Frequency = 200 MHz
+APP: Init ... Done !!!
+1060234.448461 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_ERROR
+1060234.448525 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_WARNING
+1060234.448555 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_INFO
+1060234.449651 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-0 
+1060234.450102 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-1 
+1060234.450468 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-2 
+1060234.450791 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-3 
+1060234.450864 s:  VX_ZONE_INFO: [tivxInitLocal:202] Initialization Done !!!
+1060234.450916 s:  VX_ZONE_INFO: Globally Disabled VX_ZONE_INFO
+[tidl_perf] tidl: boşta 2000 çağrı
+[tidl_perf] tidl: 3 meşgul süreç altında 2000 çağrı
+APP: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... Done !!!
+1060242.219084 s: IPC: Deinit ... !!!
+1060242.220677 s: IPC: DeInit ... Done !!!
+1060242.220819 s: MEM: Deinit ... !!!
+1060242.220859 s: DDR_SHARED_MEM: Alloc's: 9 alloc's of 1781072 bytes 
+1060242.220887 s: DDR_SHARED_MEM: Free's : 9 free's  of 1781072 bytes 
+1060242.220913 s: DDR_SHARED_MEM: Open's : 0 allocs  of 0 bytes 
+1060242.220951 s: MEM: Deinit ... Done !!!
+APP: Deinit ... Done !!!
+[tidl_perf] tidl: ONNX Runtime profili (300 çağrı)
+libtidl_onnxrt_EP loaded 0xaaaaf22db770 
+Final number of subgraphs created are : 1, - Offloaded Nodes - 14, Total Nodes - 14 
+APP: Init ... !!!
+1060242.312272 s: MEM: Init ... !!!
+1060242.312377 s: MEM: Initialized DMA HEAP (fd=7) !!!
+1060242.312583 s: MEM: Init ... Done !!!
+1060242.312614 s: IPC: Init ... !!!
+1060242.320221 s: IPC: Init ... Done !!!
+REMOTE_SERVICE: Init ... !!!
+REMOTE_SERVICE: Init ... Done !!!
+1060242.328906 s: GTC Frequency = 200 MHz
+APP: Init ... Done !!!
+1060242.329072 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_ERROR
+1060242.329102 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_WARNING
+1060242.329129 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_INFO
+1060242.329683 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-0 
+1060242.330001 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-1 
+1060242.330226 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-2 
+1060242.330400 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-3 
+1060242.330452 s:  VX_ZONE_INFO: [tivxInitLocal:202] Initialization Done !!!
+1060242.330482 s:  VX_ZONE_INFO: Globally Disabled VX_ZONE_INFO
+APP: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... Done !!!
+1060242.846308 s: IPC: Deinit ... !!!
+1060242.852452 s: IPC: DeInit ... Done !!!
+1060242.852571 s: MEM: Deinit ... !!!
+1060242.852605 s: DDR_SHARED_MEM: Alloc's: 9 alloc's of 1781072 bytes 
+1060242.852632 s: DDR_SHARED_MEM: Free's : 9 free's  of 1781072 bytes 
+1060242.852658 s: DDR_SHARED_MEM: Open's : 0 allocs  of 0 bytes 
+1060242.852694 s: MEM: Deinit ... Done !!!
+APP: Deinit ... Done !!!
+[tidl_perf] cpu: boşta 2000 çağrı
+[tidl_perf] cpu: 3 meşgul süreç altında 2000 çağrı
+[tidl_perf] cpu: ONNX Runtime profili (300 çağrı)
+[tidl_perf] boş graf ek yükü
+[tidl_perf] TIDL: boşta p50 1.201 ms p99 3.229 ms; yük altında p50 1.266 ms p99 1.564 ms
+[tidl_perf] CPU: boşta p50 0.887 ms p99 1.147 ms; yük altında p50 1.051 ms p99 6.242 ms
+[tidl_perf] yazıldı: benchmarks/o1_2026-12-14/tidl_perf/tidl_perf.json

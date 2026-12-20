@@ -1,0 +1,1 @@
+{"kosul": "bosta", "uygun_sonda": 12, "toplam_sonda": 12, "kazanan": ["w1_b32", "w1_b8", "w2_b1", "w2_b32", "w2_b8", "w4_b1", "w4_b32", "w4_b8", "w8_b1", "w8_b32", "w8_b8"], "kaybeden": ["w1_b1"], "disarida_kalan": [], "mac_kesisimi_batch1": {"id": "w2_b1", "macs_per_window": 1614208}, "batch_kesisimi": {"x1": 8, "x2": 1, "x4": 1, "x8": 1}, "sonuc": "kesişim var"}

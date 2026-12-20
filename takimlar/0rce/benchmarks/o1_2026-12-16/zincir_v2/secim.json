@@ -1,0 +1,91 @@
+{
+ "spi_hz": 1000000,
+ "drain": 12,
+ "clean": true,
+ "cpu_percent_of_one_core": 24.5,
+ "reason": "clean settings 2/6; lowest CPU 24.5 %; 1 within 1.0 point(s): lower SPI clock, then drain 8",
+ "table": [
+  {
+   "spi_hz": 1000000,
+   "drain": 12,
+   "clean": true,
+   "cpu_percent_of_one_core": 24.5,
+   "fifo_resets": 0,
+   "read_errors": 0,
+   "dropped": 0,
+   "output_rate_hz": 376.36050236659213,
+   "mean_abs_accel_ms2": 9.82203433433165,
+   "bus_suspect_outputs": 0,
+   "saturated_outputs": 0
+  },
+  {
+   "spi_hz": 1000000,
+   "drain": 8,
+   "clean": true,
+   "cpu_percent_of_one_core": 29.12,
+   "fifo_resets": 0,
+   "read_errors": 0,
+   "dropped": 0,
+   "output_rate_hz": 376.76292740742616,
+   "mean_abs_accel_ms2": 9.818839974959305,
+   "bus_suspect_outputs": 0,
+   "saturated_outputs": 0
+  },
+  {
+   "spi_hz": 4000000,
+   "drain": 12,
+   "clean": false,
+   "cpu_percent_of_one_core": 15.69,
+   "fifo_resets": 3,
+   "read_errors": 0,
+   "dropped": 71,
+   "output_rate_hz": 375.84416659830487,
+   "mean_abs_accel_ms2": 9.816622641171568,
+   "bus_suspect_outputs": 0,
+   "saturated_outputs": 0
+  },
+  {
+   "spi_hz": 4000000,
+   "drain": 8,
+   "clean": false,
+   "cpu_percent_of_one_core": 18.33,
+   "fifo_resets": 2,
+   "read_errors": 0,
+   "dropped": 32,
+   "output_rate_hz": 376.0792925931825,
+   "mean_abs_accel_ms2": 9.81737447016039,
+   "bus_suspect_outputs": 0,
+   "saturated_outputs": 0
+  },
+  {
+   "spi_hz": 7000000,
+   "drain": 12,
+   "clean": false,
+   "cpu_percent_of_one_core": 14.27,
+   "fifo_resets": 2,
+   "read_errors": 0,
+   "dropped": 48,
+   "output_rate_hz": 376.0725521429422,
+   "mean_abs_accel_ms2": 9.826626995541211,
+   "bus_suspect_outputs": 0,
+   "saturated_outputs": 0
+  },
+  {
+   "spi_hz": 7000000,
+   "drain": 8,
+   "clean": false,
+   "cpu_percent_of_one_core": 17.09,
+   "fifo_resets": 1,
+   "read_errors": 0,
+   "dropped": 16,
+   "output_rate_hz": 376.34767436411596,
+   "mean_abs_accel_ms2": 9.82866717690407,
+   "bus_suspect_outputs": 0,
+   "saturated_outputs": 0
+  }
+ ],
+ "rule": "docs/adr/0027-sensor-chain-v2.md, Kart protokol\u00fc A",
+ "grid_points": 6,
+ "grid_missing": [],
+ "prerun_grid_complete": true
+}

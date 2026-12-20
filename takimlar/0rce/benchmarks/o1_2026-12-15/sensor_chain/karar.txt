@@ -1,0 +1,20 @@
+{
+ "candidate": "ardupilot-1125",
+ "checks": {
+  "rest_run_ge_600s": true,
+  "invalid_windows_0": true,
+  "fifo_resets_0_read_errors_0": false,
+  "rate_375_pm_1pct": true,
+  "idle_share_ge_0_99": true,
+  "anomaly_events_0": true,
+  "cpu_le_dlpf_plus_10": false,
+  "selftest_rehearsal_summary_exit_0": true
+ },
+ "pass": false,
+ "is_board_measurement": true,
+ "quick": false,
+ "min_rest_s": 600.0,
+ "selftest_rehearsal_summary_exit": 0,
+ "cpu_method": "process (user + system) / wall time of the whole `live` process, start-up included; reference and candidate rest runs have the same commanded length (wall: dlpf 601.454 s, candidate 601.917 s)",
+ "rule": "docs/adr/0023-ardupilot-sensor-chain.md rule 2; adoption also needs the emulation condition (rule 1)"
+}

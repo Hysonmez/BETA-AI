@@ -1,0 +1,65 @@
+{
+  "source": "icm20948-spi+selftest+chain-ardupilot-1125",
+  "stimulus_kinds": [
+    "selftest"
+  ],
+  "backend": "tidl",
+  "windows": 761,
+  "segments": [
+    {
+      "mode": "square:8Hz",
+      "start": 1333.9988364796,
+      "duration_s": 9.97,
+      "required": true,
+      "device_anomaly_latency_s": 0.305,
+      "episodes_in_segment": 1,
+      "episode_end_after_off_s": 0.616,
+      "labels": {
+        "impact_or_shock": 121,
+        "idle": 2
+      }
+    },
+    {
+      "mode": "square:8Hz",
+      "start": 1354.0657997449164,
+      "duration_s": 10.05,
+      "required": true,
+      "device_anomaly_latency_s": 0.284,
+      "episodes_in_segment": 1,
+      "episode_end_after_off_s": 0.685,
+      "labels": {
+        "impact_or_shock": 122,
+        "abnormal_vibration": 1,
+        "idle": 1
+      }
+    }
+  ],
+  "device_false_episodes_at_rest": 0,
+  "rest_labels": {
+    "idle": 478
+  },
+  "infer_mean_ms": 2.153927081471748,
+  "infer_p99_ms": 6.146576999999998,
+  "e2e_p95_ms": 33.01031172009061,
+  "peak_rss_mb": 60.1328125,
+  "sensor_stats": {
+    "samples": 73371,
+    "dropped": 0,
+    "read_errors": 0,
+    "late": 146,
+    "duplicates": 0,
+    "fifo_resets": 0,
+    "timestamp_reanchors": 0,
+    "startup_flushes": 0,
+    "chain_resets_gap": 0,
+    "chain_resets_fifo_reset": 0,
+    "chain_resets_invalid_sample": 0,
+    "chain_reanchor_continued": 0,
+    "chain_partial_dropped": 0,
+    "queue_overflow": 0
+  },
+  "sensor_problems": [],
+  "error": null,
+  "bad_lines": 0,
+  "note": "rehearsal on the board; stimulus = sensor self-test or labelled software injection, not motion"
+}

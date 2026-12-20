@@ -1,0 +1,14 @@
+[1;32m[INFO] T3 EdgeAI environment successfully loaded![0m
+[1;34mSOC: j722s | DEVICE: AM67A | SDK: 11_00_00[0m
+tarih: 2026-12-17T15:25:15Z
+kernel: Linux 6.12.24-ti aarch64
+PRETTY_NAME="Ubuntu 22.04.5 LTS"
+python: Python 3.10.12
+git: 52240e5
+kip: kart, gerçek sensör
+dinlenme: 480 s; arka uç: auto
+== 15:25:15 dinlenme koşusu (480 s), kart hareketsiz kalmalı
+ 82886.076138 s: DDR_SHARED_MEM: Open's : 0 allocs  of 0 bytes 
+ 82886.076152 s: MEM: Deinit ... Done !!!
+APP: Deinit ... Done !!!
+çıktı: takimlar/0rce/benchmarks/o1_2026-12-17/tutarlilik

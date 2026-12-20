@@ -1,0 +1,53 @@
+== 20:04:59 ortam
+tarih: 2026-12-15T20:04:59Z
+kernel: Linux 7.0.0-1016-oracle aarch64
+PRETTY_NAME="Ubuntu 22.04.5 LTS"
+python: Python 3.10.12
+edgeai paketi: yok
+root: evet
+spidev0.3: YOK
+git: bilinmiyor
+kip: KURU ÇALIŞTIRMA (simüle IMU, CPU); arka uç: cpu
+veri: enjekte arızalar SİMÜLASYON VERİSİDİR (kaynak +inject, günlükte simule)
+onnxruntime 1.15.1 ['CPUExecutionProvider']
+== 20:04:59 canlı koşu: dört enjekte arıza (SİMÜLASYON VERİSİ)
+   zaman çizelgesi: 125 off;3 on freeze;10 off;3 on dropout;10 off;3 on saturate;10 off;15 on gyro-drift;246 off; toplam 435 s
+   20:05:00 uyarım: off (125 s; yazılım enjeksiyonu, SİMÜLASYON VERİSİ)
+   20:07:05 uyarım: on freeze (3 s; yazılım enjeksiyonu, SİMÜLASYON VERİSİ)
+   20:07:09 uyarım: off (10 s; yazılım enjeksiyonu, SİMÜLASYON VERİSİ)
+   20:07:19 uyarım: on dropout (3 s; yazılım enjeksiyonu, SİMÜLASYON VERİSİ)
+   20:07:22 uyarım: off (10 s; yazılım enjeksiyonu, SİMÜLASYON VERİSİ)
+   20:07:32 uyarım: on saturate (3 s; yazılım enjeksiyonu, SİMÜLASYON VERİSİ)
+   20:07:35 uyarım: off (10 s; yazılım enjeksiyonu, SİMÜLASYON VERİSİ)
+   20:07:45 uyarım: on gyro-drift (15 s; yazılım enjeksiyonu, SİMÜLASYON VERİSİ)
+   20:08:00 uyarım: off (246 s; yazılım enjeksiyonu, SİMÜLASYON VERİSİ)
+== 20:12:16 karar (ADR-0029 K1-K4)
+ADR-0029 sensör arızası kapısı: KALDI
+   kaynak dryrun-sim:icm20948-spi+inject  kart ölçümü False  karar KALDI
+   K1 freeze     geçti  K2 dönüş penceresi 1
+   K1 dropout    geçti  K2 dönüş penceresi 1
+   K1 saturate   geçti  K2 dönüş penceresi 1
+   K1 gyro-drift geçti  K2 dönüş penceresi 1
+   K3 once  geçti  alarmlar {'gecersiz_pencere': 0, 'sensor_invalid_olayi': 0, 'tampon_sifirlama': 0, 'gyro_bias_drift_etkin': False}
+   K3 sonra KALDI  alarmlar {'gecersiz_pencere': 22, 'sensor_invalid_olayi': 7, 'tampon_sifirlama': 0, 'gyro_bias_drift_etkin': False}
+   K4 geçti
+
+# ADR-0029 canlı sensör arızası enjeksiyonu (2026-12-15)
+
+**KURU ÇALIŞTIRMA: simüle IMU ve CPU; bu klasör O1 ölçümü DEĞİLDİR.**
+
+**Enjekte edilen arızalar simülasyon verisidir:** gerçek IMU örneklerine okunduktan sonra yazılımda eklendi
+(kaynak `+inject`, günlükte `simule`). Fiziksel sensör arızası değildir.
+
+Süre: 7 dk. Kural: docs/adr/0029-live-sensor-fault-injection.md.
+
+| Adım | Durum |
+|---|---|
+| ortam | tamam |
+| canlı koşu: dört enjekte arıza (SİMÜLASYON VERİSİ) | tamam |
+| karar (ADR-0029 K1-K4) | HATA (kod 1) |
+
+Ayrıntı: karar.json (K1 neden ve gecikme, K2 dönüş, K3 dinlenme alarmları, K4 etiketler).
+çıktılar: /out/sensor_ariza
+paket   : /out/sensor_ariza_dryrun_2026-12-15.tar.gz (664K); bilgisayara: scp <kart>:/out/sensor_ariza_dryrun_2026-12-15.tar.gz .
+aarch64

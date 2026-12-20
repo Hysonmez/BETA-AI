@@ -1,0 +1,56 @@
+[tiny-aero] IMU read mode: fifo (hardware FIFO; verified on the O1 2026-12-14, 240 s soak)
+[tiny-aero] self-test stimulus in FIFO mode (bits switched between FIFO drains, labels aligned to frame timestamps; first run on the O1 2026-12-14: 0 invalid windows in the demo take)
+{
+ "chain": "dlpf",
+ "source": "icm20948-spi+selftest",
+ "samples": 4203,
+ "edges_analysed": 34,
+ "measured": {
+  "ax": {
+   "edges": 34,
+   "rise_10_90_ms_median": 14.705,
+   "t50_ms_median": 6.725,
+   "step_abs_median": 4.259653931572137
+  },
+  "ay": {
+   "edges": 34,
+   "rise_10_90_ms_median": 14.805,
+   "t50_ms_median": 6.73,
+   "step_abs_median": 4.204666888328003
+  },
+  "az": {
+   "edges": 34,
+   "rise_10_90_ms_median": 14.805,
+   "t50_ms_median": 6.775,
+   "step_abs_median": 5.000394576030528
+  },
+  "gx": {
+   "edges": 34,
+   "rise_10_90_ms_median": 7.33,
+   "t50_ms_median": 4.29,
+   "step_abs_median": 1.9339812950353
+  },
+  "gy": {
+   "edges": 34,
+   "rise_10_90_ms_median": 7.3149999999999995,
+   "t50_ms_median": 4.25,
+   "step_abs_median": 2.232556403188741
+  },
+  "gz": {
+   "edges": 34,
+   "rise_10_90_ms_median": 7.36,
+   "t50_ms_median": 4.225,
+   "step_abs_median": 2.5843098234926947
+  }
+ },
+ "analytic_chain_model": {
+  "accel": {
+   "rise_10_90_ms": 14.5,
+   "t50_ms": 9.12
+  },
+  "gyro": {
+   "rise_10_90_ms": 7.14,
+   "t50_ms": 4.06
+  }
+ }
+}

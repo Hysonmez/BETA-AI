@@ -1,0 +1,38 @@
+{
+  "veri": "kart, gerçek sensör, hareketsiz",
+  "simulated": false,
+  "source": "icm20948-spi",
+  "backend": "tidl",
+  "seconds_requested": 480.0,
+  "windows": 5625,
+  "samples_raw": 180395,
+  "temp_c_range": [
+    21.0,
+    40.93590319585468
+  ],
+  "flag_onsets": {},
+  "n_flag_onsets_total": 0,
+  "consistency_final": {
+    "enabled": true,
+    "baseline_ready": true,
+    "n_idle_windows": 5055,
+    "last_idle_t": 1917.109424133,
+    "gravity_norm_g": 1.016343160316367,
+    "norm_rel_baseline": -0.0016481349336314732,
+    "tilt_deg": 0.028935997523908838,
+    "rot_perp_deg": 6.402528252408643,
+    "gyro_residual_dps": 0.024410885261481222,
+    "stuck_channels": [],
+    "flags": [],
+    "reasons": {},
+    "temp_c": 40.217060532542604,
+    "bias_temp": {
+      "tag": "kararli",
+      "bias_change_dps": 0.022541117566064084,
+      "slope_dps_per_c": null,
+      "r": null,
+      "temp_span_c": 1.1501482612993073
+    }
+  },
+  "adr": "docs/adr/0030-rest-cross-sensor-consistency.md"
+}
