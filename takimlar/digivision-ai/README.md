@@ -8,9 +8,9 @@ Arama-kurtarma, afet sonrası hasar tespiti ve trafik gözlemi gibi görevlerde 
 
 ## Donanım düzeneği
 
-- T3 Gemstone O1 (TI AM67A: 4× Cortex-A53, 2× C7x/MMA, 4 TOPS)
-- Raspberry Pi Kamera V2 (Sony IMX219), MIPI CSI0; görüntü kartın ISP'sinden (tiovxisp) geçer. USB UVC kamera da desteklenir.
-- Sonuç görüntüsü tarayıcıdan izlenir (MJPEG, `http://<kart-ip>:8080/`).
+- T3 Gemstone O1 (TI AM67A: 4× Cortex-A53, 2× C7x/MMA, 4 TOPS). Ölçümler ve demo, T3 Vakfı'nın **uzaktan erişim kartlarında** (SSH, Minimal v2026.1 + t3-gem-o1-edgeai 11.0) yapıldı.
+- Görüntü kaynağı: uzaktan erişim kartlarına kamera bağlanamadığı için demo ve hız ölçümlerinde kaynak, eğitimde görülmemiş 1080p drone videosudur (karta kopyalanır, kendi hızında oynatılır). Uygulama ayrıca Raspberry Pi Kamera V2'yi (Sony IMX219, MIPI CSI0, kartın ISP'si üzerinden) ve USB UVC kamerayı destekler.
+- Sonuç görüntüsü tarayıcıdan izlenir (MJPEG); uzaktan erişimde SSH port yönlendirmesiyle (`localhost:8080`).
 
 ![Kartta canlı çalışma](docs/kart_canli_calisma.jpg)
 
@@ -227,7 +227,7 @@ Eğitim verisi takımın TEKNOFEST Havacılıkta Yapay Zekâ yarışması için 
 
 ## Kullanılan yapay zekâ araçları
 
-Geliştirmede Anthropic'in Claude yapay zekâ asistanı (Claude Code) kullanıldı: araştırma (TIDL belgeleri, yarışma kuralları), veri hazırlama ve eğitim betiklerinin yazımı, kod incelemesi ve README taslağı. Tüm ölçümler takımın kendi donanımında çalıştırılmıştır.
+Geliştirmede Anthropic'in Claude yapay zekâ asistanı (Claude Code) kullanıldı: araştırma (TIDL belgeleri, yarışma kuralları), veri hazırlama ve eğitim betiklerinin yazımı, kod incelemesi ve README taslağı. Eğitim ve bilgisayardaki ölçümler takımın bilgisayarında, kart ölçümleri ve demo T3 uzaktan erişim kartlarında çalıştırılmıştır; tüm sonuçlar repodaki betiklerle yeniden üretilebilir.
 
 ## Takım ve lisans
 
