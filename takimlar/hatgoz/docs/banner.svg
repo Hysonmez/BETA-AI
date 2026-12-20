@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" width="1280" height="360" role="img"
+     aria-label="HATGÖZ: sualtı boru hattı bölütleme, T3 Gemstone O1 üzerinde C7x + MMA ile">
+  <defs>
+    <linearGradient id="su" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#46543f"/><stop offset="1" stop-color="#232b24"/>
+    </linearGradient>
+    <linearGradient id="silindir" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2b332c"/><stop offset=".35" stop-color="#8d9a8a"/>
+      <stop offset=".6" stop-color="#5d6a5c"/><stop offset="1" stop-color="#232a24"/>
+    </linearGradient>
+    <pattern id="kaburga" width="11" height="80" patternUnits="userSpaceOnUse">
+      <rect width="11" height="80" fill="none"/><rect x="0" width="3" height="80" fill="#1d2420" opacity=".55"/>
+    </pattern>
+    <clipPath id="cerceve"><rect x="760" y="56" width="456" height="256" rx="6"/></clipPath>
+  </defs>
+  <style>
+    text { font-family: 'JetBrains Mono','SF Mono',Menlo,Consolas,'DejaVu Sans Mono',monospace; }
+  </style>
+  <rect width="1280" height="360" fill="#1d2021"/>
+  <rect x=".5" y=".5" width="1279" height="359" fill="none" stroke="#3c3836"/>
+
+  <text x="64" y="86" fill="#a89984" font-size="15" letter-spacing="3">T3 GEMSTONE CHALLENGE · EDGE AI</text>
+  <text x="58" y="172" fill="#fabd2f" font-size="88" font-weight="700">HATGÖZ</text>
+  <text x="64" y="214" fill="#ebdbb2" font-size="24">sualtı boru hattı bölütleme</text>
+  <text x="64" y="246" fill="#8ec07c" font-size="17">TI AM67A · C7x + MMA · TIDL INT8</text>
+
+  <rect x="64.5" y="272.5" width="262" height="34" fill="none" stroke="#b8bb26"/>
+  <text x="80" y="295" fill="#b8bb26" font-size="15">128 / 128 düğüm C7x'te</text>
+  <rect x="338.5" y="272.5" width="214" height="34" fill="none" stroke="#83a598"/>
+  <text x="354" y="295" fill="#83a598" font-size="15">1 subgraph · 0 CPU</text>
+  <rect x="564.5" y="272.5" width="120" height="34" fill="none" stroke="#fe8019"/>
+  <text x="580" y="295" fill="#fe8019" font-size="15">SDK 11.0</text>
+
+  <!-- demo görüntüsünün minyatürü: sahne, boru, mavi maske, hat yönü -->
+  <g clip-path="url(#cerceve)">
+    <rect x="760" y="56" width="456" height="256" fill="url(#su)"/>
+    <ellipse cx="840" cy="120" rx="90" ry="26" fill="#5b6a55" opacity=".35"/>
+    <ellipse cx="1140" cy="280" rx="120" ry="30" fill="#5b6a55" opacity=".3"/>
+    <path d="M770 300 C 860 280, 900 305, 990 292 S 1150 300, 1220 286" stroke="#7d8c74" stroke-width="2" fill="none" opacity=".35"/>
+    <g transform="rotate(-14.7 988 210)">
+      <rect x="690" y="182" width="620" height="56" fill="url(#silindir)"/>
+      <rect x="690" y="182" width="620" height="56" fill="url(#kaburga)"/>
+      <rect x="690" y="177" width="620" height="66" fill="#2f6bff" opacity=".42"/>
+      <rect x="690" y="177" width="620" height="66" fill="none" stroke="#7aa7ff" stroke-width="2.5"/>
+      <line x1="690" y1="210" x2="1310" y2="210" stroke="#fabd2f" stroke-width="3"/>
+      <line x1="994.6" y1="184.9" x2="994.6" y2="210" stroke="#fe8019" stroke-width="1.5"/>
+      <circle cx="994.6" cy="210" r="5" fill="#fabd2f"/>
+    </g>
+    <line x1="978" y1="184" x2="998" y2="184" stroke="#ebdbb2" stroke-width="1.5"/>
+    <line x1="988" y1="174" x2="988" y2="194" stroke="#ebdbb2" stroke-width="1.5"/>
+    <rect x="760" y="56" width="456" height="30" fill="#1d2021" opacity=".92"/>
+    <text x="772" y="76" fill="#fabd2f" font-size="13" font-weight="700">HATGÖZ</text>
+    <rect x="1034.5" y="62.5" width="168" height="18" fill="none" stroke="#b8bb26"/>
+    <text x="1042" y="76" fill="#b8bb26" font-size="11.5">● C7x + MMA · TIDL</text>
+    <rect x="772.5" y="252.5" width="200" height="48" fill="#1d2021" opacity=".9" stroke="#504945"/>
+    <text x="782" y="271" fill="#a89984" font-size="11.5">çıkarım (C7x)</text>
+    <text x="900" y="271" fill="#8ec07c" font-size="11.5">48,6 ms</text>
+    <text x="782" y="290" fill="#a89984" font-size="11.5">düğüm</text>
+    <text x="900" y="290" fill="#ebdbb2" font-size="11.5">128/128</text>
+  </g>
+  <rect x="760.5" y="56.5" width="455" height="255" rx="6" fill="none" stroke="#504945"/>
+  <text x="988" y="336" fill="#928374" font-size="12" text-anchor="middle">mavi: boru · sarı: hat yönü · turuncu: merkeze uzaklık</text>
+</svg>
