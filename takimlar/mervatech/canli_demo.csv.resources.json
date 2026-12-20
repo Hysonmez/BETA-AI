@@ -1,0 +1,16 @@
+{
+  "architecture": "aarch64",
+  "platform": "Linux",
+  "logical_cores": 4,
+  "elapsed_seconds": 238.013,
+  "cpu_time_seconds": 0.746568,
+  "cpu_percent": 0.314,
+  "ram_mb": 15.55078125,
+  "peak_ram_mb": 15.55078125,
+  "sensor_quality": {
+    "accepted": 120,
+    "rejected": 0,
+    "timing_faults": 0,
+    "valid_data_percent": 100.0
+  }
+}

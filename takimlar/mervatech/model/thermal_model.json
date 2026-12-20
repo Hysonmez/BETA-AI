@@ -1,0 +1,33 @@
+
+{
+    "model_name": "TERMO-GOZ Adaptive Edge Intelligence",
+    "version": "4.0",
+    "architecture": "Online NLMS Adaptive Ensemble",
+    "sampling_interval_seconds": 2,
+    "window_size": 30,
+    "horizon_steps": 15,
+    "online_model": {
+        "weights": [
+            0.0, 0.0, 0.0, 0.0, 0.0,
+            0.0, 0.0, 0.0, 0.0, 0.0
+        ],
+        "bias": 0.0,
+        "learning_rate": 0.05
+    },
+    "ensemble": {
+        "initial_errors": {
+            "persistence": 0.1,
+            "trend": 0.1,
+            "online": 0.1
+        },
+        "alpha": 0.15,
+        "epsilon": 0.001
+    },
+    "performance_gate": {
+        "window": 30,
+        "error_ratio": 1.10
+    },
+    "initialization": "cold_start",
+    "training_mode": "online",
+    "execution_device": "CPU"
+}

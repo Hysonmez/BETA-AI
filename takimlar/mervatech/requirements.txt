@@ -1,0 +1,4 @@
+# TERMO-GOZ V4
+# Python 3.10+
+# Python standard library only.
+# No external dependencies required.

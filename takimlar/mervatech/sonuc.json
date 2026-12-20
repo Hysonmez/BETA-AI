@@ -1,0 +1,26 @@
+{
+  "metrik_adi": "MAE",
+  "metrik_degeri": 0.07617027878515957,
+  "gecikme_ort_ms": 3.434494859159803,
+  "gecikme_p95_ms": 5.053857000120843,
+  "ornek_sayisi": 56,
+  "ek_metrikler": {
+    "temel_mae": 0.0656321428571424,
+    "shadow_mae": 0.07794780852891327,
+    "iyilesme_yuzde": -16.05636425882803,
+    "tahmin_suresi_s": 30,
+    "coverage": 1.0,
+    "interval_count": 12,
+    "fallback_count": 26,
+    "evaluation": "prequential",
+    "sessions": [
+      {
+        "file": "gercek_test.csv",
+        "samples": 56,
+        "mae": 0.07617027878515957,
+        "baseline_mae": 0.0656321428571424,
+        "shadow_mae": 0.07794780852891327
+      }
+    ]
+  }
+}
