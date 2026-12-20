@@ -84,7 +84,7 @@ Görüntü başına süre: ön işlem 7 ms, ağ 43 ms (hızlandırıcı), hafız
 
 ## Demo videosu
 
-[Demo videosu (YouTube)](https://youtube.com/shorts/5Xgw1Y2Dbbk)
+[https://youtube.com/shorts/5Xgw1Y2Dbbk](https://youtube.com/shorts/5Xgw1Y2Dbbk)
 
 ## Bu yarışmadaki katkı
 
@@ -99,6 +99,11 @@ Claude (Anthropic, Claude Code): Kodun büyük kısmının yazımı, kartta hata
 - **Takım:** KTÜ Uzay Turkuaz
 - **Takım Kaptanı:** enesyigityilmaz
 - **Üyeler:** enesd-r, ErenSbr, MiracOzturk-61
+- **T3 Gemstone Forum Profil Bağlantıları:**
+[https://community.t3gemstone.org/u/enesyigityilmaz/summary](https://community.t3gemstone.org/u/enesyigityilmaz/summary)
+[https://community.t3gemstone.org/u/enesd-r/summary](https://community.t3gemstone.org/u/enesd-r/summary)
+[https://community.t3gemstone.org/u/yakup_eren_arabul/summary](https://community.t3gemstone.org/u/yakup_eren_arabul/summary)
+[https://community.t3gemstone.org/u/miracozturk-61/summary](https://community.t3gemstone.org/u/miracozturk-61/summary)
 - **Danışman:** Yok
 - **Lisans:** Bu repodaki çalışmalar referans repodaki lisans koşullarına tabidir; [LICENSE](LICENSE) dosyasına bakın.
 - **Üçüncü taraf model, veri seti ve kütüphaneler:**
