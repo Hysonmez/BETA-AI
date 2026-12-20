@@ -1,0 +1,1 @@
+# Kart ortamındaki NumPy ve ONNX Runtime kullanılır.

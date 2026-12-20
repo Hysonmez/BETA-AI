@@ -1,0 +1,22 @@
+{
+  "session_id": "76f1dc7172b2",
+  "board": "o1-09",
+  "architecture": "aarch64",
+  "providers": [
+    "CPUExecutionProvider"
+  ],
+  "model_sha256": "c504bc1adf775df5c444338e32d61fbc545ffe32f836eeaaf2cad724d7783427",
+  "inference_count": 35,
+  "cpu_median_ms": 129.89,
+  "cpu_min_ms": 128.67,
+  "cpu_max_ms": 150.82,
+  "total_median_ms": 238.43,
+  "total_max_ms": 2759.86,
+  "live_decisions": 7,
+  "discovered": 7,
+  "confirmed": 7,
+  "carried": 0,
+  "official_benchmark": false,
+  "physical_sensor_validation": false,
+  "tidl_validated": false
+}

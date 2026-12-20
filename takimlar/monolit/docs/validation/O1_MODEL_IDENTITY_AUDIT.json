@@ -1,0 +1,15 @@
+{
+  "R79_O1_model_sha256": "c504bc1adf775df5c444338e32d61fbc545ffe32f836eeaaf2cad724d7783427",
+  "repository_models": [
+    {
+      "file": "vla_pilot/rescue_temporal_stop_contrast_v2.onnx",
+      "sha256": "fcb8a21972ddbc32b2ce7e0223deb6952b4c31604c05a23934f846bd5ba4d806",
+      "matches_R79_O1_model": false
+    },
+    {
+      "file": "model/rescue_vla_masked_initial_v2.onnx",
+      "sha256": "c504bc1adf775df5c444338e32d61fbc545ffe32f836eeaaf2cad724d7783427",
+      "matches_R79_O1_model": true
+    }
+  ]
+}
