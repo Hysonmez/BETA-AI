@@ -44,7 +44,7 @@ sudo python3 olcum/calistir.py --takim ergene-core
 - **Model dosyaları:** `takimlar/ergene-core/model/` altında (`model.onnx`, `model.prototxt`, `artifacts/`, `siniflar.txt`, `SHA256SUMS`).
 - **Görev türü:** Nesne tespiti (31 sınıf).
 - **Başarım metriği ve gerekçesi:** Ana metrik `mAP@0.5`; pist üzerindeki vida, somun, çivi ve tel gibi milimetrik nesnelerde kaçırılan her cisim motor hasarı riski taşıdığı için 0.5 IoU eşiğinde yüksek geri çağırma (recall) ve sınıf dengeli doğruluk en uygun ölçüttür. İkincil metrikler olarak `mAP@0.5:0.95`, `AR@100`, uçtan uca toplu iş hacmi (`FPS = N / wall_sec`), ortalama / p95 çıkarım gecikmesi (ms) ve saf C7x silikon süresi (`c7x_ort_ms`) raporlanır.
-- **Eğitim verisi:** FOD-A v2.1 veri seti (arXiv:2110.03072, Academic/Research lisansı, 400×400, 31 sınıf: `AdjustableClamp`, `AdjustableWrench`, `Battery`, `Bolt`, `BoltNutSet`, `BoltWasher`, `ClampPart`, `Cutter`, `FuelCap`, `Hammer`, `Hose`, `Label`, `LuggagePart`, `LuggageTag`, `MetalPart`, `MetalSheet`, `Nail`, `Nut`, `PaintChip`, `Pen`, `PlasticPart`, `Pliers`, `Rock`, `Screw`, `Screwdriver`, `SodaCan`, `Tape`, `Washer`, `Wire`, `Wood`, `Wrench`) + sızıntısız 2.000 boş zemin negatif kırpması.
+- **Eğitim verisi (Hibrit Veri Seti / Veritabanı):** Açık kaynak **FOD-A v2.1** veri seti (arXiv:2110.03072, Academic/Research lisansı, 400×400, 31 sınıf: `AdjustableClamp`, `AdjustableWrench`, `Battery`, `Bolt`, `BoltNutSet`, `BoltWasher`, `ClampPart`, `Cutter`, `FuelCap`, `Hammer`, `Hose`, `Label`, `LuggagePart`, `LuggageTag`, `MetalPart`, `MetalSheet`, `Nail`, `Nut`, `PaintChip`, `Pen`, `PlasticPart`, `Pliers`, `Rock`, `Screw`, `Screwdriver`, `SodaCan`, `Tape`, `Washer`, `Wire`, `Wood`, `Wrench`) ile kendi fiziksel pist düzeneğimizden `OV5647` / USB kamera ile toplanan 24 sınıflı gerçek 1080p saha görüntüleri, 5 farklı renk jumper kablo örnekleri, 2.000 sızıntısız boş zemin negatif kırpması, çok açılı (`0–360°`) Copy-Paste ve `c7x_2` zoom kırpmalarının birleştirilmesiyle oluşturulan **hibrit FOD veritabanı** kullanılmıştır.
 - **Test verisi ve veri sızıntısı önleme:** `test-seti/` klasöründe YOLO normalize biçiminde 300 görüntü ve etiket bulunur (`siniflar.txt`, `goruntuler/`, `etiketler/`). FOD-A 151 video sekansının 15 FPS ardışık karelerinden oluştuğu için rastgele kare bölmesi zamansal veri sızıntısına (data leakage) yol açmaktadır. Bu projede 28 çoklu-sekans sınıfı tamamen ayrık video sekanslarıyla (~%80 eğitim / ~%20 doğrulama) bölünmüş, tek sekanslı 3 sınıfta (`AdjustableWrench`, `Tape`, `Wood`) ise ilk %72 eğitim ve son %18 doğrulama arasına %10'luk zamansal karantina tamponu bırakılmıştır. `test-seti/` yalnızca sızıntısız doğrulama kümesinden, 31 sınıfı ve 6 çevre koşulunu (`Dry/Wet × Bright/Dim/Dark`) kapsayacak şekilde üretilmiştir; eğitim ve TIDL kalibrasyonunda kesinlikle kullanılmamıştır.
 - **Eğitim süreci:** `edgeai-tensorlab` (`edgeai-mmdetection`) altyapısıyla `YOLOX-s-lite` üzerinde aşamalı alan uyarlaması (`v1` → `v3` → `v7` → `v9` → `v10`, son aşama `epoch_3` `ExpMomentumEMA`, ayrıntılar [training/training_config_v10.json](training/training_config_v10.json)). Küçük FOD nesnelerinin yok olmasını önlemek için `RandomAffine (0.5, 1.5)`, boş zemin sahte tespitlerini önlemek için `2.000` sızıntısız negatif kırpma, çok açılı (`0–360°`) Copy-Paste, 5 renk jumper kablo (`Wire`) ve `c7x_2` zoom kırpmaları uygulanmıştır. `23.141` benzersiz eğitim dosyası ile `test-seti/` (300 görsel) ve `saha_test_v5/` (27 görsel) arasında **dosya adı, MD5 ve SHA-256 kesişimi kesin olarak `0`** doğrulanmıştır.
 - **Hızlandırıcıya derleme:** TI `tidl-tools` (`11_00_06_00`, hedef `AM67A`, `platform=J7`, `version=11.1`, `c7x_firmware_version=11_00_00_00`) ile `TIDLCompilationProvider` kullanılarak 8-bit per-channel PTQ (`quantization_scale_type=4`) + ilk konvolüsyon ve 9 tespit başı katmanında 16-bit karma hassasiyet (`output_feature_16bit_names_list`) uygulanmıştır. Kalibrasyon kümesi tüm 31 sınıfı ve 6 hava/ışık koşulunu kapsayan sızıntısız örneklerden oluşur.
@@ -85,13 +85,13 @@ Canlı kamera modunda fiziksel kamera hız sınırı (`25–30 FPS`), kamera ç�
 
 ## Demo videosu
 
-- **Canlı T3 Gemstone O1 Pist Demosu (87 sn, kesintisiz):** https://youtube.com/shorts/splOO3g4Qqk
+- **Canlı T3 Gemstone O1 Pist Demosu (87 sn, kesintisiz):** https://www.youtube.com/watch?v=splOO3g4Qqk
 
 Video doğrudan T3 Gemstone O1 kartı üzerinde harici bilgisayar/bulut bağlantısı olmadan çalışan çift C7x + dinamik yakınlaştırma çıkarımını, pist arka plan kalibrasyonunu, çoklu FOD (çekiç, vida, yan keski, maket bıçağı) risk sınıflandırmasını, Chams/kutu görünüm geçişini, dahili ICM-20948 IMU titreşim korumasını ve temizlenen pistte otomatik alarm kapanışını göstermektedir.
 
 ## Bu yarışmadaki katkı
 
-Proje bu yarışma için geliştirilmiştir. FOD-A veri setindeki zamansal veri sızıntısı video sekansı ayrıştırmasıyla giderilmiş, `YOLOX-s-lite` modeli küçük FOD nesneleri, sınıf dengesizliği ve siyah pist genellemesi için yeniden yapılandırılmış, `uint8` giriş ve ilk/başlık katmanları 16-bit karma hassasiyetle TI AM67A C7x/MMA hızlandırıcısına derlenmiş; ayrıca iki aşamalı FOD kalıcılık takibi, 3-kanal BGR arka plan kalibrasyonu, 3 katmanlı havacılık tehlike sınıflandırması ve Minimal OS uyumlu gömülü Web FOD Radar arayüzü geliştirilmiştir.
+Proje bu yarışma için geliştirilmiştir. FOD-A veri setindeki zamansal veri sızıntısı video sekansı ayrıştırmasıyla giderilmiş; açık FOD-A kayıtları ile kendi fiziksel pist düzeneğimizden toplanan gerçek 1080p saha örnekleri ve 2.000 boş zemin negatifini birleştiren **hibrit FOD veritabanı** oluşturulmuştur. `YOLOX-s-lite` modeli küçük FOD nesneleri, sınıf dengesizliği ve siyah pist genellemesi için bu hibrit veritabanı üzerinde yeniden eğitilip `uint8` giriş ve ilk/başlık katmanları 16-bit karma hassasiyetle TI AM67A C7x/MMA hızlandırıcısına derlenmiş; ayrıca iki aşamalı FOD kalıcılık takibi, 3-kanal BGR arka plan kalibrasyonu, 3 katmanlı havacılık tehlike sınıflandırması ve Minimal OS uyumlu gömülü Web FOD Radar arayüzü geliştirilmiştir.
 
 ### Geliştirme Kronolojisi (GitHub Zaman Damgalı)
 
@@ -107,14 +107,14 @@ Proje bu yarışma için geliştirilmiştir. FOD-A veri setindeki zamansal veri 
 
 ## Kullanılan yapay zekâ araçları
 
-Proje geliştirme sürecinde kod denetimi, veri sızıntısı analizi, çıkarım ve takip algoritması tasarımı ile dokümantasyon düzenlemelerinde yapay zekâ kodlama asistanlarından yararlanılmıştır.
+Proje geliştirme sürecinde **Google Antigravity** yapay zekâ kodlama asistanı; kod denetimi, veri sızıntısı analizi, hibrit veri seti hazırlığı, TIDL derleme/optimizasyon, çıkarım ve takip algoritması tasarımı ile dokümantasyon düzenlemelerinde kullanılmıştır.
 
 ## Takım ve lisans
 
 - **Takım:** ergene-core
 - **Takım Kaptanı:** TheChefMamii
 - **Üyeler:** TheChefMamii, ervinnasiri-99, erenuzn5810, SabriEfeTurhat
-- **Danışman:** burakyalim
+- **Danışman:** Var (burakyalim)
 - **Lisans:** Bu repodaki çalışmalar referans repodaki lisans koşullarına tabidir; [LICENSE](LICENSE) dosyasına bakın.
 - **Üçüncü taraf model, veri seti ve kütüphaneler:**
   - YOLOX / edgeai-mmdetection (`yolox_s_lite`, Megvii & Texas Instruments, Apache-2.0 / BSD-3-Clause)
