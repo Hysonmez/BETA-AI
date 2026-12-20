@@ -105,7 +105,9 @@ T3 Gemstone O1 kartında `olcum/calistir.py --takim sigma-aero-salih` ile intern
 
 ## Demo videosu
 
-Fiziksel T3 Gemstone O1 kartı ve USB kamera düzeneği ile çekilen 30–90 saniyelik kesintisiz canlı NPU çalışma videosunun YouTube bağlantısı başvuru öncesinde buraya eklenecektir (`src/demo_kayit.py` ile kaydedilen canlı akış).
+- **Canlı Çalışma Demosu (YouTube):** https://www.youtube.com/watch?v=Fq-3SdmRGDA
+
+Fiziksel T3 Gemstone O1 kartı ve USB kamera düzeneği ile `src/demo_kayit.py` üzerinden C7x NPU'da (v4 8-bit) gerçek zamanlı ve çevrimdışı çalışan kesintisiz canlı gösterim videosudur.
 
 ## Bu yarışmadaki katkı
 
