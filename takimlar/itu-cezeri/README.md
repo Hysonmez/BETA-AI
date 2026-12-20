@@ -4,7 +4,7 @@ T3 Gemstone O1 üzerindeki yerleşik TIDL derin öğrenme hızlandırıcısı ku
 
 ## Problem ve kullanım senaryosu
 
-Düşük aydınlatma koşulları, kamera tabanlı gömülü görme sistemlerinde kontrast kaybına ve yüksek gürültüye yol açarak algılama başarımını düşürür. Otonom kara araçlarının tünel giriş-çıkışlarında ve gece sürüşlerinde trafik levhası ile şerit algılaması, insansız hava araçlarının düşük ışıklı arama-kurtarma veya denetim görevleri ve yetersiz aydınlatmalı endüstriyel tesislerde güvenlik ile barkod/QR okuma süreçleri bu sorundan doğrudan etkilenir. Görüntülerin uzak bir sunucuya aktarılıp işlenmesi yüksek gecikmeye, bant genişliği kısıtlarına ve bağlantı kesintisi riskine neden olur. Bu nedenle görüntü iyileştirme işleminin internet bağlantısına ihtiyaç duymadan, doğrudan uç cihaz üzerinde düşük gecikmeyle gerçekleştirilmesi gerekir.
+Düşük aydınlatma koşulları, kamera tabanlı görüntü işleme sistemlerinde kontrast kaybına ve yüksek gürültüye yol açarak algılama başarımını düşürür. Otonom kara araçlarının tünel giriş çıkışlarında ve gece sürüşlerinde trafik levhası ile şerit algılaması, insansız hava araçlarının düşük ışıklı ortamlarda arama kurtarma görevleri, yetersiz aydınlatmalı endüstriyel tesislerde barkod/QR okuma süreçleri bu sorundan doğrudan etkilenir. Görüntülerin uzak bir sunucuya aktarılıp işlenmesi yüksek gecikmeye, bant genişliği kısıtlarına ve bağlantı kesintisi riskine neden olur. Bu nedenle görüntü iyileştirme işleminin internet bağlantısına ihtiyaç duymadan, doğrudan uç cihaz üzerinde düşük gecikmeyle gerçekleştirilmesi gerekir.
 
 ## Donanım düzeneği
 
@@ -68,7 +68,7 @@ Demo videosu: https://www.youtube.com/watch?v=WcQtO_IwpGY
 
 ## Bu yarışmadaki katkı
 
-Proje bu yarışma için geliştirilmiştir. Model mimarisinin sıfırdan PyTorch ile tasarlanması, veri seti temizleme ve sahne bazlı bölme hattının kurulması, modelin eğitilmesi, ONNX dönüşümü, INT8 nicemleme ile TIDL derlemesi ve LUT tabanlı hibrit gerçek zamanlı çıkarım hattının T3 Gemstone O1 üzerinde geliştirilmesi bu yarışma kapsamında gerçekleştirilmiştir.
+Proje bu yarışma için geliştirilmiştir. Model mimarisinin sıfırdan PyTorch ile tasarlanması, veri seti toplanması, modelin eğitilmesi, ONNX dönüşümü, INT8 nicemleme ile TIDL derlemesi ve LUT tabanlı gerçek zamanlı çıkarım hattının T3 Gemstone O1 üzerinde geliştirilmesi bu yarışma kapsamında gerçekleştirilmiştir.
 
 ## Kullanılan yapay zekâ araçları
 
@@ -80,9 +80,8 @@ Geliştirme sürecinde mimari ve kod taslağı oluşturma, hata ayıklama, TIDL 
 - **Takım Kaptanı:** `@sevvaltkn`
 - **Üyeler:** `@kerimsyts`, `@cemalerkam`, `@bgurdal26-bip`, `@catarsertac-dotcom`
 - **Danışman:** Yok
-- **Lisans:** Bu repodaki çalışmalar referans repodaki lisans koşullarına tabidir; [LICENSE](LICENSE) dosyasına bakın.
+- **Lisans:** Ana repodaki lisans koşullarına tabidir; bkz. [LICENSE](LICENSE).
 - **Üçüncü taraf model, veri seti ve kütüphaneler:**
-  - `okhater/lolv2-real` veri seti, Hugging Face — Apache License 2.0
-  - `soumikrakshit/lol-dataset` veri seti, Kaggle (Wei et al., BMVC 2018) — lisans belirtilmemiş; eğitim verisi repoda dağıtılmamaktadır
-  - Zero-DCE++ mimari referansı (Li et al., IEEE TPAMI 2021) — yalnızca mimari prensipler referans alınmış, kod sıfırdan yazılmıştır
-  - PyTorch (BSD-3-Clause), OpenCV (Apache-2.0), NumPy (BSD-3-Clause), ONNX Runtime (MIT), TI Edge AI / TIDL SDK
+  - **Mimari referans:** C. Li, C. Guo, C. C. Loy, *"Learning to Enhance Low-Light Image via Zero-Reference Deep Curve Estimation"* (IEEE TPAMI, 2021) — model bu makaleye göre sıfırdan kodlanmıştır.
+  - **Veri setleri:** `okhater/lolv2-real` (Apache-2.0; Yang et al., IEEE TIP 2021), `soumikrakshit/lol-dataset` (lisans belirtilmemiş, repoda dağıtılmamıştır; Wei et al., BMVC 2018).
+  - **Kütüphaneler:** PyTorch (BSD-3-Clause), OpenCV (Apache-2.0), NumPy (BSD-3-Clause), ONNX Runtime (MIT), TI Edge AI / TIDL SDK.
