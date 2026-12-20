@@ -1,27 +1,14 @@
 #!/usr/bin/env bash
-# Değerlendirme betiği. olcum/calistir.py bu dosyayı takım klasöründe çalıştırır
-# (ayrıntılar: olcum/README.md). Betik internet bağlantısı olmadan çalışır; gereken her şey
-# kurulum aşamasında (requirements.txt, apt.txt, model/indir.txt, kurulum.sh) hazırlanmış olmalıdır.
-#
-# Tanımlı ortam değişkenleri:
-#   TAKIM_DIZINI   takım klasörünün çalışma kopyası (betik bu klasörde başlar)
-#   TEST_SETI      test-seti/ klasörünün yolu
-#   CIKTI_DIZINI   sonuçların yazılacağı klasör
-#
-# Betik, modeli TEST_SETI'ndeki veriyle çalıştırıp CIKTI_DIZINI/sonuc.json dosyasını yazmalıdır:
-#   {
-#     "metrik_adi": "mAP@0.5",                 zorunlu
-#     "metrik_degeri": 0.71,                   zorunlu, sayı
-#     "fps": 24.3,                             isteğe bağlı
-#     "gecikme_ort_ms": 41.2,                  isteğe bağlı
-#     "gecikme_p95_ms": 55.0,                  isteğe bağlı
-#     "ornek_sayisi": 500,                     isteğe bağlı
-#     "ek_metrikler": {"precision": 0.80}      isteğe bağlı
-#   }
+# Çatlak Radarı - jürinin çalıştırdığı değerlendirme betiği.
+# olcum/calistir.py şu değişkenleri tanımlar: TAKIM_DIZINI, TEST_SETI, CIKTI_DIZINI.
+# Elle denemek için (takım klasöründen): sudo bash -c "source /opt/t3-edgeai-env && bash degerlendir.sh"
 set -euo pipefail
-
-# Örnek:
-# python3 src/degerlendir.py --test-seti "$TEST_SETI" --sonuc "$CIKTI_DIZINI/sonuc.json"
-
-echo "degerlendir.sh henüz doldurulmadı" >&2
-exit 1
+TAKIM_DIZINI="${TAKIM_DIZINI:-$(cd "$(dirname "$0")" && pwd)}"
+TEST_SETI="${TEST_SETI:-$TAKIM_DIZINI/test-seti}"
+CIKTI_DIZINI="${CIKTI_DIZINI:-$TAKIM_DIZINI/cikti_yerel}"
+cd "$TAKIM_DIZINI"
+python3 src/degerlendir.py \
+    --test-seti "$TEST_SETI" \
+    --model model/model.onnx \
+    --artifacts model/artifacts \
+    --cikti "$CIKTI_DIZINI"
