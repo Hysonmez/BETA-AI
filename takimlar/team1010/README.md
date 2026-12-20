@@ -200,7 +200,19 @@ bulunmadığından tam referans ortamı doğrulanmadı.
 
 ## Demo videosu
 
-Nihai demo videosu henüz yok. [Tek çekim metni ve teslim kontrolü](docs/teslim.md).
+**[Kayıp Pencere’yi O1 üzerinde canlı izleyin · 1 dk 26 sn](https://www.youtube.com/watch?v=Lr7fUVf7bjA)**
+
+[00:31](https://www.youtube.com/watch?v=Lr7fUVf7bjA&t=31s) — Kart, son 60 sıcaklık ve nem ölçümünden
+30 tahmin üretir. HDC2010 okumaya devam eder. Sonraki ölçümler
+karşılaştırma için saklanır ve modele verilmez.
+
+[01:01](https://www.youtube.com/watch?v=Lr7fUVf7bjA&t=61s) — Kartın 30 saniye önce sabitlediği tahmin
+%20,8919, ölçülen bağıl nem %21,0510. Bu pencerede en düşük mutlak
+hata modeldeydi (0,1591 yüzde puanı). Ekrandaki uyarı, koşulların
+eğitim aralığı dışında olduğunu gösteriyor.
+
+Bu tek gösterimi [ilk 10 pencerelik canlı provaya](docs/o1-sonuclar.md#kontrollü-maskeleme)
+eklemedik. [Gösterim adımları ve teslim kontrolü](docs/teslim.md).
 
 ## Bu yarışmadaki katkı
 

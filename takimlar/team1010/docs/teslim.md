@@ -1,5 +1,12 @@
 # Kayıp Pencere | Canlı gösterim ve teslim
 
+[Nihai canlı gösterim · YouTube · 1 dk 26 sn](https://www.youtube.com/watch?v=Lr7fUVf7bjA)
+
+Kayıt, sensör verileri toplanırken başlıyor. Geçmiş 60/60 olunca
+00:31’de kontrollü gizleme başlıyor. 01:01’de gerçek ölçüm ve üç
+yöntemin hataları açılıyor. [Videodaki ölçüm ve tahmin](../README.md#demo-videosu)
+aşağıdaki arayüz provasından ayrı bir pencereye ait.
+
 ## Çekimden önce
 
 Yalnız yetkili O1 oturumunda ve kayıt izniyle çalışın. Bildirimler, hesap
@@ -27,7 +34,7 @@ Enter'dan önce ölçümü, Enter'dan sonra sabit tahmini gösterir.
 Her iki görünümde de `SON ÖLÇÜM`, `SABİT TAHMİN` ve sonuç açılınca
 `+30 GERÇEK` etiketlerini izleyin.
 
-## İki görünüm için tek çekim metni (hedef 65–75 saniye)
+## İki görünüm için örnek prova metni (hedef 65–75 saniye)
 
 **0. saniye · HAZIR ekranında kaydı başlatın.**
 
@@ -112,13 +119,15 @@ Gerçek ölçüm, modelin deneysel aralığının üstünde kaldı.
 - [x] `a980137` sürümündeki isteğe bağlı [renkli panel](#panel-provası)
       gerçek O1'de katılımcı tarafından onaylandı.
 - [ ] Konu değişikliğinin resmî kabulünü teyit edin. Henüz doğrulanmadı.
-- [ ] [Uzak O1 gösterimini](https://community.t3gemstone.org/t/1110/2)
-      kesintisiz, kurgusuz ve tek çekimde kaydedin. Nihai video henüz yok.
-      30–90 saniyelik videoyu YouTube'a liste dışı veya herkese açık yükleyin
-      ve bağlantının oturum açmadan izlenebildiğini kontrol edin.
-- [ ] [17 Aralık tarihli forum açıklamasına](https://community.t3gemstone.org/t/1101/2)
-      göre gerçek video bağlantısını [takım README'sindeki Demo videosu
-      bölümüne](../README.md#demo-videosu) ekleyin.
+- [x] [Uzak O1 gösterimi](https://community.t3gemstone.org/t/1110/2)
+      tek çekimde kaydedildi ve YouTube’da liste dışı yayımlandı.
+      Oturum açmadan oynatma doğrulandı.
+- [x] [17 Aralık tarihli forum açıklaması](https://community.t3gemstone.org/t/1101/2)
+      doğrultusunda video bağlantısı [takım README’sine](../README.md#demo-videosu) eklendi.
+- [x] Fork’ta [GitHub Actions](https://github.com/burak-dev-sys/challenge-01/actions)
+      etkinleştirildi.
+- [ ] Teslim dalı gönderildikten sonra ilgili commit için
+      “Takım klasörü kontrolü” sonucunu doğrulayın.
 - [ ] Onaydan sonra yalnız takım klasöründeki değişiklikleri fork'ta
       yayımlayın. Ardından fork'tan [ana depoya](https://github.com/t3gemstone/challenge-01)
       çekme isteği (PR) açın. Ham günlükleri ve yerel kanıt arşivlerini paylaşmayın.
