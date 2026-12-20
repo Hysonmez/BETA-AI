@@ -127,6 +127,23 @@ class Kaynak:
         return kare if ok else None
 
 
+SAYFA = '''<!doctype html><meta charset="utf-8"><title>DigiVision AI - T3 Gemstone O1</title>
+<body style="margin:0;background:#111;color:#ddd;font:15px/1.45 sans-serif">
+<img src="/video" style="width:100%;display:block">
+<div style="padding:10px 16px">
+<b style="color:#fff;font-size:17px">Nasıl çalışıyor?</b> &nbsp;
+<span style="color:#ffa028">■ taşıt</span> &nbsp; <span style="color:#50dc3c">■ insan</span> &nbsp; #numara: takip kimliği
+<ol style="margin:6px 0 8px 18px;padding:0">
+<li><b>Kaynak:</b> 1080p drone görüntüsü (eğitimde görülmemiş) ya da kamera</li>
+<li><b>Hassas kip:</b> kare %15 örtüşmeli 2×2 parçaya bölünür; uzaktaki küçük insanlar ~1,7 kat büyür</li>
+<li><b>Model:</b> kendi eğittiğimiz YOLOX-s-lite, 960×544, INT8 — kartın <b>2 C7x/MMA hızlandırıcısında</b> (TIDL, 200/200 katman); iki çekirdek ardışık kareleri paralel işler</li>
+<li><b>ARM CPU:</b> kutu çözme, NMS, parça sonuçlarını birleştirme</li>
+<li><b>Takip ve sayım:</b> drone hareketi optik akışla telafi edilir; her nesneye numara, benzersiz sayım</li>
+</ol>
+<b>Resmî jüri betiği, kartta</b> (400 test görüntüsü, eğitimde yok): mAP@0.5 <b>0,796</b> · çok ölçekli 0,813 · tam kare kip <b>16,7 FPS</b>
+</div>'''
+
+
 def bekleme_karesi(metin):
     im = np.full((540, 960, 3), 24, np.uint8)
     cv2.putText(im, metin, (40, 280), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 255, 255), 2, cv2.LINE_AA)
@@ -142,8 +159,7 @@ class Yayin(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == '/':
-            sayfa = (b'<!doctype html><meta charset="utf-8"><title>O1 canli tespit</title>'
-                     b'<body style="margin:0;background:#111"><img src="/video" style="width:100%">')
+            sayfa = SAYFA.encode('utf-8')
             self.send_response(200); self.send_header('Content-Type', 'text/html'); self.end_headers()
             self.wfile.write(sayfa)
             return
