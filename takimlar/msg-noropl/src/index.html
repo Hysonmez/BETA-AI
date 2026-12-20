@@ -1,0 +1,127 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>NöroPL · Derinlik</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090e14;color:#edf4fb;font:14px system-ui,sans-serif;--mint:#68e6c6;--line:#293543}main{max-width:1640px;margin:auto;padding:2vh 3vw}header,.bar,.title,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid var(--line);padding-bottom:14px}strong{font-size:23px;letter-spacing:-1px}strong i{color:var(--mint);font-style:normal}small,label,footer,.sub{color:#9baec2}small{font-size:12px;letter-spacing:.08em}.status{font-size:13px;color:#ffc988}.ok{color:var(--mint)}.numbers{display:grid;grid-template-columns:repeat(5,1fr);margin:17px 0 21px}.numbers div{padding-left:2vw;border-left:1px solid var(--line)}.numbers div:first-child{padding:0;border:0}b{font-variant-numeric:tabular-nums} .numbers b{display:block;font-size:clamp(19px,2vw,34px);font-weight:530;margin-top:3px}.numbers div:first-child b{color:var(--mint)}button,select{background:#14202c;border:1px solid #334254;border-radius:7px;color:#e5eef6;padding:9px 13px;cursor:pointer;font:inherit}button:hover,button[aria-pressed=true]{color:var(--mint);border-color:#389682;background:#123532}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:14px 0}.pane{background:#101922;border:1px solid var(--line);border-radius:12px;overflow:hidden}.title{padding:11px 14px;font-size:14px}.title span{color:var(--mint);font-size:12px}.screen{position:relative;background:#080b10}canvas{width:100%;display:block;aspect-ratio:4/3;cursor:crosshair;max-height:62vh}.pane{align-self:start}.screen{margin:auto;max-width:82.66vh}.point{position:absolute;width:16px;height:16px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #111,inset 0 0 0 1px #111;transform:translate(-50%,-50%);pointer-events:none;left:50%;top:50%}.meter{display:flex;align-items:center;gap:12px;font-size:13px}.scale{width:clamp(100px,17vw,300px);height:9px;border-radius:10px;background:linear-gradient(90deg,#9f001f,#f1121b 15%,#ff3e10 25%,#ff8e20 36%,#ffe08a 47%,#a1d3ff 57%,#2e80eb 68%,#153da5 83%,#091049)}footer{border-top:1px solid var(--line);margin-top:16px;padding:14px 0;font-size:12px}#dist{color:#fff;font-size:20px}.sub{font-size:13px}#badge{font-size:13px}input{accent-color:var(--mint)}@media(max-width:850px){.grid{grid-template-columns:1fr}.numbers{grid-template-columns:repeat(3,1fr);gap:12px}small{font-size:10px}main{padding:12px}.numbers div{border:none;padding:0}.row{gap:6px}}
+
+@media(min-width:950px) and (max-height:950px){main{padding:8px 3vw}header{padding-bottom:6px}.numbers{margin:9px 0}.grid{margin:8px 0}.title{padding:6px 14px}footer{margin-top:8px;padding:6px 0}.screen{max-width:min(82.66vh,max(360px,calc(133.33vh - 400px)))}}
+ 
+body{background:radial-gradient(ellipse at 32% 0,#142630,transparent 60%),#080e14;font-family:system-ui,sans-serif}
+header strong{display:flex;align-items:center;gap:0;font-weight:700}
+header svg{margin-right:10px}.status{font-weight:600}
+.numbers{background:#101c26;border:1px solid #263743;border-radius:12px;padding:10px 0}
+.numbers div:first-child{padding-left:2vw}
+.title{background:#101c26}.title b{font-weight:550}
+button,select{font-size:13px;padding:8px 11px}
+button:hover,select:hover{border-color:#68e6c6}
+.point{height:13px;width:13px;box-shadow:0 0 0 1px #000,inset 0 0 0 1px #000,0 0 0 5px #0002}
+#dist{font-variant-numeric:tabular-nums;color:#68e6c6}
+.screen{isolation:isolate}.screen em{position:absolute;pointer-events:none;transform:translate(-50%,0);font:600 13px system-ui;color:white;background:#03101ede;border-radius:5px;padding:4px 8px}
+[hidden],.sample .numbers,.sample #filter,.sample #pause,.sample #rate,.clean .numbers,.clean footer,.clean .tools>*:not(#present){display:none}
+.clean .screen,.sample .screen{max-width:min(100%,max(300px,calc(133.33vh - 315px)))}
+.clean canvas,.sample canvas{max-height:none}
+@media(min-width:950px) and (max-height:950px){.numbers{padding:6px 0}.numbers b{font-size:22px}.screen{max-width:max(350px,calc(133.33vh - 425px))}}
+@media(max-width:949px){.grid{grid-template-columns:1fr}.screen{max-width:640px}canvas{max-height:none}.numbers{grid-template-columns:repeat(3,1fr)}.numbers div{padding-left:8px}#badge{font-size:12px}.meter{font-size:12px}}
+</style>
+<main><header><div class="row"><strong><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#68e6c6" stroke-width="2" stroke-linejoin="round"><path d="M2 10 16 3 30 10 16 17Z M2 16 16 23 30 16 M2 22 16 29 30 22"/></svg>Nöro<i>PL</i></strong><small>GEMSTONE O1 &nbsp; / &nbsp; LIVE 02</small></div><div id="status" class="status">Bağlantı kuruluyor…</div></header>
+<section class="numbers"><div><small>DERİNLİK FPS</small><b id="fps">—</b></div><div><small>YENİ MASKE / sn</small><b id="yolo">—</b></div><div><small>MASKELİ KARE</small><b id="percent">—</b></div><div><small>MASKE YAŞI</small><b id="age">—</b></div><div><small>ÖNİZLEME FPS</small><b id="display">—</b></div></section>
+<div class="bar"><div class="row tools"><button id="present" aria-pressed="false">Sunum</button><button id="filter" aria-pressed="false">Yalnız maskeli</button><button id="outline" aria-pressed="true">Sınırlar</button><select id="rate" aria-label="Önizleme hızı"><option value="4">4 FPS</option><option selected value="10">10 FPS</option><option value="20">20 FPS</option><option value="30">30 FPS</option></select><button id="pause">Dondur</button><select id="palette" aria-label="Derinlik renkleri"><option>Sıcak – soğuk</option><option>Okyanus</option><option>Gri tonlar</option></select><button id="fs">Tam ekran</button></div><span id="badge">Kamera bekleniyor</span></div>
+<div class="grid"><section class="pane"><div class="title"><b>RGB kamera</b><span id="rgbtag">640 × 480</span></div><div class="screen"><canvas width="640" height="480" id="rgb"></canvas><i class="point"></i></div></section><section class="pane"><div class="title"><b>Derinlik tahmini</b><span id="depthtag">Full224 + YOLO11n</span></div><div class="screen"><canvas width="640" height="480" id="depth"></canvas><i class="point"></i><em hidden id="probe"></em></div></section></div>
+<div class="bar"><div class="row"><b id="dist">— m</b><span id="pos" class="sub">Merkez · 5 × 5 medyan</span><button id="center">Merkezle</button></div><div class="meter">Yakın · 0,3 m <div class="scale"></div> 5 m · Uzak</div></div>
+<footer><span>Ölçüm noktasını değiştirmek için görüntüye tıkla. Değerler model tahminidir.</span><a style="color:#6edcca" href="https://github.com/MSDG25/challenge-01/tree/main/takimlar/msg-noropl" target="_blank" rel="noreferrer">Kaynak kod · AGPL-3.0</a><span id="info">USB · 640 × 480</span></footer></main>
+<script>
+const $=id=>document.getElementById(id),set=(id,v)=>$(id).textContent=v,ctx=id=>$(id).getContext('2d'),rgb=ctx('rgb'),dep=ctx('depth'),img=dep.createImageData(640,480),N=640*480;
+let frame=null,paused=false,only=false,edges=true,x=320,y=240,gen=0,seen=[],last=-1;
+const stops=[[300,159,0,31],[1000,241,18,27],[1500,255,62,16],[2000,255,142,32],[2500,255,224,138],[3000,161,211,255],[3500,46,128,235],[4200,21,61,165],[5000,9,16,73]],lut=new Uint8ClampedArray(5001*4);
+lut[3]=255;
+const maps=[stops,[[300,255,244,161],[1300,81,229,181],[2500,20,153,172],[3800,38,72,146],[5000,13,12,52]],[[300,255,255,255],[5000,16,16,16]]]
+function color(){
+ const colors=maps[$('palette').selectedIndex]
+ document.querySelector('.scale').style.background='linear-gradient(90deg,'+colors.map(([d,r,g,b])=>'rgb('+[r,g,b].join(',')+') '+(d-300)/47+'%').join(',')+')'
+ for(let i=1,j=0;i<=5000;i++){
+  while(j<colors.length-2&&colors[j+1][0]<i)j++
+  const a=colors[j],b=colors[j+1],t=Math.max(0,(i-a[0])/(b[0]-a[0]))
+  for(let k=0;k<3;k++)lut[i*4+k]=a[k+1]*(1-t)+b[k+1]*t
+  lut[i*4+3]=255
+ }
+ draw()
+}
+$('palette').onchange=color
+$('present').onclick=()=>{$('present').setAttribute('aria-pressed',document.body.classList.toggle('clean'));set('present',document.body.classList.contains('clean')?'Kontroller':'Sunum')}
+const pix=new Uint32Array(img.data.buffer),pal=new Uint32Array(lut.buffer);
+function point(){document.querySelectorAll('.point').forEach(e=>{e.style.left=(x+.5)/6.4+'%';e.style.top=(y+.5)/4.8+'%'})
+if(!frame)return;let v=[];for(let j=Math.max(0,y-2);j<=Math.min(y+2,479);j++)for(let i=Math.max(0,x-2);i<=Math.min(639,x+2);i++){let z=frame.z[j*640+i];if(z)v.push(z)}
+v.sort((a,b)=>a-b);set('dist',v.length?(v[v.length>>1]/1000).toFixed(2).replace('.',',')+' m':'— m');set('pos',x+' × '+y+' · 5 × 5 medyan')
+ const t=$('probe');t.hidden=false;t.textContent=$('dist').textContent;t.style.left=Math.max(15,Math.min(85,x/6.4))+'%';t.style.top='calc('+y/4.8+'% + '+(y<100?13:-38)+'px)'}
+function draw(){if(!frame)return;let {pic,z,l,m}=frame;rgb.drawImage(pic,0,0);for(let i=0;i<N;i++)pix[i]=pal[Math.min(5000,z[i])];dep.putImageData(img,0,0)
+if(l&&edges){rgb.fillStyle='#55ffe1';for(let i=0;i<N;i++){if((i%640&&l[i]!=l[i-1])||(i>=640&&l[i]!=l[i-640]))rgb.fillRect(i%640,i/640|0,2,2)}}
+set('rgbtag',l&&edges?'Turkuaz · maske sınırı':'640 × 480');set('depthtag',sample?'Temsili mesafeler':l?'Global + maske':'Global');point()}
+function setStatus(t,ok=false){set('status',t);$('status').className=ok?'status ok':'status'}
+function clearView(){$('probe').hidden=true;frame?.pic.close();frame=null;rgb.clearRect(0,0,640,480);dep.clearRect(0,0,640,480);for(let i of ['fps','yolo','age','percent','display','dist','badge','info','depthtag','rgbtag'])set(i,'—');seen=[];last=-1}
+async function fetchFrame(){const start=performance.now(),id=gen;
+try{let r=await fetch(only?'masked':'latest',{cache:'no-store',signal:AbortSignal.timeout(3500)});if(id!=gen)return
+if(r.status===204){clearView();setStatus(only?'Maskeli kare bekleniyor':'Kamera bekleniyor');return}
+if(!r.ok)throw Error();let buf=await r.arrayBuffer(),n=new DataView(buf).getUint32(0,true),m=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,n))),p=4+n,z=new Uint16Array(buf.slice(p,p+N*2)),l=m.reason==='used'?new Uint8Array(buf,p+N*2,N):null;
+let pic=await createImageBitmap(new Blob([buf.slice(-m.jpeg)],{type:'image/jpeg'}));if(id!=gen){pic.close();return}
+frame?.pic.close();frame={m,z,l,pic};draw();let now=performance.now();if(m.seq!==last)seen.push(now);last=m.seq;seen=seen.filter(v=>now-v<2000)
+let fmt=v=>v==null?'—':v.toFixed(1).replace('.',',')
+set('fps',fmt(m.fps));set('yolo',fmt(m.yolo));set('percent',m.percent==null?'—':'%'+fmt(m.percent));set('age',m.age==null?'—':m.age+' ms');set('display',seen.length>1?fmt((seen.length-1)*1000/(now-seen[0])):'—')
+set('badge',({used:'Maske uygulandı',motion:'Hareket · maske atlandı',stale:'Eski maske · atlandı',empty:'Nesne bulunamadı',wait:'YOLO bekleniyor'})[m.reason]);$('badge').className=l?'ok':'sub';set('info','Kare '+m.seq+' · Kartta kare yaşı '+m.ageView+' ms')
+setStatus(m.ageView>350?'Son kare bekliyor':'● Canlı',m.ageView<=350)
+}catch(e){if(id===gen){clearView();setStatus('Bağlantı kesildi · yeniden deneniyor');await new Promise(r=>setTimeout(r,800))}}
+finally{setTimeout(loop,Math.max(5,1000/Number($('rate').value)-(performance.now()-start)))}}
+function loop(){if(paused||document.hidden)setTimeout(loop,150);else fetchFrame()}
+for(let c of [$('rgb'),$('depth')])c.onclick=e=>{let b=c.getBoundingClientRect();x=Math.min(639,Math.floor((e.clientX-b.left)*640/b.width));y=Math.min(479,Math.floor((e.clientY-b.top)*480/b.height));point()}
+$('center').onclick=()=>{x=320;y=240;point()}
+$('filter').onclick=()=>{only=!only;$('filter').setAttribute('aria-pressed',only);gen++;clearView();if(paused)$('pause').click()}
+$('outline').onclick=()=>{edges=!edges;$('outline').setAttribute('aria-pressed',edges);draw()}
+$('pause').onclick=()=>{paused=!paused;gen++;set('pause',paused?'Devam':'Dondur');setStatus(paused?'Önizleme donduruldu':'Bağlanıyor…')}
+$('fs').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
+const sample=location.protocol==='file:'||!/^\/[a-f0-9]{32}\/$/.test(location.pathname)&&location.pathname!='/demo/'
+color()
+if(sample)illustrate()
+else loop()
+function illustrate(){
+ document.body.classList.add('sample')
+ setStatus('Örnek sahne · Simülasyon')
+ set('badge','Canlı kamera kapalı')
+ set('info','640 × 480 · Sentetik veri')
+ document.querySelector('footer span').textContent='Bir noktaya tıkla. Bu çizimdeki mesafeler örnek değerlerdir.'
+ document.querySelectorAll('.title b')[0].textContent='Çalışma odası'
+ document.querySelectorAll('.title b')[1].textContent='Derinlik haritası'
+ const pic=document.createElement('canvas');pic.width=640;pic.height=480
+ const c=pic.getContext('2d'),z=new Uint16Array(N),l=new Uint8Array(N)
+ function shape(d,k,fill,x,y,w,h,r=0){
+  c.fillStyle=fill;c.beginPath()
+  if(r<0)c.ellipse(x+w/2,y+h/2,w/2,h/2,0,0,Math.PI*2)
+  else c.roundRect(x,y,w,h,r)
+  c.fill()
+  for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)if(!r||c.isPointInPath(i+.5,j+.5)){z[j*640+i]=d;l[j*640+i]=k}
+ }
+ function fade(a,b,y,h){let g=c.createLinearGradient(0,y,0,y+h);g.addColorStop(0,a);g.addColorStop(1,b);return g}
+ shape(4450,0,fade('#efeadf','#b8afa0',0,350),0,0,640,350)
+ for(let y=350;y<480;y++)shape(4200-20*(y-350),0,'#9c7759',0,y,640,1)
+ shape(5000,0,'#fff9ec',26,24,188,260)
+ shape(5000,0,fade('#96c8dd','#fcf2d2',34,240),36,34,168,240)
+ shape(5000,0,'#fff9ec',115,34,10,240)
+ shape(5000,0,'#fff9ec',36,136,168,10)
+ shape(4220,0,'#624435',468,34,125,153)
+ shape(4210,0,'#f4dec2',475,41,111,139)
+ shape(4200,0,'#dc693f',495,61,70,70,-1)
+ shape(4200,0,'#285350',486,120,89,47,22)
+ for(let x of [119,533])shape(2300,1,'#392f2e',x,308,18,107)
+ shape(2720,2,'#333f4a',298,219,24,78)
+ shape(2700,2,'#263845',257,287,106,8,4)
+ shape(2590,2,'#192631',192,113,245,152,10)
+ shape(2580,2,fade('#1e415a','#448e90',124,128),203,124,223,129,3)
+ for(let i=0;i<7;i++)shape(2580,2,'#a9ecda',225,148+i*11,40+(i*47)%130,3)
+ for(let x of [90,122,155])shape(2600,3,'#315f46',x,169+Math.abs(122-x),38,82,-1)
+ shape(2460,3,'#bd5637',103,238,74,58,13)
+ shape(2120,1,fade('#deac72','#986345',296,30),91,296,489,30,4)
+ shape(1950,4,'#fff6d6',456,254,40,50,8)
+ shape(1930,4,'#643b23',459,254,34,7,-1)
+ for(let x of [327,484])shape(1410,5,'#232f39',x,388,17,88,6)
+ shape(1380,5,'#203442',307,377,210,40,16)
+ shape(1250,5,fade('#db7642','#913626',279,115),320,279,186,115,31)
+ frame={pic,z,l};draw()
+}
+
+</script></html>
