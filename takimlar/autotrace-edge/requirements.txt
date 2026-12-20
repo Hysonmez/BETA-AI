@@ -1,0 +1,3 @@
+# Ek Python paketleri, sürümleriyle (paket==sürüm). numpy, onnxruntime (TIDL) ve opencv referans ortamda
+# (t3-gem-o1-edgeai) hazır geldiği varsayılmıştır. Kartta `python3 -c "import cv2, numpy, onnxruntime"`
+# hata verirse eksik paket buraya sürümüyle eklenmelidir.

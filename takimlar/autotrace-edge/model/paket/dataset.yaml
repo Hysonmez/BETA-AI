@@ -1,0 +1,31 @@
+info:
+  description: VisDrone2019-DET person subset (pedestrian+people), tiled
+categories:
+- id: 1
+  name: person
+  supercategory: person
+color_map:
+- - 0
+  - 0
+  - 0
+- - 0
+  - 0
+  - 255
+- - 0
+  - 255
+  - 0
+- - 0
+  - 255
+  - 255
+- - 255
+  - 0
+  - 0
+- - 255
+  - 0
+  - 255
+- - 255
+  - 255
+  - 0
+- - 255
+  - 255
+  - 255
