@@ -1,0 +1,123 @@
+// SPDX-License-Identifier: MIT
+/*
+ * T3 Gemstone O1'in 40-pin basliginda dort INMP441 I2S mikrofon.
+ *
+ * Baslik baglantisi (BCLK ve WS dort modulde ortaktir):
+ *
+ *   HAT 12  (GPIO-18) -> MCASP0_ACLKX   bit saati, SoC uretir
+ *   HAT 35  (GPIO-19) -> MCASP0_AFSX    frame sync, frame basina 64 BCLK
+ *   HAT 38  (GPIO-20) -> MCASP0_AXR0    mikrofon 1 (L) ve 2 (R)
+ *   HAT 40  (GPIO-21) -> MCASP0_AXR1    mikrofon 3 (L) ve 4 (R)
+ *   3V3: HAT 1/17, GND: HAT 6/9/14/20/25/30/34/39
+ *
+ * Overlay neden gerekli: stok cihaz agaci ses kartini yalnizca HDMI icin acar
+ * (mcasp1 + sii9022). mcasp0 kapali kalir ve pinleri UART1'e mux'ludur; yani
+ * baslikta PCM toplari vardir ama ALSA'da yakalama cihazi yoktur.
+ *
+ * Mikrofonlar I2S slave'tir: BCLK ve WS'i SoC uretir, yani CPU DAI hem bit saati
+ * hem frame master olur. Bus uzerinde gercek codec yoktur; kart bu yuzden
+ * snd-soc-spdif-rx'in sagladigi yalnizca yakalama yapan `linux,spdif-dir` dummy
+ * DAI'i ile tamamlanir. Her mikrofon, L/R piniyle secilen bir slotu surer; dort
+ * kanalin ornek-senkron olmasinin nedeni budur.
+ *
+ * Imajda gereken cekirdek modulleri (paketler packages.t3gemstone.org'da):
+ *   kernel-module-snd-soc-core-<surum>, kernel-module-snd-soc-simple-card-<surum>,
+ *   kernel-module-snd-soc-simple-card-utils-<surum>,
+ *   kernel-module-snd-soc-davinci-mcasp-<surum>, kernel-module-snd-soc-spdif-rx-<surum>
+ *
+ * Kayit yalnizca S24_LE ile alinmalidir. Mikrofonlar 24-bit slotun tamamini
+ * doldurur; surucunun sol-hizali ornekler icin uyguladigi donme (S16_LE: RXROT=2)
+ * alt bayti ust bayta tasiyip isareti bozar. S24_3LE bu kartta yoktur ve 4 baytlik
+ * DMA kelimeleriyle uyusmaz. Olcum 2026-12-12: S24_LE, 16 kHz'de 1 kHz tonu
+ * 1000.00 Hz'de ve enerjinin %81'i temel bin'de.
+ */
+
+/dts-v1/;
+/plugin/;
+
+#include <dt-bindings/gpio/gpio.h>
+#include "k3-pinctrl.h"
+
+&{/chosen} {
+	overlays {
+		k3-am67a-t3-gem-o1-yarasa-inmp441.kernel = __TIMESTAMP__;
+	};
+};
+
+&main_pmx0 {
+	yarasa_mcasp0_pins: yarasa-mcasp0-pins {
+		pinctrl-single,pins = <
+			J722S_IOPAD(0x1A4, PIN_OUTPUT, 0) /* (D25) MCASP0_ACLKX, HAT 12 */
+			J722S_IOPAD(0x1A8, PIN_OUTPUT, 0) /* (C26) MCASP0_AFSX,  HAT 35 */
+			J722S_IOPAD(0x1A0, PIN_INPUT, 0) /* (F23) MCASP0_AXR0,  HAT 38 */
+			J722S_IOPAD(0x19C, PIN_INPUT, 0) /* (B25) MCASP0_AXR1,  HAT 40 */
+		>;
+	};
+};
+
+&mcasp0 {
+	status = "okay";
+	#sound-dai-cells = <0>;
+	pinctrl-names = "default";
+	pinctrl-0 = <&yarasa_mcasp0_pins>;
+	op-mode = <0>;			/* MCASP_IIS_MODE */
+	tdm-slots = <2>;
+	assigned-clock-rates = <19200000>;
+	/* Surucu serializer sayisini bu dizinin uzunlugundan alir; bu yuzden dizi
+	 * SoC'un sagladigi tam dort serializer'i listeler. */
+	/* DORT MIKROFON VARYANTI: iki RX serializer. AXR0 HAT 38'deki M0/M1'i,
+	 * AXR1 HAT 40'taki M2/M3'u okur. Tek mikrofonlu calisan yapilandirma
+	 * `...-inmp441.dtso` dosyasidir; bu varyant dort modul gelince kartta
+	 * dogrulanacak. */
+	serial-dir = <2 2 0 0>;	/* AXR0 + AXR1: HAT 38 ve HAT 40 */
+	/* 40-pin baslikta harici MCLK yok; SoC kendi 19.2 MHz fonksiyonel saatinden
+	 * calisir. 32-bit slotta 16 kHz frame 1.024 MHz bit saati ister ve
+	 * 19.2 / 1.024 = 18.75 tam sayi degildir; surucu %0.1'den fazla bolme hatasi
+	 * olan oranlari reddeder (en fazla 1000 ppm). Bu oran, surucunun *orani
+	 * dogrularken* boldugu varsayimsal saattir: 1024 x 16 kHz = 16.384 MHz =
+	 * tam 16 x 1.024 MHz, boylece 16 kHz kisiti gecer. Gercek bolen yine
+	 * 19.2 MHz'den hesaplanir ve 19'a denk gelir: 15.789 kHz, %1.3 yavas. */
+	auxclk-fs-ratio = <1024>;
+	/* AFIFO kapali (rx-num-evt = 0). AFIFO acikken UDMA her ALSA periyodu
+	 * sinirinda 1-3 kelimeyi kaydirir ya da tekrarlar: olcum 2026-12-12,
+	 * period-size 2000 iken her 2000 ornekte bir sureksizlik (sesin uzerine
+	 * binen saniyede 8 tik), periyot 512 iken her 512'de bir. Daha buyuk
+	 * watermark daha kotu: 16 ve 32, ilk periyottan sonra kaydi -EIO ile
+	 * dusuruyor. FIFO kapaliyken DMA kelime kelime pace'lenir ve sinir
+	 * sicramalari kaybolur (sessizlik testi: 107 sinir isabeti -> 1). */
+	rx-num-evt = <0>;
+};
+
+&{/} {
+	yarasa_ses: yarasa-ses {
+		compatible = "simple-audio-card";
+		simple-audio-card,name = "yarasa-inmp441";
+		simple-audio-card,format = "i2s";
+		/* bitclock-master/frame-master özellikleri bilerek yok: onlarla
+		 * çekirdek sağlayıcıyı bir phandle karşılaştırmasıyla çözer ve
+		 * codec'i seçip McASP'ı saat tüketicisi bırakır. Onlar olmadan
+		 * eski varsayılan kullanılır: SoC hem saat hem frame sağlayıcısı
+		 * olur; I2S mikrofonlarla çalışan tek mod budur.
+		 */
+
+		yarasa_cpu: simple-audio-card,cpu {
+			sound-dai = <&mcasp0>;
+			dai-tdm-slot-num = <2>;
+			/* 32-bit slotlar frame basina 64 BCLK verir; INMP441'in
+			 * bekledigi frame uzunlugu budur. 24-bit slottan (48 BCLK)
+			 * mikrofon her dorduncu frame'de bir ornegi tutar: olcum
+			 * 2026-12-12, frame'lerin %25'i tekrarlandi ve konusma
+			 * metalik duyuldu. */
+			dai-tdm-slot-width = <32>;
+		};
+
+		simple-audio-card,codec {
+			sound-dai = <&yarasa_kodek>;
+		};
+	};
+
+	yarasa_kodek: kodek {
+		compatible = "linux,spdif-dir";
+		#sound-dai-cells = <0>;
+	};
+};

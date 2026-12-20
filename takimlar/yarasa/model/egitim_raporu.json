@@ -1,0 +1,206 @@
+{
+  "mimari": "cnn",
+  "parametre": 241124,
+  "siniflar": [
+    "arka-plan",
+    "drone",
+    "helikopter",
+    "ucak"
+  ],
+  "epoch_sayisi": 27,
+  "en_iyi_dogrulama_makro_f1": 0.8354,
+  "dogrulama_makro_f1": 0.8354,
+  "dogrulama_dogruluk": 0.8893,
+  "karisiklik": [
+    [
+      2108,
+      131,
+      34,
+      152
+    ],
+    [
+      7,
+      715,
+      0,
+      2
+    ],
+    [
+      5,
+      0,
+      138,
+      17
+    ],
+    [
+      36,
+      9,
+      10,
+      275
+    ]
+  ],
+  "egitim_penceresi": 20248,
+  "dogrulama_penceresi": 3639,
+  "gecmis": [
+    {
+      "epoch": 1,
+      "kayip": 0.9149206948581773,
+      "dogrulama_makro_f1": 0.6379,
+      "dogrulama_dogruluk": 0.7582
+    },
+    {
+      "epoch": 2,
+      "kayip": 0.8067984700155842,
+      "dogrulama_makro_f1": 0.6035,
+      "dogrulama_dogruluk": 0.8381
+    },
+    {
+      "epoch": 3,
+      "kayip": 0.779979383083541,
+      "dogrulama_makro_f1": 0.689,
+      "dogrulama_dogruluk": 0.7508
+    },
+    {
+      "epoch": 4,
+      "kayip": 0.7558402559918314,
+      "dogrulama_makro_f1": 0.5908,
+      "dogrulama_dogruluk": 0.7378
+    },
+    {
+      "epoch": 5,
+      "kayip": 0.7191139995604341,
+      "dogrulama_makro_f1": 0.5276,
+      "dogrulama_dogruluk": 0.5611
+    },
+    {
+      "epoch": 6,
+      "kayip": 0.7185290618076573,
+      "dogrulama_makro_f1": 0.7076,
+      "dogrulama_dogruluk": 0.8087
+    },
+    {
+      "epoch": 7,
+      "kayip": 0.6981677968762977,
+      "dogrulama_makro_f1": 0.6998,
+      "dogrulama_dogruluk": 0.6966
+    },
+    {
+      "epoch": 8,
+      "kayip": 0.7147122985381281,
+      "dogrulama_makro_f1": 0.6325,
+      "dogrulama_dogruluk": 0.7546
+    },
+    {
+      "epoch": 9,
+      "kayip": 0.7093995974403933,
+      "dogrulama_makro_f1": 0.721,
+      "dogrulama_dogruluk": 0.7939
+    },
+    {
+      "epoch": 10,
+      "kayip": 0.6813555364785859,
+      "dogrulama_makro_f1": 0.7185,
+      "dogrulama_dogruluk": 0.8175
+    },
+    {
+      "epoch": 11,
+      "kayip": 0.6625890137531314,
+      "dogrulama_makro_f1": 0.6901,
+      "dogrulama_dogruluk": 0.7417
+    },
+    {
+      "epoch": 12,
+      "kayip": 0.6621268999901556,
+      "dogrulama_makro_f1": 0.6758,
+      "dogrulama_dogruluk": 0.7384
+    },
+    {
+      "epoch": 13,
+      "kayip": 0.6362386131088802,
+      "dogrulama_makro_f1": 0.7733,
+      "dogrulama_dogruluk": 0.8392
+    },
+    {
+      "epoch": 14,
+      "kayip": 0.6452395618079633,
+      "dogrulama_makro_f1": 0.7675,
+      "dogrulama_dogruluk": 0.8343
+    },
+    {
+      "epoch": 15,
+      "kayip": 0.646343615982006,
+      "dogrulama_makro_f1": 0.8354,
+      "dogrulama_dogruluk": 0.8893
+    },
+    {
+      "epoch": 16,
+      "kayip": 0.6106869746742867,
+      "dogrulama_makro_f1": 0.7573,
+      "dogrulama_dogruluk": 0.8046
+    },
+    {
+      "epoch": 17,
+      "kayip": 0.6063671161397461,
+      "dogrulama_makro_f1": 0.7326,
+      "dogrulama_dogruluk": 0.8137
+    },
+    {
+      "epoch": 18,
+      "kayip": 0.6350477369511753,
+      "dogrulama_makro_f1": 0.6899,
+      "dogrulama_dogruluk": 0.7925
+    },
+    {
+      "epoch": 19,
+      "kayip": 0.607229858059885,
+      "dogrulama_makro_f1": 0.7192,
+      "dogrulama_dogruluk": 0.7771
+    },
+    {
+      "epoch": 20,
+      "kayip": 0.5988238059169735,
+      "dogrulama_makro_f1": 0.8009,
+      "dogrulama_dogruluk": 0.8546
+    },
+    {
+      "epoch": 21,
+      "kayip": 0.5971393705309261,
+      "dogrulama_makro_f1": 0.6661,
+      "dogrulama_dogruluk": 0.676
+    },
+    {
+      "epoch": 22,
+      "kayip": 0.5629736863780238,
+      "dogrulama_makro_f1": 0.6724,
+      "dogrulama_dogruluk": 0.765
+    },
+    {
+      "epoch": 23,
+      "kayip": 0.5566878736325283,
+      "dogrulama_makro_f1": 0.617,
+      "dogrulama_dogruluk": 0.7216
+    },
+    {
+      "epoch": 24,
+      "kayip": 0.595944217039351,
+      "dogrulama_makro_f1": 0.782,
+      "dogrulama_dogruluk": 0.8489
+    },
+    {
+      "epoch": 25,
+      "kayip": 0.5829322582316088,
+      "dogrulama_makro_f1": 0.8241,
+      "dogrulama_dogruluk": 0.8783
+    },
+    {
+      "epoch": 26,
+      "kayip": 0.5732906571446271,
+      "dogrulama_makro_f1": 0.8081,
+      "dogrulama_dogruluk": 0.8618
+    },
+    {
+      "epoch": 27,
+      "kayip": 0.5406149287484748,
+      "dogrulama_makro_f1": 0.7092,
+      "dogrulama_dogruluk": 0.7714
+    }
+  ]
+}
