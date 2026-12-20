@@ -1,0 +1,6 @@
+*.sh text eol=lf
+model/*.onnx binary
+model/metadata.json text eol=lf
+configs/preprocessing.json text eol=lf
+test-seti/**/*.csv text eol=lf
+test-seti/siniflar.txt text eol=lf

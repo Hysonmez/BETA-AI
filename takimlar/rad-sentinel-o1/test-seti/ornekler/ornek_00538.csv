@@ -1,0 +1,7 @@
+sequence,timestamp,temperature_c,humidity_pct,pressure_hpa,device_status,source_status,sensor_id,data_origin
+260,2026-01-11T00:04:19+00:00,19.22,35.91,1012.37,ok,online,env-sim-01,synthetic
+261,2026-01-11T00:04:20+00:00,19.35,36.04,1012.41,ok,online,env-sim-01,synthetic
+262,2026-01-11T00:04:21+00:00,19.25,36.05,1012.44,ok,online,env-sim-01,synthetic
+263,2026-01-11T00:04:22+00:00,19.34,36.15,1012.47,ok,online,env-sim-01,synthetic
+263,2026-01-11T00:04:22+00:00,19.34,36.15,1012.47,ok,online,env-sim-01,synthetic
+264,2026-01-11T00:04:23+00:00,19.33,35.98,1012.44,ok,online,env-sim-01,synthetic

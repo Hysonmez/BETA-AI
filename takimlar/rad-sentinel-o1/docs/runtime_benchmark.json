@@ -1,0 +1,77 @@
+{
+  "status": "ok",
+  "model_version": "1.0.0",
+  "sha256": "9c8bbb53280873aef5fedd8d5fa88dd637e349f76f14a228cf1791e1fa6a8f9e",
+  "preprocessing_version": "1.0.0",
+  "execution_provider": "CPUExecutionProvider",
+  "class_labels": [
+    "valid_record",
+    "missing_record",
+    "duplicate_record",
+    "invalid_format",
+    "timestamp_inconsistent"
+  ],
+  "input_shape": [
+    1,
+    66
+  ],
+  "output_shape": [
+    1,
+    5
+  ],
+  "dtype": "float32",
+  "environment": {
+    "platform": "Windows",
+    "release": "10",
+    "machine": "AMD64",
+    "python": "3.10.19",
+    "onnxruntime": "1.20.1",
+    "numpy": "1.26.4",
+    "intra_op_threads": 1,
+    "inter_op_threads": 1
+  },
+  "data_origin": "synthetic",
+  "source_id": "synthetic:seed=42",
+  "seed": 42,
+  "interval_seconds": 1.0,
+  "window_size": 6,
+  "stride": 1,
+  "warmup_calls_excluded": 50,
+  "records_processed": 10000,
+  "windows_created": 9995,
+  "successful_inferences": 9995,
+  "failed_operations": 0,
+  "inference_latency_ms": {
+    "mean": 0.05365254627313657,
+    "median": 0.0507,
+    "p95": 0.0656,
+    "p99": 0.1028119999999999
+  },
+  "preprocessing_latency_ms": {
+    "mean": 0.09148261130565284,
+    "median": 0.0876,
+    "p95": 0.1014,
+    "p99": 0.1574
+  },
+  "end_to_end_latency_ms": {
+    "mean": 0.17426352176088042,
+    "median": 0.1658,
+    "p95": 0.2022199999999997,
+    "p99": 0.29740599999999995
+  },
+  "total_seconds": 1.9492787,
+  "windows_per_second": 5127.537688684537,
+  "scope": {
+    "inference": "predict_prepared, tensör denetimleri ve sınıf seçimi dahil",
+    "end_to_end": "Son gözlemin alınmasından sonuç alanlarının hesaplanmasına kadar",
+    "total": "Sentetik üretim, pencereler, tahminler ve sürelerin toplanması",
+    "excluded": [
+      "model yükleme",
+      "ısınma",
+      "dosya okuma",
+      "bekleme",
+      "çıktı",
+      "özet"
+    ]
+  }
+}

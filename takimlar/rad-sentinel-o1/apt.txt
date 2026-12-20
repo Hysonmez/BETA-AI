@@ -1,0 +1,2 @@
+# Referans kart imajına ek bir sistem paketi henüz gerekmiyor.
+# Gerekirse her satıra paket=sürüm yazılır.

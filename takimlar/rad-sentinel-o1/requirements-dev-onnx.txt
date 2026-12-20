@@ -1,0 +1,4 @@
+# PC dışa aktarımı, CPU karşılaştırması ve testler. Kartta kullanılmaz.
+-r requirements-dev-mlp.txt
+-r requirements.txt
+onnx

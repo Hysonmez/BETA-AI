@@ -1,0 +1,33 @@
+# Yerel belgeler ve Cursor kuralları
+*.[mM][dD]
+*.[mM][dD][cC]
+# Yarışmanın zorunlu takım belgesi, yalnızca bu dizinin kökünde.
+!/README.md
+
+# Bilgisayara özgü sanal ortamlar ve test önbellekleri
+/.venv/
+/.venv-*/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Yerel çevre simülatörünün kayıtları
+/simulation-output/
+/.dashboard-*/
+
+# Yeniden üretilebilir eğitim, doğrulama ve özgün simülasyon kayıtları
+/data/quality/
+
+# PC araştırma modelleri, yarışma modelinden ayrı tutulur.
+/data/baselines/
+
+# Eğitilmiş MLP ve bu koşunun yerel yapılandırması.
+/data/checkpoints/
+
+# Jüri çalıştırmasının geçici çıktıları. Paylaşılabilir deney özeti docs/ altındadır.
+sonuc.json
+predictions.csv
+evaluation_details.json
+.jury-*/

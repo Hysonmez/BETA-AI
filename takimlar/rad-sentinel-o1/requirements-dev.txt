@@ -1,0 +1,2 @@
+# Altyapı testleri standart kütüphane ile de çalışır.
+pytest==8.4.2

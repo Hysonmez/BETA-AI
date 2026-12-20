@@ -1,0 +1,200 @@
+{
+  "generated_at": "2026-12-20T11:53:32+03:00",
+  "data_origin": "synthetic",
+  "split": "validation",
+  "sessions": 4,
+  "windows": 200,
+  "test_evaluated": false,
+  "physical_validation": false,
+  "tidl_evaluated": false,
+  "model_sha256": "9c8bbb53280873aef5fedd8d5fa88dd637e349f76f14a228cf1791e1fa6a8f9e",
+  "model_size_bytes": 13415,
+  "checkpoint_sha256": "def3f8b93d321325b6b0b1d1244b9cfcc45537ca1b9a92da2d640a675ade0456",
+  "checkpoint_epoch": 39,
+  "preprocessing_version": "1.0.0",
+  "class_order": [
+    "valid_record",
+    "missing_record",
+    "duplicate_record",
+    "invalid_format",
+    "timestamp_inconsistent"
+  ],
+  "parity": {
+    "atol": 1e-05,
+    "rtol": 1e-05,
+    "logits_compared": 1000,
+    "max_absolute_error": 7.62939453125e-06,
+    "mean_absolute_error": 1.231799367815256e-06,
+    "prediction_agreement": 1.0,
+    "disagreements": 0,
+    "within_tolerance": true
+  },
+  "environment": {
+    "device": "PC CPU",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 151 Stepping 2, GenuineIntel",
+    "python": "3.10.19",
+    "torch": "2.6.0+cpu",
+    "numpy": "1.26.4",
+    "onnx": "1.16.1",
+    "onnxruntime": "1.20.1",
+    "execution_providers": [
+      "CPUExecutionProvider"
+    ],
+    "threads": 1
+  },
+  "pytorch": {
+    "metrics": {
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "macro_precision": 1.0,
+      "macro_recall": 1.0,
+      "per_class_f1": {
+        "valid_record": 1.0,
+        "missing_record": 1.0,
+        "duplicate_record": 1.0,
+        "invalid_format": 1.0,
+        "timestamp_inconsistent": 1.0
+      },
+      "confusion_matrix": [
+        [
+          40,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          40,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          40,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          40,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          40
+        ]
+      ],
+      "support": {
+        "valid_record": 40,
+        "missing_record": 40,
+        "duplicate_record": 40,
+        "invalid_format": 40,
+        "timestamp_inconsistent": 40
+      }
+    },
+    "model_only": {
+      "batch_size": 1,
+      "warmup_calls": 10,
+      "repeats": 3,
+      "timed_calls": 600,
+      "mean_us": 23.545333333333335,
+      "median_us": 21.4,
+      "p95_us": 27.704999999999995
+    },
+    "end_to_end": {
+      "batch_size": 1,
+      "warmup_calls": 10,
+      "repeats": 3,
+      "timed_calls": 600,
+      "mean_us": 108.66183333333333,
+      "median_us": 101.5,
+      "p95_us": 149.57499999999993
+    }
+  },
+  "onnxruntime": {
+    "metrics": {
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "macro_precision": 1.0,
+      "macro_recall": 1.0,
+      "per_class_f1": {
+        "valid_record": 1.0,
+        "missing_record": 1.0,
+        "duplicate_record": 1.0,
+        "invalid_format": 1.0,
+        "timestamp_inconsistent": 1.0
+      },
+      "confusion_matrix": [
+        [
+          40,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          40,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          40,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          40,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          40
+        ]
+      ],
+      "support": {
+        "valid_record": 40,
+        "missing_record": 40,
+        "duplicate_record": 40,
+        "invalid_format": 40,
+        "timestamp_inconsistent": 40
+      }
+    },
+    "model_only": {
+      "batch_size": 1,
+      "warmup_calls": 10,
+      "repeats": 3,
+      "timed_calls": 600,
+      "mean_us": 9.1455,
+      "median_us": 8.1,
+      "p95_us": 9.0
+    },
+    "end_to_end": {
+      "batch_size": 1,
+      "warmup_calls": 10,
+      "repeats": 3,
+      "timed_calls": 600,
+      "mean_us": 57.0915,
+      "median_us": 54.2,
+      "p95_us": 66.71
+    }
+  }
+}
