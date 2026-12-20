@@ -1,0 +1,4 @@
+# Referans T3 Gemstone OS Minimal (Ubuntu 22.04) + t3-gem-o1-edgeai ortamında
+# Python 3.10, numpy ve onnxruntime (TIDLExecutionProvider) hazır gelmektedir.
+# Kart üzerindeki tüm çalışma zamanı modülleri saf NumPy + Python stdlib ile yazılmıştır;
+# ek Python paketi kurulumu gerekmemektedir.

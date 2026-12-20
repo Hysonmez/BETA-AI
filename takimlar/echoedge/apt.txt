@@ -1,0 +1,2 @@
+# Referans T3 Gemstone OS Minimal + t3-gem-o1-edgeai ortamında ALSA ve GStreamer hazır gelmektedir.
+# Ek sistem paketi gerekmemektedir.

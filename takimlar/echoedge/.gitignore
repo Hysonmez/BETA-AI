@@ -1,0 +1,5 @@
+kayitlar/
+cikti/
+__pycache__/
+*.pyc
+.pytest_cache/
