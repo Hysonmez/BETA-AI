@@ -1,0 +1,155 @@
+{
+  "surum": "2.1",
+  "olusturma": "2026-12-18 18:08:40",
+  "simulate": false,
+  "kosul": "ucak",
+  "kosul_baslik": "A - Uçak modu (Wi-Fi ve Bluetooth KAPALI)",
+  "kosul_listesi": [
+    "Telefon UÇAK MODUNDA; Wi-Fi ve Bluetooth KAPALI",
+    "Arka plan uygulamaları kapalı, bildirim ve senkronizasyon yok (Rahatsız Etme açık)",
+    "Telefon ve RTL-SDR anteni sabit yerde; tüm kayıtlar boyunca oynatılmayacak",
+    "RTL-SDR takılı; SDR#, AirSpy gibi başka programlar KAPALI",
+    "Tüm kayıtlar bu oturumda arka arkaya alınacak (ara verilmeyecek)"
+  ],
+  "cihaz": "SM-J730F",
+  "mod": "tekli",
+  "aralik": "389M:390M:2k",
+  "ayar": {
+    "rtl_power_yolu": "rtl_power",
+    "cihaz_no": 0,
+    "ppm": 22,
+    "gain": "40",
+    "kirp": 20,
+    "pencere": "rectangle",
+    "ek_arg": "",
+    "kesif_lo": 300.0,
+    "kesif_hi": 450.0,
+    "kesif_adim_khz": 300.0,
+    "tekrar": 3,
+    "karistir": true,
+    "dogrula_adim_khz": 2.0,
+    "dogrula_tekrar": 5,
+    "dogrula_dinlen": 10,
+    "geri_sayim": 5,
+    "dinlen": 20,
+    "sure_modu": "otomatik",
+    "elle_integ": 15,
+    "elle_sure": 90,
+    "kat_integ": 1.9,
+    "kat_sure": 8.6,
+    "kesif_min_sure": 60,
+    "dar_kat_sure": 11.0,
+    "dar_min_sure": 15,
+    "kesif_min_tarama": 4,
+    "kesif_ornek_min": 2,
+    "dar_min_tarama": 10,
+    "dar_ornek_min": 1,
+    "max_deneme": 3,
+    "ardisik_hata_dur": 2,
+    "gorevler": [
+      {
+        "ad": "ortam",
+        "baslik": "Ortam (telefon yok)",
+        "yonerge": "Telefonu tamamen KAPAT (ya da odadan çıkar). GameStone açık kalsın. Hiçbir şey yapma.",
+        "acik": "",
+        "kapali": "",
+        "kesif": true
+      },
+      {
+        "ad": "bosta",
+        "baslik": "Boşta",
+        "yonerge": "Telefon açık, ana ekranda, ekran AÇIK. Elleme.",
+        "acik": "",
+        "kapali": "",
+        "kesif": true
+      },
+      {
+        "ad": "ekran_kapali",
+        "baslik": "Ekran kapalı",
+        "yonerge": "Güç tuşuyla ekranı kapat. Telefona dokunma.",
+        "acik": "Güç tuşuyla ekranı kapat.",
+        "kapali": "Ekranı aç, ana ekranda bırak.",
+        "kesif": true
+      },
+      {
+        "ad": "kamera_arka",
+        "baslik": "Arka kamera açık",
+        "yonerge": "Kamera uygulamasını aç, ARKA kamera vizörü açık kalsın. Çekim yapma.",
+        "acik": "Kamera uygulamasını aç, arka vizör çalışsın.",
+        "kapali": "Kamera uygulamasını kapat, ana ekrana dön.",
+        "kesif": true
+      },
+      {
+        "ad": "cpu",
+        "baslik": "CPU yükü",
+        "yonerge": "Ağır bir oyunu / benchmark uygulamasını başlat ve çalışır bırak.",
+        "acik": "Benchmark / ağır oyunu başlat.",
+        "kapali": "Benchmark'ı kapat, ana ekrana dön.",
+        "kesif": true
+      },
+      {
+        "ad": "video_ekran",
+        "baslik": "Ekran açık + video (kamera yok)",
+        "yonerge": "Galeriden bir video oynat, ekran AÇIK kalsın. Kamera uygulaması KAPALI. Telefona dokunma.",
+        "acik": "Galeriden bir video oynat (kamera uygulaması kapalı).",
+        "kapali": "Videoyu durdur, ana ekrana dön.",
+        "kesif": false
+      }
+    ],
+    "kosullar": [
+      {
+        "ad": "ucak",
+        "baslik": "A - Uçak modu (Wi-Fi ve Bluetooth KAPALI)",
+        "liste": [
+          "Telefon UÇAK MODUNDA; Wi-Fi ve Bluetooth KAPALI",
+          "Arka plan uygulamaları kapalı, bildirim ve senkronizasyon yok (Rahatsız Etme açık)",
+          "Telefon ve RTL-SDR anteni sabit yerde; tüm kayıtlar boyunca oynatılmayacak",
+          "RTL-SDR takılı; SDR#, AirSpy gibi başka programlar KAPALI",
+          "Tüm kayıtlar bu oturumda arka arkaya alınacak (ara verilmeyecek)"
+        ]
+      },
+      {
+        "ad": "wifi",
+        "baslik": "B - Uçak modu + Wi-Fi AÇIK ve bağlı",
+        "liste": [
+          "Telefon UÇAK MODUNDA ama Wi-Fi AÇIK ve bir ağa bağlı; Bluetooth KAPALI",
+          "Arka planda indirme, video veya senkronizasyon yok (otomatik güncelleme kapalı)",
+          "Telefon ve RTL-SDR anteni sabit yerde; tüm kayıtlar boyunca oynatılmayacak",
+          "RTL-SDR takılı; SDR#, AirSpy gibi başka programlar KAPALI",
+          "Tüm kayıtlar bu oturumda arka arkaya alınacak (ara verilmeyecek)"
+        ]
+      }
+    ]
+  },
+  "bilgisayar": "gemstone",
+  "python": "3.10.12",
+  "adimlar": [
+    {
+      "id": "video_ekran_t01",
+      "gorev": "video_ekran",
+      "etiket": "",
+      "tekrar": 1,
+      "dosya": "tekli/video_ekran_t01.csv",
+      "baslik": "Ekran açık + video (kamera yok)",
+      "yonerge": "Galeriden bir video oynat, ekran AÇIK kalsın. Kamera uygulaması KAPALI. Telefona dokunma.",
+      "aralik": "389M:390M:2k",
+      "integ": 10,
+      "sure": 110,
+      "dinlen": 10,
+      "min_tarama": 10,
+      "ornek_min": 1,
+      "lo_hz": 389000000.0,
+      "hi_hz": 390000000.0,
+      "deneme": 1,
+      "rtl": {
+        "rtl_power_yolu": "rtl_power",
+        "ppm": 22,
+        "gain": "40",
+        "kirp": 20,
+        "cihaz_no": 0,
+        "pencere": "rectangle",
+        "ek_arg": ""
+      }
+    }
+  ]
+}

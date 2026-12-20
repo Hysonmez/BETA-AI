@@ -1,0 +1,2 @@
+# Ek Python paketi gerekmez: numpy ve onnxruntime referans ortamda hazır gelir.
+# Eğitim betiği (training/egit.py) kart dışında scikit-learn, onnx ve numpy ister; değerlendirme için gerekmez.

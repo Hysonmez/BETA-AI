@@ -1,0 +1,2 @@
+# Değerlendirme için sistem paketi gerekmez.
+# Canlı gösterim (src/canli.py) için rtl-sdr paketi (rtl_power) gerekir; kart üzerinde ayrıca kurulur.

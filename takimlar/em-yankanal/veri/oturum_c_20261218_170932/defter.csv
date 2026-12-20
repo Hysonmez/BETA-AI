@@ -1,0 +1,17 @@
+tarih,kosul,mod,gorev,tekrar,dosya,ornek_kutu,tarama,satir,durum,deneme,not,etiket,kutu_khz,aralik
+2026-12-18 17:11:47,ucak,kesif,ortam,2,kesif/ortam_r2.csv,3072,5,335,OK,1,,,139.925,300M:450M:300k
+2026-12-18 17:14:22,ucak,kesif,ortam,3,kesif/ortam_r3.csv,3072,5,335,OK,1,,,139.925,300M:450M:300k
+2026-12-18 17:16:59,ucak,kesif,ortam,1,kesif/ortam_r1.csv,3072,5,335,OK,1,,,139.925,300M:450M:300k
+2026-12-18 17:21:15,ucak,kesif,bosta,1,kesif/bosta_r1.csv,3072,5,335,OK,1,,,139.925,300M:450M:300k
+2026-12-18 17:23:55,ucak,kesif,ekran_kapali,1,kesif/ekran_kapali_r1.csv,3072,5,335,OK,1,,,139.925,300M:450M:300k
+2026-12-18 17:26:35,ucak,kesif,bosta,2,kesif/bosta_r2.csv,3072,5,335,OK,1,,,139.925,300M:450M:300k
+2026-12-18 17:30:58,ucak,kesif,bosta,2,kesif/bosta_r2.csv,3072,5,335,OK,2,yeniden alındı,,139.925,300M:450M:300k
+2026-12-18 17:34:47,ucak,kesif,cpu,3,kesif/cpu_r3.csv,3072,5,335,OK,1,,,139.925,300M:450M:300k
+2026-12-18 17:37:30,ucak,kesif,kamera_arka,3,kesif/kamera_arka_r3.csv,3072,5,335,OK,1,,,139.925,300M:450M:300k
+2026-12-18 17:40:06,ucak,kesif,kamera_arka,1,kesif/kamera_arka_r1.csv,3072,5,335,OK,1,,,139.925,300M:450M:300k
+2026-12-18 17:42:57,ucak,kesif,cpu,1,kesif/cpu_r1.csv,3072,5,335,OK,1,,,139.925,300M:450M:300k
+2026-12-18 17:45:35,ucak,kesif,kamera_arka,2,kesif/kamera_arka_r2.csv,3072,5,335,OK,1,,,139.925,300M:450M:300k
+2026-12-18 17:48:16,ucak,kesif,ekran_kapali,2,kesif/ekran_kapali_r2.csv,3072,5,335,OK,1,,,139.925,300M:450M:300k
+2026-12-18 17:50:52,ucak,kesif,ekran_kapali,3,kesif/ekran_kapali_r3.csv,3072,5,335,OK,1,,,139.925,300M:450M:300k
+2026-12-18 17:53:31,ucak,kesif,bosta,3,kesif/bosta_r3.csv,3072,5,335,OK,1,,,139.925,300M:450M:300k
+2026-12-18 17:56:27,ucak,kesif,cpu,2,kesif/cpu_r2.csv,3072,5,335,OK,1,,,139.925,300M:450M:300k
