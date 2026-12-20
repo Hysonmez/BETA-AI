@@ -79,7 +79,7 @@ Claude (Anthropic): şartname analizi; eğitim, ince ayar, TIDL derleme, değerl
 
 - **Takım:** tasia
 - **Takım Kaptanı:** nasya12
-- **Üyeler:** [GitHub kullanıcı adları]
+- **Üyeler:** nasya12, huma63, kubragurler0611-hue, ilay06-hub
 - **Danışman:** var
 - **Lisans:** Bu repodaki çalışmalar referans repodaki lisans koşullarına tabidir; [LICENSE](LICENSE) dosyasına bakın.
 - **Üçüncü taraf model, veri seti ve kütüphaneler:** AI4Mars veri seti (NASA JPL; kullanım koşulları için veri setinin sayfasına bakınız), segmentation_models_pytorch (MIT), PyTorch (BSD-3-Clause), ONNX Runtime (MIT), OpenCV (Apache-2.0), NumPy (BSD-3-Clause)
