@@ -153,6 +153,42 @@ def isleyici_olustur(yayin):
 
 
 # ---------------------------------------------------------------- kamera
+class SonKare:
+    """Kamerayi ayri bir is parcaciginda surekli okur, yalnizca EN YENI kareyi tutar.
+    Boylece model yavas kaldiginda surucu kuyrugunda eski kareler birikmez (gecikme olmaz).
+    cv2.VideoCapture ile ayni read()/release() arayuzunu sunar."""
+
+    def __init__(self, kamera):
+        self.kamera = kamera
+        self.kosul = threading.Condition()
+        self.ok, self.kare = False, None
+        self.sayac = 0
+        self.okunan = 0
+        self.calisiyor = True
+        threading.Thread(target=self._dongu, daemon=True).start()
+
+    def _dongu(self):
+        while self.calisiyor:
+            ok, kare = self.kamera.read()
+            with self.kosul:
+                self.ok, self.kare = ok, kare
+                self.sayac += 1
+                self.kosul.notify_all()
+            if not ok:
+                time.sleep(0.05)
+
+    def read(self):
+        with self.kosul:
+            self.kosul.wait_for(lambda: self.sayac != self.okunan, timeout=1.0)
+            self.okunan = self.sayac
+            return self.ok, self.kare
+
+    def release(self):
+        self.calisiyor = False
+        time.sleep(0.1)
+        self.kamera.release()
+
+
 def kamera_ac(kaynak, genislik, yukseklik, fps):
     hedef = int(kaynak) if kaynak.isdigit() else kaynak
     kamera = cv2.VideoCapture(hedef, cv2.CAP_V4L2)
@@ -164,8 +200,9 @@ def kamera_ac(kaynak, genislik, yukseklik, fps):
         raise SystemExit(f"Kamera açılamadı: {kaynak}")
     gw = int(kamera.get(cv2.CAP_PROP_FRAME_WIDTH))
     gy = int(kamera.get(cv2.CAP_PROP_FRAME_HEIGHT))
+    kamera.set(cv2.CAP_PROP_BUFFERSIZE, 1)
     print(f"Kamera açıldı: {kaynak} ({gw}x{gy})", flush=True)
-    return kamera
+    return SonKare(kamera)
 
 
 def main():
