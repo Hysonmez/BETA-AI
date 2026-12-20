@@ -352,7 +352,7 @@ elde edilmiştir.
 | Esra Zariç | Takım Üyesi | [Profil](https://community.t3gemstone.org/u/essra.zrc/summary) |
 | Koray Demir | Takım Üyesi | [Profil](https://community.t3gemstone.org/u/koraydemir5/summary) |
 | Sahra Nur Tuna | Takım Üyesi | [Profil](https://community.t3gemstone.org/u/sahranur_tuna/summary) |
-| Sevde | Takım Üyesi | Profil bağlantısı bekleniyor |
+| Sevde Nur Koç | Takım Üyesi | Profil bağlantısı bekleniyor |
 | Kerem Gençer | Akademik Danışman | [Profil](https://community.t3gemstone.org/u/kerem_gencer/summary) |
 
 **Yarışma Topluluk Sayfası:**
