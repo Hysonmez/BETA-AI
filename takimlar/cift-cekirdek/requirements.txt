@@ -1,0 +1,9 @@
+tensorflow==2.15.1
+tensorflow-hub==0.16.1
+tf-keras==2.15.1
+numpy==1.26.4
+scikit-learn==1.5.2
+sounddevice==0.5.6
+scipy==1.15.3
+joblib==1.6.0
+librosa==0.10.2.post1
