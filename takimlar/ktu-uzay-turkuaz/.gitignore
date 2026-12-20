@@ -1,0 +1,8 @@
+build/
+data/
+runs/
+cikti/
+model/_compile_tmp/
+cikti_*/
+model_*/
+test-seti_*/
