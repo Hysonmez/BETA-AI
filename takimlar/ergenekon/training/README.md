@@ -64,3 +64,12 @@ python oi_atif.py --eslesme yerel/eslesme.csv --kaynak secim/kaynak.csv --cikti 
 ```
 
 Plaka sezicisi: [morsetechlab/yolov11-license-plate-detection](https://huggingface.co/morsetechlab/yolov11-license-plate-detection) (`license-plate-finetune-v1s.pt`, AGPL-3.0); yüz sezicisi: [OpenCV Zoo YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet) (`face_detection_yunet_2023mar.onnx`, MIT). İkisi de yalnızca test setini hazırlarken bilgisayarda kullanıldı; repoda ve kartta yoktur. `--eslesme` tablosu (yeni ad -> Open Images kimliği) yerel izlenebilirlik içindir; aynı bilgi `kaynaklar.csv`'de de vardır.
+
+## Demo videosu
+
+Demo girdisi, takımın 20 Aralık 2026'da çektiği 49 saniyelik videodur. Plakalar ve yüzler bulanıklaştırıldıktan sonra canlı uygulama bu videoyu gerçek zaman hızında işledi; kayıt, uygulamanın kendi çıktısıdır.
+
+```bash
+python video_anonim.py girdi.mp4 demo_girdi.mp4 license-plate-finetune-v1s.pt face_detection_yunet_2023mar.onnx
+python ../src/canli.py --kaynak demo_girdi.mp4 --cpu --akis-yok --plaka-bulanik --kayit demo.mp4 --kayit-fps 5
+```

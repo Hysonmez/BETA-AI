@@ -14,9 +14,10 @@ Yol ve kavşaklardaki araç kompozisyonu (ağır vasıta oranı, hafif ticari ar
 
 ## Donanım düzeneği
 
-- **Kart:** T3 Gemstone O1 (TI AM67A; çıkarım C7x/MMA derin öğrenme hızlandırıcısında). Geliştirme ve demo, T3 Vakfı'nın uzaktan erişim kartlarında yapılmıştır.
-- **Kamera:** Uzaktan erişim kartlarına takıma özel çevre birimi bağlanamadığı için demo düzeneğinde telefon kamerasının görüntüsü MJPEG olarak SSH tüneli üzerinden karta aktarılır (T3 forumunda veri kaynağı olarak kabul edildiği belirtilmiştir). Uygulama, karta doğrudan bağlı USB/MIPI CSI kamerayı da aynı şekilde kullanır (`--kaynak 0`).
-- **Bağlantı şeması:**
+- **Kart:** T3 Gemstone O1 (TI AM67A; çıkarım C7x/MMA derin öğrenme hızlandırıcısında).
+- **Kart erişimi:** Takımın kendi kartı yoktur. Uzaktan erişim talebimize (20 Aralık 2026) teslim saatinden önce yanıt alınamadı. Bu yüzden geliştirme ve doğruluk ölçümü bilgisayarda, TI'ın TIDL PC emülasyonuyla yapıldı; demo videosu da bilgisayarda kaydedildi (bkz. "Demo videosu").
+- **Kamera:** Uygulama karta bağlı USB/MIPI CSI kamerayı (`--kaynak 0`), ağ üzerinden gelen bir görüntü akışını ya da video dosyasını kaynak olarak kullanır. Uzaktan erişim kartlarına takıma özel çevre birimi bağlanamadığı için uzaktan çalışmada telefon kamerasının görüntüsü MJPEG olarak SSH tüneliyle karta aktarılır (T3 forumunda veri kaynağı olarak kabul edildiği belirtilmiştir).
+- **Bağlantı şeması (uzaktan erişimle çalışma için planlanan):**
 
 ```
 telefon kamerası (MJPEG, yerel ağ) ──> dizüstü bilgisayar ──ssh -R 9000:<telefon>:8080──> O1 (127.0.0.1:9000)
@@ -81,17 +82,11 @@ sudo python3 olcum/calistir.py --takim ergenekon
 
 ### Kartta: `olcum/calistir.py` ile `test-seti/` üzerinde (`sonuc.json`)
 
-[Kart ölçümünden sonra doldurulacak.]
+Uzaktan kart erişimi talebimize teslim saatinden önce yanıt alınamadığı için kart üzerinde ölçüm yapılamadı. Bu yüzden FPS ve gecikme değerleri verilemiyor.
 
-| | Değer |
-|---|---|
-| mAP@0.5 | |
-| mAP@0.5:0.95 | |
-| FPS (uçtan uca: ön işleme + çıkarım + son işleme) | |
-| Gecikme ortalama / p95 (ms) | |
-| Yalnız çıkarım (C7x/MMA, ms) | |
-
-[Hızlandırıcılı (INT8, C7x/MMA) ve yalnız CPU (float32, Cortex-A53) çalışmanın karşılaştırması: `--cpu` seçeneğiyle aynı test seti; hız kazanımı ve nicemlemenin doğruluğa etkisi.]
+- **Ölçüm hazırlığı:** `degerlendir.sh`, jürinin kartta çalıştıracağı `olcum/calistir.py` için hazırdır. `sonuc.json`'a mAP@0.5'i (başarım metriği), uçtan uca FPS'i (ön işleme, çıkarım ve son işleme), ortalama ve p95 gecikmeyi ve yalnız çıkarım süresini yazar.
+- **Beklenen doğruluk:** Kartta ölçülecek mAP'in, aşağıdaki TIDL PC emülasyonu sonucuyla (mAP@0.5 %70,4) aynı ya da çok yakın olması beklenir. Emülasyon, hızlandırıcının tamsayı hesabını bilgisayarda taklit eder.
+- **Hızlandırıcı ve CPU karşılaştırması:** Bu karşılaştırma, kart erişimi sağlandığında aynı test setiyle yapılacaktır (`python3 src/degerlendir.py --cpu --sonuc cpu.json`). Nicemlemenin doğruluğa etkisi aşağıda bilgisayarda ölçülmüştür.
 
 ### Nicemlemenin doğruluğa etkisi (bilgisayarda, `test-seti/`, 260 görüntü)
 
@@ -119,7 +114,12 @@ Kayan noktalı model ONNX Runtime ile CPU'da, INT8 modeller TI'ın TIDL PC emül
 
 ## Demo videosu
 
-[YouTube bağlantısı (liste dışı). 30–90 saniyelik kesintisiz çekim: uzaktan O1 oturumunda `src/canli.py` çalışırken TIDL sağlayıcısı ve FPS ekranda; telefon kamerası gerçek trafiği (eğitim ve test setinde olmayan, o anda çekilen görüntü) karta aktarır, araçlar tiplerine göre sayılır.]
+**[VİRA Edge demo videosu (YouTube)](https://youtu.be/KQ0g27DzISk)**
+
+- **Ne gösteriyor:** `src/canli.py`, takımın 20 Aralık 2026 akşamı yol kenarında park halindeki araçları elde tutulan telefonla çektiği 49 saniyelik videoyu gerçek zaman hızında işliyor: araçları bulup takip ediyor, 7 tipe ayırıyor ve tiplerine göre sayıyor. Bu görüntüler eğitim ve test setlerinde yoktur. Kayıt, uygulamanın kendi çıktısıdır (`--kayit`); kesintisiz ve kurgusuzdur.
+- **Neden bilgisayarda:** Uzaktan kart erişimi talebimize teslim saatinden önce yanıt alınamadığı için demo, aynı kodun bilgisayarda (CPU, float32 model) çalıştırılmasıyla kaydedildi; ekranın sol üstünde "PC | CPU" yazar. Kartta aynı uygulama INT8 modeli TIDL ile C7x/MMA hızlandırıcısında çalıştırır ve ekranda "T3-GEM-O1 | TIDL (C7x/MMA)" yazar.
+- **Gizlilik:** Girdi videosundaki plakalar ve yüzler bulanıklaştırıldı (`training/video_anonim.py`). Uygulama ayrıca araç kutularının alt bölgesini bulanıklaştırdı (`--plaka-bulanik`).
+- **Komut:** `python3 src/canli.py --kaynak demo_girdi.mp4 --cpu --akis-yok --plaka-bulanik --kayit demo.mp4 --kayit-fps 5`
 
 ## Bu yarışmadaki katkı
 
@@ -130,7 +130,7 @@ Proje, takımın TEKNOFEST 2026 5G & Yapay Zekâ ile Akıllı Yol Güvenliği Ya
 - Eğitim sonrası INT8 nicemleme (TIDL PTQ) için 9 ayar derlendi; en iyi iki aday eğitim verisiyle yeniden kalibre edilip bağımsız test setinin tamamında karşılaştırılarak seçildi.
 - Eğitim veri setinin özgün bölümlemesindeki sızıntı (test bölümünün %22'si eğitim görüntülerinin yakın kopyası) tespit edildi; bunun yerine eğitim verisinden bağımsız, lisansı açık bir test seti (Open Images V7, 260 görüntü) hazırlandı, plaka ve yüzler bulanıklaştırıldı.
 - Ultralytics doğrulamasıyla aynı sonucu veren numpy mAP hesabı (`src/metrik.py`), değerlendirme betiği ve test seti hazırlama araçları yazıldı.
-- Kart üzerinde canlı araç takibi ve tip sayımı yapan, görüntüyü dışarı çıkarmadan yalnızca sayım olayı üretebilen uygulama (`src/canli.py`) geliştirildi.
+- Kartta çalışacak şekilde tasarlanan; canlı araç takibi ve tip sayımı yapan, görüntüyü dışarı çıkarmadan yalnızca sayım olayı üretebilen uygulama (`src/canli.py`) geliştirildi ve bilgisayarda denendi.
   - **Yarım görünen araçlar:** Kadrajın sol ya da sağ kenarında yarım kalan araçlar tip oylamasına ve sayıma katılmaz; araç tam göründüğü karelerde sayılır. Takımın çektiği 49 saniyelik gece videosunda (park halindeki araçlar, elde tutulan telefon) bu kural toplam sayımı 21'den 13'e, yanlış "kamyon" sayımını 10'dan 6'ya indirdi.
   - **Güven eşiği:** INT8 modelin skorları aynı videonun karelerinde float modele göre yaklaşık %30 düşük çıktı (ortanca oran 0,69). Bu yüzden kartta varsayılan güven eşiği 0,25, CPU'da 0,35'tir.
 
