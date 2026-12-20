@@ -1,0 +1,64 @@
+{
+  "parametre": 60771,
+  "dogrulama_paneli": 5,
+  "test_paneli": 6,
+  "egitim_sinif_sayilari": [
+    920,
+    64,
+    16
+  ],
+  "dogrulama": {
+    "makro_f1": 1.0,
+    "sinif_f1": {
+      "saglam": 1.0,
+      "delaminasyon": 1.0,
+      "darbe": 1.0
+    },
+    "hasar_recall": 1.0,
+    "dogruluk": 1.0,
+    "karisiklik_matrisi": [
+      [
+        212,
+        0,
+        0
+      ],
+      [
+        0,
+        20,
+        0
+      ],
+      [
+        0,
+        0,
+        16
+      ]
+    ]
+  },
+  "test_float": {
+    "makro_f1": 1.0,
+    "sinif_f1": {
+      "saglam": 1.0,
+      "delaminasyon": 1.0,
+      "darbe": 1.0
+    },
+    "hasar_recall": 1.0,
+    "dogruluk": 1.0,
+    "karisiklik_matrisi": [
+      [
+        208,
+        0,
+        0
+      ],
+      [
+        0,
+        32,
+        0
+      ],
+      [
+        0,
+        0,
+        8
+      ]
+    ]
+  }
+}

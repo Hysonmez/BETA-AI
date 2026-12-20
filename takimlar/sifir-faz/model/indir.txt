@@ -1,0 +1,2 @@
+# Model repoda tutuluyor (tapcnn.onnx ~250 KB); dış indirme gerekmez.
+# Dışarı taşınırsa: HuggingFace bağlantısı ve SHA256 buraya yazılır.

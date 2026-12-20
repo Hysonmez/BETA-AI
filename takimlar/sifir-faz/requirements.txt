@@ -1,0 +1,3 @@
+# Kart çalışma zamanı. numpy ve onnxruntime referans ortamda hazır gelir.
+# degerlendir.sh / calistir.py ek paket gerektirmez; canlı demo ve kayıt için:
+pyserial==3.5
