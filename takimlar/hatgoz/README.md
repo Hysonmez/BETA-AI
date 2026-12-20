@@ -18,6 +18,14 @@ Akıntı aracı yana sürüklediğinde boru kadrajdan çıkabilir. Bunu dalışt
 
 Wi-Fi kamerasından gelen görüntüyü T3 Gemstone O1 üzerinde işliyoruz. Aynı ağdaki bir tarayıcıdan canlı görüntüyü, hattın açısını ve merkezden sapmasını izleyebiliyoruz.
 
+| Bileşen | Ayrıntı |
+|---|---|
+| Kart | T3 Gemstone O1, TI AM67A: 4 adet Arm Cortex A53 1,4 GHz, iki derin öğrenme hızlandırıcısı (her biri C7x DSP ve MMA), TI'ye göre toplam 4 TOPS'a kadar, 4 GB LPDDR4 |
+| Kamera | Kartla aynı ağdaki Wi-Fi kamerası, HTTP üzerinden MJPEG ya da RTSP yayını. USB ile bağlanan UVC kameralar da destekleniyor (`/dev/videoN`) |
+| Bağlantı | Yerel ağ. Yayını kart üzerinde OpenCV ve FFmpeg okuyor; çıkarım karttan çıkmıyor |
+| Test ortamı | Su dolu küvet ve içine yerleştirilen metal spiral duş hortumu. Kamera hortumu görecek biçimde sabitlendi |
+| Gösterim | Aynı ağdaki bir dizüstünün tarayıcısı. Yalnızca görüntüler, hiçbir hesap yapmaz |
+
 <details>
 <summary>Görüntünün kart üzerinde nasıl işlendiğini gösteren şema</summary>
 
