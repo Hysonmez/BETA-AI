@@ -2,51 +2,36 @@
 
 ## Çift Çekirdek - Sessiz Hayatlar
 
-Test seti, tahliye alarmı algılama sisteminin
-başarımını değerlendirmek amacıyla hazırlanmıştır.
+Jüri değerlendirmesi için eğitimde kullanılmamış,
+yeniden paylaşım izni bulunan dört yeni ses kaydı
+seçilmiştir.
 
 ## Veri dağılımı
 
-| Sınıf | Kayıt sayısı | Etiket |
-| --- | ---: | ---: |
-| Alarm | 8 | 1 |
-| Normal ortam sesi | 7 | 0 |
-| Toplam | 15 | |
+- Alarm: 2 kayıt
+- Normal: 2 kayıt
+- Toplam: 4 kayıt
 
-## Veri ayrımı
+## Kaynaklar ve lisanslar
 
-Toplam 61 ses kaydından okunabilen 59 kayıt
-değerlendirmeye alınmıştır.
+| Kayıt | Kaynak sahibi | Lisans |
+| --- | --- | --- |
+| [395400 - siren.wav](https://freesound.org/s/395400/) | wolferCZ | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [342220 - Siren Test & Howling Dog](https://freesound.org/s/342220/) | kb7clx | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [256614 - speech-transformed-3](https://freesound.org/s/256614/) | esazhan | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| [249171 - Funny Speech](https://freesound.org/s/249171/) | goingnowhereeatingthings | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
 
-44 kayıt eğitim, 15 kayıt test için ayrılmıştır.
-
-Veri ayrımında random_state=42 ve sınıf dengeli
-ayırma yöntemi kullanılmıştır.
-
-Test grubu, önceki eğitimde kullanılan ayırma
-yöntemiyle yeniden oluşturulmuştur.
+Ses kayıtları özgün lisansları kapsamında,
+değiştirilmeden paylaşılmıştır.
 
 ## Değerlendirme
 
+Önceki bilgisayar testinde 15 kayıt kullanılmıştır.
+Jüriye sunulan dört yeni kayıt bu testten ayrıdır.
+
 Başarım metriği F1 skorudur.
+Yeni test setinin Gemstone üzerindeki başarım
+ölçümü henüz gerçekleştirilmemiştir.
 
-Bilgisayar ortamındaki ön değerlendirmede
-15 kaydın tamamı doğru sınıflandırılmıştır.
-
-Gemstone üzerinde bağımsız test seti F1 ölçümü
-henüz gerçekleştirilmemiştir.
-
-## Veri kaynakları ve lisans
-
-Ses kayıtlarının kaynak ve kullanım koşulları
-kontrol edilmektedir.
-
-Yalnızca yeniden paylaşım izni bulunan kayıtlar
-açık kaynak depoya eklenecektir.
-
-## Teknik özellikler
-
-- Örnekleme hızı: 16000 Hz
-- Kanal: Mono
-- Sınıflandırma: Alarm ve normal ortam sesi
-- Başarım metriği: F1 skoru
+Test setinin küçük olması değerlendirmenin
+genellenebilirliğini sınırlamaktadır.
