@@ -85,3 +85,7 @@ Daniel Filipe Campos, INESC TEC (2020), [ROAM@CRAS](https://doi.org/10.25747/66g
 
 - Kristopher Krasnosky, Christopher Roman ve David Casagrande. [Pontoon of Science, Beach Pond · Seaward Science](https://seaward.science/data/pos/) ve [IJRR makalesi](https://doi.org/10.1177/02783649211044749). IMU ve Norbit sonar kayıtlarından hareket kararları ve yerel geometrik sapma karşılaştırmaları üretildi. Ham kayıtlar ve yeniden örneklenmiş sensör dizileri dağıtılmıyor. [Dönüşüm ve sınırlamalar](docs/final21/quality/README.md).
 - jclboeng. [Sualtı görüntü, IMU ve sonar arşivi](https://huggingface.co/datasets/jclboeng/underwater-img-imu-sonar-datasets/tree/96385ed27da0eb6802a0538cf47de1da04e755d8). [Apache License 2.0](docs/DMIAN-APACHE.txt) kapsamında, dörder satırdan ortalama ve göreli saatle altı eksene dönüştürülen [GX-MTI verisi](data/sea_final/KAYNAK.md). Su üstü seyri olarak tanımlanmadı.
+
+## Öneri denetimi için ek CANOE kesitleri
+
+UTIAS Autonomous Space Robotics Lab, [CANOE](https://registry.opendata.aws/canoe/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Ağustos 2025’e ait dört seyrin [on aralığından](data/onay/sources.json) jiroskop ölçümlerini aldık. Radyanları dereceye çevirdik, onar örneği ortalayıp RMS hedeflerini ve göreli zamanları hesapladık. [Pencereler](data/onay/) ve [iki sürekli kesit](data/akis/) aynı kaynaktan türetildi. Mutlak saat, konum ve görüntü kullanılmadı. Bu türevlerde aynı veri lisansı geçerlidir. Kaynak kurumun onayı ima edilmez.

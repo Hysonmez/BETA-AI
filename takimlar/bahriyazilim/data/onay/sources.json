@@ -1,0 +1,122 @@
+[
+  {
+    "key": "20-16-07",
+    "name": "20-16-07-61000000",
+    "url": "https://canoe-data.s3.amazonaws.com/canoe-2025-08-20-16-07/imu/imu.csv",
+    "start": 61000000,
+    "end_exclusive": 64000000,
+    "sha256": "c9e448d44c1df2c041d63b7904f5adefa0c808848ecd4585a5dc8a95e30f180a",
+    "rows": 21490,
+    "n": 43,
+    "excluded": 0,
+    "median_dt": 0.010000000000005116
+  },
+  {
+    "key": "21-11-31",
+    "name": "21-11-31-61000000",
+    "url": "https://canoe-data.s3.amazonaws.com/canoe-2025-08-21-11-31/imu/imu.csv",
+    "start": 61000000,
+    "end_exclusive": 64000000,
+    "sha256": "dc7569aa68c0ce0b83b8f35f9c6a745f694556b6b22331399f5cbe20301703e9",
+    "rows": 21553,
+    "n": 43,
+    "excluded": 0,
+    "median_dt": 0.010000000000005116
+  },
+  {
+    "key": "20-18-07",
+    "name": "20-18-07-84000000",
+    "url": "https://canoe-data.s3.amazonaws.com/canoe-2025-08-20-18-07/imu/imu.csv",
+    "start": 84000000,
+    "end_exclusive": 89000000,
+    "sha256": "1fbf71ff792c3744aed6f40602c1f0e26f2762ef34a8437d2486385eae5ee809",
+    "rows": 35687,
+    "n": 71,
+    "excluded": 0,
+    "median_dt": 0.010000000000005116
+  },
+  {
+    "key": "20-18-07",
+    "name": "20-18-07-106000000",
+    "url": "https://canoe-data.s3.amazonaws.com/canoe-2025-08-20-18-07/imu/imu.csv",
+    "start": 106000000,
+    "end_exclusive": 109000000,
+    "sha256": "50a7b29229c07c82ffad5d3487d37e61b9a6d8a92c8cef5b3c6e9ff024580f98",
+    "rows": 21381,
+    "n": 43,
+    "excluded": 0,
+    "median_dt": 0.010000000000005116
+  },
+  {
+    "key": "20-18-07",
+    "name": "20-18-07-140500000",
+    "url": "https://canoe-data.s3.amazonaws.com/canoe-2025-08-20-18-07/imu/imu.csv",
+    "start": 140500000,
+    "end_exclusive": 141500000,
+    "sha256": "12e55a518b23a8cd1a6dc4c6c7d5d9028f15ecca6d03e9a8414746f60b881d82",
+    "rows": 7173,
+    "n": 14,
+    "excluded": 0,
+    "median_dt": 0.010000000000001563
+  },
+  {
+    "key": "20-18-07",
+    "name": "20-18-07-160500000",
+    "url": "https://canoe-data.s3.amazonaws.com/canoe-2025-08-20-18-07/imu/imu.csv",
+    "start": 160500000,
+    "end_exclusive": 161500000,
+    "sha256": "cba8ff0ea31839b429b53fe648024c6ab3a4854e770ce6517677d24a67db4344",
+    "rows": 7176,
+    "n": 14,
+    "excluded": 0,
+    "median_dt": 0.010000000000001563
+  },
+  {
+    "key": "21-14-08",
+    "name": "21-14-08-84000000",
+    "url": "https://canoe-data.s3.amazonaws.com/canoe-2025-08-21-14-08/imu/imu.csv",
+    "start": 84000000,
+    "end_exclusive": 89000000,
+    "sha256": "429038cc1f9a2580e3b1a2ca2bede839672ff609e1e3e777640a4705e0a384fd",
+    "rows": 35671,
+    "n": 71,
+    "excluded": 0,
+    "median_dt": 0.010000000000005116
+  },
+  {
+    "key": "21-14-08",
+    "name": "21-14-08-106000000",
+    "url": "https://canoe-data.s3.amazonaws.com/canoe-2025-08-21-14-08/imu/imu.csv",
+    "start": 106000000,
+    "end_exclusive": 109000000,
+    "sha256": "9edab37068a0f049e67073a6e0fb3bfb6fafbbb33e09ffd06839cf45abaf29a6",
+    "rows": 21569,
+    "n": 43,
+    "excluded": 0,
+    "median_dt": 0.010000000000005116
+  },
+  {
+    "key": "21-14-08",
+    "name": "21-14-08-140500000",
+    "url": "https://canoe-data.s3.amazonaws.com/canoe-2025-08-21-14-08/imu/imu.csv",
+    "start": 140500000,
+    "end_exclusive": 141500000,
+    "sha256": "0fa94bba56593bd9cf6511ef3779a140a7aca8380a40ea953f06a673d1e20d47",
+    "rows": 7173,
+    "n": 14,
+    "excluded": 0,
+    "median_dt": 0.010000000000001563
+  },
+  {
+    "key": "21-14-08",
+    "name": "21-14-08-160500000",
+    "url": "https://canoe-data.s3.amazonaws.com/canoe-2025-08-21-14-08/imu/imu.csv",
+    "start": 160500000,
+    "end_exclusive": 161500000,
+    "sha256": "dc155b55ad19b70472b9c6bb64e5606d815e0d3fc784a1610034d6db1aceeeb8",
+    "rows": 7192,
+    "n": 14,
+    "excluded": 0,
+    "median_dt": 0.010000000000001563
+  }
+]
