@@ -8,7 +8,7 @@ Düşük aydınlatma koşulları, kamera tabanlı görüntü işleme sistemlerin
 
 ## Donanım düzeneği
 
-- **Kart:** T3 Gemstone O1, AM67A işlemci ve yerleşik TIDL derin öğrenme hızlandırıcısı
+- **Kart:** T3 Gemstone O1
 - **Kamera:** Raspberry Pi High Quality Camera, IMX477 sensör
 - **Lens:** 6 mm IR CCTV lens
 - **Bağlantı:** Kamera karta MIPI CSI şerit kablo ile doğrudan bağlıdır. USB Type-C bağlantısı yalnızca güç ve geliştirme erişimi için kullanılmaktadır; çıkarım süreci internet bağlantısı olmadan doğrudan kart üzerinde çalışır.
@@ -38,7 +38,7 @@ sudo python3 olcum/calistir.py --takim itu-cezeri
 ## Model
 
 - **Mimari:** Zero-DCE++ yaklaşımından yararlanılarak PyTorch ile sıfırdan geliştirilmiş `ZeroDCEPlusPlus` ağı. 7 katmanlı derinlemesine ayrılabilir evrişim blokları, 32 kanal ve 2 ölçek faktörü içerir. Model giriş boyutu `512×384` RGB, çalışma çözünürlüğü `640×480`.
-- **Model biçimi:** ONNX (`hib.onnx`, 48 KB) ve INT8 TIDL derleme çıktıları (`artifacts/`, 1,5 MB).
+- **Model biçimi:** ONNX (`hib.onnx`) ve INT8 TIDL derleme çıktıları (`artifacts/`).
 - **Model dosyaları:** `model/hib.onnx` ve `model/artifacts/`.
 - **Görev türü:** Düşük ışık görüntü iyileştirme.
 - **Başarım metriği ve gerekçesi:** Birincil metrik PSNR, ek metrik SSIM olarak belirlenmiştir. PSNR iyileştirilmiş görüntünün aydınlık referansa göre piksel düzeyindeki yakınlığını ve gürültü oranını ölçerken, SSIM kenar ve yapısal detayların korunma düzeyini doğrular.
