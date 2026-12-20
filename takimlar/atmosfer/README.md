@@ -115,7 +115,7 @@ Video başına başarı AUC'si:
 
 ## Demo videosu
 
-YouTube: @@VIDEO_BAGLANTISI@@
+YouTube: https://youtu.be/gMuXlGPtd1g
 
 Videoda kart üzerinde `src/canli.py --gercek-zamanli` çalışır: hedefin kutusu, modülün durumu (doğrulandı / kurtarıldı), hedef küçükken köşede onu büyüten pencere ve üst şeritte dedektörün C7x/TIDL'de çalıştığı ile FPS görünür. Oynatılan videolar test setindendir (`uav_000019`, `uav_000348`, `uav_000016`): eğitimde hiç kullanılmamış, sabit kuralla seçilmiş UAV-Anti-UAV Test videoları; sırayla ve tekrar etmeden oynatılır. Videolar kamera gibi kendi hızında akar; kart yetişemediği kareleri atlar ve her zaman en güncel kareyi işler. İşlem kartta canlı yapılır, sonuç tarayıcıya yayınlanır.
 
