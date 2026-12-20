@@ -1,0 +1,7 @@
+# Eğitim bilgisayarı için (kartta kullanılmaz). Önce PyTorch:
+#   pip install torch==2.14.1 torchvision==0.29.1 --index-url https://download.pytorch.org/whl/cu126
+numpy==2.5.4
+opencv-python==5.1.0.95
+onnx==1.23.2
+onnxruntime==1.32.0
+huggingface_hub==2.7.0

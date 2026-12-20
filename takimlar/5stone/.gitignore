@@ -1,0 +1,10 @@
+# Asla commit edilmeyecekler
+**/veri/
+**/ortam/
+**/.venv/
+**/cikti*/
+*.pt
+*.pth
+*.log
+*.mp4
+__pycache__/
