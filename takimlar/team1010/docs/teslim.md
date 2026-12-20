@@ -8,12 +8,11 @@ ve uyarılar aynı ekranda okunabilsin. Demo zaten açıksa yeniden başlatmayı
 Boş terminalde, karttaki proje kökünden **yalnız bir komut** seçin:
 
 - Klasik görünüm: `python3 -B takimlar/team1010/demo.py --canli`
-- Aday panel: `python3 -B takimlar/team1010/demo.py --canli --panel`
+- Renkli panel: `python3 -B takimlar/team1010/demo.py --canli --panel`
 
-Panelin gerçek O1 provası henüz yapılmadı. Paneli kullanmadan önce UTF-8
-karakterleri, renkleri ve satırların sığıp sığmadığını kontrol edin.
-120 × 30 terminal, uzun uyarılara daha fazla yer bırakır. Gerektiğinde
-`NO_COLOR=1` ile renkleri kapatabilirsiniz. Yer yetmezse o kare kısa metne
+Paneli kullanmadan önce UTF-8 karakterlerini, renkleri ve satırların
+sığıp sığmadığını kontrol edin. 120 × 30 terminal, uzun uyarılara daha
+fazla yer bırakır. `NO_COLOR=1` renkleri kapatır. Yer yetmezse o kare kısa metne
 döner. Kaynak, uyarılar ve hatalar okunamıyorsa çekime başlamayın.
 
 Kayıttan önce 60 ardışık gerçek okuma biriksin. `CANLI`, `O1`, `HDC2010`,
@@ -73,6 +72,21 @@ basarak sonuç ekranını kapatın.
 yok.” deyip kaydı durdurun. Bu, başarısız bir provadır. Eksik değerleri
 doldurmayın ve farklı çekimleri birleştirmeyin.
 
+## Panel provası
+
+Katılımcı, O1 web terminalinde (146 sütun × 30 satır) hazırlık, kontrollü
+gizleme ve sonuç ekranlarını kontrol etti. **Bu tek pencere yalnızca arayüz
+provasıdır.** [İlk 10 pencerenin sonuçlarına](o1-sonuclar.md) eklenmedi.
+Çekimde o anki değerleri okuyun.
+
+Gizlemeden önceki son bağıl nem ölçümü %22,4274 idi. Modelin +30 saniye
+tahmini gizleme ve sonuç ekranlarında aynı kaldı: **%22,3359**. Doğrusal
+trend tahmini %22,9573, gerçek ölçüm %23,0347 idi.
+Mutlak hata modelde 0,6988, son ölçümde
+0,6073 ve **doğrusal trendde 0,0774** yüzde puanıydı. Bu pencerede trend
+en yakın tahmini verdi. `Eğitim aralığı dışında` uyarısı görünüyordu.
+Gerçek ölçüm, modelin deneysel aralığının üstünde kaldı.
+
 ## Jürinin sorabileceği üç soru
 
 1. **Hangi yöntem daha iyi?** SHT35'in ayrılmış iki gününde en düşük MAE
@@ -94,7 +108,9 @@ doldurmayın ve farklı çekimleri birleştirmeyin.
       bildirdi. Katılım bireysel, danışman yok.
 - [x] `62b952e` ile gerçek O1'de 1 Hz prova ve resmî betikle çevrimdışı
       CPU tekrarı yapıldı. Edge AI ortamı eksikti. Tam referans imaj
-      eşdeğerliği doğrulanmadı. Kod veya model değişirse yeniden ölçün.
+      eşdeğerliği doğrulanmadı. Sonuçları ölçümün yapıldığı sürümle belirtin.
+- [x] `a980137` sürümündeki isteğe bağlı [renkli panel](#panel-provası)
+      gerçek O1'de katılımcı tarafından onaylandı.
 - [ ] Konu değişikliğinin resmî kabulünü teyit edin. Henüz doğrulanmadı.
 - [ ] [Uzak O1 gösterimini](https://community.t3gemstone.org/t/1110/2)
       kesintisiz, kurgusuz ve tek çekimde kaydedin. Nihai video henüz yok.

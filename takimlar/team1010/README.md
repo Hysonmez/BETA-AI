@@ -1,13 +1,27 @@
 # Kayıp Pencere
 
-Sensör okunamadığında o anki bağıl nem bilinmez.
-Kayıp Pencere, T3 Gemstone O1 üzerinde internete bağlanmadan nem tahmini üretir.
-Gerçek bir okuma kaybında kart en fazla 30 saniye boyunca tahmin gösterir.
+**Nem sensöründen veri gelmediğinde son ölçümü korumak yeterli mi?**
+Kayıp Pencere, T3 Gemstone O1 üzerinde son 60 saniyenin sıcaklık ve nem
+ölçümlerinden çevrimdışı tahmin üretir. Kesintide en fazla 30 saniye
+**TAHMİN** gösterir. Kesinti sürerse **BİLİNMİYOR** yazar.
+
+- **[SHT35 testi](#sonuçlar):** Eğitimden ayrılan 1.920 pencerede modelin
+  30. saniyedeki ortalama mutlak hatası doğrusal trende göre **%55,71 daha düşüktü**.
+- **[O1 işlemcisinde tekrar](docs/o1-sonuclar.md#hazır-verinin-o1de-tekrarı):**
+  Aynı testten seçilen 480 örnekte **14.400 tahminin tamamı** bilgisayardaki
+  tahminlerle bire bir eşleşti.
+- **[İlk canlı HDC2010 provası](docs/o1-sonuclar.md#kontrollü-maskeleme):**
+  Eğitim aralığı dışındaki 10 pencerede en düşük ortalama mutlak hatayı
+  **son ölçümü koruyan yöntem** verdi. Model her seferinde nemi ölçülenden
+  yüksek tahmin etti.
+
+[Çalıştırma](#kurulum-ve-çalıştırma) · [Model](#model) · [Sonuçlar](#sonuçlar) · [Demo videosu](#demo-videosu)
 
 ## Problem ve kullanım senaryosu
 
-Model son 60 saniyenin sıcaklık ve bağıl nem ölçümlerini kullanır.
-Gelecek 30 saniyenin her biri için ayrı bir nem tahmini üretir.
+Kart, gelecek 30 saniyenin her biri için ayrı bir bağıl nem tahmini üretir.
+Hesaplama sensörün bağlı olduğu kartta yapılır. Böylece tahmin için
+ölçümleri başka bir bilgisayara göndermek gerekmez.
 
 - **Gerçek okuma kaybı (`kart.py --izle`):** İlk eksik okumadan önce
   60 kesintisiz ölçüm varsa kart bir kez hesap yapar ve değerleri **TAHMİN**
@@ -68,7 +82,7 @@ canlı çalışmayı durdurun. Gösterim için aşağıdaki komutlardan **birini
 python3 -B takimlar/team1010/demo.py --canli
 ```
 
-**Aday panel** (yerelde sınandı, gerçek O1 provası bekliyor):
+**Renkli panel** ([O1 web terminalindeki arayüz provası, 146 × 30](docs/teslim.md#panel-provası)):
 
 ```bash
 python3 -B takimlar/team1010/demo.py --canli --panel
@@ -98,13 +112,17 @@ Gerçek okuma kaybını izlemek için ayrı komut:
 
 ## Model
 
-- **Görev ve mimari:** Çok ufuklu regresyon. `HistGradientBoostingRegressor`
-  ile +1…30 s için ayrı ayrı `RH(t+h) − RH(t)` öğrenilir. Her ufukta 96
-  ağaç, aynı 60 sıcaklık/nem çiftinden çıkarılan 20 özellik ve mutlak hata
-  kaybı kullanılır. Tahmine son nem eklenir. Hazır model kullanılmadı.
-- **Dosya ve işlemci:** [nem.json](model/nem.json) ağaçları, eğitim sınırlarını
-  ve deneysel aralıkları içerir. Özellikler ve tüm çıkarım O1 CPU üzerinde
-  saf Python ile hesaplanır. Hızlandırıcıya derleme yapılmadı; TIDL kullanılmadı.
+- **Görev ve mimari:** Çok ufuklu regresyon. Gelecek 30 saniyenin her biri
+  için ayrı bir `HistGradientBoostingRegressor` eğittik. Her modelde 96,
+  **30 modelde toplam 2.880 karar ağacı** var. Modeller aynı 60 ölçüm
+  çiftinden çıkarılan [20 özelliği](src/tahmin.py) kullanır: 10 sıcaklık,
+  10 bağıl nem özelliği. Her model mutlak hata kaybıyla `RH(t+h) − RH(t)`
+  farkını öğrenir. Tahmin edilen farkı son ölçüme ekleriz.
+  Bir saniyenin tahmini sonraki modele girdi olmaz. Hazır model kullanılmadı.
+- **Dosya ve işlemci:** [nem.json](model/nem.json) (2.120.958 bayt, yaklaşık
+  2,02 MiB) ağaçları, eğitim sınırlarını ve deneysel aralıkları içerir.
+  Özellikler ve tüm çıkarım O1 CPU üzerinde saf Python ile hesaplanır.
+  Hızlandırıcıya derleme yapılmadı; TIDL kullanılmadı.
 - **Ölçüt:** +30 s ortalama mutlak hata (MAE), bağıl nem yüzde puanı.
   Beklenen boşluğun sonundaki sapmayı doğrudan sensör biriminde gösterir.
   Düşük değer daha iyidir. P95, ilgili ölçütün 95. yüzdeliğidir.
@@ -123,9 +141,10 @@ Gerçek okuma kaybını izlemek için ayrı komut:
 
 ## Sonuçlar
 
-Her yöntem için son girdiden **30 saniye sonraki** tahmin, o andaki gerçek
-ölçümle karşılaştırıldı. Tabloda ortalama mutlak hata (+30 s MAE) bağıl nem
-yüzde puanı olarak verilmiştir. **Düşük değer daha iyidir.**
+Her pencerede son girdiden **30 saniye sonraki** sensör okumasıyla tahmin
+arasındaki mutlak farkı aldık. Tablo bu farkların ortalamasını (+30 s MAE)
+bağıl nem yüzde puanı olarak gösterir. **Düşük değer daha iyidir.**
+Sensörün kendi doğruluğu bu karşılaştırmanın kapsamı dışındadır.
 
 | Deney | Pencere sayısı | Model | Son ölçüm | Doğrusal trend |
 |:---|---:|---:|---:|---:|
@@ -134,12 +153,32 @@ yüzde puanı olarak verilmiştir. **Düşük değer daha iyidir.**
 | HDC2010, ilk canlı kontrollü prova | 10 | 0,4275 | 0,3183 | 0,3310 |
 
 **Son ölçüm** yöntemi nemin değişmeyeceğini varsayar. **Doğrusal trend**
-son 30 nem ölçümüne bir doğru uydurup bu doğruyu 30 saniye ileri uzatır.
+son 30 nem ölçümüne bir doğru uydurur ve doğruyu hedef saniyeye uzatır.
+SHT35 testinde ayrıca **son 10 nem ölçümünün ortalamasını** kullandık.
 
-- **SHT35:** Modelin trende göre **%55,71** hata düşüşü yalnızca
-  [eğitimden ayrılan son iki tam günün testinde](docs/test.json) ölçüldü.
-  Modelin mutlak hata P95'i 0,7788 puandı. Değişimin yüksek olduğu
-  [207 pencerede](docs/denetim.md) bu değer 2,4182 puana çıktı.
+### SHT35 testinde 1–30 saniye
+
+Her hedef saniye için aynı 1.920 penceredeki mutlak hataların ortalamasını
+aldık. **Model, 30 hedefin her birinde üç basit yöntemden de daha düşük
+ortalama mutlak hata verdi.** Tek tek pencerelerde sıralama değişti.
+Örneğin [480 örneklik alt kümede](docs/denetim.md) 30. saniyedeki ölçüme
+359 kez model, 121 kez trend daha yakındı.
+
+![SHT35 testinde dört yöntemin 1–30 saniye arası ortalama mutlak hatası. Modelin 30. saniyedeki hatası 0,2232 yüzde puanı.](docs/tahmin-hatasi.png)
+
+Grafiğin kaynağı: [1–2 Ocak 2020 test sonuçları](docs/test.json),
+`ufuklar[].mae` alanı. Dördüncü saniyede son ölçüm ve trend çizgileri
+üst üste görünür. Kayıtlı değerlere göre basit yöntemler arasında ilk
+dört saniyede son ölçüm, sonraki 26 saniyede trend öndedir.
+
++30 saniyede modelin MAE'si trende göre **%55,71**, son ölçüme göre
+**%62,74** daha düşüktü. Bu oranları yalnızca ayrılmış iki test günü için
+yuvarlanmamış değerlerle hesapladık: `(referans MAE − model MAE) / referans MAE × 100`.
+Modelin mutlak hata P95'i 0,7788 puandı. Değişimin yüksek olduğu
+[207 pencerede](docs/denetim.md) bu değer 2,4182 puana çıktı.
+
+### O1 üzerinde tekrar ve canlı prova
+
 - **O1 CPU:** İlk satırdaki 1.920 pencerenin her dördüncüsü
   [önceden belirlenen kurala göre](test-seti/README.md) seçildi. Bu 480 örnek
   aynı testin alt kümesidir. Takımın [resmî betikle yaptığı çevrimdışı
@@ -147,11 +186,11 @@ son 30 nem ölçümüne bir doğru uydurup bu doğruyu 30 saniye ileri uzatır.
   yerel tekrarla bire bir eşleşti. Bu eşleşme, aynı girdilerle çıkarımın
   tekrarlanabildiğini gösterir. Resmî jüri sonucu henüz yok.
 - **HDC2010:** [İlk canlı provada](docs/o1-sonuclar.md#kontrollü-maskeleme)
-  900/900 okuma ve 10 geçerli pencere kaydedildi. En düşük ortalama hata
-  **son ölçümdeydi**.
-  Model her pencerede yüksek tahmin verdi. On pencerenin tamamı eğitim
-  aralığı dışındaydı. [Bu tek prova](docs/o1-sonuclar.md#ölçüm-sınırları)
-  farkın nedenini belirlemeye yetmez.
+  **900/900 okuma** alındı. On pencerenin tamamında hem eğitim aralığı
+  hem de HDC2010'un tipik doğruluk bölgesi uyarısı görüldü. Trend 6 kez
+  ölçüme en yakın yöntemdi. On pencerenin ortalamasında en düşük hata
+  **son ölçümdeydi**. [Bu koşullarda](docs/o1-sonuclar.md#ölçüm-sınırları)
+  modelin üstünlüğü gösterilemedi.
 
 **Gecikme (yalnızca 480 hazır örnek):** O1 CPU'da pencere başına 30 tahminin
 birlikte hesaplanması ortalama **22,497 ms** sürdü. P95 **26,183 ms** idi.
@@ -166,19 +205,22 @@ Nihai demo videosu henüz yok. [Tek çekim metni ve teslim kontrolü](docs/tesli
 ## Bu yarışmadaki katkı
 
 Proje bu yarışma için geliştirilmiştir. Çalışma; nem tahmin modelini,
-kartta saf Python çıkarımını, kontrollü maskelemeyi, kayıp izlemeyi
-ve aynı geçmişe dayanan iki basit yöntemle karşılaştırmayı kapsar.
+kartta saf Python çıkarımını, kayıp izlemeyi ve kontrollü gizleme panelini
+kapsar. Modeli SHT35 testinde üç basit yöntemle, canlı provada son ölçüm
+ve doğrusal trendle karşılaştırdık.
 
 ## Kullanılan yapay zekâ araçları
 
 - **OpenCode (OpenAI GPT-6.3 Astra):** Kaynak inceleme, Python ve Bash
   geliştirme, eğitim, test, yetkili O1 terminalinde ölçüm, sonuç doğrulama
   ve Türkçe belge hazırlama. Beş alt ajan salt okunur inceleme yaptı.
-  Aday panel için yerel kod incelemesi, ekran düzeltmeleri, ek birim
-  testleri ve kayıtlı O1 verileriyle karşılaştırma yapıldı.
+  Panel kodunu inceledi, ekran sorunlarını düzeltti, ek birim testleri
+  yazdı ve paneli yetkili O1 oturumunda başlattı. Grafiği ve sayısal
+  iddiaları kayıtlı sonuçlarla karşılaştırdı.
 - **ChatGPT/Codex:** Değerlendirme, sonuç kontrolü, Türkçe belgeler ve
   düzenek şemasının hazırlanmasına destek verdi. Panelin ilk kodu ve
-  yedi testi Codex çalışma alanından alınan yamayla geldi.
+  yedi testi Codex çalışma alanından alınan yamayla geldi. README özeti
+  ve kayıtlı sonuçlardan üretilen hata grafiği de Codex desteğiyle hazırlandı.
 
 Karttaki çıkarım sırasında asistan veya çevrimiçi hizmet gerekmez.
 
