@@ -168,7 +168,7 @@ Proje bu yarışma için geliştirilmiştir.
   - MediaPipe Hands ve palm detection (`el.onnx`, `avuc_d.onnx`): Google, Apache 2.0
     ([lisans metni](model/LICENSES/Apache-2.0.txt)). Değişiklik: TFLite'tan ONNX'e çevrildi; girişe kırpma ya da
     küçültme ve renk dönüşümü eklendi; bazı katmanlar TIDL'e uygun yazıldı. Ağırlıklar yeniden eğitilmedi.
-  - AUTSL veri seti: Ankara Üniversitesi CVML (<https://cvml.ankara.edu.tr/datasets/>), yalnız akademik ve araştırma
+  - AUTSL veri seti: Ankara Üniversitesi CVML (ChaLearn sayfası: <https://chalearnlap.cvc.uab.cat/dataset/40/description/>), yalnız akademik ve araştırma
     amaçlı. 19 kelime ve ilk "işaret yok" klipleri ChaLearn'ün resmî arşivinden, ek 2070 klip Hugging Face'teki
     `aipieces/AUTSL` kopyasından indirildi. Atıf: Sincan, O. M., Keles, H. Y. "AUTSL: A Large Scale Multi-modal
     Turkish Sign Language Dataset and Baseline Methods". IEEE Access, vol. 8, pp. 181340-181355, 2020.
