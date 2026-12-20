@@ -319,10 +319,11 @@ Sahte zemin (engel → "zemin", tehlikeli) 212 797 px ≈ kaçan zemin (zemin �
 Satır bandı (üstten alta, 4 bant): kaçan zemin %0 / **%32,5** / %16,8 / %8,7 → uzak zemin ve mobilya diplerinde.
 
 Gözlem (en çok hatalı 8 kare): (1) üstten görülen büyük yatay yüzeyler (yemek masası, sehpa, tezgâh) zemin sanılıyor — NYU kamerası
-~1,5 m'de; bizim düzenekte (~0,5 m) masa üstleri çoğunlukla görünmez, bu hatanın payı bizim kullanımda küçük olmalı.
+~1,5 m'de; hedeflediğimiz düzenekte (~0,5 m) masa üstleri çoğunlukla görünmez, bu hatanın payı bizim kullanımda küçük olmalı.
 (2) Desenli halı, koyu zemin (yatak arası), yansımalı parlak fayans kaçırılıyor. (3) Bir kısım etiket belirsizliği: banyo paspası /
 sehpa çevresi (NYU etiketi engel, görüntüde zemin). Sonuç: NYU testi bizim kullanımı tam temsil etmiyor; asıl ölçü kendi
-mekânlarımızdan ~0,5 m yükseklikte çekilen test seti.
+mekânlarımızda ~0,5 m yükseklikte çekilecek bir test seti olurdu. Kamera düzeneği kurulamadığı için bu yapılamadı;
+`test-seti/` bağımsız TUM fr1_floor kaydından alındı.
 
 ## Pano kaydı: mp4 → MPEG-TS (12 Ara 2026, T3-GEM-O1)
 

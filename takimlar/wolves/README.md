@@ -24,8 +24,8 @@ Model senaryodan bağımsız tek bir şeyi öğrenir: *bu piksel yürünebilir d
 
 - **Kart:** T3 Gemstone O1 (TI AM67A), T3 Gemstone OS + Edge AI SDK 11.0.
 - **IMU:** Kartın üzerindeki ICM-20948 (SPI; jiroskop + ivmeölçer + manyetometre). `imu/imu-udp` (C) sensörü 100 Hz'de okur, Mahony AHRS filtresiyle yönü hesaplar ve kart içinde (127.0.0.1, ağ yok) uygulamaya gönderir. Kameranın eğimi ve yuvarlanması buradan gelir; kuş bakışı harita bu eğimle kurulur.
-- **Kamera:** Karta rijit bağlı USB kamera (`v4l2:` kaynağı). Kamera ile IMU arasındaki açı takıldıktan sonra bir kez ölçülür (`araclar/kart_imu_kalib.py`).
-- **Taşıma ve güç:** Kart, kamera ve powerbank birlikte taşınır; çalışırken PC ya da internet gerekmez. Ekran kaydı kartta VPU ile alınır (`--kayit`). Geliştirmede arayüz USB-C kablosu üzerinden (yerel bağlantı, internet değil) PC tarayıcısında izlendi.
+- **Kamera (canlı kaynak, kodda hazır):** Karta rijit bağlanacak USB kamera (`v4l2:` kaynağı) ya da ağ üzerinden telefon kamerası (`url:` kaynağı, `araclar/demo_telefon.sh`). Kamera ile IMU arasındaki açı takıldıktan sonra bir kez ölçülür (`araclar/kart_imu_kalib.py`). **Durum:** Karta yalnızca dönem dönem erişebildik ve teslim tarihine kadar kamera düzeneğini kuramadık. Bu yüzden canlı kamera yolu gerçek bir kamerayla **denenmedi**; telefon betiği taklit bir telefon akışıyla (MJPEG) uçtan uca denendi. Kartta yapılan tüm ölçümler ve demo videosu kayıtlı TUM RGB-D verisiyle alındı (aşağıda).
+- **Taşıma ve güç (hedeflenen kullanım):** Kart, kamera ve powerbank birlikte taşınır; çalışırken PC ya da internet gerekmez. Ekran kaydı kartta VPU ile alınır (`--kayit`). Geliştirmede arayüz USB-C kablosu üzerinden (yerel bağlantı, internet değil) PC tarayıcısında izlendi.
 - **Geliştirme ve ölçüm (canlı sistemin parçası değil):** TUM RGB-D veri seti üç iş için kullanıldı: eğitim verisi (`training/`), doğruluk ölçümü (gerçek konum ve derinlik kayıtlı olduğu için; `araclar/odometri_dogrula.py`, `ipm_dogrula.py`) ve kamera düzeneği yokken uygulamayı kayıtlı videoyla çalıştırma (`araclar/app_tum.py`). TUM'a özgü kodun tamamı `araclar/tum.py`'dedir; `src/kroki/` yalnızca canlı sistemi (kamera + kart IMU'su) içerir.
 
 ![Kartta çalışan KROKİ arayüzü](docs/kroki_arayuz.jpg)
@@ -48,6 +48,7 @@ sudo su
 source /opt/t3-edgeai-env
 cd takimlar/wolves
 imu/imu-udp --udp 127.0.0.1 &        # kart IMU'su → 127.0.0.1:5005 (ilk çalıştırmada manyetometre kalibrasyonu)
+# Canlı kamerayla (kamera bağlıyken; gerçek kamerayla henüz denenmedi, bkz. Donanım düzeneği):
 PYTHONPATH=src python3 -m kroki.app --source v4l2:/dev/videoN --imu kart --h 0.50 --kayit pano.mp4
 #   Kayıt:             --kayit pano.mp4          (ekran kartta VPU ile H.264'e kaydedilir)
 #   İzleme (isteğe bağlı): --yayin 8080 → PC tarayıcısında http://192.168.7.2:8080/ (USB-C kablosu, internet gerekmez)
@@ -108,7 +109,7 @@ Geliştirme sırasında kartta yapılan ölçümler (ayrıntı ve yöntem: [`doc
 
 **Genelleme (görülmemiş mekânlar).** Yalnız TUM salonuyla eğitilen model NYU test bölümünde %65,3 mIoU (zemin IoU %41,0) verdi; NYU eklenerek ince ayar yapılınca %88,9 (zemin IoU %80,5); SUN RGB-D de eklenince %90,9 (zemin IoU %84,0). SUN RGB-D doğrulamasında (587 kare) %85,4 → %89,6 (zemin IoU %77,2 → %83,7). Engelin zemin sanılması (robot için tehlikeli hata) NYU'da %29,5 azaldı. Kalan tipik hatalar: koyu halı engel, üstten görülen masa/tezgâh zemin sanılıyor. Modelin hiç görmediği, kameranın 0,61 m'de yere baktığı TUM fr1_floor kaydında (683 kare) TUM fr3'ün yere yakın kayıtları ve "yere yakın bakış" çoğaltmasıyla mIoU %74,4 → %82,4, simülasyon verisiyle %84,4; karar eşiği (engel payı 0,5, son evrişime gömülü) tehlikeli hatayı (engel → zemin) hiçbir sette artırmayacak şekilde seçildi (ayrıntı `docs/olcumler.md`).
 
-**Uçtan uca hat** (kartta; kamera + segmentasyon + eğim + odometri + kroki + A* + MJPEG arayüzü açık):
+**Uçtan uca hat** (kartta; video kaynağı kayıtlı TUM videosu + segmentasyon + eğim + odometri + kroki + A* + MJPEG arayüzü açık):
 
 | Sürüm | Video kaynağı | İşlenen FPS |
 |---|---|---|
@@ -135,6 +136,11 @@ Videodaki çalışma: kart üzerinde gerçek zamanlı, ekran kaydı kartın kend
 (fr1_floor) **değil**, başka bir mekân. Ekranda: sol üstte TIDL segmentasyonu (yeşil zemin, kırmızı engel), sol altta
 kuş bakışı görünüm, sağda biriken kroki, A* yolu ve yön önerisi. Üst satırda MCU R5F'teki çalışırken öğrenen başlığın
 güncelleme sayısı var. Model, DOF, kroki ve öğrenme aynı anda çalışırken 13–14 FPS.
+
+**Açık not:** Şartname, videoda kartın ve düzeneğin canlı kamerayla gerçek bir ortamda gösterilmesini istiyor. Kamera
+düzeneğini teslime kadar kuramadığımız için videoda girdi canlı kamera değil, kayıtlı TUM verisi. Videoda kartta gerçek
+zamanlı çalışan kısımlar şunlar: model (C7x), DOF, kroki, A* ve R5F. Telefon kamerasıyla canlı çalışma için betik hazır
+(`araclar/demo_telefon.sh`). Bu betik yalnızca taklit bir telefon akışıyla denendi, gerçek bir telefonla denenmedi.
 
 ## Bu yarışmadaki katkı
 

@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # Canlı demo (yarışma videosu için): telefon kamerası → PC → (SSH ters tüneli) → kart.
+# DURUM: Taklit bir telefon akışıyla (MJPEG) uçtan uca denendi; gerçek bir telefonla denenmedi (kamera düzeneği
+# teslime kadar kurulamadı). Demo videosu bu betikle değil, kayıtlı TUM verisiyle çekildi.
 # Kartta: MCU R5F firmware'i (1 kHz IMU + çalışırken öğrenen başlık), TIDL segmentasyon (C7x), kroki + A*,
 # pano kaydı (VPU H.264). Pano PC tarayıcısında canlı izlenir: http://192.168.7.2:8090/
 #

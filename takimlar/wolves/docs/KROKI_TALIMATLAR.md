@@ -3,6 +3,10 @@
 **T3 Gemstone Challenge · Edge AI · Takım: `wolves`**
 Bu dosya projenin teknik şartnamesi ve yol haritasıdır. Kodu yazarken referans al; her bölümün sonunda "Bitti sayılır" ölçütü var.
 
+> **Not (20 Ara):** Bu, projenin başındaki plan belgesidir. Telefon/kamera düzeneği, kendi çekimlerimizle test seti ve
+> düzenekle demo videosu bölümleri, kamera düzeneği teslime kadar kurulamadığı için **uygulanmadı**. Gerçekleşen durum
+> için README ve `docs/ILERLEME.md`'ye bakın.
+
 ---
 
 ## 0. Tek cümlede proje
