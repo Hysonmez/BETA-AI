@@ -1,0 +1,8 @@
+# YALNIZCA bilgisayarda geliştirme ve test için (Python 3.10). Kartta KURMAYIN:
+# buradaki onnxruntime, karttaki TIDL destekli onnxruntime'ı gölgeler.
+# Kurulum: python3.10 -m venv .venv && .venv/bin/pip install -r requirements-gelistirme.txt
+numpy==1.26.4
+opencv-python-headless==4.10.0.84
+onnxruntime==1.18.1
+onnx==1.16.2
+pytest==8.3.3

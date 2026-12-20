@@ -1,0 +1,5 @@
+# YALNIZCA kartta kayıt (src/kaydet.py) ve canlı demo (src/canli.py) için. degerlendir.sh bunları
+# KULLANMAZ; Jüri Heyeti'nin kurulumu yalnızca requirements.txt'i kurar.
+# Kurulum (takım venv'i ya da referans ortam): pip install -r requirements-demo.txt
+# 2.59.2.11152 için cp310 manylinux2014_aarch64 wheel'i PyPI'da var (kartta doğrulanacak).
+pyrealsense2==2.59.2.11152

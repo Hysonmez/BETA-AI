@@ -1,0 +1,6 @@
+# Kartta (referans ortam) degerlendir.sh ve src/canli.py için gereken ek Python paketleri.
+# numpy ve onnxruntime BİLEREK yazılmadı: referans ortamdaki TI onnxruntime'ı (TIDLExecutionProvider)
+# ve onun derlendiği numpy sürümü kullanılmalı. Takım venv'i --system-site-packages ile açıldığından
+# buraya yazılan bir onnxruntime TI sürümünü gölgeler ve TIDL hızlandırıcısı kullanılamaz (docs/kararlar.md).
+# Kurulum: pip install -r requirements.txt
+opencv-python-headless==4.10.0.84
