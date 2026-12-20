@@ -65,7 +65,8 @@ Proje bu yarışma için geliştirilmiştir.
 
 ## Kullanılan yapay zekâ araçları
 
-Antigravity (Google): repo yapısının denetlenmesi, değerlendirme betiğinin ve belgelerin hazırlanması için kullanılmıştır.
+- **Antigravity (Google):** repo yapısının denetlenmesi, değerlendirme betiğinin ve belgelerin hazırlanması.
+- **Gemini (Google):** sentetik veri üretimi, eğitim hattı ve değerlendirme betiği tasarımı.
 
 ## Takım ve lisans
 
