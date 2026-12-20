@@ -1,0 +1,8 @@
+# Beach Pond eşleme ayrıntıları
+
+Kaynağın ilk 16 MiB bölümünde yalnız alan adları, saat, eksen ve okunabilirlik denetlendi. Aşağıdaki kurallar model çıktıları ve sonar değerleri eşleştirilmeden önce yazıldı. [Ana plan](plan.md) ve [karar kuralları](../protokol.md) korunur.
+
+- Norbit çok ışınlı sonarın ilk paketi ile IMU’nun zaman damgaları doğrudan ROS Header alanlarından gelir. İlk IMU saatini iki kanaldan da çıkar. Üst sınır 60 dakika. Başlangıçtaki 30–60 dakikalık ilk ulaşılabilir kesintisiz bölümü kullan. Saat düzeltmesi, eksik paket doldurma, hedefe göre veri ayıklama yok.
+- [Ana karşılaştırma](../protokol.md) içindeki dış seyir istekleri ve kararları kullanılır. Pozitif temkinli kararlar, hareket tahmini yanlış çıkanlar dahil. Öneri olmayan satırlar hesapta yok, sayıları raporda. Birincil denetim aynı istek için ilk fırsat. Ek denetimler göreve sabit dört blok beklemeyle başlama ve diğer yöntemlerle ortak olumlu kararlar. Geçerli nokta sayısı yetersizse veya ilk sonar paketi 300 ms sınırını aşarsa o çift dışarıda kalır.
+- Ölçü, paket içindeki merkezi ışınların çizgiye dikey kalıntılarının mutlak değer ortancası. Tekne grubunun ortalama göstergesi üzerinden yüzde değişim ve daha düşük / aynı / daha yüksek sayısı. İlk pakete göre fazladan bekleme süresi ve 900 ms üstü sayısı. Belirsizlik incelemesi için başlangıçtan itibaren on ikişer ardışık istekten oluşan blokları koruyarak 2.000 kez yeniden örnekle. Tohum 21041. Tek bir seyir içinde zaman duyarlılığı çalışmasıdır.
+- Bir sonar ışınının gerçek fiziksel uzaklık hatası bilinmiyor. İyileşme olsa bile doğrudan gerçek derinlik hatası olarak adlandırma. Önceki Doppler çalışmasındaki birim ve referans bu kayıtla ilişkili değildir.

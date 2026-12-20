@@ -1,0 +1,80 @@
+[
+  {
+    "key": "20-16-07",
+    "url": "https://canoe-data.s3.amazonaws.com/canoe-2025-08-20-16-07/imu/imu.csv",
+    "start": 81000000,
+    "size": 6000000,
+    "sha256": "155306c746a79fcd78f7f0edaa8f663a19a13707a3e71a58fad978138700a2ad",
+    "gap_s": 71.610836,
+    "n": 86,
+    "excluded": 0,
+    "median_dt": 0.010000000000005116,
+    "npz_sha256": "e0483dc9f9eb30f3dc6b360a3626f401e30b46de81e8eb176429e87289c317d7",
+    "cut": "cut-20-16-07.npz",
+    "cut_hash": "e3a0d9ce221bd4df58c890b210566bf9eea62ce4451ac7f804b5f6aff1916f4e"
+  },
+  {
+    "key": "21-11-31",
+    "url": "https://canoe-data.s3.amazonaws.com/canoe-2025-08-21-11-31/imu/imu.csv",
+    "start": 81000000,
+    "size": 6000000,
+    "sha256": "3683123db2a35b527f4c851a0f5878b56d15f50c76a1db521119da2b79bf9f55",
+    "gap_s": 71.460838,
+    "n": 86,
+    "excluded": 0,
+    "median_dt": 0.010000000000001563,
+    "npz_sha256": "56dc58662bcda92ba635e04cf8b67dfa8139516efd9d8eecd0afc7b5c17f8226",
+    "cut": "cut-21-11-31.npz",
+    "cut_hash": "416b50bc2ec0e03a7a349905727c0d333f720c7e4c6711e62b5bb0bfc0993fec"
+  },
+  {
+    "key": "20-18-07",
+    "url": "https://canoe-data.s3.amazonaws.com/canoe-2025-08-20-18-07/imu/imu.csv",
+    "start": 110000000,
+    "size": 30000000,
+    "sha256": "c401a7a1114f96887e94ff32b4860599728a07c1f675e7513bd81a8ec1d919dc",
+    "gap_s": 356.434212,
+    "n": 429,
+    "excluded": 0,
+    "median_dt": 0.009999999999990905,
+    "npz_sha256": "8153df26acf2312ada0878ae67549504de791fec286fc744ce666d637f06ed7b",
+    "cut": "cut-20-18-07.npz",
+    "cut_hash": "c66dc243587600537e7e8cf733e33f43fef04c4a9eec719dd90ce7827ce8f9c8"
+  },
+  {
+    "key": "21-14-08",
+    "url": "https://canoe-data.s3.amazonaws.com/canoe-2025-08-21-14-08/imu/imu.csv",
+    "start": 110000000,
+    "size": 30000000,
+    "sha256": "d2e639f57202ae894bee1fcdf6b74f5b009b258a89782a44283d6040f0285086",
+    "gap_s": 359.634288,
+    "n": 431,
+    "excluded": 0,
+    "median_dt": 0.009999999999990905,
+    "npz_sha256": "dcc333d50534854aa1da88296691f3a08aeb857ac4911bb861826b8df88bcd3d",
+    "cut": "cut-21-14-08.npz",
+    "cut_hash": "d267717f9169e943e812f6fdcb217f25bd04926a4fe811cf5e448c4c2faf1aca"
+  },
+  {
+    "key": "20-18-07",
+    "offset": 142000000,
+    "bytes": 18000000,
+    "gap_s": 143.671695,
+    "sha256": "5e6a1a15db8da23773a8b7fe84559821452a0d2570bb4cd19468af4f120ef6b3",
+    "n": 258,
+    "excluded": 0,
+    "cut": "cut-fast-20-18-07.npz",
+    "cut_hash": "59b5c09adbfcb6b641233db6083cd9fda514965750e0f95c48f0f5fad870ed57"
+  },
+  {
+    "key": "21-14-08",
+    "offset": 142000000,
+    "bytes": 18000000,
+    "gap_s": 143.491717,
+    "sha256": "e93d64d8ace9698cc9d18d87bd8b0c44f197b1f04db2200e9d1d5ade6863a75d",
+    "n": 258,
+    "excluded": 0,
+    "cut": "cut-fast-21-14-08.npz",
+    "cut_hash": "c6fefb56ef0e596b643bfea174d2e77cb4fa53819d7ca8e7ebbe1d0e0cebbdb5"
+  }
+]

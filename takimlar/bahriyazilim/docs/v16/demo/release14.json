@@ -1,0 +1,19 @@
+{
+  "sha256": "0e37521a9bb1bb1684221090eecb591348153bef28639153a5d8c0fd2385bed6",
+  "first": 11750,
+  "last": 12499,
+  "begin": "2026-12-20T02:04:37.818+00:00",
+  "end": "2026-12-20T02:05:52.722+00:00",
+  "frame_count": 750,
+  "skip": 0,
+  "elapsed": 74.90001317999986,
+  "imu_log_checked": true,
+  "models": {
+    "gru": {
+      "requests": 15,
+      "live_yes": 15,
+      "replay_yes": 9,
+      "replay_right": 9
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "live": {
+    "count": 2980,
+    "selected": 60,
+    "resets": 0,
+    "max_gap": 0.10029858199959563,
+    "sha256": "d4a7bfc628e85e9b032c995ac0a5472e05841a4a9dd7c97999fda8c74d56850d",
+    "elapsed": 299.99293935700007,
+    "peak_temp": 43.611,
+    "peak_rss": 51.12890625,
+    "core": 9.40085671697724,
+    "miss": 0
+  },
+  "take": {
+    "count": 760,
+    "selected": 15,
+    "resets": 0,
+    "max_gap": 0.10017216200049006,
+    "sha256": "e650fd49d0ccf3e998b8b06add541b602e0de510f238dda79753313c3445740a",
+    "done": 15,
+    "first": 1.187681782245636,
+    "threshold": 0.7682440519332886,
+    "chosen": 0.9172053356965383
+  }
+}

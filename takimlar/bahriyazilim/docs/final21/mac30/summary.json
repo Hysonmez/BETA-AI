@@ -1,0 +1,52 @@
+{
+  "mode": "recorded_paced_imu",
+  "machine": "arm64",
+  "platform": "darwin",
+  "seconds": 1800.0028662080001,
+  "cputime_scope": "process / one core",
+  "memory": "peak RSS MiB",
+  "status": {
+    "segments": 12,
+    "blocks": 18001,
+    "requests": 365,
+    "accepted": 365,
+    "settled": 364,
+    "offered": 13,
+    "handed": 13,
+    "selected": 364,
+    "aborted": 0,
+    "reset": 0
+  },
+  "elapsed_ms": {
+    "min": 5.9812639999999995,
+    "p50": 795.3752145,
+    "p95": 830.30117115,
+    "p99": 834.1043489599999,
+    "max": 837.9320879999999
+  },
+  "from_block_ms": {
+    "min": 0.956239,
+    "p50": 8.477539499999999,
+    "p95": 13.450660249999999,
+    "p99": 14.55835126,
+    "max": 15.194673
+  },
+  "stats": {
+    "cpu": null,
+    "rss": {
+      "min": 75.438,
+      "p50": 76.344,
+      "p95": 76.641,
+      "p99": 76.672,
+      "max": 76.672
+    },
+    "temp": null,
+    "process_cpu": {
+      "min": 0.0995,
+      "p50": 0.789,
+      "p95": 2.911689999999997,
+      "p99": 3.3717379999999997,
+      "max": 4.1504
+    }
+  }
+}

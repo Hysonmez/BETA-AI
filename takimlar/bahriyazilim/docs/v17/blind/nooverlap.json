@@ -1,0 +1,18 @@
+{
+  "scanned_windows": {
+    "Pohang": 96427,
+    "DMIAN": 22848,
+    "CANOE": 48348
+  },
+  "distinct": 167623,
+  "seafar": {
+    "scanned": 28520,
+    "distinct": 28520,
+    "matched": 0
+  },
+  "canoe17": {
+    "scanned": 5610,
+    "distinct": 5610,
+    "matched": 0
+  }
+}

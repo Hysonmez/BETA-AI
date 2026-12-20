@@ -1,0 +1,30 @@
+{
+  "new": {
+    "requests": 1268,
+    "reachable": 674,
+    "calm_slots": 3405,
+    "reachable_in_gate": 23,
+    "eligible": 2054,
+    "eligible_calm": 34,
+    "calm_pass_score": 0,
+    "calm_pass_margin": 0,
+    "calm_pass_both": 0
+  },
+  "prior": {
+    "requests": 173,
+    "reachable": 19,
+    "calm_slots": 35,
+    "reachable_in_gate": 18,
+    "eligible": 538,
+    "eligible_calm": 33,
+    "calm_pass_score": 6,
+    "calm_pass_margin": 6,
+    "calm_pass_both": 6
+  },
+  "clock": {
+    "passive": 173,
+    "requests": 173,
+    "correct": 5,
+    "bad": 1
+  }
+}

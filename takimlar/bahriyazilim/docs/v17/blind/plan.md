@@ -1,0 +1,8 @@
+# V1.7 · Son değerlendirme için seçim planı
+
+Modellerin bu gruplardaki çıktılarına bakmadan, yalnız kaynak kapsamı ve örnekleme özellikleriyle iki ayrı değerlendirme tanımladık. Model seçimi, ağırlıklar, uyarı eşiği ve karar kuralı bu kayıtlara göre değiştirilmez. Her kayıt başında tekne belleği sıfırlanır. Arada örnek eksilirse boşluğun ötesine geçmiş taşınmaz. Bir istek için yalnız o ana kadar bilinen veriler açılır. Her iki yöntemde de aynı eksiksiz pencereler kullanılır.
+
+1. **seafar** · Zenodo 6557994, tüm kayıt. Bu kaynağın önceki STABIL testlerinde veya eğitiminde kullanıldığına dair kayıt yok. Teknenin IMU'sundan sağlanan roll, pitch ve yaw hızını kullan. Verinin frekansı 10 Hz. Zaman sıfırından başlayarak her beş saniyede bir arka arkaya 31 ayrı 100 ms zaman damgası iste. Tekrarlı veya eksik örnek içeren pencereleri çıkar. Her bloktaki tek örneğin normu referans olarak kullanılacağından bu sakin seyri yüksek frekanslı referanslarla birleştirme.
+2. **canoe17** · CANOE 20-18-07 ve 21-14-08 kayıtlarında 162.000.000’ıncı bayttan dosya sonuna kadar. V1.6’daki son kesitler 160.000.000 bayttan önce bitiyor. CANOE'nin önceki yöntemini koru. İki uçtaki olası parçalı satırları bırak. 500 sensör örneğinde bir 310 ardışık okumayı incele. Önceki ve yeni bölümler aynı seyrin zamanla ayrılmış parçalarıdır.
+
+İki grupta da 1,50 °/s hareket sınırı ve ilk hedefe göre en çok 900 ms ek bekleme geçerlidir. Her grupta zamanında doğru, sınır aşımı, gecikme ve toplam istek sayısı ayrı raporlanır. Yalnız en iyi sonucu veren tekne veya dilim alınmaz. Hareketle ilgili sonradan çıkarılan bir değer pencere seçimine giremez.

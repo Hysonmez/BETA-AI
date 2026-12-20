@@ -1,0 +1,272 @@
+{
+  "prior.wave_short": {
+    "distinct": 31,
+    "distinct_bad": 11,
+    "n": 8513,
+    "yes": 179,
+    "correct": 133,
+    "wrong": 46,
+    "late": 0
+  },
+  "prior.both": {
+    "distinct": 60,
+    "distinct_bad": 22,
+    "n": 8513,
+    "yes": 372,
+    "correct": 251,
+    "wrong": 121,
+    "late": 0
+  },
+  "prior.watch": {
+    "distinct": 23,
+    "distinct_bad": 8,
+    "n": 8513,
+    "yes": 157,
+    "correct": 112,
+    "wrong": 45,
+    "late": 0
+  },
+  "prior.base": {
+    "distinct": 0,
+    "distinct_bad": 0,
+    "n": 8513,
+    "yes": 0,
+    "correct": 0,
+    "wrong": 0,
+    "late": 0
+  },
+  "prior.paired": {
+    "distinct": 0,
+    "distinct_bad": 0,
+    "n": 8513,
+    "yes": 0,
+    "correct": 0,
+    "wrong": 0,
+    "late": 0
+  },
+  "seen.wave_short": {
+    "distinct": 5222,
+    "distinct_bad": 285,
+    "n": 9068,
+    "yes": 6954,
+    "correct": 6370,
+    "wrong": 584,
+    "late": 0
+  },
+  "seen.both": {
+    "distinct": 5193,
+    "distinct_bad": 248,
+    "n": 9068,
+    "yes": 6961,
+    "correct": 6460,
+    "wrong": 501,
+    "late": 0
+  },
+  "seen.watch": {
+    "distinct": 4974,
+    "distinct_bad": 209,
+    "n": 9068,
+    "yes": 6686,
+    "correct": 6300,
+    "wrong": 386,
+    "late": 0
+  },
+  "seen.base": {
+    "distinct": 2108,
+    "distinct_bad": 9,
+    "n": 9068,
+    "yes": 4326,
+    "correct": 4309,
+    "wrong": 17,
+    "late": 0
+  },
+  "seen.paired": {
+    "distinct": 2148,
+    "distinct_bad": 9,
+    "n": 9068,
+    "yes": 4388,
+    "correct": 4371,
+    "wrong": 17,
+    "late": 0
+  },
+  "canoe.wave_short": {
+    "distinct": 30068,
+    "distinct_bad": 3030,
+    "n": 51477,
+    "yes": 44168,
+    "correct": 38121,
+    "wrong": 6047,
+    "late": 0
+  },
+  "canoe.both": {
+    "distinct": 31210,
+    "distinct_bad": 3118,
+    "n": 51477,
+    "yes": 45095,
+    "correct": 38843,
+    "wrong": 6252,
+    "late": 0
+  },
+  "canoe.watch": {
+    "distinct": 29116,
+    "distinct_bad": 2527,
+    "n": 51477,
+    "yes": 43411,
+    "correct": 38235,
+    "wrong": 5176,
+    "late": 0
+  },
+  "canoe.base": {
+    "distinct": 9543,
+    "distinct_bad": 39,
+    "n": 51477,
+    "yes": 22017,
+    "correct": 21831,
+    "wrong": 186,
+    "late": 0
+  },
+  "canoe.paired": {
+    "distinct": 9575,
+    "distinct_bad": 40,
+    "n": 51477,
+    "yes": 22176,
+    "correct": 21981,
+    "wrong": 195,
+    "late": 0
+  },
+  "extra.wave_short": {
+    "distinct": 15147,
+    "distinct_bad": 1794,
+    "n": 25784,
+    "yes": 21505,
+    "correct": 17989,
+    "wrong": 3516,
+    "late": 0
+  },
+  "extra.both": {
+    "distinct": 15892,
+    "distinct_bad": 1945,
+    "n": 25784,
+    "yes": 22379,
+    "correct": 18416,
+    "wrong": 3963,
+    "late": 0
+  },
+  "extra.watch": {
+    "distinct": 14614,
+    "distinct_bad": 1544,
+    "n": 25784,
+    "yes": 21224,
+    "correct": 18032,
+    "wrong": 3192,
+    "late": 0
+  },
+  "extra.base": {
+    "distinct": 1668,
+    "distinct_bad": 10,
+    "n": 25784,
+    "yes": 8132,
+    "correct": 8061,
+    "wrong": 71,
+    "late": 0
+  },
+  "extra.paired": {
+    "distinct": 1668,
+    "distinct_bad": 10,
+    "n": 25784,
+    "yes": 8132,
+    "correct": 8061,
+    "wrong": 71,
+    "late": 0
+  },
+  "prior-imu2.wave_short": {
+    "distinct": 34,
+    "distinct_bad": 13,
+    "n": 8523,
+    "yes": 186,
+    "correct": 142,
+    "wrong": 44,
+    "late": 0
+  },
+  "prior-imu2.both": {
+    "distinct": 64,
+    "distinct_bad": 27,
+    "n": 8523,
+    "yes": 367,
+    "correct": 228,
+    "wrong": 139,
+    "late": 0
+  },
+  "prior-imu2.watch": {
+    "distinct": 24,
+    "distinct_bad": 8,
+    "n": 8523,
+    "yes": 157,
+    "correct": 125,
+    "wrong": 32,
+    "late": 0
+  },
+  "prior-imu2.base": {
+    "distinct": 0,
+    "distinct_bad": 0,
+    "n": 8523,
+    "yes": 0,
+    "correct": 0,
+    "wrong": 0,
+    "late": 0
+  },
+  "prior-imu2.paired": {
+    "distinct": 0,
+    "distinct_bad": 0,
+    "n": 8523,
+    "yes": 0,
+    "correct": 0,
+    "wrong": 0,
+    "late": 0
+  },
+  "prior-imu3.wave_short": {
+    "distinct": 30,
+    "distinct_bad": 11,
+    "n": 8514,
+    "yes": 177,
+    "correct": 123,
+    "wrong": 54,
+    "late": 0
+  },
+  "prior-imu3.both": {
+    "distinct": 53,
+    "distinct_bad": 22,
+    "n": 8514,
+    "yes": 302,
+    "correct": 205,
+    "wrong": 97,
+    "late": 0
+  },
+  "prior-imu3.watch": {
+    "distinct": 24,
+    "distinct_bad": 8,
+    "n": 8514,
+    "yes": 153,
+    "correct": 104,
+    "wrong": 49,
+    "late": 0
+  },
+  "prior-imu3.base": {
+    "distinct": 0,
+    "distinct_bad": 0,
+    "n": 8514,
+    "yes": 0,
+    "correct": 0,
+    "wrong": 0,
+    "late": 0
+  },
+  "prior-imu3.paired": {
+    "distinct": 0,
+    "distinct_bad": 0,
+    "n": 8514,
+    "yes": 0,
+    "correct": 0,
+    "wrong": 0,
+    "late": 0
+  }
+}

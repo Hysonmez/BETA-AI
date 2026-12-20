@@ -1,0 +1,270 @@
+{
+  "canoe": [
+    {
+      "angle": 0.05,
+      "limit": 0.5,
+      "now": 12,
+      "possible": 27,
+      "accepted": 0,
+      "wrong": 0,
+      "lost": 27,
+      "success": 0,
+      "risk": null
+    },
+    {
+      "angle": 0.1,
+      "limit": 1.0,
+      "now": 414,
+      "possible": 640,
+      "accepted": 20,
+      "wrong": 10,
+      "lost": 630,
+      "success": 10,
+      "risk": 0.5
+    },
+    {
+      "angle": 0.15,
+      "limit": 1.4999999999999998,
+      "now": 1075,
+      "possible": 1219,
+      "accepted": 647,
+      "wrong": 23,
+      "lost": 595,
+      "success": 624,
+      "risk": 0.03554868624420402
+    },
+    {
+      "angle": 0.25,
+      "limit": 2.5,
+      "now": 1402,
+      "possible": 1434,
+      "accepted": 1250,
+      "wrong": 9,
+      "lost": 193,
+      "success": 1241,
+      "risk": 0.0072
+    },
+    {
+      "angle": 0.5,
+      "limit": 5.0,
+      "now": 1512,
+      "possible": 1522,
+      "accepted": 1508,
+      "wrong": 3,
+      "lost": 17,
+      "success": 1505,
+      "risk": 0.001989389920424403
+    },
+    {
+      "angle": 1,
+      "limit": 10.0,
+      "now": 1555,
+      "possible": 1560,
+      "accepted": 1551,
+      "wrong": 0,
+      "lost": 9,
+      "success": 1551,
+      "risk": 0.0
+    },
+    {
+      "angle": 1.5,
+      "limit": 15.0,
+      "now": 1578,
+      "possible": 1581,
+      "accepted": 1571,
+      "wrong": 1,
+      "lost": 11,
+      "success": 1570,
+      "risk": 0.0006365372374283895
+    },
+    {
+      "angle": 2,
+      "limit": 20.0,
+      "now": 1585,
+      "possible": 1589,
+      "accepted": 1588,
+      "wrong": 0,
+      "lost": 1,
+      "success": 1588,
+      "risk": 0.0
+    },
+    {
+      "angle": 3,
+      "limit": 30.0,
+      "now": 1600,
+      "possible": 1599,
+      "accepted": 1595,
+      "wrong": 0,
+      "lost": 4,
+      "success": 1595,
+      "risk": 0.0
+    },
+    {
+      "angle": 4,
+      "limit": 40.0,
+      "now": 1600,
+      "possible": 1600,
+      "accepted": 1600,
+      "wrong": 0,
+      "lost": 0,
+      "success": 1600,
+      "risk": 0.0
+    },
+    {
+      "angle": 5,
+      "limit": 50.0,
+      "now": 1600,
+      "possible": 1600,
+      "accepted": 1600,
+      "wrong": 0,
+      "lost": 0,
+      "success": 1600,
+      "risk": 0.0
+    }
+  ],
+  "h2": [
+    {
+      "angle": 0.05,
+      "limit": 0.5,
+      "now": 0,
+      "possible": 0,
+      "accepted": 0,
+      "wrong": 0,
+      "lost": 0,
+      "success": 0,
+      "risk": null
+    },
+    {
+      "angle": 0.1,
+      "limit": 1.0,
+      "now": 0,
+      "possible": 1,
+      "accepted": 0,
+      "wrong": 0,
+      "lost": 1,
+      "success": 0,
+      "risk": null
+    },
+    {
+      "angle": 0.15,
+      "limit": 1.4999999999999998,
+      "now": 5,
+      "possible": 4,
+      "accepted": 0,
+      "wrong": 0,
+      "lost": 4,
+      "success": 0,
+      "risk": null
+    },
+    {
+      "angle": 0.25,
+      "limit": 2.5,
+      "now": 12,
+      "possible": 11,
+      "accepted": 3,
+      "wrong": 0,
+      "lost": 8,
+      "success": 3,
+      "risk": 0.0
+    },
+    {
+      "angle": 0.5,
+      "limit": 5.0,
+      "now": 50,
+      "possible": 50,
+      "accepted": 11,
+      "wrong": 0,
+      "lost": 39,
+      "success": 11,
+      "risk": 0.0
+    },
+    {
+      "angle": 1,
+      "limit": 10.0,
+      "now": 95,
+      "possible": 103,
+      "accepted": 41,
+      "wrong": 3,
+      "lost": 65,
+      "success": 38,
+      "risk": 0.07317073170731707
+    },
+    {
+      "angle": 1.5,
+      "limit": 15.0,
+      "now": 117,
+      "possible": 130,
+      "accepted": 70,
+      "wrong": 5,
+      "lost": 65,
+      "success": 65,
+      "risk": 0.07142857142857142
+    },
+    {
+      "angle": 2,
+      "limit": 20.0,
+      "now": 135,
+      "possible": 145,
+      "accepted": 106,
+      "wrong": 5,
+      "lost": 44,
+      "success": 101,
+      "risk": 0.04716981132075472
+    },
+    {
+      "angle": 3,
+      "limit": 30.0,
+      "now": 151,
+      "possible": 159,
+      "accepted": 153,
+      "wrong": 0,
+      "lost": 6,
+      "success": 153,
+      "risk": 0.0
+    },
+    {
+      "angle": 4,
+      "limit": 40.0,
+      "now": 163,
+      "possible": 164,
+      "accepted": 157,
+      "wrong": 0,
+      "lost": 7,
+      "success": 157,
+      "risk": 0.0
+    },
+    {
+      "angle": 5,
+      "limit": 50.0,
+      "now": 165,
+      "possible": 168,
+      "accepted": 163,
+      "wrong": 0,
+      "lost": 5,
+      "success": 163,
+      "risk": 0.0
+    }
+  ],
+  "ci": {
+    "speed": [
+      2.8906140527043114,
+      19.955911218278544
+    ],
+    "imu2": [
+      2.8533758903278583,
+      19.18251016675301
+    ],
+    "imu3": [
+      2.8098456329402777,
+      19.71077372363461
+    ],
+    "yaw": [
+      -0.49471490732257983,
+      19.74920058646551
+    ],
+    "dvl": [
+      -6.550116757469904,
+      9.419387366938958
+    ]
+  }
+}

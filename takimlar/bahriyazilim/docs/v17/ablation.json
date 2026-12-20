@@ -1,0 +1,218 @@
+{
+  "control.canoe17": {
+    "correct": 17,
+    "gain": 1.1231826575557102,
+    "late": 0,
+    "n": 561,
+    "wrong": 9,
+    "yes": 26
+  },
+  "control.external": {
+    "correct": 21,
+    "gain": 7.191481356445129,
+    "late": 0,
+    "n": 1910,
+    "wrong": 4,
+    "yes": 25
+  },
+  "control.fresh": {
+    "correct": 388,
+    "gain": 7.8294188261751385,
+    "late": 0,
+    "n": 859,
+    "wrong": 12,
+    "yes": 400
+  },
+  "control.holdout": {
+    "correct": 297,
+    "gain": 3.5160068293043634,
+    "late": 0,
+    "n": 1032,
+    "wrong": 16,
+    "yes": 313
+  },
+  "control.legacy": {
+    "correct": 1392,
+    "gain": 7.5966099659634745,
+    "late": 0,
+    "n": 3286,
+    "wrong": 35,
+    "yes": 1427
+  },
+  "control.mito": {
+    "correct": 2,
+    "gain": 17.73314814794682,
+    "late": 0,
+    "n": 535,
+    "wrong": 1,
+    "yes": 3
+  },
+  "control.prior": {
+    "correct": 0,
+    "gain": 15.459101313098811,
+    "late": 0,
+    "n": 173,
+    "wrong": 0,
+    "yes": 0
+  },
+  "control.seafar": {
+    "correct": 2849,
+    "gain": 2.4056952382103702,
+    "late": 0,
+    "n": 2852,
+    "wrong": 0,
+    "yes": 2849
+  },
+  "control.seen": {
+    "correct": 74,
+    "gain": 3.633567709534735,
+    "late": 0,
+    "n": 182,
+    "wrong": 1,
+    "yes": 75
+  },
+  "static.canoe17": {
+    "correct": 59,
+    "gain": 11.210421419107174,
+    "late": 0,
+    "n": 561,
+    "wrong": 7,
+    "yes": 66
+  },
+  "static.external": {
+    "correct": 15,
+    "gain": 6.312673923672907,
+    "late": 0,
+    "n": 1910,
+    "wrong": 1,
+    "yes": 16
+  },
+  "static.fresh": {
+    "correct": 631,
+    "gain": 14.720637773814548,
+    "late": 0,
+    "n": 859,
+    "wrong": 26,
+    "yes": 657
+  },
+  "static.holdout": {
+    "correct": 525,
+    "gain": 13.6830259137514,
+    "late": 0,
+    "n": 1032,
+    "wrong": 38,
+    "yes": 563
+  },
+  "static.legacy": {
+    "correct": 2129,
+    "gain": 14.639326268044728,
+    "late": 0,
+    "n": 3286,
+    "wrong": 27,
+    "yes": 2156
+  },
+  "static.mito": {
+    "correct": 4,
+    "gain": 18.235578426368516,
+    "late": 0,
+    "n": 535,
+    "wrong": 0,
+    "yes": 4
+  },
+  "static.prior": {
+    "correct": 0,
+    "gain": 14.270589623106666,
+    "late": 0,
+    "n": 173,
+    "wrong": 0,
+    "yes": 0
+  },
+  "static.seafar": {
+    "correct": 2849,
+    "gain": 1.5283963605044693,
+    "late": 0,
+    "n": 2852,
+    "wrong": 0,
+    "yes": 2849
+  },
+  "static.seen": {
+    "correct": 89,
+    "gain": 6.849789584397225,
+    "late": 0,
+    "n": 182,
+    "wrong": 1,
+    "yes": 90
+  },
+  "v17.canoe17": {
+    "correct": 44,
+    "gain": 11.210421419107174,
+    "late": 0,
+    "n": 561,
+    "wrong": 5,
+    "yes": 49
+  },
+  "v17.external": {
+    "correct": 17,
+    "gain": 6.312673923672907,
+    "late": 0,
+    "n": 1910,
+    "wrong": 1,
+    "yes": 18
+  },
+  "v17.fresh": {
+    "correct": 606,
+    "gain": 14.720637773814548,
+    "late": 0,
+    "n": 859,
+    "wrong": 11,
+    "yes": 617
+  },
+  "v17.holdout": {
+    "correct": 486,
+    "gain": 13.6830259137514,
+    "late": 0,
+    "n": 1032,
+    "wrong": 13,
+    "yes": 499
+  },
+  "v17.legacy": {
+    "correct": 2210,
+    "gain": 14.639326268044728,
+    "late": 0,
+    "n": 3286,
+    "wrong": 27,
+    "yes": 2237
+  },
+  "v17.mito": {
+    "correct": 5,
+    "gain": 18.235578426368516,
+    "late": 0,
+    "n": 535,
+    "wrong": 0,
+    "yes": 5
+  },
+  "v17.prior": {
+    "correct": 0,
+    "gain": 14.270589623106666,
+    "late": 0,
+    "n": 173,
+    "wrong": 0,
+    "yes": 0
+  },
+  "v17.seafar": {
+    "correct": 2849,
+    "gain": 1.5283963605044693,
+    "late": 0,
+    "n": 2852,
+    "wrong": 0,
+    "yes": 2849
+  },
+  "v17.seen": {
+    "correct": 88,
+    "gain": 6.849789584397225,
+    "late": 0,
+    "n": 182,
+    "wrong": 1,
+    "yes": 89
+  }
+}

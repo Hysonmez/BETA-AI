@@ -1,0 +1,21 @@
+{
+  "windows": 11412,
+  "distinct": 11412,
+  "scanned": {
+    "Pohang": 96427,
+    "DMIAN": 22848,
+    "CANOE": 48348,
+    "legacy": 32860,
+    "fresh": 8590,
+    "prior": 1730,
+    "seen": 1820,
+    "mito": 5350,
+    "holdout": 10320,
+    "external": 19100,
+    "seafar": 28520,
+    "canoe17": 5610,
+    "novel": 11060
+  },
+  "total": 292583,
+  "exact_matches": 0
+}

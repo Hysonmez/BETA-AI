@@ -1,0 +1,1823 @@
+{
+  "source": "ICM-20948",
+  "motor": "cpu",
+  "board": "o1-14",
+  "elapsed": 1799.9928962400008,
+  "blocks": 17980,
+  "decisions": 360,
+  "labels": 360,
+  "above_limit": 0,
+  "resets": 0,
+  "compute_misses": 0,
+  "max_gap": 0.10316551700088894,
+  "decision_ms": [
+    3.207066501090594,
+    3.822757551461109,
+    4.334535729685738,
+    5.075101000329596
+  ],
+  "rms_peak": 0.5598394870758057,
+  "cpu_core_pct": 9.220155421817372,
+  "snapshots": [
+    {
+      "t": 2.090449011000601,
+      "temp": {
+        "thermal_zone2": 38.749,
+        "thermal_zone0": 37.105,
+        "thermal_zone1": 37.105
+      },
+      "rss_mib": 50.421875,
+      "cpu": 0.16071197500000012
+    },
+    {
+      "t": 12.090465266999672,
+      "temp": {
+        "thermal_zone2": 37.811,
+        "thermal_zone0": 38.046,
+        "thermal_zone1": 36.633
+      },
+      "rss_mib": 50.671875,
+      "cpu": 1.0573033850000002
+    },
+    {
+      "t": 22.090469225999186,
+      "temp": {
+        "thermal_zone2": 37.576,
+        "thermal_zone0": 37.811,
+        "thermal_zone1": 37.105
+      },
+      "rss_mib": 50.671875,
+      "cpu": 1.936390655
+    },
+    {
+      "t": 32.09046085499904,
+      "temp": {
+        "thermal_zone2": 37.341,
+        "thermal_zone0": 37.576,
+        "thermal_zone1": 36.397
+      },
+      "rss_mib": 50.796875,
+      "cpu": 2.819127365
+    },
+    {
+      "t": 42.090653571000075,
+      "temp": {
+        "thermal_zone2": 37.576,
+        "thermal_zone0": 38.046,
+        "thermal_zone1": 37.576
+      },
+      "rss_mib": 50.796875,
+      "cpu": 3.689649255
+    },
+    {
+      "t": 52.09045411399893,
+      "temp": {
+        "thermal_zone2": 37.576,
+        "thermal_zone0": 37.341,
+        "thermal_zone1": 36.397
+      },
+      "rss_mib": 50.796875,
+      "cpu": 4.57856269
+    },
+    {
+      "t": 62.09046427800058,
+      "temp": {
+        "thermal_zone2": 37.811,
+        "thermal_zone0": 37.576,
+        "thermal_zone1": 37.576
+      },
+      "rss_mib": 50.796875,
+      "cpu": 5.467428385
+    },
+    {
+      "t": 72.09047217799889,
+      "temp": {
+        "thermal_zone2": 37.576,
+        "thermal_zone0": 37.341,
+        "thermal_zone1": 37.105
+      },
+      "rss_mib": 50.796875,
+      "cpu": 6.3579281199999995
+    },
+    {
+      "t": 82.09044468699904,
+      "temp": {
+        "thermal_zone2": 37.811,
+        "thermal_zone0": 37.576,
+        "thermal_zone1": 37.341
+      },
+      "rss_mib": 50.796875,
+      "cpu": 7.252006774999999
+    },
+    {
+      "t": 92.0904423159991,
+      "temp": {
+        "thermal_zone2": 38.046,
+        "thermal_zone0": 37.105,
+        "thermal_zone1": 37.105
+      },
+      "rss_mib": 50.796875,
+      "cpu": 8.139811830000001
+    },
+    {
+      "t": 102.09048339299989,
+      "temp": {
+        "thermal_zone2": 37.811,
+        "thermal_zone0": 36.633,
+        "thermal_zone1": 36.633
+      },
+      "rss_mib": 50.796875,
+      "cpu": 9.018904260000001
+    },
+    {
+      "t": 112.09048795099989,
+      "temp": {
+        "thermal_zone2": 37.341,
+        "thermal_zone0": 36.633,
+        "thermal_zone1": 37.576
+      },
+      "rss_mib": 50.796875,
+      "cpu": 9.89060914
+    },
+    {
+      "t": 122.09045368700026,
+      "temp": {
+        "thermal_zone2": 37.341,
+        "thermal_zone0": 36.16,
+        "thermal_zone1": 36.397
+      },
+      "rss_mib": 50.796875,
+      "cpu": 10.779113455000001
+    },
+    {
+      "t": 132.09045883699946,
+      "temp": {
+        "thermal_zone2": 37.576,
+        "thermal_zone0": 37.105,
+        "thermal_zone1": 37.341
+      },
+      "rss_mib": 50.796875,
+      "cpu": 11.65702972
+    },
+    {
+      "t": 142.09044383199944,
+      "temp": {
+        "thermal_zone2": 37.105,
+        "thermal_zone0": 37.576,
+        "thermal_zone1": 37.105
+      },
+      "rss_mib": 50.796875,
+      "cpu": 12.52396139
+    },
+    {
+      "t": 152.0904505159997,
+      "temp": {
+        "thermal_zone2": 37.811,
+        "thermal_zone0": 36.869,
+        "thermal_zone1": 36.869
+      },
+      "rss_mib": 50.796875,
+      "cpu": 13.411522175
+    },
+    {
+      "t": 162.09048005399927,
+      "temp": {
+        "thermal_zone2": 38.046,
+        "thermal_zone0": 36.869,
+        "thermal_zone1": 37.105
+      },
+      "rss_mib": 50.796875,
+      "cpu": 14.307275160000001
+    },
+    {
+      "t": 172.09043636800016,
+      "temp": {
+        "thermal_zone2": 37.105,
+        "thermal_zone0": 37.341,
+        "thermal_zone1": 36.869
+      },
+      "rss_mib": 50.796875,
+      "cpu": 15.179010480000002
+    },
+    {
+      "t": 182.0904562729993,
+      "temp": {
+        "thermal_zone2": 37.105,
+        "thermal_zone0": 36.397,
+        "thermal_zone1": 36.633
+      },
+      "rss_mib": 50.796875,
+      "cpu": 16.065003795
+    },
+    {
+      "t": 192.0905344189996,
+      "temp": {
+        "thermal_zone2": 37.341,
+        "thermal_zone0": 36.633,
+        "thermal_zone1": 35.924
+      },
+      "rss_mib": 50.796875,
+      "cpu": 16.94338182
+    },
+    {
+      "t": 202.09047738499976,
+      "temp": {
+        "thermal_zone2": 37.576,
+        "thermal_zone0": 36.869,
+        "thermal_zone1": 36.397
+      },
+      "rss_mib": 50.796875,
+      "cpu": 17.82244563
+    },
+    {
+      "t": 212.09045280899954,
+      "temp": {
+        "thermal_zone2": 37.341,
+        "thermal_zone0": 36.16,
+        "thermal_zone1": 36.869
+      },
+      "rss_mib": 50.796875,
+      "cpu": 18.698132985
+    },
+    {
+      "t": 222.09044816099959,
+      "temp": {
+        "thermal_zone2": 37.341,
+        "thermal_zone0": 37.105,
+        "thermal_zone1": 36.397
+      },
+      "rss_mib": 50.796875,
+      "cpu": 19.578867615
+    },
+    {
+      "t": 232.09044499899937,
+      "temp": {
+        "thermal_zone2": 37.576,
+        "thermal_zone0": 36.869,
+        "thermal_zone1": 36.16
+      },
+      "rss_mib": 50.796875,
+      "cpu": 20.465133495
+    },
+    {
+      "t": 242.09044322099908,
+      "temp": {
+        "thermal_zone2": 37.105,
+        "thermal_zone0": 36.16,
+        "thermal_zone1": 36.633
+      },
+      "rss_mib": 50.796875,
+      "cpu": 21.332924615
+    },
+    {
+      "t": 252.09051466399978,
+      "temp": {
+        "thermal_zone2": 37.341,
+        "thermal_zone0": 36.869,
+        "thermal_zone1": 36.633
+      },
+      "rss_mib": 50.796875,
+      "cpu": 22.211270825
+    },
+    {
+      "t": 262.09044913599973,
+      "temp": {
+        "thermal_zone2": 37.341,
+        "thermal_zone0": 36.633,
+        "thermal_zone1": 36.869
+      },
+      "rss_mib": 50.796875,
+      "cpu": 23.091178485
+    },
+    {
+      "t": 272.09047194899904,
+      "temp": {
+        "thermal_zone2": 37.105,
+        "thermal_zone0": 36.633,
+        "thermal_zone1": 36.633
+      },
+      "rss_mib": 50.796875,
+      "cpu": 23.974806685
+    },
+    {
+      "t": 282.0905992980006,
+      "temp": {
+        "thermal_zone2": 36.16,
+        "thermal_zone0": 36.633,
+        "thermal_zone1": 35.924
+      },
+      "rss_mib": 50.796875,
+      "cpu": 24.845299320000002
+    },
+    {
+      "t": 292.0904975829999,
+      "temp": {
+        "thermal_zone2": 37.105,
+        "thermal_zone0": 37.105,
+        "thermal_zone1": 36.397
+      },
+      "rss_mib": 50.796875,
+      "cpu": 25.728658735
+    },
+    {
+      "t": 302.0905909640005,
+      "temp": {
+        "thermal_zone2": 37.105,
+        "thermal_zone0": 36.869,
+        "thermal_zone1": 36.397
+      },
+      "rss_mib": 50.796875,
+      "cpu": 26.596235855
+    },
+    {
+      "t": 312.090448302999,
+      "temp": {
+        "thermal_zone2": 37.811,
+        "thermal_zone0": 36.633,
+        "thermal_zone1": 36.397
+      },
+      "rss_mib": 50.921875,
+      "cpu": 27.4731285
+    },
+    {
+      "t": 322.09044466699925,
+      "temp": {
+        "thermal_zone2": 36.869,
+        "thermal_zone0": 36.869,
+        "thermal_zone1": 36.633
+      },
+      "rss_mib": 50.921875,
+      "cpu": 28.35383283
+    },
+    {
+      "t": 332.0904647869993,
+      "temp": {
+        "thermal_zone2": 37.341,
+        "thermal_zone0": 36.633,
+        "thermal_zone1": 37.105
+      },
+      "rss_mib": 50.921875,
+      "cpu": 29.24863463
+    },
+    {
+      "t": 342.090440218999,
+      "temp": {
+        "thermal_zone2": 37.576,
+        "thermal_zone0": 35.687,
+        "thermal_zone1": 36.16
+      },
+      "rss_mib": 50.921875,
+      "cpu": 30.09151627
+    },
+    {
+      "t": 352.0904448050005,
+      "temp": {
+        "thermal_zone2": 37.105,
+        "thermal_zone0": 36.633,
+        "thermal_zone1": 36.16
+      },
+      "rss_mib": 50.921875,
+      "cpu": 30.967261734999997
+    },
+    {
+      "t": 362.090463180999,
+      "temp": {
+        "thermal_zone2": 37.105,
+        "thermal_zone0": 37.341,
+        "thermal_zone1": 36.397
+      },
+      "rss_mib": 50.921875,
+      "cpu": 31.85355326
+    },
+    {
+      "t": 372.0905255919988,
+      "temp": {
+        "thermal_zone2": 37.341,
+        "thermal_zone0": 37.105,
+        "thermal_zone1": 36.397
+      },
+      "rss_mib": 50.921875,
+      "cpu": 32.746660805
+    },
+    {
+      "t": 382.090509448999,
+      "temp": {
+        "thermal_zone2": 37.105,
+        "thermal_zone0": 36.397,
+        "thermal_zone1": 36.16
+      },
+      "rss_mib": 50.921875,
+      "cpu": 33.625545145
+    },
+    {
+      "t": 392.09047716500027,
+      "temp": {
+        "thermal_zone2": 38.28,
+        "thermal_zone0": 36.633,
+        "thermal_zone1": 36.397
+      },
+      "rss_mib": 50.921875,
+      "cpu": 34.532470475
+    },
+    {
+      "t": 402.09067367699936,
+      "temp": {
+        "thermal_zone2": 37.576,
+        "thermal_zone0": 36.633,
+        "thermal_zone1": 36.633
+      },
+      "rss_mib": 50.921875,
+      "cpu": 35.774512019999996
+    },
+    {
+      "t": 412.09070650099966,
+      "temp": {
+        "thermal_zone2": 37.811,
+        "thermal_zone0": 37.105,
+        "thermal_zone1": 37.341
+      },
+      "rss_mib": 50.921875,
+      "cpu": 36.95663699
+    },
+    {
+      "t": 422.0907628879995,
+      "temp": {
+        "thermal_zone2": 38.046,
+        "thermal_zone0": 37.105,
+        "thermal_zone1": 37.811
+      },
+      "rss_mib": 50.921875,
+      "cpu": 38.211381665
+    },
+    {
+      "t": 432.09072785199896,
+      "temp": {
+        "thermal_zone2": 38.749,
+        "thermal_zone0": 38.515,
+        "thermal_zone1": 37.105
+      },
+      "rss_mib": 50.921875,
+      "cpu": 39.48874718
+    },
+    {
+      "t": 442.0907474129999,
+      "temp": {
+        "thermal_zone2": 38.749,
+        "thermal_zone0": 37.576,
+        "thermal_zone1": 37.811
+      },
+      "rss_mib": 50.921875,
+      "cpu": 40.765553974999996
+    },
+    {
+      "t": 452.09070858700034,
+      "temp": {
+        "thermal_zone2": 37.811,
+        "thermal_zone0": 37.576,
+        "thermal_zone1": 37.811
+      },
+      "rss_mib": 50.921875,
+      "cpu": 41.98449304
+    },
+    {
+      "t": 462.0906849359999,
+      "temp": {
+        "thermal_zone2": 38.28,
+        "thermal_zone0": 37.576,
+        "thermal_zone1": 38.046
+      },
+      "rss_mib": 50.921875,
+      "cpu": 43.201670549999996
+    },
+    {
+      "t": 472.09067992199925,
+      "temp": {
+        "thermal_zone2": 38.28,
+        "thermal_zone0": 38.046,
+        "thermal_zone1": 37.576
+      },
+      "rss_mib": 50.921875,
+      "cpu": 44.45573347
+    },
+    {
+      "t": 482.0906681809993,
+      "temp": {
+        "thermal_zone2": 38.28,
+        "thermal_zone0": 37.341,
+        "thermal_zone1": 37.576
+      },
+      "rss_mib": 50.921875,
+      "cpu": 45.679319695
+    },
+    {
+      "t": 492.09070596200036,
+      "temp": {
+        "thermal_zone2": 38.749,
+        "thermal_zone0": 37.576,
+        "thermal_zone1": 37.576
+      },
+      "rss_mib": 50.921875,
+      "cpu": 46.897094145
+    },
+    {
+      "t": 502.09068165700046,
+      "temp": {
+        "thermal_zone2": 38.046,
+        "thermal_zone0": 38.046,
+        "thermal_zone1": 37.576
+      },
+      "rss_mib": 50.921875,
+      "cpu": 48.132359984999994
+    },
+    {
+      "t": 512.0906789839992,
+      "temp": {
+        "thermal_zone2": 38.749,
+        "thermal_zone0": 37.576,
+        "thermal_zone1": 37.811
+      },
+      "rss_mib": 50.921875,
+      "cpu": 49.386404045
+    },
+    {
+      "t": 522.0906656499992,
+      "temp": {
+        "thermal_zone2": 38.983,
+        "thermal_zone0": 37.576,
+        "thermal_zone1": 38.28
+      },
+      "rss_mib": 50.921875,
+      "cpu": 50.617194559999994
+    },
+    {
+      "t": 532.0906184639989,
+      "temp": {
+        "thermal_zone2": 38.28,
+        "thermal_zone0": 37.576,
+        "thermal_zone1": 38.046
+      },
+      "rss_mib": 50.921875,
+      "cpu": 51.845623675
+    },
+    {
+      "t": 542.0906581710005,
+      "temp": {
+        "thermal_zone2": 38.046,
+        "thermal_zone0": 37.811,
+        "thermal_zone1": 38.046
+      },
+      "rss_mib": 50.921875,
+      "cpu": 53.083050785
+    },
+    {
+      "t": 552.090449891999,
+      "temp": {
+        "thermal_zone2": 38.046,
+        "thermal_zone0": 37.576,
+        "thermal_zone1": 37.341
+      },
+      "rss_mib": 50.921875,
+      "cpu": 54.225686785
+    },
+    {
+      "t": 562.0904473649989,
+      "temp": {
+        "thermal_zone2": 38.28,
+        "thermal_zone0": 37.811,
+        "thermal_zone1": 37.576
+      },
+      "rss_mib": 51.046875,
+      "cpu": 55.079794639999996
+    },
+    {
+      "t": 572.0904394240006,
+      "temp": {
+        "thermal_zone2": 38.515,
+        "thermal_zone0": 37.576,
+        "thermal_zone1": 37.341
+      },
+      "rss_mib": 51.046875,
+      "cpu": 55.96223121
+    },
+    {
+      "t": 582.0904426409998,
+      "temp": {
+        "thermal_zone2": 38.28,
+        "thermal_zone0": 37.576,
+        "thermal_zone1": 37.576
+      },
+      "rss_mib": 51.046875,
+      "cpu": 56.848673919999996
+    },
+    {
+      "t": 592.0904457849992,
+      "temp": {
+        "thermal_zone2": 38.046,
+        "thermal_zone0": 37.105,
+        "thermal_zone1": 37.105
+      },
+      "rss_mib": 51.046875,
+      "cpu": 57.733360899999994
+    },
+    {
+      "t": 602.0904645169994,
+      "temp": {
+        "thermal_zone2": 37.811,
+        "thermal_zone0": 37.341,
+        "thermal_zone1": 37.105
+      },
+      "rss_mib": 51.046875,
+      "cpu": 58.66026652
+    },
+    {
+      "t": 612.0904887630004,
+      "temp": {
+        "thermal_zone2": 37.811,
+        "thermal_zone0": 37.341,
+        "thermal_zone1": 37.105
+      },
+      "rss_mib": 51.046875,
+      "cpu": 59.5502295
+    },
+    {
+      "t": 622.0904653460002,
+      "temp": {
+        "thermal_zone2": 37.811,
+        "thermal_zone0": 37.341,
+        "thermal_zone1": 36.869
+      },
+      "rss_mib": 51.046875,
+      "cpu": 60.431206135
+    },
+    {
+      "t": 632.0906007739995,
+      "temp": {
+        "thermal_zone2": 37.341,
+        "thermal_zone0": 37.341,
+        "thermal_zone1": 36.633
+      },
+      "rss_mib": 51.046875,
+      "cpu": 61.314844644999994
+    },
+    {
+      "t": 642.0906291270003,
+      "temp": {
+        "thermal_zone2": 38.046,
+        "thermal_zone0": 37.576,
+        "thermal_zone1": 36.869
+      },
+      "rss_mib": 51.046875,
+      "cpu": 62.193333884999994
+    },
+    {
+      "t": 652.0904606639997,
+      "temp": {
+        "thermal_zone2": 37.341,
+        "thermal_zone0": 37.341,
+        "thermal_zone1": 36.869
+      },
+      "rss_mib": 51.046875,
+      "cpu": 63.06865147
+    },
+    {
+      "t": 662.0904429050006,
+      "temp": {
+        "thermal_zone2": 38.28,
+        "thermal_zone0": 37.576,
+        "thermal_zone1": 37.105
+      },
+      "rss_mib": 51.046875,
+      "cpu": 63.956458184999995
+    },
+    {
+      "t": 672.090453453,
+      "temp": {
+        "thermal_zone2": 38.046,
+        "thermal_zone0": 37.105,
+        "thermal_zone1": 37.341
+      },
+      "rss_mib": 51.046875,
+      "cpu": 64.85060624
+    },
+    {
+      "t": 682.0904551719996,
+      "temp": {
+        "thermal_zone2": 37.341,
+        "thermal_zone0": 37.576,
+        "thermal_zone1": 37.811
+      },
+      "rss_mib": 51.046875,
+      "cpu": 65.73257343
+    },
+    {
+      "t": 692.0904437150002,
+      "temp": {
+        "thermal_zone2": 38.046,
+        "thermal_zone0": 37.341,
+        "thermal_zone1": 37.105
+      },
+      "rss_mib": 51.046875,
+      "cpu": 66.6304649
+    },
+    {
+      "t": 702.0904403829991,
+      "temp": {
+        "thermal_zone2": 37.811,
+        "thermal_zone0": 37.341,
+        "thermal_zone1": 36.869
+      },
+      "rss_mib": 51.046875,
+      "cpu": 67.52988410500001
+    },
+    {
+      "t": 712.0904959050004,
+      "temp": {
+        "thermal_zone2": 37.341,
+        "thermal_zone0": 36.869,
+        "thermal_zone1": 37.341
+      },
+      "rss_mib": 51.046875,
+      "cpu": 68.417563325
+    },
+    {
+      "t": 722.0906105260001,
+      "temp": {
+        "thermal_zone2": 37.576,
+        "thermal_zone0": 37.341,
+        "thermal_zone1": 37.576
+      },
+      "rss_mib": 51.046875,
+      "cpu": 69.310424115
+    },
+    {
+      "t": 732.0904574140004,
+      "temp": {
+        "thermal_zone2": 37.576,
+        "thermal_zone0": 37.105,
+        "thermal_zone1": 37.576
+      },
+      "rss_mib": 51.046875,
+      "cpu": 70.17102585500001
+    },
+    {
+      "t": 742.0904819200005,
+      "temp": {
+        "thermal_zone2": 38.046,
+        "thermal_zone0": 37.576,
+        "thermal_zone1": 37.105
+      },
+      "rss_mib": 51.046875,
+      "cpu": 71.045064595
+    },
+    {
+      "t": 752.0904906349988,
+      "temp": {
+        "thermal_zone2": 37.341,
+        "thermal_zone0": 37.341,
+        "thermal_zone1": 36.869
+      },
+      "rss_mib": 51.046875,
+      "cpu": 71.931945825
+    },
+    {
+      "t": 762.0904472530001,
+      "temp": {
+        "thermal_zone2": 37.811,
+        "thermal_zone0": 37.576,
+        "thermal_zone1": 36.633
+      },
+      "rss_mib": 51.046875,
+      "cpu": 72.81266828000001
+    },
+    {
+      "t": 772.090487473999,
+      "temp": {
+        "thermal_zone2": 37.576,
+        "thermal_zone0": 37.105,
+        "thermal_zone1": 36.869
+      },
+      "rss_mib": 51.046875,
+      "cpu": 73.68808003000001
+    },
+    {
+      "t": 782.0904630389996,
+      "temp": {
+        "thermal_zone2": 37.341,
+        "thermal_zone0": 37.341,
+        "thermal_zone1": 36.633
+      },
+      "rss_mib": 51.046875,
+      "cpu": 74.57907742
+    },
+    {
+      "t": 792.0904514989998,
+      "temp": {
+        "thermal_zone2": 37.811,
+        "thermal_zone0": 37.105,
+        "thermal_zone1": 36.869
+      },
+      "rss_mib": 51.046875,
+      "cpu": 75.46191640500001
+    },
+    {
+      "t": 802.0905321329992,
+      "temp": {
+        "thermal_zone2": 37.811,
+        "thermal_zone0": 37.105,
+        "thermal_zone1": 36.633
+      },
+      "rss_mib": 51.046875,
+      "cpu": 76.344213205
+    },
+    {
+      "t": 812.0904987449994,
+      "temp": {
+        "thermal_zone2": 37.811,
+        "thermal_zone0": 37.105,
+        "thermal_zone1": 37.341
+      },
+      "rss_mib": 51.046875,
+      "cpu": 77.212987735
+    },
+    {
+      "t": 822.0905208250006,
+      "temp": {
+        "thermal_zone2": 38.046,
+        "thermal_zone0": 37.105,
+        "thermal_zone1": 36.633
+      },
+      "rss_mib": 51.046875,
+      "cpu": 78.09009371500001
+    },
+    {
+      "t": 832.090561220999,
+      "temp": {
+        "thermal_zone2": 37.811,
+        "thermal_zone0": 37.105,
+        "thermal_zone1": 36.869
+      },
+      "rss_mib": 51.046875,
+      "cpu": 78.96405395500001
+    },
+    {
+      "t": 842.0904443099989,
+      "temp": {
+        "thermal_zone2": 37.811,
+        "thermal_zone0": 37.105,
+        "thermal_zone1": 37.341
+      },
+      "rss_mib": 51.046875,
+      "cpu": 79.844811315
+    },
+    {
+      "t": 852.0906688199993,
+      "temp": {
+        "thermal_zone2": 37.811,
+        "thermal_zone0": 37.105,
+        "thermal_zone1": 37.105
+      },
+      "rss_mib": 51.046875,
+      "cpu": 80.997389545
+    },
+    {
+      "t": 862.0906790429999,
+      "temp": {
+        "thermal_zone2": 37.576,
+        "thermal_zone0": 37.576,
+        "thermal_zone1": 37.341
+      },
+      "rss_mib": 51.046875,
+      "cpu": 82.21932958000001
+    },
+    {
+      "t": 872.0906737019995,
+      "temp": {
+        "thermal_zone2": 38.28,
+        "thermal_zone0": 37.576,
+        "thermal_zone1": 37.105
+      },
+      "rss_mib": 51.046875,
+      "cpu": 83.39146478500001
+    },
+    {
+      "t": 882.0906892189996,
+      "temp": {
+        "thermal_zone2": 38.28,
+        "thermal_zone0": 37.341,
+        "thermal_zone1": 37.811
+      },
+      "rss_mib": 51.046875,
+      "cpu": 84.56355936
+    },
+    {
+      "t": 892.0907180769991,
+      "temp": {
+        "thermal_zone2": 38.28,
+        "thermal_zone0": 37.811,
+        "thermal_zone1": 37.576
+      },
+      "rss_mib": 51.046875,
+      "cpu": 85.74271922
+    },
+    {
+      "t": 902.0904528339997,
+      "temp": {
+        "thermal_zone2": 37.811,
+        "thermal_zone0": 36.633,
+        "thermal_zone1": 36.633
+      },
+      "rss_mib": 51.171875,
+      "cpu": 86.864990125
+    },
+    {
+      "t": 912.0904872840001,
+      "temp": {
+        "thermal_zone2": 37.811,
+        "thermal_zone0": 37.341,
+        "thermal_zone1": 37.105
+      },
+      "rss_mib": 51.171875,
+      "cpu": 87.79311997500001
+    },
+    {
+      "t": 922.0905502789992,
+      "temp": {
+        "thermal_zone2": 37.811,
+        "thermal_zone0": 37.105,
+        "thermal_zone1": 36.869
+      },
+      "rss_mib": 51.171875,
+      "cpu": 88.65958900000001
+    },
+    {
+      "t": 932.0904941640001,
+      "temp": {
+        "thermal_zone2": 38.28,
+        "thermal_zone0": 37.576,
+        "thermal_zone1": 37.105
+      },
+      "rss_mib": 51.171875,
+      "cpu": 89.54540554500001
+    },
+    {
+      "t": 942.0904685789992,
+      "temp": {
+        "thermal_zone2": 37.576,
+        "thermal_zone0": 37.811,
+        "thermal_zone1": 37.576
+      },
+      "rss_mib": 51.171875,
+      "cpu": 90.453065885
+    },
+    {
+      "t": 952.0904398780003,
+      "temp": {
+        "thermal_zone2": 37.811,
+        "thermal_zone0": 36.397,
+        "thermal_zone1": 37.341
+      },
+      "rss_mib": 51.171875,
+      "cpu": 91.33593652500001
+    },
+    {
+      "t": 962.0904916719992,
+      "temp": {
+        "thermal_zone2": 37.576,
+        "thermal_zone0": 36.633,
+        "thermal_zone1": 37.105
+      },
+      "rss_mib": 51.171875,
+      "cpu": 92.21532147500001
+    },
+    {
+      "t": 972.0904540579995,
+      "temp": {
+        "thermal_zone2": 37.811,
+        "thermal_zone0": 37.105,
+        "thermal_zone1": 37.105
+      },
+      "rss_mib": 51.171875,
+      "cpu": 93.10292153500001
+    },
+    {
+      "t": 982.09045797,
+      "temp": {
+        "thermal_zone2": 37.811,
+        "thermal_zone0": 37.811,
+        "thermal_zone1": 36.869
+      },
+      "rss_mib": 51.171875,
+      "cpu": 93.97814877500001
+    },
+    {
+      "t": 992.0904560340005,
+      "temp": {
+        "thermal_zone2": 37.811,
+        "thermal_zone0": 36.869,
+        "thermal_zone1": 37.811
+      },
+      "rss_mib": 51.171875,
+      "cpu": 94.859883575
+    },
+    {
+      "t": 1002.0904817789997,
+      "temp": {
+        "thermal_zone2": 37.105,
+        "thermal_zone0": 36.869,
+        "thermal_zone1": 36.397
+      },
+      "rss_mib": 51.171875,
+      "cpu": 95.734669845
+    },
+    {
+      "t": 1012.0904392249995,
+      "temp": {
+        "thermal_zone2": 36.869,
+        "thermal_zone0": 37.105,
+        "thermal_zone1": 37.105
+      },
+      "rss_mib": 51.171875,
+      "cpu": 96.59799786
+    },
+    {
+      "t": 1022.0904654469996,
+      "temp": {
+        "thermal_zone2": 37.576,
+        "thermal_zone0": 36.869,
+        "thermal_zone1": 36.633
+      },
+      "rss_mib": 51.171875,
+      "cpu": 97.48207497
+    },
+    {
+      "t": 1032.0905488119988,
+      "temp": {
+        "thermal_zone2": 37.576,
+        "thermal_zone0": 37.105,
+        "thermal_zone1": 36.633
+      },
+      "rss_mib": 51.171875,
+      "cpu": 98.36194047000001
+    },
+    {
+      "t": 1042.0904409169998,
+      "temp": {
+        "thermal_zone2": 37.105,
+        "thermal_zone0": 37.341,
+        "thermal_zone1": 36.397
+      },
+      "rss_mib": 51.171875,
+      "cpu": 99.247904
+    },
+    {
+      "t": 1052.090447135999,
+      "temp": {
+        "thermal_zone2": 37.576,
+        "thermal_zone0": 37.341,
+        "thermal_zone1": 36.397
+      },
+      "rss_mib": 51.171875,
+      "cpu": 100.12610677
+    },
+    {
+      "t": 1062.0904848480004,
+      "temp": {
+        "thermal_zone2": 37.576,
+        "thermal_zone0": 36.633,
+        "thermal_zone1": 36.869
+      },
+      "rss_mib": 51.171875,
+      "cpu": 101.003453045
+    },
+    {
+      "t": 1072.090552051999,
+      "temp": {
+        "thermal_zone2": 37.341,
+        "thermal_zone0": 37.341,
+        "thermal_zone1": 36.869
+      },
+      "rss_mib": 51.421875,
+      "cpu": 101.893438165
+    },
+    {
+      "t": 1082.0904673839996,
+      "temp": {
+        "thermal_zone2": 37.341,
+        "thermal_zone0": 36.633,
+        "thermal_zone1": 36.633
+      },
+      "rss_mib": 51.421875,
+      "cpu": 102.774369085
+    },
+    {
+      "t": 1092.0905801009994,
+      "temp": {
+        "thermal_zone2": 37.811,
+        "thermal_zone0": 36.633,
+        "thermal_zone1": 36.633
+      },
+      "rss_mib": 51.421875,
+      "cpu": 103.63726360000001
+    },
+    {
+      "t": 1102.0904986799997,
+      "temp": {
+        "thermal_zone2": 38.046,
+        "thermal_zone0": 36.633,
+        "thermal_zone1": 36.869
+      },
+      "rss_mib": 51.421875,
+      "cpu": 104.51773771500001
+    },
+    {
+      "t": 1112.090469667999,
+      "temp": {
+        "thermal_zone2": 37.341,
+        "thermal_zone0": 36.633,
+        "thermal_zone1": 36.397
+      },
+      "rss_mib": 51.421875,
+      "cpu": 105.38646203500001
+    },
+    {
+      "t": 1122.0905241729997,
+      "temp": {
+        "thermal_zone2": 36.869,
+        "thermal_zone0": 36.869,
+        "thermal_zone1": 36.633
+      },
+      "rss_mib": 51.421875,
+      "cpu": 106.26769177
+    },
+    {
+      "t": 1132.0904517010003,
+      "temp": {
+        "thermal_zone2": 36.869,
+        "thermal_zone0": 36.869,
+        "thermal_zone1": 36.869
+      },
+      "rss_mib": 51.421875,
+      "cpu": 107.159028425
+    },
+    {
+      "t": 1142.0904496759995,
+      "temp": {
+        "thermal_zone2": 37.105,
+        "thermal_zone0": 37.341,
+        "thermal_zone1": 36.633
+      },
+      "rss_mib": 51.421875,
+      "cpu": 108.04479229500001
+    },
+    {
+      "t": 1152.0905173219999,
+      "temp": {
+        "thermal_zone2": 37.341,
+        "thermal_zone0": 37.341,
+        "thermal_zone1": 36.633
+      },
+      "rss_mib": 51.421875,
+      "cpu": 108.92164576500001
+    },
+    {
+      "t": 1162.0904497720003,
+      "temp": {
+        "thermal_zone2": 37.105,
+        "thermal_zone0": 37.105,
+        "thermal_zone1": 36.397
+      },
+      "rss_mib": 51.421875,
+      "cpu": 109.804459945
+    },
+    {
+      "t": 1172.0904599179994,
+      "temp": {
+        "thermal_zone2": 37.811,
+        "thermal_zone0": 36.869,
+        "thermal_zone1": 36.869
+      },
+      "rss_mib": 51.421875,
+      "cpu": 110.691872485
+    },
+    {
+      "t": 1182.0904809509993,
+      "temp": {
+        "thermal_zone2": 38.28,
+        "thermal_zone0": 37.105,
+        "thermal_zone1": 36.869
+      },
+      "rss_mib": 51.421875,
+      "cpu": 111.559970635
+    },
+    {
+      "t": 1192.0905052099988,
+      "temp": {
+        "thermal_zone2": 37.341,
+        "thermal_zone0": 37.341,
+        "thermal_zone1": 36.633
+      },
+      "rss_mib": 51.421875,
+      "cpu": 112.43840888
+    },
+    {
+      "t": 1202.090446316999,
+      "temp": {
+        "thermal_zone2": 37.105,
+        "thermal_zone0": 37.105,
+        "thermal_zone1": 37.105
+      },
+      "rss_mib": 51.421875,
+      "cpu": 113.30498425500001
+    },
+    {
+      "t": 1212.0904356150004,
+      "temp": {
+        "thermal_zone2": 36.869,
+        "thermal_zone0": 37.105,
+        "thermal_zone1": 36.633
+      },
+      "rss_mib": 51.421875,
+      "cpu": 114.18054983
+    },
+    {
+      "t": 1222.0909849700001,
+      "temp": {
+        "thermal_zone2": 37.811,
+        "thermal_zone0": 37.105,
+        "thermal_zone1": 36.869
+      },
+      "rss_mib": 51.421875,
+      "cpu": 115.11373137000001
+    },
+    {
+      "t": 1232.0905519209991,
+      "temp": {
+        "thermal_zone2": 37.576,
+        "thermal_zone0": 36.869,
+        "thermal_zone1": 36.869
+      },
+      "rss_mib": 51.421875,
+      "cpu": 116.00036875500001
+    },
+    {
+      "t": 1242.0904594219992,
+      "temp": {
+        "thermal_zone2": 37.105,
+        "thermal_zone0": 36.869,
+        "thermal_zone1": 36.633
+      },
+      "rss_mib": 51.421875,
+      "cpu": 116.88644634500001
+    },
+    {
+      "t": 1252.0904894430005,
+      "temp": {
+        "thermal_zone2": 37.341,
+        "thermal_zone0": 37.341,
+        "thermal_zone1": 36.633
+      },
+      "rss_mib": 51.421875,
+      "cpu": 117.773712505
+    },
+    {
+      "t": 1262.0904550209998,
+      "temp": {
+        "thermal_zone2": 37.576,
+        "thermal_zone0": 36.633,
+        "thermal_zone1": 36.869
+      },
+      "rss_mib": 51.421875,
+      "cpu": 118.65896568000001
+    },
+    {
+      "t": 1272.0905348399992,
+      "temp": {
+        "thermal_zone2": 36.869,
+        "thermal_zone0": 37.576,
+        "thermal_zone1": 37.105
+      },
+      "rss_mib": 51.421875,
+      "cpu": 119.544686735
+    },
+    {
+      "t": 1282.0904575610002,
+      "temp": {
+        "thermal_zone2": 38.046,
+        "thermal_zone0": 36.869,
+        "thermal_zone1": 36.869
+      },
+      "rss_mib": 51.421875,
+      "cpu": 120.425825315
+    },
+    {
+      "t": 1292.090489447999,
+      "temp": {
+        "thermal_zone2": 37.811,
+        "thermal_zone0": 37.341,
+        "thermal_zone1": 37.105
+      },
+      "rss_mib": 51.421875,
+      "cpu": 121.269911105
+    },
+    {
+      "t": 1302.0904564889988,
+      "temp": {
+        "thermal_zone2": 37.341,
+        "thermal_zone0": 37.105,
+        "thermal_zone1": 36.869
+      },
+      "rss_mib": 51.421875,
+      "cpu": 122.151259505
+    },
+    {
+      "t": 1312.090434018999,
+      "temp": {
+        "thermal_zone2": 37.811,
+        "thermal_zone0": 38.046,
+        "thermal_zone1": 37.105
+      },
+      "rss_mib": 51.421875,
+      "cpu": 123.03136598500001
+    },
+    {
+      "t": 1322.0904933319998,
+      "temp": {
+        "thermal_zone2": 37.341,
+        "thermal_zone0": 37.105,
+        "thermal_zone1": 36.869
+      },
+      "rss_mib": 51.421875,
+      "cpu": 123.92219433000001
+    },
+    {
+      "t": 1332.0904808220002,
+      "temp": {
+        "thermal_zone2": 38.046,
+        "thermal_zone0": 37.576,
+        "thermal_zone1": 36.869
+      },
+      "rss_mib": 51.421875,
+      "cpu": 124.80693404
+    },
+    {
+      "t": 1342.0905346990003,
+      "temp": {
+        "thermal_zone2": 38.046,
+        "thermal_zone0": 37.576,
+        "thermal_zone1": 37.576
+      },
+      "rss_mib": 51.421875,
+      "cpu": 125.68351417000001
+    },
+    {
+      "t": 1352.0905795460003,
+      "temp": {
+        "thermal_zone2": 37.576,
+        "thermal_zone0": 37.576,
+        "thermal_zone1": 36.633
+      },
+      "rss_mib": 51.421875,
+      "cpu": 126.56122132
+    },
+    {
+      "t": 1362.0905422329997,
+      "temp": {
+        "thermal_zone2": 38.046,
+        "thermal_zone0": 37.576,
+        "thermal_zone1": 37.811
+      },
+      "rss_mib": 51.421875,
+      "cpu": 127.43968303500002
+    },
+    {
+      "t": 1372.0904720580002,
+      "temp": {
+        "thermal_zone2": 38.046,
+        "thermal_zone0": 37.341,
+        "thermal_zone1": 37.811
+      },
+      "rss_mib": 51.546875,
+      "cpu": 128.306050185
+    },
+    {
+      "t": 1382.0904719480004,
+      "temp": {
+        "thermal_zone2": 37.341,
+        "thermal_zone0": 37.576,
+        "thermal_zone1": 37.576
+      },
+      "rss_mib": 51.546875,
+      "cpu": 129.19203546999998
+    },
+    {
+      "t": 1392.090495610999,
+      "temp": {
+        "thermal_zone2": 37.811,
+        "thermal_zone0": 37.811,
+        "thermal_zone1": 36.633
+      },
+      "rss_mib": 51.546875,
+      "cpu": 130.07714776
+    },
+    {
+      "t": 1402.0904366350005,
+      "temp": {
+        "thermal_zone2": 37.576,
+        "thermal_zone0": 38.046,
+        "thermal_zone1": 37.811
+      },
+      "rss_mib": 51.546875,
+      "cpu": 130.96165427999998
+    },
+    {
+      "t": 1412.0905229719992,
+      "temp": {
+        "thermal_zone2": 37.576,
+        "thermal_zone0": 37.341,
+        "thermal_zone1": 37.105
+      },
+      "rss_mib": 51.546875,
+      "cpu": 131.84529931499998
+    },
+    {
+      "t": 1422.0904394089994,
+      "temp": {
+        "thermal_zone2": 38.515,
+        "thermal_zone0": 37.341,
+        "thermal_zone1": 37.811
+      },
+      "rss_mib": 51.546875,
+      "cpu": 132.730291145
+    },
+    {
+      "t": 1432.0904793509999,
+      "temp": {
+        "thermal_zone2": 37.576,
+        "thermal_zone0": 37.576,
+        "thermal_zone1": 38.046
+      },
+      "rss_mib": 51.546875,
+      "cpu": 133.61461792999998
+    },
+    {
+      "t": 1442.0922784989998,
+      "temp": {
+        "thermal_zone2": 38.28,
+        "thermal_zone0": 37.105,
+        "thermal_zone1": 37.341
+      },
+      "rss_mib": 51.546875,
+      "cpu": 134.492626915
+    },
+    {
+      "t": 1452.0904549160005,
+      "temp": {
+        "thermal_zone2": 38.046,
+        "thermal_zone0": 38.046,
+        "thermal_zone1": 37.105
+      },
+      "rss_mib": 51.546875,
+      "cpu": 135.37131678999998
+    },
+    {
+      "t": 1462.090527372,
+      "temp": {
+        "thermal_zone2": 37.576,
+        "thermal_zone0": 37.576,
+        "thermal_zone1": 37.811
+      },
+      "rss_mib": 51.546875,
+      "cpu": 136.231843365
+    },
+    {
+      "t": 1472.0905119489998,
+      "temp": {
+        "thermal_zone2": 38.28,
+        "thermal_zone0": 38.28,
+        "thermal_zone1": 37.105
+      },
+      "rss_mib": 51.546875,
+      "cpu": 137.11311876
+    },
+    {
+      "t": 1482.0904378859996,
+      "temp": {
+        "thermal_zone2": 37.811,
+        "thermal_zone0": 37.576,
+        "thermal_zone1": 37.105
+      },
+      "rss_mib": 51.546875,
+      "cpu": 137.98663781
+    },
+    {
+      "t": 1492.0904896049997,
+      "temp": {
+        "thermal_zone2": 37.811,
+        "thermal_zone0": 37.105,
+        "thermal_zone1": 37.576
+      },
+      "rss_mib": 51.546875,
+      "cpu": 138.869137895
+    },
+    {
+      "t": 1502.0904431139988,
+      "temp": {
+        "thermal_zone2": 37.341,
+        "thermal_zone0": 38.046,
+        "thermal_zone1": 37.576
+      },
+      "rss_mib": 51.546875,
+      "cpu": 139.76169359
+    },
+    {
+      "t": 1512.0904642589994,
+      "temp": {
+        "thermal_zone2": 38.28,
+        "thermal_zone0": 37.811,
+        "thermal_zone1": 37.105
+      },
+      "rss_mib": 51.546875,
+      "cpu": 140.63555585999998
+    },
+    {
+      "t": 1522.0904491389992,
+      "temp": {
+        "thermal_zone2": 38.28,
+        "thermal_zone0": 38.28,
+        "thermal_zone1": 37.576
+      },
+      "rss_mib": 51.546875,
+      "cpu": 141.51741918
+    },
+    {
+      "t": 1532.0906198199991,
+      "temp": {
+        "thermal_zone2": 37.811,
+        "thermal_zone0": 37.576,
+        "thermal_zone1": 37.105
+      },
+      "rss_mib": 51.546875,
+      "cpu": 142.39090662499999
+    },
+    {
+      "t": 1542.0905571370004,
+      "temp": {
+        "thermal_zone2": 37.811,
+        "thermal_zone0": 37.341,
+        "thermal_zone1": 36.869
+      },
+      "rss_mib": 51.546875,
+      "cpu": 143.25431638499998
+    },
+    {
+      "t": 1552.0906627040004,
+      "temp": {
+        "thermal_zone2": 37.811,
+        "thermal_zone0": 37.576,
+        "thermal_zone1": 36.869
+      },
+      "rss_mib": 51.546875,
+      "cpu": 144.140410275
+    },
+    {
+      "t": 1562.0904535459995,
+      "temp": {
+        "thermal_zone2": 37.341,
+        "thermal_zone0": 37.105,
+        "thermal_zone1": 36.869
+      },
+      "rss_mib": 51.546875,
+      "cpu": 145.01899427499998
+    },
+    {
+      "t": 1572.090453748,
+      "temp": {
+        "thermal_zone2": 37.811,
+        "thermal_zone0": 37.341,
+        "thermal_zone1": 36.633
+      },
+      "rss_mib": 51.546875,
+      "cpu": 145.91176576499998
+    },
+    {
+      "t": 1582.0904647579991,
+      "temp": {
+        "thermal_zone2": 37.811,
+        "thermal_zone0": 37.105,
+        "thermal_zone1": 36.633
+      },
+      "rss_mib": 51.546875,
+      "cpu": 146.78953819
+    },
+    {
+      "t": 1592.0904463280003,
+      "temp": {
+        "thermal_zone2": 37.341,
+        "thermal_zone0": 36.869,
+        "thermal_zone1": 37.341
+      },
+      "rss_mib": 51.546875,
+      "cpu": 147.66756639
+    },
+    {
+      "t": 1602.0904571520005,
+      "temp": {
+        "thermal_zone2": 36.869,
+        "thermal_zone0": 37.341,
+        "thermal_zone1": 36.397
+      },
+      "rss_mib": 51.546875,
+      "cpu": 148.56034083499998
+    },
+    {
+      "t": 1612.0904531359993,
+      "temp": {
+        "thermal_zone2": 37.811,
+        "thermal_zone0": 37.341,
+        "thermal_zone1": 36.397
+      },
+      "rss_mib": 51.546875,
+      "cpu": 149.436259695
+    },
+    {
+      "t": 1622.0905688000003,
+      "temp": {
+        "thermal_zone2": 37.105,
+        "thermal_zone0": 37.105,
+        "thermal_zone1": 36.869
+      },
+      "rss_mib": 51.546875,
+      "cpu": 150.314832645
+    },
+    {
+      "t": 1632.0904622460002,
+      "temp": {
+        "thermal_zone2": 37.105,
+        "thermal_zone0": 36.16,
+        "thermal_zone1": 36.397
+      },
+      "rss_mib": 51.546875,
+      "cpu": 151.18504574
+    },
+    {
+      "t": 1642.0904826959995,
+      "temp": {
+        "thermal_zone2": 36.869,
+        "thermal_zone0": 36.869,
+        "thermal_zone1": 36.397
+      },
+      "rss_mib": 51.546875,
+      "cpu": 152.05551839499998
+    },
+    {
+      "t": 1652.090441455999,
+      "temp": {
+        "thermal_zone2": 36.869,
+        "thermal_zone0": 36.633,
+        "thermal_zone1": 36.16
+      },
+      "rss_mib": 51.546875,
+      "cpu": 152.94042403999998
+    },
+    {
+      "t": 1662.0904457939996,
+      "temp": {
+        "thermal_zone2": 37.341,
+        "thermal_zone0": 36.869,
+        "thermal_zone1": 36.397
+      },
+      "rss_mib": 51.546875,
+      "cpu": 153.81920846
+    },
+    {
+      "t": 1672.090488419999,
+      "temp": {
+        "thermal_zone2": 36.869,
+        "thermal_zone0": 37.105,
+        "thermal_zone1": 36.633
+      },
+      "rss_mib": 51.546875,
+      "cpu": 154.70036893
+    },
+    {
+      "t": 1682.0904520839995,
+      "temp": {
+        "thermal_zone2": 37.576,
+        "thermal_zone0": 36.633,
+        "thermal_zone1": 36.633
+      },
+      "rss_mib": 51.546875,
+      "cpu": 155.58084349499998
+    },
+    {
+      "t": 1692.0904439000005,
+      "temp": {
+        "thermal_zone2": 36.869,
+        "thermal_zone0": 36.397,
+        "thermal_zone1": 36.869
+      },
+      "rss_mib": 51.546875,
+      "cpu": 156.46369933
+    },
+    {
+      "t": 1702.0905026849996,
+      "temp": {
+        "thermal_zone2": 36.869,
+        "thermal_zone0": 36.869,
+        "thermal_zone1": 36.16
+      },
+      "rss_mib": 51.546875,
+      "cpu": 157.34830760999998
+    },
+    {
+      "t": 1712.090631866,
+      "temp": {
+        "thermal_zone2": 36.869,
+        "thermal_zone0": 36.397,
+        "thermal_zone1": 36.633
+      },
+      "rss_mib": 51.546875,
+      "cpu": 158.23424928
+    },
+    {
+      "t": 1722.0904822379998,
+      "temp": {
+        "thermal_zone2": 37.341,
+        "thermal_zone0": 36.869,
+        "thermal_zone1": 36.633
+      },
+      "rss_mib": 51.546875,
+      "cpu": 159.10992745
+    },
+    {
+      "t": 1732.0904783629994,
+      "temp": {
+        "thermal_zone2": 36.869,
+        "thermal_zone0": 36.869,
+        "thermal_zone1": 36.397
+      },
+      "rss_mib": 51.546875,
+      "cpu": 159.97965045499998
+    },
+    {
+      "t": 1742.090443568999,
+      "temp": {
+        "thermal_zone2": 36.633,
+        "thermal_zone0": 36.869,
+        "thermal_zone1": 35.924
+      },
+      "rss_mib": 51.546875,
+      "cpu": 160.854352815
+    },
+    {
+      "t": 1752.0904647200005,
+      "temp": {
+        "thermal_zone2": 37.341,
+        "thermal_zone0": 36.16,
+        "thermal_zone1": 36.633
+      },
+      "rss_mib": 51.546875,
+      "cpu": 161.735237445
+    },
+    {
+      "t": 1762.0905116109989,
+      "temp": {
+        "thermal_zone2": 37.105,
+        "thermal_zone0": 36.869,
+        "thermal_zone1": 36.397
+      },
+      "rss_mib": 51.546875,
+      "cpu": 162.62119815
+    },
+    {
+      "t": 1772.0904486460004,
+      "temp": {
+        "thermal_zone2": 37.811,
+        "thermal_zone0": 37.105,
+        "thermal_zone1": 35.924
+      },
+      "rss_mib": 51.546875,
+      "cpu": 163.509481925
+    },
+    {
+      "t": 1782.0904411369993,
+      "temp": {
+        "thermal_zone2": 36.869,
+        "thermal_zone0": 36.633,
+        "thermal_zone1": 36.397
+      },
+      "rss_mib": 51.546875,
+      "cpu": 164.40205695
+    },
+    {
+      "t": 1792.09052917,
+      "temp": {
+        "thermal_zone2": 37.811,
+        "thermal_zone0": 37.105,
+        "thermal_zone1": 36.397
+      },
+      "rss_mib": 51.671875,
+      "cpu": 165.28455607499998
+    }
+  ]
+}

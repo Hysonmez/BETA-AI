@@ -1,0 +1,25 @@
+const paths={
+  waves:'<path d="M2 6q2.5 3 5 0t5 0 5 0 5 0M2 12q2.5 3 5 0t5 0 5 0 5 0M2 18q2.5 3 5 0t5 0 5 0 5 0"/>',
+  orbit:'<path d="M18 5v5h-5M6 19v-5h5M18 10a7 7 0 0 0-13-1M6 14a7 7 0 0 0 13 1"/><circle cx="12" cy="12" r="9" opacity=".3"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.4"/>',
+  database:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14a8 3 0 0 0 16 0V5M4 12a8 3 0 0 0 16 0"/>',
+  full:'<path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/>',
+  down:'<path d="m6 9 6 6 6-6"/>',right:'<path d="m9 6 6 6-6 6"/>',
+  radio:'<circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M7.5 7a7 7 0 0 0 0 10M16.5 7a7 7 0 0 1 0 10M4.5 4a11 11 0 0 0 0 16M19.5 4a11 11 0 0 1 0 16"/>',
+  cube:'<path d="M12 2 3 7v10l9 5 9-5V7ZM3 7l9 5 9-5m-9 5v10"/>',
+  pin:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>',
+  minus:'<path d="M5 12h14"/>',plus:'<path d="M5 12h14M12 5v14"/>',
+  reset:'<path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 .6 6"/>',
+  layers:'<path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/>',
+  prev:'<path d="M6 5v14M18 5v14L8 12Z" fill="currentColor"/>',
+  next:'<path d="M18 5v14M6 5v14l10-7Z" fill="currentColor"/>',
+  pause:'<path d="M8.5 5.5v13m7-13v13" stroke-width="4"/>',
+  play:'<path d="M6.5 4v16L20 12Z" fill="currentColor"/>',
+  close:'<path d="m5 5 14 14M5 19 19 5"/>',
+  y:'<circle cx="12" cy="12" r="9"/><path d="m7.8 12 2.7 2.8 5.8-6"/>',
+  n:'<path d="M12 3 2 20h20L12 3ZM12 9v5m0 3v.1"/>',
+  w:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  i:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+  x:'<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/>'
+}
+export const icon=k=>'<svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths[k]+'</svg>';

@@ -1,0 +1,53 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STABIL V2.1 · Tekneye uyum</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#071c2b;color:#ecf6fb;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:960px;margin:auto;padding:36px 24px}header{font-size:13px;color:#62e5cb;letter-spacing:.11em;font-weight:700}h1{font-size:clamp(27px,4.8vw,42px);letter-spacing:-.04em;margin:16px 0 0;line-height:1.15}p{color:#b7cede;max-width:76ch;margin:10px 0 20px}select,button{font:inherit;background:#103044;border:1px solid #366074;color:inherit;border-radius:8px;padding:9px}button{cursor:pointer}button:hover{border-color:#62e5cb}select{width:100%}table{width:100%;border-collapse:collapse;margin:18px 0}th,td{padding:10px 7px;text-align:right;border-bottom:1px solid #224253}tr>*:first-child{text-align:left}tr:nth-child(2) td{background:#113e46;color:#86f3d7;font-weight:700}th,small{font-size:13px;font-weight:500;color:#aac7d7}.tools{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.card{background:#0e293b;padding:20px;border-radius:14px;margin:16px 0}h2{font-size:19px;margin:0}input{width:100%;accent-color:#73eaca;margin:17px 0}.pill{height:8px;background:#163c52;border-radius:10px;overflow:hidden;margin:10px 0 16px}.pill div{height:100%;background:#73eaca}.pill #rough{background:#ffbf68}.accent{color:#66e9cc}#info{font-size:14px;margin:0 0 12px}#msg{margin:0;color:#d9edf7;font-size:15px}.end{font-size:13px}@media(max-width:530px){main{padding:21px 13px}td,th{padding:10px 4px;font-size:13px}.card{padding:14px}small{font-size:12px}}
+</style>
+<main><header>BAHRİROTA &nbsp; / &nbsp; STABIL V2.1 &nbsp; · &nbsp; YEREL TEST</header>
+<h1>Tekneye uyum ne kazandırdı?</h1>
+<p>Aynı isteklerde sabit ayarlar ile çevrimiçi öğrenmeyi karşılaştır. Kaydırıcı, her karardan önce sistemin kaç geçmiş isteği hatırladığını gösterir.</p>
+<select id="group" aria-label="Seyir"><option value="holdout">CANOE · 1.032 istek</option><option value="prior">H2OmniX 01–05 · 173 istek</option><option value="seen">H2OmniX 12–13 · 182 istek</option><option value="new">DIMDA · 1.268 istek</option></select>
+<table><thead><tr><th>Yöntem</th><th>Doğru</th><th>Hata</th><th>Kaçan fırsat</th></tr></thead><tbody id="table"></tbody></table>
+<p id="impact"></p><p class="end" id="coverage"></p>
+<div class="card">
+<div class="tools"><h2 id="title"></h2><button id="next">Sonraki fark →</button></div>
+<input id="pick" type="range" min="1" aria-label="İstek sırası">
+<div id="info"></div>
+<div class="tools">Hafif hareket <strong id="m"></strong></div><div class="pill"><div id="mild"></div></div>
+<div class="tools">Sert hareket <strong id="r"></strong></div><div class="pill"><div id="rough"></div></div>
+<p id="msg"></p></div>
+<p class="end">Bir istek her hareket grubuna en çok bir kez girer. Bellek son 48 istekle sınırlıdır. Akış kesilince bellek silinir. Tekne değişimini uygulama bildirir. Sabit sürümde de aynı ek arama ve başlangıç beklemesi vardır. Doğru öneri, 900 ms içinde 1,50 °/s veya altında bir hedef seçilmesidir. Ölçümler daha önce incelenmiş kayıtlardan gelir.</p></main>
+<script>
+const data=__RESULTS__,el=id=>document.getElementById(id),fmt=x=>x.toLocaleString('tr-TR'),names=['V2.0','V2.1 öğrenen','V2.1 sabit','Temkinli öğrenen','Temkinli sabit']
+let rows
+const diff=r=>r[7][1]!==r[7][2]
+function show(){
+const n=Number(el('pick').value),r=rows[n-1],words=['hatalı öneri','öneri yok','doğru öneri']
+el('title').textContent='İstek '+fmt(n)+' / '+fmt(rows.length)
+el('info').textContent=r[0]+' · Bu akışta önceki istek sayısı '+r[1]
+el('m').textContent=r[2]+' / 48'
+el('r').textContent=r[3]+' / 48'
+el('mild').style.width=r[2]*100/48+'%'
+el('rough').style.width=r[3]*100/48+'%'
+el('msg').textContent='Öğrenen yöntemde '+words[r[7][1]+1]+', sabit yöntemde '+words[r[7][2]+1]+'. '+(r[6]?'Uygun ölçüm anı vardı.':'Dokuz adayda uygun an yoktu.')
+}
+function draw(){
+rows=data[el('group').value]
+const good=rows.filter(r=>r[6]).length,values=names.map((label,i)=>[rows.filter(r=>r[7][i]===1).length,rows.filter(r=>r[7][i]===-1).length])
+el('table').innerHTML=names.map((label,i)=>'<tr><td>'+label+'</td><td>'+values[i][0]+'</td><td>'+values[i][1]+'</td><td>'+(good-values[i][0])+'</td></tr>').join('')
+const delta=values[1].map((n,i)=>n-values[2][i]),say=n=>n===0?'aynı':Math.abs(n)+(n>0?' fazla':' az')
+el('impact').textContent='Sabit ayarlara göre öğrenen sürümde doğru öneri sayısı '+say(delta[0])+', hata sayısı '+say(delta[1])+'.'
+const support=i=>fmt(rows.filter(r=>r[i]>=6).length)
+el('coverage').textContent=fmt(good)+' istekte en az bir uygun an var. Karar öncesinde en az altı geçmiş örnek bulunan istek sayısı hafif harekette '+support(2)+', sert harekette '+support(3)+'.'
+el('pick').max=rows.length
+const i=rows.findIndex(diff)
+el('pick').value=i>=0?i+1:Math.min(20,rows.length)
+el('next').disabled=i<0
+el('next').textContent=i>=0?'Sonraki fark →':'Sonuçlar aynı'
+show()
+}
+el('group').onchange=draw
+el('pick').oninput=show
+el('next').onclick=()=>{let n=Number(el('pick').value);for(let i=0;i<rows.length;i++){let j=(n+i)%rows.length;if(diff(rows[j])){el('pick').value=j+1;show();break}}}
+draw()
+</script></html>

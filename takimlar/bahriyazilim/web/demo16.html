@@ -1,0 +1,162 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STABIL · Ölçüm zamanı | bahriyazılım</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#061420;color:#d9eeff;font-family:system-ui;min-height:100vh;display:grid;align-content:center}canvas{display:block;width:min(100vw,177.77vh);height:auto;margin:auto}#player{width:min(94vw,150vh);padding:12px 0;gap:14px;margin:auto;align-items:center;font-size:14px}button{color:#082333;background:#65e4c0;border:none;border-radius:7px;padding:9px 16px;font-size:15px;font-weight:600;cursor:pointer}input{flex:1;accent-color:#60d9be}body.replay canvas{width:min(100vw,160vh)}[hidden]{display:none!important}
+</style>
+<canvas id="scope" width="1600" height="900" aria-label="STABIL kart ve seyir karşılaştırması"></canvas>
+<div hidden id="player"><button id="go">Oynat</button><input id="seek" type="range" aria-label="Kayıtta ilerle" value="0" min="0" max="749"><span id="stamp"></span></div>
+<script>
+'use strict';
+const canvas=document.querySelector('#scope'),ctx=canvas.getContext('2d');
+const bg='#061420',body='#0d2131',slate='#143045',rule='#234155',ink='#f3f9fc',soft='#a9c1d1',dim='#84a6bc',mint='#65e4c0',blue='#76c9ff',gold='#ffc16b',pink='#ff877b';
+const txt=(s,x,y,size=20,c=ink,w=500,align='left',mono=false)=>{
+ ctx.font=w+' '+size+'px '+(mono?'Menlo,monospace':'"Helvetica Neue",Arial,sans-serif');
+ ctx.fillStyle=c;ctx.textAlign=align;ctx.textBaseline='alphabetic';ctx.fillText(s,x,y)
+};
+function box(x,y,w,h,r,c,stroke=''){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=c;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}}
+function seg(x,y,u,v,c=rule,w=1){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke()}
+function dot(x,y,r,c){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=c;ctx.fill()}
+const num=(v,n=2)=>Number.isFinite(v)?v.toFixed(n).replace('.',','):'—',pad=n=>('0'+n).slice(-2);
+const tint=key=>key==='stop'?mint:blue;
+const keyname=key=>key==='stop'?'V1.6':'V1.4';
+let frame,lines,motion,liveCard,boatCard,closed,mark,last,missed,archive=false;
+function reset(){
+ frame=null;lines=[];motion=[];liveCard={};boatCard={};closed={gru:[],stop:[]};
+ mark={};last=0;missed=0
+}
+reset();
+function ingest(f){
+ if(f.seq!==(frame?frame.seq+1:0))throw Error('sıra');
+ frame=f;last=performance.now();
+ const a=f.imu,b=f.boat;
+ if(b.k===0){motion=[];mark={}}
+ if(b.rms!==undefined)motion.push(b.rms);
+ missed+=a.skipped;
+ lines.push(a.rms);if(lines.length>130)lines.shift();
+ for(let k of ['gru','stop']){
+  for(let [r,state] of [[a,liveCard],[b,boatCard]]){
+   let t=r.actions[k],done=r.feedback[k];
+   if(t){state[k]={...t,task:b.id};if(r===b)mark[k]=t.slot}
+   if(done){
+    state[k]={...state[k],...done,task:b.id};
+    if(r===b)closed[k].push(state[k])
+   }
+  }
+ }
+}
+function trace(x,y,w,h,a,ceil,c){
+ for(let i=0;i<=2;i++){let yy=y+i*h/2;seg(x,yy,x+w,yy);txt(num(ceil*(1-i/2),1),x-12,yy+5,15,dim,500,'right',true)}
+ const dx=w/129;
+ ctx.beginPath();a.forEach((v,i)=>{let u=x+w-dx*(a.length-1-i),p=y+h-Math.min(1,v/ceil)*h;i?ctx.lineTo(u,p):ctx.moveTo(u,p)});
+ ctx.strokeStyle=c;ctx.lineWidth=2.7;ctx.lineJoin='round';ctx.stroke();
+ let p=y+h-Math.min(1,a[a.length-1]/ceil)*h;
+ ctx.lineTo(x+w,y+h);ctx.lineTo(x+w-dx*(a.length-1),y+h);ctx.closePath();
+ let g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,c+'40');g.addColorStop(1,c+'03');ctx.fillStyle=g;ctx.fill();dot(x+w,p,4,c)
+}
+function brand(){
+ ctx.fillStyle=bg;ctx.fillRect(0,0,1600,900);
+ ctx.beginPath();ctx.moveTo(38,67);ctx.lineTo(61,26);ctx.lineTo(85,67);ctx.lineTo(61,56);ctx.closePath();ctx.fillStyle=mint;ctx.fill();
+ seg(38,77,61,66,blue,3);seg(61,66,85,77,blue,3);
+ txt('STABIL',104,62,37,ink,750);txt('BAHRİROTA    /    bahriyazılım',105,85,15,soft,600);
+ seg(366,27,366,84);txt('Denizde ölçüm için uygun anı seçmek',393,55,28,ink,650);
+ txt('2 sn geçmiş   •   100 ms hazırlık   •   1,50 °/s hareket sınırı',394,85,19,soft,500)
+}
+function paint(){
+ brand();
+ if(!frame){txt('Sensör akışı bekleniyor',800,450,32,soft,500,'center');return}
+ let f=frame,a=f.imu,b=f.boat,k=f.pair?'stop':'gru',keys=f.pair?['gru','stop']:['gru'],r=liveCard[k];
+ const offline=archive||!f.live,stale=!offline&&performance.now()-last>1100;
+ const status=offline?'KART KAYDI':stale?'AKIŞ DURDU':'CANLI KART';
+ dot(1161,44,6,stale?pink:offline?gold:mint);txt(status,1178,51,18,stale?pink:offline?gold:mint,700);
+ txt(f.utc.slice(11,19)+' UTC',1560,51,20,ink,600,'right',true);
+ txt('T3 Gemstone '+(f.device||(archive?'O1-14':'O1'))+'   /   '+f.arch+'   /   ONNX CPU',1560,83,18,soft,500,'right');
+ box(38,114,600,672,23,body,rule);box(660,114,902,672,23,body,rule);
+ txt('01     KART ÜZERİNDEKİ SENSÖR',67,155,18,blue,700);
+ txt('ICM-20948',67,205,35,ink,700);txt('Sabit kart   /   SPI   /   100 Hz',607,202,19,soft,500,'right');
+ txt(num(a.rms,3),67,286,60,ink,650,'left',true);txt('°/s',265,282,26,soft,500);
+ txt('Açısal hız RMS',607,261,20,soft,500,'right');txt('10 örnek  •  100 ms',607,287,18,dim,500,'right');
+ trace(112,324,493,107,lines,Math.max(.8,Math.ceil(Math.max(...lines)*2)/2),blue);
+ txt('Son '+num(lines.length/10,1)+' saniye',68,463,17,dim);txt('Blok  '+a.index,607,463,17,soft,500,'right',true);
+ seg(67,485,607,485);
+ txt('SON KARAR    /    '+keyname(k),67,521,17,tint(k),700);
+ txt(r?'İstek '+pad(r.task):'İlk istek bekleniyor',607,522,18,soft,550,'right');
+ let label=!r?'Geçmiş toplanıyor':r.yes?'Ölçüm önerildi':'Temkinli kal';
+ txt(label,67,570,32,!r?ink:r.yes?mint:gold,660);
+ const p=r?.actual;
+ [['Tahmin',r?.mu],['Üst tahmin',r?.upper],['Gözlenen',p]].forEach(([name,v],i)=>{
+    txt(name,67+186*i,614,19,soft);txt(num(v,3),67+i*186,652,29,i===2?(p>1.5?gold:mint):ink,600,'left',true)
+ });
+ seg(67,679,607,679);
+ txt('Son örnekten karara',67,718,20,soft);txt(num(r?.last_ms)+' ms',607,718,22,ink,600,'right',true);
+ txt('Kaçan örnekleme aralığı',67,756,20,soft);txt(String(missed),607,756,22,missed?pink:ink,600,'right',true);
+ txt('02     KAYITLI TEKNE SEYRİ',691,155,18,gold,700);
+ txt('CANOE   /   '+b.source+'   /   Eğitim dışı kesit',1530,155,18,soft,500,'right');
+ txt('İstek '+pad(b.id)+' / 15',691,205,35,ink,700);
+ txt(b.k<19?'Geçmiş toplanıyor':b.k<21?'İlk hedef bekleniyor':b.k<=30?'Hedefler gözleniyor':'Ölçüm tamamlandı',1530,202,20,soft,500,'right');
+ const ceil=Math.max(3,Math.ceil(Math.max(0,...motion))),base=375,x0=785,step=73;
+ for(let i=0;i<10;i++){
+    let v=motion[i],x=x0+step*i,h=(v??0)*111/ceil;
+    box(x,264,49,111,6,slate);
+    if(v!==undefined){
+      box(x,base-h,49,Math.max(h,2),5,v<=1.5?'#239184':'#b48245');
+      txt(num(v),x+24,251,16,ink,600,'center',true)
+    }
+    txt(i===0?'İlk':'+'+i*100,x+24,398,15,soft,500,'center',true);
+    keys.forEach((key,ii)=>{if(mark[key]===i)box(x,411+ii*19,49,9,4,tint(key))})
+ }
+ let lim=base-111*1.5/ceil;ctx.setLineDash([6,5]);seg(777,lim,1519,lim,gold,1.4);ctx.setLineDash([]);
+ txt('1,50',759,lim+6,18,gold,650,'right',true);txt('°/s',759,267,17,dim,500,'right');txt('ms',759,398,16,dim,500,'right');
+ keys.forEach((key,ii)=>txt(keyname(key),759,421+19*ii,16,tint(key),650,'right'));
+ seg(691,457,1530,457);
+ const cols=[691,790,903,1070,1242,1408];
+ ['Model','İstek','Karar','Bekleme','İlk an','Seçim'].forEach((s,i)=>txt(s,cols[i],491,18,soft,550));
+ keys.forEach((key,ii)=>{
+   let v=boatCard[key],y=531+44*ii;
+   txt(keyname(key),cols[0],y,22,tint(key),700);
+   txt(v?pad(v.task):'—',cols[1],y,21,ink,550,'left',true);
+   txt(!v?'—':v.yes?'Öner':'Temkinli',cols[2],y,21,!v?soft:v.yes?mint:gold,600);
+   txt(v?num(v.wait,0)+' ms':'—',cols[3],y,21,ink,550,'left',true);
+   txt(num(v?.first),cols[4],y,21,ink,550,'left',true);
+   txt(num(v?.actual),cols[5],y,21,Number.isFinite(v?.actual)&&v.actual>1.5?gold:ink,600,'left',true)
+ });
+ if(!f.pair)txt('Üst tahmin 1,50 °/s değerini aşınca sistem öneri vermiyor.',691,576,19,soft);
+ seg(691,601,1530,601);
+ txt('TAMAMLANAN İSTEKLER',691,637,17,soft,650);txt('İlk ana göre hareket azalması',1530,637,18,dim,500,'right');
+ keys.forEach((key,ii)=>{
+   let ar=closed[key],sum=d=>ar.reduce((a,x)=>a+x[d],0),gain=sum('first')?100*(1-sum('actual')/sum('first')):NaN,
+     good=ar.filter(x=>x.yes&&x.valid&&x.wait<=900.0001).length,yes=ar.filter(x=>x.yes).length,
+     y=684+ii*50;
+   txt(keyname(key),691,y,22,tint(key),700);txt(ar.length+' seçim    ·    '+yes+' öneri    ·    '+good+' uygun ve zamanında',785,y,20,ink,500);
+   txt(Number.isFinite(gain)?'%'+num(gain,1):'—',1530,y,29,gain<0?gold:tint(key),650,'right',true)
+ });
+ if(!f.pair)txt('Uygun ve zamanında   ≤ 1,50 °/s hareket ve ≤ 900 ms bekleme',691,738,19,soft);
+ const tip=[
+ 'İnsansız deniz aracı sallanırken ölçümü kısa süre ertelemek daha sakin bir an yakalamayı sağlayabilir.',
+ 'Model son iki saniyenin jiroskop verisiyle karar verir. Bir kez seçilen zaman değişmez.',
+ 'Solda kartın kendi sensörü çalışıyor. Sağda kayıtlı tekne hareketini aynı kart değerlendiriyor.',
+ 'Hareket tahmini ile sonradan ölçülen değer farklı olabilir. Geçmiş hatalar güven payını günceller.',
+ 'Kazanç tüm seçimleri kapsar. Uygun öneride hem hareket hem bekleme sınırını denetliyoruz.'
+ ][Math.min(4,Math.floor(f.seq/150))];
+ txt(tip,40,842,21,ink,500);txt(num(f.seq/10,1)+' / 75 s',1558,842,20,soft,600,'right',true);
+ box(40,867,1518,5,2,slate);box(40,867,Math.max(4,1518*(f.seq+1)/750),5,2,mint)
+}
+function playArchive(rows){
+ archive=true;document.body.classList.add('replay');
+ let timer=null,i=0;
+ const $=s=>document.getElementById(s),player=$('player'),go=$('go'),seek=$('seek');
+ player.hidden=false;player.style.display='flex';
+ function advance(to){
+   if(!frame||to<=frame.seq){reset();i=0}
+   while(i<=to)ingest(rows[i++]);paint();seek.value=to;
+   $('stamp').textContent=num(to/10,1)+' s'
+ }
+ function pause(){clearInterval(timer);timer=null;go.textContent='Oynat'}
+ go.onclick=()=>{if(timer){pause();return}if(i>=rows.length)advance(0);
+ go.textContent='Duraklat';timer=setInterval(()=>{if(i<rows.length)advance(i);if(i>=rows.length)pause()},100)};
+ seek.oninput=()=>{pause();advance(Number(seek.value))};
+ advance(0)
+}
+paint();
+</script>
+<!--OFFLINE-->
+</html>

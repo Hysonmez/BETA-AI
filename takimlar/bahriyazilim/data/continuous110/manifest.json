@@ -1,0 +1,72 @@
+[
+  {
+    "key": "DMIAN-01",
+    "n": 18,
+    "samples": 8800,
+    "field": "a",
+    "unit": "m/s^2",
+    "sha256": "b50254e59a6ea78eda816c724eb961f9fe67fb871ea78baa8b2b4cf0d1bebe0e",
+    "source_sha256": "8bebe5469f0a97ddc0e099ccb305aea17ba6341a608fc52546e08af63ad8124c",
+    "flow_sha256": "a1c9e9b7a8715eef51a32be47f728d0b58fa287333fa7427017a9ce019a15d4a",
+    "clips_equal": 18,
+    "max_target_abs": 1.4677462445433775e-06,
+    "max_delay_abs_ns": 0.8635253623268113,
+    "max_lead_abs_ns": 0.9374999905276127
+  },
+  {
+    "key": "DMIAN-02",
+    "n": 49,
+    "samples": 24300,
+    "field": "a",
+    "unit": "m/s^2",
+    "sha256": "58ffc16dbb75cff738d890e335d9f01070c8961894f83d0dcd842355c7e7b029",
+    "source_sha256": "4eb698110f881a092b875bae0bf8f4c160127ae85cd3c128ddb87d5413580e90",
+    "flow_sha256": "726f90bc0defbf5eb7092c537f9d2b1e7d8f8e8d7d71aea4e5773f3904cb8684",
+    "clips_equal": 49,
+    "max_target_abs": 5.82336582510834e-07,
+    "max_delay_abs_ns": 0.9110108223353564,
+    "max_lead_abs_ns": 0.9442138662052457
+  },
+  {
+    "key": "DMIAN-03",
+    "n": 28,
+    "samples": 13800,
+    "field": "a",
+    "unit": "m/s^2",
+    "sha256": "d7bb15fa621d3ad81cc7addc11330905ae24c4ca353846d067f79c22d4f49be8",
+    "source_sha256": "63db2c6a7c44f443160bdaecf006b765d2cb91a7044d6c747c6af0166981100a",
+    "flow_sha256": "8cb5f9eaf75b315a68f0f296bb01755e6d905e1013acc9f6ec66af14ad8cf844",
+    "clips_equal": 28,
+    "max_target_abs": 9.902061748334745e-07,
+    "max_delay_abs_ns": 0.9110107113130539,
+    "max_lead_abs_ns": 0.9327392689328917
+  },
+  {
+    "key": "DMIAN-04",
+    "n": 44,
+    "samples": 21800,
+    "field": "a",
+    "unit": "m/s^2",
+    "sha256": "4115800e940abe5b8c21ed64cac57a8df051cd98970080aca02e3bdcc80f925d",
+    "source_sha256": "fa74a0ae7bb78e23a289f3ef14317f68d2c304ec7890043217feb71961396f77",
+    "flow_sha256": "312a55e99cd3ee7e5c8be5e3d634b22d9103a9129a4dc872c00916c8def112f5",
+    "clips_equal": 44,
+    "max_target_abs": 7.455784967191903e-07,
+    "max_delay_abs_ns": 0.9506835318973117,
+    "max_lead_abs_ns": 0.9709472550412102
+  },
+  {
+    "key": "DMIAN-05",
+    "n": 34,
+    "samples": 16800,
+    "field": "a",
+    "unit": "m/s^2",
+    "sha256": "ad18c88b40ea4dd03ae2128a3b61ba88a67e2f5a8206e00dbc073d53cd2b0b2f",
+    "source_sha256": "8c2df3f43d2eb769140afcce70ac6ef4961ab85b1d9d93180eeb0b1ff75f7884",
+    "flow_sha256": "2c1abf4cdf56da2abba3f1250b167437b609dcca534e6a646968b78b673806fb",
+    "clips_equal": 34,
+    "max_target_abs": 9.175918052051202e-07,
+    "max_delay_abs_ns": 0.9334716333242454,
+    "max_lead_abs_ns": 0.9503173856728608
+  }
+]

@@ -1,0 +1,14 @@
+{
+  "source_decisions_matched": {
+    "fresh": 859,
+    "prior": 173,
+    "mito": 535
+  },
+  "limits": {
+    "motion_dps": 1.5,
+    "wait_s": 0.9000001
+  },
+  "chained_inputs_sha256": "c4544aa04c467141436d4fcc32e231b3eaf23f0f020aaac2706bfbff491f8b63",
+  "gru_sha256": "4ae4be1151a82b3a1ec8c261de032fc9e793a789c7957e7bf64dfc150718da16",
+  "settings_sha256": "0f23692a463ae170e5272abad527305d65e69c914d741dd83136d72bca5850f5"
+}

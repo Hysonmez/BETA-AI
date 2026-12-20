@@ -1,0 +1,1032 @@
+{
+  "summary": {
+    "source": "20-18-07-84000000",
+    "mode": "paced",
+    "blocks": 3568,
+    "seconds": 356.7946595109988,
+    "process_s": 2.08195816,
+    "cpu_core_pct": 0.5835171868473048,
+    "resets": 0,
+    "faults": 0,
+    "calls": 233,
+    "decisions": 71,
+    "labelled": 71,
+    "recommended": 66,
+    "wrong": 0,
+    "compute_ms_p50_p95_max": [
+      2.489941000021645,
+      10.058205000677845,
+      11.055729999497999
+    ],
+    "compute_overruns": 0,
+    "peak_rss_mib": 53.47265625,
+    "samples": [
+      {
+        "block": 0,
+        "celsius": {
+          "thermal_zone0": 41.54,
+          "thermal_zone1": 42.002,
+          "thermal_zone2": 42.232
+        }
+      },
+      {
+        "block": 100,
+        "celsius": {
+          "thermal_zone0": 40.845,
+          "thermal_zone1": 41.308,
+          "thermal_zone2": 42.922
+        }
+      },
+      {
+        "block": 200,
+        "celsius": {
+          "thermal_zone0": 41.54,
+          "thermal_zone1": 41.308,
+          "thermal_zone2": 41.771
+        }
+      },
+      {
+        "block": 300,
+        "celsius": {
+          "thermal_zone0": 41.54,
+          "thermal_zone1": 40.845,
+          "thermal_zone2": 42.002
+        }
+      },
+      {
+        "block": 400,
+        "celsius": {
+          "thermal_zone0": 41.54,
+          "thermal_zone1": 41.308,
+          "thermal_zone2": 41.771
+        }
+      },
+      {
+        "block": 500,
+        "celsius": {
+          "thermal_zone0": 40.613,
+          "thermal_zone1": 41.54,
+          "thermal_zone2": 42.002
+        }
+      },
+      {
+        "block": 600,
+        "celsius": {
+          "thermal_zone0": 41.308,
+          "thermal_zone1": 41.771,
+          "thermal_zone2": 42.002
+        }
+      },
+      {
+        "block": 700,
+        "celsius": {
+          "thermal_zone0": 41.308,
+          "thermal_zone1": 41.771,
+          "thermal_zone2": 42.922
+        }
+      },
+      {
+        "block": 800,
+        "celsius": {
+          "thermal_zone0": 41.771,
+          "thermal_zone1": 42.232,
+          "thermal_zone2": 42.462
+        }
+      },
+      {
+        "block": 900,
+        "celsius": {
+          "thermal_zone0": 41.077,
+          "thermal_zone1": 41.54,
+          "thermal_zone2": 42.232
+        }
+      },
+      {
+        "block": 1000,
+        "celsius": {
+          "thermal_zone0": 41.771,
+          "thermal_zone1": 41.077,
+          "thermal_zone2": 42.002
+        }
+      },
+      {
+        "block": 1100,
+        "celsius": {
+          "thermal_zone0": 41.771,
+          "thermal_zone1": 42.002,
+          "thermal_zone2": 42.232
+        }
+      },
+      {
+        "block": 1200,
+        "celsius": {
+          "thermal_zone0": 41.54,
+          "thermal_zone1": 41.077,
+          "thermal_zone2": 42.462
+        }
+      },
+      {
+        "block": 1300,
+        "celsius": {
+          "thermal_zone0": 41.771,
+          "thermal_zone1": 41.54,
+          "thermal_zone2": 42.002
+        }
+      },
+      {
+        "block": 1400,
+        "celsius": {
+          "thermal_zone0": 41.54,
+          "thermal_zone1": 41.771,
+          "thermal_zone2": 42.232
+        }
+      },
+      {
+        "block": 1500,
+        "celsius": {
+          "thermal_zone0": 41.54,
+          "thermal_zone1": 41.308,
+          "thermal_zone2": 42.462
+        }
+      },
+      {
+        "block": 1600,
+        "celsius": {
+          "thermal_zone0": 41.54,
+          "thermal_zone1": 41.308,
+          "thermal_zone2": 42.002
+        }
+      },
+      {
+        "block": 1700,
+        "celsius": {
+          "thermal_zone0": 41.077,
+          "thermal_zone1": 41.308,
+          "thermal_zone2": 41.771
+        }
+      },
+      {
+        "block": 1800,
+        "celsius": {
+          "thermal_zone0": 41.308,
+          "thermal_zone1": 41.077,
+          "thermal_zone2": 42.002
+        }
+      },
+      {
+        "block": 1900,
+        "celsius": {
+          "thermal_zone0": 41.54,
+          "thermal_zone1": 41.54,
+          "thermal_zone2": 42.002
+        }
+      },
+      {
+        "block": 2000,
+        "celsius": {
+          "thermal_zone0": 41.077,
+          "thermal_zone1": 41.308,
+          "thermal_zone2": 42.232
+        }
+      },
+      {
+        "block": 2100,
+        "celsius": {
+          "thermal_zone0": 41.077,
+          "thermal_zone1": 41.54,
+          "thermal_zone2": 42.232
+        }
+      },
+      {
+        "block": 2200,
+        "celsius": {
+          "thermal_zone0": 41.54,
+          "thermal_zone1": 41.771,
+          "thermal_zone2": 42.002
+        }
+      },
+      {
+        "block": 2300,
+        "celsius": {
+          "thermal_zone0": 41.54,
+          "thermal_zone1": 40.845,
+          "thermal_zone2": 42.002
+        }
+      },
+      {
+        "block": 2400,
+        "celsius": {
+          "thermal_zone0": 41.077,
+          "thermal_zone1": 42.002,
+          "thermal_zone2": 41.771
+        }
+      },
+      {
+        "block": 2500,
+        "celsius": {
+          "thermal_zone0": 41.54,
+          "thermal_zone1": 41.077,
+          "thermal_zone2": 41.771
+        }
+      },
+      {
+        "block": 2600,
+        "celsius": {
+          "thermal_zone0": 40.613,
+          "thermal_zone1": 41.077,
+          "thermal_zone2": 42.232
+        }
+      },
+      {
+        "block": 2700,
+        "celsius": {
+          "thermal_zone0": 41.308,
+          "thermal_zone1": 41.308,
+          "thermal_zone2": 42.002
+        }
+      },
+      {
+        "block": 2800,
+        "celsius": {
+          "thermal_zone0": 41.077,
+          "thermal_zone1": 41.077,
+          "thermal_zone2": 42.462
+        }
+      },
+      {
+        "block": 2900,
+        "celsius": {
+          "thermal_zone0": 40.613,
+          "thermal_zone1": 41.771,
+          "thermal_zone2": 42.002
+        }
+      },
+      {
+        "block": 3000,
+        "celsius": {
+          "thermal_zone0": 41.308,
+          "thermal_zone1": 41.077,
+          "thermal_zone2": 41.771
+        }
+      },
+      {
+        "block": 3100,
+        "celsius": {
+          "thermal_zone0": 41.308,
+          "thermal_zone1": 41.54,
+          "thermal_zone2": 42.232
+        }
+      },
+      {
+        "block": 3200,
+        "celsius": {
+          "thermal_zone0": 41.54,
+          "thermal_zone1": 41.077,
+          "thermal_zone2": 42.002
+        }
+      },
+      {
+        "block": 3300,
+        "celsius": {
+          "thermal_zone0": 41.077,
+          "thermal_zone1": 41.308,
+          "thermal_zone2": 41.54
+        }
+      },
+      {
+        "block": 3400,
+        "celsius": {
+          "thermal_zone0": 41.54,
+          "thermal_zone1": 41.308,
+          "thermal_zone2": 42.002
+        }
+      },
+      {
+        "block": 3500,
+        "celsius": {
+          "thermal_zone0": 41.54,
+          "thermal_zone1": 40.845,
+          "thermal_zone2": 42.232
+        }
+      }
+    ],
+    "ready_ms_p50_p95_max": [
+      2.664411998921423,
+      10.246018799443846,
+      11.266359999353881
+    ],
+    "ready_overruns": 0
+  },
+  "decisions": [
+    {
+      "block": 21,
+      "slot": 2,
+      "decision": "oner",
+      "delay": 0.19999999999999996,
+      "ms": 10.679028999220463,
+      "ready_ms": 10.855086999072228,
+      "reference": "oner",
+      "measured": 0.814967930316925
+    },
+    {
+      "block": 69,
+      "slot": 0,
+      "decision": "oner",
+      "delay": 0.0,
+      "ms": 9.719081999719492,
+      "ready_ms": 9.866472000794602,
+      "reference": "oner",
+      "measured": 0.9708505868911743
+    },
+    {
+      "block": 119,
+      "slot": 0,
+      "decision": "oner",
+      "delay": 0.0,
+      "ms": 9.789562998776091,
+      "ready_ms": 9.94340799843485,
+      "reference": "oner",
+      "measured": 1.155250072479248
+    },
+    {
+      "block": 175,
+      "slot": 6,
+      "decision": "oner",
+      "delay": 0.600007999999999,
+      "ms": 10.221365999314003,
+      "ready_ms": 10.428656998556107,
+      "reference": "oner",
+      "measured": 0.6378101110458374
+    },
+    {
+      "block": 224,
+      "slot": 5,
+      "decision": "oner",
+      "delay": 0.5000099999999996,
+      "ms": 9.733717000926845,
+      "ready_ms": 9.91359199906583,
+      "reference": "oner",
+      "measured": 0.6332535147666931
+    },
+    {
+      "block": 269,
+      "slot": 0,
+      "decision": "oner",
+      "delay": 0.0,
+      "ms": 9.777802999451524,
+      "ready_ms": 9.929765999913798,
+      "reference": "oner",
+      "measured": 1.1140536069869995
+    },
+    {
+      "block": 320,
+      "slot": 1,
+      "decision": "oner",
+      "delay": 0.0999990000000004,
+      "ms": 9.726387001137482,
+      "ready_ms": 9.89905400092539,
+      "reference": "oner",
+      "measured": 0.8072497844696045
+    },
+    {
+      "block": 373,
+      "slot": 4,
+      "decision": "oner",
+      "delay": 0.3999999999999986,
+      "ms": 9.617600000638049,
+      "ready_ms": 9.790877998966607,
+      "reference": "temkinli",
+      "measured": 1.042480707168579
+    },
+    {
+      "block": 422,
+      "slot": 3,
+      "decision": "oner",
+      "delay": 0.3000059999999962,
+      "ms": 9.691675999420113,
+      "ready_ms": 9.867990998827736,
+      "reference": "oner",
+      "measured": 0.9459556937217712
+    },
+    {
+      "block": 469,
+      "slot": 0,
+      "decision": "temkinli",
+      "delay": 0.0,
+      "ms": 9.693772000900935,
+      "ready_ms": 9.83850200100278,
+      "reference": "oner",
+      "measured": 1.4536609649658203
+    },
+    {
+      "block": 523,
+      "slot": 4,
+      "decision": "oner",
+      "delay": 0.4000120000000038,
+      "ms": 9.922126000674325,
+      "ready_ms": 10.100768999109278,
+      "reference": "oner",
+      "measured": 0.6620187163352966
+    },
+    {
+      "block": 572,
+      "slot": 3,
+      "decision": "oner",
+      "delay": 0.30001399999999734,
+      "ms": 10.11102900156402,
+      "ready_ms": 10.298708999471273,
+      "reference": "oner",
+      "measured": 1.2120128870010376
+    },
+    {
+      "block": 624,
+      "slot": 5,
+      "decision": "oner",
+      "delay": 0.5000100000000032,
+      "ms": 9.681990999524714,
+      "ready_ms": 9.869140998489456,
+      "reference": "oner",
+      "measured": 1.0652093887329102
+    },
+    {
+      "block": 676,
+      "slot": 7,
+      "decision": "oner",
+      "delay": 0.700010000000006,
+      "ms": 9.902510000756592,
+      "ready_ms": 10.094512999785366,
+      "reference": "oner",
+      "measured": 0.9909934401512146
+    },
+    {
+      "block": 719,
+      "slot": 0,
+      "decision": "oner",
+      "delay": 0.0,
+      "ms": 10.015976999056875,
+      "ready_ms": 10.202300998571445,
+      "reference": "oner",
+      "measured": 1.028916597366333
+    },
+    {
+      "block": 770,
+      "slot": 1,
+      "decision": "oner",
+      "delay": 0.10000000000000853,
+      "ms": 9.868578999885358,
+      "ready_ms": 10.044996999567957,
+      "reference": "oner",
+      "measured": 1.1218634843826294
+    },
+    {
+      "block": 819,
+      "slot": 0,
+      "decision": "temkinli",
+      "delay": 0.0,
+      "ms": 9.659070001362124,
+      "ready_ms": 9.804556000744924,
+      "reference": "temkinli",
+      "measured": 1.3115681409835815
+    },
+    {
+      "block": 869,
+      "slot": 0,
+      "decision": "oner",
+      "delay": 0.0,
+      "ms": 9.611379999114433,
+      "ready_ms": 9.760353999809013,
+      "reference": "oner",
+      "measured": 0.9449244737625122
+    },
+    {
+      "block": 919,
+      "slot": 0,
+      "decision": "temkinli",
+      "delay": 0.0,
+      "ms": 9.738077000292833,
+      "ready_ms": 9.942733999196207,
+      "reference": "temkinli",
+      "measured": 1.5938735008239746
+    },
+    {
+      "block": 974,
+      "slot": 5,
+      "decision": "oner",
+      "delay": 0.5000009999999975,
+      "ms": 9.772331999556627,
+      "ready_ms": 9.955170999091933,
+      "reference": "temkinli",
+      "measured": 1.32575523853302
+    },
+    {
+      "block": 1021,
+      "slot": 2,
+      "decision": "temkinli",
+      "delay": 0.19999999999998863,
+      "ms": 9.706270999231492,
+      "ready_ms": 9.900528999423841,
+      "reference": "temkinli",
+      "measured": 1.1860015392303467
+    },
+    {
+      "block": 1070,
+      "slot": 1,
+      "decision": "temkinli",
+      "delay": 0.100001000000006,
+      "ms": 9.812213000259362,
+      "ready_ms": 9.996466000302462,
+      "reference": "temkinli",
+      "measured": 0.9703198075294495
+    },
+    {
+      "block": 1120,
+      "slot": 1,
+      "decision": "oner",
+      "delay": 0.100001000000006,
+      "ms": 10.098763999849325,
+      "ready_ms": 10.308441998859053,
+      "reference": "oner",
+      "measured": 1.0739792585372925
+    },
+    {
+      "block": 1169,
+      "slot": 0,
+      "decision": "oner",
+      "delay": 0.0,
+      "ms": 9.860099000434275,
+      "ready_ms": 10.015507999924012,
+      "reference": "temkinli",
+      "measured": 0.8288662433624268
+    },
+    {
+      "block": 1220,
+      "slot": 1,
+      "decision": "oner",
+      "delay": 0.10001300000000413,
+      "ms": 9.932700000717887,
+      "ready_ms": 10.115019000295433,
+      "reference": "oner",
+      "measured": 1.1778584718704224
+    },
+    {
+      "block": 1274,
+      "slot": 5,
+      "decision": "oner",
+      "delay": 0.5000110000000006,
+      "ms": 9.844108999459422,
+      "ready_ms": 10.018584998761071,
+      "reference": "oner",
+      "measured": 0.9334463477134705
+    },
+    {
+      "block": 1319,
+      "slot": 0,
+      "decision": "oner",
+      "delay": 0.0,
+      "ms": 9.955986000932171,
+      "ready_ms": 10.111585999766248,
+      "reference": "oner",
+      "measured": 1.0479272603988647
+    },
+    {
+      "block": 1375,
+      "slot": 6,
+      "decision": "oner",
+      "delay": 0.600009,
+      "ms": 10.14397899962205,
+      "ready_ms": 10.35453199983749,
+      "reference": "oner",
+      "measured": 0.8667207360267639
+    },
+    {
+      "block": 1419,
+      "slot": 0,
+      "decision": "oner",
+      "delay": 0.0,
+      "ms": 9.811332998651778,
+      "ready_ms": 9.969064998585964,
+      "reference": "oner",
+      "measured": 1.0996230840682983
+    },
+    {
+      "block": 1470,
+      "slot": 1,
+      "decision": "oner",
+      "delay": 0.09999999999999432,
+      "ms": 9.822373000133666,
+      "ready_ms": 9.999006999350968,
+      "reference": "oner",
+      "measured": 1.053237795829773
+    },
+    {
+      "block": 1519,
+      "slot": 0,
+      "decision": "oner",
+      "delay": 0.0,
+      "ms": 9.849433999988833,
+      "ready_ms": 10.004645999288186,
+      "reference": "temkinli",
+      "measured": 1.0834949016571045
+    },
+    {
+      "block": 1571,
+      "slot": 2,
+      "decision": "oner",
+      "delay": 0.20000000000001705,
+      "ms": 9.748788001161302,
+      "ready_ms": 9.92438499997661,
+      "reference": "oner",
+      "measured": 1.025366187095642
+    },
+    {
+      "block": 1619,
+      "slot": 0,
+      "decision": "oner",
+      "delay": 0.0,
+      "ms": 9.907030000249506,
+      "ready_ms": 10.070676000395906,
+      "reference": "oner",
+      "measured": 1.013676404953003
+    },
+    {
+      "block": 1669,
+      "slot": 0,
+      "decision": "oner",
+      "delay": 0.0,
+      "ms": 9.82282799850509,
+      "ready_ms": 9.969338998416788,
+      "reference": "oner",
+      "measured": 0.7157779335975647
+    },
+    {
+      "block": 1719,
+      "slot": 0,
+      "decision": "oner",
+      "delay": 0.0,
+      "ms": 9.884360000796732,
+      "ready_ms": 10.042203999546473,
+      "reference": "oner",
+      "measured": 0.8783848881721497
+    },
+    {
+      "block": 1777,
+      "slot": 8,
+      "decision": "oner",
+      "delay": 0.8000099999999861,
+      "ms": 10.019297000326333,
+      "ready_ms": 10.216166998361587,
+      "reference": "oner",
+      "measured": 0.6117185354232788
+    },
+    {
+      "block": 1823,
+      "slot": 4,
+      "decision": "oner",
+      "delay": 0.39999800000001073,
+      "ms": 9.81322799998452,
+      "ready_ms": 9.991699000238441,
+      "reference": "oner",
+      "measured": 1.0261181592941284
+    },
+    {
+      "block": 1869,
+      "slot": 0,
+      "decision": "oner",
+      "delay": 0.0,
+      "ms": 9.899919999952544,
+      "ready_ms": 10.05580999844824,
+      "reference": "oner",
+      "measured": 0.8141389489173889
+    },
+    {
+      "block": 1919,
+      "slot": 0,
+      "decision": "oner",
+      "delay": 0.0,
+      "ms": 10.574332000032882,
+      "ready_ms": 10.772914998597116,
+      "reference": "oner",
+      "measured": 0.889519989490509
+    },
+    {
+      "block": 1970,
+      "slot": 1,
+      "decision": "oner",
+      "delay": 0.10000000000002274,
+      "ms": 9.855424001216306,
+      "ready_ms": 10.030350000306498,
+      "reference": "oner",
+      "measured": 0.8189578652381897
+    },
+    {
+      "block": 2026,
+      "slot": 7,
+      "decision": "oner",
+      "delay": 0.7000089999999943,
+      "ms": 10.14857900008792,
+      "ready_ms": 10.345101998609607,
+      "reference": "oner",
+      "measured": 0.957788348197937
+    },
+    {
+      "block": 2076,
+      "slot": 7,
+      "decision": "oner",
+      "delay": 0.7000099999999918,
+      "ms": 9.945394998794654,
+      "ready_ms": 10.133847999895806,
+      "reference": "oner",
+      "measured": 0.732072114944458
+    },
+    {
+      "block": 2121,
+      "slot": 2,
+      "decision": "oner",
+      "delay": 0.19999799999999368,
+      "ms": 10.048953001387417,
+      "ready_ms": 10.237989999950514,
+      "reference": "temkinli",
+      "measured": 1.0763964653015137
+    },
+    {
+      "block": 2169,
+      "slot": 0,
+      "decision": "oner",
+      "delay": 0.0,
+      "ms": 9.89653499891574,
+      "ready_ms": 10.053518999484368,
+      "reference": "oner",
+      "measured": 1.0922857522964478
+    },
+    {
+      "block": 2224,
+      "slot": 5,
+      "decision": "oner",
+      "delay": 0.500001999999995,
+      "ms": 9.968890999516589,
+      "ready_ms": 10.148095998374629,
+      "reference": "temkinli",
+      "measured": 1.2985758781433105
+    },
+    {
+      "block": 2272,
+      "slot": 3,
+      "decision": "oner",
+      "delay": 0.3000030000000038,
+      "ms": 10.335957998904632,
+      "ready_ms": 10.517686998355202,
+      "reference": "oner",
+      "measured": 1.1087088584899902
+    },
+    {
+      "block": 2323,
+      "slot": 4,
+      "decision": "oner",
+      "delay": 0.4000029999999981,
+      "ms": 9.866159000011976,
+      "ready_ms": 10.03471200056083,
+      "reference": "oner",
+      "measured": 0.5824931263923645
+    },
+    {
+      "block": 2369,
+      "slot": 0,
+      "decision": "oner",
+      "delay": 0.0,
+      "ms": 9.835908000241034,
+      "ready_ms": 9.988005000195699,
+      "reference": "temkinli",
+      "measured": 1.0998507738113403
+    },
+    {
+      "block": 2423,
+      "slot": 4,
+      "decision": "oner",
+      "delay": 0.40001100000000633,
+      "ms": 9.906474999297643,
+      "ready_ms": 10.072936000142363,
+      "reference": "oner",
+      "measured": 0.8779042959213257
+    },
+    {
+      "block": 2470,
+      "slot": 1,
+      "decision": "oner",
+      "delay": 0.10001200000002086,
+      "ms": 9.86912900043535,
+      "ready_ms": 10.036337998826639,
+      "reference": "oner",
+      "measured": 0.8129369616508484
+    },
+    {
+      "block": 2519,
+      "slot": 0,
+      "decision": "oner",
+      "delay": 0.0,
+      "ms": 9.911984998325352,
+      "ready_ms": 10.077701997943223,
+      "reference": "oner",
+      "measured": 0.7965614199638367
+    },
+    {
+      "block": 2571,
+      "slot": 2,
+      "decision": "oner",
+      "delay": 0.2000009999999861,
+      "ms": 9.870289000900812,
+      "ready_ms": 10.050455999589758,
+      "reference": "oner",
+      "measured": 0.46803706884384155
+    },
+    {
+      "block": 2622,
+      "slot": 3,
+      "decision": "oner",
+      "delay": 0.2999990000000139,
+      "ms": 9.83324399931007,
+      "ready_ms": 10.010462998252478,
+      "reference": "oner",
+      "measured": 1.3318244218826294
+    },
+    {
+      "block": 2671,
+      "slot": 2,
+      "decision": "oner",
+      "delay": 0.19999799999999368,
+      "ms": 10.125713999514119,
+      "ready_ms": 10.306232998118503,
+      "reference": "oner",
+      "measured": 0.9747876524925232
+    },
+    {
+      "block": 2721,
+      "slot": 2,
+      "decision": "oner",
+      "delay": 0.19999899999999116,
+      "ms": 9.850053998889052,
+      "ready_ms": 10.031611998783774,
+      "reference": "oner",
+      "measured": 0.9781169295310974
+    },
+    {
+      "block": 2769,
+      "slot": 0,
+      "decision": "oner",
+      "delay": 0.0,
+      "ms": 9.825892999288044,
+      "ready_ms": 9.973952999644098,
+      "reference": "oner",
+      "measured": 0.9286543130874634
+    },
+    {
+      "block": 2825,
+      "slot": 6,
+      "decision": "oner",
+      "delay": 0.6000030000000152,
+      "ms": 10.159158999158535,
+      "ready_ms": 10.365394999098498,
+      "reference": "oner",
+      "measured": 1.2210440635681152
+    },
+    {
+      "block": 2874,
+      "slot": 5,
+      "decision": "oner",
+      "delay": 0.5000030000000493,
+      "ms": 9.818942999118008,
+      "ready_ms": 10.001648999605095,
+      "reference": "oner",
+      "measured": 0.6566067934036255
+    },
+    {
+      "block": 2919,
+      "slot": 0,
+      "decision": "oner",
+      "delay": 0.0,
+      "ms": 9.981396000512177,
+      "ready_ms": 10.152009001103579,
+      "reference": "oner",
+      "measured": 0.9583078622817993
+    },
+    {
+      "block": 2970,
+      "slot": 1,
+      "decision": "oner",
+      "delay": 0.10000000000002274,
+      "ms": 9.979725999073707,
+      "ready_ms": 10.161873999095405,
+      "reference": "oner",
+      "measured": 1.0565485954284668
+    },
+    {
+      "block": 3024,
+      "slot": 5,
+      "decision": "oner",
+      "delay": 0.49999699999995073,
+      "ms": 9.897863999867695,
+      "ready_ms": 10.069380998174893,
+      "reference": "oner",
+      "measured": 0.8893530964851379
+    },
+    {
+      "block": 3069,
+      "slot": 0,
+      "decision": "oner",
+      "delay": 0.0,
+      "ms": 9.98027099922183,
+      "ready_ms": 10.131536999324453,
+      "reference": "oner",
+      "measured": 1.4184807538986206
+    },
+    {
+      "block": 3124,
+      "slot": 5,
+      "decision": "oner",
+      "delay": 0.5000070000000392,
+      "ms": 11.055729999497999,
+      "ready_ms": 11.266359999353881,
+      "reference": "oner",
+      "measured": 0.9693204760551453
+    },
+    {
+      "block": 3169,
+      "slot": 0,
+      "decision": "oner",
+      "delay": 0.0,
+      "ms": 9.868348999589216,
+      "ready_ms": 10.025211000538548,
+      "reference": "oner",
+      "measured": 1.1743717193603516
+    },
+    {
+      "block": 3224,
+      "slot": 5,
+      "decision": "oner",
+      "delay": 0.5000089999999773,
+      "ms": 9.966990999600966,
+      "ready_ms": 10.155463998671621,
+      "reference": "temkinli",
+      "measured": 1.0281412601470947
+    },
+    {
+      "block": 3271,
+      "slot": 2,
+      "decision": "oner",
+      "delay": 0.20000000000004547,
+      "ms": 10.072082999613485,
+      "ready_ms": 10.258061998683843,
+      "reference": "temkinli",
+      "measured": 0.8447500467300415
+    },
+    {
+      "block": 3323,
+      "slot": 4,
+      "decision": "oner",
+      "delay": 0.40001100000000633,
+      "ms": 9.822137999435654,
+      "ready_ms": 9.999119998610695,
+      "reference": "temkinli",
+      "measured": 0.8473712801933289
+    },
+    {
+      "block": 3371,
+      "slot": 2,
+      "decision": "oner",
+      "delay": 0.19999999999998863,
+      "ms": 9.839729000304942,
+      "ready_ms": 10.02670100024261,
+      "reference": "temkinli",
+      "measured": 0.9452663064002991
+    },
+    {
+      "block": 3423,
+      "slot": 4,
+      "decision": "oner",
+      "delay": 0.4000120000000038,
+      "ms": 9.787332000996685,
+      "ready_ms": 9.967238998797256,
+      "reference": "oner",
+      "measured": 0.5998179316520691
+    },
+    {
+      "block": 3469,
+      "slot": 0,
+      "decision": "oner",
+      "delay": 0.0,
+      "ms": 9.824358001424116,
+      "ready_ms": 9.9748560005537,
+      "reference": "temkinli",
+      "measured": 1.1265363693237305
+    },
+    {
+      "block": 3522,
+      "slot": 3,
+      "decision": "oner",
+      "delay": 0.3000019999999495,
+      "ms": 9.750506998898345,
+      "ready_ms": 9.935402998962672,
+      "reference": "oner",
+      "measured": 1.1589324474334717
+    }
+  ]
+}

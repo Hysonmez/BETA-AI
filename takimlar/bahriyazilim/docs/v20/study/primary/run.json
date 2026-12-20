@@ -1,0 +1,13 @@
+{
+  "profile": "balanced",
+  "machine": "arm64",
+  "python": "3.12.14",
+  "numpy": "1.26.4",
+  "base": "d7b230c64230a52ba6fe5a4f88cefada4c35d108d4781efa72b6d559be2b981c",
+  "inputs": {
+    "upgrade20.py": "c8d41821f0b64b4f092de63d9f578b1da897352effc359943b70bd7d658f4404",
+    "replay20.py": "4afabf4384074b0a8b529fa5a746b2ec6591df6969e18edd3abea61d6abb5a5b",
+    "policy.json": "8182c23d78a345b2a6cebd3d5e1f1158f76e07085d7cad46ac4ab6f48ebbba13",
+    "transition.onnx": "0996cfa50687131326459dc0488281583ba478d404592402c6b2436f691de85c"
+  }
+}

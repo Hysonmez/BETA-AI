@@ -1,0 +1,7 @@
+# SENSE · kısa dış akış denetimi
+
+[Daniel Filipe Campos, INESC TEC, 2020 · ROAM@CRAS](https://doi.org/10.25747/66gt-m481) kaydının [ilk ROS paket arşivi](https://rdm.inesctec.pt/dataset/a5e032b6-dd33-4d06-a176-e97e9871fccf/resource/89088eb0-7733-4389-8993-c0ebbc6f6bc1/download/harbor0.bag) kullanıldı. [Arşiv kataloğu](https://rdm.inesctec.pt/dataset/nis-2020-002) ve [araştırmacının deposu](https://github.com/danielfbcampos/ROAM-CRAS) uyarınca kaynak ve türetilmiş hareket verisi [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) kapsamındadır. DataCite üstverisi CC BY 4.0 gösteriyor. Arşivdeki daha kısıtlı BY-SA koşulu uygulandı.
+
+SENSE su üstü aracındaki Xsens MTi-30 cihazının yalnızca `/imu/data` mesajları okundu. Mesaj tanımının rad/s olarak belirttiği açısal hız derece/s'ye dönüştürüldü. İvme m/s² olarak kaldı. Arka arkaya gelen ikişer 200 Hz okuma ortalandı. Nominal 100 Hz zaman serisinde ikinci örneğin kaynak zaman damgası ilk pakete göre nanosaniye cinsinden korundu. İlk üç sütun jiroskop, sonraki üçü ivme. Eksik paketler üzerinden ortalama alınmadı. Konum, görüntü, yönelim ve mutlak zaman dışa aktarılmadı.
+
+Takım klasöründen `python3 -B -m training.source21 harbor0.bag yeni-klasor` ile yeniden oluşturulabilir. Yalnız başlangıç bölümü kullanıldıysa manifestteki `bytes_read` değeri `--bytes` parametresiyle iletilmelidir. Bu tek kısa kayıt yöntemler arasında üstünlük kanıtı veya yeni bir modelin uyum süresini ölçmek için yeterli değildir.

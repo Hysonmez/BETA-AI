@@ -1,0 +1,93 @@
+{
+  "lock": "fe8220b84d458d90e909a40dbc79eabe1936cc43df00c510135c6f98cac0bbbf",
+  "raw40": {
+    "n": 1910,
+    "nominal_lead_ms": 125,
+    "rms_mae": 1.8883580701705462,
+    "block_mae": 1.6938630798377385
+  },
+  "additional_offers_previously_blocked": {
+    "external": {
+      "gate_alone": 4,
+      "margin_alone": 1,
+      "both": 7
+    },
+    "mito": {
+      "gate_alone": 1,
+      "margin_alone": 0,
+      "both": 5
+    },
+    "novel": {
+      "gate_alone": 1,
+      "margin_alone": 2,
+      "both": 0
+    },
+    "seafar": {
+      "gate_alone": 0,
+      "margin_alone": 0,
+      "both": 0
+    }
+  },
+  "no_risk_vs_fixed": {
+    "external": {
+      "group": "external",
+      "method": "no_risk_vs_fixed",
+      "n": 1910,
+      "reachable": 143,
+      "selected_ok": 90,
+      "correct": 20,
+      "wrong": 0,
+      "late": 0,
+      "changed": 6,
+      "true_added": 5,
+      "true_lost": 0,
+      "wrong_avoided": 1,
+      "wrong_added": 0
+    },
+    "mito": {
+      "group": "mito",
+      "method": "no_risk_vs_fixed",
+      "n": 535,
+      "reachable": 118,
+      "selected_ok": 69,
+      "correct": 7,
+      "wrong": 0,
+      "late": 0,
+      "changed": 3,
+      "true_added": 3,
+      "true_lost": 0,
+      "wrong_avoided": 0,
+      "wrong_added": 0
+    },
+    "novel": {
+      "group": "novel",
+      "method": "no_risk_vs_fixed",
+      "n": 1106,
+      "reachable": 153,
+      "selected_ok": 94,
+      "correct": 52,
+      "wrong": 2,
+      "late": 0,
+      "changed": 5,
+      "true_added": 3,
+      "true_lost": 2,
+      "wrong_avoided": 0,
+      "wrong_added": 0
+    },
+    "seafar": {
+      "group": "seafar",
+      "method": "no_risk_vs_fixed",
+      "n": 2852,
+      "reachable": 2852,
+      "selected_ok": 2850,
+      "correct": 2849,
+      "wrong": 0,
+      "late": 0,
+      "changed": 0,
+      "true_added": 0,
+      "true_lost": 0,
+      "wrong_avoided": 0,
+      "wrong_added": 0
+    }
+  }
+}

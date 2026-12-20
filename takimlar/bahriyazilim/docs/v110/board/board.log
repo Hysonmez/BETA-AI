@@ -1,0 +1,47 @@
+done prior DMIAN-01 18
+done prior DMIAN-02 49
+done prior DMIAN-03 28
+done prior DMIAN-04 44
+done prior DMIAN-05 34
+prior 173 14.819 2 0 0 0 0
+done external zenodo18390431 1910
+external 1910 10.462 20 0 0 0 0
+done mito drift 196
+done mito run_turn 176
+done mito turn 163
+mito 535 18.437 7 0 0 0 0
+done novel valkyrie 1106
+novel 1106 2.93 52 2 0 1 0
+done seen DMIAN-12 56
+done seen DMIAN-13 126
+seen 182 7.341 84 0 0 0 0
+done holdout 20-16-07 86
+done holdout 21-11-31 86
+done holdout 20-18-07 429
+done holdout 21-14-08 431
+holdout 1032 13.683 533 7 0 32 0
+done seafar seafar 2852
+seafar 2852 1.392 2849 0 0 0 0
+done legacy 04 96
+done legacy 05 96
+done legacy 20-16-07 60
+done legacy 21-11-31 60
+done legacy 28-14-13 60
+done legacy 20-18-07 401
+done legacy 21-14-08 399
+done legacy 21-19-16 14
+done legacy 28-14-50 227
+done legacy 28-16-15 273
+done legacy suffix-20-16-07 400
+done legacy suffix-21-11-31 400
+done legacy suffix-20-18-07 400
+done legacy suffix-21-14-08 400
+legacy 3286 14.645 2231 18 0 1 0
+done fresh 20-16-07 215
+done fresh 21-11-31 215
+done fresh 20-18-07 214
+done fresh 21-14-08 215
+fresh 859 14.652 602 8 0 0 0
+done canoe17 tail-20-18-07 512
+done canoe17 tail-21-14-08 49
+canoe17 561 11.21 53 5 0 0 0

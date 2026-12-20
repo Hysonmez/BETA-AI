@@ -1,0 +1,10 @@
+{
+  "machine": "arm64",
+  "python": "3.12.14",
+  "sources": {
+    "src/adapt21.py": "39a995f65e01b8c51c058f8c041a3fcfd61832c9fce71454dab503d699746751",
+    "src/upgrade21.py": "3f2e2d021469af26a46ac654392ae775655357a70e859c806d1b15a2aaf6818c",
+    "training/replay21.py": "b284750d5e164dbfc90d2e6be70cbdba8eac2187e5f358a2a7b157123696ccaf",
+    "docs/v21/plan.md": "ea287fe809f43e31b4bd66bb5fc8f2258168efcb8c4da08c2063b53bed1c7878"
+  }
+}

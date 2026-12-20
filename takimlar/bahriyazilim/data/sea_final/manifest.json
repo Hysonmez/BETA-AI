@@ -1,0 +1,53 @@
+{
+  "source": "jclboeng / underwater-img-imu-sonar-datasets",
+  "revision": "96385ed27da0eb6802a0538cf47de1da04e755d8",
+  "url": "https://huggingface.co/datasets/jclboeng/underwater-img-imu-sonar-datasets/resolve/96385ed27da0eb6802a0538cf47de1da04e755d8/6-3%E5%8F%B7imu%E6%95%B0%E6%8D%AE/gxmti2024-6-3-14-36-1.csv",
+  "sha256_csv": "97dea83fa98f76b51a4177628fbb0b79d811b2b58ff6e6d1aff2ebee1d9f708d",
+  "license": "Apache-2.0",
+  "license_record": "https://huggingface.co/datasets/jclboeng/underwater-img-imu-sonar-datasets/blob/96385ed27da0eb6802a0538cf47de1da04e755d8/README.md",
+  "role": "external_sensitivity_only_underwater_nominal_clock",
+  "platform": "unidentified underwater setup, operating conditions unknown",
+  "raw_rows": 1397052,
+  "raw_nominal_hz": 400,
+  "aggregated_hz": 100,
+  "time_basis": "GX_cout_time*Time_cap_GX, counter with 2.5 ms nominal step, not hardware time",
+  "changes": "Four consecutive rows averaged, no overlap. Nanoseconds from first averaged sample end. Gyroscope reordered to p,q,r. No Euler, PWM, location, images or absolute time exported.",
+  "channel_order": [
+    "p",
+    "q",
+    "r",
+    "ax",
+    "ay",
+    "az"
+  ],
+  "assumed_units": [
+    "deg/s",
+    "deg/s",
+    "deg/s",
+    "m/s^2",
+    "m/s^2",
+    "m/s^2"
+  ],
+  "rows": 349263,
+  "nominal_span_s": 3492.62,
+  "qa": {
+    "repeated_six_axis_adjacent_pairs": 3015,
+    "longest_identical_run_rows": 4,
+    "pwm_column_transition_counts": [
+      17608,
+      42,
+      17608,
+      42
+    ],
+    "median_acceleration_norm": 9.786436,
+    "euler_derivative_vs_body_correlation_100ms_roll_pitch_yaw": [
+      0.971832,
+      0.997203,
+      -0.076049
+    ],
+    "gyro_q_sd_over_pitch_deg_per_s_sd": 0.995634,
+    "repeated_100hz_adjacent_pairs": 0
+  },
+  "motion_sha256": "4b1ac8e546a805c35ae572422c622397eb9732a87cba75db67b2b0b2fa557149",
+  "sha256": "14d3a3521ad8ffbf64bec3f73021359363ea6f33b4b9e9f60f8a52bc16248026"
+}

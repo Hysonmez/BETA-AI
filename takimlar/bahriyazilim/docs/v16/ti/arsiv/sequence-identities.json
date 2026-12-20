@@ -1,0 +1,67 @@
+{
+  "cpu": {
+    "runtime": "1.15.0",
+    "engine": "cpu",
+    "model": "2da2a20084f6e6dce7ef48e3cbe70ae9c1de619002a7e77d667ea91c9ccf2856",
+    "threads": 1,
+    "machine": "aarch64",
+    "batch": 1,
+    "startup_ms": 19.219079,
+    "count": 3286,
+    "total_predictions": 12641,
+    "seconds": 105.0319684809997,
+    "first_history_sha256": "c18f28ef7b74c2d6a9820e7f51b4ad34139f5c669680b497b5c8671807665322",
+    "modes": [
+      "raw",
+      "adapt",
+      "hybrid"
+    ],
+    "vs_batched_initial_max": 2.7418136596679688e-06
+  },
+  "x2": {
+    "runtime": "1.15.0",
+    "engine": "tidl16",
+    "model": "cf30a18f2c856e6bd3705441b887df1a3704084937935ee00ad605daca632f37",
+    "threads": 1,
+    "machine": "aarch64",
+    "batch": 1,
+    "artifacts": {
+      "subgraph_0_tidl_io_1.bin": "c97b0347355e9b17b40cf001f6d7ab48fd2bdeb3b59fd9ae61ce70f93f252770",
+      "subgraph_0_tidl_net.bin": "ed097525b68925b6afd74e1c25c770be7d437e4ea7e68e965fd55e197718284f"
+    },
+    "startup_ms": 89.453595,
+    "count": 3286,
+    "total_predictions": 12639,
+    "seconds": 122.84504705500012,
+    "first_history_sha256": "c18f28ef7b74c2d6a9820e7f51b4ad34139f5c669680b497b5c8671807665322",
+    "modes": [
+      "raw",
+      "adapt",
+      "hybrid"
+    ],
+    "vs_batched_initial_max": 0.0006036758422851562
+  },
+  "x4": {
+    "runtime": "1.15.0",
+    "engine": "tidl16",
+    "model": "cf30a18f2c856e6bd3705441b887df1a3704084937935ee00ad605daca632f37",
+    "threads": 1,
+    "machine": "aarch64",
+    "batch": 1,
+    "artifacts": {
+      "subgraph_0_tidl_io_1.bin": "50a1ef109ad64144ae2e125ded270944f6ae3ecc1d2cb19989bc37e59ce877a7",
+      "subgraph_0_tidl_net.bin": "0ae6b54b141932e1b6a3b9493cc9aca8e54b023633205eed09f025f023dc4251"
+    },
+    "startup_ms": 87.593334,
+    "count": 3286,
+    "total_predictions": 12629,
+    "seconds": 113.64628165199974,
+    "first_history_sha256": "c18f28ef7b74c2d6a9820e7f51b4ad34139f5c669680b497b5c8671807665322",
+    "modes": [
+      "raw",
+      "adapt",
+      "hybrid"
+    ],
+    "vs_batched_initial_max": 0.0012068748474121094
+  }
+}

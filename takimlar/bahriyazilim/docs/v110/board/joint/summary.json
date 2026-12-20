@@ -1,0 +1,30 @@
+{
+  "machine": "aarch64",
+  "lock": "d7b230c64230a52ba6fe5a4f88cefada4c35d108d4781efa72b6d559be2b981c",
+  "n": 173,
+  "samples": 85500,
+  "early": 2,
+  "recorded": 16,
+  "both": 2,
+  "unique": 16,
+  "early_invalid": 0,
+  "closed_invalid": 0,
+  "expired": 0,
+  "issues": [
+    {
+      "key": "DMIAN-01",
+      "seq": 4541,
+      "issue": "timestamp"
+    }
+  ],
+  "cpu_ms": {
+    "p50": 0.116907,
+    "p95": 1.44607245,
+    "max": 17.989698
+  },
+  "queue_ms": {
+    "p50": 0.0,
+    "p95": 0.7258037500000006,
+    "max": 17.73234
+  }
+}

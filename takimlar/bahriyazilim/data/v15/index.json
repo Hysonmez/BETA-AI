@@ -1,0 +1,324 @@
+[
+  {
+    "group": "dev",
+    "key": "dev03",
+    "source_count": 246,
+    "n": 244,
+    "excluded": 2
+  },
+  {
+    "group": "cal",
+    "key": "dev03",
+    "source_count": 244,
+    "n": 244,
+    "excluded": 0
+  },
+  {
+    "group": "dev",
+    "key": "dev10",
+    "source_count": 17,
+    "n": 15,
+    "excluded": 2
+  },
+  {
+    "group": "cal",
+    "key": "dev10",
+    "source_count": 15,
+    "n": 15,
+    "excluded": 0
+  },
+  {
+    "group": "dev",
+    "key": "dev11",
+    "source_count": 13,
+    "n": 11,
+    "excluded": 2
+  },
+  {
+    "group": "cal",
+    "key": "dev11",
+    "source_count": 11,
+    "n": 11,
+    "excluded": 0
+  },
+  {
+    "group": "prior",
+    "key": "DMIAN-01",
+    "source_count": 18,
+    "n": 16,
+    "excluded": 2,
+    "max_overlap_abs": 3.814697265625e-06,
+    "before_start": 2,
+    "discontinuous": 0
+  },
+  {
+    "group": "prior",
+    "key": "DMIAN-02",
+    "source_count": 49,
+    "n": 47,
+    "excluded": 2,
+    "max_overlap_abs": 7.62939453125e-06,
+    "before_start": 2,
+    "discontinuous": 0
+  },
+  {
+    "group": "prior",
+    "key": "DMIAN-03",
+    "source_count": 28,
+    "n": 26,
+    "excluded": 2,
+    "max_overlap_abs": 7.62939453125e-06,
+    "before_start": 2,
+    "discontinuous": 0
+  },
+  {
+    "group": "prior",
+    "key": "DMIAN-04",
+    "source_count": 44,
+    "n": 42,
+    "excluded": 2,
+    "max_overlap_abs": 7.62939453125e-06,
+    "before_start": 2,
+    "discontinuous": 0
+  },
+  {
+    "group": "prior",
+    "key": "DMIAN-05",
+    "source_count": 34,
+    "n": 32,
+    "excluded": 2,
+    "max_overlap_abs": 7.62939453125e-06,
+    "before_start": 2,
+    "discontinuous": 0
+  },
+  {
+    "group": "seen",
+    "key": "DMIAN-12",
+    "source_count": 56,
+    "n": 54,
+    "excluded": 2,
+    "max_overlap_abs": 4.76837158203125e-07,
+    "before_start": 2,
+    "discontinuous": 0
+  },
+  {
+    "group": "seen",
+    "key": "DMIAN-13",
+    "source_count": 126,
+    "n": 124,
+    "excluded": 2,
+    "max_overlap_abs": 4.76837158203125e-07,
+    "before_start": 2,
+    "discontinuous": 0
+  },
+  {
+    "group": "legacy",
+    "key": "04",
+    "source_count": 96,
+    "n": 96,
+    "excluded": 0,
+    "max_overlap_abs": 0.0,
+    "before_start": 0,
+    "discontinuous": 0
+  },
+  {
+    "group": "legacy",
+    "key": "05",
+    "source_count": 96,
+    "n": 96,
+    "excluded": 0,
+    "max_overlap_abs": 0.0,
+    "before_start": 0,
+    "discontinuous": 0
+  },
+  {
+    "group": "legacy",
+    "key": "20-16-07",
+    "source_count": 60,
+    "n": 58,
+    "excluded": 2,
+    "max_overlap_abs": 0.0,
+    "before_start": 2,
+    "discontinuous": 0
+  },
+  {
+    "group": "legacy",
+    "key": "21-11-31",
+    "source_count": 60,
+    "n": 58,
+    "excluded": 2,
+    "max_overlap_abs": 0.0,
+    "before_start": 2,
+    "discontinuous": 0
+  },
+  {
+    "group": "legacy",
+    "key": "28-14-13",
+    "source_count": 60,
+    "n": 58,
+    "excluded": 2,
+    "max_overlap_abs": 0.0,
+    "before_start": 2,
+    "discontinuous": 0
+  },
+  {
+    "group": "legacy",
+    "key": "20-18-07",
+    "source_count": 401,
+    "n": 399,
+    "excluded": 2,
+    "max_overlap_abs": 0.0,
+    "before_start": 2,
+    "discontinuous": 0
+  },
+  {
+    "group": "legacy",
+    "key": "21-14-08",
+    "source_count": 399,
+    "n": 397,
+    "excluded": 2,
+    "max_overlap_abs": 0.0,
+    "before_start": 2,
+    "discontinuous": 0
+  },
+  {
+    "group": "legacy",
+    "key": "21-19-16",
+    "source_count": 14,
+    "n": 12,
+    "excluded": 2,
+    "max_overlap_abs": 0.0,
+    "before_start": 2,
+    "discontinuous": 0
+  },
+  {
+    "group": "legacy",
+    "key": "28-14-50",
+    "source_count": 227,
+    "n": 225,
+    "excluded": 2,
+    "max_overlap_abs": 0.0,
+    "before_start": 2,
+    "discontinuous": 0
+  },
+  {
+    "group": "legacy",
+    "key": "28-16-15",
+    "source_count": 273,
+    "n": 271,
+    "excluded": 2,
+    "max_overlap_abs": 0.0,
+    "before_start": 2,
+    "discontinuous": 0
+  },
+  {
+    "group": "legacy",
+    "key": "suffix-20-16-07",
+    "source_count": 400,
+    "n": 398,
+    "excluded": 2,
+    "max_overlap_abs": 0.0,
+    "before_start": 2,
+    "discontinuous": 0
+  },
+  {
+    "group": "legacy",
+    "key": "suffix-21-11-31",
+    "source_count": 400,
+    "n": 398,
+    "excluded": 2,
+    "max_overlap_abs": 0.0,
+    "before_start": 2,
+    "discontinuous": 0
+  },
+  {
+    "group": "legacy",
+    "key": "suffix-20-18-07",
+    "source_count": 400,
+    "n": 398,
+    "excluded": 2,
+    "max_overlap_abs": 0.0,
+    "before_start": 2,
+    "discontinuous": 0
+  },
+  {
+    "group": "legacy",
+    "key": "suffix-21-14-08",
+    "source_count": 400,
+    "n": 398,
+    "excluded": 2,
+    "max_overlap_abs": 0.0,
+    "before_start": 2,
+    "discontinuous": 0
+  },
+  {
+    "group": "fresh",
+    "key": "20-16-07",
+    "source_count": 215,
+    "n": 213,
+    "excluded": 2,
+    "max_overlap_abs": 0.0,
+    "before_start": 2,
+    "discontinuous": 0
+  },
+  {
+    "group": "fresh",
+    "key": "21-11-31",
+    "source_count": 215,
+    "n": 213,
+    "excluded": 2,
+    "max_overlap_abs": 0.0,
+    "before_start": 2,
+    "discontinuous": 0
+  },
+  {
+    "group": "fresh",
+    "key": "20-18-07",
+    "source_count": 214,
+    "n": 212,
+    "excluded": 2,
+    "max_overlap_abs": 0.0,
+    "before_start": 2,
+    "discontinuous": 0
+  },
+  {
+    "group": "fresh",
+    "key": "21-14-08",
+    "source_count": 215,
+    "n": 213,
+    "excluded": 2,
+    "max_overlap_abs": 0.0,
+    "before_start": 2,
+    "discontinuous": 0
+  },
+  {
+    "group": "mito",
+    "key": "drift",
+    "source_count": 196,
+    "n": 192,
+    "excluded": 4,
+    "max_overlap_abs": 0.0,
+    "before_start": 1,
+    "discontinuous": 3
+  },
+  {
+    "group": "mito",
+    "key": "run_turn",
+    "source_count": 176,
+    "n": 173,
+    "excluded": 3,
+    "max_overlap_abs": 0.0,
+    "before_start": 1,
+    "discontinuous": 2
+  },
+  {
+    "group": "mito",
+    "key": "turn",
+    "source_count": 163,
+    "n": 160,
+    "excluded": 3,
+    "max_overlap_abs": 0.0,
+    "before_start": 1,
+    "discontinuous": 2
+  }
+]

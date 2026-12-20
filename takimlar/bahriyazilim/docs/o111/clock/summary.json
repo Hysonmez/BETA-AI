@@ -1,0 +1,21 @@
+{
+  "offers": 2,
+  "handed": 2,
+  "aborted": 999,
+  "bookmarks": 0,
+  "passive": 0,
+  "resets": 0,
+  "selected": 442,
+  "requests": 1441,
+  "busy": 0,
+  "settled": 1441,
+  "accepted": 1441,
+  "machine": "aarch64",
+  "engine": "CPU",
+  "repeats": 1,
+  "dimda": true,
+  "cautious": true,
+  "mode": "accelerated_recording_with_cpu_backlog",
+  "p95_ms": 34.403281,
+  "max_ms": 42.052585
+}

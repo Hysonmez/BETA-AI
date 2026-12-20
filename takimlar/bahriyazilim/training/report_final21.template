@@ -1,0 +1,65 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STABIL · Karşılaştırma</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f4;color:#142d3c;font:16px/1.5 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1100px;margin:auto;padding:34px 28px 60px}header,.pair, .nav, .item,.row,.caption{display:flex;align-items:center;justify-content:space-between;gap:16px}header{font-size:12px;letter-spacing:.11em;font-weight:760;color:#007967;border-bottom:1px solid #cddcd9;padding:0 0 18px}header b{color:#142d3c}h1{font-size:clamp(29px,4.6vw,48px);line-height:1.12;letter-spacing:-.046em;margin:28px 0 12px}h2{font-size:21px;margin:0;letter-spacing:-.02em}p{color:#455d67;margin:7px 0 16px;max-width:85ch}select,button{font:inherit;background:white;border:1px solid #b5c9c6;color:#193e50;border-radius:9px;padding:9px 14px}button{cursor:pointer}select{max-width:100%}label{font-weight:600}button[aria-pressed=true]{background:#142d3c;color:white;border-color:#142d3c}.nav{margin:20px 0 12px;flex-wrap:wrap}.nav label{display:flex;align-items:center;gap:12px}.nav div{display:flex;gap:6px}button:hover{border-color:#057b6d}.panel{border-radius:16px;background:white;border:1px solid #d9e3e1;padding:22px;margin:20px 0}.note{font-size:14px;color:#496671;margin:10px 0}#lead{padding:19px 22px;background:#123749;color:white;max-width:none;margin:15px 0 0;border-radius:13px;font-size:17px}#lead b{color:#7cf1d1}.caption{margin:0 0 13px;flex-wrap:wrap}.slot{height:13px;border-radius:4px;display:flex;overflow:hidden;background:#e3ebec}.good{background:#008d79;color:#008d79}.bad{background:#d56230;color:#bc4a19}.none{background:#dce7e9;color:#577381}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{display:block;width:9px;height:9px;border-radius:50%}
+.row{display:grid;grid-template-columns:1.6fr 2fr repeat(3,.6fr) .9fr;gap:12px;padding:10px 6px;border-top:1px solid #e5eceb}.row span{text-align:right}.row b{font-size:15px}.hd{font-size:12px;color:#546f76;line-height:1.25;border:none}.primary{background:#ebf9f4}.primary b{color:#006254}.row .n{color:#056859;font-weight:650}.row .f{color:#b7430f}.sweep{display:grid;grid-template-columns:1fr 1fr;gap:22px}.well{border-radius:12px;background:#f3f6f5;padding:18px}.big{font-size:24px;font-weight:750;color:#10384a}.item{font-size:14px;margin:7px 0}input{width:100%;accent-color:#008674;margin:18px 0 10px}.nav div button{font-size:14px}.pair{margin:8px 0;flex-wrap:wrap}.narrow{font-size:13px}footer{font-size:13px;color:#56707d}small{font-size:13px}.sweep p{font-size:14px}.t{font-size:13px;font-weight:700;color:#126154}
+@media(max-width:770px){main{padding:20px 12px 30px}.panel{padding:15px 11px}.row{grid-template-columns:minmax(113px,1fr) repeat(3,minmax(32px,.4fr)) minmax(48px,.53fr);gap:4px;font-size:13px;padding:9px 3px}.row b{font-size:13px}.row .slot,.row .scale{display:none}.hd{font-size:10px}.sweep{grid-template-columns:1fr}.nav label{display:grid;gap:5px;width:100%}header{font-size:10px}.nav div button{padding:7px 10px}.well{padding:13px}.legend{gap:8px}#lead{padding:14px;font-size:15px}}
+</style>
+<main>
+<header><b>BAHRİROTA &nbsp; / &nbsp; STABIL V2.1</b><span>KARAR ANALİZİ</span></header>
+<h1>Kaç fırsat yakaladık?<br>Kaç kez yanıldık?</h1>
+<p>Her yöntem aynı dokuz aday arasından bir kez seçim yapabiliyor. Yeşil ve turuncu toplamı, erken ölçüm önerilen istekleri gösteriyor.</p>
+<div class="nav"><label>Kayıt <select id="archive"><option value="pos">Beach Pond · yeni tekne</option><option value="known">Geliştirmede görülen dört grup</option><option value="gxmti">GX-MTI · ek duyarlılık testi</option></select></label>
+<div id="regimes"><button data-id="all">Tümü</button><button data-id="mild">Hafif</button><button data-id="rough">Sert</button></div></div>
+<p id="source" class="note"></p><p id="lead" aria-live="polite"></p>
+<section class="panel">
+<div class="caption"><h2 id="count"></h2><div class="legend"><span><i class="good"></i>Doğru</span><span><i class="bad"></i>Hata</span><span><i class="none"></i>Çekimser</span></div></div>
+<div class="row hd"><div>Yöntem</div><div class="scale">Tüm istekler</div><span>Doğru</span><span>Hata</span><span>Kaçan</span><span>Bekleme</span></div>
+<div id="methods"></div>
+<p class="note">Kaçan, ulaşılabilir olduğu hâlde doğru değerlendirilemeyen fırsat sayısıdır. Bekleme yalnızca erken önerilerde, ilk fırsata göre ortalama ek süredir. Hedef 900 ms içinde en fazla 1,50 °/s açısal harekettir.</p>
+<div id="mae" class="note"></div></section>
+<section class="panel">
+<h2>Sadece eşiği değiştirmek yeterli mi?</h2>
+<p class="note">Keşif amaçlı bu bölüm seçili kaydın <b>tüm hareketlerini</b> kullanır. Kaydırıcı yalnızca karşılaştırma yönteminin hangi anda öneri verdiğini değiştirir. V2.1’in kararları ve başarı ölçütü sabittir.</p>
+<div class="sweep"><div class="well"><div class="pair"><select id="competitor" aria-label="Karşılaştırma yöntemi"></select><output id="val" class="big"></output></div>
+<input type="range" id="cut" min="0" max="150" step="1" value="150" aria-label="Öneri sınırı">
+<div class="pair narrow"><span>0 °/s</span><span>1,50 °/s</span></div>
+<div class="pair"><button id="bound">Aynı hata bütçesi</button><button id="reset">Sıfırla</button></div></div>
+<div class="well"><select id="profile" aria-label="Karar profili"><option value="cautious">V2.1 temkinli</option><option value="adaptive">V2.1 normal</option></select>
+<div id="cross" aria-live="polite"></div></div></div><p id="best" class="note"></p>
+<p class="note">En iyi sınır, kayıt sonuçlarını gördükten sonra 151 seçenek arasından bulunuyor. Bu karşılaştırma basit yönteme avantaj tanıyor. Seçilen eşik yeni bir tekneye taşınmadı.</p></section>
+<footer>Kaynağı işleyen araçlar ve eşleştirilmiş tablolar teslim paketinde bulunur. Hareket sınıfı iki saniyelik ilk geçmişin ortanca blok hızına göre belirlenir. Sert hareket sınırı 3 °/s. Bu ölçü doğrudan dalga yüksekliğini veya sonar doğruluğunu göstermez.</footer></main>
+<script>
+const data=__DATA__, $=s=>document.getElementById(s),fmt=(n,d=0)=>n==null?'—':n.toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d})
+const labels={threshold:'Basit eşik',ma5:'Hareketli ortalama',kalman:'Kalman',neural:'Tek geçiş ağı',v20:'V2.0',cautious_fixed:'Temkinli · sabit',cautious:'V2.1 temkinli',fixed:'Normal · sabit',adaptive:'V2.1 normal'}
+const sources={pos:'Pontoon of Science · 50 dk 5 sn kesintisiz tatlı su kaydı. Tek tekne ve tek seyir.',known:'H2OmniX, CANOE ve DIMDA. Kayıtlar geliştirme sırasında incelendi.',gxmti:'Nominal sayaç · aracın kimliği, hareket türü ve üçüncü jiroskop ekseninin birimi tam doğrulanamadı.'}
+let regime='all',index=-1
+function bar(a,b,n){return '<div class="slot"><i class="good" style="width:'+a*100/n+'%"></i><i class="bad" style="width:'+b*100/n+'%"></i></div>'}
+function say(x){return x===0?'değişmedi':fmt(Math.abs(x))+(x>0?' arttı':' azaldı')}
+function draw(){
+let r=data[$('archive').value].primary[regime], [n,k,a,b]=r.cautious, g=r.adaptive, u=r.fixed
+$('source').textContent=sources[$('archive').value]
+$('count').textContent=fmt(n)+' istek · '+fmt(k)+' fırsat'
+$('lead').innerHTML='Önceden seçilen temkinli profil <b>'+fmt(a)+' doğru, '+fmt(b)+' hatalı</b> öneri verdi. Normal profilde çevrimiçi öğrenme açılınca doğru öneri sayısı <b>'+say(g[2]-u[2])+'</b>, hata sayısı <b>'+say(g[3]-u[3])+'</b>.'
+$('methods').innerHTML=Object.entries(labels).map(([x,name])=>{const [n,k,a,b,w]=r[x];return '<div class="row '+(x==='cautious'?'primary':'')+'"><b>'+name+'</b>'+bar(a,b,n)+'<span class="n">'+fmt(a)+'</span><span class="f">'+fmt(b)+'</span><span>'+fmt(k-a)+'</span><span>'+fmt(w)+(w==null?'':' ms')+'</span></div>'}).join('')
+$('mae').textContent='Aynı adaylardaki ortalama mutlak hız hatası · '+Object.keys(data.pos.curves).map(k=>labels[k]+' '+fmt(r[k][5],3)).join(' · ')+' °/s'
+document.querySelectorAll('#regimes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===regime))
+sweep()
+}
+function sweep(){
+let d=data[$('archive').value],k=$('competitor').value,p=$('profile').value,points=d.curves[k],i=Number($('cut').value),v=d.primary.all[p],n=v[0]
+$('val').textContent=fmt(i/100,2)+' °/s'
+$('cross').innerHTML=[[labels[k],...points[i]],[labels[p],v[2],v[3]]].map(([title,a,b])=>'<div class="item"><b>'+title+'</b><span>'+fmt(a)+' doğru · '+fmt(b)+' hata</span></div>'+bar(a,b,n)).join('')
+index=-1
+points.forEach(([a,b],j)=>{if(b<=v[3]&&(index<0||a>points[index][0]||a===points[index][0]&&b<points[index][1]))index=j})
+$('bound').disabled=index<0
+$('best').textContent='En fazla '+fmt(v[3])+' hatayla '+(index<0?'bu yöntemde uygun bir sınır bulunamadı.':'bu yöntemin ulaştığı en yüksek doğru sayısı '+fmt(points[index][0])+'. Öneri sınırı '+fmt(index/100,2)+' °/s.')
+}
+$('competitor').innerHTML=Object.keys(data.pos.curves).map(k=>'<option value="'+k+'">'+labels[k]+'</option>').join('')
+$('archive').onchange=draw
+$('competitor').onchange=$('profile').onchange=$('cut').oninput=sweep
+$('bound').onclick=()=>{if(index>=0){$('cut').value=index;sweep()}}
+$('reset').onclick=()=>{$('cut').value=150;sweep()}
+document.querySelectorAll('#regimes button').forEach(b=>b.onclick=()=>{regime=b.dataset.id;draw()})
+draw()
+</script></html>

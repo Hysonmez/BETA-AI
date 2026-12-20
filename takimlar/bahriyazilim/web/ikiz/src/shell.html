@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a111b">
+<title>STABIL • Bahrirota İDA dijital ikizi</title>
+<style>@@STYLE@@</style>
+</head>
+<body>
+<div id="app">
+<header>
+ <div class="identity">
+ <svg width="46" height="44" viewBox="0 0 50 46" fill="none" aria-hidden="true"><path d="M3 31 43 4 35 33 28 19Z" fill="#60e1ce"/><path d="M13 32 27 24 31 32Z" fill="#ff7847"/><path d="M3 36c8 0 10 5 20 2s12-4 22-1" stroke="#e4f8ff" stroke-width="3.2" stroke-linecap="round"/></svg>
+ <div><div class="brand">STABIL</div><div class="kicker">BAHRİROTA</div></div>
+ <span class="rule"></span><span class="subtitle">İDA dijital ikizi</span>
+ </div>
+ <div class="source">
+ <label id="trackbox"><i data-ic="database"></i><select id="track" aria-label="Hareket kaydı"><option value="d12">H2OmniX · Seyir 12</option><option value="d13">H2OmniX · Seyir 13</option><option value="d1">H2OmniX · Seyir 01</option><option value="board">O1-05 · Sabit kart</option></select><i data-ic="down"></i></label>
+ <button id="lab" aria-pressed="false" aria-label="Dalga simülasyonu" title="Dalga simülasyonu"><i data-ic="waves"></i><span>Simülasyon</span></button>
+ <button id="live" title="Canlı kart bağlantısı" aria-pressed="false"><i data-ic="radio"></i><span>Canlı O1</span></button>
+ </div>
+ <div class="utils"><button id="info" aria-label="Kaynaklar ve kullanım" title="Kaynaklar ve kullanım"><i data-ic="info"></i><span>Veri notları</span></button><button id="full" aria-label="Tam ekran" title="Tam ekran (F)"><i data-ic="full"></i></button></div>
+</header>
+<div class="workspace">
+ <section id="surface" aria-label="Üç boyutlu dijital ikiz">
+  <div id="view"></div>
+  <div class="shadow"></div>
+  <div class="badge"><span class="point"></span><strong id="feed">KAYIT</strong><span id="feedextra">H2OmniX · 12</span></div>
+  <div class="compass" title="Başlangıca göre bağıl dönüş. Coğrafi kuzey değildir."><svg id="dial" viewBox="0 0 76 76" aria-hidden="true"></svg><span id="bearing">0°</span></div>
+  <div id="pin" hidden><small></small><span id="pintxt">IMU</span></div>
+  <div class="cam floatbar" aria-label="Kamera konumu">
+   <button class="selected" data-view="free" title="Serbest görünüm (1)"><i data-ic="cube"></i>Serbest</button><button data-view="top" title="Üstten görünüm (2)">Üst</button><button data-view="side" title="Yandan görünüm (3)">Yan</button><button data-view="bow" title="Baş görünümü (4)">Baş</button>
+  </div>
+  <div class="tools floatbar">
+   <button id="orbit" title="Kamerayı döndür" aria-pressed="false" aria-label="Kamerayı döndür"><i data-ic="orbit"></i></button>
+   <button id="label" title="IMU konumunu göster" aria-pressed="false" aria-label="IMU konumunu göster"><i data-ic="pin"></i></button>
+   <button id="minus" title="Uzaklaş" aria-label="Uzaklaş"><i data-ic="minus"></i></button><button id="plus" title="Yaklaş" aria-label="Yaklaş"><i data-ic="plus"></i></button>
+   <button id="reset" title="Kamerayı sıfırla" aria-label="Kamerayı sıfırla"><i data-ic="reset"></i></button>
+  </div>
+  <div class="error" id="error" hidden></div>
+ </section>
+ <aside>
+  <article id="seaLab" hidden>
+    <div class="line"><h2>Dalga koşulları</h2><button id="restore" class="tiny">Sıfırla</button></div>
+    <div id="presets"><button data-sea="still">Durgun</button><button data-sea="head">Baş</button><button data-sea="cross">Çapraz</button><button data-sea="beam">Borda</button></div>
+    <label class="param"><span class="line">Dalga yüksekliği <output id="hVal"></output></span><input id="hSea" type="range" min="0" max="60" step="1" value="42" aria-label="Dalga yüksekliği, cm"></label>
+    <label class="param"><span class="line">Ana periyot <output id="tVal"></output></span><input id="tSea" type="range" min="26" max="60" step="1" value="34" aria-label="Ana dalga periyodu"></label>
+    <label class="param"><span class="line">Geliş yönü <output id="dVal"></output></span><input id="dSea" type="range" min="-180" max="180" step="5" value="55" aria-label="Başa göre dalga geliş açısı"></label>
+  </article>
+  <article class="decision" id="decision" data-type="i">
+  <div class="line"><h2>Ölçüm kararı</h2><button class="tiny" id="explain" aria-label="GRU kararının açıklaması" aria-haspopup="dialog">GRU · Neden?<i data-ic="right"></i></button></div>
+  <div class="status" role="status"><span id="lamp"></span><strong id="advice">Veri bekleniyor</strong></div>
+  <div class="line key"><span>Üst tahmin</span><b id="up">—</b></div>
+  <div class="gauge"><div id="fill"></div><i id="tick"></i></div>
+  <div class="line scale"><span>0</span><span>Sınır 1,50 °/s</span><span id="max">3</span></div>
+  <div class="pair"><div><span>Ek bekleme</span><b id="delay">—</b></div><div><span>Gerçekleşen</span><b id="observed">—</b></div></div>
+  </article>
+  <article class="motion">
+  <div class="line"><h2 id="movement">Gövde hareketi</h2><span class="tiny" id="rate">10 Hz</span></div>
+  <div class="line rms"><div><span id="power">—</span> <small>°/s</small></div><span>Açısal hız<br>RMS</span></div>
+  <div id="axes"></div><div id="poses" hidden></div>
+  </article>
+  <button class="dvl" id="physics" hidden><span class="dicon"><i data-ic="waves"></i></span><div><b>Hidrodinamik model</b><small>3 hareket · 24 kaldırma noktası</small></div><i data-ic="right"></i></button>
+  <button class="dvl" id="dvl"><span class="dicon"><i data-ic="layers"></i></span><div><b>Doppler seçimi</b><small id="dvltext">Paketleri incele</small></div><i data-ic="right"></i></button>
+ </aside>
+</div>
+<section id="dock">
+ <div class="player">
+  <div class="transport"><button id="prev" title="Önceki karar (←)" aria-label="Önceki karar"><i data-ic="prev"></i></button><button id="play" title="Oynat veya duraklat (boşluk)" aria-label="Oynat"></button><button id="next" title="Sonraki karar (→)" aria-label="Sonraki karar"><i data-ic="next"></i></button><time id="time">00:00</time><span id="length">/ —</span></div>
+  <div class="legend"><span><i></i>Açısal hız</span><span><i></i>Ölçüm önerisi</span><span><i></i>Temkinli</span></div>
+  <div id="simLegend" hidden>Simüle edilen açısal hız · RMS (°/s)</div>
+  <label class="speed"><select id="speed" aria-label="Oynatma hızı"><option value=".25">0,25×</option><option value=".5">0,5×</option><option selected value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select><i data-ic="down"></i></label>
+ </div>
+ <div class="trace"><canvas id="wave"></canvas><input id="seek" type="range" aria-label="Kayıt zamanı" min="0" max="280" step=".01" value="0"><div id="tip" hidden></div></div>
+</section>
+<footer><span id="foot">Kayıtlı deney</span><span id="orient">Jiroskoptan bağıl yönelim · Temsili gövde ve deniz</span></footer>
+</div>
+<dialog id="pop"><div class="line"><h2 id="popTitle"></h2><button id="close" aria-label="Kapat"><i data-ic="close"></i></button></div><div id="detail"></div></dialog>
+<script>@@CODE@@</script>
+</body></html>

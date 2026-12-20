@@ -1,0 +1,38 @@
+{
+  "imu": {
+    "source": "https://seaward.science/files/pos-datasets/bag/beach_pond.tar.gz",
+    "doi": "https://doi.org/10.1177/02783649211044749",
+    "prefix_bytes": 740294656,
+    "sha256": "9470f017e226afcdcd781bef3f1e27a20c105328f15706409aaba880556e84a9",
+    "rows": 300479,
+    "duration_s": 3004.7470000000003,
+    "topic": "/nav/sensors/microstrain/imu/raw",
+    "dt_ns": [
+      9000000,
+      10000000,
+      10000000
+    ],
+    "time_source": "ROS Header.stamp relative to first raw IMU sample",
+    "sequence_gaps": 0,
+    "timing_gaps": 0,
+    "max_run_sec": 3004.7470000000003,
+    "layout": "gyro xyz deg/s, accel xyz m/s²",
+    "derived_sha256": "ace4198f9b8df9f647bbb7dcd1aa43fda79872ebe0238bd7a6acd378a392a37d"
+  },
+  "sonar": {
+    "source": "https://seaward.science/files/pos-datasets/bag/beach_pond.tar.gz",
+    "doi": "https://doi.org/10.1177/02783649211044749",
+    "prefix_bytes": 740294656,
+    "sha256": "9470f017e226afcdcd781bef3f1e27a20c105328f15706409aaba880556e84a9",
+    "time_source": "ROS Header.stamp relative to first raw IMU sample",
+    "topic": "/norbit/detections",
+    "total_packets": 33807,
+    "bad_clock": 1792,
+    "recovered_after": 2057632172000,
+    "last_before": 1357076187000,
+    "excluded_reentry": 1,
+    "other_invalid": 0,
+    "derived_sha256": "1f849b1b4daf2c7b6d01ff9ef9d988714021581d6369b558d1b4cd6c4377f327"
+  },
+  "decisions": "1f271d5d31ab9dbe2b12e25eb91c48de162842f6e6ee70c396acbb44b2d7d8d3"
+}

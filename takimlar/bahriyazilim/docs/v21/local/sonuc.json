@@ -1,0 +1,14 @@
+{
+  "metrik_adi": "ilk_firsata_gore_acisal_hiz_azalmasi_yuzde",
+  "metrik_degeri": 14.645175212279572,
+  "ornek_sayisi": 3286,
+  "gecikme_ort_ms": 1.2534640955569083,
+  "gecikme_p95_ms": 1.97533375,
+  "ek_metrikler": {
+    "on_time_correct": 2231,
+    "wrong": 18,
+    "late": 0,
+    "transition_calls": 0,
+    "approved": 2249
+  }
+}

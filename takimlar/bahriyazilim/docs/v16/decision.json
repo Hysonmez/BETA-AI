@@ -1,0 +1,148 @@
+{
+  "dev_count": 195,
+  "limits": {
+    "gru": 1.3348305792543897,
+    "frequency": 1.4011974538771845,
+    "last": 1.4873872106671953,
+    "linear": 1.3115274862093156,
+    "v16": 1.2402985696476394
+  },
+  "gate": {
+    "passed": false,
+    "conditions": [
+      {
+        "group": "legacy",
+        "test": "wrong",
+        "baseline": 50,
+        "candidate": 45,
+        "passed": true
+      },
+      {
+        "group": "legacy",
+        "test": "late",
+        "baseline": 75,
+        "candidate": 0,
+        "passed": true
+      },
+      {
+        "group": "legacy",
+        "test": "gain",
+        "baseline": 9.718164821256536,
+        "candidate": 11.061524934143474,
+        "passed": true
+      },
+      {
+        "group": "fresh",
+        "test": "wrong",
+        "baseline": 18,
+        "candidate": 11,
+        "passed": true
+      },
+      {
+        "group": "fresh",
+        "test": "late",
+        "baseline": 22,
+        "candidate": 0,
+        "passed": true
+      },
+      {
+        "group": "fresh",
+        "test": "gain",
+        "baseline": 11.456290570172733,
+        "candidate": 12.869762051944356,
+        "passed": true
+      },
+      {
+        "group": "prior",
+        "test": "wrong",
+        "baseline": 0,
+        "candidate": 0,
+        "passed": true
+      },
+      {
+        "group": "prior",
+        "test": "late",
+        "baseline": 0,
+        "candidate": 0,
+        "passed": true
+      },
+      {
+        "group": "prior",
+        "test": "early",
+        "baseline": 0,
+        "candidate": 0,
+        "passed": false
+      },
+      {
+        "group": "seen",
+        "test": "wrong",
+        "baseline": 3,
+        "candidate": 2,
+        "passed": true
+      },
+      {
+        "group": "seen",
+        "test": "late",
+        "baseline": 2,
+        "candidate": 0,
+        "passed": true
+      },
+      {
+        "group": "mito",
+        "test": "wrong",
+        "baseline": 0,
+        "candidate": 0,
+        "passed": true
+      },
+      {
+        "group": "mito",
+        "test": "late",
+        "baseline": 0,
+        "candidate": 0,
+        "passed": true
+      },
+      {
+        "group": "holdout",
+        "test": "wrong",
+        "baseline": 18,
+        "candidate": 24,
+        "passed": false
+      },
+      {
+        "group": "holdout",
+        "test": "late",
+        "baseline": 17,
+        "candidate": 0,
+        "passed": true
+      },
+      {
+        "group": "holdout",
+        "test": "gain",
+        "baseline": 8.5465270990285,
+        "candidate": 8.51362881452954,
+        "passed": true
+      },
+      {
+        "group": "external",
+        "test": "wrong",
+        "baseline": 0,
+        "candidate": 0,
+        "passed": true
+      },
+      {
+        "group": "external",
+        "test": "late",
+        "baseline": 0,
+        "candidate": 0,
+        "passed": true
+      },
+      {
+        "group": "original5",
+        "test": "hits",
+        "baseline": 2059,
+        "candidate": 2267,
+        "passed": true
+      }
+    ]
+  }
+}

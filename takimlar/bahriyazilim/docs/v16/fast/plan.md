@@ -1,0 +1,8 @@
+# Ek deney · 100 ms ortalamaları kısa bir sakinleşmeyi gizliyor mu?
+
+V1.6 kilitli karar deneyi tamamlandıktan sonra tasarlandı. Asıl iki karar kapısı ve teslim modeli değişmiyor. Bu ek incelemede 01–05'in sonucu önceden bilindiğinden H2OmniX test sonuçları keşif amaçlı kalır.
+
+- Girdi aynı iki saniyedir. Her iki yöntem de en erken t+2 kararını verir. Birinde 20 ms ortalamaları, kontrolünde 100 ms vektör ortalamasının beş kez tekrarı kullanılır. İkisi de ilk başta aynı hizaya sahip. Ölçüm hedefi orijinal 10 örneğin RMS açısal hızıdır. Geçmişin sonu ile hedefin başlangıcı arasında daima 10 ham örnek ayrılır. Saat nominaldir.
+- Ağ 06–09 IMU1 verisinden eğitilir. Aynı süreli pencereler 20 ms adımla kaydırılır. 10–11 ilk yarı doğrulama. Eksen dönmelerine duyarsız özellikler, 3 zaman ölçeğinde evrişim ve erken hedef için medyan, üst onda birlik sınır ve 1,50 °/s altında kalma olasılığı. Tohumlar 1611 ve 1612, her birinde 18 tur. Geliştirmede ortalama kayba göre en iyi tur. İki modelin ortalaması raporlanır.
+- Kalibrasyon yok. Bağımsız kural, ilk 9 seçimden birinde tahmini üst kantil en çok 1,50 ve tahmin edilen olasılık en az 0,90 ise ilkinde önerir. Bu koşulun sağlandığına dair güvenlik garantisi yok. Diğer durumlarda çekimser. Sınır, geç ve kaçan fırsat özgün sayımla raporlanır. Kaliteyi izlemek için ayrıca ham olasılığın Brier hatası ve medyanın MAE değeri her seçimde ölçülür.
+- Tekrar kullanılan 01–05 ve 12–13 ile ek CANOE parçalarında değerlendirilir. CANOE son iki seyrin ikisinde de 142.000.000–159.999.999 bayt aralığında yeni birer kesit, yalnız tüm ağlar dondurulduktan sonra alınır. Tekne veya önceki yarışma verilerine dair bağımsız başarı iddiası kurulmaz. Gelecek hedefler ve tekne kimliği ağın girdisi olamaz.

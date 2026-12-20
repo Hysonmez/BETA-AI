@@ -1,0 +1,43 @@
+{
+  "source": "ICM-20948",
+  "motor": "cpu",
+  "board": "o1-05",
+  "elapsed": 14.993047804000526,
+  "blocks": 130,
+  "decisions": 3,
+  "labels": 3,
+  "above_limit": 0,
+  "resets": 0,
+  "compute_misses": 0,
+  "max_gap": 0.10017911000068125,
+  "decision_ms": [
+    4.317883000567235,
+    5.1672153995696135,
+    5.19256467942796,
+    5.198901999392547
+  ],
+  "rms_peak": 0.38208332657814026,
+  "cpu_core_pct": 8.829046550807313,
+  "snapshots": [
+    {
+      "t": 2.0904740420000962,
+      "temp": {
+        "thermal_zone2": 43.84,
+        "thermal_zone0": 42.232,
+        "thermal_zone1": 43.152
+      },
+      "rss_mib": 50.78515625,
+      "cpu": 0.16078627999999995
+    },
+    {
+      "t": 12.090477990000181,
+      "temp": {
+        "thermal_zone2": 43.84,
+        "thermal_zone0": 42.693,
+        "thermal_zone1": 42.232
+      },
+      "rss_mib": 51.16015625,
+      "cpu": 1.0598613350000001
+    }
+  ]
+}

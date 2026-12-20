@@ -1,0 +1,10 @@
+{
+  "gru": {
+    "matched_slots_and_decisions": 8513,
+    "largest_difference_mu_or_upper": 0.0
+  },
+  "stop": {
+    "matched_slots_and_decisions": 8513,
+    "largest_difference_mu_or_upper": 0.0
+  }
+}

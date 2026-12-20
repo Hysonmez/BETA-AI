@@ -1,0 +1,2 @@
+# On O1, NumPy and TI ONNX Runtime come from the system image.
+# python-periphery is only used for optional physical SPI measurements.

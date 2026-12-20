@@ -1,0 +1,73 @@
+{
+  "samples": 539994,
+  "missed_ticks": 6,
+  "blocks": 53979,
+  "resets": 0,
+  "calibrations": 1,
+  "seconds": 5399.991208484,
+  "requested": 5400,
+  "process_one_core_pct": 11.969363226453392,
+  "system_busy_pct": 13.874577571493383,
+  "peak_temperature_C": 40.613,
+  "peak_rss_kb": 59772,
+  "gru": {
+    "selected": 1080,
+    "confirmed": 1080,
+    "approved": 1080,
+    "verified": 1080,
+    "wrong": 0,
+    "pending": 0,
+    "withheld": 0,
+    "last_over100": 0,
+    "first_over100": 150,
+    "compute_ms": {
+      "p50": 3.556628,
+      "p95": 4.473031,
+      "p99": 4.94175261,
+      "max": 10.113991
+    },
+    "last_ms": {
+      "p50": 9.1165615,
+      "p95": 11.471928949999999,
+      "p99": 12.65009011,
+      "max": 17.540029999999998
+    },
+    "first_ms": {
+      "p50": 97.64234099999999,
+      "p95": 101.3587833,
+      "p99": 102.55015206,
+      "max": 107.409551
+    }
+  },
+  "stop": {
+    "selected": 1080,
+    "confirmed": 1080,
+    "approved": 1080,
+    "verified": 1080,
+    "wrong": 0,
+    "pending": 0,
+    "withheld": 0,
+    "last_over100": 0,
+    "first_over100": 9,
+    "compute_ms": {
+      "p50": 4.4197334999999995,
+      "p95": 5.522974349999999,
+      "p99": 6.217904230000002,
+      "max": 8.560433
+    },
+    "last_ms": {
+      "p50": 5.9965715,
+      "p95": 7.6456975,
+      "p99": 9.906483210000003,
+      "max": 11.909483
+    },
+    "first_ms": {
+      "p50": 95.9601225,
+      "p95": 97.67502089999999,
+      "p99": 99.8157914,
+      "max": 101.909849
+    }
+  },
+  "coincident_decisions": 30,
+  "coincident_same_approval": 30
+}

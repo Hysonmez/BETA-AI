@@ -1,0 +1,114 @@
+{
+  "nominal_replay": {
+    "legacy": {
+      "matched": 3286,
+      "approved": 1704
+    },
+    "fresh": {
+      "matched": 859,
+      "approved": 528
+    },
+    "prior": {
+      "matched": 173,
+      "approved": 0
+    },
+    "seen": {
+      "matched": 182,
+      "approved": 86
+    },
+    "mito": {
+      "matched": 535,
+      "approved": 7
+    },
+    "holdout": {
+      "matched": 1032,
+      "approved": 428
+    },
+    "external": {
+      "matched": 1910,
+      "approved": 19
+    }
+  },
+  "continuous_replay": {
+    "blocks": 8663,
+    "matched": 173,
+    "confirmed": 173,
+    "additional_requests_rejected": 968,
+    "max_recorded_elapsed_ns": 823099613
+  },
+  "fault_injection": {
+    "jitter": {
+      "reason": "deadline",
+      "exception": null,
+      "elapsed_ns": 960000000,
+      "rejected": true,
+      "recovered": true,
+      "confirmed_after_retry": 1
+    },
+    "inference_overrun": {
+      "reason": "deadline",
+      "exception": null,
+      "elapsed_ns": 900000001,
+      "rejected": true,
+      "recovered": true,
+      "confirmed_after_retry": 1
+    },
+    "lost_reserve": {
+      "reason": "preparation",
+      "exception": null,
+      "elapsed_ns": 820000001,
+      "rejected": true,
+      "recovered": true,
+      "confirmed_after_retry": 1
+    },
+    "native_ort": {
+      "reason": "inference_fault",
+      "exception": "InvalidArgument",
+      "elapsed_ns": 0,
+      "rejected": true,
+      "recovered": true,
+      "confirmed_after_retry": 1
+    }
+  },
+  "paced_recording": {
+    "on_time": {
+      "state": "selected",
+      "reason": "reserve",
+      "slot": 8,
+      "allowed": true,
+      "checked_elapsed_ns": 805477003,
+      "returned_elapsed_ns": 805562338,
+      "returned_since_close_ns": 5535624,
+      "injected_pause_s": 0.0
+    },
+    "queue_stall": {
+      "state": "aborted",
+      "reason": "preparation",
+      "slot": 8,
+      "allowed": false,
+      "checked_elapsed_ns": 840915421,
+      "returned_elapsed_ns": 841031490,
+      "returned_since_close_ns": 41031091,
+      "injected_pause_s": 0.035
+    }
+  },
+  "sha256": {
+    "src/guard16.py": "353968530d23536471dda288b1ffc8206a07e23ed63cea5643e186d337158c4b",
+    "training/guard16.py": "e7e174279c5ac3f1fa61425bf03e36a2358b504ea222d35e6d59bf585908ca8a",
+    "src/stop16.py": "ef1ee183b44d4143731d2775ecefa1e6f632416099ed35a473432fab5fceb741",
+    "model/v16/decision.json": "da16f3040b7fbc5d09f90a4380db11cc04743b3857fd3b1729b9cc22e3b3b6b4",
+    "docs/v16/choices.npz": "5f3168d5486b3aa17ed73132b4fcd9a7ad63f3d969073047f4fef27b5fc3e6ed",
+    "docs/v16/predictability/blocks.npz": "cf64ce8f73df0d609f319dfd167fd0c06d334fb38eae554d8fefc178549492f6"
+  },
+  "platform": {
+    "machine": "aarch64",
+    "python": "3.10.12",
+    "runtime": "1.15.0",
+    "numpy": "1.26.4"
+  },
+  "limits": {
+    "deadline_ns": 900000000,
+    "minimum_step_ns": 40000000,
+    "prep_ns": 20000000
+  }
+}

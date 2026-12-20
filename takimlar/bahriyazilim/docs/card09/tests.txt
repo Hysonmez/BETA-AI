@@ -1,0 +1,29 @@
+test_budget (tests.test_v09.V09) ... ok
+test_coverage (tests.test_v09.V09) ... ok
+test_declined_tidl (tests.test_v09.V09) ... ok
+test_dmian (tests.test_v09.V09) ... ok
+test_failure (tests.test_v09.V09) ... ok
+test_full_stream (tests.test_v09.V09) ... ok
+test_gap (tests.test_v09.V09) ... ok
+test_invariant (tests.test_v09.V09) ... ok
+test_locked (tests.test_v09.V09) ... ok
+test_sequence_batch (tests.test_v09.V09) ... ok
+test_target_isolation (tests.test_v09.V09) ... ok
+test_timeouts_and_prefix (tests.test_v09.V09) ... ok
+test_valid (tests.test_v09.V09) ... ok
+test_custom_budget (tests.test_profile09.Profiles) ... ok
+test_demo_causality (tests.test_profile09.Profiles) ... ok
+test_durations (tests.test_profile09.Profiles) ... ok
+test_interrupt (tests.test_profile09.Profiles) ... ok
+test_long_task_accounting (tests.test_profile09.Profiles) ... progress 0 0 0
+progress 0 0 0
+progress 0 0 0
+progress 0 0 0
+progress 0 0 0
+progress 0 0 0
+ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 6.125s
+
+OK

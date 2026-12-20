@@ -1,0 +1,13 @@
+{
+  "key": "zenodo18390431",
+  "n": 1910,
+  "hz": 40,
+  "unit": "degree/s",
+  "timing": "nominal",
+  "doi": "10.5281/zenodo.18390431",
+  "credit": "E. Shami and M. Namvar (as requested in Readme.txt)",
+  "license": "cc-by-4.0",
+  "terms": "https://creativecommons.org/licenses/by/4.0/",
+  "source_sha256": "a83c7a6282f605ef1f872b9af517812f77a429c341d2c5720501f5f08e9d7302",
+  "sha256": "3b158d85826fe6f1e81ca96c3d29119eac6a376c701486904f7c88453689ccfb"
+}

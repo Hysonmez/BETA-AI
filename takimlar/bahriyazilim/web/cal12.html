@@ -1,0 +1,65 @@
+<!DOCTYPE html><html lang="tr"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bahrirota STABIL · Tekneye uyum</title>
+<style>
+:root{color-scheme:dark;--mint:#70e4c8;--ink:#edf7ff;--dim:#a6bdd1;--wall:#2b4052;--orange:#ffb079}
+*{box-sizing:border-box}body{margin:0;background:#09121c;color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1190px;margin:auto;padding:24px 4% 35px}header,.bar,nav,.logo,article>div{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{border-bottom:1px solid var(--wall);padding-bottom:17px}.logo{font-weight:770;letter-spacing:2px}.logo svg{width:42px}.dim,small,p,header span{color:var(--dim)}small{display:block;font-size:13px}header span{font-size:12px}
+h1{font-size:clamp(23px,3vw,36px);line-height:1.22;letter-spacing:-.9px;margin:0}h2{font-size:18px;line-height:1.3;margin:0}p{margin:8px 0}b{color:var(--ink)}nav{margin:25px 0 18px}
+button,select{font:inherit;color:inherit;border:1px solid var(--wall);background:#152435;border-radius:9px;padding:9px;cursor:pointer}button{min-width:38px}button:hover,select:hover{border-color:var(--mint)}select{max-width:100%;font-size:14px}
+.stats,section{display:grid;gap:12px}.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:14px}.stat,article,aside{border:1px solid var(--wall);background:#101e2c;border-radius:14px;padding:16px 19px}.stat strong{display:block;font-size:32px;line-height:1.35}.good,.stat:nth-child(3) strong{color:var(--mint)}.warn{color:var(--orange)}
+section{grid-template-columns:1.8fr 1fr}article,aside{padding:21px;min-width:0}article{background:linear-gradient(125deg,#142737,#101d2b)}
+#chart svg{width:100%;height:auto;display:block}#chart{margin:14px 0 4px}.bar{gap:6px}.chip{color:var(--mint);font-size:13px}#phase{font-size:13px}
+#story{display:block;padding-top:13px;border-top:1px solid var(--wall);font-size:14px}.entry{display:grid;grid-template-columns:22px 1fr;gap:8px;padding:11px 0;border-bottom:1px solid var(--wall)}.step{color:var(--mint);font:12px monospace;padding-top:5px}aside h2{padding-bottom:7px}
+#checks{display:flex;gap:16px;margin-top:14px;font:14px monospace}footer{font-size:13px;line-height:1.6;margin-top:18px}footer p{max-width:980px}
+@media(max-width:850px){section{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}nav{align-items:flex-start;flex-direction:column}.stat{padding:11px 13px}.stat strong{font-size:26px}article>div{flex-wrap:wrap}.bar{width:100%}.bar select{flex:1;min-width:0}main{padding-top:13px}.logo{font-size:13px;letter-spacing:1px}article,aside{padding:15px}header span{font-size:11px;text-align:right}}
+</style>
+<main>
+<header><div class="logo"><svg viewBox="0 0 50 46"><path d="M3 31 43 4 35 33 28 19Z" fill="#70e4c8"/><path d="M13 32 27 24 31 32Z" fill="#ff8751"/><path d="M3 36c8 0 10 5 20 2s12-4 22-1" stroke="#e4f8ff" stroke-width="3" fill="none"/></svg>STABIL <small>1.2</small></div><span>BAHRİROTA &nbsp; / &nbsp; H2OmniX · Kayıttan inceleme</span></header>
+<nav><h1>Tekneye uyum ve ölçüm önerileri</h1><select aria-label="Deney grubu" id="group"><option value="0">01–05 · İlk 173 görev</option><option value="1">06–11 · Geliştirme</option><option value="2">12–13 · Ayar dışı kontrol</option></select></nav>
+<div class="stats" id="stats"></div>
+<section><article><div><h2>Karar anı</h2><div class="bar"><button id="prev" aria-label="Önceki aday">←</button><select id="choice" aria-label="Koşullu aday"></select><button id="next" aria-label="Sonraki aday">→</button></div></div>
+<div id="chart"></div><div><span class="chip">● Aday</span><small>◆ Son kontrol</small><span id="phase"></span></div>
+<div id="story"></div></article>
+<aside><h2>İki aşamalı kontrol</h2><div id="steps"></div><div id="checks"></div></aside></section>
+<footer><h2>Karşılaştırma ve sınırlar</h2><p id="limits"></p>
+<p>Yatay eksen, istekten sonra tamamlanan 100 ms blokları gösterir. Hedefin sonucu son kontrolden sonra görülür. Anlık hız sınırı 1,50 °/s. IMU 2 ve 3 yalnızca sonradan karşılaştırma için kullanıldı. Kontrol önceden hazırlanan veya sürekli ölçen cihazlara yöneliktir.</p>
+<p>Aynı kayıtların istek zamanları 1–4 saniye kaydırıldığında 46 ek öneriden birinde sınır aşıldı. Üç hedefin ilk fırsata göre zaman farkı 900 ms’yi geçti. Ana GRU değişmedi. Sayılar saha doğrulaması ya da genel doğruluk oranı vermez.</p>
+<p>Kaynak · DMIAN / Matko Batoš ve Đula Nađ · Apache 2.0 · IMU verilerinden türetilen konumsuz özetler.</p></footer>
+</main>
+<script>
+const groups=@@DATA@@,el=id=>document.getElementById(id),fmt=(v,n=3)=>v.toFixed(n).replace('.',','),active=()=>groups[+el('group').value];
+function group(){
+ const g=active(),m=g.totals;
+ el('stats').innerHTML=[['Görev',m.n],['Uygun an bulunan',m.feasible],['Ek öneri',m.extra],['Ek öneride aşım',m.extra_wrong]].map(([k,v])=>'<div class="stat"><small>'+k+'</small><strong>'+v+'</strong></div>').join('');
+ el('choice').innerHTML=g.items.map((r,i)=>'<option value="'+i+'">Seyir '+r.id+' · İstek '+r.n+(r.kept?' ✓':' · İptal')+'</option>').join('');
+ el('choice').value=g.items.findIndex(r=>r.kept);
+ el('limits').innerHTML='Ana GRU <b>'+m.primary+'</b> kez önerdi, '+m.primary_wrong+' kez sınırı aştı. Uyarlamalı yöntem '+m.tentative+' ek adaydan '+m.extra+' tanesini korudu. İki ek IMU da bunların '+g.audit+' tanesinde sınır içindeydi. Aynı son kontrolü kullanan sabit yöntem '+g.static.extra+', basit eşik ise '+g.threshold.tentative+' adaydan '+g.threshold.extra+' ek öneri verdi. Toplam '+m.missed+' uygun fırsat kaçtı.';
+ render()
+}
+function render(){
+ const a=active().items[+el('choice').value],k=a.slot,v=a.values,top=Math.max(2,Math.ceil(Math.max(...v)*1.04)),X=i=>50+44*i,Y=z=>200-165*z/top;
+ const text=(x,y,s,c='#a4bed3')=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" fill="'+c+'" font-size="13">'+s+'</text>';
+ const col=a.kept?'#6be5c8':'#ffb079';
+ let svg='<svg viewBox="0 0 570 244" role="img" aria-label="Açısal hız, aday ve hedef zamanı">'+text(70,17,'RMS (°/s)');
+ for(const p of [0,.5,1]){const y=Y(top*p);svg+='<path d="M41 '+y+'H550" stroke="#314858"/>'+text(19,y+4,fmt(top*p,1))}
+ const y=Y(1.5);
+ svg+='<rect x="'+(X(k+2)-16)+'" y="30" width="32" height="170" fill="'+col+'" opacity=".13"/>';
+ svg+='<path d="M41 '+y+'H550" stroke="#ffac80" stroke-dasharray="5 5"/>'+text(494,17,'Sınır 1,50 °/s','#ffb079');
+ svg+='<polyline points="'+v.map((n,i)=>[X(i),Y(n)].join(',')).join(' ')+'" stroke="#78bdf5" stroke-width="2.6" fill="none"/>';
+ v.forEach((n,i)=>{
+  const x=X(i),y=Y(n);
+  svg+=i===k+1?'<rect x="'+(x-5)+'" y="'+(y-5)+'" width="10" height="10" fill="#fff" transform="rotate(45 '+x+' '+y+')"/>':'<circle cx="'+x+'" cy="'+y+'" r="'+(i===k||i===k+2?6.5:3.5)+'" fill="'+(i===k?'#6be5c8':i===k+2?col:'#83caff')+'"/>';
+  svg+=text(x,220,i)
+ });
+ el('chart').innerHTML=svg+text(289,241,'İstekten sonraki blok')+'</svg>';
+ el('phase').innerHTML='<span style="color:'+col+'">▌ Hedef · '+(a.kept?'Önerildi':'Geri çekildi')+'</span>';
+ el('story').innerHTML='<b>'+a.ms+' ms ek bekleme</b><p>'+(a.kept?'Hazırlık kontrolü geçildi. Bir sonraki blokta ':'Koşullu öneri geri çekildi. Kayıttaki hedef blokta ')+'açısal hız <b>'+fmt(v[k+2])+' °/s</b> olarak ölçüldü.</p>';
+ const lines=[['Koşullu aday','Kestirim '+fmt(a.mu)+' + yerel pay '+fmt(a.pad)+' = '+fmt(a.mu+a.pad)+' °/s'],['Son kontrol','Blok '+fmt(v[k+1])+' °/s · İleri kestirim '+fmt(a.projection)+' °/s'],[a.kept?'Öneri korundu':'Öneri iptal edildi','Hedef blok '+(k+2)+' · '+fmt(v[k+2])+' °/s']];
+ el('steps').innerHTML=lines.map(([t,s],i)=>'<div class="entry"><span class="step">0'+(i+1)+'</span><div><b>'+t+'</b><small>'+s+'</small></div></div>').join('');
+ el('checks').innerHTML=a.other.map((v,i)=>'<div><small>IMU '+(i+2)+' · °/s</small><span class="'+(v<=1.5&&v>=0?'good':'warn')+'">'+(v<0?'—':fmt(v))+'</span></div>').join('');
+}
+function step(d){const c=el('choice');c.selectedIndex=(c.selectedIndex+d+c.length)%c.length;render()}
+el('group').onchange=group;el('choice').onchange=render;el('prev').onclick=()=>step(-1);el('next').onclick=()=>step(1);group();
+</script></html>

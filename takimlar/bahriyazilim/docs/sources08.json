@@ -1,0 +1,74 @@
+[
+  {
+    "key": "20-16-07",
+    "sha": "3049964b283190fe636821f9f9ee0ed9a7393882d9cf4aac461c032bbb39d42a",
+    "rows": 30000,
+    "valid": 60,
+    "excluded": 0,
+    "duration": 299.993509,
+    "dt99_ms": 10.006000000004178
+  },
+  {
+    "key": "21-11-31",
+    "sha": "32163cb6fa97482ab3e0b1583bf79a6f66f61ddcac11ba62ecea60aa2b267702",
+    "rows": 30000,
+    "valid": 60,
+    "excluded": 0,
+    "duration": 299.993459,
+    "dt99_ms": 10.006999999973232
+  },
+  {
+    "key": "28-14-13",
+    "sha": "370099bb420a7924de20a1821c2fda94c0132580dc0c9565faebae96f36d0f06",
+    "rows": 30000,
+    "valid": 60,
+    "excluded": 0,
+    "duration": 299.993403,
+    "dt99_ms": 10.0060000000326
+  },
+  {
+    "key": "20-18-07",
+    "sha": "81281d7200f3bc41dbd7c2cfecd9f4fa3d01d816111c73156d8902b2f315a7dc",
+    "rows": 200690,
+    "valid": 401,
+    "excluded": 0,
+    "duration": 2006.913483,
+    "dt99_ms": 10.006999999859545
+  },
+  {
+    "key": "21-14-08",
+    "sha": "5a5a3be0fac8053aadfba3000a71d61c027af31bcdf3a3c089ea2400613e5019",
+    "rows": 199320,
+    "valid": 399,
+    "excluded": 0,
+    "duration": 1993.213622,
+    "dt99_ms": 10.00600000020313
+  },
+  {
+    "key": "21-19-16",
+    "sha": "6446c467189e59a403337d63b7a3cd280242aa525d5361d7549e2c1b350b1732",
+    "rows": 7200,
+    "valid": 14,
+    "excluded": 0,
+    "duration": 71.990869,
+    "dt99_ms": 10.006000000000626
+  },
+  {
+    "key": "28-14-50",
+    "sha": "9bce8efbeb363e5bff334c7889b00b0769042c7caa6262be0a79167f391ad437",
+    "rows": 113590,
+    "valid": 227,
+    "excluded": 0,
+    "duration": 1135.90318,
+    "dt99_ms": 10.006000000007305
+  },
+  {
+    "key": "28-16-15",
+    "sha": "1192a03aab7be12f72a746c3cc5f5904c7dcc23754ae996d35b1192445fa2ac8",
+    "rows": 136390,
+    "valid": 273,
+    "excluded": 0,
+    "duration": 1363.905739,
+    "dt99_ms": 10.0060000000326
+  }
+]

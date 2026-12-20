@@ -1,0 +1,38 @@
+[
+  {
+    "key": "20-16-07",
+    "offset": 52000000,
+    "sha": "c6c0a512c1b5c5f3fa3a7514a816cec6d367d048e7e86da2fb8605d468b805c7",
+    "gap": 143.421666,
+    "length": 8400000,
+    "n": 121,
+    "excluded": 0
+  },
+  {
+    "key": "21-11-31",
+    "offset": 52000000,
+    "sha": "dcd4570b8f6231fe948322347a3d234e72d989b08856c9ea2dfa89e89bc5cf4f",
+    "gap": 144.161681,
+    "length": 8400000,
+    "n": 121,
+    "excluded": 0
+  },
+  {
+    "key": "20-18-07",
+    "offset": 75000000,
+    "sha": "ec858b5fad77d898d8c045f0209195d8b252daf5e4f77f8a35d6541533aafbdc",
+    "gap": 142.571687,
+    "length": 8400000,
+    "n": 120,
+    "excluded": 0
+  },
+  {
+    "key": "21-14-08",
+    "offset": 75000000,
+    "sha": "3ced7ae541217363114a5875ab6ed4b60ddbf924a34732806e54b709ab406144",
+    "gap": 142.561701,
+    "length": 8400000,
+    "n": 119,
+    "excluded": 0
+  }
+]

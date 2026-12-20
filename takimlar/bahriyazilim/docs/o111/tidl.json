@@ -1,0 +1,19 @@
+{
+  "trace16": {
+    "max_abs_vs_emulated": 0.0,
+    "mean_abs_vs_cpu_local": 0.0008741824049502611
+  },
+  "trace-tidl8": {
+    "max_abs_vs_emulated": 13.621042251586914,
+    "mean_abs_vs_cpu_local": 1.6317498947059115
+  },
+  "initial8": {
+    "n": 173,
+    "repeats": 5,
+    "changed_over_1e_5": 171,
+    "max_range": 22.963864,
+    "speed_abs_mean": 4.674055456839545,
+    "p_abs_mean": 0.3447451612336098,
+    "median_ms": 3.4471439999999998
+  }
+}

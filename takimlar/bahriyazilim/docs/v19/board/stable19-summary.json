@@ -1,0 +1,29 @@
+{
+  "schedule": "fusion-blocks",
+  "source": "O1-14 stationary log, accelerated replay",
+  "source_sha": "b0af6702725b6eb8eea88e54ea109bf63e1fd36d11217bcffc72df8066a89f91",
+  "seconds": 88.822572733,
+  "counts": {
+    "blocks": 53979,
+    "requests": 1080,
+    "settled": 1075,
+    "accepted": 1080,
+    "selected": 1076,
+    "recommended": 1076,
+    "delivered": 1076,
+    "verified": 1076,
+    "wrong": 0,
+    "missed_ticks": 6,
+    "lost_target": 0,
+    "aborted": 1,
+    "unfinished": 3
+  },
+  "models": {
+    "fusion": 1077
+  },
+  "step_ms": {
+    "median": 7.863032499999999,
+    "p95": 12.784918599999997,
+    "max": 25.834221
+  }
+}

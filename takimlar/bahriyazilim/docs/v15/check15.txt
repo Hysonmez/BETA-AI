@@ -1,0 +1,13 @@
+v14-gru OK
+v14-recal OK
+trend OK
+gru96-2s OK
+cnn2-2s OK
+cnn4-2s OK
+gru96-4s OK
+cnn2-4s OK
+cnn4-4s OK
+gru96-8s OK
+cnn2-8s OK
+cnn4-8s OK
+V1.5 shared CPU comparison OK 12 methods 5249 rows per method

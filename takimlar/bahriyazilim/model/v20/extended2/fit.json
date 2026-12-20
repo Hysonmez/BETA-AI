@@ -1,0 +1,402 @@
+{
+  "fit": {
+    "dm6-1": {
+      "samples": 20278,
+      "valid": 20058,
+      "rough": 16620,
+      "transitions": 126,
+      "kept": 4118,
+      "kept_transitions": 126,
+      "signal_hash": "d4c7d10a2a934920459a841e5ffe7811b23ff899827944121b72d0bb35596596"
+    },
+    "dm6-2": {
+      "samples": 20276,
+      "valid": 20057,
+      "rough": 16589,
+      "transitions": 141,
+      "kept": 4140,
+      "kept_transitions": 138,
+      "signal_hash": "f087e949ec8718f8b42ee6077b41f4c9552eea5e761c04719d0e60c00b159eb1"
+    },
+    "dm6-3": {
+      "samples": 20163,
+      "valid": 19944,
+      "rough": 16644,
+      "transitions": 131,
+      "kept": 4168,
+      "kept_transitions": 129,
+      "signal_hash": "69ae9db9cd3a5d380b8c474462b2487de090e6f3c379be37db53cc9eb2684091"
+    },
+    "dm7-1": {
+      "samples": 46671,
+      "valid": 46452,
+      "rough": 41044,
+      "transitions": 256,
+      "kept": 12169,
+      "kept_transitions": 250,
+      "signal_hash": "c86fbd541aca91d1fe1710adfdfb6e70e37ceef72e4aff14805afa045b06f20f"
+    },
+    "dm7-2": {
+      "samples": 46577,
+      "valid": 46358,
+      "rough": 40892,
+      "transitions": 340,
+      "kept": 12178,
+      "kept_transitions": 323,
+      "signal_hash": "31d6f0f45e039ce2a72e459b592bf727728eb35045fabcac885067d66eb7e57f"
+    },
+    "dm7-3": {
+      "samples": 46578,
+      "valid": 46359,
+      "rough": 41075,
+      "transitions": 273,
+      "kept": 12140,
+      "kept_transitions": 253,
+      "signal_hash": "95f0d0ba03d85491ea1dc11206aed4eeb8c530231bf8112a81afdd72ec6ede86"
+    },
+    "dm8-1": {
+      "samples": 36269,
+      "valid": 36050,
+      "rough": 13225,
+      "transitions": 385,
+      "kept": 8465,
+      "kept_transitions": 374,
+      "signal_hash": "018f7aeed3a8960180df115eaa25a4058317600e9827e2a9667fbd23698308da"
+    },
+    "dm8-2": {
+      "samples": 36267,
+      "valid": 36048,
+      "rough": 13192,
+      "transitions": 407,
+      "kept": 8402,
+      "kept_transitions": 393,
+      "signal_hash": "1aaea7cf2ceca729d1a09afffb14eb80a928fcfefce947ea4c5821f2ffe239f6"
+    },
+    "dm8-3": {
+      "samples": 36267,
+      "valid": 36048,
+      "rough": 13229,
+      "transitions": 372,
+      "kept": 8410,
+      "kept_transitions": 358,
+      "signal_hash": "ca12a17e7c23a4435592bedda44308859eea7d72662c868aec6ebdd1a44bd937"
+    },
+    "dm9-1": {
+      "samples": 36292,
+      "valid": 36073,
+      "rough": 31019,
+      "transitions": 954,
+      "kept": 17368,
+      "kept_transitions": 930,
+      "signal_hash": "9d011661100ae06203f4c7d00845bf617da9a4b066205cfba617879a98367d58"
+    },
+    "dm9-2": {
+      "samples": 36172,
+      "valid": 35953,
+      "rough": 31034,
+      "transitions": 1004,
+      "kept": 17506,
+      "kept_transitions": 978,
+      "signal_hash": "25c7dcbbae043db80b75b7ff4f27c4ae4055e971d3cc639a0acea0d6f5de390a"
+    },
+    "dm9-3": {
+      "samples": 36168,
+      "valid": 35949,
+      "rough": 31123,
+      "transitions": 916,
+      "kept": 17446,
+      "kept_transitions": 895,
+      "signal_hash": "8229831a5e13d9b57243b33d65a76f1c11a753415b4288754cae52dda0bfd5af"
+    },
+    "canoe20-16-07": {
+      "samples": 100010,
+      "valid": 99791,
+      "rough": 13053,
+      "transitions": 372,
+      "kept": 12633,
+      "kept_transitions": 349,
+      "signal_hash": "a0d1024237089ba59b4684ba321e362efe5cf5f8ce0dc51df77747f8d4fac4c1"
+    },
+    "canoe28-14-13": {
+      "samples": 84500,
+      "valid": 84281,
+      "rough": 9238,
+      "transitions": 184,
+      "kept": 8896,
+      "kept_transitions": 184,
+      "signal_hash": "881d98aac9c7d8460ddc2bf4c5090b00c77eef7b499f084ef6b8169380c3dbc5"
+    },
+    "canoe20-18-07": {
+      "samples": 100290,
+      "valid": 100071,
+      "rough": 0,
+      "transitions": 0,
+      "kept": 4471,
+      "kept_transitions": 0,
+      "signal_hash": "cd77dda01972cf7a54ee96251e0942f66e530d8ebb2393845afb679b171a9714"
+    },
+    "new-pohang00.npz": {
+      "samples": 221839,
+      "valid": 221620,
+      "rough": 32612,
+      "transitions": 2060,
+      "kept": 33782,
+      "kept_transitions": 1988,
+      "signal_hash": "6622e485cb225db3bd74ba3603fc5b75b5b44fc4c195b12c1ed740b12d2d5362"
+    },
+    "new-pohang01.npz": {
+      "samples": 268540,
+      "valid": 268321,
+      "rough": 33056,
+      "transitions": 1444,
+      "kept": 30780,
+      "kept_transitions": 1324,
+      "signal_hash": "4d28a82dbc37524728d9d405b89bc5458e372d7c995e2d2f81baa1931ad612dd"
+    },
+    "new-pohang02.npz": {
+      "samples": 228402,
+      "valid": 228183,
+      "rough": 35407,
+      "transitions": 811,
+      "kept": 28738,
+      "kept_transitions": 756,
+      "signal_hash": "1582c3d85a0754a8a4c37261a53ace4e5b8763653e771e6f4928ed53403cf8cc"
+    },
+    "new-sea01.npz": {
+      "samples": 7801,
+      "valid": 7582,
+      "rough": 6858,
+      "transitions": 233,
+      "kept": 3670,
+      "kept_transitions": 213,
+      "signal_hash": "6a8b52f6f7672acbf6a1e76b92220e3d3cddb299c61bb3fd9793c4f301a7d92d"
+    },
+    "new-sea02.npz": {
+      "samples": 463,
+      "valid": 244,
+      "rough": 244,
+      "transitions": 0,
+      "kept": 56,
+      "kept_transitions": 0,
+      "signal_hash": "08a700054c237b951943e044dc092b85b673910ef6a9a84fffab16942055f686"
+    },
+    "new-sea03.npz": {
+      "samples": 1885,
+      "valid": 1666,
+      "rough": 1666,
+      "transitions": 0,
+      "kept": 496,
+      "kept_transitions": 0,
+      "signal_hash": "a4f2251b5ea244dc0009dd73c2325d1cde2093a170d0b0413fd4b043eac3dd6e"
+    },
+    "new-sea04.npz": {
+      "samples": 73320,
+      "valid": 73101,
+      "rough": 60618,
+      "transitions": 3000,
+      "kept": 36833,
+      "kept_transitions": 2850,
+      "signal_hash": "2d23fed66b19d65eff4d30ed62ae7da3fc2b56324f46c1b4978b465289db285c"
+    },
+    "new-sea05.npz": {
+      "samples": 13360,
+      "valid": 13141,
+      "rough": 11112,
+      "transitions": 832,
+      "kept": 7055,
+      "kept_transitions": 733,
+      "signal_hash": "cbaeb0cdcde2e93a41f10f96af94d74793bfef9b84bd23c8c8b6b37deb2e1bc2"
+    },
+    "new-sea06.npz": {
+      "samples": 13443,
+      "valid": 13224,
+      "rough": 9466,
+      "transitions": 510,
+      "kept": 5597,
+      "kept_transitions": 468,
+      "signal_hash": "7b0dc6d5617b984328cade8593da639d489d2cb7d4cae20745eb00e5063ad3d8"
+    },
+    "new-sea07.npz": {
+      "samples": 5723,
+      "valid": 5504,
+      "rough": 3921,
+      "transitions": 435,
+      "kept": 2950,
+      "kept_transitions": 427,
+      "signal_hash": "a1264a89787b8135ba11fdeef27686025c004a31a3844d4e8685d4d4f9a72e73"
+    },
+    "new-sea08.npz": {
+      "samples": 24019,
+      "valid": 23800,
+      "rough": 18620,
+      "transitions": 1129,
+      "kept": 12026,
+      "kept_transitions": 1114,
+      "signal_hash": "275ab280bed2ed004c6cd5174ac57c50cfee33cc996afb15640a0fb69284b159"
+    },
+    "new-sea09.npz": {
+      "samples": 171460,
+      "valid": 171241,
+      "rough": 108313,
+      "transitions": 7005,
+      "kept": 75908,
+      "kept_transitions": 6875,
+      "signal_hash": "659e57c266c6a4407179e4a120201d307765ed7e9815e95f8ec6b183511b1873"
+    },
+    "new-sea10.npz": {
+      "samples": 47321,
+      "valid": 47102,
+      "rough": 23096,
+      "transitions": 786,
+      "kept": 14696,
+      "kept_transitions": 786,
+      "signal_hash": "952390ba309ec80355b7667b40ee0b5954f7f97dc3c3c32944e7a704756ef315"
+    }
+  },
+  "dev": {
+    "dm6-1": {
+      "samples": 2897,
+      "valid": 2678,
+      "rough": 2547,
+      "transitions": 6,
+      "kept": 644,
+      "kept_transitions": 6,
+      "signal_hash": "ba09ac912237252458c5b2a37836b243e760aed5063089420bde4c10bab10d43"
+    },
+    "dm7-1": {
+      "samples": 6667,
+      "valid": 6448,
+      "rough": 6266,
+      "transitions": 8,
+      "kept": 1319,
+      "kept_transitions": 6,
+      "signal_hash": "5faf6a80861c3f91b0fd367310357670d1092c37465326f81ed75bf442900b58"
+    },
+    "dm8-1": {
+      "samples": 5182,
+      "valid": 4963,
+      "rough": 4163,
+      "transitions": 62,
+      "kept": 1778,
+      "kept_transitions": 55,
+      "signal_hash": "82e354e33b1072034149f7c35b54f5ebdf0c3a8b4a87c848e0c5a3853285b4a9"
+    },
+    "dm9-1": {
+      "samples": 5184,
+      "valid": 4965,
+      "rough": 4423,
+      "transitions": 71,
+      "kept": 2282,
+      "kept_transitions": 70,
+      "signal_hash": "976ad749fece975b4c62575c423bd5d7d47c6d3fe10ff463edfb1fef9dfc50c4"
+    },
+    "mild10": {
+      "samples": 4266,
+      "valid": 4047,
+      "rough": 835,
+      "transitions": 0,
+      "kept": 450,
+      "kept_transitions": 0,
+      "signal_hash": "2e6d747104b9db7ccbc5e099e3dc27557c506256b38a5c46fa76f37fb6c50630"
+    },
+    "mild11": {
+      "samples": 3321,
+      "valid": 3102,
+      "rough": 585,
+      "transitions": 9,
+      "kept": 718,
+      "kept_transitions": 9,
+      "signal_hash": "4007dee1c09aeb2ced43b00e8395b94b226db33cd6bddba9f948188146e887a0"
+    },
+    "canoe21-11-31": {
+      "samples": 49930,
+      "valid": 49711,
+      "rough": 987,
+      "transitions": 0,
+      "kept": 2908,
+      "kept_transitions": 0,
+      "signal_hash": "461386453531fdc16afab6302deed3cc8ecc0930cbd6a73a70574e1c16130f77"
+    },
+    "canoe21-14-08": {
+      "samples": 49885,
+      "valid": 49666,
+      "rough": 0,
+      "transitions": 0,
+      "kept": 2205,
+      "kept_transitions": 0,
+      "signal_hash": "0ef181b98b41f5c79431caa34b392c3754b21f4cb4fb05160962751f57f906d6"
+    }
+  },
+  "runs": [
+    {
+      "seed": 2027,
+      "best_epoch": 8,
+      "dev_loss": [
+        0.29064851999282837,
+        0.25873637199401855,
+        0.2644832730293274,
+        0.2610323131084442,
+        0.2863370180130005,
+        0.28088653087615967,
+        0.26595064997673035,
+        0.2560063600540161,
+        0.30014482140541077,
+        0.2980356216430664,
+        0.30849188566207886,
+        0.34534919261932373,
+        0.3149277865886688,
+        0.3266267776489258,
+        0.3358522355556488,
+        0.35539209842681885,
+        0.3619844913482666,
+        0.3698257803916931,
+        0.3772662281990051,
+        0.393075168132782,
+        0.39422836899757385,
+        0.39451757073402405,
+        0.39831382036209106,
+        0.38722264766693115
+      ],
+      "parameters": 95279
+    },
+    {
+      "seed": 2051,
+      "best_epoch": 5,
+      "dev_loss": [
+        0.2682056128978729,
+        0.2716177999973297,
+        0.31313657760620117,
+        0.2839570641517639,
+        0.26266801357269287,
+        0.30078625679016113,
+        0.3007877469062805,
+        0.3049759864807129,
+        0.32566380500793457,
+        0.322248637676239,
+        0.3186824917793274,
+        0.3250375986099243,
+        0.35297465324401855,
+        0.3427325487136841,
+        0.3545752763748169,
+        0.34825599193573,
+        0.35827720165252686,
+        0.35570746660232544,
+        0.3575999438762665,
+        0.3605312705039978,
+        0.3777889013290405,
+        0.3770046830177307,
+        0.3759230673313141,
+        0.3815121650695801
+      ],
+      "parameters": 95279
+    }
+  ],
+  "export_test": 540,
+  "max_abs": [
+    6.103515625e-05,
+    6.258487701416016e-07,
+    8.717179298400879e-07,
+    1.3262033462524414e-06
+  ],
+  "sha256": "d5f1be2a5d5f96eab07e29c86a30ece1f5a68654417498f3258807e672dc3e50"
+}

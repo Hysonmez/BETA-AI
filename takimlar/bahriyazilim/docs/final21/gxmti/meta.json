@@ -1,0 +1,19 @@
+{
+  "sha256": "14d3a3521ad8ffbf64bec3f73021359363ea6f33b4b9e9f60f8a52bc16248026",
+  "rows": 349263,
+  "clock_segments": 1,
+  "duration_s": 3492.6200000000003,
+  "long": true,
+  "analyzed_segments": 1,
+  "longest_analyzed_s": 3492.6200000000003,
+  "included_rows": 349263,
+  "segments": [
+    [
+      0,
+      349263
+    ]
+  ],
+  "protocol": "6393fddc77d8eba6d787d4ab3c5f6092a5459701ff63a1d0bf94449786e96367",
+  "analysis": "474aa86e3daf97c49e090e3b4230b57dd6024176bb64252501ddfa79072ee7b0",
+  "n": 698
+}

@@ -1,0 +1,80 @@
+{
+  "batch": 1,
+  "repeats": 3,
+  "histories": 173,
+  "warmup": 16,
+  "end_to_end_ms": {
+    "count": 519,
+    "mean": 0.0893101907514451,
+    "median": 0.08641599999999999,
+    "p95": 0.10492019999999999,
+    "max": 0.167875
+  },
+  "core_ms": null,
+  "raw_mlp_abs_error": null,
+  "absolute_error": {
+    "speed_dps": {
+      "count": 519,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0,
+      "max": 0.0
+    },
+    "width": {
+      "count": 519,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0,
+      "max": 0.0
+    },
+    "probability": {
+      "count": 519,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0,
+      "max": 0.0
+    },
+    "spread": {
+      "count": 519,
+      "mean": 0.0,
+      "median": 0.0,
+      "p95": 0.0,
+      "max": 0.0
+    }
+  },
+  "split_cpu_max_absolute_error": 7.62939453125e-06,
+  "engine": "cpu",
+  "machine": "x86_64",
+  "environment": "emulation",
+  "ort": "1.15.0",
+  "graph_profile": {
+    "provider": "CPUExecutionProvider",
+    "count": 5,
+    "kernels": {
+      "MatMul": 5,
+      "Slice": 75,
+      "ReduceMean": 30,
+      "Sub": 55,
+      "Mul": 90,
+      "ReduceSum": 70,
+      "Add": 90,
+      "Sqrt": 50,
+      "Log": 15,
+      "Unsqueeze": 50,
+      "Div": 40,
+      "Flatten": 10,
+      "Concat": 25,
+      "Clip": 25,
+      "Gemm": 40,
+      "QuickGelu": 30,
+      "Gather": 45,
+      "Softplus": 10,
+      "Sigmoid": 20,
+      "Exp": 10,
+      "Abs": 5
+    }
+  },
+  "model_sha256": "0996cfa50687131326459dc0488281583ba478d404592402c6b2436f691de85c",
+  "input_sha256": "1238f24e79f356c4b2d3b5581a8790f0678e109014951f7cda0091273a3183bd",
+  "core_sha256": "f22a5c90c3e7c911c9735d6bb2ff0edce11e64ba42a25e86297bc0361af7ff48"
+}

@@ -1,0 +1,50 @@
+{
+  "fixed": {
+    "correct": 866,
+    "wrong": 27,
+    "missed": 463,
+    "coverage": 0.9205219454329775
+  },
+  "sqrt_forecast": {
+    "correct": 890,
+    "wrong": 27,
+    "missed": 439,
+    "coverage": 0.9116251482799526
+  },
+  "sqrt_rms": {
+    "correct": 912,
+    "wrong": 27,
+    "missed": 417,
+    "coverage": 0.9151838671411625
+  },
+  "rms": {
+    "correct": 915,
+    "wrong": 28,
+    "missed": 414,
+    "coverage": 0.9151838671411625
+  },
+  "sqrt_delta": {
+    "correct": 914,
+    "wrong": 27,
+    "missed": 415,
+    "coverage": 0.9163701067615658
+  },
+  "delta": {
+    "correct": 931,
+    "wrong": 27,
+    "missed": 398,
+    "coverage": 0.9193357058125742
+  },
+  "forecast_delta": {
+    "correct": 888,
+    "wrong": 28,
+    "missed": 441,
+    "coverage": 0.9157769869513642
+  },
+  "forecast_rms": {
+    "correct": 898,
+    "wrong": 28,
+    "missed": 431,
+    "coverage": 0.9151838671411625
+  }
+}

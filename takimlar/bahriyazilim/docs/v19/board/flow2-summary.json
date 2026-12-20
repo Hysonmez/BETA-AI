@@ -1,0 +1,36 @@
+{
+  "lock": "fe8220b84d458d90e909a40dbc79eabe1936cc43df00c510135c6f98cac0bbbf",
+  "machine": "aarch64",
+  "elapsed_s": 18.366428507000002,
+  "type": "uninterrupted recorded IMU, idle removed, real CPU timings",
+  "counts": {
+    "blocks": 8550,
+    "requests": 173,
+    "selected": 173,
+    "delivered": 1,
+    "positive": 1,
+    "through_over_20ms": 0,
+    "correct": 1
+  },
+  "invalid": 0,
+  "timing_ms": {
+    "p50": 16.010713,
+    "p95": 17.336038000000002,
+    "max": 19.512427
+  },
+  "offers": [
+    {
+      "key": "DMIAN-03",
+      "ix": 169,
+      "slot": 1,
+      "target": 172,
+      "decision": "oner",
+      "state": "selected",
+      "delivered": true,
+      "through_ms": 16.058934999999998,
+      "lead_ms": 135.112047,
+      "actual": 0.816413852129944,
+      "delay_ms": 109.87234099999999
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "key": "dimda01",
+  "role": "external_test_only",
+  "voyages": 1,
+  "title": "DIMDA: A Maritime Dataset for Radar Navigation",
+  "authors": [
+    "Morgan Pierre André Louédec",
+    "Dimitrios Dagdilelis",
+    "Mogens Blanke",
+    "Rasmus H. Andersen",
+    "Roberto Galeazzi"
+  ],
+  "publisher": "Technical University of Denmark, 2026",
+  "source": "https://doi.org/10.11583/DTU.35249317.v1",
+  "source_url": "https://ndownloader.figshare.com/files/72359575",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "source_md5": "87fef0375ea34eddeb05a52bb11d86d3",
+  "source_sha256": "ad060a25db29418899ea37275b76cc9ac61fa481d6fa9b1cbb62c3d4b02ed14e",
+  "source_parts": [
+    {
+      "name": "imu/imu_0_1616580317.csv",
+      "rows": 253403,
+      "crc32": "1469bf2f"
+    },
+    {
+      "name": "imu/imu_0_1616580950.csv",
+      "rows": 254299,
+      "crc32": "effb250d"
+    },
+    {
+      "name": "imu/imu_0_1616581586.csv",
+      "rows": 255458,
+      "crc32": "482cf0db"
+    },
+    {
+      "name": "imu/imu_0_1616582225.csv",
+      "rows": 255356,
+      "crc32": "b68eddbd"
+    },
+    {
+      "name": "imu/imu_0_1616582863.csv",
+      "rows": 254483,
+      "crc32": "b680a809"
+    },
+    {
+      "name": "imu/imu_0_1616583499.csv",
+      "rows": 254914,
+      "crc32": "424cc712"
+    },
+    {
+      "name": "imu/imu_0_1616584137.csv",
+      "rows": 255532,
+      "crc32": "f1520d0b"
+    },
+    {
+      "name": "imu/imu_0_1616584776.csv",
+      "rows": 254242,
+      "crc32": "b069f36f"
+    },
+    {
+      "name": "imu/imu_0_1616585412.csv",
+      "rows": 254983,
+      "crc32": "f58963a7"
+    },
+    {
+      "name": "imu/imu_0_1616586049.csv",
+      "rows": 254229,
+      "crc32": "01a77288"
+    },
+    {
+      "name": "imu/imu_0_1616586685.csv",
+      "rows": 55700,
+      "crc32": "f69ad6b1"
+    }
+  ],
+  "vessel": "TUCO Prozero",
+  "sensor": "Xsens MTi 10-series",
+  "changes": "One voyage, 11 CSV parts combined in timestamp order. Non-overlapping complete groups of four 400 Hz measurements, arithmetic mean stamped at last input, time relative to first raw sample. No interpolation. No location or orientation. Angular rates converted to degrees/s.",
+  "fields": [
+    "gyro_x_deg_s",
+    "gyro_y_deg_s",
+    "gyro_z_deg_s",
+    "accel_x_m_s2",
+    "accel_y_m_s2",
+    "accel_z_m_s2"
+  ],
+  "raw_rows": 2602599,
+  "missing_packets": 387,
+  "duration_ns": 6507462500000,
+  "skipped_incomplete_groups": 324,
+  "remaining_tail_slots": 2,
+  "rows": 650422,
+  "continuous_segments": 294,
+  "requests_300_stride500": 1268,
+  "sha256": "c84ccde7222007bd7a4cb449048eb4c59630cfe99ecce2d11ba662ae54e246a4"
+}

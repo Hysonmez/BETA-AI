@@ -1,0 +1,25 @@
+Paired cohorts {'main': 3286, 'fresh': 481} prefix checks 1076
+main 04 96
+main 05 96
+main 20-16-07 60
+main 21-11-31 60
+main 28-14-13 60
+main 20-18-07 401
+main 21-14-08 399
+main 21-19-16 14
+main 28-14-50 227
+main 28-16-15 273
+main suffix-20-16-07 400
+main suffix-21-11-31 400
+main suffix-20-18-07 400
+main suffix-21-14-08 400
+fresh 20-16-07 121
+fresh 21-11-31 121
+fresh 20-18-07 120
+fresh 21-14-08 119
+OK (geçici doğrulama klasörü)
+input_manifest.json fe8d4061345ce4389e848f918332af0e5fd39ebf02e523f2bce61e86b90b36a1
+by_voyage.json 1b0ebe8da8decf3766df64f3f9f11460908ddcfe8160ebbc725c7893664f1210
+summary.json 15da8ec69251d5045a5388090ca120762e5037f9e3b9c46f424ad3481ad9c395
+paired.csv.gz 6bccaeb09a03fa3eb0a9b77f919c1cc944965d6744cc4e056b78348f02bb8419
+All four outputs reproduced byte for byte.
