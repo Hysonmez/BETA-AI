@@ -1,0 +1,16 @@
+[package]
+name = "drone-cekirdek"
+description = "Drone tespiti çekirdeği: ön işleme, YOLOX çözme + NMS, tek hedef izleyici, çok kollu rota, mAP@0.5"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "cekirdek"
+
+[dependencies]
+# Bilerek bağımlılıksız: kartta ve Mac'te aynı kod, derlemesi hızlı, lisans sorusu yok.
+
+[dev-dependencies]
+serde_json = "1"
+image = { version = "0.25", default-features = false, features = ["jpeg"] }

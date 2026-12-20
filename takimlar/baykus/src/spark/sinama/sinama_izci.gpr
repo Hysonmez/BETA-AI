@@ -1,0 +1,15 @@
+--  SPARK izleyici ve Kalman'ın Rust sonuçlarıyla karşılaştırılması (sınama programı; kanıt kapsamında
+--  değil). Girdi: rust/testdata/spark_izci.txt (Rust testi spark_izci_verisi_yaz üretir).
+with "../drone_spark.gpr";
+project Sinama_Izci is
+   for Source_Dirs use (".");
+   for Object_Dir use "obj";
+   for Exec_Dir use "obj";
+   for Main use ("sinama_izci.adb");
+   for Create_Missing_Dirs use "True";
+   package Compiler is
+      --  -gnata: sözleşmeler çalışırken de denetlensin. -ffp-contract=off: a*b+c birleşik çarpma-
+      --  toplamaya (FMA) dönüştürülmesin, Rust (LLVM) gibi her işlem ayrı yuvarlansın.
+      for Switches ("sinama_izci.adb") use ("-gnata", "-O2", "-ffp-contract=off");
+   end Compiler;
+end Sinama_Izci;

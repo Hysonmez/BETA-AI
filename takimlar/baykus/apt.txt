@@ -1,0 +1,1 @@
+# Sistem paketi gerekmez (değerlendirme). Canlı kamera kipi için README: libturbojpeg, kernel-module-uvcvideo.
