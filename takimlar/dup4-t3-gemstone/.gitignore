@@ -1,0 +1,58 @@
+# Python önbellekleri
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Sanal ortamlar
+.venv/
+.venv-*/
+venv/
+env/
+
+# Geçici çıktılar
+sonuclar/
+cikti/
+*.log
+/sonuc.json
+/tahminler.json
+/kayitlar/
+
+# Eğitim kayıtları ve deney klasörleri
+training/**/runs/
+training/**/weights/
+training/**/*.pt
+training/**/*.onnx
+# Paylaşım izni doğrulanmamış V19 eğitim görüntüleri
+training/v19/veri/
+training/v19/ek/
+gelistirme/v22/
+gelistirme/v23/
+gelistirme/v24/
+gelistirme/**/kosu/**/weights/
+gelistirme/**/*.pt
+
+# Yerel yedekler ve arşivler
+/yedek/
+/o1-aktarim*/
+/o1-oturum/
+/o1-aday-denetim-v1/
+*.zip
+*.zip.sha256
+
+# Üçüncü taraf ham görüntü ve önizlemeler yeniden dağıtılmaz (LISANS_DENETIMI.md)
+gelistirme/harici-veri-inceleme/ham/
+gelistirme/harici-veri-inceleme/katalog/**/*.jpg
+
+# Tarayıcı ve yerel kayıtlar
+.idea/
+.vscode/
+*.mp4
+
+# Zorunlu teslim dosyaları dışlanmaz:
+# model/*.onnx, model/*.pt, test-seti/, etiketler, src/, degerlendir.sh
+# gelistirme/v20/v20_cpu/v20_best.onnx
+# gelistirme/v21/kosu/v21_best.onnx

@@ -1,0 +1,11 @@
+# DUP4 V1.3. Fiziksel görüntüler henüz yok. Bu dosya sınıf kilididir, eğitim koşusu değildir.
+path: .
+train: images/train
+val: images/val
+test: images/test
+names:
+  0: shaft
+  1: bearing
+  2: washer
+  3: circlip
+  4: cover

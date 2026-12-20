@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.3.0",
+  "session_id": "session_001",
+  "decision_point_id": "T04",
+  "plan_id": "plan_001",
+  "new_observation_ids": ["frame_006"],
+  "result": "SUCCESS",
+  "unresolved_errors": [],
+  "timestamp_ms": 9000
+}

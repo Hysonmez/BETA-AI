@@ -1,0 +1,192 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "decision.schema.json",
+  "title": "Decision",
+  "description": "Bir karar noktasının montaj kararı. Micro F1 yalnız error_codes kümesini okur. A yolo ve yalnız E01; B yolo_opencv ve E01–E02; C, D ve canlı kayıt decision_engine.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "session_id",
+    "decision_point_id",
+    "frame_id",
+    "timestamp_ms",
+    "producer",
+    "experiment",
+    "parts",
+    "error_codes",
+    "findings",
+    "risk",
+    "blocked_actions"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.3.0" },
+    "session_id": { "type": "string", "minLength": 1 },
+    "decision_point_id": { "type": "string", "minLength": 1 },
+    "frame_id": { "type": "string", "minLength": 1 },
+    "timestamp_ms": { "type": "integer", "minimum": 0 },
+    "producer": { "enum": ["yolo", "yolo_opencv", "decision_engine"] },
+    "experiment": {
+      "type": ["string", "null"],
+      "enum": ["A", "B", "C", "D", null],
+      "description": "Canlı kayıtta null."
+    },
+    "parts": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/part_state" }
+    },
+    "error_codes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "enum": ["E01", "E02", "E03", "E04"] },
+      "description": "Bu karar noktasında var sayılan kodlar. Boş dizi hata yok demektir."
+    },
+    "findings": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/finding" },
+      "description": "error_codes, bu dizideki kodların tekrarsız kümesine eşittir. Eşitliği sözleşme testi denetler."
+    },
+    "risk": {
+      "enum": ["VALID", "FAULTY", "RISKY", "UNVERIFIED"],
+      "description": "VALID geçerli. FAULTY hatalı. RISKY engellenen işlem var. UNVERIFIED kanıt yetersiz."
+    },
+    "blocked_actions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/action_ref" }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "experiment": { "const": "A" } },
+        "required": ["experiment"]
+      },
+      "then": {
+        "properties": {
+          "producer": { "const": "yolo" },
+          "error_codes": { "items": { "enum": ["E01"] } },
+          "findings": { "items": { "properties": { "error_code": { "enum": ["E01"] } } } }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "experiment": { "const": "B" } },
+        "required": ["experiment"]
+      },
+      "then": {
+        "properties": {
+          "producer": { "const": "yolo_opencv" },
+          "error_codes": { "items": { "enum": ["E01", "E02"] } },
+          "findings": {
+            "items": { "properties": { "error_code": { "enum": ["E01", "E02"] } } }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "experiment": { "enum": ["C", "D", null] } },
+        "required": ["experiment"]
+      },
+      "then": { "properties": { "producer": { "const": "decision_engine" } } }
+    }
+  ],
+  "$defs": {
+    "part_state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["part_id", "class_id", "class_name", "assembly_state", "visibility"],
+      "properties": {
+        "part_id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$" },
+        "region_id": { "type": "string", "minLength": 1 },
+        "class_id": { "type": "integer", "enum": [0, 1, 2, 3, 4] },
+        "class_name": { "enum": ["shaft", "bearing", "washer", "circlip", "cover"] },
+        "assembly_state": { "enum": ["FULL", "PARTIAL", "MISSING", "UNKNOWN"] },
+        "visibility": { "enum": ["VISIBLE", "OCCLUDED", "UNKNOWN"] },
+        "evidence_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "class_name": { "const": "shaft" } },
+            "required": ["class_name"]
+          },
+          "then": { "properties": { "class_id": { "const": 0 } } }
+        },
+        {
+          "if": {
+            "properties": { "class_name": { "const": "bearing" } },
+            "required": ["class_name"]
+          },
+          "then": { "properties": { "class_id": { "const": 1 } } }
+        },
+        {
+          "if": {
+            "properties": { "class_name": { "const": "washer" } },
+            "required": ["class_name"]
+          },
+          "then": { "properties": { "class_id": { "const": 2 } } }
+        },
+        {
+          "if": {
+            "properties": { "class_name": { "const": "circlip" } },
+            "required": ["class_name"]
+          },
+          "then": { "properties": { "class_id": { "const": 3 } } }
+        },
+        {
+          "if": {
+            "properties": { "class_name": { "const": "cover" } },
+            "required": ["class_name"]
+          },
+          "then": { "properties": { "class_id": { "const": 4 } } }
+        },
+        {
+          "if": {
+            "properties": { "visibility": { "enum": ["OCCLUDED", "UNKNOWN"] } },
+            "required": ["visibility"]
+          },
+          "then": { "properties": { "assembly_state": { "const": "UNKNOWN" } } }
+        }
+      ]
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["error_code", "part_id", "rule_id", "explanation"],
+      "properties": {
+        "error_code": { "enum": ["E01", "E02", "E03", "E04"] },
+        "part_id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$" },
+        "rule_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,64}$",
+          "description": "ADG kuralları R01, R02, R03, R04. A ve B kendi kural kimliğini yazar."
+        },
+        "explanation": { "type": "string", "minLength": 1 },
+        "evidence_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "action_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action"],
+      "properties": {
+        "action": {
+          "enum": ["REMOVE", "ACCESS", "ADJUST", "INSTALL", "CLOSE", "INSPECT"]
+        },
+        "part_id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$" },
+        "region_id": { "type": "string", "minLength": 1 }
+      },
+      "anyOf": [{ "required": ["part_id"] }, { "required": ["region_id"] }]
+    }
+  }
+}

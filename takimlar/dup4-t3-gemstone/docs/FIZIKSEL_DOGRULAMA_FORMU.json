@@ -1,0 +1,49 @@
+{
+  "role": "human_verification_form",
+  "recipe_target": "configs/assembly_recipe.json",
+  "production_write_allowed": false,
+  "approved": false,
+  "not": "Onaylanmamış satır üretim reçetesine yazılmaz. Boş alan ölçülmemiş demektir.",
+  "montaj_sirasi": {
+    "onay": false,
+    "gozlem": "",
+    "kanit": ""
+  },
+  "bagimliliklar": [
+    {"parca": "bearing_1", "bagimli": "shaft_1", "onay": false, "kanit": ""},
+    {"parca": "washer_1", "bagimli": "bearing_1", "onay": false, "kanit": ""},
+    {"parca": "circlip_1", "bagimli": "washer_1", "onay": false, "kanit": ""},
+    {"parca": "cover_1", "bagimli": "circlip_1", "onay": false, "kanit": ""}
+  ],
+  "sokme_takma": [
+    {"islem": "INSTALL", "parca": "", "onkosul": "", "onay": false, "kanit": ""},
+    {"islem": "REMOVE", "parca": "", "onkosul": "", "onay": false, "kanit": ""},
+    {"islem": "ADJUST", "parca": "bearing_1", "onkosul": "", "onay": false, "kanit": ""}
+  ],
+  "kapak_erisimi": {
+    "kapak_kapaliyken_erisilemeyen": "",
+    "once_sokulen": "",
+    "onay": false,
+    "kanit": ""
+  },
+  "kapatma": {
+    "gerekli_parcalar": "",
+    "onay": false,
+    "kanit": ""
+  },
+  "rulman_bosluk": {
+    "tolerance_mm": null,
+    "comparator": null,
+    "olcu_aleti": "",
+    "onay": false,
+    "kanit": ""
+  },
+  "kalibrasyon": {
+    "validated": false,
+    "mm_per_px": null,
+    "size": null,
+    "strip": null,
+    "kanit": ""
+  },
+  "kanitlar": []
+}

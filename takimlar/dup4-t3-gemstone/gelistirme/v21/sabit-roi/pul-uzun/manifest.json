@@ -1,0 +1,235 @@
+{
+  "sentetik": true,
+  "esik_ogrenilmez": true,
+  "not": "Kapak ve segman takiliyken eksik pul. Her islem ayri goruntu ve olay.",
+  "kare": [
+    {
+      "dosya": "k03_uzun_T01.jpg",
+      "etiket": "labels/k03_uzun_T01.txt",
+      "beklenen_sinif": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "gorunen_sinif": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "yonelim": 80,
+      "enerji": 115,
+      "kamera_kaymasi": 0.0,
+      "metal_yansima": false,
+      "sentetik": true,
+      "fiziksel_olcum": false,
+      "kalibrasyon_degil": true,
+      "grup": "uzun",
+      "zaman": 1,
+      "olay": "OBSERVE",
+      "pul": false,
+      "segman": true,
+      "kapak": "kapali"
+    },
+    {
+      "dosya": "k03_uzun_T02.jpg",
+      "etiket": "labels/k03_uzun_T02.txt",
+      "beklenen_sinif": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "gorunen_sinif": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "yonelim": 81,
+      "enerji": 175,
+      "kamera_kaymasi": 0.0,
+      "metal_yansima": false,
+      "sentetik": true,
+      "fiziksel_olcum": false,
+      "kalibrasyon_degil": true,
+      "grup": "uzun",
+      "zaman": 2,
+      "olay": "OBSERVE",
+      "pul": false,
+      "segman": true,
+      "kapak": "kapali"
+    },
+    {
+      "dosya": "k03_uzun_T03.jpg",
+      "etiket": "labels/k03_uzun_T03.txt",
+      "beklenen_sinif": [
+        0,
+        1,
+        3
+      ],
+      "gorunen_sinif": [
+        0,
+        1,
+        3
+      ],
+      "yonelim": 82,
+      "enerji": 95,
+      "kamera_kaymasi": 0.0,
+      "metal_yansima": false,
+      "sentetik": true,
+      "fiziksel_olcum": false,
+      "kalibrasyon_degil": true,
+      "grup": "uzun",
+      "zaman": 3,
+      "olay": "REMOVE",
+      "pul": false,
+      "segman": true,
+      "kapak": null
+    },
+    {
+      "dosya": "k03_uzun_T04.jpg",
+      "etiket": "labels/k03_uzun_T04.txt",
+      "beklenen_sinif": [
+        0,
+        1
+      ],
+      "gorunen_sinif": [
+        0,
+        1
+      ],
+      "yonelim": 83,
+      "enerji": 205,
+      "kamera_kaymasi": 0.0,
+      "metal_yansima": false,
+      "sentetik": true,
+      "fiziksel_olcum": false,
+      "kalibrasyon_degil": true,
+      "grup": "uzun",
+      "zaman": 4,
+      "olay": "REMOVE",
+      "pul": false,
+      "segman": false,
+      "kapak": null
+    },
+    {
+      "dosya": "k03_uzun_T05.jpg",
+      "etiket": "labels/k03_uzun_T05.txt",
+      "beklenen_sinif": [
+        0,
+        1,
+        2
+      ],
+      "gorunen_sinif": [
+        0,
+        1,
+        2
+      ],
+      "yonelim": 84,
+      "enerji": 135,
+      "kamera_kaymasi": 0.0,
+      "metal_yansima": false,
+      "sentetik": true,
+      "fiziksel_olcum": false,
+      "kalibrasyon_degil": true,
+      "grup": "uzun",
+      "zaman": 5,
+      "olay": "INSTALL",
+      "pul": true,
+      "segman": false,
+      "kapak": null
+    },
+    {
+      "dosya": "k03_uzun_T06.jpg",
+      "etiket": "labels/k03_uzun_T06.txt",
+      "beklenen_sinif": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "gorunen_sinif": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "yonelim": 85,
+      "enerji": 160,
+      "kamera_kaymasi": 0.0,
+      "metal_yansima": false,
+      "sentetik": true,
+      "fiziksel_olcum": false,
+      "kalibrasyon_degil": true,
+      "grup": "uzun",
+      "zaman": 6,
+      "olay": "INSTALL",
+      "pul": true,
+      "segman": true,
+      "kapak": null
+    },
+    {
+      "dosya": "k03_uzun_T07.jpg",
+      "etiket": "labels/k03_uzun_T07.txt",
+      "beklenen_sinif": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "gorunen_sinif": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "yonelim": 86,
+      "enerji": 185,
+      "kamera_kaymasi": 0.0,
+      "metal_yansima": false,
+      "sentetik": true,
+      "fiziksel_olcum": false,
+      "kalibrasyon_degil": true,
+      "grup": "uzun",
+      "zaman": 7,
+      "olay": "CLOSE",
+      "pul": true,
+      "segman": true,
+      "kapak": "kapali"
+    },
+    {
+      "dosya": "k03_uzun_T08.jpg",
+      "etiket": "labels/k03_uzun_T08.txt",
+      "beklenen_sinif": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "gorunen_sinif": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "yonelim": 87,
+      "enerji": 125,
+      "kamera_kaymasi": 0.0,
+      "metal_yansima": false,
+      "sentetik": true,
+      "fiziksel_olcum": false,
+      "kalibrasyon_degil": true,
+      "grup": "uzun",
+      "zaman": 8,
+      "olay": "RECHECK",
+      "pul": true,
+      "segman": true,
+      "kapak": "kapali"
+    }
+  ]
+}

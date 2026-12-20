@@ -1,0 +1,370 @@
+{
+  "resmi_sonuc": false,
+  "fiziksel_test": false,
+  "sentetik_uyari": "Sentetik geometri. Fiziksel doğrulama değildir.",
+  "onceki": "YOLO kutusu yoksa yuva UNKNOWN kalır ve E01 çıkmaz.",
+  "yeni": "Doğrulanmış halka kanıtı iki ayrı karede VISIBLE ve kutusu boş Observation üretir. E01 karar motorundan gelir.",
+  "sentetik": [
+    {
+      "ad": "eksik_pul",
+      "sentetik": true,
+      "fiziksel_test": false,
+      "kare": [
+        {
+          "kare": "pul-1",
+          "olay": "OBSERVE",
+          "yuva": {
+            "washer": {
+              "durum": "bos",
+              "gerekce": "Yuva gorunur ve halka bos. Dogrulanmis geometrik kontrol.",
+              "roi": [
+                136,
+                66,
+                48,
+                48
+              ],
+              "gorunurluk": "gorunur",
+              "doluluk": "bos"
+            },
+            "circlip": {
+              "durum": "yetersiz",
+              "gerekce": "Yuva geometrisi dogru olsa da bosluk kaniti yetersiz.",
+              "roi": [
+                222,
+                144,
+                32,
+                32
+              ],
+              "gorunurluk": "gorunur",
+              "doluluk": "bilinmiyor"
+            }
+          },
+          "error_codes": [],
+          "plan": "belirsiz"
+        },
+        {
+          "kare": "pul-2",
+          "olay": "OBSERVE",
+          "yuva": {
+            "washer": {
+              "durum": "bos",
+              "gerekce": "Yuva gorunur ve halka bos. Dogrulanmis geometrik kontrol.",
+              "roi": [
+                136,
+                66,
+                48,
+                48
+              ],
+              "gorunurluk": "gorunur",
+              "doluluk": "bos"
+            },
+            "circlip": {
+              "durum": "yetersiz",
+              "gerekce": "Yuva geometrisi dogru olsa da bosluk kaniti yetersiz.",
+              "roi": [
+                222,
+                144,
+                32,
+                32
+              ],
+              "gorunurluk": "gorunur",
+              "doluluk": "bilinmiyor"
+            }
+          },
+          "error_codes": [
+            "E01"
+          ],
+          "plan": "plan"
+        }
+      ],
+      "dogrulama": null
+    },
+    {
+      "ad": "eksik_segman",
+      "sentetik": true,
+      "fiziksel_test": false,
+      "kare": [
+        {
+          "kare": "segman-1",
+          "olay": "OBSERVE",
+          "yuva": {
+            "washer": {
+              "durum": "yetersiz",
+              "gerekce": "Yuva geometrisi dogru olsa da bosluk kaniti yetersiz.",
+              "roi": [
+                136,
+                66,
+                48,
+                48
+              ],
+              "gorunurluk": "gorunur",
+              "doluluk": "bilinmiyor"
+            },
+            "circlip": {
+              "durum": "bos",
+              "gerekce": "Yuva gorunur ve halka bos. Dogrulanmis geometrik kontrol.",
+              "roi": [
+                222,
+                144,
+                32,
+                32
+              ],
+              "gorunurluk": "gorunur",
+              "doluluk": "bos"
+            }
+          },
+          "error_codes": [],
+          "plan": "belirsiz"
+        },
+        {
+          "kare": "segman-2",
+          "olay": "OBSERVE",
+          "yuva": {
+            "washer": {
+              "durum": "yetersiz",
+              "gerekce": "Yuva geometrisi dogru olsa da bosluk kaniti yetersiz.",
+              "roi": [
+                136,
+                66,
+                48,
+                48
+              ],
+              "gorunurluk": "gorunur",
+              "doluluk": "bilinmiyor"
+            },
+            "circlip": {
+              "durum": "bos",
+              "gerekce": "Yuva gorunur ve halka bos. Dogrulanmis geometrik kontrol.",
+              "roi": [
+                222,
+                144,
+                32,
+                32
+              ],
+              "gorunurluk": "gorunur",
+              "doluluk": "bos"
+            }
+          },
+          "error_codes": [
+            "E01"
+          ],
+          "plan": "unknown_hedef"
+        }
+      ],
+      "dogrulama": null
+    },
+    {
+      "ad": "duzeltme",
+      "sentetik": true,
+      "fiziksel_test": false,
+      "kare": [
+        {
+          "kare": "h1",
+          "olay": "OBSERVE",
+          "yuva": {
+            "washer": {
+              "durum": "bos",
+              "gerekce": "Yuva gorunur ve halka bos. Dogrulanmis geometrik kontrol.",
+              "roi": [
+                136,
+                66,
+                48,
+                48
+              ],
+              "gorunurluk": "gorunur",
+              "doluluk": "bos"
+            },
+            "circlip": {
+              "durum": "yetersiz",
+              "gerekce": "Yuva geometrisi dogru olsa da bosluk kaniti yetersiz.",
+              "roi": [
+                222,
+                144,
+                32,
+                32
+              ],
+              "gorunurluk": "gorunur",
+              "doluluk": "bilinmiyor"
+            }
+          },
+          "error_codes": [],
+          "plan": "belirsiz"
+        },
+        {
+          "kare": "h2",
+          "olay": "OBSERVE",
+          "yuva": {
+            "washer": {
+              "durum": "bos",
+              "gerekce": "Yuva gorunur ve halka bos. Dogrulanmis geometrik kontrol.",
+              "roi": [
+                136,
+                66,
+                48,
+                48
+              ],
+              "gorunurluk": "gorunur",
+              "doluluk": "bos"
+            },
+            "circlip": {
+              "durum": "yetersiz",
+              "gerekce": "Yuva geometrisi dogru olsa da bosluk kaniti yetersiz.",
+              "roi": [
+                222,
+                144,
+                32,
+                32
+              ],
+              "gorunurluk": "gorunur",
+              "doluluk": "bilinmiyor"
+            }
+          },
+          "error_codes": [
+            "E01"
+          ],
+          "plan": "plan"
+        },
+        {
+          "kare": "d1",
+          "olay": "RECHECK",
+          "yuva": {
+            "washer": {
+              "durum": "dolu",
+              "gerekce": "Yuva gorunur ve parca kutusu var.",
+              "roi": [
+                136,
+                66,
+                48,
+                48
+              ],
+              "gorunurluk": "gorunur",
+              "doluluk": "dolu"
+            },
+            "circlip": {
+              "durum": "yetersiz",
+              "gerekce": "Yuva geometrisi dogru olsa da bosluk kaniti yetersiz.",
+              "roi": [
+                222,
+                144,
+                32,
+                32
+              ],
+              "gorunurluk": "gorunur",
+              "doluluk": "bilinmiyor"
+            }
+          },
+          "error_codes": [],
+          "plan": "belirsiz"
+        },
+        {
+          "kare": "d2",
+          "olay": "RECHECK",
+          "yuva": {
+            "washer": {
+              "durum": "dolu",
+              "gerekce": "Yuva gorunur ve parca kutusu var.",
+              "roi": [
+                136,
+                66,
+                48,
+                48
+              ],
+              "gorunurluk": "gorunur",
+              "doluluk": "dolu"
+            },
+            "circlip": {
+              "durum": "yetersiz",
+              "gerekce": "Yuva geometrisi dogru olsa da bosluk kaniti yetersiz.",
+              "roi": [
+                222,
+                144,
+                32,
+                32
+              ],
+              "gorunurluk": "gorunur",
+              "doluluk": "bilinmiyor"
+            }
+          },
+          "error_codes": [],
+          "plan": "belirsiz"
+        }
+      ],
+      "dogrulama": {
+        "neden": "kronoloji_yok",
+        "result": "UNVERIFIED",
+        "gercek_basari": false
+      }
+    }
+  ],
+  "gercek": [
+    {
+      "dosya": "extra10_eksik_pul.png",
+      "sentetik": false,
+      "fiziksel_test": false,
+      "dogrulanmis": false,
+      "yuvalar": {
+        "washer": {
+          "durum": "referans_yok",
+          "gerekce": "Referans parca bulunamadi.",
+          "roi": null,
+          "gorunurluk": "referans_yok",
+          "doluluk": "bilinmiyor"
+        },
+        "circlip": {
+          "durum": "referans_yok",
+          "gerekce": "Referans parca bulunamadi.",
+          "roi": null,
+          "gorunurluk": "referans_yok",
+          "doluluk": "bilinmiyor"
+        }
+      },
+      "e01": false
+    },
+    {
+      "dosya": "extra10_eksik_segman.png",
+      "sentetik": false,
+      "fiziksel_test": false,
+      "dogrulanmis": false,
+      "yuvalar": {
+        "washer": {
+          "durum": "yetersiz",
+          "gerekce": "Kalibre edilmis yuva geometrisi yok.",
+          "roi": null,
+          "gorunurluk": "yetersiz",
+          "doluluk": "bilinmiyor"
+        },
+        "circlip": {
+          "durum": "yetersiz",
+          "gerekce": "Kalibre edilmis yuva geometrisi yok.",
+          "roi": null,
+          "gorunurluk": "yetersiz",
+          "doluluk": "bilinmiyor"
+        }
+      },
+      "e01": false
+    },
+    {
+      "dosya": "p00_s16_1.jpg",
+      "sentetik": false,
+      "fiziksel_test": false,
+      "dogrulanmis": false,
+      "yuvalar": {
+        "washer": {
+          "durum": "yetersiz",
+          "gerekce": "Kalibre edilmis yuva geometrisi yok.",
+          "roi": null,
+          "gorunurluk": "yetersiz",
+          "doluluk": "bilinmiyor"
+        },
+        "circlip": {
+          "durum": "yetersiz",
+          "gerekce": "Kalibre edilmis yuva geometrisi yok.",
+          "roi": null,
+          "gorunurluk": "yetersiz",
+          "doluluk": "bilinmiyor"
+        }
+      },
+      "e01": false
+    }
+  ]
+}

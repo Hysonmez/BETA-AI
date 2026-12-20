@@ -1,0 +1,9 @@
+{
+  "aktif": "v21",
+  "aciklama": "Gelistirme secimi. aktif degerini v20 veya v19 yapmak onceki modele doner. model/v19 dosyalari ve O1 paketi degismez.",
+  "modeller": {
+    "v19": "model/v19_best.onnx",
+    "v20": "gelistirme/v20/v20_cpu/v20_best.onnx",
+    "v21": "gelistirme/v21/kosu/v21_best.onnx"
+  }
+}

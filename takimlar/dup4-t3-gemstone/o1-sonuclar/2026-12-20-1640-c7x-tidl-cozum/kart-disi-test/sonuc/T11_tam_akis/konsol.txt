@@ -1,0 +1,61 @@
+=== kimlik 2026-12-20T14:55:28+00:00 aday=aday_a cekirdek=2 boot_id=fc2e5607-ff79-4818-9083-6a93095e8fb9
+1fb9a43cc041
+6.18.33.2-microsoft-standard-WSL2
+root
+=== butunluk
+paket OK
+=== ayni acilista onceki kosu
+engel yok
+=== G0 pasif saglik
+uptime_s=746.87
+boot_id=fc2e5607-ff79-4818-9083-6a93095e8fb9
+rproc remoteproc0 7e000000.dsp fw0 running
+rproc remoteproc1 7e200000.dsp fw1 running
+rproc remoteproc2 78400000.r5f fw2 running
+mailbox_hata=0
+rpmsg_timeout=0
+rproc_stop_hata=0
+d_durumu=0
+=== G1 zoo saglik C7x core_number=2
+[adim 0.1s] girdi images [1, 3, 320, 320] tensor(float)
+[adim 0.1s] oturum olusturuluyor
+[adim 1.5s] ilk cagri tamam 1340.6 ms
+[adim 28.1s] 20 tekrar tamam
+[adim 28.2s] bitti
+g1_zoo cikis=0 subgraphRtInvoke basla=42 bitti=42
+tidl_dogrulama {"beklenen_alt_graf": 2, "gorulen_alt_graf": 2, "calistirma": 21, "alt_graf_cagri": {"TIDLExecutionProvider_TIDL_0_0_kernel_time": 21, "TIDLExecutionProvider_TIDL_1_1_kernel_time": 21}}
+zoo p95_ms 1419.51 ['TIDLExecutionProvider', 'CPUExecutionProvider']
+=== G2 V19 aday_a tek goruntu debug_level=1 C7x core_number=2
+[adim 0.0s] oturum olusturuluyor tidl
+[adim 1.5s] ilk cagri tamam 1319.0 ms
+[adim 5.4s] 1 goruntu bitti
+[adim 5.4s] bitti
+g2 cikis=0 subgraphRtInvoke basla=8 bitti=8
+tidl_dogrulama {"beklenen_alt_graf": 2, "gorulen_alt_graf": 2, "calistirma": 4, "alt_graf_cagri": {"TIDLExecutionProvider_TIDL_0_0_kernel_time": 4, "TIDLExecutionProvider_TIDL_1_1_kernel_time": 4}}
+=== G3a CPU 341 goruntu, juri yolu tespit() (C7x kullanilmaz)
+cpu cikis=0
+=== G3b TIDL 341 goruntu, juri yolu tespit(), debug_level=0 C7x core_number=2
+[adim 0.0s] oturum olusturuluyor tidl
+[adim 0.1s] oturum hazir ['TIDLExecutionProvider', 'CPUExecutionProvider'] 0.12s
+[adim 1.5s] ilk cagri tamam 1337.1 ms
+[adim 86.3s] 50/341 goruntu
+[adim 177.6s] 100/341 goruntu
+[adim 248.5s] 150/341 goruntu
+[adim 318.5s] 200/341 goruntu
+[adim 388.0s] 250/341 goruntu
+[adim 457.6s] 300/341 goruntu
+[adim 519.5s] 341 goruntu bitti
+[adim 520.9s] bitti
+tidl_dogrulama {"beklenen_alt_graf": 2, "gorulen_alt_graf": 2, "calistirma": 403, "alt_graf_cagri": {"TIDLExecutionProvider_TIDL_0_0_kernel_time": 403, "TIDLExecutionProvider_TIDL_1_1_kernel_time": 403}}
+kutu-test-seti: n=301 F1 cpu=0.9988 tidl=0.9961 fark=-0.0027 | eslesen 1291/1298/1295 ort_iou=0.9784 | guclu capa skor_p95=0.4865 kutu_p95_px=1.42 | model ms cpu=12.8 tidl=1486.3 x0.01 | uctan p95 ms cpu=28.1 tidl=2599.9 | fps uctan cpu=61.90 tidl=0.67
+test-seti: n=40 F1 cpu=0.9904 tidl=0.9869 fark=-0.0034 | eslesen 151/156/151 ort_iou=0.9757 | guclu capa skor_p95=0.4736 kutu_p95_px=1.91 | model ms cpu=13.9 tidl=1663.3 x0.01 | uctan p95 ms cpu=28.8 tidl=2612.8 | fps uctan cpu=53.98 tidl=0.60
+bellek VmHWM MiB cpu=147.7 tidl=193.7 | CMA oturum kB cpu=None tidl=None
+=== G4 zoo tekrar (cekirdek hala saglikli mi)
+[adim 0.1s] girdi images [1, 3, 320, 320] tensor(float)
+[adim 0.1s] oturum olusturuluyor
+[adim 1.6s] ilk cagri tamam 1337.0 ms
+[adim 28.2s] 20 tekrar tamam
+[adim 28.3s] bitti
+g4_zoo cikis=0 subgraphRtInvoke basla=42 bitti=42
+tidl_dogrulama {"beklenen_alt_graf": 2, "gorulen_alt_graf": 2, "calistirma": 21, "alt_graf_cagri": {"TIDLExecutionProvider_TIDL_0_0_kernel_time": 21, "TIDLExecutionProvider_TIDL_1_1_kernel_time": 21}}
+KARAR: BASARILI. Sonuc: /tmp/kt/t11/o1-tidl-cozum/sonuc/20261220-145528-aday_a-c2

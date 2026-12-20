@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.3.0",
+  "session_id": "session_001",
+  "decision_point_id": "T04",
+  "plan_id": "plan_001",
+  "status": "PLAN_FOUND",
+  "cost_model": "UNIFORM_BFS",
+  "addressed_error_codes": ["E01", "E02"],
+  "ordered_actions": [
+    {
+      "step": 1,
+      "action": "ADJUST",
+      "part_id": "bearing_1",
+      "description": "Rulmanı yuvaya tam oturt."
+    },
+    {
+      "step": 2,
+      "action": "INSTALL",
+      "part_id": "washer_1",
+      "description": "Pulu tak."
+    }
+  ],
+  "operation_count": 2,
+  "target_state": {
+    "shaft_1": "FULL",
+    "bearing_1": "FULL",
+    "washer_1": "FULL",
+    "circlip_1": "FULL",
+    "cover_1": "MISSING"
+  }
+}

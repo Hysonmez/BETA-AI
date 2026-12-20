@@ -1,0 +1,481 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "assembly_recipe.schema.json",
+  "title": "AssemblyRecipe",
+  "description": "Redüktör alt montajının mekanik reçetesi. Üretim reçetesi fiziksel doğrulama olmadan sıra, bağımlılık ve milimetre limiti taşımaz. Temsilî reçete yalnız yazılım testidir.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "recipe_id",
+    "role",
+    "description",
+    "verification",
+    "production_plan_allowed",
+    "parts",
+    "regions",
+    "dependencies",
+    "sequence",
+    "access_constraints",
+    "operations",
+    "geometry_requirements",
+    "close_preconditions"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.3.0" },
+    "recipe_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"
+    },
+    "role": {
+      "enum": ["production", "representative"],
+      "description": "production gerçek reçete adayıdır. representative yalnız yazılım testidir ve resmî skor değildir."
+    },
+    "description": { "type": "string", "minLength": 1 },
+    "verification": { "$ref": "#/$defs/verification" },
+    "production_plan_allowed": {
+      "type": "boolean",
+      "description": "true yalnız fiziksel doğrulaması tamamlanmış üretim reçetesinde olabilir."
+    },
+    "parts": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/part" }
+    },
+    "regions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/region" }
+    },
+    "dependencies": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/dependency" }
+    },
+    "sequence": { "$ref": "#/$defs/sequence" },
+    "access_constraints": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/access_constraint" }
+    },
+    "operations": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/operation" }
+    },
+    "geometry_requirements": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/geometry_requirement" }
+    },
+    "close_preconditions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/close_precondition" }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "role": { "const": "representative" } },
+        "required": ["role"]
+      },
+      "then": {
+        "properties": {
+          "production_plan_allowed": { "const": false },
+          "verification": {
+            "properties": {
+              "status": { "const": "UNVERIFIED" },
+              "sequence_verified": { "const": false },
+              "dependencies_verified": { "const": false },
+              "access_verified": { "const": false },
+              "install_remove_verified": { "const": false },
+              "tolerances_measured": { "const": false },
+              "close_preconditions_verified": { "const": false }
+            }
+          },
+          "sequence": {
+            "properties": {
+              "status": { "const": "REPRESENTATIVE" },
+              "part_ids": { "minItems": 1 }
+            }
+          },
+          "dependencies": {
+            "minItems": 1,
+            "items": { "properties": { "status": { "const": "REPRESENTATIVE" } } }
+          },
+          "access_constraints": {
+            "minItems": 1,
+            "items": { "properties": { "status": { "const": "REPRESENTATIVE" } } }
+          },
+          "operations": {
+            "minItems": 1,
+            "items": { "properties": { "status": { "const": "REPRESENTATIVE" } } }
+          },
+          "close_preconditions": {
+            "minItems": 1,
+            "items": { "properties": { "status": { "const": "REPRESENTATIVE" } } }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "role": { "const": "production" },
+          "verification": {
+            "properties": { "status": { "const": "UNVERIFIED" } },
+            "required": ["status"]
+          }
+        },
+        "required": ["role", "verification"]
+      },
+      "then": {
+        "properties": {
+          "production_plan_allowed": { "const": false },
+          "verification": {
+            "properties": {
+              "sequence_verified": { "const": false },
+              "dependencies_verified": { "const": false },
+              "access_verified": { "const": false },
+              "install_remove_verified": { "const": false },
+              "tolerances_measured": { "const": false },
+              "close_preconditions_verified": { "const": false }
+            }
+          },
+          "dependencies": { "maxItems": 0 },
+          "sequence": {
+            "properties": {
+              "status": { "const": "UNVERIFIED" },
+              "part_ids": { "maxItems": 0 }
+            }
+          },
+          "access_constraints": { "maxItems": 0 },
+          "operations": { "maxItems": 0 },
+          "close_preconditions": { "maxItems": 0 }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "verification": {
+            "properties": { "status": { "const": "VERIFIED" } },
+            "required": ["status"]
+          }
+        },
+        "required": ["verification"]
+      },
+      "then": {
+        "properties": {
+          "role": { "const": "production" },
+          "verification": {
+            "properties": {
+              "sequence_verified": { "const": true },
+              "dependencies_verified": { "const": true },
+              "access_verified": { "const": true },
+              "install_remove_verified": { "const": true },
+              "tolerances_measured": { "const": true },
+              "close_preconditions_verified": { "const": true }
+            }
+          },
+          "sequence": {
+            "properties": {
+              "status": { "const": "VERIFIED" },
+              "part_ids": { "minItems": 1 }
+            }
+          },
+          "dependencies": {
+            "minItems": 1,
+            "items": { "properties": { "status": { "const": "VERIFIED" } } }
+          },
+          "access_constraints": {
+            "minItems": 1,
+            "items": { "properties": { "status": { "const": "VERIFIED" } } }
+          },
+          "operations": {
+            "minItems": 1,
+            "items": { "properties": { "status": { "const": "VERIFIED" } } }
+          },
+          "close_preconditions": {
+            "minItems": 1,
+            "items": { "properties": { "status": { "const": "VERIFIED" } } }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": { "production_plan_allowed": { "const": true } },
+        "required": ["production_plan_allowed"]
+      },
+      "then": {
+        "properties": {
+          "role": { "const": "production" },
+          "verification": {
+            "properties": { "status": { "const": "VERIFIED" } },
+            "required": ["status"]
+          }
+        },
+        "required": ["role", "verification"]
+      }
+    }
+  ],
+  "$defs": {
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "sequence_verified",
+        "dependencies_verified",
+        "access_verified",
+        "install_remove_verified",
+        "tolerances_measured",
+        "close_preconditions_verified"
+      ],
+      "properties": {
+        "status": {
+          "enum": ["UNVERIFIED", "VERIFIED"],
+          "description": "VERIFIED fiziksel doğrulamadır. Temsilî reçete bu duruma geçemez."
+        },
+        "sequence_verified": { "type": "boolean" },
+        "dependencies_verified": { "type": "boolean" },
+        "access_verified": { "type": "boolean" },
+        "install_remove_verified": { "type": "boolean" },
+        "tolerances_measured": { "type": "boolean" },
+        "close_preconditions_verified": { "type": "boolean" }
+      }
+    },
+    "part": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "part_id",
+        "class_id",
+        "class_name",
+        "region_id",
+        "valid_target_states"
+      ],
+      "properties": {
+        "part_id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$" },
+        "class_id": { "type": "integer", "enum": [0, 1, 2, 3, 4] },
+        "class_name": { "enum": ["shaft", "bearing", "washer", "circlip", "cover"] },
+        "region_id": { "type": "string", "minLength": 1 },
+        "valid_target_states": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["FULL", "MISSING"] },
+          "description": "Recovery PLAN_FOUND hedefi. PARTIAL ve UNKNOWN plan hedefi değildir."
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "class_name": { "const": "shaft" } },
+            "required": ["class_name"]
+          },
+          "then": { "properties": { "class_id": { "const": 0 } } }
+        },
+        {
+          "if": {
+            "properties": { "class_name": { "const": "bearing" } },
+            "required": ["class_name"]
+          },
+          "then": { "properties": { "class_id": { "const": 1 } } }
+        },
+        {
+          "if": {
+            "properties": { "class_name": { "const": "washer" } },
+            "required": ["class_name"]
+          },
+          "then": { "properties": { "class_id": { "const": 2 } } }
+        },
+        {
+          "if": {
+            "properties": { "class_name": { "const": "circlip" } },
+            "required": ["class_name"]
+          },
+          "then": { "properties": { "class_id": { "const": 3 } } }
+        },
+        {
+          "if": {
+            "properties": { "class_name": { "const": "cover" } },
+            "required": ["class_name"]
+          },
+          "then": { "properties": { "class_id": { "const": 4 } } }
+        }
+      ]
+    },
+    "region": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["region_id", "part_ids"],
+      "properties": {
+        "region_id": { "type": "string", "minLength": 1 },
+        "part_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$" }
+        }
+      }
+    },
+    "dependency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["part_id", "depends_on", "status"],
+      "properties": {
+        "part_id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$" },
+        "depends_on": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$" }
+        },
+        "status": { "enum": ["REPRESENTATIVE", "VERIFIED"] }
+      }
+    },
+    "sequence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "part_ids"],
+      "properties": {
+        "status": { "enum": ["UNVERIFIED", "REPRESENTATIVE", "VERIFIED"] },
+        "part_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$" }
+        }
+      }
+    },
+    "access_constraint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["region_id", "blocked_by_part_id", "status"],
+      "properties": {
+        "region_id": { "type": "string", "minLength": 1 },
+        "blocked_by_part_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        },
+        "status": { "enum": ["REPRESENTATIVE", "VERIFIED"] }
+      }
+    },
+    "state_requirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["part_id", "assembly_state"],
+      "properties": {
+        "part_id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$" },
+        "assembly_state": { "enum": ["FULL", "PARTIAL", "MISSING", "UNKNOWN"] }
+      }
+    },
+    "operation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "preconditions", "transition", "status"],
+      "properties": {
+        "action": {
+          "enum": ["REMOVE", "ACCESS", "ADJUST", "INSTALL", "CLOSE", "INSPECT"]
+        },
+        "part_id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$" },
+        "region_id": { "type": "string", "minLength": 1 },
+        "preconditions": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/state_requirement" }
+        },
+        "transition": { "$ref": "#/$defs/transition" },
+        "status": { "enum": ["REPRESENTATIVE", "VERIFIED"] }
+      },
+      "anyOf": [{ "required": ["part_id"] }, { "required": ["region_id"] }]
+    },
+    "transition": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["from_state", "to_state"],
+      "properties": {
+        "from_state": { "enum": ["FULL", "PARTIAL", "MISSING", "UNKNOWN"] },
+        "to_state": { "enum": ["FULL", "PARTIAL", "MISSING", "UNKNOWN"] }
+      }
+    },
+    "geometry_requirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requirement_id",
+        "part_id",
+        "region_id",
+        "measure",
+        "error_code",
+        "tolerance_mm",
+        "comparator",
+        "status"
+      ],
+      "properties": {
+        "requirement_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        },
+        "part_id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$" },
+        "region_id": { "type": "string", "minLength": 1 },
+        "measure": { "const": "gap_mm" },
+        "error_code": { "const": "E02" },
+        "tolerance_mm": { "type": ["number", "null"], "minimum": 0 },
+        "comparator": { "type": ["string", "null"], "enum": ["lte", "gte", "eq", null] },
+        "status": { "enum": ["UNMEASURED", "MEASURED"] }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "status": { "const": "UNMEASURED" } },
+            "required": ["status"]
+          },
+          "then": {
+            "properties": {
+              "tolerance_mm": { "type": "null" },
+              "comparator": { "type": "null" }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "status": { "const": "MEASURED" } },
+            "required": ["status"]
+          },
+          "then": {
+            "properties": {
+              "tolerance_mm": { "type": "number" },
+              "comparator": { "type": "string", "enum": ["lte", "gte", "eq"] }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "tolerance_mm": { "type": "null" } },
+            "required": ["tolerance_mm"]
+          },
+          "then": {
+            "properties": {
+              "comparator": { "type": "null" },
+              "status": { "const": "UNMEASURED" }
+            }
+          }
+        }
+      ]
+    },
+    "close_precondition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "part_id", "region_id", "required_states", "status"],
+      "properties": {
+        "action": { "const": "CLOSE" },
+        "part_id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,63}$" },
+        "region_id": { "type": "string", "minLength": 1 },
+        "required_states": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/state_requirement" }
+        },
+        "status": { "enum": ["REPRESENTATIVE", "VERIFIED"] }
+      }
+    }
+  }
+}

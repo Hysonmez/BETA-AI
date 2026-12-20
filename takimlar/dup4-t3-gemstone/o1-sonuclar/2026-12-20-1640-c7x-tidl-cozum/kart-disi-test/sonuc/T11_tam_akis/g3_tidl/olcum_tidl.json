@@ -1,0 +1,107 @@
+{
+  "mod": "tidl",
+  "model": "/tmp/kt/t11/o1-tidl-cozum/model/v19_best_sekilli.onnx",
+  "model_sha256": "54d2a68d41eed7af8080242ef7d8dda8c04c4f3430c2e8033bad72ff6a6da084",
+  "kart": {
+    "sistem": "Linux",
+    "makine": "x86_64",
+    "python": "3.10.12",
+    "linux": true,
+    "aarch64": false,
+    "edgeai_env": false,
+    "o1_uzerinde": false,
+    "uid": 0
+  },
+  "ort_surum": "1.15.0",
+  "mevcut_saglayicilar": [
+    "TIDLExecutionProvider",
+    "TIDLCompilationProvider",
+    "CPUExecutionProvider"
+  ],
+  "meminfo_once": {
+    "MemTotal_kB": 16219852,
+    "MemAvailable_kB": 14834696
+  },
+  "esik": 0.5,
+  "iou": 0.5,
+  "tidl_secenek": {
+    "artifacts_folder": "/tmp/kt/t11/o1-tidl-cozum/aday_a",
+    "debug_level": 0,
+    "tidl_tools_path": "/is/tools_11_00_00_00/tidl_tools",
+    "core_number": 2
+  },
+  "oturum_s": 0.11977237099995364,
+  "oturum_saglayicilar": [
+    "TIDLExecutionProvider",
+    "CPUExecutionProvider"
+  ],
+  "meminfo_oturum": {
+    "MemTotal_kB": 16219852,
+    "MemAvailable_kB": 14768292
+  },
+  "vm_oturum": {
+    "VmHWM": 146415616,
+    "VmRSS": 143638528
+  },
+  "ilk_cagri_ms": 1337.0553260000406,
+  "setler": {
+    "test-seti": {
+      "dogru": 151,
+      "fazla": 0,
+      "kacan": 4,
+      "ornek": 40,
+      "kutu_f1": 0.9869281045751634,
+      "precision": 1.0,
+      "recall": 0.9741935483870968,
+      "model_ort_ms": 1663.3261551999992,
+      "model_p50_ms": 1283.3956294999211,
+      "model_p95_ms": 2604.9539079999704,
+      "uctan_ort_ms": 1667.1440908999982,
+      "uctan_p95_ms": 2612.802737000038,
+      "fps_model": 0.6012049993164206,
+      "fps_uctan": 0.5998281764956236
+    },
+    "kutu-test-seti": {
+      "dogru": 1291,
+      "fazla": 4,
+      "kacan": 6,
+      "ornek": 301,
+      "kutu_f1": 0.996141975308642,
+      "precision": 0.9969111969111969,
+      "recall": 0.9953739398612182,
+      "model_ort_ms": 1486.278060833889,
+      "model_p50_ms": 1286.6438490000291,
+      "model_p95_ms": 2596.1289709999846,
+      "uctan_ort_ms": 1489.1353726245882,
+      "uctan_p95_ms": 2599.857345000032,
+      "fps_model": 0.6728216114815968,
+      "fps_uctan": 0.671530619971446
+    }
+  },
+  "uctan_olcumu": "tespit_cagrisi",
+  "tespit_ek_model_cagrisi": 59,
+  "vm_son": {
+    "VmHWM": 203059200,
+    "VmRSS": 203059200
+  },
+  "meminfo_son": {
+    "MemTotal_kB": 16219852,
+    "MemAvailable_kB": 14964032
+  },
+  "profil": "ort_profil_2026-12-20_14-56-22.json",
+  "profil_dugum_saglayici": {
+    "yok": 28210,
+    "TIDLExecutionProvider": 806,
+    "CPUExecutionProvider": 13299
+  },
+  "tidl_dogrulama": {
+    "beklenen_alt_graf": 2,
+    "gorulen_alt_graf": 2,
+    "calistirma": 403,
+    "alt_graf_cagri": {
+      "TIDLExecutionProvider_TIDL_0_0_kernel_time": 403,
+      "TIDLExecutionProvider_TIDL_1_1_kernel_time": 403
+    }
+  },
+  "tidl_aktif": true
+}

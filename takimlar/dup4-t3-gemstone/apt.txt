@@ -1,0 +1,2 @@
+# Ek sistem paketi gerekmez. Dosya bilerek boş bırakılmıştır.
+# Gerekirse her satır paket=sürüm biçiminde yazılır.

@@ -1,0 +1,23 @@
+DUP4 • Gerçek fotoğraflar — yardımcı kaynaklar
+Orijinaller değiştirilmedi. YOLO etiketi yok. Bağımsız test veya doğrulanmış hata örneği olarak kullanılmamalı. İç ve dış segmanları ayrı değerlendirin.
+
+Dış segman | Seger_outside.jpg | Rrudzik | CC0 https://creativecommons.org/publicdomain/zero/1.0/
+https://commons.wikimedia.org/wiki/File:Seger_outside.jpg
+
+Dış segman | Sécherungsrank_w.jpg | Cornischong | CC BY-SA 1.0 https://creativecommons.org/licenses/by-sa/1.0/
+https://commons.wikimedia.org/wiki/File:S%C3%A9cherungsrank_w.jpg
+
+İç segman takma | Si-ri-zange-arbeit.jpg | Oxensepp | CC BY-SA 2.0/de https://creativecommons.org/licenses/by-sa/2.0/de/
+https://commons.wikimedia.org/wiki/File:Si-ri-zange-arbeit.jpg
+
+Pense ve iç segman | Si-ri-zange-ring.jpg | Oxensepp | CC BY-SA 2.0/de https://creativecommons.org/licenses/by-sa/2.0/de/
+https://commons.wikimedia.org/wiki/File:Si-ri-zange-ring.jpg
+
+Rulman | Bearing_(49325506203).jpg | Daniel Garcia | CC BY-SA 2.0 https://creativecommons.org/licenses/by-sa/2.0/
+https://commons.wikimedia.org/wiki/File:Bearing_%2849325506203%29.jpg
+
+Cıvata üzerinde pul | Bolt_with_washer.jpg | 在原ヶ谷戸 | CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
+https://commons.wikimedia.org/wiki/File:Bolt_with_washer.jpg
+
+Sökülmüş diferansiyel | Differential_with_gears_and_bearings.jpg | BiH | Kamu malı
+https://commons.wikimedia.org/wiki/File:Differential_with_gears_and_bearings.jpg

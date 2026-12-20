@@ -1,0 +1,61 @@
+=== paket
+o1-tidl-cozum.tar.gz: OK
+MANIFEST OK 714 dosya
+bash -n ve py_compile OK
+=== T01 arguman denetimi
+GECTI T01 aday_c=2 cekirdek3=2 sonuc klasoru yok
+=== T02 paket butunlugu bozuk
+GECTI T02_butunluk cikis=1 karar="PAKET_BUTUNLUK_HATASI" c7x_is=yok
+=== T03 G0 dmesg mailbox hatasi
+GECTI T03_g0_mailbox cikis=1 karar="G0_BASARISIZ: mailbox/rpmsg hatasi veya D durumu var; kart temiz acilmamis" c7x_is=yok
+mailbox_hata=1
+=== T04 G0 C7x_2 running degil
+GECTI T04_g0_rproc cikis=1 karar="G0_BASARISIZ: iki C7x remoteproc running degil" c7x_is=yok
+=== T05 G0 kullanici sureci D durumunda (cekirdek is parcacigi sayilmaz)
+GECTI T05_g0_d_durumu cikis=1 karar="G0_BASARISIZ: mailbox/rpmsg hatasi veya D durumu var; kart temiz acilmamis" c7x_is=yok
+d_durumu=1
+=== T06 ayni acilis: onceki kosu BASARILI ise engel yok, baska acilis kaydi engel degil
+GECTI T06_engel_yok cikis=1 karar="G0_BASARISIZ: mailbox/rpmsg hatasi veya D durumu var; kart temiz acilmamis" c7x_is=yok
+=== T07 CPU donusu: aday_b allowedNode.txt alt graf 0 (TIDL'de hicbir dugum yok)
+GECTI T07_cpu_donusu cikis=1 karar="G2_BASARISIZ: V19 aday_b cikis=1 basla=0 bitti=0; son tamamlanan alt graf g2_tek.log icinde" c7x_is=var
+T07 g2 tidl_aktif False {'beklenen_alt_graf': 0, 'gorulen_alt_graf': 0, 'calistirma': 4, 'alt_graf_cagri': {}} profil {'yok': 3288, 'CPUExecutionProvider': 1644}
+g2 cikis=1 subgraphRtInvoke basla=0 bitti=0
+=== T08 ayni acilista basarisiz kosudan sonra tekrar engeli
+GECTI T08_ayni_acilis_engeli cikis=1 karar="AYNI_ACILIS_ENGELI: 20261220-145145-aday_b-c2 G2_BASARISIZ: V19 aday_b cikis=1 basla=0 bitti=0; son tamamlanan alt graf g2_tek.log icinde; yeniden baslatma olmadan C7x'e is gonderilmez" c7x_is=yok
+GECTI T08 G1 calismadi
+=== T09/T10 sure asimi: TERM yok sayilir (KILL ile biter) ve KILL sonrasi D durumu benzetimi
+GECTI T09_sure_asimi_kill cikis=1 karar="G1_BASARISIZ: resmi model bu cekirdekte saglikli degil veya TIDL'de kosmadi" c7x_is=var
+SURE_ASIMI 120s pid=1661 durum=Ss   poll_schedule_timeout.constprop.0
+GECTI T09 TERM yok sayildi, KILL ile sonlandi, toplam 164s (120 + 20 s TERM beklemesi)
+GECTI T10_surec_kaldi cikis=1 karar="G1_BASARISIZ: resmi model bu cekirdekte saglikli degil veya TIDL'de kosmadi" c7x_is=var
+SURE_ASIMI 120s pid=1657 durum=D    rpmsg_eptdev_read
+SUREC_KALDI pid=1657 durum=D    rpmsg_eptdev_read
+GECTI T10 kalan_surecler.txt yazildi, betik beklemeden bitti: 170s
+Sonlanmayan surecler: 1657 . Tekrar oldurmeye calisilmadi.
+=== T11 tam akis aday_a C7x_2 (PC emulasyonu)
+T11 sure 610s
+GECTI T11_tam_akis cikis=0 karar="BASARILI" c7x_is=var
+g1_zoo cikis=0 subgraphRtInvoke basla=42 bitti=42
+tidl_dogrulama {"beklenen_alt_graf": 2, "gorulen_alt_graf": 2, "calistirma": 21, "alt_graf_cagri": {"TIDLExecutionProvider_TIDL_0_0_kernel_time": 21, "TIDLExecutionProvider_TIDL_1_1_kernel_time": 21}}
+zoo p95_ms 1419.51 ['TIDLExecutionProvider', 'CPUExecutionProvider']
+g2 cikis=0 subgraphRtInvoke basla=8 bitti=8
+tidl_dogrulama {"beklenen_alt_graf": 2, "gorulen_alt_graf": 2, "calistirma": 4, "alt_graf_cagri": {"TIDLExecutionProvider_TIDL_0_0_kernel_time": 4, "TIDLExecutionProvider_TIDL_1_1_kernel_time": 4}}
+cpu cikis=0
+tidl_dogrulama {"beklenen_alt_graf": 2, "gorulen_alt_graf": 2, "calistirma": 403, "alt_graf_cagri": {"TIDLExecutionProvider_TIDL_0_0_kernel_time": 403, "TIDLExecutionProvider_TIDL_1_1_kernel_time": 403}}
+kutu-test-seti: n=301 F1 cpu=0.9988 tidl=0.9961 fark=-0.0027 | eslesen 1291/1298/1295 ort_iou=0.9784 | guclu capa skor_p95=0.4865 kutu_p95_px=1.42 | model ms cpu=12.8 tidl=1486.3 x0.01 | uctan p95 ms cpu=28.1 tidl=2599.9 | fps uctan cpu=61.90 tidl=0.67
+test-seti: n=40 F1 cpu=0.9904 tidl=0.9869 fark=-0.0034 | eslesen 151/156/151 ort_iou=0.9757 | guclu capa skor_p95=0.4736 kutu_p95_px=1.91 | model ms cpu=13.9 tidl=1663.3 x0.01 | uctan p95 ms cpu=28.8 tidl=2612.8 | fps uctan cpu=53.98 tidl=0.60
+bellek VmHWM MiB cpu=147.7 tidl=193.7 | CMA oturum kB cpu=None tidl=None
+g4_zoo cikis=0 subgraphRtInvoke basla=42 bitti=42
+tidl_dogrulama {"beklenen_alt_graf": 2, "gorulen_alt_graf": 2, "calistirma": 21, "alt_graf_cagri": {"TIDLExecutionProvider_TIDL_0_0_kernel_time": 21, "TIDLExecutionProvider_TIDL_1_1_kernel_time": 21}}
+T11 cpu test-seti: n=40 F1=0.99035 dogru/fazla/kacan=154/2/1 fps_uctan=53.98 uctan_p95_ms=28.8 model_p95_ms=22.2
+T11 cpu kutu-test-seti: n=301 F1=0.99884 dogru/fazla/kacan=1296/2/1 fps_uctan=61.90 uctan_p95_ms=28.1 model_p95_ms=22.2
+T11 cpu olcum_yolu=tespit_cagrisi ek_model_cagrisi=59 VmHWM_MiB=147.7 tidl_aktif=None tidl_dogrulama=None
+T11 tidl test-seti: n=40 F1=0.98693 dogru/fazla/kacan=151/0/4 fps_uctan=0.60 uctan_p95_ms=2612.8 model_p95_ms=2605.0
+T11 tidl kutu-test-seti: n=301 F1=0.99614 dogru/fazla/kacan=1291/4/6 fps_uctan=0.67 uctan_p95_ms=2599.9 model_p95_ms=2596.1
+T11 tidl olcum_yolu=tespit_cagrisi ek_model_cagrisi=59 VmHWM_MiB=193.7 tidl_aktif=True tidl_dogrulama={'beklenen_alt_graf': 2, 'gorulen_alt_graf': 2, 'calistirma': 403, 'alt_graf_cagri': {'TIDLExecutionProvider_TIDL_0_0_kernel_time': 403, 'TIDLExecutionProvider_TIDL_1_1_kernel_time': 403}}
+GECTI T13 CPU tespit() juri ciktisiyla ayni: dogru/fazla/kacan (1296, 2, 1) beklenen (1296, 2, 1) (degerlendir.py F1 0.99884)
+=== T12 v19_karsilastir CPU donusunu ve mod karisikligini reddeder
+GECTI T12 tidl_aktif=false cikis=1 (TIDL dogrulanmadi; CPU donusu TIDL sonucu diye karsilastirilmaz); cpu yerine tidl cikis=1 (FileNotFoundError: [Errno 2] No such file or directory: '/tmp/kt/t11/o1-tidl-cozum/sonuc/20261220-145528-aday_a-c2/g3_tidl/olcum_cpu.json')
+=== bitti
+GECTI sayisi: 16
+KALDI sayisi: 0

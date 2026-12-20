@@ -1,0 +1,49 @@
+{
+  "profil": "v20-referans-kamera-03",
+  "dogrulanmis": false,
+  "fiziksel_olcum": false,
+  "sentetik": true,
+  "jenerator": "v20-sabit-kamera",
+  "kamera": 3,
+  "kamera_mesafe": 0.96,
+  "referans_goruntu": "C:\\Users\\MOSTER\\Documents\\GitHub\\challenge-01-vision-final\\takimlar\\dup4-t3-gemstone\\gelistirme\\v20\\referans\\referans_03.jpg",
+  "referans_fark_bos": 15.0,
+  "referans_fark_notu": "15 sentetik calisma noktasidir. Fiziksel esik degildir. Poz eslesmeden uygulanmaz.",
+  "egitimde_kullanilmaz": true,
+  "yuvalar": {
+    "washer": {
+      "manuel": [
+        313,
+        305,
+        49,
+        49
+      ],
+      "merkez": [
+        336.87,
+        329.72
+      ],
+      "yaricap": 24.33,
+      "komsu_merkez": [
+        358.33,
+        342.08
+      ]
+    },
+    "circlip": {
+      "manuel": [
+        339,
+        323,
+        38,
+        38
+      ],
+      "merkez": [
+        358.33,
+        342.08
+      ],
+      "yaricap": 18.84,
+      "komsu_merkez": [
+        336.87,
+        329.72
+      ]
+    }
+  }
+}

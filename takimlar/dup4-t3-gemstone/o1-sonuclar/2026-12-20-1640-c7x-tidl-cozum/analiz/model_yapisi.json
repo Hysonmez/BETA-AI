@@ -1,0 +1,207 @@
+{
+  "model": "v19_best_sekilli.onnx",
+  "model_sha256": "54d2a68d41eed7af8080242ef7d8dda8c04c4f3430c2e8033bad72ff6a6da084",
+  "opset": [
+    13,
+    1,
+    5,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "dugum_sayisi": 320,
+  "op_sayilari": {
+    "Add": 16,
+    "Concat": 23,
+    "Conv": 88,
+    "Div": 1,
+    "MatMul": 2,
+    "MaxPool": 3,
+    "Mul": 79,
+    "Reshape": 8,
+    "Resize": 2,
+    "Sigmoid": 78,
+    "Slice": 2,
+    "Softmax": 2,
+    "Split": 11,
+    "Sub": 2,
+    "Transpose": 3
+  },
+  "dikkat_blogu": [
+    "model.10",
+    "model.23"
+  ],
+  "artifacts": {
+    "artifacts_v19_8bit_bas16": {
+      "alt_graflar": [
+        {
+          "alt_graf": 0,
+          "dugum": 112,
+          "op_sayilari": {
+            "Add": 6,
+            "Concat": 6,
+            "Conv": 32,
+            "Mul": 32,
+            "Sigmoid": 32,
+            "Split": 4
+          },
+          "matmul_softmax": []
+        },
+        {
+          "alt_graf": 1,
+          "dugum": 181,
+          "op_sayilari": {
+            "Add": 8,
+            "Concat": 11,
+            "Conv": 55,
+            "MatMul": 2,
+            "Mul": 46,
+            "Reshape": 3,
+            "Resize": 2,
+            "Sigmoid": 45,
+            "Softmax": 1,
+            "Split": 6,
+            "Transpose": 2
+          },
+          "matmul_softmax": [
+            "/model.10/m/m.0/attn/MatMul",
+            "/model.10/m/m.0/attn/Softmax",
+            "/model.10/m/m.0/attn/MatMul_1"
+          ]
+        }
+      ],
+      "cpu_dugum": 27,
+      "cpu_op_sayilari": {
+        "Add": 2,
+        "Concat": 6,
+        "Conv": 1,
+        "Div": 1,
+        "MaxPool": 3,
+        "Mul": 1,
+        "Reshape": 5,
+        "Sigmoid": 1,
+        "Slice": 2,
+        "Softmax": 1,
+        "Split": 1,
+        "Sub": 2,
+        "Transpose": 1
+      },
+      "cpu_dugum_adlari": [
+        "/model.9/m/MaxPool",
+        "/model.9/m_1/MaxPool",
+        "/model.9/m_2/MaxPool",
+        "/model.23/Concat_2",
+        "/model.23/Reshape_2",
+        "/model.23/Concat_1",
+        "/model.23/Reshape_1",
+        "/model.23/Concat",
+        "/model.23/Reshape",
+        "/model.23/Concat_3",
+        "/model.23/Split",
+        "/model.23/Sigmoid",
+        "/model.23/dfl/Reshape",
+        "/model.23/dfl/Transpose",
+        "/model.23/dfl/Softmax",
+        "/model.23/dfl/conv/Conv",
+        "/model.23/dfl/Reshape_1",
+        "/model.23/Slice_1",
+        "/model.23/Add_1",
+        "/model.23/Slice",
+        "/model.23/Sub",
+        "/model.23/Sub_1",
+        "/model.23/Add_2",
+        "/model.23/Div_1",
+        "/model.23/Concat_4",
+        "/model.23/Mul_2",
+        "/model.23/Concat_5"
+      ]
+    },
+    "artifacts_v19_8bit_t110000": {
+      "alt_graflar": [
+        {
+          "alt_graf": 0,
+          "dugum": 112,
+          "op_sayilari": {
+            "Add": 6,
+            "Concat": 6,
+            "Conv": 32,
+            "Mul": 32,
+            "Sigmoid": 32,
+            "Split": 4
+          },
+          "matmul_softmax": []
+        },
+        {
+          "alt_graf": 1,
+          "dugum": 181,
+          "op_sayilari": {
+            "Add": 8,
+            "Concat": 11,
+            "Conv": 55,
+            "MatMul": 2,
+            "Mul": 46,
+            "Reshape": 3,
+            "Resize": 2,
+            "Sigmoid": 45,
+            "Softmax": 1,
+            "Split": 6,
+            "Transpose": 2
+          },
+          "matmul_softmax": [
+            "/model.10/m/m.0/attn/MatMul",
+            "/model.10/m/m.0/attn/Softmax",
+            "/model.10/m/m.0/attn/MatMul_1"
+          ]
+        }
+      ],
+      "cpu_dugum": 27,
+      "cpu_op_sayilari": {
+        "Add": 2,
+        "Concat": 6,
+        "Conv": 1,
+        "Div": 1,
+        "MaxPool": 3,
+        "Mul": 1,
+        "Reshape": 5,
+        "Sigmoid": 1,
+        "Slice": 2,
+        "Softmax": 1,
+        "Split": 1,
+        "Sub": 2,
+        "Transpose": 1
+      },
+      "cpu_dugum_adlari": [
+        "/model.9/m/MaxPool",
+        "/model.9/m_1/MaxPool",
+        "/model.9/m_2/MaxPool",
+        "/model.23/Concat_2",
+        "/model.23/Reshape_2",
+        "/model.23/Concat_1",
+        "/model.23/Reshape_1",
+        "/model.23/Concat",
+        "/model.23/Reshape",
+        "/model.23/Concat_3",
+        "/model.23/Split",
+        "/model.23/Sigmoid",
+        "/model.23/dfl/Reshape",
+        "/model.23/dfl/Transpose",
+        "/model.23/dfl/Softmax",
+        "/model.23/dfl/conv/Conv",
+        "/model.23/dfl/Reshape_1",
+        "/model.23/Slice_1",
+        "/model.23/Add_1",
+        "/model.23/Slice",
+        "/model.23/Sub",
+        "/model.23/Sub_1",
+        "/model.23/Add_2",
+        "/model.23/Div_1",
+        "/model.23/Concat_4",
+        "/model.23/Mul_2",
+        "/model.23/Concat_5"
+      ]
+    }
+  }
+}

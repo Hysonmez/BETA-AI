@@ -1,0 +1,90 @@
+{
+  "mod": "tidl",
+  "model": "/tmp/kt/t11/o1-tidl-cozum/model/v19_best_sekilli.onnx",
+  "model_sha256": "54d2a68d41eed7af8080242ef7d8dda8c04c4f3430c2e8033bad72ff6a6da084",
+  "kart": {
+    "sistem": "Linux",
+    "makine": "x86_64",
+    "python": "3.10.12",
+    "linux": true,
+    "aarch64": false,
+    "edgeai_env": false,
+    "o1_uzerinde": false,
+    "uid": 0
+  },
+  "ort_surum": "1.15.0",
+  "mevcut_saglayicilar": [
+    "TIDLExecutionProvider",
+    "TIDLCompilationProvider",
+    "CPUExecutionProvider"
+  ],
+  "meminfo_once": {
+    "MemTotal_kB": 16219852,
+    "MemAvailable_kB": 14853548
+  },
+  "esik": 0.5,
+  "iou": 0.5,
+  "tidl_secenek": {
+    "artifacts_folder": "/tmp/kt/t11/o1-tidl-cozum/aday_a",
+    "debug_level": 1,
+    "tidl_tools_path": "/is/tools_11_00_00_00/tidl_tools",
+    "core_number": 2
+  },
+  "oturum_s": 0.12346614199998385,
+  "oturum_saglayicilar": [
+    "TIDLExecutionProvider",
+    "CPUExecutionProvider"
+  ],
+  "meminfo_oturum": {
+    "MemTotal_kB": 16219852,
+    "MemAvailable_kB": 14789612
+  },
+  "vm_oturum": {
+    "VmHWM": 146821120,
+    "VmRSS": 143736832
+  },
+  "ilk_cagri_ms": 1319.007585999998,
+  "setler": {
+    "test-seti": {
+      "dogru": 4,
+      "fazla": 0,
+      "kacan": 0,
+      "ornek": 1,
+      "kutu_f1": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "model_ort_ms": 1301.8076119999478,
+      "model_p50_ms": 1301.8076119999478,
+      "model_p95_ms": 1301.8076119999478,
+      "uctan_ort_ms": 1309.0986869999597,
+      "uctan_p95_ms": 1309.0986869999597,
+      "fps_model": 0.7681626615039643,
+      "fps_uctan": 0.7638843503018736
+    }
+  },
+  "uctan_olcumu": "prep+model+son_isleme_toplami",
+  "vm_son": {
+    "VmHWM": 157102080,
+    "VmRSS": 157102080
+  },
+  "meminfo_son": {
+    "MemTotal_kB": 16219852,
+    "MemAvailable_kB": 14805684
+  },
+  "profil": "ort_profil_2026-12-20_14-56-04.json",
+  "profil_dugum_saglayici": {
+    "yok": 280,
+    "TIDLExecutionProvider": 8,
+    "CPUExecutionProvider": 132
+  },
+  "tidl_dogrulama": {
+    "beklenen_alt_graf": 2,
+    "gorulen_alt_graf": 2,
+    "calistirma": 4,
+    "alt_graf_cagri": {
+      "TIDLExecutionProvider_TIDL_0_0_kernel_time": 4,
+      "TIDLExecutionProvider_TIDL_1_1_kernel_time": 4
+    }
+  },
+  "tidl_aktif": true
+}

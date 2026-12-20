@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>İnceleme kuyruğu</title>
+  <style>
+    body { margin: 0; font-family: "Segoe UI", sans-serif; background: #efece6; color: #1b1a17; }
+    main { padding: 1.2rem 1.5rem 2rem; }
+    .satir { display: flex; flex-wrap: wrap; gap: 0.8rem; margin: 0.5rem 0; align-items: end; }
+    label { display: flex; flex-direction: column; gap: 0.2rem; }
+    select, textarea, button, input { font: inherit; padding: 0.3rem 0.45rem; }
+    .kareler { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+    .cerceve { overflow: auto; max-width: min(420px, 100%); max-height: 420px; background: #111; }
+    .parca-kutu { min-width: 180px; }
+    .parca-kutu .cerceve { max-width: min(240px, 100%); max-height: 240px; }
+    img { display: block; background: #111; transform-origin: top left; }
+    .gizli { display: none; }
+    fieldset label { flex-direction: row; align-items: center; gap: 0.35rem; margin-right: 0.8rem; }
+    #onceki-etiket { white-space: pre-wrap; background: #fff; padding: 0.6rem 0.8rem; max-width: 52rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>İnceleme kuyruğu</h1>
+    <p>319 karelik kuyruk durur. Öncelikli liste ayrıdır ve resmî bağımsız test değildir. Model tahmini varsayılan olarak gizlidir. Önceki insan etiketleri korunur. Yeni etiket otomatik onaylanmaz. expected.json yalnız tüm kuyruk insan kaydı tamamlanınca yazılır.</p>
+    <p id="sayac">Kare bekleniyor.</p>
+    <div class="satir">
+      <label>Liste
+        <select id="liste">
+          <option value="oncelik">Öncelikli inceleme</option>
+          <option value="tam">Tüm kuyruk (319 kare)</option>
+        </select>
+      </label>
+      <button type="button" id="onceki">Önceki</button>
+      <button type="button" id="sonraki">Sonraki</button>
+      <button type="button" id="kaydet">Kaydet</button>
+      <button type="button" id="tamamla">Tüm kuyruk için expected.json yaz</button>
+      <label>Yakınlaştırma
+        <input id="yakin" type="range" min="1" max="4" step="0.25" value="1">
+      </label>
+      <label><input type="checkbox" id="model-goster"> Model tahminini göster</label>
+    </div>
+    <div class="kareler">
+      <div>
+        <p>Önceki kare</p>
+        <div class="cerceve"><img id="onceki-kare" alt="Önceki kare"></div>
+      </div>
+      <div>
+        <p>Bu kare</p>
+        <div class="cerceve"><img id="goruntu" alt="İnceleme karesi"></div>
+      </div>
+      <div>
+        <p>Sonraki kare</p>
+        <div class="cerceve"><img id="sonraki-kare" alt="Sonraki kare"></div>
+      </div>
+    </div>
+    <h2>Parça referansları</h2>
+    <p id="referans-not">Pul, segman ve rulman ayrı gösterilir. Karar girdisi değildir.</p>
+    <div class="kareler">
+      <div class="parca-kutu">
+        <p>Pul referansı</p>
+        <div class="cerceve"><img id="ref-pul" alt="Pul referansı"></div>
+      </div>
+      <div class="parca-kutu">
+        <p>Segman referansı</p>
+        <div class="cerceve"><img id="ref-segman" alt="Segman referansı"></div>
+      </div>
+      <div class="parca-kutu">
+        <p>Rulman referansı</p>
+        <div class="cerceve"><img id="ref-rulman" alt="Rulman referansı"></div>
+      </div>
+    </div>
+    <h2>Önceki insan etiketi</h2>
+    <pre id="onceki-etiket">Bu kare için önceki insan etiketi yok.</pre>
+    <div class="satir" id="parcalar"></div>
+    <div class="satir">
+      <label>Kapak durumu
+        <select id="kapak_durumu">
+          <option value="">Seçin</option>
+          <option value="acik">Açık</option>
+          <option value="kapali">Kapalı</option>
+          <option value="belirsiz">Belirsiz</option>
+        </select>
+      </label>
+      <label>Montaj sırası kanıtı
+        <select id="sira_kaniti">
+          <option value="">Seçin</option>
+          <option value="var">Var</option>
+          <option value="yok">Yok</option>
+          <option value="belirsiz">Belirsiz</option>
+        </select>
+      </label>
+    </div>
+    <fieldset>
+      <legend>Beklenen hata kodları</legend>
+      <label><input type="checkbox" name="kod" value="E01"> E01</label>
+      <label><input type="checkbox" name="kod" value="E02"> E02</label>
+      <label><input type="checkbox" name="kod" value="E03"> E03</label>
+      <label><input type="checkbox" name="kod" value="E04"> E04</label>
+    </fieldset>
+    <label>Açıklama
+      <textarea id="aciklama" rows="3" cols="60"></textarea>
+    </label>
+    <p id="durum"></p>
+    <pre id="model" class="gizli"></pre>
+  </main>
+  <script src="inceleme.js"></script>
+</body>
+</html>

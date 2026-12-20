@@ -1,0 +1,8 @@
+=== kimlik 2026-12-20T14:52:32+00:00 aday=aday_a cekirdek=2 boot_id=fc2e5607-ff79-4818-9083-6a93095e8fb9
+1fb9a43cc041
+6.18.33.2-microsoft-standard-WSL2
+root
+=== butunluk
+paket OK
+=== ayni acilista onceki kosu
+KARAR: AYNI_ACILIS_ENGELI: 20261220-145145-aday_b-c2 G2_BASARISIZ: V19 aday_b cikis=1 basla=0 bitti=0; son tamamlanan alt graf g2_tek.log icinde; yeniden baslatma olmadan C7x'e is gonderilmez

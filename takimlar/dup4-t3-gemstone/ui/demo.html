@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AssemblyVision · Pul demonstrasyonu</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body>
+  <div class="sayfa">
+    <header class="ust">
+      <div class="kimlik">
+        <p class="marka">DUP4 · T3 Gemstone</p>
+        <h1>AssemblyVision</h1>
+        <p class="alt-baslik">Sentetik pul demonstrasyonu. V20 CPU. Temsilî test reçetesi.</p>
+        <p id="demo-kimlik" class="alt-baslik">Model ve donanım okunuyor.</p>
+      </div>
+      <div class="ust-durum">
+        <a class="demo-link" href="/ui/index.html">Operatör</a>
+      </div>
+    </header>
+    <div class="demo-icerik">
+      <p id="demo-uyari" class="demo-uyari">Sentetik demonstrasyon yükleniyor. Sabit sonuç gösterilmez.</p>
+      <section class="demo-panel" id="demo-oturum-ozet">
+        <h2>Oturum özeti</h2>
+        <p id="demo-model" class="demo-meta">Aktif model: okunuyor.</p>
+        <p id="demo-donanim" class="demo-meta">O1 donanım bilgisi: okunuyor.</p>
+        <p id="demo-fps" class="demo-meta">FPS: senaryo açılınca yazılır.</p>
+        <p id="demo-p95" class="demo-meta">P95: senaryo açılınca yazılır.</p>
+        <p id="demo-ram" class="demo-meta">RAM: senaryo açılınca yazılır.</p>
+        <p id="demo-cpu" class="demo-meta">CPU: senaryo açılınca yazılır.</p>
+        <p id="demo-hata" class="demo-meta">Montaj hatası: senaryo açılınca yazılır.</p>
+        <p id="demo-duzeltme" class="demo-meta">Düzeltme planı: senaryo açılınca yazılır.</p>
+        <p id="demo-verify" class="demo-meta">Verify sonucu: senaryo açılınca yazılır.</p>
+      </section>
+      <section>
+        <h2>Senaryolar</h2>
+        <div id="demo-senaryo" class="demo-satir"></div>
+      </section>
+      <section>
+        <h2>Montaj görüntüsü</h2>
+        <div id="demo-secim" class="demo-satir"></div>
+        <div class="demo-sahne">
+          <img id="demo-goruntu" alt="Montaj görüntüsü">
+          <div id="demo-kutular"></div>
+        </div>
+      </section>
+      <section class="demo-kartlar">
+        <article class="demo-panel">
+          <h2>YOLO ve güven</h2>
+          <div id="demo-yolo"></div>
+        </article>
+        <article class="demo-panel">
+          <h2>ROI kontrolü</h2>
+          <div id="demo-roi"></div>
+        </article>
+        <article class="demo-panel">
+          <h2>Karar</h2>
+          <p id="demo-talep" class="demo-meta">Gözlem talebi: yok</p>
+          <div id="demo-karar"></div>
+        </article>
+        <article class="demo-panel">
+          <h2>MCRA ve yeniden kontrol</h2>
+          <div id="demo-plan"></div>
+        </article>
+      </section>
+      <section>
+        <h2>Montaj geçmişi</h2>
+        <div id="demo-gecmis"></div>
+      </section>
+    </div>
+  </div>
+  <script src="demo.js"></script>
+</body>
+</html>

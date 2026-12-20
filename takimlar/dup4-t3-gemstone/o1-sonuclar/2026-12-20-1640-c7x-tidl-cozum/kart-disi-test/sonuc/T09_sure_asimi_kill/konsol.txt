@@ -1,0 +1,25 @@
+=== kimlik 2026-12-20T14:52:37+00:00 aday=aday_a cekirdek=2 boot_id=fc2e5607-ff79-4818-9083-6a93095e8fb9
+1fb9a43cc041
+6.18.33.2-microsoft-standard-WSL2
+root
+=== butunluk
+paket OK
+=== ayni acilista onceki kosu
+engel yok
+=== G0 pasif saglik
+uptime_s=575.53
+boot_id=fc2e5607-ff79-4818-9083-6a93095e8fb9
+rproc remoteproc0 7e000000.dsp fw0 running
+rproc remoteproc1 7e200000.dsp fw1 running
+rproc remoteproc2 78400000.r5f fw2 running
+mailbox_hata=0
+rpmsg_timeout=0
+rproc_stop_hata=0
+d_durumu=0
+=== G1 zoo saglik C7x core_number=2
+SURE_ASIMI 120s pid=1661 durum=Ss   poll_schedule_timeout.constprop.0
+/tmp/kt/t09/o1-tidl-cozum/calistir.sh: line 47:  1661 Killed                  setsid "$@" > "$log" 2>&1 < /dev/null
+[adim 0.0s] takili sahte surec, TERM yok sayilir
+g1_zoo cikis=137 subgraphRtInvoke basla=0 bitti=0
+KARAR: G1_BASARISIZ: resmi model bu cekirdekte saglikli degil veya TIDL'de kosmadi
+C7x'e yeni is gonderilmedi. Bu acilista tekrar kosu engellenir; kurtarma organizator onayli yeniden baslatmayla yapilir.

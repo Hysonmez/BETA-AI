@@ -1,0 +1,13 @@
+{
+  "session_id": "demo",
+  "size": [320, 320],
+  "min_conf": 0.5,
+  "calibration": null,
+  "slots": {
+    "S1": { "name": "shaft", "roi": [0, 0, 320, 320] },
+    "B1": { "name": "bearing", "roi": [0, 0, 320, 320] },
+    "W1": { "name": "washer", "roi": [0, 0, 320, 320] },
+    "C1": { "name": "circlip", "roi": [0, 0, 320, 320] },
+    "K1": { "name": "cover", "roi": [0, 0, 320, 320] }
+  }
+}

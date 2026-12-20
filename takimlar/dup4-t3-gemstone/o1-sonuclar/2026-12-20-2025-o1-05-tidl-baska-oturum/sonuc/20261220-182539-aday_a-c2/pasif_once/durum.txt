@@ -1,0 +1,35 @@
+tarih=2026-12-20T18:25:42+03:00
+host=o1-05
+kernel=6.12.24-ti
+uptime_s=5427.44
+boot_id=b671bd6b-e9d6-4d54-ab1a-14d1875fa422
+rproc remoteproc0 7e000000.dsp j722s-c71_0-fw running
+rproc remoteproc1 7e200000.dsp j722s-c71_1-fw running
+rproc remoteproc2 79000000.r5f j722s-mcu-r5f0_0-fw offline
+rproc remoteproc3 78400000.r5f j722s-main-r5f0_0-fw running
+mailbox_hata=0
+rpmsg_timeout=0
+rproc_stop_hata=0
+d_durumu=0
+d_ornek_1= d_ornek_2=
+--- D durumundaki surecler
+    PID STAT ELAPSED WCHAN                            COMMAND
+--- paketler
+arm-tidl-j722s	11.0.0-2~ubuntu22.04
+t3-edgeai-firmware	11.0.1
+t3-gem-o1-edgeai	11.0-3~ubuntu22.04
+t3-onnxruntime	1.15.0-3~ubuntu22.04
+--- firmware sha256
+2472e5a3aec826829fc007e714736cd95f3dce033892f7d82863d6874b5ba694  /usr/lib/firmware/vision_apps_eaik/vx_app_rtos_linux_c7x_1.out
+c49c85e21d00e163c1db39de656cd4fa19f6767f225c0a470674448a69ba16f2  /usr/lib/firmware/vision_apps_eaik/vx_app_rtos_linux_c7x_2.out
+2bf60fb72d24e3c458f185d61b754446275203cbc710417a429c0a8cd9fcb9f7  /usr/lib/firmware/vision_apps_eaik/vx_app_rtos_linux_mcu2_0.out
+--- tidl kutuphaneleri
+4bcd65df603c43b27b95d092f60e96ddbb91a2933a944ed251d53833dd16b195  /lib/libonnxruntime.so.1.15.0
+0401772336a938cec7635033383393ff8fa7f2bd760fb1e409dd50342f75f631  /lib/libtidl_onnxrt_EP.so.1.0
+67bb1b6aaec2d30dbfb2ee24487f43532d0be8290f752dba4f1aa725a1b4191d  /lib/libtidl_tfl_delegate.so.1.0
+452da9e16dd3ed92a209b7bfed5fa8693bd7f0396b884a2e74031de5c53b7fd7  /lib/libvx_tidl_rt.so.1.0
+--- bellek
+MemTotal:        2577680 kB
+MemAvailable:    2081268 kB
+CmaTotal:         917504 kB
+CmaFree:             988 kB

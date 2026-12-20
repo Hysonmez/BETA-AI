@@ -1,0 +1,337 @@
+{
+  "bas16": {
+    "model_sha256": "54d2a68d41eed7af8080242ef7d8dda8c04c4f3430c2e8033bad72ff6a6da084",
+    "derleme": {
+      "TIDL Tools Version": "11_00_06_00",
+      "C7x Firmware Version": "11_00_00_00",
+      "Runtime Version": "1.15.0",
+      "Model Opset Version": "13",
+      "ek_secenekler": {
+        "deny_list:layer_name": "/model.23/Concat,/model.23/Concat_1,/model.23/Concat_2,/model.23/Reshape,/model.23/Reshape_1,/model.23/Reshape_2,/model.23/Concat_3,/model.23/Split,/model.23/dfl/Reshape,/model.23/dfl/Transpose,/model.23/dfl/Softmax,/model.23/dfl/conv/Conv,/model.23/dfl/Reshape_1,/model.23/Shape,/model.23/Gather,/model.23/Add,/model.23/Div,/model.23/Mul,/model.23/Slice,/model.23/Mul_1,/model.23/Slice_1,/model.23/Sub,/model.23/Add_1,/model.23/Add_2,/model.23/Div_1,/model.23/Sub_1,/model.23/Concat_4,/model.23/Mul_2,/model.23/Sigmoid,/model.23/Concat_5",
+        "advanced_options:output_feature_16bit_names_list": "/model.23/cv2.0/cv2.0.2/Conv_output_0,/model.23/cv3.0/cv3.0.2/Conv_output_0,/model.23/cv2.1/cv2.1.2/Conv_output_0,/model.23/cv3.1/cv3.1.2/Conv_output_0,/model.23/cv2.2/cv2.2.2/Conv_output_0,/model.23/cv3.2/cv3.2.2/Conv_output_0"
+      }
+    },
+    "alt_graflar": [
+      {
+        "onnx_dugum": 112,
+        "onnx_dugum_ilk_son": [
+          0,
+          111
+        ],
+        "tidl_katman": 120,
+        "katman_turleri": {
+          "TIDL_BatchNormLayer": 32,
+          "TIDL_ConcatLayer": 6,
+          "TIDL_ConvolutionLayer": 32,
+          "TIDL_DataLayer": 4,
+          "TIDL_EltWiseLayer": 38,
+          "TIDL_SliceLayer": 8
+        },
+        "girisler": [
+          "images"
+        ],
+        "cikislar": [
+          "/model.4/cv2/act/Mul_output_0",
+          "/model.6/cv2/act/Mul_output_0",
+          "/model.9/cv1/act/Mul_output_0"
+        ],
+        "dikkat_katmani": 0,
+        "katman_imzasi": "6e2d778a9335728cd7048d13fd7d9c4593009eb9d8c8300c1adb12003b051a55",
+        "onnx_dugum_imzasi": "fb91ac67639b9c19f5254ea1a42e269d55252f3188ce3186356dc9061645739c",
+        "net_sha256": "40a904393c04cd10f2998c6083e5dbe8aef5fb78400babb68d66a159a3ab0bf3",
+        "net_bayt": 2699408,
+        "io_sha256": "eb5c860b857c924518fe23300b3bc3fe9f9a56fd5ae95324ec09ab8e2a39e818",
+        "io_bayt": 189208
+      },
+      {
+        "onnx_dugum": 181,
+        "onnx_dugum_ilk_son": [
+          115,
+          299
+        ],
+        "tidl_katman": 200,
+        "katman_turleri": {
+          "TIDL_BatchNormLayer": 46,
+          "TIDL_ConcatLayer": 11,
+          "TIDL_ConvolutionLayer": 55,
+          "TIDL_DataLayer": 12,
+          "TIDL_EltWiseLayer": 53,
+          "TIDL_InnerProductLayer": 2,
+          "TIDL_ReshapeLayer": 3,
+          "TIDL_ResizeLayer": 2,
+          "TIDL_SliceLayer": 13,
+          "TIDL_SoftMaxLayer": 1,
+          "TIDL_TransposeLayer": 2
+        },
+        "girisler": [
+          "/model.9/cv1/act/Mul_output_0",
+          "/model.9/m/MaxPool_output_0",
+          "/model.9/m_1/MaxPool_output_0",
+          "/model.9/m_2/MaxPool_output_0",
+          "/model.6/cv2/act/Mul_output_0",
+          "/model.4/cv2/act/Mul_output_0"
+        ],
+        "cikislar": [
+          "/model.23/cv2.0/cv2.0.2/Conv_output_0",
+          "/model.23/cv3.0/cv3.0.2/Conv_output_0",
+          "/model.23/cv2.1/cv2.1.2/Conv_output_0",
+          "/model.23/cv3.1/cv3.1.2/Conv_output_0",
+          "/model.23/cv2.2/cv2.2.2/Conv_output_0",
+          "/model.23/cv3.2/cv3.2.2/Conv_output_0"
+        ],
+        "dikkat_katmani": 16,
+        "katman_imzasi": "69780bbae84ccfdc74849668fc4b8b5e9f08d59beb787e125c0b0f5cb06dd27c",
+        "onnx_dugum_imzasi": "5908183ed4b3c8eead7a2af9b0181fd26322e78eae4cf4d013e6fc3a5d35d2f4",
+        "net_sha256": "3364c6e6d4447df5614ab5809b620711383a664d95503dc982740f78d4b29e2c",
+        "net_bayt": 3610500,
+        "io_sha256": "cae5df82220b6866b1a0bf3e57799488e143b557dbb62f2a158cbecb336d29a7",
+        "io_bayt": 189208
+      }
+    ]
+  },
+  "aday_a": {
+    "model_sha256": "54d2a68d41eed7af8080242ef7d8dda8c04c4f3430c2e8033bad72ff6a6da084",
+    "derleme": {
+      "TIDL Tools Version": "11_00_00_00",
+      "C7x Firmware Version": "11_00_00_00",
+      "Runtime Version": "1.15.0",
+      "Model Opset Version": "13",
+      "ek_secenekler": {
+        "deny_list:layer_name": "/model.23/Concat,/model.23/Concat_1,/model.23/Concat_2,/model.23/Reshape,/model.23/Reshape_1,/model.23/Reshape_2,/model.23/Concat_3,/model.23/Split,/model.23/dfl/Reshape,/model.23/dfl/Transpose,/model.23/dfl/Softmax,/model.23/dfl/conv/Conv,/model.23/dfl/Reshape_1,/model.23/Shape,/model.23/Gather,/model.23/Add,/model.23/Div,/model.23/Mul,/model.23/Slice,/model.23/Mul_1,/model.23/Slice_1,/model.23/Sub,/model.23/Add_1,/model.23/Add_2,/model.23/Div_1,/model.23/Sub_1,/model.23/Concat_4,/model.23/Mul_2,/model.23/Sigmoid,/model.23/Concat_5"
+      }
+    },
+    "alt_graflar": [
+      {
+        "onnx_dugum": 112,
+        "onnx_dugum_ilk_son": [
+          0,
+          111
+        ],
+        "tidl_katman": 120,
+        "katman_turleri": {
+          "TIDL_BatchNormLayer": 32,
+          "TIDL_ConcatLayer": 6,
+          "TIDL_ConvolutionLayer": 32,
+          "TIDL_DataLayer": 4,
+          "TIDL_EltWiseLayer": 38,
+          "TIDL_SliceLayer": 8
+        },
+        "girisler": [
+          "images"
+        ],
+        "cikislar": [
+          "/model.4/cv2/act/Mul_output_0",
+          "/model.6/cv2/act/Mul_output_0",
+          "/model.9/cv1/act/Mul_output_0"
+        ],
+        "dikkat_katmani": 0,
+        "katman_imzasi": "6e2d778a9335728cd7048d13fd7d9c4593009eb9d8c8300c1adb12003b051a55",
+        "onnx_dugum_imzasi": "fb91ac67639b9c19f5254ea1a42e269d55252f3188ce3186356dc9061645739c",
+        "net_sha256": "37639b55af3aab354e06219f1da38bc58f34431ed60ac599304815c54cd5086c",
+        "net_bayt": 2685584,
+        "io_sha256": "eb5c860b857c924518fe23300b3bc3fe9f9a56fd5ae95324ec09ab8e2a39e818",
+        "io_bayt": 189208
+      },
+      {
+        "onnx_dugum": 181,
+        "onnx_dugum_ilk_son": [
+          115,
+          299
+        ],
+        "tidl_katman": 200,
+        "katman_turleri": {
+          "TIDL_BatchNormLayer": 46,
+          "TIDL_ConcatLayer": 11,
+          "TIDL_ConvolutionLayer": 55,
+          "TIDL_DataLayer": 12,
+          "TIDL_EltWiseLayer": 53,
+          "TIDL_InnerProductLayer": 2,
+          "TIDL_ReshapeLayer": 3,
+          "TIDL_ResizeLayer": 2,
+          "TIDL_SliceLayer": 13,
+          "TIDL_SoftMaxLayer": 1,
+          "TIDL_TransposeLayer": 2
+        },
+        "girisler": [
+          "/model.9/cv1/act/Mul_output_0",
+          "/model.9/m/MaxPool_output_0",
+          "/model.9/m_1/MaxPool_output_0",
+          "/model.9/m_2/MaxPool_output_0",
+          "/model.6/cv2/act/Mul_output_0",
+          "/model.4/cv2/act/Mul_output_0"
+        ],
+        "cikislar": [
+          "/model.23/cv2.0/cv2.0.2/Conv_output_0",
+          "/model.23/cv3.0/cv3.0.2/Conv_output_0",
+          "/model.23/cv2.1/cv2.1.2/Conv_output_0",
+          "/model.23/cv3.1/cv3.1.2/Conv_output_0",
+          "/model.23/cv2.2/cv2.2.2/Conv_output_0",
+          "/model.23/cv3.2/cv3.2.2/Conv_output_0"
+        ],
+        "dikkat_katmani": 16,
+        "katman_imzasi": "34f08d0726701f5f1ad7fa44ab67268e465b93de48078ac0eef947fad6ec8828",
+        "onnx_dugum_imzasi": "5908183ed4b3c8eead7a2af9b0181fd26322e78eae4cf4d013e6fc3a5d35d2f4",
+        "net_sha256": "f31c5830fe14048dbadacaf4816db6bbddd0f212e80552b1b28951f56197f8c1",
+        "net_bayt": 3579776,
+        "io_sha256": "2ec855f2cff3b3347b84c772bd7ad66ed1f85b0169a82d0a9468fa2e95831dab",
+        "io_bayt": 189208
+      }
+    ]
+  },
+  "aday_b": {
+    "model_sha256": "54d2a68d41eed7af8080242ef7d8dda8c04c4f3430c2e8033bad72ff6a6da084",
+    "derleme": {
+      "TIDL Tools Version": "11_00_00_00",
+      "C7x Firmware Version": "11_00_00_00",
+      "Runtime Version": "1.15.0",
+      "Model Opset Version": "13",
+      "ek_secenekler": {
+        "deny_list:layer_name": "/model.23/Concat,/model.23/Concat_1,/model.23/Concat_2,/model.23/Reshape,/model.23/Reshape_1,/model.23/Reshape_2,/model.23/Concat_3,/model.23/Split,/model.23/dfl/Reshape,/model.23/dfl/Transpose,/model.23/dfl/Softmax,/model.23/dfl/conv/Conv,/model.23/dfl/Reshape_1,/model.23/Shape,/model.23/Gather,/model.23/Add,/model.23/Div,/model.23/Mul,/model.23/Slice,/model.23/Mul_1,/model.23/Slice_1,/model.23/Sub,/model.23/Add_1,/model.23/Add_2,/model.23/Div_1,/model.23/Sub_1,/model.23/Concat_4,/model.23/Mul_2,/model.23/Sigmoid,/model.23/Concat_5,/model.10/m/m.0/attn/Reshape,/model.10/m/m.0/attn/Split,/model.10/m/m.0/attn/Reshape_2,/model.10/m/m.0/attn/pe/conv/Conv,/model.10/m/m.0/attn/Transpose,/model.10/m/m.0/attn/MatMul,/model.10/m/m.0/attn/Mul,/model.10/m/m.0/attn/Softmax,/model.10/m/m.0/attn/Transpose_1,/model.10/m/m.0/attn/MatMul_1,/model.10/m/m.0/attn/Reshape_1,/model.10/m/m.0/attn/Add"
+      }
+    },
+    "alt_graflar": [
+      {
+        "onnx_dugum": 112,
+        "onnx_dugum_ilk_son": [
+          0,
+          111
+        ],
+        "tidl_katman": 120,
+        "katman_turleri": {
+          "TIDL_BatchNormLayer": 32,
+          "TIDL_ConcatLayer": 6,
+          "TIDL_ConvolutionLayer": 32,
+          "TIDL_DataLayer": 4,
+          "TIDL_EltWiseLayer": 38,
+          "TIDL_SliceLayer": 8
+        },
+        "girisler": [
+          "images"
+        ],
+        "cikislar": [
+          "/model.4/cv2/act/Mul_output_0",
+          "/model.6/cv2/act/Mul_output_0",
+          "/model.9/cv1/act/Mul_output_0"
+        ],
+        "dikkat_katmani": 0,
+        "katman_imzasi": "6e2d778a9335728cd7048d13fd7d9c4593009eb9d8c8300c1adb12003b051a55",
+        "onnx_dugum_imzasi": "fb91ac67639b9c19f5254ea1a42e269d55252f3188ce3186356dc9061645739c",
+        "net_sha256": "955722d20c9c72616dec922b892cc75abaa081c821618090aa3df4b41a3cf70d",
+        "net_bayt": 2685584,
+        "io_sha256": "eb5c860b857c924518fe23300b3bc3fe9f9a56fd5ae95324ec09ab8e2a39e818",
+        "io_bayt": 189208
+      },
+      {
+        "onnx_dugum": 9,
+        "onnx_dugum_ilk_son": [
+          115,
+          123
+        ],
+        "tidl_katman": 17,
+        "katman_turleri": {
+          "TIDL_BatchNormLayer": 2,
+          "TIDL_ConcatLayer": 1,
+          "TIDL_ConvolutionLayer": 3,
+          "TIDL_DataLayer": 7,
+          "TIDL_EltWiseLayer": 2,
+          "TIDL_SliceLayer": 2
+        },
+        "girisler": [
+          "/model.9/cv1/act/Mul_output_0",
+          "/model.9/m/MaxPool_output_0",
+          "/model.9/m_1/MaxPool_output_0",
+          "/model.9/m_2/MaxPool_output_0"
+        ],
+        "cikislar": [
+          "/model.10/Split_output_0",
+          "/model.10/Split_output_1",
+          "/model.10/m/m.0/attn/qkv/conv/Conv_output_0"
+        ],
+        "dikkat_katmani": 2,
+        "katman_imzasi": "230c9b5562defd609ef55fefaf65966e73052c6c8a5b1d7e442b5a82a3d4963c",
+        "onnx_dugum_imzasi": "ad244f3bf6156d36e769eefc516bda9908525a7e650ab01d2265991448af71fe",
+        "net_sha256": "686aa18eccb982dcdb0efbc65d6e51c022422abdab891da5cd1b34d0558d22ff",
+        "net_bayt": 1549756,
+        "io_sha256": "12a0c0b710813169880cee02a2b742db4ce2f79f44a8ecc1200cbe4242a8487d",
+        "io_bayt": 189208
+      },
+      {
+        "onnx_dugum": 160,
+        "onnx_dugum_ilk_son": [
+          136,
+          299
+        ],
+        "tidl_katman": 175,
+        "katman_turleri": {
+          "TIDL_BatchNormLayer": 43,
+          "TIDL_ConcatLayer": 10,
+          "TIDL_ConvolutionLayer": 51,
+          "TIDL_DataLayer": 11,
+          "TIDL_EltWiseLayer": 50,
+          "TIDL_ResizeLayer": 2,
+          "TIDL_SliceLayer": 8
+        },
+        "girisler": [
+          "/model.10/m/m.0/attn/Add_output_0",
+          "/model.10/Split_output_1",
+          "/model.10/Split_output_0",
+          "/model.6/cv2/act/Mul_output_0",
+          "/model.4/cv2/act/Mul_output_0"
+        ],
+        "cikislar": [
+          "/model.23/cv2.0/cv2.0.2/Conv_output_0",
+          "/model.23/cv3.0/cv3.0.2/Conv_output_0",
+          "/model.23/cv2.1/cv2.1.2/Conv_output_0",
+          "/model.23/cv3.1/cv3.1.2/Conv_output_0",
+          "/model.23/cv2.2/cv2.2.2/Conv_output_0",
+          "/model.23/cv3.2/cv3.2.2/Conv_output_0"
+        ],
+        "dikkat_katmani": 2,
+        "katman_imzasi": "997f7cc91483c02e3247e5f441ba33ed4cba37158256bcc61b054a68c60c4c3d",
+        "onnx_dugum_imzasi": "6cfc8bbf37ce31b44884e1e5903e0212ccb202885ad1138a5ccedb0b929a4129",
+        "net_sha256": "4b2e08cff1cb4bfb42662b025ad6922a36068bfca7c4971116bf5f353787e625",
+        "net_bayt": 3269324,
+        "io_sha256": "ab80eec5b74bf0548fc8d9a395ec8363fdfcce3e4bd7509a6897691a2e807cc2",
+        "io_bayt": 189208
+      }
+    ]
+  },
+  "kiyas": {
+    "bas16~aday_a subgraph_0": {
+      "ayni_onnx_dugumleri": true,
+      "ayni_tidl_katmanlari": true,
+      "ayni_io_bin": true,
+      "ayni_net_bin": false
+    },
+    "bas16~aday_a subgraph_1": {
+      "ayni_onnx_dugumleri": true,
+      "ayni_tidl_katmanlari": false,
+      "ayni_io_bin": false,
+      "ayni_net_bin": false
+    },
+    "bas16~aday_b subgraph_0": {
+      "ayni_onnx_dugumleri": true,
+      "ayni_tidl_katmanlari": true,
+      "ayni_io_bin": true,
+      "ayni_net_bin": false
+    },
+    "bas16~aday_b subgraph_1": {
+      "ayni_onnx_dugumleri": false,
+      "ayni_tidl_katmanlari": false,
+      "ayni_io_bin": false,
+      "ayni_net_bin": false
+    },
+    "aday_a~aday_b subgraph_0": {
+      "ayni_onnx_dugumleri": true,
+      "ayni_tidl_katmanlari": true,
+      "ayni_io_bin": true,
+      "ayni_net_bin": false
+    },
+    "aday_a~aday_b subgraph_1": {
+      "ayni_onnx_dugumleri": false,
+      "ayni_tidl_katmanlari": false,
+      "ayni_io_bin": false,
+      "ayni_net_bin": false
+    }
+  }
+}

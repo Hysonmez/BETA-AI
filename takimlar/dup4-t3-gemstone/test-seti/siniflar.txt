@@ -1,0 +1,5 @@
+shaft
+bearing
+washer
+circlip
+cover

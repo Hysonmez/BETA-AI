@@ -1,0 +1,270 @@
+{
+  "cpu_kaynak": "/tmp/kt/t11/o1-tidl-cozum/sonuc/20261220-145528-aday_a-c2/g3_cpu",
+  "tidl_kaynak": "/tmp/kt/t11/o1-tidl-cozum/sonuc/20261220-145528-aday_a-c2/g3_tidl",
+  "kart": {
+    "sistem": "Linux",
+    "makine": "x86_64",
+    "python": "3.10.12",
+    "linux": true,
+    "aarch64": false,
+    "edgeai_env": false,
+    "o1_uzerinde": false,
+    "uid": 0
+  },
+  "tidl_saglayicilar": [
+    "TIDLExecutionProvider",
+    "CPUExecutionProvider"
+  ],
+  "tidl_secenek": {
+    "artifacts_folder": "/tmp/kt/t11/o1-tidl-cozum/aday_a",
+    "debug_level": 0,
+    "tidl_tools_path": "/is/tools_11_00_00_00/tidl_tools",
+    "core_number": 2
+  },
+  "tidl_aktif": true,
+  "tidl_dogrulama": {
+    "beklenen_alt_graf": 2,
+    "gorulen_alt_graf": 2,
+    "calistirma": 403,
+    "alt_graf_cagri": {
+      "TIDLExecutionProvider_TIDL_0_0_kernel_time": 403,
+      "TIDLExecutionProvider_TIDL_1_1_kernel_time": 403
+    }
+  },
+  "profil_dugum_saglayici": {
+    "yok": 28210,
+    "TIDLExecutionProvider": 806,
+    "CPUExecutionProvider": 13299
+  },
+  "model_sha256": {
+    "cpu": "a83b130f5a8a6d924443677f83c9f02dcc7f1b1151b33be21776d7303e35229d",
+    "tidl": "54d2a68d41eed7af8080242ef7d8dda8c04c4f3430c2e8033bad72ff6a6da084"
+  },
+  "setler": {
+    "kutu-test-seti": {
+      "cpu": {
+        "dogru": 1296,
+        "fazla": 2,
+        "kacan": 1,
+        "ornek": 301,
+        "kutu_f1": 0.9988439306358381,
+        "precision": 0.9984591679506933,
+        "recall": 0.9992289899768697,
+        "model_ort_ms": 12.842607707645215,
+        "model_p50_ms": 10.975847000054273,
+        "model_p95_ms": 22.244820999958392,
+        "uctan_ort_ms": 16.154055797340884,
+        "uctan_p95_ms": 28.079592000040066,
+        "fps_model": 77.86580597682659,
+        "fps_uctan": 61.90395851948275
+      },
+      "tidl": {
+        "dogru": 1291,
+        "fazla": 4,
+        "kacan": 6,
+        "ornek": 301,
+        "kutu_f1": 0.996141975308642,
+        "precision": 0.9969111969111969,
+        "recall": 0.9953739398612182,
+        "model_ort_ms": 1486.278060833889,
+        "model_p50_ms": 1286.6438490000291,
+        "model_p95_ms": 2596.1289709999846,
+        "uctan_ort_ms": 1489.1353726245882,
+        "uctan_p95_ms": 2599.857345000032,
+        "fps_model": 0.6728216114815968,
+        "fps_uctan": 0.671530619971446
+      },
+      "kutu_f1_fark": -0.0027019553271960817,
+      "hizlanma_model": 0.008640784013483829,
+      "hizlanma_uctan": 0.010847943104641657,
+      "uyum": {
+        "goruntu": 301,
+        "ayni_sayi": 291,
+        "cpu_kutu": 1298,
+        "tidl_kutu": 1295,
+        "eslesen": 1291,
+        "kutu_max_abs": 191.10406494140625,
+        "skor_max_abs": 0.9672726392745972,
+        "farkli": [
+          {
+            "goruntu": "kutu-test-seti/p00_s19_9.jpg",
+            "cpu": 5,
+            "tidl": 6
+          },
+          {
+            "goruntu": "kutu-test-seti/p09_h00.png",
+            "cpu": 1,
+            "tidl": 0
+          },
+          {
+            "goruntu": "kutu-test-seti/p09_h08.png",
+            "cpu": 1,
+            "tidl": 0
+          },
+          {
+            "goruntu": "kutu-test-seti/p09_h14.png",
+            "cpu": 1,
+            "tidl": 0
+          },
+          {
+            "goruntu": "kutu-test-seti/p11_s18_3.jpg",
+            "cpu": 4,
+            "tidl": 5
+          },
+          {
+            "goruntu": "kutu-test-seti/p13_s16_8.jpg",
+            "cpu": 5,
+            "tidl": 6
+          },
+          {
+            "goruntu": "kutu-test-seti/p15_s17_2.jpg",
+            "cpu": 5,
+            "tidl": 6
+          },
+          {
+            "goruntu": "kutu-test-seti/s59_v8_kare_0055.jpg",
+            "cpu": 1,
+            "tidl": 0
+          },
+          {
+            "goruntu": "kutu-test-seti/v1_kare_0004.jpg",
+            "cpu": 4,
+            "tidl": 2
+          },
+          {
+            "goruntu": "kutu-test-seti/yesil.png",
+            "cpu": 5,
+            "tidl": 4
+          }
+        ],
+        "guclu_capa": 11693,
+        "guclu_skor_max_abs": 0.9672726392745972,
+        "guclu_kutu_max_abs": 79.49888610839844,
+        "guclu_skor_p95_abs": 0.48647177219390864,
+        "guclu_kutu_p95_abs_px": 1.4151855468749999,
+        "ort_iou": 0.9784433110133164,
+        "guven_ort_abs_fark": 0.025087938532175526,
+        "skor_ort_abs": 0.0004970432306327347,
+        "eslesme_orani": 0.9946070878274268
+      }
+    },
+    "test-seti": {
+      "cpu": {
+        "dogru": 154,
+        "fazla": 2,
+        "kacan": 1,
+        "ornek": 40,
+        "kutu_f1": 0.9903536977491961,
+        "precision": 0.9871794871794872,
+        "recall": 0.9935483870967742,
+        "model_ort_ms": 13.874854050001773,
+        "model_p50_ms": 10.79658849999987,
+        "model_p95_ms": 22.176776000037535,
+        "uctan_ort_ms": 18.526981775002582,
+        "uctan_p95_ms": 28.8219650000201,
+        "fps_model": 72.07283020032,
+        "fps_uctan": 53.97533241756862
+      },
+      "tidl": {
+        "dogru": 151,
+        "fazla": 0,
+        "kacan": 4,
+        "ornek": 40,
+        "kutu_f1": 0.9869281045751634,
+        "precision": 1.0,
+        "recall": 0.9741935483870968,
+        "model_ort_ms": 1663.3261551999992,
+        "model_p50_ms": 1283.3956294999211,
+        "model_p95_ms": 2604.9539079999704,
+        "uctan_ort_ms": 1667.1440908999982,
+        "uctan_p95_ms": 2612.802737000038,
+        "fps_model": 0.6012049993164206,
+        "fps_uctan": 0.5998281764956236
+      },
+      "kutu_f1_fark": -0.0034255931740326817,
+      "hizlanma_model": 0.008341631619646751,
+      "hizlanma_uctan": 0.01111300569406745,
+      "uyum": {
+        "goruntu": 40,
+        "ayni_sayi": 36,
+        "cpu_kutu": 156,
+        "tidl_kutu": 151,
+        "eslesen": 151,
+        "kutu_max_abs": 161.7061767578125,
+        "skor_max_abs": 0.9400380253791809,
+        "farkli": [
+          {
+            "goruntu": "test-seti/p09_h00.png",
+            "cpu": 1,
+            "tidl": 0
+          },
+          {
+            "goruntu": "test-seti/s59_v8_kare_0055.jpg",
+            "cpu": 1,
+            "tidl": 0
+          },
+          {
+            "goruntu": "test-seti/v1_kare_0004.jpg",
+            "cpu": 4,
+            "tidl": 2
+          },
+          {
+            "goruntu": "test-seti/yesil.png",
+            "cpu": 5,
+            "tidl": 4
+          }
+        ],
+        "guclu_capa": 1335,
+        "guclu_skor_max_abs": 0.9400380253791809,
+        "guclu_kutu_max_abs": 79.49888610839844,
+        "guclu_skor_p95_abs": 0.47360042333602875,
+        "guclu_kutu_p95_abs_px": 1.9085220336914062,
+        "ort_iou": 0.975652452850095,
+        "guven_ort_abs_fark": 0.03305103999889449,
+        "skor_ort_abs": 0.0004807133755093673,
+        "eslesme_orani": 0.967948717948718
+      }
+    }
+  },
+  "bellek": {
+    "not": "VmHWM ARM surecinin tepe bellegidir; C7x tarafindaki DMA/CMA ayrimi cma_oturum_kB ile gozlenir",
+    "cpu": {
+      "vm_oturum": {
+        "VmHWM": 104710144,
+        "VmRSS": 104710144
+      },
+      "vm_son": {
+        "VmHWM": 154873856,
+        "VmRSS": 154873856
+      },
+      "cma_oturum_kB": null,
+      "meminfo_once": {
+        "MemTotal_kB": 16219852,
+        "MemAvailable_kB": 14852108
+      },
+      "meminfo_son": {
+        "MemTotal_kB": 16219852,
+        "MemAvailable_kB": 14790304
+      }
+    },
+    "tidl": {
+      "vm_oturum": {
+        "VmHWM": 146415616,
+        "VmRSS": 143638528
+      },
+      "vm_son": {
+        "VmHWM": 203059200,
+        "VmRSS": 203059200
+      },
+      "cma_oturum_kB": null,
+      "meminfo_once": {
+        "MemTotal_kB": 16219852,
+        "MemAvailable_kB": 14834696
+      },
+      "meminfo_son": {
+        "MemTotal_kB": 16219852,
+        "MemAvailable_kB": 14964032
+      }
+    }
+  }
+}

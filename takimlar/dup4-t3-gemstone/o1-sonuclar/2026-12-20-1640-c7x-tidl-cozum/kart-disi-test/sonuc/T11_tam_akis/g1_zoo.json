@@ -1,0 +1,46 @@
+{
+  "model": "/tmp/kt/zoo/model/yolox_nano_lite_416x416_20220214_model.onnx",
+  "artifacts": "/tmp/kt/zoo/artifacts",
+  "tidl_secenek": {
+    "artifacts_folder": "/tmp/kt/zoo/artifacts",
+    "debug_level": 1,
+    "core_number": 2
+  },
+  "girdi_turu": "tensor(float)",
+  "saglayicilar": [
+    "TIDLExecutionProvider",
+    "CPUExecutionProvider"
+  ],
+  "ilk_cagri_ms": 1340.6354349999674,
+  "tidl_ort_ms": 1330.213653699991,
+  "tidl_p95_ms": 1419.5077430000538,
+  "cikti_sekil": {
+    "tidl": [
+      [
+        1,
+        9,
+        2100
+      ]
+    ],
+    "cpu": [
+      [
+        1,
+        9,
+        2100
+      ]
+    ]
+  },
+  "cpu_tidl_max_abs_fark": [
+    121.81088256835938
+  ],
+  "tidl_dogrulama": {
+    "beklenen_alt_graf": 2,
+    "gorulen_alt_graf": 2,
+    "calistirma": 21,
+    "alt_graf_cagri": {
+      "TIDLExecutionProvider_TIDL_0_0_kernel_time": 21,
+      "TIDLExecutionProvider_TIDL_1_1_kernel_time": 21
+    }
+  },
+  "tidl_aktif": true
+}

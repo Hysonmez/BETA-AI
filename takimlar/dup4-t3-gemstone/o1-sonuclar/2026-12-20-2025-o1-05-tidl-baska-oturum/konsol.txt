@@ -1,0 +1,25 @@
+=== kimlik 2026-12-20T18:25:39+03:00 aday=aday_a cekirdek=2 boot_id=b671bd6b-e9d6-4d54-ab1a-14d1875fa422
+o1-05
+6.12.24-ti
+root
+=== butunluk
+paket OK
+=== ayni acilista onceki kosu
+engel yok
+=== G0 pasif saglik
+uptime_s=5427.44
+boot_id=b671bd6b-e9d6-4d54-ab1a-14d1875fa422
+rproc remoteproc0 7e000000.dsp j722s-c71_0-fw running
+rproc remoteproc1 7e200000.dsp j722s-c71_1-fw running
+rproc remoteproc2 79000000.r5f j722s-mcu-r5f0_0-fw offline
+rproc remoteproc3 78400000.r5f j722s-main-r5f0_0-fw running
+mailbox_hata=0
+rpmsg_timeout=0
+rproc_stop_hata=0
+d_durumu=0
+=== G1 zoo saglik C7x core_number=2
+[adim 0.8s] girdi inputNet_IN [1, 3, 416, 416] tensor(uint8)
+[adim 0.8s] oturum olusturuluyor
+g1_zoo cikis=1 subgraphRtInvoke basla=0 bitti=0
+KARAR: G1_BASARISIZ: resmi model bu cekirdekte saglikli degil veya TIDL'de kosmadi
+C7x'e yeni is gonderilmedi. Bu acilista tekrar kosu engellenir; kurtarma organizator onayli yeniden baslatmayla yapilir.

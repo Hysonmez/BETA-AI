@@ -1,0 +1,75 @@
+{
+  "schema_version": "1.3.0",
+  "session_id": "session_001",
+  "decision_point_id": "T04",
+  "frame_id": "frame_004",
+  "timestamp_ms": 4000,
+  "producer": "decision_engine",
+  "experiment": "D",
+  "parts": [
+    {
+      "part_id": "shaft_1",
+      "region_id": "shaft_seat",
+      "class_id": 0,
+      "class_name": "shaft",
+      "assembly_state": "FULL",
+      "visibility": "VISIBLE",
+      "evidence_ids": ["ev_shaft_1"]
+    },
+    {
+      "part_id": "bearing_1",
+      "region_id": "bearing_seat",
+      "class_id": 1,
+      "class_name": "bearing",
+      "assembly_state": "PARTIAL",
+      "visibility": "VISIBLE",
+      "evidence_ids": ["ev_bearing_1"]
+    },
+    {
+      "part_id": "washer_1",
+      "region_id": "washer_seat",
+      "class_id": 2,
+      "class_name": "washer",
+      "assembly_state": "MISSING",
+      "visibility": "VISIBLE",
+      "evidence_ids": ["ev_washer_1"]
+    },
+    {
+      "part_id": "circlip_1",
+      "region_id": "circlip_seat",
+      "class_id": 3,
+      "class_name": "circlip",
+      "assembly_state": "FULL",
+      "visibility": "VISIBLE",
+      "evidence_ids": ["ev_circlip_1"]
+    },
+    {
+      "part_id": "cover_1",
+      "region_id": "cover_seat",
+      "class_id": 4,
+      "class_name": "cover",
+      "assembly_state": "MISSING",
+      "visibility": "VISIBLE",
+      "evidence_ids": ["ev_cover_1"]
+    }
+  ],
+  "error_codes": ["E01", "E02"],
+  "findings": [
+    {
+      "error_code": "E01",
+      "part_id": "washer_1",
+      "rule_id": "presence.washer",
+      "explanation": "washer_seat görünür; washer_1 yok.",
+      "evidence_ids": ["ev_washer_1"]
+    },
+    {
+      "error_code": "E02",
+      "part_id": "bearing_1",
+      "rule_id": "gap.bearing",
+      "explanation": "bearing_1 görünür boşluk 1.8 mm; reçete limitinin üzerinde. Bu cümle biçim örneğidir, ölçülmüş limit değildir.",
+      "evidence_ids": ["ev_bearing_1"]
+    }
+  ],
+  "risk": "FAULTY",
+  "blocked_actions": [{ "action": "CLOSE", "part_id": "cover_1" }]
+}

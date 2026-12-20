@@ -1,0 +1,5 @@
+# Eğitim bağımlılıkları. Jüri requirements.txt ve O1 kurulumu bu dosyayı kurmaz.
+# Kartta eğitim zorunlu değildir. PyTorch ve Ultralytics buradadır.
+numpy==2.2.6
+opencv-python-headless==4.10.0.84
+# ultralytics ve torch eğitim makinesinde ayrıca kurulur; kart imajına yazılmaz.

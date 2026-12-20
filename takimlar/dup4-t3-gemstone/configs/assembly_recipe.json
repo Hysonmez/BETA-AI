@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.3.0",
+  "recipe_id": "dup4-reduktor-alt-montaj",
+  "role": "production",
+  "description": "Tek redüktör alt montajı için üretim reçetesi adayı. Parça kimlikleri ve bölgeler sözleşme örnekleriyle aynıdır. Sıra, bağımlılık, erişim, sökme-takma, kapatma koşulu ve milimetre limiti fiziksel olarak doğrulanmamıştır. Bu haliyle üretim düzeltme planı kurulamaz.",
+  "verification": {
+    "status": "UNVERIFIED",
+    "sequence_verified": false,
+    "dependencies_verified": false,
+    "access_verified": false,
+    "install_remove_verified": false,
+    "tolerances_measured": false,
+    "close_preconditions_verified": false
+  },
+  "production_plan_allowed": false,
+  "parts": [
+    {
+      "part_id": "shaft_1",
+      "class_id": 0,
+      "class_name": "shaft",
+      "region_id": "shaft_seat",
+      "valid_target_states": ["FULL", "MISSING"]
+    },
+    {
+      "part_id": "bearing_1",
+      "class_id": 1,
+      "class_name": "bearing",
+      "region_id": "bearing_seat",
+      "valid_target_states": ["FULL", "MISSING"]
+    },
+    {
+      "part_id": "washer_1",
+      "class_id": 2,
+      "class_name": "washer",
+      "region_id": "washer_seat",
+      "valid_target_states": ["FULL", "MISSING"]
+    },
+    {
+      "part_id": "circlip_1",
+      "class_id": 3,
+      "class_name": "circlip",
+      "region_id": "circlip_seat",
+      "valid_target_states": ["FULL", "MISSING"]
+    },
+    {
+      "part_id": "cover_1",
+      "class_id": 4,
+      "class_name": "cover",
+      "region_id": "cover_seat",
+      "valid_target_states": ["FULL", "MISSING"]
+    }
+  ],
+  "regions": [
+    { "region_id": "shaft_seat", "part_ids": ["shaft_1"] },
+    { "region_id": "bearing_seat", "part_ids": ["bearing_1"] },
+    { "region_id": "washer_seat", "part_ids": ["washer_1"] },
+    { "region_id": "circlip_seat", "part_ids": ["circlip_1"] },
+    { "region_id": "cover_seat", "part_ids": ["cover_1"] }
+  ],
+  "dependencies": [],
+  "sequence": { "status": "UNVERIFIED", "part_ids": [] },
+  "access_constraints": [],
+  "operations": [],
+  "geometry_requirements": [
+    {
+      "requirement_id": "bearing_gap",
+      "part_id": "bearing_1",
+      "region_id": "bearing_seat",
+      "measure": "gap_mm",
+      "error_code": "E02",
+      "tolerance_mm": null,
+      "comparator": null,
+      "status": "UNMEASURED"
+    }
+  ],
+  "close_preconditions": []
+}

@@ -1,0 +1,127 @@
+{
+  "profil": "on-capraz45",
+  "dogrulanmis": true,
+  "fiziksel_olcum": false,
+  "sentetik": true,
+  "hizalama": true,
+  "kontrol_kazanc": true,
+  "onsel_homografi": [
+    [
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      0
+    ],
+    [
+      0,
+      0,
+      1
+    ]
+  ],
+  "govde_noktalari": [
+    [
+      202.25,
+      689.08
+    ],
+    [
+      512.21,
+      377.53
+    ],
+    [
+      18.96,
+      463.03
+    ],
+    [
+      324.03,
+      242.37
+    ]
+  ],
+  "kontrol_merkez": [
+    97.89,
+    539.85
+  ],
+  "kontrol_yaricap": 36.4,
+  "mil_merkez": [
+    270.31,
+    359.15
+  ],
+  "mil_yaricap": 18.9,
+  "rulman": {
+    "manuel": [
+      237,
+      296,
+      100,
+      100
+    ],
+    "merkez": [
+      287.34,
+      345.73
+    ],
+    "yaricap": 49.88,
+    "ic_yaricap": 27.04
+  },
+  "referans_goruntu": "gelistirme\\v20\\on-gorunum\\referans\\t17\\capraz45\\dolu.jpg",
+  "referans_fark_bos": 15.0,
+  "yuvalar": {
+    "washer": {
+      "manuel": [
+        272,
+        287,
+        79,
+        79
+      ],
+      "merkez": [
+        312.01,
+        326.3
+      ],
+      "yaricap": 39.55,
+      "ic_yaricap": 20.87,
+      "komsu_merkez": [
+        327.89,
+        313.79
+      ]
+    },
+    "circlip": {
+      "manuel": [
+        302,
+        287,
+        53,
+        53
+      ],
+      "merkez": [
+        327.89,
+        313.79
+      ],
+      "yaricap": 26.34,
+      "ic_yaricap": 18.21,
+      "komsu_merkez": [
+        312.01,
+        326.3
+      ]
+    },
+    "cover": {
+      "manuel": [
+        363,
+        166,
+        135,
+        135
+      ],
+      "merkez": [
+        430.13,
+        233.22
+      ],
+      "yaricap": 67.26,
+      "ic_yaricap": 30.65
+    }
+  },
+  "aci": "capraz45",
+  "derece": 45.0,
+  "referans_bos_pul": "gelistirme\\v20\\on-gorunum\\referans\\t17\\capraz45\\bos_pul.jpg",
+  "referans_bos_segman": "gelistirme\\v20\\on-gorunum\\referans\\t17\\capraz45\\bos_segman.jpg",
+  "referans_kapak_yok": "gelistirme\\v20\\on-gorunum\\referans\\t17\\capraz45\\kapak_yok.jpg",
+  "referans_kapak_kapali": "gelistirme\\v20\\on-gorunum\\referans\\t17\\capraz45\\kapak_kapali.jpg"
+}

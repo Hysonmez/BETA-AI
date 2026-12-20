@@ -1,0 +1,25 @@
+tarih=2026-12-20T15:05:06+00:00
+host=1fb9a43cc041
+kernel=6.18.33.2-microsoft-standard-WSL2
+uptime_s=1321.30
+boot_id=fc2e5607-ff79-4818-9083-6a93095e8fb9
+rproc remoteproc0 7e000000.dsp fw0 running
+rproc remoteproc1 7e200000.dsp fw1 running
+rproc remoteproc2 78400000.r5f fw2 running
+mailbox_hata=0
+rpmsg_timeout=0
+rproc_stop_hata=0
+d_durumu=0
+d_ornek_1= d_ornek_2=
+--- D durumundaki surecler
+    PID STAT ELAPSED WCHAN                            COMMAND
+--- paketler
+dpkg-query: no packages found matching arm-tidl-j722s
+dpkg-query: no packages found matching t3-edgeai-firmware
+dpkg-query: no packages found matching t3-gem-o1-edgeai
+dpkg-query: no packages found matching t3-onnxruntime
+--- firmware sha256
+--- tidl kutuphaneleri
+--- bellek
+MemTotal:       16219852 kB
+MemAvailable:   15081700 kB

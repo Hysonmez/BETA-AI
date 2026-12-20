@@ -1,0 +1,325 @@
+{
+  "sentetik": true,
+  "fiziksel_olcum": false,
+  "resmi_sonuc": false,
+  "esik_ogrenilmez": true,
+  "not": "Basarili duzeltmede pul, segman ve kapaktan once gorunur. Basarisiz duzeltmede pul yoktur. Belirsiz sahnede kapak pulu kapatir.",
+  "kare": [
+    {
+      "dosya": "pul-dogrulama/basarili/k03_basarili_T01.jpg",
+      "etiket": "labels/k03_basarili_T01.txt",
+      "beklenen_sinif": [
+        0,
+        1
+      ],
+      "gorunen_sinif": [
+        0,
+        1
+      ],
+      "yonelim": 40,
+      "enerji": 100,
+      "kamera": 3,
+      "kamera_kaymasi": 0.0,
+      "sentetik": true,
+      "fiziksel_olcum": false,
+      "egitimde_kullanilmaz": true,
+      "test_setine_eklenmez": true,
+      "demo_112_degil": true,
+      "grup": "basarili",
+      "aile": "eksik_pul",
+      "zaman": 1,
+      "ortu": false
+    },
+    {
+      "dosya": "pul-dogrulama/basarili/k03_basarili_T02.jpg",
+      "etiket": "labels/k03_basarili_T02.txt",
+      "beklenen_sinif": [
+        0,
+        1
+      ],
+      "gorunen_sinif": [
+        0,
+        1
+      ],
+      "yonelim": 41,
+      "enerji": 160,
+      "kamera": 3,
+      "kamera_kaymasi": 0.0,
+      "sentetik": true,
+      "fiziksel_olcum": false,
+      "egitimde_kullanilmaz": true,
+      "test_setine_eklenmez": true,
+      "demo_112_degil": true,
+      "grup": "basarili",
+      "aile": "eksik_pul",
+      "zaman": 2,
+      "ortu": false
+    },
+    {
+      "dosya": "pul-dogrulama/basarili/k03_basarili_T03.jpg",
+      "etiket": "labels/k03_basarili_T03.txt",
+      "beklenen_sinif": [
+        0,
+        1,
+        2
+      ],
+      "gorunen_sinif": [
+        0,
+        1,
+        2
+      ],
+      "yonelim": 42,
+      "enerji": 140,
+      "kamera": 3,
+      "kamera_kaymasi": 0.0,
+      "sentetik": true,
+      "fiziksel_olcum": false,
+      "egitimde_kullanilmaz": true,
+      "test_setine_eklenmez": true,
+      "demo_112_degil": true,
+      "grup": "basarili",
+      "aile": "eksik_pul",
+      "zaman": 3,
+      "ortu": false
+    },
+    {
+      "dosya": "pul-dogrulama/basarili/k03_basarili_T04.jpg",
+      "etiket": "labels/k03_basarili_T04.txt",
+      "beklenen_sinif": [
+        0,
+        1,
+        2
+      ],
+      "gorunen_sinif": [
+        0,
+        1,
+        2
+      ],
+      "yonelim": 43,
+      "enerji": 190,
+      "kamera": 3,
+      "kamera_kaymasi": 0.0,
+      "sentetik": true,
+      "fiziksel_olcum": false,
+      "egitimde_kullanilmaz": true,
+      "test_setine_eklenmez": true,
+      "demo_112_degil": true,
+      "grup": "basarili",
+      "aile": "eksik_pul",
+      "zaman": 4,
+      "ortu": false
+    },
+    {
+      "dosya": "pul-dogrulama/basarisiz/k03_basarisiz_T01.jpg",
+      "etiket": "labels/k03_basarisiz_T01.txt",
+      "beklenen_sinif": [
+        0,
+        1
+      ],
+      "gorunen_sinif": [
+        0,
+        1
+      ],
+      "yonelim": 40,
+      "enerji": 100,
+      "kamera": 3,
+      "kamera_kaymasi": 0.0,
+      "sentetik": true,
+      "fiziksel_olcum": false,
+      "egitimde_kullanilmaz": true,
+      "test_setine_eklenmez": true,
+      "demo_112_degil": true,
+      "grup": "basarisiz",
+      "aile": "eksik_pul",
+      "zaman": 1,
+      "ortu": false
+    },
+    {
+      "dosya": "pul-dogrulama/basarisiz/k03_basarisiz_T02.jpg",
+      "etiket": "labels/k03_basarisiz_T02.txt",
+      "beklenen_sinif": [
+        0,
+        1
+      ],
+      "gorunen_sinif": [
+        0,
+        1
+      ],
+      "yonelim": 41,
+      "enerji": 160,
+      "kamera": 3,
+      "kamera_kaymasi": 0.0,
+      "sentetik": true,
+      "fiziksel_olcum": false,
+      "egitimde_kullanilmaz": true,
+      "test_setine_eklenmez": true,
+      "demo_112_degil": true,
+      "grup": "basarisiz",
+      "aile": "eksik_pul",
+      "zaman": 2,
+      "ortu": false
+    },
+    {
+      "dosya": "pul-dogrulama/basarisiz/k03_basarisiz_T03.jpg",
+      "etiket": "labels/k03_basarisiz_T03.txt",
+      "beklenen_sinif": [
+        0,
+        1
+      ],
+      "gorunen_sinif": [
+        0,
+        1
+      ],
+      "yonelim": 42,
+      "enerji": 140,
+      "kamera": 3,
+      "kamera_kaymasi": 0.0,
+      "sentetik": true,
+      "fiziksel_olcum": false,
+      "egitimde_kullanilmaz": true,
+      "test_setine_eklenmez": true,
+      "demo_112_degil": true,
+      "grup": "basarisiz",
+      "aile": "eksik_pul",
+      "zaman": 3,
+      "ortu": false
+    },
+    {
+      "dosya": "pul-dogrulama/basarisiz/k03_basarisiz_T04.jpg",
+      "etiket": "labels/k03_basarisiz_T04.txt",
+      "beklenen_sinif": [
+        0,
+        1
+      ],
+      "gorunen_sinif": [
+        0,
+        1
+      ],
+      "yonelim": 43,
+      "enerji": 190,
+      "kamera": 3,
+      "kamera_kaymasi": 0.0,
+      "sentetik": true,
+      "fiziksel_olcum": false,
+      "egitimde_kullanilmaz": true,
+      "test_setine_eklenmez": true,
+      "demo_112_degil": true,
+      "grup": "basarisiz",
+      "aile": "eksik_pul",
+      "zaman": 4,
+      "ortu": false
+    },
+    {
+      "dosya": "pul-dogrulama/belirsiz/k03_belirsiz_T01.jpg",
+      "etiket": "labels/k03_belirsiz_T01.txt",
+      "beklenen_sinif": [
+        0,
+        1
+      ],
+      "gorunen_sinif": [
+        0,
+        1
+      ],
+      "yonelim": 40,
+      "enerji": 100,
+      "kamera": 3,
+      "kamera_kaymasi": 0.0,
+      "sentetik": true,
+      "fiziksel_olcum": false,
+      "egitimde_kullanilmaz": true,
+      "test_setine_eklenmez": true,
+      "demo_112_degil": true,
+      "grup": "belirsiz",
+      "aile": "eksik_pul",
+      "zaman": 1,
+      "ortu": false
+    },
+    {
+      "dosya": "pul-dogrulama/belirsiz/k03_belirsiz_T02.jpg",
+      "etiket": "labels/k03_belirsiz_T02.txt",
+      "beklenen_sinif": [
+        0,
+        1
+      ],
+      "gorunen_sinif": [
+        0,
+        1
+      ],
+      "yonelim": 41,
+      "enerji": 160,
+      "kamera": 3,
+      "kamera_kaymasi": 0.0,
+      "sentetik": true,
+      "fiziksel_olcum": false,
+      "egitimde_kullanilmaz": true,
+      "test_setine_eklenmez": true,
+      "demo_112_degil": true,
+      "grup": "belirsiz",
+      "aile": "eksik_pul",
+      "zaman": 2,
+      "ortu": false
+    },
+    {
+      "dosya": "pul-dogrulama/belirsiz/k03_belirsiz_T03.jpg",
+      "etiket": "labels/k03_belirsiz_T03.txt",
+      "beklenen_sinif": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "gorunen_sinif": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "yonelim": 42,
+      "enerji": 140,
+      "kamera": 3,
+      "kamera_kaymasi": 0.06,
+      "sentetik": true,
+      "fiziksel_olcum": false,
+      "egitimde_kullanilmaz": true,
+      "test_setine_eklenmez": true,
+      "demo_112_degil": true,
+      "grup": "belirsiz",
+      "aile": "eksik_pul",
+      "zaman": 3,
+      "ortu": true
+    },
+    {
+      "dosya": "pul-dogrulama/belirsiz/k03_belirsiz_T04.jpg",
+      "etiket": "labels/k03_belirsiz_T04.txt",
+      "beklenen_sinif": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "gorunen_sinif": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "yonelim": 43,
+      "enerji": 190,
+      "kamera": 3,
+      "kamera_kaymasi": 0.06,
+      "sentetik": true,
+      "fiziksel_olcum": false,
+      "egitimde_kullanilmaz": true,
+      "test_setine_eklenmez": true,
+      "demo_112_degil": true,
+      "grup": "belirsiz",
+      "aile": "eksik_pul",
+      "zaman": 4,
+      "ortu": true
+    }
+  ]
+}

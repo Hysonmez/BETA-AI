@@ -1,0 +1,1 @@
+G0_BASARISIZ: mailbox/rpmsg hatasi veya D durumu var; kart temiz acilmamis

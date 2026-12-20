@@ -1,0 +1,10 @@
+# Çalışma zamanı bağımlılıkları. Sürümler == ile sabittir.
+# Eğitim paketleri bu dosyada yoktur; training/v19/requirements.txt ayrıdır.
+# Python standart kütüphanesi yazılmaz.
+# aarch64 O1 kartında pip onnxruntime kurulmaz. TI ONNX Runtime sistem paketinden gelir.
+# Jüri sanal ortamı --system-site-packages ile açılır.
+# O1 onnxruntime-tidl 1.15 NumPy 1.x ile derlidir; kart NumPy 1.26.4 taşır. NumPy 2 kartta kurulmaz.
+numpy==2.2.6; platform_machine != "aarch64"
+opencv-python-headless==4.10.0.84
+jsonschema==4.23.0
+onnxruntime==1.19.2; platform_machine != "aarch64"

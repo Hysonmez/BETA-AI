@@ -1,0 +1,50 @@
+{
+  "sentetik": true,
+  "fiziksel_olcum": false,
+  "referans_fark_bos": 15,
+  "referans_fark_notu": "15 piksel ortalama fark sentetik calisma noktasidir. Fiziksel esik degildir.",
+  "test_bolumunde_kullanilmaz": true,
+  "egitimde_kullanilmaz": true,
+  "kare": [
+    {
+      "dosya": "referans_00.jpg",
+      "kamera": 0,
+      "degerlendirme_seti": false
+    },
+    {
+      "dosya": "referans_01.jpg",
+      "kamera": 1,
+      "degerlendirme_seti": false
+    },
+    {
+      "dosya": "referans_02.jpg",
+      "kamera": 2,
+      "degerlendirme_seti": false
+    },
+    {
+      "dosya": "referans_03.jpg",
+      "kamera": 3,
+      "degerlendirme_seti": false
+    },
+    {
+      "dosya": "referans_04.jpg",
+      "kamera": 4,
+      "degerlendirme_seti": false
+    },
+    {
+      "dosya": "referans_05.jpg",
+      "kamera": 5,
+      "degerlendirme_seti": false
+    },
+    {
+      "dosya": "referans_06.jpg",
+      "kamera": 6,
+      "degerlendirme_seti": false
+    },
+    {
+      "dosya": "referans_07.jpg",
+      "kamera": 7,
+      "degerlendirme_seti": false
+    }
+  ]
+}

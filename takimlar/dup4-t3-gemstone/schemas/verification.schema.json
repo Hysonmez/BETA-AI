@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "verification.schema.json",
+  "title": "Verification",
+  "description": "Düzeltme sonrası yeni gözlemle doğrulama. SUCCESS başarılı, FAILED başarısız, UNVERIFIED doğrulanamadı.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "session_id",
+    "decision_point_id",
+    "plan_id",
+    "new_observation_ids",
+    "result",
+    "unresolved_errors",
+    "timestamp_ms"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.3.0" },
+    "session_id": { "type": "string", "minLength": 1 },
+    "decision_point_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Doğrulamanın bağlandığı düzeltme karar noktası."
+    },
+    "plan_id": { "type": "string", "minLength": 1 },
+    "new_observation_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Yeni Observation kayıtlarının frame_id değerleri."
+    },
+    "result": { "enum": ["SUCCESS", "FAILED", "UNVERIFIED"] },
+    "unresolved_errors": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": { "enum": ["E01", "E02", "E03", "E04"] }
+    },
+    "timestamp_ms": { "type": "integer", "minimum": 0 }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "result": { "enum": ["SUCCESS", "FAILED"] } },
+        "required": ["result"]
+      },
+      "then": { "properties": { "new_observation_ids": { "minItems": 1 } } }
+    },
+    {
+      "if": {
+        "properties": { "result": { "const": "SUCCESS" } },
+        "required": ["result"]
+      },
+      "then": { "properties": { "unresolved_errors": { "maxItems": 0 } } }
+    },
+    {
+      "if": {
+        "properties": { "result": { "const": "FAILED" } },
+        "required": ["result"]
+      },
+      "then": { "properties": { "unresolved_errors": { "minItems": 1 } } }
+    }
+  ]
+}

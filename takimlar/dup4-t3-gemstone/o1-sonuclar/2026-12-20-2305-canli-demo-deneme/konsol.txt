@@ -1,0 +1,19 @@
+O1 canlı çıkarım denemesi, 20 Aralık 2026 ~23.00 (UTC+3). Video kaydı değildir.
+Kurulum: sudo apt-get install t3-gem-o1-edgeai t3-onnxruntime python3-opencv python3-numpy python3-jsonschema
+Model: model/v19_best.onnx, SHA256 a83b130f5a8a6d924443677f83c9f02dcc7f1b1151b33be21776d7303e35229d
+Komut: python3 o1_canli_demo.py 5   (kutu-test-seti/goruntuler içinden rastgele 5 kare, eşik 0,50)
+
+Kart: o1-05 | aarch64 | Linux-6.12.24-ti-aarch64-with-glibc2.35
+ONNX Runtime 1.15.0 | saglayicilar: ['TIDLExecutionProvider', 'TIDLCompilationProvider', 'CPUExecutionProvider']
+Model: model/v19_best.onnx (YOLO11n, 320x320) | calisan: CPUExecutionProvider, TIDL yok
+[01/5] p00_s19_7.jpg                   420 ms | shaft 0.92, bearing 0.97, cover 0.96
+[02/5] p10_s18_2.jpg                   436 ms | shaft 0.95, bearing 0.98, washer 0.96, circlip 0.96
+[03/5] p11_s16_4.jpg                   435 ms | shaft 0.97, bearing 0.98, circlip 0.97, cover 0.97
+[04/5] p13_s18_5.jpg                   423 ms | shaft 0.97, bearing 0.98, washer 0.98, cover 0.98
+[05/5] p10_s19_5.jpg                   479 ms | shaft 0.94, bearing 0.98, washer 0.94, circlip 0.95, cover 0.95
+Bitti: 5 kare, O1 ARM CPU. Kutulu kareler: /home/busenuryurdakul/dup4/demo_cikti
+
+Süreler tek kare çıkarımıdır (ön işleme dahil), 5 kareden alınmıştır; FPS ölçümü değildir.
+Sağlayıcı listesinde TIDL görünür, ancak çıkarım CPUExecutionProvider ile yapıldı. TIDL derlemesi yapılmadı.
+Deneme sonrası randevu süresi doldu; operatör arayüzü kartta denenemedi.
+o1_canli_demo.py takım klasörünün köküne kopyalanarak çalıştırılır. Bu koşudan sonra sınıf adlarını Türkçe yazacak biçimde değiştirildi; değişmiş hali kartta çalıştırılmadı.

@@ -1,0 +1,28 @@
+{
+  "profil": "kamera-b-aday",
+  "dogrulanmis": false,
+  "fiziksel_olcum": false,
+  "sentetik": false,
+  "referans": "shaft",
+  "bulaniklik_esigi": 12.0,
+  "halka_dis_kenar": 0.12,
+  "halka_ic_kenar": 0.08,
+  "yuvalar": {
+    "washer": {
+      "referans": "shaft",
+      "dx": null,
+      "dy": null,
+      "dis": null,
+      "ic": null,
+      "manuel": null
+    },
+    "circlip": {
+      "referans": "shaft",
+      "dx": null,
+      "dy": null,
+      "dis": null,
+      "ic": null,
+      "manuel": null
+    }
+  }
+}

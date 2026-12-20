@@ -1,0 +1,1 @@
+AYNI_ACILIS_ENGELI: 20261220-145145-aday_b-c2 G2_BASARISIZ: V19 aday_b cikis=1 basla=0 bitti=0; son tamamlanan alt graf g2_tek.log icinde; yeniden baslatma olmadan C7x'e is gonderilmez

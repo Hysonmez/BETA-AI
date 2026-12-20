@@ -1,0 +1,84 @@
+{
+  "mod": "cpu",
+  "model": "/tmp/kt/t11/o1-tidl-cozum/model/v19_best.onnx",
+  "model_sha256": "a83b130f5a8a6d924443677f83c9f02dcc7f1b1151b33be21776d7303e35229d",
+  "kart": {
+    "sistem": "Linux",
+    "makine": "x86_64",
+    "python": "3.10.12",
+    "linux": true,
+    "aarch64": false,
+    "edgeai_env": false,
+    "o1_uzerinde": false,
+    "uid": 0
+  },
+  "ort_surum": "1.15.0",
+  "mevcut_saglayicilar": [
+    "TIDLExecutionProvider",
+    "TIDLCompilationProvider",
+    "CPUExecutionProvider"
+  ],
+  "meminfo_once": {
+    "MemTotal_kB": 16219852,
+    "MemAvailable_kB": 14852108
+  },
+  "esik": 0.5,
+  "iou": 0.5,
+  "oturum_s": 0.06300790600005257,
+  "oturum_saglayicilar": [
+    "CPUExecutionProvider"
+  ],
+  "meminfo_oturum": {
+    "MemTotal_kB": 16219852,
+    "MemAvailable_kB": 14828440
+  },
+  "vm_oturum": {
+    "VmHWM": 104710144,
+    "VmRSS": 104710144
+  },
+  "ilk_cagri_ms": 14.416263000043728,
+  "setler": {
+    "test-seti": {
+      "dogru": 154,
+      "fazla": 2,
+      "kacan": 1,
+      "ornek": 40,
+      "kutu_f1": 0.9903536977491961,
+      "precision": 0.9871794871794872,
+      "recall": 0.9935483870967742,
+      "model_ort_ms": 13.874854050001773,
+      "model_p50_ms": 10.79658849999987,
+      "model_p95_ms": 22.176776000037535,
+      "uctan_ort_ms": 18.526981775002582,
+      "uctan_p95_ms": 28.8219650000201,
+      "fps_model": 72.07283020032,
+      "fps_uctan": 53.97533241756862
+    },
+    "kutu-test-seti": {
+      "dogru": 1296,
+      "fazla": 2,
+      "kacan": 1,
+      "ornek": 301,
+      "kutu_f1": 0.9988439306358381,
+      "precision": 0.9984591679506933,
+      "recall": 0.9992289899768697,
+      "model_ort_ms": 12.842607707645215,
+      "model_p50_ms": 10.975847000054273,
+      "model_p95_ms": 22.244820999958392,
+      "uctan_ort_ms": 16.154055797340884,
+      "uctan_p95_ms": 28.079592000040066,
+      "fps_model": 77.86580597682659,
+      "fps_uctan": 61.90395851948275
+    }
+  },
+  "uctan_olcumu": "tespit_cagrisi",
+  "tespit_ek_model_cagrisi": 59,
+  "vm_son": {
+    "VmHWM": 154873856,
+    "VmRSS": 154873856
+  },
+  "meminfo_son": {
+    "MemTotal_kB": 16219852,
+    "MemAvailable_kB": 14790304
+  }
+}

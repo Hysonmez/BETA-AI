@@ -1,0 +1,21 @@
+# Sınırlılıklar
+
+- Kamera bağlı değildir. Fiziksel montaj kaydı yoktur.
+- O1 kartında yalnız V19 jüri koşusu ARM CPU üzerinde ölçüldü: 2,27 FPS, P95 759,9 ms. TIDL ölçülmedi. Karar döngüsünün kart süresi ölçülmedi.
+- Eğitim kişisel bilgisayar CPU’sunda ve bir aday koşuda RTX 5070 Ti Laptop GPU üzerinde kayıtlıdır. Bu donanım kart çıkarım performansı değildir. Ayrıntı `docs/EGITIM_VE_KART.md` içindedir.
+- Bazı Colab koşularının GPU adı sonuç dosyasında yoktur. Eksik ad tahmin edilmez.
+- Üretim reçetesi `UNVERIFIED` kalır. Doğrulanmış üretim planı yazılmaz.
+- Kısmi oturmuş rulman (E02) geliştirme aşamasındadır ve üretim yolunda yazılmaz. Boşluk ölçümü `src/vision/runtime.py` içindedir, ancak doğrulanmış (`validated`) kalibrasyon kaydı yoktur ve reçetedeki rulman toleransı `null` ile `UNMEASURED` durumundadır. Bu yüzden `gap_mm` null kalır ve rulmanın oturma durumu `UNKNOWN` olur. Rulman kutusunun görünmesi tam oturma kanıtı değildir. E02 yalnız temsilî test reçetesinde gösterilir: 0,5 mm limit ve 0,8 mm boşluk. Bu değerler ölçülmüş değildir.
+- Operatör onaylı E02 yalnız geliştirme yoludur. Görünür ve FULL rulman için insan onayı, temsilî reçetede E02 ve `ADJUST bearing_1` planı üretir. Üretim reçetesinde kapalıdır. Onay ölçüm değildir; `gap_mm` yazılmaz ve Verify bu yolda `SUCCESS` yazmaz. Operatör ekranına bağlanmadı.
+- Resmî karar Micro F1 ölçülmedi. Sentetik oturum resmî skor değildir.
+- YOLO kutu F1, segman F1 ve karar Micro F1 birbirinin yerine geçmez.
+- V21 bu uzun sentetik oturumlarda segmanı güvenilir biçimde kutulamıyor. Segman kararı çoğu karede UNKNOWN kalıyor.
+- Eksik segman için E01, iki tutarlı boş gözlem oluşmadan yazılmaz. Bu teslimde o kanıt oluşmadı.
+- Kapak FULL veya UNKNOWN iken segman takma erişimi açılmaz. Erişim önkoşulu kaldırılmadı.
+- Yanlış montaj sırası görüntüsünde pul yok ve segman görünür. V21 bu c03 karelerinde segmanı kutulayamadığı için E03 yazılmadı. E01 pul yazıldı. Aynı karelerde V20 segmanı kutuladı ve E03 yazdı.
+- Eksik pul kümesinin T01 ve T02 karelerinde pul yoktur ve E01 yazılır. T03 ve T04 karelerinde pul vardır; son karedeki FULL bu yüzdendir.
+- Başarılı sentetik Verify SUCCESS fiziksel başarı değildir. `gercek_basari` yanlıştır.
+- Deneysel OpenCV yöntemi ürün yoluna alınmadı. Beş gözlem kuralı yanlış boş kararı artırdığı için kabul edilmedi.
+- Gözlem talebi yeni görüntü ister. Eksik parçayı kendi başına doğrulamaz.
+- Yakın plan kırpma yöntemi üretime alınmadı.
+- Demo videosu ayrı teslim malzemesidir. Fiziksel başarı kaydı değildir. Başvuru YouTube kaydı yoktur.

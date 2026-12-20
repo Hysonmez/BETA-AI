@@ -1,0 +1,2 @@
+# Kabuk betikleri karta ve jüriye Windows'tan da LF ile gider.
+*.sh text eol=lf

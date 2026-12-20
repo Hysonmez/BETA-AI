@@ -1,0 +1,201 @@
+{
+  "profil": "sabit-roi-k03",
+  "dogrulanmis": true,
+  "fiziksel_olcum": false,
+  "sentetik": true,
+  "hizalama": false,
+  "ust_kes": 0.42,
+  "onsel_homografi": [
+    [
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      0
+    ],
+    [
+      0,
+      0,
+      1
+    ]
+  ],
+  "govde_disi": [
+    [
+      169.1,
+      233.06,
+      40.81
+    ],
+    [
+      201.31,
+      251.62,
+      43.48
+    ],
+    [
+      238.05,
+      272.78,
+      46.54
+    ],
+    [
+      280.34,
+      297.15,
+      50.05
+    ],
+    [
+      329.53,
+      325.49,
+      54.14
+    ],
+    [
+      387.48,
+      358.88,
+      58.96
+    ],
+    [
+      456.75,
+      398.79,
+      64.72
+    ],
+    [
+      541.02,
+      447.34,
+      71.72
+    ]
+  ],
+  "govde_noktalari": [
+    [
+      132,
+      239
+    ],
+    [
+      326,
+      224
+    ]
+  ],
+  "kontrol_merkez": [
+    354.29,
+    300.84
+  ],
+  "kontrol_yaricap": 16.86,
+  "referans_goruntu": "gelistirme/v20/referans/referans_03.jpg",
+  "referans_fark_bos": 15.0,
+  "yuvalar": {
+    "washer": {
+      "manuel": [
+        334,
+        255,
+        64,
+        47
+      ],
+      "merkez": [
+        366.0,
+        278.5
+      ],
+      "yaricap": 73.0
+    },
+    "circlip": {
+      "manuel": [
+        336,
+        292,
+        25,
+        106
+      ],
+      "merkez": [
+        348.5,
+        345.0
+      ],
+      "yaricap": 50.25
+    },
+    "cover": {
+      "manuel": [
+        431,
+        284,
+        208,
+        327
+      ],
+      "merkez": [
+        535.0,
+        447.5
+      ],
+      "yaricap": 184.38
+    }
+  },
+  "mod": "fixed_calibrated_roi",
+  "mil_merkez": [
+    288.72,
+    301.98
+  ],
+  "mil_eksen": [
+    147.83,
+    85.18
+  ],
+  "rulman_merkez": [
+    307.11,
+    312.57
+  ],
+  "rulman_cap": 174.26,
+  "govde_esik": 0.168,
+  "govde_referans": "gelistirme/v21/sabit-roi/kalibrasyon/k03_pul_dolu_L0.jpg",
+  "parca_esik": {
+    "washer": {
+      "yontem": "aydinlatma_ncc",
+      "esik": -0.1583,
+      "ayrim": true,
+      "gerekce": "Kalibrasyon referanslari ayrildi."
+    },
+    "circlip": {
+      "yontem": null,
+      "esik": null,
+      "ayrim": false,
+      "gerekce": "Guvenilir ayrim yok."
+    },
+    "cover": {
+      "yontem": null,
+      "esik": null,
+      "ayrim": false,
+      "gerekce": "Guvenilir ayrim yok."
+    }
+  },
+  "referanslar": {
+    "washer": {
+      "bos": [
+        "gelistirme/v21/sabit-roi/kalibrasyon/k03_pul_bos_L0.jpg",
+        "gelistirme/v21/sabit-roi/kalibrasyon/k03_pul_bos_L1.jpg",
+        "gelistirme/v21/sabit-roi/kalibrasyon/k03_pul_bos_L2.jpg"
+      ],
+      "dolu": [
+        "gelistirme/v21/sabit-roi/kalibrasyon/k03_pul_dolu_L0.jpg",
+        "gelistirme/v21/sabit-roi/kalibrasyon/k03_pul_dolu_L1.jpg",
+        "gelistirme/v21/sabit-roi/kalibrasyon/k03_pul_dolu_L2.jpg"
+      ]
+    },
+    "circlip": {
+      "bos": [
+        "gelistirme/v21/sabit-roi/kalibrasyon/k03_segman_bos_L0.jpg",
+        "gelistirme/v21/sabit-roi/kalibrasyon/k03_segman_bos_L1.jpg",
+        "gelistirme/v21/sabit-roi/kalibrasyon/k03_segman_bos_L2.jpg"
+      ],
+      "dolu": [
+        "gelistirme/v21/sabit-roi/kalibrasyon/k03_pul_dolu_L0.jpg",
+        "gelistirme/v21/sabit-roi/kalibrasyon/k03_pul_dolu_L1.jpg",
+        "gelistirme/v21/sabit-roi/kalibrasyon/k03_pul_dolu_L2.jpg"
+      ]
+    },
+    "cover": {
+      "bos": [
+        "gelistirme/v21/sabit-roi/kalibrasyon/k03_kapak_yok_L0.jpg",
+        "gelistirme/v21/sabit-roi/kalibrasyon/k03_kapak_yok_L1.jpg",
+        "gelistirme/v21/sabit-roi/kalibrasyon/k03_kapak_yok_L2.jpg"
+      ],
+      "dolu": [
+        "gelistirme/v21/sabit-roi/kalibrasyon/k03_ortulu_L0.jpg",
+        "gelistirme/v21/sabit-roi/kalibrasyon/k03_ortulu_L1.jpg",
+        "gelistirme/v21/sabit-roi/kalibrasyon/k03_ortulu_L2.jpg"
+      ]
+    }
+  },
+  "kamera": 3,
+  "esik_kaynagi": "kalibrasyon"
+}

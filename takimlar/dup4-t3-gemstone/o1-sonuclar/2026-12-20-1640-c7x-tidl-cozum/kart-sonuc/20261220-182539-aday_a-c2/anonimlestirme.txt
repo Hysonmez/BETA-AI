@@ -1,0 +1,3 @@
+g1_zoo.log icindeki ev dizini yolu ~ ile degistirildi. Kart tarafindaki ozgun ozet sha256.txt icindedir.
+Degistirilmis g1_zoo.log sha256: 59121a43212331804627bf21999a16a4d390b012c29f41ffbbb29b44e23dc9b7
+konsol.txt kartta calistir.sh disinda nohup ciktisidir; sha256.txt listesinde yoktur.

@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.3.0",
+  "role": "edge_runtime_plan",
+  "input": {
+    "width": 320,
+    "height": 320
+  },
+  "model": {
+    "path": "model/v19_best.onnx",
+    "format": "onnx",
+    "present": true
+  },
+  "camera": {
+    "connected": false,
+    "interface": null,
+    "gstreamer_opened": false
+  },
+  "calibration": {
+    "measured": false,
+    "matrix": null,
+    "distortion": null,
+    "pixels_per_mm": null
+  },
+  "runtime": {
+    "package": "onnxruntime",
+    "tidl_provider_name": "TIDLExecutionProvider",
+    "acceleration_verified": false
+  },
+  "metrics": null
+}

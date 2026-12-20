@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yuva kalibrasyonu</title>
+  <style>
+    body { margin: 0; font-family: "Segoe UI", sans-serif; background: #efece6; color: #1b1a17; }
+    main { padding: 1.2rem 1.5rem 2rem; }
+    canvas { display: block; max-width: 100%; background: #111; cursor: crosshair; }
+    .satir { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: end; margin: 0.6rem 0; }
+    label { display: flex; flex-direction: column; gap: 0.2rem; }
+    select, input, button { font: inherit; padding: 0.35rem 0.5rem; }
+    #referans { min-width: min(42rem, 90vw); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Yuva kalibrasyonu</h1>
+    <p>Test dışı bir referans seçin. Doğrulanan pul, segman ve kapak kutuları renkli işaretlenir. Elle düzeltme yapılabilir.</p>
+    <p>Mavi pul, sarı segman, mor kapak. Aday profil doğrulanmış sayılmaz. Bağımsız test, <code>test-seti</code> ve v24 kareleri listelenmez. Mevcut doğrulanmış profillerin üzerine yazılmaz.</p>
+    <p id="lejant">Pul: mavi · Segman: sarı · Kapak: mor · İşaret yoksa kanıt yetersizdir.</p>
+    <div class="satir">
+      <label>Referans
+        <select id="referans"></select>
+      </label>
+      <label>Kamera
+        <input id="kamera" value="aday">
+      </label>
+      <label>Parça
+        <select id="parca">
+          <option value="washer">Pul</option>
+          <option value="circlip">Segman</option>
+          <option value="cover">Kapak</option>
+        </select>
+      </label>
+      <button type="button" id="kaydet">Aday profili kaydet</button>
+    </div>
+    <p id="durum">Referans bekleniyor.</p>
+    <canvas id="tuval" width="640" height="640"></canvas>
+    <pre id="kutular"></pre>
+  </main>
+  <script src="kalibrasyon.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# Geliştirme makinesi. Jüri `requirements.txt` ve O1 kurulumu bu dosyayı kurmaz.
+# Karttaki TI ONNX Runtime üzerine pip onnxruntime kurulmaz.
+# Kaynak: origin/feature/ai-vision takimlar/dup4-t3-gemstone/requirements-vision.txt
+# Lisanslar: numpy BSD-3-Clause, opencv-python Apache-2.0, onnxruntime MIT, jsonschema MIT.
+numpy>=1.24,<3
+opencv-python>=4.8
+onnxruntime>=1.16
+jsonschema>=4.17

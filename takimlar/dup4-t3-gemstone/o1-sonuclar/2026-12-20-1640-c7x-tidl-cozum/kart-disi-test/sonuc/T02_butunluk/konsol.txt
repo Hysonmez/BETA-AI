@@ -1,0 +1,8 @@
+=== kimlik 2026-12-20T14:51:09+00:00 aday=aday_a cekirdek=2 boot_id=fc2e5607-ff79-4818-9083-6a93095e8fb9
+1fb9a43cc041
+6.18.33.2-microsoft-standard-WSL2
+root
+=== butunluk
+v19_olc.py: FAILED
+sha256sum: WARNING: 1 computed checksum did NOT match
+KARAR: PAKET_BUTUNLUK_HATASI

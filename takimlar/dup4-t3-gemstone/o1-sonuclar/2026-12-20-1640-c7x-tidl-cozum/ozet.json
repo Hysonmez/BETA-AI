@@ -1,0 +1,81 @@
+{
+  "tarih": "2026-12-20",
+  "durum": "cevrimdisi_hazir_kart_testi_bekliyor",
+  "kart_erisimi": "yok; reboot, remoteproc ve IPC mudahalesi yapilmadi",
+  "kok_neden": {
+    "kesine_yakin": "bas16 artefakti (tidl_tools 11_00_06_00, 16-bit cikis) C7x_2 uzerinde subgraph_0 ilk cagrisinda 16:04:41'de kilitlendi; ayni C7x_2'de zoo 16:03:42'de basarili",
+    "guclu_cikarim": "C7x_1 15:28'de ayni artefaktla kilitlendi (dogrudan log yok)",
+    "kurtarma_basarisizligi": "kilitli DSP PM mailbox mesajini almiyor; kuyruk dolu (-105) oldugu icin remoteproc stop basarisiz; IPC test surecleri rpmsg gonderiminde D durumunda",
+    "kanitlanmayan": "arac/firmware surum uyusmazligi: TI tablosunda SDK 11.00 icin varsayilan 11_00_06_00; 11_00_00_00 listede yok",
+    "ayrinti": "analiz/KOK_NEDEN.md"
+  },
+  "model": {
+    "v19_best.onnx": "a83b130f5a8a6d924443677f83c9f02dcc7f1b1151b33be21776d7303e35229d",
+    "v19_best_sekilli.onnx": "54d2a68d41eed7af8080242ef7d8dda8c04c4f3430c2e8033bad72ff6a6da084"
+  },
+  "adaylar": {
+    "aday_a": {
+      "klasor": "artifacts_v19_8bit_t110000",
+      "arac": "tidl_tools 11_00_00_00",
+      "bit": 8,
+      "alt_grafik": 2,
+      "c7x_dugum": "293/320",
+      "rol": "ilk aday",
+      "sha256": "pc-emulasyon/artifacts_v19_8bit_t110000_sha256.txt"
+    },
+    "aday_b": {
+      "klasor": "artifacts_v19_8bit_t110000_dikkatarm",
+      "arac": "tidl_tools 11_00_00_00",
+      "bit": 8,
+      "alt_grafik": 3,
+      "c7x_dugum": "281/320",
+      "rol": "yedek; model.10 C2PSA dikkat bloku CPU'da",
+      "sha256": "pc-emulasyon/artifacts_v19_8bit_t110000_dikkatarm_sha256.txt"
+    }
+  },
+  "pc_emulasyon": {
+    "not": "x86 emulasyonu sayisal dogrulugu gosterir; firmware kilitlenmesini, kart hizini ve kart bellegini gostermez",
+    "esik": 0.5,
+    "test-seti_40": {
+      "cpu": {"f1": 0.9839, "dogru": 153, "fazla": 3, "kacan": 2},
+      "aday_a": {"f1": 0.9869, "dogru": 151, "fazla": 0, "kacan": 4, "eslesen": "151/156", "ort_iou": 0.9757, "guclu_skor_p95": 0.474, "guclu_kutu_p95_px": 1.91},
+      "aday_b": {"f1": 0.9836, "dogru": 150, "fazla": 0, "kacan": 5, "eslesen": "150/156", "ort_iou": 0.9758, "guclu_skor_p95": 0.517, "guclu_kutu_p95_px": 1.72}
+    },
+    "kutu-test-seti_301": {
+      "cpu": {"f1": 0.9981, "dogru": 1295, "fazla": 3, "kacan": 2},
+      "aday_a": {"f1": 0.9961, "dogru": 1291, "fazla": 4, "kacan": 6, "eslesen": "1291/1298", "ort_iou": 0.9784, "guclu_skor_p95": 0.486, "guclu_kutu_p95_px": 1.42},
+      "aday_b": {"f1": 0.9946, "dogru": 1291, "fazla": 8, "kacan": 6, "eslesen": "1291/1298", "ort_iou": 0.9788, "guclu_skor_p95": 0.534, "guclu_kutu_p95_px": 1.35}
+    },
+    "ayrinti": ["pc-emulasyon/karsilastirma_aday_a.json", "pc-emulasyon/karsilastirma_aday_b.json"],
+    "olcum_yolu": "tek gecis detect(); juri tespit() degil",
+    "juri_yolu_tespit": {
+      "kaynak": "kart-disi-test/sonuc/T11_tam_akis",
+      "kutu-test-seti_301": {"cpu_f1": 0.99884, "cpu_dogru_fazla_kacan": [1296, 2, 1], "aday_a_f1": 0.99614, "aday_a_dogru_fazla_kacan": [1291, 4, 6]},
+      "test-seti_40": {"cpu_f1": 0.99035, "aday_a_f1": 0.98693},
+      "not": "CPU degerleri degerlendir.py ile ayni; aday_b tespit() ile olculmedi"
+    }
+  },
+  "kart_paketi": {
+    "konum": "repo disi: %USERPROFILE%/tidl-derleme-2026-12-20/paket-cozum/o1-tidl-cozum.tar.gz",
+    "tar_sha256": "868b58c15d4c6f337eaf06cac9ff5da47629265b0a4e7b761bc1cd19ed18ec19",
+    "manifest": "kart-paketi/MANIFEST.sha256",
+    "kaynak": "runtime.py, v19_best.onnx ve 301 goruntuluk test-seti origin/main 1d3ff5a teslim agacindan",
+    "dogrulama": "kart-disi-test/README.md: 51bfcb31 paketinde 16 denetim gecti, 0 kaldi; son paket yalniz KART_PLANI.md ile farkli, sha256sum -c, bash -n ve py_compile gecti",
+    "plan": "kart-paketi/KART_PLANI.md",
+    "komut": "sudo -n env HOME=\"$HOME\" bash calistir.sh aday_a 2"
+  },
+  "kart_denemesi_1": {
+    "zaman": "2026-12-20T18:25:39+03:00",
+    "acilis": "16:55:15, boot_id b671bd6b-e9d6-4d54-ab1a-14d1875fa422",
+    "komut": "calistir.sh aday_a 2",
+    "karar": "G1_BASARISIZ",
+    "neden": "C7x_2 (virtio1) bu acilista rpmsg_chrdev kanali acmadi; IPC TX kanali kurulamadi, zoo oturumu olusmadi. V19 calistirilmadi",
+    "kanit": "kart-sonuc/20261220-182539-aday_a-c2",
+    "sonra": "mailbox_hata 0, d_durumu 0, iki C7x running; reboot, remoteproc ve IPC mudahalesi yapilmadi"
+  },
+  "bekleyen": [
+    "Organizator onayli yeniden baslatma; acilista /sys/bus/rpmsg/devices altinda virtio1.rpmsg_chrdev.-1.13 gorulmeli",
+    "G0 pasif durum, G1 zoo saglik, G2 V19 tek goruntu, G3 CPU/TIDL 341 goruntu, G4 zoo tekrar",
+    "Kart sonuclarinin kart-sonuc/ altina alinmasi ve SHA256 kaydi"
+  ]
+}
