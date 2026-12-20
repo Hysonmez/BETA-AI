@@ -31,7 +31,9 @@ aşamaya bölünmüştür: derin öğrenme modeli QR'ın yerini bulur, okuyucu y
   Kartımızda çalışan dosyaların aynısı [`src/kamera/`](src/kamera/) altındadır; [`kurulum.sh`](kurulum.sh) kurar.
 - **Çıktı:** Okunan QR içerikleri terminale yazılır; işlenmiş görüntü ağ üzerinden tarayıcıda izlenir (MJPEG, port 8080).
 
-(Düzenek fotoğrafı eklenecek: `docs/duzenek.jpg`)
+![Düzenek: IMX477 kamera, şerit kabloyla kartın CSI0 konnektörüne bağlı](docs/duzenek.png)
+
+![Düzenek şeması: kameradan kartın içindeki işlem hattına ve dizüstü bilgisayara](docs/duzenek_sema.png)
 
 ## Kurulum ve çalıştırma
 
@@ -172,7 +174,11 @@ Doğrulama setinde (100 görüntü, 266 QR; eğitimde kullanılmadı) ölçülen
 
 ## Demo videosu
 
-(YouTube bağlantısı eklenecek.)
+[https://youtu.be/SDxZADeG180](https://youtu.be/SDxZADeG180)
+
+Solda düzeneğin dış çekimi, sağda aynı anda alınan ekran kaydı (uygulama görüntüsü ve okunan QR metinleri) yan
+yana konmuştur. Tek çekimdir; zamanda kesme, birleştirme ya da hızlandırma yoktur. Telefon görüntüsüne yalnızca
+titreşim azaltma uygulanmış ve altyazı eklenmiştir. Videodaki QR kodları test setinde yoktur.
 
 ## Bu yarışmadaki katkı
 
