@@ -1,0 +1,33 @@
+{
+  "scope": "V7 dataset only",
+  "dataset_sha256": "f51ea6b77652e2789588444821d3e9c6d5c3b00807f6a4bdce1430e4aa091549",
+  "sample_counts": {
+    "train": 25,
+    "val": 1,
+    "test": 3
+  },
+  "comparisons": {
+    "train_val": {
+      "shared_sample_ids": [],
+      "shared_episodes": [],
+      "shared_scenes": []
+    },
+    "train_test": {
+      "shared_sample_ids": [],
+      "shared_episodes": [],
+      "shared_scenes": []
+    },
+    "val_test": {
+      "shared_sample_ids": [],
+      "shared_episodes": [],
+      "shared_scenes": []
+    }
+  },
+  "limitations": [
+    "Detector pretraining overlap unknown",
+    "O1 replay overlap not established",
+    "Held-out test contains EXPLORE only",
+    "Not independent full mission accuracy"
+  ],
+  "split_overlap_pass": true
+}

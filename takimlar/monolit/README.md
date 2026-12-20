@@ -267,3 +267,53 @@ kapsamında doğrulanmamıştır.
 - [Performans metrikleri](docs/o1_live/O1_LIVE_METRICS.json)
 - [Görev sonuçları](docs/o1_live/result.json)
 - [VLA karar kayıtları](docs/o1_live/)
+
+
+## Veri Ayrimi ve Model Kimligi Denetimi
+
+V7 veri setinde egitim, validasyon ve test
+kumeleri ornek kimligi, episode ve sahne
+seviyelerinde karsilastirilmistir.
+
+| Denetim | Sonuc |
+|---|---:|
+| Egitim ornegi | 25 |
+| Validasyon ornegi | 1 |
+| Test ornegi | 3 |
+| Ortak ornek kimligi | 0 |
+| Ortak episode | 0 |
+| Ortak sahne | 0 |
+| V7 split overlap | PASS |
+
+Bu denetim V7 veri setiyle sinirlidir.
+Algilama modeli on egitim verisi ve O1 replay
+verileriyle icerik bazli ortusme bilinmemektedir.
+Test kumesi yalnizca EXPLORE sinifini icerir.
+Bu nedenle genel bagimsiz gorev dogrulugu
+iddiasinda bulunulmamaktadir.
+
+### O1 Model Kimligi
+
+R79 canli O1 deneyinde kullanilan model ile
+yarismaya teslim edilen ana ONNX modelinin
+SHA256 degerleri birebir eslesmektedir.
+
+- Model: model/rescue_vla_masked_initial_v2.onnx
+- SHA256: c504bc1adf775df5c444338e32d61fbc545ffe32f836eeaaf2cad724d7783427
+- Model kimligi denetimi: PASS
+- R79 O1 cikarim sayisi: 35
+- R79 canli VLA karari: 7
+- R79 simulasyon dogrulamasi: 7/7
+
+Pilot Stop Contrast V2 modeli farkli bir
+modeldir ve R79 O1 sonuclari bu modele
+genellenmemektedir.
+
+### Denetim Kanitlari
+
+- [V7 veri denetimi](docs/validation/V7_DATA_AUDIT.json)
+- [Veri ayrimi raporu](docs/validation/V7_SPLIT_OVERLAP_REPORT.json)
+- [O1 model kimligi](docs/validation/O1_MODEL_IDENTITY_AUDIT.json)
+
+Resmi O1 benchmark, TIDL hizlandirmasi ve
+fiziksel sensor dogrulamasi tamamlanmamistir.
