@@ -1,5 +1,7 @@
 # KulakNöbet — kısa teknik rapor
 
+Takım: ATI-GEM · Proje: KulakNöbet · Demo videosu: https://youtu.be/Ki8L0yUZsTA
+
 Sürüm: 20 Aralık 2026 · Model `kn-20261219194702-s1234-a2` (2. aşama, `stage2b_01`) · Bu rapordaki bütün sayılar
 ölçülmüştür; ölçülmeyenler "bekliyor" olarak işaretlidir. Doğruluk sayıları PC'de, INT8 için TI'nin TIDL host
 emülasyonuyla alınmıştır; kartta (T3-GEM-O1) canlı ölçümler §4b'de. Demo mikrofonu: Hollyland Lark M2 (USB-C alıcı,
@@ -88,7 +90,20 @@ Cihazlar çapraz korelasyonla hizalandı (iPhone −5,94 s, Lark −11,79 s; kay
 model bu kayıtta sessiz odada üç cihazda da **%0** alarm verdi, fanda (%55–82) ve saç kurutmada (DJI %84, iPhone %72,
 Lark %0) verdi: kartta görülenin tersi. Lark kaydında yalnızca bu cihazda görülen sabit tonlar (≈ 500/1000/1500/
 2000 Hz) var; kartta görülen sessiz oda alarmının nedeni büyük olasılıkla kartın yakalama zinciri (giriş seviyesi
-veya elektriksel gürültü), oda akustiği değil. Doğrulanmadı.
+veya elektriksel gürültü), oda akustiği değil.
+
+**Neden ve çözüm (kartta doğrulandı):** sessiz oda kartta `canli.py` ile aynı yakalama yolundan (`plughw`, 48 → 16
+kHz) 60 s kaydedildi ve alarm çevrim dışı yeniden üretildi (~%70). Neden giriş seviyesi: Lark alıcısı kartta sessiz
+odayı pencere başına ~−64 dBFS (medyan) verir, eğitim seviyelerinin çok altında; aynı kayıt +20 dB yükseltilince
+alarm %6'ya iner. Canlı uygulamaya **enerji kapısı** eklendi (`--sessiz-esik`, varsayılan −60 dBFS; RMS'i altında
+kalan pencere modele gitmez, p = 0): kartta kaydedilmiş sessiz odada alarmda geçen süre %66,8 → %2,0, kartta canlı
+60 s sessiz odada 0 alarm; test setindeki drone pencerelerinin %2,1'i (yalnız DJI Flip) eşiğin altında kalır. Kapı
+yalnızca `src/canli.py` ve `src/canli_ekran.py`'dedir; jüri değerlendirmesi (`src/degerlendir.py`) ve test seti
+sonuçları değişmedi (kartta yeniden koşu: başarılı, F1 0,8316).
+
+**Demo videosu (https://youtu.be/Ki8L0yUZsTA):** karta yalnızca klavye, fare, ekran, güç ve Lark M2 alıcısı bağlı; kartta Wi-Fi yok;
+uygulama terminalden başlatıldı. Saç kurutma → alarm yok; telefondan (YouTube) çalınan drone sesi → alarm; gerçek
+drone uçuşu → alarm; iniş → alarm kapanır.
 
 **3. aşama (`stage3_01`, kurulmadı):** oda kaydı cihaz başına ayrı kaynak (`oda_dji/_iphone/_lark`; hoparlör bölümü
 `oda_replay_*` yalnızca eğitim), `stage2b_01`'den aynı tarifle (yığının %68'i kamuya açık veri, lr 1e-4, 8 epok,
@@ -131,7 +146,7 @@ tablosunda anlamlı düşüş → kurma) `stage2b_01` kurulu kaldı. Tek yapıla
 ## 6. Sınırlılıklar
 Tek drone modeli (DJI Mini 5 Pro); kendi eğitim verimiz yalnızca kapalı salonda (yankılı, yakın alan); açık hava
 testi kısa (tek oturum); açık havada yüksek yanlış alarm; uzak menzil dilimi yalnızca 6 s; demo mikrofonuyla
-(Lark M2) hiç drone kaydı yok; kartta sessiz odada yanlış alarm (nedeni doğrulanmadı, §4b). Hukuki not: kapalı
+(Lark M2) hiç drone kaydı yok; kartta sessiz odadaki yanlış alarm (çok düşük giriş seviyesi) enerji kapısıyla büyük ölçüde giderildi, kalıcı çözüm kartta kaydedilmiş sessiz oda negatifleri ve kazanç artırmasıyla yeniden eğitim (§4b). Hukuki not: kapalı
 alandaki uçuşlar SHT-İHA 2026 Madde 2(2)(b) kapsamında yapılmıştır. Ocak finali için fikirler: açık hava drone
 kapalı kayıtlarını (iki cihaz) eğitime eklemek, kayan ortalama / kepstral ortalama normalizasyonu (TIDL yeniden
 doğrulamasıyla), kartın kendi yakalama zinciriyle (Lark alıcısı → ALSA) drone kapalı ve drone açık kayıtlar,
@@ -146,4 +161,4 @@ tahminlerinin aynılığı (`training/kart_kontrol.sh`).
 `training/` altındaki betikler: veri hazırlama, etiketleme (`etiket/`), eğitim (`egit.py`, Colab), derleme
 (`derle.py`), FP32/INT8 kapısı (`tidl_karsilastir.py`), kurulum (`model_kur.py`), test seti (`test_seti_olustur.py
 --own18`), kaynak bazlı test (`test_skorlari.py`), kart kapısı (`kart_kontrol.sh`, `kart_gecikme.py`). Canlı
-uygulama: `src/canli.py`.
+uygulama: `src/canli.py`; demo ekranı: `src/canli_ekran.py`.

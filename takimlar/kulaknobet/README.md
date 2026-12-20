@@ -1,5 +1,7 @@
 # KulakNöbet — T3-GEM-O1 üzerinde akustik drone tespiti
 
+**Takım: ATI-GEM · Proje: KulakNöbet** · Demo videosu: https://youtu.be/Ki8L0yUZsTA
+
 USB mikrofonla sürekli dinleyen, 0,96 saniyelik ses pencerelerini kart üzerindeki C7x/MMA hızlandırıcısında çalışan
 bir CNN ile "drone / arka plan" olarak sınıflandıran ve drone duyduğunda alarm veren, tamamen çevrimdışı bir sistem.
 
@@ -32,8 +34,6 @@ Kapsam (dürüst): sistem radarın yerini almaz; ucuz, dağıtılabilir bir erke
   olmaması (aşağıda "Mikrofondan bağımsızlık").
 - **Alarm çıkışı:** 40 pinli başlıktaki GPIO'ya bağlı LED/buzzer (pin numarası kart testlerinden sonra yazılacak) ve
   ekranda canlı gösterge.
-
-![Düzenek](docs/duzenek.jpg)
 
 ## Kurulum ve çalıştırma
 
@@ -274,9 +274,11 @@ enerji kapısıyla büyük ölçüde giderildi (yukarıda). Hukuki not: kapalı 
 
 ## Demo videosu
 
-Video çekimden sonra eklenecek: eğitimde hiç kullanılmayan kapalı bir salonda tek parça, kurgusuz çekim; kart,
-mikrofon ve alarm görünür; ağ kapalı; saç kurutma makinesi, elektrikli süpürge, fan gibi zor negatiflerde alarm
-yok; drone yaklaşınca alarm, uzaklaşınca alarmın kapanması.
+**Video:** https://youtu.be/Ki8L0yUZsTA
+
+Karta yalnızca klavye, fare, ekran, güç ve Lark M2 kablosuz mikrofonun alıcısı bağlı; kartta Wi-Fi yok (internet
+kapalı). Uygulama terminalden başlatılıyor. Saç kurutma makinesi → alarm yok; telefondan (YouTube) çalınan drone
+sesi → alarm; gerçek drone uçuşu → alarm; drone inince alarm kapanıyor.
 
 Videoda kart üzerindeki tam ekran demo ekranı (`src/canli_ekran.py`) kullanıldı: büyük durum paneli (SESSİZ / DRONE
 ALARMI), drone olasılığı p ve t_on eşiği, giriş seviyesi ve enerji kapısı, son 30 saniyenin p grafiği (alarm ve kapı
@@ -298,7 +300,7 @@ Tüm kararlar ve sonuçlar takım tarafından gözden geçirilmiştir.
 
 ## Takım ve lisans
 
-- **Takım:** KulakNöbet
+- **Takım:** ATI-GEM (proje: KulakNöbet; klasör adı `takimlar/kulaknobet`)
 - **Takım Kaptanı:** MusaabAlt
 - **Üyeler:** MusaabAlt (diğer üyelerin GitHub kullanıcı adları eklenecek)
 - **Danışman:** yok

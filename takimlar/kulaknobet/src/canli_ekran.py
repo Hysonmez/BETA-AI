@@ -172,10 +172,9 @@ def main() -> int:
             if a.sr != ozellik.SR:
                 x = ozellik.yeniden_ornekle(x, a.sr, ozellik.SR)
             w = x[-ozellik.PENCERE:]
-            seviye = 20.0 * np.log10(float(np.sqrt(np.mean(np.square(w, dtype=np.float64)))) + 1e-10)
-            kapili = bool(seviye < a.sessiz_esik)
+            p, seviye, kapili = canli.pencere_karari(w, a.sessiz_esik,
+                                                     lambda v: softmax(cik(ozellik.ozellik(v, norm)))[1])
             kapili_sayisi += int(kapili)
-            p = 0.0 if kapili else float(softmax(cik(ozellik.ozellik(w, norm)))[1])
             aktif = alarm.guncelle(p)
             gec_ms = (time.perf_counter() - t0) * 1e3
             karar += 1

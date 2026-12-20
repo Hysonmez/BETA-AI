@@ -194,6 +194,22 @@ def internet_var() -> bool:
     return False
 
 
+def seviye_dbfs(w: np.ndarray) -> float:
+    """RMS level of a float window (full scale = 1.0) in dBFS; never below -200."""
+    return 20.0 * float(np.log10(np.sqrt(np.mean(np.square(w, dtype=np.float64))) + 1e-10))
+
+
+def pencere_karari(w: np.ndarray, sessiz_esik: float, model) -> tuple[float, float, bool]:
+    """Energy gate + model for one window -> (p, level dBFS, gated).
+
+    Far below the training levels the model is unreliable, so a window quieter than sessiz_esik (dBFS) is not sent
+    to the model and counts as p=0. sessiz_esik <= -200 turns the gate off (the level is never below -200).
+    """
+    seviye = seviye_dbfs(w)
+    kapili = bool(seviye < sessiz_esik)
+    return (0.0 if kapili else float(model(w))), seviye, kapili
+
+
 def ekran(p: float, aktif: bool, ayar: dict, saglayici: str, gec_ms: float, fps: float, kayip: int,
           sure_s: float, alarm_sayisi: int, renk: bool, cihaz: str = "", net: bool = False,
           seviye: float = 0.0, kapili: bool = False) -> str:
@@ -282,11 +298,9 @@ def main() -> int:
             if a.sr != ozellik.SR:
                 x = ozellik.yeniden_ornekle(x, a.sr, ozellik.SR)
             w = x[-ozellik.PENCERE:]
-            # energy gate: far below the training levels the model is unreliable, so a near-silent window is p=0
-            seviye = 20.0 * np.log10(float(np.sqrt(np.mean(np.square(w, dtype=np.float64)))) + 1e-10)
-            kapili = seviye < a.sessiz_esik          # level is never below -200, so <= -200 disables the gate
+            p, seviye, kapili = pencere_karari(w, a.sessiz_esik,
+                                               lambda v: softmax(cik(ozellik.ozellik(v, norm)))[1])
             kapili_sayisi += kapili
-            p = 0.0 if kapili else float(softmax(cik(ozellik.ozellik(w, norm)))[1])
             aktif = alarm.guncelle(p)
             gecikmeler.append((time.perf_counter() - t0) * 1e3)
             zamanlar.append(time.monotonic())
