@@ -22,6 +22,7 @@ from pathlib import Path
 
 import numpy as np
 import onnx
+from onnx import helper, numpy_helper
 
 KOK = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(KOK / "src" / "skyguard"))
@@ -151,7 +152,9 @@ def main():
     onnx.save(kesik, str(kesik_yol))
     # Grafı yeniden çıkar: kullanılmayan başlatıcı/ara bilgi kalmasın, her ara tensörün
     # boyutu bilinsin (TIDL "Unknown input dimension" ve optimizeNet hatalarını önler).
-    onnx.utils.extract_model(str(kesik_yol), str(kesik_yol), [giris], kutu + sinif)
+    tmp2 = cikis / "_yeniden_tmp.onnx"
+    onnx.utils.extract_model(str(kesik_yol), str(tmp2), [giris], kutu + sinif)
+    shutil.move(tmp2, kesik_yol)
     kesik = onnx.shape_inference.infer_shapes(onnx.load(str(kesik_yol)))
     onnx.save(kesik, str(kesik_yol))
     onnx.checker.check_model(kesik)

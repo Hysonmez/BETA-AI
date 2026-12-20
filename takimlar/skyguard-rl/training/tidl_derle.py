@@ -60,15 +60,14 @@ def main():
         "debug_level": int(os.environ.get("TIDL_DEBUG", "0")),
         "max_num_subgraphs": 16,
         "accuracy_level": 1,
+        "advanced_options:quantization_scale_type": 0,
+        "advanced_options:c7x_firmware_version": os.environ.get("C7X_FW", "11_00_00_00"),
         "advanced_options:calibration_frames": a.kare,
         "advanced_options:calibration_iterations": a.yineleme,
-        "advanced_options:add_data_convert_ops": 3,
-        # AM67A (C7x MMA): TI model_zoo derlemeleriyle aynı nicemleme. Olmadan C7x
-        # "TIVX_CMD_NODE_CREATE failed" ile ağı yüklemiyor (2026-12-20 kart testi).
-        "advanced_options:quantization_scale_type": 4,
         "deny_list": "",
     }
     so = ort.SessionOptions()
+    so.graph_optimization_level = ort.GraphOptimizationLevel.ORT_DISABLE_ALL
     oturum = ort.InferenceSession(str(onnx_yol), providers=["TIDLCompilationProvider", "CPUExecutionProvider"],
                                   provider_options=[secenek, {}], sess_options=so)
     giris = oturum.get_inputs()[0].name
