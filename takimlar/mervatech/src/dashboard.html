@@ -1,0 +1,595 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TERMO-GOZ | Edge Intelligence</title>
+
+<style>
+:root {
+    --bg: #080f19;
+    --panel: #111e2c;
+    --border: #26384b;
+    --text: #e6edf5;
+    --muted: #8da2b8;
+    --green: #42e5b1;
+    --blue: #60a5fa;
+    --orange: #fbbf24;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    padding: 28px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+}
+
+main {
+    max-width: 1400px;
+    margin: auto;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+}
+
+h1 {
+    font-size: 34px;
+    letter-spacing: 3px;
+    margin: 0;
+}
+
+.subtitle {
+    color: var(--muted);
+    letter-spacing: 2px;
+    font-size: 12px;
+    margin-top: 8px;
+}
+
+#status {
+    color: var(--orange);
+    font-size: 12px;
+    border: 1px solid currentColor;
+    padding: 10px 15px;
+    border-radius: 20px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    min-width: 0;
+}
+
+.label {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 1px;
+}
+
+.value {
+    font-size: 32px;
+    font-weight: bold;
+    margin: 12px 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.green { color: var(--green); }
+.blue { color: var(--blue); }
+
+.small {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+h2 {
+    font-size: 14px;
+    letter-spacing: 1px;
+    margin: 0 0 20px;
+}
+
+.columns {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+canvas {
+    width: 100%;
+    height: 270px;
+    display: block;
+}
+
+.legend {
+    display: flex;
+    gap: 20px;
+    font-size: 12px;
+    margin-top: 10px;
+}
+
+.track {
+    background: #26384b;
+    height: 8px;
+    border-radius: 6px;
+    overflow: hidden;
+    margin: 10px 0 20px;
+}
+
+.bar {
+    height: 100%;
+    width: 0%;
+    background: var(--green);
+    transition: width 0.4s;
+}
+
+.metric {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+}
+
+.metric span:first-child {
+    color: var(--muted);
+}
+
+#alerts {
+    color: var(--orange);
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 11px;
+    padding: 20px;
+    letter-spacing: 1px;
+}
+
+@media (max-width: 900px) {
+    .grid { grid-template-columns: repeat(2, 1fr); }
+    .columns { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 480px) {
+    body { padding: 12px; }
+    .value { font-size: 24px; }
+    .panel { padding: 14px; }
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<header>
+    <div>
+        <h1>TERMO-GOZ</h1>
+        <div class="subtitle">
+            ADAPTIVE EDGE INTELLIGENCE / V4.1
+        </div>
+    </div>
+    <div id="status">WAITING FOR DATA</div>
+</header>
+
+<section class="grid">
+
+    <div class="panel">
+        <div class="label">LIVE TEMPERATURE</div>
+        <div class="value" id="temperature">--</div>
+        <div class="small">Sensor measurement</div>
+    </div>
+
+    <div class="panel">
+        <div class="label">AI FORECAST +30 SEC</div>
+        <div class="value green" id="prediction">--</div>
+        <div class="small" id="interval">Interval unavailable</div>
+    </div>
+
+    <div class="panel">
+        <div class="label">RELATIVE HUMIDITY</div>
+        <div class="value blue" id="humidity">--</div>
+        <div class="small">Environmental measurement</div>
+    </div>
+
+    <div class="panel">
+        <div class="label">PROCESSING LATENCY</div>
+        <div class="value green" id="latency">--</div>
+        <div class="small">Local algorithm execution</div>
+    </div>
+
+</section>
+
+<section class="columns">
+
+    <div class="panel">
+        <h2>TEMPERATURE HISTORY & FORECAST</h2>
+        <canvas id="chart"></canvas>
+        <div class="legend">
+            <span class="blue">━━ Measured</span>
+            <span class="green">┄┄ Forecast +30s</span>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>ADAPTIVE MODEL WEIGHTS</h2>
+
+        <div class="metric">
+            <span>Persistence</span>
+            <strong id="wp">--</strong>
+        </div>
+        <div class="track"><div class="bar" id="bp"></div></div>
+
+        <div class="metric">
+            <span>Trend</span>
+            <strong id="wt">--</strong>
+        </div>
+        <div class="track"><div class="bar" id="bt"></div></div>
+
+        <div class="metric">
+            <span>Online NLMS</span>
+            <strong id="wo">--</strong>
+        </div>
+        <div class="track"><div class="bar" id="bo"></div></div>
+
+        <div class="metric">
+            <span>Operating mode</span>
+            <strong id="mode">--</strong>
+        </div>
+    </div>
+
+</section>
+
+<section class="columns">
+
+    <div class="panel">
+        <h2>MODEL PERFORMANCE</h2>
+
+        <div class="metric">
+            <span>Selected model MAE</span>
+            <strong id="mae">--</strong>
+        </div>
+
+        <div class="metric">
+            <span>Baseline MAE</span>
+            <strong id="baseline">--</strong>
+        </div>
+
+        <div class="metric">
+            <span>Shadow ensemble MAE</span>
+            <strong id="shadow">--</strong>
+        </div>
+
+        <div class="metric">
+            <span>Improvement vs baseline</span>
+            <strong id="improvement">--</strong>
+        </div>
+
+        <div class="metric">
+            <span>Interval coverage</span>
+            <strong id="coverage">--</strong>
+        </div>
+
+        <div class="metric">
+            <span>Evaluated predictions</span>
+            <strong id="evaluated">--</strong>
+        </div>
+
+        <div class="metric">
+            <span>Fallback count</span>
+            <strong id="fallback">--</strong>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>THERMAL INTELLIGENCE</h2>
+
+        <div class="metric">
+            <span>Dew point</span>
+            <strong id="dew">--</strong>
+        </div>
+
+        <div class="metric">
+            <span>Dew point margin</span>
+            <strong id="margin">--</strong>
+        </div>
+
+        <div class="metric">
+            <span>Heating rate</span>
+            <strong id="rate">--</strong>
+        </div>
+
+        <div class="metric">
+            <span>Residual anomaly</span>
+            <strong id="anomaly">--</strong>
+        </div>
+
+        <div class="metric">
+            <span>Model drift</span>
+            <strong id="drift">--</strong>
+        </div>
+
+        <h2 style="margin-top:24px">SYSTEM ALERTS</h2>
+        <div id="alerts">Waiting for measurements</div>
+
+    </div>
+
+</section>
+
+<footer>
+    TERMO-GOZ / MERVATECH / LOCAL EDGE PROCESSING
+    <br><br>
+    Experimental thermal monitoring prototype
+</footer>
+
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+
+function number(value) {
+    if (value === null || value === undefined || value === "")
+        return null;
+
+    const n = Number(value);
+    return Number.isFinite(n) ? n : null;
+}
+
+function fmt(value, digits = 2, unit = "") {
+    const n = number(value);
+    return n === null ? "--" : n.toFixed(digits) + unit;
+}
+
+function put(id, value) {
+    $(id).textContent = value;
+}
+
+function weight(value, textId, barId) {
+    const n = number(value);
+    const percent = n === null ? 0 : n * 100;
+
+    put(textId, n === null ? "--" : percent.toFixed(1) + "%");
+    $(barId).style.width =
+        Math.max(0, Math.min(100, percent)) + "%";
+}
+
+function flag(value) {
+    if (value === "True") return "DETECTED";
+    if (value === "False") return "Normal";
+    return "--";
+}
+
+function drawChart(rows) {
+    const canvas = $("chart");
+    const ctx = canvas.getContext("2d");
+
+    canvas.width = Math.max(300, canvas.clientWidth);
+    canvas.height = 270;
+
+    const w = canvas.width;
+    const h = canvas.height;
+
+    const data = rows.slice(-90).map(
+        row => number(row.temperature)
+    ).filter(v => v !== null);
+
+    if (!data.length) return;
+
+    const latest = rows[rows.length - 1];
+    const forecast = number(latest.prediction);
+    const lower = number(latest.lower);
+    const upper = number(latest.upper);
+
+    const values = [...data];
+
+    for (const v of [forecast, lower, upper]) {
+        if (v !== null) values.push(v);
+    }
+
+    let min = Math.min(...values);
+    let max = Math.max(...values);
+    const padding = Math.max(0.05, (max - min) * 0.12);
+
+    min -= padding;
+    max += padding;
+
+    const left = 55;
+    const right = w - 20;
+    const top = 15;
+    const bottom = h - 30;
+    const now = left + (right - left) * 0.82;
+
+    const y = v =>
+        bottom - (v - min) / (max - min) * (bottom - top);
+
+    ctx.font = "11px Arial";
+
+    for (let i = 0; i <= 4; i++) {
+        const v = min + (max - min) * i / 4;
+        const py = y(v);
+
+        ctx.strokeStyle = "#26384b";
+        ctx.beginPath();
+        ctx.moveTo(left, py);
+        ctx.lineTo(right, py);
+        ctx.stroke();
+
+        ctx.fillStyle = "#8da2b8";
+        ctx.fillText(v.toFixed(2), 4, py + 4);
+    }
+
+    ctx.strokeStyle = "#60a5fa";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+
+    data.forEach((v, i) => {
+        const x = data.length === 1
+            ? now
+            : left + (now - left) * i / (data.length - 1);
+
+        if (i === 0) ctx.moveTo(x, y(v));
+        else ctx.lineTo(x, y(v));
+    });
+
+    ctx.stroke();
+
+    const last = data[data.length - 1];
+
+    if (forecast !== null) {
+
+        if (lower !== null && upper !== null) {
+            ctx.fillStyle = "rgba(66,229,177,0.15)";
+            ctx.beginPath();
+            ctx.moveTo(now, y(last));
+            ctx.lineTo(right, y(upper));
+            ctx.lineTo(right, y(lower));
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        ctx.strokeStyle = "#42e5b1";
+        ctx.setLineDash([6, 5]);
+        ctx.beginPath();
+        ctx.moveTo(now, y(last));
+        ctx.lineTo(right, y(forecast));
+        ctx.stroke();
+        ctx.setLineDash([]);
+    }
+
+    ctx.fillStyle = "#8da2b8";
+    ctx.fillText("History", left, h - 8);
+    ctx.fillText("Now", now - 12, h - 8);
+    ctx.fillText("+30s", right - 30, h - 8);
+}
+
+async function refresh() {
+    try {
+        const response = await fetch("/api/data", {
+            cache: "no-store"
+        });
+
+        if (!response.ok) throw new Error("Data unavailable");
+
+        const data = await response.json();
+        const r = data.latest;
+
+        if (!r) {
+            put("status", "WAITING FOR DATA");
+            $("status").style.color = "#fbbf24";
+            return;
+        }
+
+        const timestamp = Date.parse(r.timestamp);
+        const age = (Date.now() - timestamp) / 1000;
+
+        const live = Number.isFinite(age)
+            && age >= -5 && age < 10;
+
+        put("status", live
+            ? "DATA UPDATING"
+            : "RECORDED / STALE DATA");
+
+        $("status").style.color =
+            live ? "#42e5b1" : "#fbbf24";
+
+        put("temperature", fmt(r.temperature, 2, " °C"));
+        put("prediction", fmt(r.prediction, 3, " °C"));
+        put("humidity", fmt(r.humidity, 2, "%"));
+        put("latency", fmt(r.inference_ms, 3, " ms"));
+
+        put("interval",
+            number(r.lower) === null
+            ? "Interval unavailable"
+            : "90% nominal: " + fmt(r.lower)
+              + " to " + fmt(r.upper) + " °C"
+        );
+
+        weight(r.weight_persistence, "wp", "bp");
+        weight(r.weight_trend, "wt", "bt");
+        weight(r.weight_online, "wo", "bo");
+
+        put("mode", r.mode || "WARMUP");
+        put("mae", fmt(r.model_mae, 5, " °C"));
+        put("baseline", fmt(r.baseline_mae, 5, " °C"));
+        put("shadow", fmt(r.shadow_mae, 5, " °C"));
+
+        const mae = number(r.model_mae);
+        const baseline = number(r.baseline_mae);
+
+        const improvement =
+            mae !== null && baseline !== null && baseline > 0
+            ? (1 - mae / baseline) * 100
+            : null;
+
+        put("improvement", fmt(improvement, 2, "%"));
+
+        $("improvement").style.color =
+            improvement === null ? "#8da2b8"
+            : improvement >= 0 ? "#42e5b1" : "#fbbf24";
+
+        const coverage = number(r.coverage);
+
+        put("coverage",
+            fmt(coverage === null ? null : coverage * 100, 1, "%")
+        );
+
+        put("evaluated", r.evaluated || "--");
+        put("fallback", r.fallback_count || "--");
+
+        put("dew", fmt(r.dew_point, 2, " °C"));
+        put("margin", fmt(r.dew_margin, 2, " °C"));
+        put("rate", fmt(r.heating_rate, 3, " °C/min"));
+        put("anomaly", flag(r.anomaly));
+        put("drift", flag(r.drift));
+
+        const alerts = r.warnings
+            ? r.warnings.split("|")
+            : [];
+
+        if (r.anomaly === "True")
+            alerts.push("RESIDUAL ANOMALY");
+
+        if (r.drift === "True")
+            alerts.push("MODEL DRIFT");
+
+        put("alerts", alerts.length
+            ? alerts.join(" / ")
+            : r.mode ? "No active alerts" : "Model warming up");
+
+        drawChart(data.history);
+
+    } catch (error) {
+        put("status", "CONNECTION LOST");
+        $("status").style.color = "#fbbf24";
+    }
+}
+
+async function loop() {
+    await refresh();
+    setTimeout(loop, 1500);
+}
+
+loop();
+</script>
+</body>
+</html>
