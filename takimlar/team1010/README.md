@@ -1,27 +1,41 @@
 # Kayıp Pencere
 
-Kayıp Pencere, T3 Gemstone O1 üzerinde son 60 saniyenin sıcaklık ve bağıl
-nem ölçümlerinden gelecek 30 saniyenin nemini tahmin eder.
-[İlk kart deneyinde](docs/o1-sonuclar.md) en düşük ortalama hata, son
-ölçümü koruyan yöntemdeydi.
+Sensör okunamadığında o anki bağıl nem bilinmez.
+Kayıp Pencere, T3 Gemstone O1 üzerinde internete bağlanmadan nem tahmini üretir.
+Gerçek bir okuma kaybında kart en fazla 30 saniye boyunca tahmin gösterir.
 
 ## Problem ve kullanım senaryosu
 
-Kısa bir okuma kaybında kart, buluta bağlanmadan geçici bir nem tahmini
-gösterebilir. Sulama veya havalandırma kararı vermez.
+Model son 60 saniyenin sıcaklık ve bağıl nem ölçümlerini kullanır.
+Gelecek 30 saniyenin her biri için ayrı bir nem tahmini üretir.
 
-- **Kontrollü maskeleme:** Sensör çalışır. Gelecek okumalar modelden gizlenir;
-  30 saniye sonra üç yöntem gerçek ölçümle karşılaştırılır. Okuma hatası
-  olursa etkileşimli demo durur.
-- **Gerçek kayıp izleme:** `kart.py --izle` ilk eksikte 60 ardışık okuma
-  varsa bir kez tahmin üretir. 30 saniyeden sonra **bilinmiyor** yazar.
-  Ölçüm dönünce yeni bir tahmin için 60 gerçek okuma daha gerekir.
+- **Gerçek okuma kaybı (`kart.py --izle`):** İlk eksik okumadan önce
+  60 kesintisiz ölçüm varsa kart bir kez hesap yapar ve değerleri **TAHMİN**
+  etiketiyle gösterir. Geçmiş yetersizse hemen, kesinti sürerse 31. saniyede
+  **BİLİNMİYOR** yazar. Veri geri geldiği anda **ÖLÇÜM** gösterilir.
+  Bir sonraki tahmin için 60 yeni ve ardışık gerçek okuma gerekir. Geçersiz
+  değer, izin veya saat hatasında izleme durur.
+- **Kontrollü gizleme (`demo.py --canli`):** Sensör çalışmaya devam eder.
+  Kart, üç yöntemin tahminlerini yeni okumaları almadan önce sabitler.
+  Sonraki 30 okumayı modelden gizler ve süre sonunda tahminleri ölçümle
+  karşılaştırır. Gerçek bir okuma hatasında demo durur.
+
+[Geçici okuma hatası ve ölçüme dönüş](test_prova.py#L135-L151) ile
+[30 saniye sınırı ve yeniden hazırlık](test_prova.py#L175-L198) yalnızca
+birim testlerinde sınandı. Kart provasında sensörün fiziksel bağlantısı
+kesilmedi. Gerçek kayıpta ölçüm olmadığı için tahmin hatası hesaplanamaz.
 
 ## Donanım düzeneği
 
 T3 Gemstone O1 Obsidian üzerindeki [HDC2010](https://docs.t3gemstone.org/tr/boards/o1/peripherals/i2c)
 sensörü I²C ile bağlıdır. [Linux IIO okuyucusu](src/README.md) kartın yakın
-çevresindeki sıcaklığı ve bağıl nemi saniyede bir okur. Sera koşulları sınanmadı.
+çevresindeki sıcaklığı ve bağıl nemi saniyede bir okur. **1 Hz** uygulamanın
+okuma sıklığıdır. Sera koşulları sınanmadı.
+
+![İşleyiş şeması: HDC2010 → I²C / Linux IIO → 60 sıcaklık ve nem çifti → O1 CPU → 30 tahmin](docs/duzenek.png)
+
+*İşleyiş şemasında t, son gerçek ölçümün alındığı andır. Yeşil bölüm
+modelin kullandığı geçmişi, mavi bölüm tahmin edilen 30 saniyeyi gösterir.*
 
 ## Kurulum ve çalıştırma
 
@@ -46,9 +60,14 @@ python3 -B takimlar/team1010/demo.py --canli
 ```
 
 Ön kontrolde 10/10 okuma beklenir. Kimlik, ölçek veya zaman hatasında
-canlı çalışmayı durdurun. Demo sırasında **HAZIR** göründükten sonra Enter'a
-basın. 30 saniye sonra ölçüm ve üç mutlak hata açılır. İkinci Enter çıkış
-yapar. [Prova çıktıları ve yerel oynatma](src/README.md).
+canlı çalışmayı durdurun. Demo sırasında **60/60** ve **HAZIR** göründükten
+sonra bir kez Enter'a basın. 30 saniye sonra ölçüm ve üç mutlak hata açılır.
+İkinci Enter sonuç ekranını kapatır.
+
+Gerçek okuma kaybını izlemek için ayrı komut:
+`python3 -B takimlar/team1010/kart.py --izle`.
+[İzlemenin sınırları](src/README.md#gerçek-okuma-kaybı) ·
+[Prova çıktıları ve yerel oynatma](src/README.md#hazır-test-ve-yerel-oynatma)
 
 ## Model
 
@@ -61,7 +80,7 @@ yapar. [Prova çıktıları ve yerel oynatma](src/README.md).
   saf Python ile hesaplanır. Hızlandırıcıya derleme yapılmadı; TIDL kullanılmadı.
 - **Ölçüt:** +30 s ortalama mutlak hata (MAE), bağıl nem yüzde puanı.
   Beklenen boşluğun sonundaki sapmayı doğrudan sensör biriminde gösterir.
-  Düşük değer daha iyidir. P95 mutlak hatanın 95. yüzdeliğidir.
+  Düşük değer daha iyidir. P95, ilgili ölçütün 95. yüzdeliğidir.
 - **Eğitim verisi:** [Pieters vd. (2020)](https://doi.org/10.5281/zenodo.3897242),
   yetiştirme odasında [SHT35](https://pmc.ncbi.nlm.nih.gov/articles/PMC7309107/).
   `processed-data.csv`: 555.960.178 bayt, 1.185.366 satır. Girdiler `temp`
@@ -77,23 +96,45 @@ yapar. [Prova çıktıları ve yerel oynatma](src/README.md).
 
 ## Sonuçlar
 
-1. **SHT35, 1.920 pencere.** Aynı deneyin eğitimden ayrılmış son iki tam
-   gününde +30 s MAE modelde **0,2232**, doğrusal trendde **0,5041**.
-   Trende göre **%55,71** hata azalması yalnız [bu zamansal test](docs/test.json)
-   için geçerli. Model P95'i 0,7788; yüksek değişimli 207 pencerede 2,4182.
-2. **O1 CPU, 480 hazır örnek.** Takımın resmî betikle çevrimdışı tekrarında
-   bu testin önceden seçilen alt kümesi **0,20018708983554218** MAE verdi.
-   Yereldeki 14.400 tahminle bire bir eşleşti. Çıkarım ortalama 22,497 ms,
-   P95 26,183 ms. FPS ölçülmedi. Edge AI paketi ve `/opt/t3-edgeai-env` yoktu;
-   tam referans imaj eşdeğerliği doğrulanmadı. Bu, takımın kendi provasıdır.
-3. **O1 HDC2010, ilk canlı prova.** 900/900 okuma, 10 geçerli pencere.
-   +30 s MAE: **son değer 0,3183**, trend 0,3310, model 0,4275. Sensör
-   çalışmaya devam etti. 10/10 pencere eğitim aralığı dışındaydı. Model
-   her seferinde yüksek tahmin verdi. [Pencere sonuçları ve sınırlar](docs/o1-sonuclar.md).
+Her yöntem için son girdiden **30 saniye sonraki** tahmin, o andaki gerçek
+ölçümle karşılaştırıldı. Tabloda ortalama mutlak hata (+30 s MAE) bağıl nem
+yüzde puanı olarak verilmiştir. **Düşük değer daha iyidir.**
+
+| Deney | Pencere sayısı | Model | Son ölçüm | Doğrusal trend |
+|:---|---:|---:|---:|---:|
+| Ayrılmış SHT35 testi | 1.920 | 0,2232 | 0,5992 | 0,5041 |
+| O1 CPU, hazır örnekler | 480 | 0,200187 | 0,5567 | 0,4940 |
+| HDC2010, ilk canlı kontrollü prova | 10 | 0,4275 | 0,3183 | 0,3310 |
+
+**Son ölçüm** yöntemi nemin değişmeyeceğini varsayar. **Doğrusal trend**
+son 30 nem ölçümüne bir doğru uydurup bu doğruyu 30 saniye ileri uzatır.
+
+- **SHT35:** Modelin trende göre **%55,71** hata düşüşü yalnızca
+  [eğitimden ayrılan son iki tam günün testinde](docs/test.json) ölçüldü.
+  Modelin mutlak hata P95'i 0,7788 puandı. Değişimin yüksek olduğu
+  [207 pencerede](docs/denetim.md) bu değer 2,4182 puana çıktı.
+- **O1 CPU:** İlk satırdaki 1.920 pencerenin her dördüncüsü
+  [önceden belirlenen kurala göre](test-seti/README.md) seçildi. Bu 480 örnek
+  aynı testin alt kümesidir. Takımın [resmî betikle yaptığı çevrimdışı
+  provada](docs/o1-sonuclar.md) kartın ürettiği 14.400 tahmin (480 × 30)
+  yerel tekrarla bire bir eşleşti. Bu eşleşme, aynı girdilerle çıkarımın
+  tekrarlanabildiğini gösterir. Resmî jüri sonucu henüz yok.
+- **HDC2010:** [İlk canlı provada](docs/o1-sonuclar.md#kontrollü-maskeleme)
+  900/900 okuma ve 10 geçerli pencere kaydedildi. En düşük ortalama hata
+  **son ölçümdeydi**.
+  Model her pencerede yüksek tahmin verdi. On pencerenin tamamı eğitim
+  aralığı dışındaydı. [Bu tek prova](docs/o1-sonuclar.md#ölçüm-sınırları)
+  farkın nedenini belirlemeye yetmez.
+
+**Gecikme (yalnızca 480 hazır örnek):** O1 CPU'da pencere başına 30 tahminin
+birlikte hesaplanması ortalama **22,497 ms** sürdü. P95 **26,183 ms** idi.
+[Süreye](src/README.md) dosya okuma ve puanlama dahil değildir. FPS ölçülmedi.
+TIDL kullanılmadı. Kartta Edge AI paketi ve `/opt/t3-edgeai-env`
+bulunmadığından tam referans ortamı doğrulanmadı.
 
 ## Demo videosu
 
-Canlı gösterimin YouTube bağlantısı bekleniyor. [Tek çekim planı ve teslim adımları](docs/teslim.md).
+Nihai demo videosu henüz yok. [Tek çekim metni ve teslim kontrolü](docs/teslim.md).
 
 ## Bu yarışmadaki katkı
 
@@ -103,17 +144,18 @@ ve aynı geçmişe dayanan iki basit yöntemle karşılaştırmayı kapsar.
 
 ## Kullanılan yapay zekâ araçları
 
-OpenCode içinde OpenAI GPT-6.3 Astra; kaynak inceleme, Python ve Bash
-geliştirme, eğitim, test, yetkili O1 terminalinde ölçüm, sonuç doğrulama
-ve Türkçe belgelerde kullanıldı. Beş alt ajan salt okunur inceleme yaptı.
-Çıkarım sırasında asistan veya çevrimiçi hizmet gerekmez.
+- **OpenCode (OpenAI GPT-6.3 Astra):** Kaynak inceleme, Python ve Bash
+  geliştirme, eğitim, test, yetkili O1 terminalinde ölçüm, sonuç doğrulama
+  ve Türkçe belge hazırlama. Beş alt ajan salt okunur inceleme yaptı.
+- **ChatGPT/Codex:** Değerlendirme, sonuç kontrolü, Türkçe belgeler ve
+  düzenek şemasının hazırlanmasına destek verdi.
+
+Karttaki çıkarım sırasında asistan veya çevrimiçi hizmet gerekmez.
 
 ## Takım ve lisans
 
 - **Takım:** Team1010, bireysel. **Takım Kaptanı / Üyeler:** tek katılımcı,
   GitHub fork hesabı `burak-dev-sys`. **Danışman:** yok.
-- Katılımcı KYS takım ve başvuru bilgilerini güncellediğini bildirdi.
-  Konu değişikliğinin resmî kabulü ve forum üyeliği doğrulanmadı.
 - **Lisans:** Team1010 kodu ve çalışma dosyaları [MIT](LICENSE).
 - **Üçüncü taraf veri:** Olivier Pieters, Tom De Swaef, Peter Lootens,
   Michiel Stock, Isabel Roldán-Ruiz ve Francis wyffels (2020),
