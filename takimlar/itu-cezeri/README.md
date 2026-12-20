@@ -23,7 +23,7 @@ Gerekli tüm Python kütüphaneleri referans ortamda hazır bulunduğundan ek `p
 
 ```bash
 # 1. Repoyu klonlayın
-git clone [https://github.com/t3gemstone/challenge-01.git](https://github.com/t3gemstone/challenge-01.git)
+git clone https://github.com/t3gemstone/challenge-01.git
 cd challenge-01
 
 # 2. Canlı kamera çıkarımını çalıştırma
@@ -43,7 +43,7 @@ sudo python3 olcum/calistir.py --takim itu-cezeri
 - **Görev türü:** Düşük ışık görüntü iyileştirme.
 - **Başarım metriği ve gerekçesi:** Birincil metrik PSNR, ek metrik SSIM olarak belirlenmiştir. PSNR iyileştirilmiş görüntünün aydınlık referansa göre piksel düzeyindeki yakınlığını ve gürültü oranını ölçerken, SSIM kenar ve yapısal detayların korunma düzeyini doğrular.
 - **Eğitim verisi:** Kaggle `soumikrakshit/lol-dataset` (`eval15`: 14 çift, `OUR485`: 94 çift; lisans belirtilmemiş) ve Hugging Face `okhater/lolv2-real` (1003 çift; Apache-2.0) kaynaklarından derlenen `600×400` PNG karanlık–aydınlık çiftleri dHash tabanlı benzerlik elemesinden geçirilerek **510 eğitim** ve **63 doğrulama** çiftine ayrılmıştır. Eğitim verisi repoda paylaşılmamaktadır.
-- **Test verisi:** `test-seti/` klasörü `girdi/` ve `hedef/` alt klasörlerinden oluşan eşleştirilmiş görüntü çiftlerini içerir. Tüm test çiftleri eğitim ve kalibrasyon verisinden bağımsız olarak RPi HQ kamera ile yeni sahnelerden toplanmıştır. *(Kesin örnek sayısı test seti eklendiğinde güncellenecektir.)*
+- **Test verisi:** `test-seti/` klasörü `girdi/` ve `hedef/` alt klasörlerinden oluşan 20 eşleştirilmiş görüntü çiftini içerir. Tüm test çiftleri eğitim ve kalibrasyon verisinden bağımsız olarak RPi HQ kamera ile yeni sahnelerden toplanmıştır.
 - **Eğitim süreci:** Kaggle üzerinde NVIDIA Tesla T4 GPU ile `640×480` çözünürlükte, 150 epoch, `batch_size=8`, `lr=2e-4` ve hibrit kayıp fonksiyonu (L1, SSIM, uzamsal tutarlılık, pozlama, renk sabitliği ve aydınlatma düzgünlüğü) kullanılarak sıfırdan eğitilmiştir. Eğitim ve derleme adımları `training/` altındadır.
 - **Hızlandırıcıya derleme:** Ubuntu ortamında TI `edgeai-tensorlab` araçları ile `hib.onnx` dosyası 8-bit nicemleme ve 45 karanlık kalibrasyon görüntüsü kullanılarak TIDL için derlenmiştir.
 - **Hızlandırıcıda / CPU'da çalışan kısım:** Eğri haritasını üreten sinir ağı gövdesindeki 24 düğümün tamamı tek alt grafik olarak TIDL hızlandırıcısında çalışır. Eğri haritasının çalışma çözünürlüğüne ölçeklenmesi ve 8 adımlı eğri iyileştirme denkleminin uygulanması CPU üzerinde 1024 seviyeli arama tablosu ile gerçekleştirilir.
@@ -51,20 +51,20 @@ sudo python3 olcum/calistir.py --takim itu-cezeri
 
 ## Sonuçlar
 
-`olcum/calistir.py` ile `test-seti/` üzerinde elde edilecek kesin ölçüm sonuçları test seti eklendikten sonra güncellenecektir.
+`test-seti/` üzerinde elde edilen ölçüm sonuçları aşağıdadır:
 
 | Metrik | Değer |
 |---|---|
-| PSNR (dB) | Güncellenecek |
-| SSIM | Güncellenecek |
-| FPS | Güncellenecek |
-| Gecikme ortalama / p95 (ms) | Güncellenecek |
+| PSNR (dB) | 15.119 |
+| SSIM | 0.5858 |
+| FPS | 8.63 |
+| Gecikme ortalama / p95 (ms) | 115.85 / 125.67 |
 
 Sinir ağı gövdesinin tamamının TIDL hızlandırıcısına aktarılmasıyla çıkarım süresi ~40 ms seviyesine indirilmiş, 8 adımlı eğri işleminin CPU üzerinde LUT ile ayrıştırılması sayesinde yüksek çözünürlükte görüntü keskinliği korunmuştur.
 
 ## Demo videosu
 
-YouTube demo videosu bağlantısı yüklendikten sonra eklenecektir. Video; donanım düzeneğini, ortam ışıklarının kapatılarak düşük ışıkta gerçek zamanlı çıkarım yapılmasını ve ham görüntüde okunamayan detayların iyileştirilmiş çıktıda görünür hâle gelmesini kesintisiz biçimde göstermektedir.
+Demo videosu: https://www.youtube.com/watch?v=WcQtO_IwpGY
 
 ## Bu yarışmadaki katkı
 
@@ -78,7 +78,7 @@ Geliştirme sürecinde mimari ve kod taslağı oluşturma, hata ayıklama, TIDL 
 
 - **Takım:** İTÜ Cezeri
 - **Takım Kaptanı:** `@sevvaltkn`
-- **Üyeler:** `@kerimsyts`, `@cemalerkam`, `@bgurdal26-bip` *(son üye eklenecek)*
+- **Üyeler:** `@kerimsyts`, `@cemalerkam`, `@bgurdal26-bip`, `@catarsertac-dotcom`
 - **Danışman:** Yok
 - **Lisans:** Bu repodaki çalışmalar referans repodaki lisans koşullarına tabidir; [LICENSE](LICENSE) dosyasına bakın.
 - **Üçüncü taraf model, veri seti ve kütüphaneler:**
