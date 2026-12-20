@@ -65,7 +65,7 @@ AI4Mars doğrulama kümesinde (ön eğitim sırasında): mIoU 0,71; IoU GÜVENL�
 
 ## Demo videosu
 
-[YouTube bağlantısı eklenecek]
+https://youtu.be/FwI9Y-u0ai4 — Sol: dış çekim (telefon). Sağ: rover kamerasının aynı andaki kaydı, repodaki modelle işlenmiş hali. Fiziksel T3-GEM-O1 kartımız olmadığından bu çekimde çıkarım laptopta CPU ile yapıldı; aynı model T3-GEM-O1 TIDL hızlandırıcısı için derlenmiştir.
 
 ## Bu yarışmadaki katkı
 
