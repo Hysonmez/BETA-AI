@@ -2,6 +2,8 @@
 
 Tek kamera ve kartın kendi ivmeölçeriyle, iç mekânda yürünebilir zemini bulup kuş bakışı bir harita (kroki) çıkaran ve bu haritada engellerden kaçan yolu, tamamen T3 Gemstone O1 kartının üzerinde, gerçek zamanlı hesaplayan sistem.
 
+> **Öne çıkan:** Edge AI kurulumunda hiç kullanılmayan **MCU R5F** çekirdeğine kendi FreeRTOS firmware'imizi yazdık. Kart IMU'su orada 1 kHz'de okunuyor; tüm yapay zekâ hattı çalışırken en büyük zamanlama sapması **50 µs** (Linux'ta 11,6 ms). Aynı çekirdek, segmentasyon modelini **kartta, çalışırken ve etiketsiz** olarak yeni mekâna uyarlıyor. Bunun için C7x, DMPAC-DOF ve MCU R5F birlikte çalışıyor. Ayrıntılar: [Bu yarışmadaki katkı](#bu-yarışmadaki-katkı).
+
 ## Problem ve kullanım senaryosu
 
 **Problem.** İç mekânda hareket eden bir sistemin (küçük bir robot ya da bir kişinin yanında taşınan yardımcı cihaz) üç soruyu sürekli cevaplaması gerekir: *Önümde nereye basabilirim? Şimdiye kadar gördüğüm yer neye benziyor? Hedefe hangi yoldan, neye çarpmadan giderim?* Bunun alışılmış çözümü lazer tarayıcı (lidar) ve güçlü bir bilgisayardır; ikisi de pahalı, ağır ve enerji ister. KROKİ aynı soruları **tek bir kamera ve kartın üzerindeki ivmeölçerle** cevaplar:
@@ -88,6 +90,7 @@ sudo python3 olcum/calistir.py --takim wolves
   | VPU | H.264 çözme (video girişi) ve H.264 kodlama (kayıt) | ✅ |
   | VPAC-MSC | 512×288'e ölçekleme | ✅ |
   | DMPAC-DOF | Optik akış → zemin odometrisi | ✅ akış 1,4 ms/kare |
+  | **MCU R5F** (kendi FreeRTOS firmware'imiz) | IMU okuma + AHRS (1 kHz), çalışırken öğrenme (SGD) | ✅ tam yükte sapma ≤ 50 µs; SGD 2,2 ms |
   | A53 (CPU) | IMU okuma + AHRS (C, 100 Hz), kuş bakışı dönüşüm, kroki, A* (C), arayüz | – |
 
 - **Hazır model kullanıldıysa:** Ön-eğitimli ağırlık: TI edgeai-modelzoo `dlv3p_mnv2_cocoseg21` (BSD 3-Clause, Texas Instruments). Ağ tanımı: TI edgeai-tensorlab r11.0 (BSD 3-Clause).
@@ -144,16 +147,95 @@ zamanlı çalışan kısımlar şunlar: model (C7x), DOF, kroki, A* ve R5F. Tele
 
 ## Bu yarışmadaki katkı
 
-Proje bu yarışma için geliştirilmiştir. Öne çıkan kendi katkılarımız:
+Proje bu yarışma için geliştirilmiştir. En önemli katkımız şu: **kartın boşta kalan çekirdeğini çalıştırdık.**
+T3 Gemstone O1'in Edge AI kurulumunda C7x'ler ve main R5F TI vision_apps'e aittir; **MCU R5F hiç kullanılmaz**
+(remoteproc `offline`). Kartın IMU'su da tam bu çekirdeğin SPI hattına (MCU_MCSPI0) bağlıdır. Bu çekirdeğe kendi
+FreeRTOS firmware'imizi yazdık. Firmware iki iş yapıyor: IMU'yu gerçek zamanlı okuyor ve modeli **kartta, çalışırken** eğitiyor.
 
-- **Çalışırken öğrenen model — üç çekirdek birlikte** ([`araclar/ogrenen/`](araclar/ogrenen/)). Eğitilmiş model donmuştur; yeni bir mekânda hep aynı hatayı yapar. Bizim sistemimizde model kartta, çalışırken ve etiketsiz olarak bulunduğu yere uyarlanır. Öğretmen geometridir: düz zemin optik akışta 8 parametreli düzlem akışı modeline uyar, engel uymaz. DMPAC-DOF akışından çıkan "kesin zemin / kesin engel" hücreleri, modelin son katmanını (304 ağırlık) küçük adımlarla düzeltir. Öğrenme **MCU R5F'teki kendi firmware'imizde** koşar (`mcu/r5f_imu/r5f_ogren.c`: SGD, ilk ağırlığa bağ, kayma freni, kendini denetleme; IMU görevinin altında öncelikte). Yeni ağırlıklar **C7x'te çalışma anında girdi** olarak kullanılır: başlık TIDL'in sabit Conv'u yerine `Conv_birler(F ⊙ w) + b` olarak yazıldı (127/127 düğüm C7x). Böylece C7x firmware'ine dokunmadan, model her karede R5F'in o ana kadar öğrendiği ağırlıkla koşar. Sonuçlar: hiperparametreler başka bir dizide (pioneer_360) seçildi, sınama fr1_floor'da yapıldı. **fr1_floor mIoU 0,8387 → 0,8433**, test-seti karelerinde 0,8354 → 0,8436. Kazanç küçük ve dürüstçe raporluyoruz: tehlikeli hata %3,1 → %3,5 artıyor; model zaten iyiyse (pioneer_360, 0,997) değişiklik yok. **Kartta uçtan uca ölçüldü** (C7x + R5F, test-seti 304 kare): öğrenme kapalıyken 0,8421, açıkken **0,8499** (+0,0078; PC'deki +0,0082 ile aynı). Tehlikeli hata kartta %3,7 → %5,2. Gerçek R5F'in öğrendiği ağırlıklar Python sürümüyle göreli 1,5·10⁻⁸ içinde aynı. SGD 2,2 ms; öğrenirken aynı firmware'deki 1 kHz IMU örneklemesinin en büyük sapması 6 µs. Uygulamada DOF ile 16 FPS (öğrenmesiz 27 FPS). Jüri değerlendirmesi bu sistemi kullanmaz (orijinal model değişmedi); uygulamada `--ogren r5f`.
-- **Tüm hat kartın özel birimlerinde:** segmentasyon C7x/MMA'da (124/124 düğüm), ölçekleme VPAC-MSC'de, odometri için optik akış DMPAC-DOF'ta (22 ms → 1,4 ms, konum hatası 0,95 → 0,50 m), video çözme/kayıt VPU'da; kart IMU'su kendi C programımızla (100 Hz, Mahony AHRS) okunuyor, A* C'de.
-- **MCU R5F'te kendi gerçek zamanlı firmware'imiz** ([`mcu/r5f_imu/`](mcu/r5f_imu/)). Edge AI kurulumunda C7x'ler ve main R5F TI vision_apps'e aittir; MCU R5F boş kalır ve kartın IMU'su tam bu çekirdeğin SPI hattına (MCU_MCSPI0) bağlıdır. IMU okuma ve AHRS'yi Linux'tan alıp bu çekirdekte çalışan FreeRTOS firmware'ine taşıdık: 1 kHz deterministik örnekleme (Linux'ta 100 Hz idi), her örnekte Mahony AHRS, firmware içinde zamanlama ölçümü, RPMsg ile Linux'a 100 Hz paket; Linux köprüsü (`imu/r5f_kopru`) aynı UDP biçimini verdiği için uygulama değişmeden çalışır. ICM-20948 sürücüsü ve AHRS Linux sürümüyle aynı kaynak dosyalardır. Firmware yalnızca Linux ile IPC kurar, vision_apps'in belleğine ve diğer çekirdeklere dokunmaz (linker haritasında doğrulandı); pinmux yazmaz, kalıcı değişiklik yapmaz (`r5f.sh geri`). T3'ün kendi NuttX çalışması main R5F'i kullandığından Edge AI ile birlikte çalışamaz; bu firmware ikisini aynı anda mümkün kılar. **Kartta çalışıyor (19 Ara 2026, ölçüldü):** 1000 Hz, örnek aralığı 999–1001 µs, en büyük sapma **1 µs**; 4 çekirdek + bellek + disk yükü altında da 1 µs (23 760 örnekte >50 µs sapma 0). Aynı işi Linux kullanıcı alanında yapınca (`imu/jitter_linux`) boşta en büyük sapma 2,2 ms, aynı yükte **8,2 ms** ve örneklerin %10,8'i 500 µs'den fazla gecikiyor; SCHED_FIFO ile bile 127 µs. Asıl yükte, yani tüm uygulama çalışırken (TIDL + DOF + kroki + A* + VPU kaydı + çalışırken öğrenme): R5F'te en büyük sapma 50 µs (64 840 örnekte >50 µs sapma 0, SPI hatası 0). Linux'ta aynı yükte 11,6 ms (örneklerin %19,9'u >500 µs), SCHED_FIFO ile 692 µs. Kartta bulduğumuz bir donanım ayrıntısı: MCSPI sürücüsü açılışta modülü sıfırlayınca aynı hattaki diğer aygıtların (CS0–CS2, basınç sensörü) seçme hatları etkin-yüksek kipe düşüp aygıtları IMU ile aynı anda seçiyor ve MISO'da çakışma veriyordu; firmware bu kanalları Linux gibi etkin-düşük kurar. Ayrıntı ve ölçümler: klasör README'si, `docs/olcumler.md`.
-- **C7x'te modelden bağımsız geometri denetimi** ([`araclar/c7x_geometri/`](araclar/c7x_geometri/)): öğrenen modelin öğretmeni. Ölçülen akış ile beklenen zemin akışı arasındaki farkı (artık) hesaplayan işlemi **bir ONNX grafiği olarak yazıp TIDL ile C7x'e derledik** (yalnız Conv/Mul/Add/Abs; 7/7 düğüm C7x). Gerçek veride (fr1_floor, DOF yerine DIS) artık, modelin hatalı kararlarını doğrularından **AUC 0,68** (sahte zemin) ve **0,74** (sahte engel) ile ayırıyor. Tek karede pikselleri doğrudan çevirmek kazanç getirmedi (mIoU 0,8406 → 0,8410). Aynı sinyal, kareler boyunca birikerek modeli öğreten sahte etiket olarak kullanılınca kazanç verdi (yukarıda).
+| Çekirdek | Edge AI kurulumunda | KROKİ'de |
+|---|---|---|
+| C7x #1 + MMA | TIDL | Segmentasyon + **çalışma anında ağırlık alan** öğrenen başlık + geometri denetimi |
+| C7x #2 | TIOVX | (vision_apps) |
+| main R5F | VPAC/DMPAC sürücüleri | MSC ölçekleme, DOF optik akış |
+| **MCU R5F** | **boş** | **Kendi firmware'imiz: 1 kHz IMU + AHRS ve çevrimiçi öğrenici (SGD)** |
+| A53 × 4 | Linux | Uygulama, sahte etiket, kroki, A* |
 
-  ![Geometri denetimi örneği](docs/gorseller/geo_ornek.jpg)
+### 1. MCU R5F'te kendi gerçek zamanlı firmware'imiz ([`mcu/r5f_imu/`](mcu/r5f_imu/))
 
-  *Soldan sağa: model "zemin" dediği yer; C7x grafiğinin ürettiği artık; artığı yüksek olduğu için şüpheli bulunan "zemin" hücreleri; gerçekte engel olup zemin sanılan hücreler (duvar dibi).*
+IMU okuma ve AHRS önceden Linux'taydı (100 Hz). Bunu MCU R5F'e taşıdık. Artık **1 kHz**'de, her örnekte Mahony AHRS
+çalışıyor ve firmware kendi zamanlamasını ölçüyor. Veriler RPMsg ile Linux'a gidiyor. Linux köprüsü (`imu/r5f_kopru`) aynı UDP
+biçimini verdiği için uygulama **hiç değişmeden** çalışıyor. ICM-20948 sürücüsü ve AHRS, Linux sürümüyle aynı kaynak dosyalar.
+
+**Kartta ölçüldü (19 Ara 2026), 1 kHz IMU örneklemesinde zamanlama sapması:**
+
+| Yük | **MCU R5F (bizim firmware)** | Linux, normal öncelik | Linux, SCHED_FIFO |
+|---|---|---|---|
+| Boşta | **1 µs** | 2,2 ms | – |
+| Yapay yük (4 çekirdek + bellek + disk) | **1 µs** (23 760 örnekte >50 µs: 0) | 8,2 ms (%10,8'i >500 µs) | 127 µs |
+| **Tüm uygulama** (TIDL + DOF + kroki + A* + VPU kaydı + öğrenme) | **en çok 50 µs** (64 840 örnekte >50 µs: 0, SPI hatası 0) | 11,6 ms (%19,9'u >500 µs) | 692 µs |
+
+Aynı iş, kart tam yükteyken Linux'ta **230 kata kadar** daha düzensiz (11,6 ms'ye karşı 50 µs). R5F'te ise yapay zekâ ne kadar
+yüklenirse yüklensin IMU tam zamanında örnekleniyor.
+
+- **Güvenli tasarım:** Firmware yalnızca Linux ile IPC kurar. vision_apps'in belleğine ve diğer çekirdeklere dokunmaz
+  (linker haritasında doğrulandı). Pinmux yazmaz ve kalıcı değişiklik yapmaz (`r5f.sh geri`). T3'ün kendi NuttX
+  çalışması main R5F'i kullandığı için Edge AI ile birlikte çalışamaz. Bu firmware ikisini aynı anda mümkün kılıyor.
+- **Kartta bulduğumuz donanım ayrıntısı:** MCSPI sürücüsü açılışta modülü sıfırlayınca aynı hattaki diğer aygıtların
+  (CS0–CS2, basınç sensörü dahil) seçme hatları etkin-yüksek kipe düşüyordu. Bu yüzden o aygıtlar IMU ile aynı anda
+  seçiliyor ve MISO'da çakışma oluyordu. `/dev/mem` ile Linux'un yazmaç ayarlarını okuyarak bulduk. Çözümde firmware bu
+  kanalları Linux gibi etkin-düşük kuruyor.
+
+### 2. Çalışırken öğrenen model: üç hızlandırıcı birlikte ([`araclar/ogrenen/`](araclar/ogrenen/))
+
+Eğitilmiş bir model donmuştur ve yeni bir mekânda hep aynı hatayı yapar. KROKİ'de model **kartta, çalışırken ve
+etiketsiz** olarak bulunduğu yere uyarlanır. Öğretmen geometridir: düz zemin optik akışta 8 parametreli düzlem akışı
+modeline uyar, engel uymaz. Döngü her karede kartın dört farklı biriminden geçer:
+
+```
+ kamera karesi ──► C7x/MMA: segmentasyon + özellikler ──────────────┐
+       │                                ▲                            │
+       ▼                                │ yeni ağırlıklar            ▼
+ DMPAC-DOF: optik akış ──► A53: düzlem akışı → sahte etiket ──► MCU R5F: SGD (2,2 ms)
+                                        (kesin zemin / kesin engel)
+```
+
+- **C7x, çalışma anında ağırlık alıyor:** TIDL'de ağırlıklar derlemede sabitlenir. Biz son başlığı sabit Conv yerine
+  `Conv_birler(F ⊙ w) + b` olarak yazdık; böylece ağırlıklar **modelin girdisi** oldu. Model her karede R5F'in o ana
+  kadar öğrendiği ağırlıkla koşuyor. C7x firmware'ine dokunulmadı, 127/127 düğüm C7x'te.
+- **R5F'te öğrenici:** Lojistik kayıp ve SGD kullanıyor. İlk ağırlığa L2 bağı ve izdüşüm (kayma freni) var. Ayrıca kendini
+  denetliyor: yeni örneklerde eski ve yeni ağırlığın isabetini ölçüyor. IMU görevinin altında öncelikte çalıştığı için,
+  öğrenirken bile 1 kHz IMU'daki en büyük sapma **6 µs**.
+- **Doğruluk:** Gerçek R5F'in öğrendiği ağırlıklar, Python başvuru sürümüyle göreli **1,5·10⁻⁸** içinde aynı.
+
+**Kartta uçtan uca ölçüldü** (C7x TIDL + MCU R5F, `test-seti/` 304 kare; hiperparametreler başka bir dizide seçildi):
+
+| | mIoU |
+|---|---|
+| Öğrenme kapalı (aynı model, w = w0) | 0,8421 |
+| **Çalışırken öğrenen (78 R5F güncellemesi)** | **0,8499 (+0,0078)** |
+
+PC benzetimindeki kazanç (+0,0082) kartta da birebir tuttu.
+
+**Sınırlar:** Kazanç şimdilik küçük. Tehlikeli hata (engelin zemin sanılması) kartta %3,7'den %5,2'ye çıkıyor, çünkü
+öğrenen başlık daha çok kaçırılan zemini geri kazanıyor. Öğrenme açıkken uygulama 27 FPS yerine 16 FPS çalışıyor. Bu yüzden
+öğrenme varsayılan olarak kapalı (`--ogren r5f` ile açılır). Jüri değerlendirmesi (`degerlendir.sh`) orijinal modeli
+kullanır. Ayrıntılar klasör README'sinde.
+
+Geliştirirken kartta bulduğumuz bir hata da vardı. R5F FreeRTOS'ta FPU yazmaçları yalnızca
+`portTASK_USES_FLOATING_POINT()` çağıran görevlerde saklanıyor. IMU görevi araya girince öğrenicinin float hesabı
+bozuluyordu ve R5F ile Python arasındaki ağırlık farkı %290'dı. Bu çağrı eklenince fark 1,5·10⁻⁸'e indi.
+
+### 3. Tüm hat kartın özel birimlerinde
+
+Segmentasyon C7x/MMA'da (124/124 düğüm), ölçekleme VPAC-MSC'de, odometri için optik akış DMPAC-DOF'ta (22 ms → 1,4 ms, konum hatası 0,95 → 0,50 m), video çözme/kayıt VPU'da; kart IMU'su MCU R5F'teki firmware'imizle (1 kHz; yedek olarak Linux'ta `imu/imu-udp`, 100 Hz) okunuyor, A* C'de.
+
+### 4. C7x'te modelden bağımsız geometri denetimi ([`araclar/c7x_geometri/`](araclar/c7x_geometri/))
+
+Öğrenen modelin öğretmeni. Ölçülen akış ile beklenen zemin akışı arasındaki farkı (artık) hesaplayan işlemi **bir ONNX grafiği olarak yazıp TIDL ile C7x'e derledik** (yalnız Conv/Mul/Add/Abs; 7/7 düğüm C7x). Gerçek veride (fr1_floor, DOF yerine DIS) artık, modelin hatalı kararlarını doğrularından **AUC 0,68** (sahte zemin) ve **0,74** (sahte engel) ile ayırıyor. Tek karede pikselleri doğrudan çevirmek kazanç getirmedi (mIoU 0,8406 → 0,8410). Aynı sinyal, kareler boyunca birikerek modeli öğreten sahte etiket olarak kullanılınca kazanç verdi (yukarıda).
+
+![Geometri denetimi örneği](docs/gorseller/geo_ornek.jpg)
+
+*Soldan sağa: model "zemin" dediği yer; C7x grafiğinin ürettiği artık; artığı yüksek olduğu için şüpheli bulunan "zemin" hücreleri; gerçekte engel olup zemin sanılan hücreler (duvar dibi).*
 
 ## Kullanılan yapay zekâ araçları
 
