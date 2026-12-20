@@ -112,7 +112,7 @@ Colab'daki CPU ve TIDL emülasyonu sonuçları (önceki model) `docs/colab_sonuc
 
 ## Demo videosu
 
-**Video:** VIDEO_BAGLANTISI_BURAYA
+**Video:** https://youtu.be/sjjTliUD9ck
 
 Videoda kart, kamera düzeneği ve tarayıcıdaki canlı tespit görüntüsü kesintisiz olarak gösterilir. Kameraya veri setinde bulunmayan yeni İHA ve kuş görüntüleri gösterilerek test verisinin başarımda avantaj yaratmadığı ortaya konur.
 
