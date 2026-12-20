@@ -120,9 +120,10 @@ class Pano:
         if t is not None and t.taze():
             oto = (f"ArduPilot: {self.mod_adi.get(t.mod, t.mod)} {'ARM' if t.silahli else 'DISARM'} | "
                    f"irtifa {t.irtifa_goreli:.0f} m | hiz {t.hiz:.1f} m/s")
-        _yaz(pano, "HATTAT", (16, 38), 1.0, TURUNCU, 2)
+        _yaz(pano, "ATMOSFER HATTAT", (16, 38), 1.0, TURUNCU, 2)
+        x = 16 + cv2.getTextSize("ATMOSFER HATTAT", cv2.FONT_HERSHEY_SIMPLEX, 1.0, 2)[0][0] + 24
         _yaz(pano, f"T3 Gemstone O1 {self.cihaz} | {'C7x/TIDL' if tidl else 'CPU'} | {fps:.1f} FPS | "
-                   f"ag {ag_ms:.0f} ms | {oto}", (150, 36), 0.62, YAZI)
+                   f"ag {ag_ms:.0f} ms | {oto}", (x, 36), 0.62, YAZI)
         pano[UST:UST + KAMERA_H, :KAMERA_W] = cv2.resize(kamera, (KAMERA_W, KAMERA_H))
         pano[UST:UST + KAMERA_H, KAMERA_W + 4:] = self._harita(GENISLIK - KAMERA_W - 4, KAMERA_H)
         # alt: durum ve olay akışı

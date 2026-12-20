@@ -1,4 +1,4 @@
-# Hattat: Enerji hattını kendi denetleyen İHA beyni
+# Atmosfer Hattat: Enerji hattını kendi denetleyen İHA beyni
 
 T3 Gemstone O1, dron kamerasından gelen görüntüde elektrik direklerini ve izolatörleri kendi yapay zekâ
 hızlandırıcısında (C7x/MMA, TIDL) internetsiz ve gerçek zamanlı bulur. İşlemci ise aynı anda uçuş
@@ -12,7 +12,7 @@ Enerji nakil hatlarının denetimi bugün büyük ölçüde ekiplerin hat boyunc
 görüntülerinin sonradan bilgisayarda incelenmesiyle yapılıyor. Kusurlu bir izolatör ya da hasarlı bir
 iletken, görüntüler incelenene kadar fark edilmiyor; dron da o noktada durup daha yakından bakamıyor.
 
-Hattat'ta kararı uçağın içindeki kart verir:
+Atmosfer Hattat'ta kararı uçağın içindeki kart verir:
 
 1. **Görür:** Direk ve izolatör tespiti C7x/MMA hızlandırıcısında çalışır. Direk tam karede, küçük
    izolatörler ise karenin 2×2 karolarında aranır.
@@ -291,7 +291,7 @@ ayarlarının araştırılması ve README taslağı. Tasarım kararları, veri v
 
 ## Takım ve lisans
 
-- **Takım:** hattat
+- **Takım:** Atmosfer Hattat (klasör adı: `hattat`)
 - **Takım Kaptanı:** Hamza Alak ([hamza-alak](https://github.com/hamza-alak))
 - **Üyeler:** Hamza Alak (tek kişilik takım)
 - **Danışman:** yok
