@@ -57,14 +57,18 @@ sudo python3 olcum/calistir.py --takim ergenekon
 - **Model dosyaları:** `model/parcalar/` (ONNX, 50 MB'tan küçük parçalar; `kurulum.sh` birleştirir) ve `model/artifacts/` (TIDL)
 - **Görev türü:** Nesne tespiti (araç kutusu + 7 araç tipi)
 - **Başarım metriği ve gerekçesi:** mAP@0.5. Görev hem aracı bulmayı (konum) hem tipini doğru söylemeyi (sınıf) gerektirir; mAP@0.5 ikisini birlikte ölçer ve güven eşiğinden bağımsızdır, bu yüzden sayım uygulamasında kullanılacak eşik seçilmeden önce modelin kendisini karşılaştırmaya uygundur. Sayım için asıl önemli olan sınıf doğruluğu olduğundan, kutunun sıkılığını cezalandıran mAP@0.5:0.95 yalnızca ek metrik olarak raporlanır. Sınıf bazında AP50, kesinlik ve duyarlılık da `sonuc.json`'da verilir. Hesap, Ultralytics'in doğrulama yöntemiyle birebir aynıdır (güven 0,001, NMS IoU 0,7, 101 noktalı AP; `src/metrik.py`).
-- **Eğitim verisi:** VehicleTrainTestVal_v3 (VİRA Vision): 7 sınıflı, YOLO biçiminde etiketli 24.265 görüntü (eğitim 19.226, doğrulama 2.682, test 2.357; eğitim bölümünde 28.150 araç kutusu). Beş kaynaktan derlenmiştir: [kaynaklar ve lisansları]. Bu veri repoya eklenmemiştir.
+- **Eğitim verisi:** VehicleTrainTestVal_v3: takımın Roboflow'da derlediği, 7 sınıflı, YOLO biçiminde etiketli 24.265 görüntü (eğitim 19.226, doğrulama 2.682, test 2.357; toplam 36.233 araç kutusu, 988 arka plan görüntüsü). Bu veri repoya eklenmemiştir.
+  - **Temel kaynak:** Açık kaynaklı [AIDOVECL](https://huggingface.co/datasets/amir-kazemi/aidovecl-vehicle-detection-classification-localization) veri seti: gerçek araç görüntüleri ve bunların yapay zekâyla genişletilmiş (outpainting) sahneleri.
+  - **Eklenen kaynaklar:** Yerli araçların temsili için Roboflow Universe'ten [Togg-Car](https://universe.roboflow.com/cemres-workspace-2ogpv/togg-car) ve yapay zekâyla üretilmiş TOGG görüntüleri; hatchback sınıfındaki dengesizlik için [Vehicle Body Style Dataset](https://universe.roboflow.com/research-projects-qodgb/vehicle-body-style-dataset).
+  - **Lisans:** Üç kaynağın lisansı da CC BY 4.0'dır.
+  - **Sınıf eşleme:** Kaynak kümelerin sınıfları 7 hedef sınıfa eşlendi (truck → kamyon, kargo/ticari van → panelvan); coupe, otobüs ve minivan gibi hedef dışı sınıflar çıkarıldı.
 - **Test verisi:** `test-seti/`: Google Open Images V7'nin doğrulama ve test bölümlerinden seçilmiş **260 görüntü** (görüntüler CC BY 2.0, etiketler CC BY 4.0; atıflar `test-seti/kaynaklar.csv`'de).
   - **Neden ayrı bir kaynak:** Eğitim veri setinin kendi test bölümü kullanılmadı. O bölümün %22'si eğitim ve doğrulama görüntülerinin yakın kopyasıydı (`training/sizinti_tara.py`).
   - **Etiketler:** Kutular ve araç tipleri Open Images'ın insanlarca çizilmiş kutularından ve insanlarca doğrulanmış etiketlerinden kurallı olarak türetildi (`training/oi_sec.py`). Görüntüler tek tek gözden geçirildi; kararlar `training/oi_inceleme.csv`'de.
   - **Eğitimle çakışma:** Eğitim verisine görsel olarak benzeyen 23 görüntü çıkarıldı.
   - **Kişisel veri:** Plakalar ve yüzler bulanıklaştırıldı (`training/plaka_yuz_bul.py`) ve tüm görüntüler gözle denetlendi.
   - Ayrıntılar: [test-seti/README.md](test-seti/README.md).
-- **Eğitim süreci:** Model, VİRA Vision projesinde (2026) Ultralytics ile eğitildi: 150 epoch, batch 128, 640 piksel, SGD, 8× NVIDIA H200 (34 dk). Doğrulama setinde kesinlik %83,7, duyarlılık %82,8, mAP@0.5 %87,9, mAP@0.5:0.95 %72,4. Bu değerler veri setinin özgün bölümlemesiyle ölçülmüştür ve iyimserdir: o bölümlemede doğrulama ve test görüntülerinin bir kısmı eğitim görüntülerinin yakın kopyasıdır. Bağımsız test setindeki sonuçlar aşağıdadır. Bu yarışmada yeniden eğitim yapılmadı; model O1 için dönüştürüldü ve nicemlendi.
+- **Eğitim süreci:** Model, takımın TEKNOFEST 2026 5G & Yapay Zekâ ile Akıllı Yol Güvenliği Yarışması için geliştirdiği VİRA Vision projesinde Ultralytics ile eğitildi: 150 epoch, batch 128, 640 piksel, SGD, EVREN platformunda 8× NVIDIA H200 (34 dk). Doğrulama setinde kesinlik %83,7, duyarlılık %82,8, mAP@0.5 %87,9, mAP@0.5:0.95 %72,4. Bu değerler veri setinin özgün bölümlemesiyle ölçülmüştür ve iyimserdir: o bölümlemede doğrulama ve test görüntülerinin bir kısmı eğitim görüntülerinin yakın kopyasıdır. Bağımsız test setindeki sonuçlar aşağıdadır. Bu yarışmada yeniden eğitim yapılmadı; model O1 için dönüştürüldü ve nicemlendi.
 - **Hızlandırıcıya derleme:** TI edgeai-tidl-tools 11_00_06_00 (`c7x_firmware_version=11_00_00_00`, kartın C7x yazılımıyla uyumlu; derlenmiş ağ başlığı `0x20250429`):
   1. `training/onnx_disa_aktar.py`: `.pt` → ONNX (statik 1×3×640×640, opset 17)
   2. `training/onnx_kes.py`: grafik son işlemeden (DFL, kutu çözme, sigmoid) önce kesilir; her ölçeğin kutu ve sınıf çıktıları ayrı tutulur (INT8'de ayrı ölçek). TIDL uyumu için iki birebir eşdeğer dönüşüm: SPPF'teki 5×5 MaxPool → ardışık iki 3×3 MaxPool (TIDL 5×5/1 havuzlamayı desteklemiyor); onnxslim'in boşta bıraktığı Split çıktıları ve C2PSA dikkat bloğundaki q/k/v ayrımı → Slice (TIDL'ın ağ iyileştirme adımı boşta çıktılı Split'te hata veriyor). Dönüşüm sonrası tahminler `.pt` ile birebir aynıdır (kutu farkı 0,00 piksel).
@@ -119,7 +123,7 @@ Kayan noktalı model ONNX Runtime ile CPU'da, INT8 modeller TI'ın TIDL PC emül
 
 ## Bu yarışmadaki katkı
 
-Proje, takımın önceki çalışması VİRA Vision'dan (2026, MIT; GPU sunucuda Ultralytics/PyTorch ile çalışan araç ve sürücü analizi hattı) türetilmiştir. VİRA Vision'ın araç tipi modeli (`vehicleType.pt`) bu yarışmada T3 Gemstone O1'e taşındı:
+Proje, takımın TEKNOFEST 2026 5G & Yapay Zekâ ile Akıllı Yol Güvenliği Yarışması için geliştirdiği [VİRA Vision](https://github.com/batuhanturkyilmaz/vira-vision)'dan (MIT; NVIDIA GPU'da Ultralytics/PyTorch ile çalışan araç ve sürücü analizi hattı) türetilmiştir. VİRA Vision'ın araç tipi modeli (`vehicleType.pt`) bu yarışmada T3 Gemstone O1'e taşındı:
 
 - Model, PyTorch/Ultralytics bağımlılığı olmadan kartta çalışacak şekilde ONNX'e aktarıldı; DFL, kutu çözme ve NMS numpy ile yeniden yazıldı ve Ultralytics'le birebir aynı sonuç verdiği doğrulandı.
 - TIDL derleyicisinin hata verdiği iki yapı (5×5 MaxPool, boşta çıktılı Split) eşdeğer dönüşümlerle giderildi; ağın tamamı tek parça halinde hızlandırıcıda çalışır hale getirildi.
@@ -136,14 +140,14 @@ Claude (Anthropic): yarışma araştırması; ONNX/TIDL dönüştürme ve derlem
 
 - **Takım:** ERGENEKON
 - **Takım Kaptanı:** [batuhanturkyilmaz](https://github.com/batuhanturkyilmaz)
-- **Üyeler:** [GitHub kullanıcı adları]
-- **Danışman:** [var / yok]
+- **Üyeler:** [batuhanturkyilmaz](https://github.com/batuhanturkyilmaz), [AbdullahZeynel](https://github.com/AbdullahZeynel), [asandikci](https://github.com/asandikci)
+- **Danışman:** Yok
 - **Lisans:** Bu repodaki çalışmalar referans repodaki lisans koşullarına tabidir; [LICENSE](LICENSE) dosyasına bakın. Model ağırlıkları Ultralytics ile eğitildiği için AGPL-3.0 koşullarına da tabidir.
 - **Üçüncü taraf model, veri seti ve kütüphaneler:**
   - Ultralytics YOLO26 (mimari, eğitim ve ONNX dışa aktarma; yalnızca bilgisayarda) — AGPL-3.0
   - TI edgeai-tidl-tools 11_00_06_00 (derleme; yalnızca bilgisayarda) — BSD-3-Clause / TI lisansı
   - ONNX Runtime + TIDL Execution Provider (kartta, referans ortamda hazır) — MIT / TI lisansı
   - OpenCV (`opencv-python-headless`) — Apache-2.0; NumPy — BSD-3-Clause
-  - Eğitim verisi VehicleTrainTestVal_v3 — [lisans]
+  - Eğitim verisinin kaynakları (veri repoda yoktur): AIDOVECL (HuggingFace), Togg-Car ve Vehicle Body Style Dataset (Roboflow Universe) — üçü de CC BY 4.0
   - Test seti: Google Open Images V7 görüntüleri — CC BY 2.0 (görüntü başına atıf: `test-seti/kaynaklar.csv`); Open Images etiketleri — CC BY 4.0, Google LLC
   - Test setinin anonimleştirilmesinde (yalnızca bilgisayarda, repoda yok): morsetechlab/yolov11-license-plate-detection plaka sezicisi — AGPL-3.0; OpenCV Zoo YuNet yüz sezicisi — MIT
