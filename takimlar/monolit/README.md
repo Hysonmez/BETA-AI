@@ -40,9 +40,9 @@ Bu isteğe bağlı test model ile veri dosyalarının SHA256 özetlerini kontrol
 - **Mimari ve biçim** — Masked Temporal VLA V2 initial, ONNX opset 17, 244.336 parametre. 13 girdi ve 6 çıktı.
 - **Model dosyaları** — `model/rescue_vla_masked_initial_v2.onnx` ve `model/EXPORT_REPORT.json`.
 - **Görev türü** — Eylem ve hedef seçimi. Model hareket komutu göndermez.
-- **Başarım metriği ve gerekçesi** — Referans çıktı uyumu, altı çıktısı da referansa uyan örneklerin oranıdır. Mantıksal değerlerde birebir eşleşme, kayan noktada mutlak ve göreli 0,0001 tolerans aranır. Metrik modelin aktarım tutarlılığını ölçer. Bağımsız görev doğruluğu ölçülmedi.
-- **Test verisi** — Model dışa aktarımında oluşturulmuş 10 kayıtlı senaryo. NPZ içinde her örneğin girdileri ve referans çıktıları ayrı tutulur. Yalnızca girdiler modele aktarılır. Eğitim verisiyle örtüşme denetimi belgelenmedi. Bu kayıtlar bağımsız etiketli saha testi olarak kullanılmadı.
-- **Eğitim verisi ve süreci** — Eğitim verisinin kaynağı, boyutu, etiketleme yöntemi, lisansı ve eğitim ayarları henüz belgelenmedi. Dışa aktarım raporunda maske dalı ve zamansal dizi eğitimi doğrulanmamıştır.
+- **Başarım metriği ve gerekçesi** — Referans çıktı uyumu, altı çıktısı da referansa uyan örneklerin oranıdır. Mantıksal değerlerde birebir eşleşme, kayan noktada mutlak ve göreli 0,0001 tolerans aranır. Metrik modelin aktarım tutarlılığını ölçer. Pilot aksiyon doğrulama sonuçları aşağıda sunulmuştur. Bunlar bağımsız saha genelleme metriği değildir.
+- **Test verisi** — Model dışa aktarımında oluşturulmuş 10 kayıtlı senaryo. NPZ içinde her örneğin girdileri ve referans çıktıları ayrı tutulur. Yalnızca girdiler modele aktarılır. V7 geliştirme deneyinde eğitim, validasyon ve test sahneleri ayrı tutulmuştur. Kartın 10 kayıtlı replay girdisi için bağımsız örtüşme denetimi tamamlanmamıştır. Bu kayıtlar bağımsız etiketli saha testi olarak kullanılmadı.
+- **Eğitim verisi ve süreci** — VLA geliştirme sürecine ait eğitim ve doğrulama raporları [validation](docs/validation/) dizininde sunulmuştur. Veri kaynaklarının lisans doğrulaması ayrıca gereklidir. Dışa aktarım raporunda maske dalı ve zamansal dizi eğitimi doğrulanmamıştır.
 - **Hızlandırıcıya derleme ve işlem dağılımı** — Bu sürümde TIDL derlemesi yoktur. ONNX oturumundaki tüm katmanlar CPU üzerinde çalışır.
 
 ## Sonuçlar
@@ -150,3 +150,76 @@ artifact. Full live VLA integration and hardware-accelerated
 TIDL execution require separate verification.
 
 <!-- VLA_PILOT_END -->
+
+
+<!-- TRAINING_EVIDENCE_START -->
+
+## Eğitim, Veri Seti ve Deneysel Doğrulama
+
+### VLA Stop Contrast V2
+
+| Metrik | Sonuç |
+|---|---:|
+| Model parametre sayısı | 243.607 |
+| Temel aksiyon eşleşmesi | 9/9 (%100) |
+| STOP komutu eşleşmesi | 38/40 (%95) |
+| Boş komutta abstention | 10/10 |
+| ONNX yerel parity vakası | 60 |
+
+STOP eğitiminde dokuz mevcut görüntü arka planı
+üzerinde sentetik Türkçe komut karşılaştırmaları
+kullanılmıştır. Dört STOP test ifadesi mevcut eğitim
+metinlerinden hariç tutulmuştur. Ancak sahne düzeyinde
+bağımsız genelleme doğrulanmamıştır.
+
+### V7 Veri Seti Bölümlendirmesi
+
+| Bölüm | Örnek | Sahne |
+|---|---:|---|
+| Eğitim | 25 | rescue_disaster_30x30_v4 |
+| Validasyon | 1 | sahra_eval_courtyard |
+| Test | 3 | sahra_eval_switchback |
+
+Bu deneyde sahne bazlı veri ayrımı uygulanmıştır.
+Test kümesi yalnızca EXPLORE örnekleri içerdiğinden
+tüm aksiyon sınıflarını temsil etmez.
+
+### V8 Ground Decision Diagnostic
+
+- Eğitim örneği: 83
+- Validasyon örneği: 17
+- Optimizasyon: AdamW
+- Learning rate: 0.0005
+- Weight decay: 0.0001
+- Random seed: 42
+- Loss: Weighted Cross Entropy
+- Eğitimde kullanılan test örneği: 0
+
+V8 ayrı bir deneysel geliştirme çalışmasıdır.
+Test kümesi değerlendirilmemiştir.
+
+### Canlı Simülasyon Sensör Entegrasyonu
+
+R771 Gazebo prototipinde RGB, termal ve derinlik
+görüntülerinin zaman damgası bazlı senkronizasyonu,
+canlı ONNX çıkarımı, TF güncellik kontrolü ve
+çoklu sensör doğrulaması uygulanmıştır.
+
+Eksik senkronizasyon durumunda ilgili işlem atlanır.
+Duruş doğrulaması ve sensör kanıtı değerlendirmesi
+ayrı aşamalarda gerçekleştirilir.
+
+Bu simülasyon entegrasyonu, O1 kartına doğrudan
+canlı sensör aktarımının doğrulandığı anlamına gelmez.
+
+### Deneysel Kanıt Dosyaları
+
+- [Pilot eğitim raporu](docs/validation/PILOT_TRAIN_REPORT.json)
+- [Genişletilmiş eğitim](docs/validation/EXPANDED_TRAIN_REPORT.json)
+- [STOP Contrast testi](docs/validation/STOP_CONTRAST_REPORT.json)
+- [V7 veri ayrımı](docs/validation/V7_SEQUENCE_REPORT.json)
+- [V8 eğitim raporu](docs/validation/V8_TRAIN_REPORT.json)
+- [Gemstone benchmark](docs/validation/GEMSTONE_MODEL_BENCHMARK.json)
+- [Ablation çalışması](docs/validation/GEMSTONE_ABLATION_V3.json)
+
+<!-- TRAINING_EVIDENCE_END -->

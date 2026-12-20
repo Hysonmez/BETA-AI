@@ -1,0 +1,262 @@
+{
+  "architecture": "RescueTemporalPolicyV1",
+  "actions": [
+    "EXPLORE",
+    "VERIFY",
+    "APPROACH",
+    "REPORT",
+    "STOP"
+  ],
+  "trained_on_pilot": true,
+  "deployment_ready": false,
+  "motion_authorized": false,
+  "target_supervised": false,
+  "temporal_sequence_supervised": false,
+  "dataset_sha256": "56cc2829a120b995402ee1649528c7542334344d1e6b2f52f4aaff46931ec498",
+  "source_sha256": {
+    "vla_train_pilot_v1.py": "5ff06034529d38ff1c805f8cab48feef174d8abe31a0d603a636e748c461c5d3",
+    "vla_dataset_v1.py": "4ad7e4e4fc15a1c25fed9e5129a1137cac985f5ee793966997bc77506b25ddb7",
+    "vla_sahra_pilot_adapter_v1.py": "4a9bf8f6adbbbc24739cc1e1168f5b82a0d0627c6324876f49422c35da182f87",
+    "vla_language_v1.py": "071ff635772b06f82256ba3d5024541d9fe28186a443766e97aa0bc82e36ead4",
+    "vla_vision_v1.py": "8b6a1a01ea4ce3a8231fd1705bcffd78d041ddb0c6fe6c5b82b01666932daff0",
+    "vla_cross_attention_v1.py": "ae08e3af43df16b1389a012b8bbba49f7de844665452df7911b6a95167757939",
+    "vla_spatial_memory_v1.py": "3744cba5c64e2654cc420e5ce8b00dde88409032b34f177532cb646eb27f5dea",
+    "vla_policy_v1.py": "48800d1499b28b0d8f3efaf1113e4d4540a827347e3892216cdda08487296fdf",
+    "vla_temporal_policy_v1.py": "4317be0ddd0ce449045de5e3bc2bb3398dfe36324c26a86b2f7806ce9554c1ca"
+  },
+  "status": "VLA_PILOT_TRAIN_COMPLETE",
+  "samples": 5,
+  "episodes": 4,
+  "scenes": 1,
+  "class_counts": {
+    "EXPLORE": 4,
+    "VERIFY": 1,
+    "APPROACH": 0,
+    "REPORT": 0,
+    "STOP": 0
+  },
+  "missing_action_classes": [
+    "APPROACH",
+    "REPORT",
+    "STOP"
+  ],
+  "train_only": true,
+  "validation_samples": 0,
+  "test_samples": 0,
+  "majority_baseline_train_accuracy": 0.8,
+  "initial_train": {
+    "accuracy": 0.0,
+    "rows": [
+      {
+        "sample_id": "c85c263a02a14296ad822456ab13192d",
+        "episode_id": "episode_019",
+        "expected": "EXPLORE",
+        "predicted": "REPORT",
+        "correct": false,
+        "confidence": 0.23444856703281403
+      },
+      {
+        "sample_id": "ec2f669e532e4fb292516a68d6438c4c",
+        "episode_id": "episode_019",
+        "expected": "EXPLORE",
+        "predicted": "REPORT",
+        "correct": false,
+        "confidence": 0.23639819025993347
+      },
+      {
+        "sample_id": "67a0a629be644975a256b4a7f74c6968",
+        "episode_id": "episode_020",
+        "expected": "VERIFY",
+        "predicted": "APPROACH",
+        "correct": false,
+        "confidence": 0.2336364984512329
+      },
+      {
+        "sample_id": "8aa07c1ff8094b5e9f3fec8081c34667",
+        "episode_id": "episode_023",
+        "expected": "EXPLORE",
+        "predicted": "STOP",
+        "correct": false,
+        "confidence": 0.2207128405570984
+      },
+      {
+        "sample_id": "da9a1711d77b484e87ac0cd0b31664ab",
+        "episode_id": "episode_024",
+        "expected": "EXPLORE",
+        "predicted": "REPORT",
+        "correct": false,
+        "confidence": 0.2217247486114502
+      }
+    ]
+  },
+  "final_train": {
+    "accuracy": 1.0,
+    "rows": [
+      {
+        "sample_id": "c85c263a02a14296ad822456ab13192d",
+        "episode_id": "episode_019",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true,
+        "confidence": 0.902660608291626
+      },
+      {
+        "sample_id": "ec2f669e532e4fb292516a68d6438c4c",
+        "episode_id": "episode_019",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true,
+        "confidence": 0.9032323360443115
+      },
+      {
+        "sample_id": "67a0a629be644975a256b4a7f74c6968",
+        "episode_id": "episode_020",
+        "expected": "VERIFY",
+        "predicted": "VERIFY",
+        "correct": true,
+        "confidence": 0.9356457591056824
+      },
+      {
+        "sample_id": "8aa07c1ff8094b5e9f3fec8081c34667",
+        "episode_id": "episode_023",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true,
+        "confidence": 0.9038836359977722
+      },
+      {
+        "sample_id": "da9a1711d77b484e87ac0cd0b31664ab",
+        "episode_id": "episode_024",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true,
+        "confidence": 0.9031506776809692
+      }
+    ]
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "weighted_loss": 1.125891074538231,
+      "gradient_norm": 2.427232265472412
+    },
+    {
+      "epoch": 2,
+      "weighted_loss": 0.8927925527095795,
+      "gradient_norm": 1.7075735330581665
+    },
+    {
+      "epoch": 3,
+      "weighted_loss": 0.7544628456234932,
+      "gradient_norm": 1.5157476663589478
+    },
+    {
+      "epoch": 4,
+      "weighted_loss": 0.653809130191803,
+      "gradient_norm": 1.4833874702453613
+    },
+    {
+      "epoch": 5,
+      "weighted_loss": 0.5720922574400902,
+      "gradient_norm": 1.458046317100525
+    },
+    {
+      "epoch": 6,
+      "weighted_loss": 0.5026594959199429,
+      "gradient_norm": 1.438563585281372
+    },
+    {
+      "epoch": 7,
+      "weighted_loss": 0.4390964023768902,
+      "gradient_norm": 1.4117141962051392
+    },
+    {
+      "epoch": 8,
+      "weighted_loss": 0.37888171151280403,
+      "gradient_norm": 1.3460075855255127
+    },
+    {
+      "epoch": 9,
+      "weighted_loss": 0.32529688626527786,
+      "gradient_norm": 1.2568080425262451
+    },
+    {
+      "epoch": 10,
+      "weighted_loss": 0.28050633892416954,
+      "gradient_norm": 1.1614254713058472
+    },
+    {
+      "epoch": 11,
+      "weighted_loss": 0.24356789514422417,
+      "gradient_norm": 1.0670987367630005
+    },
+    {
+      "epoch": 12,
+      "weighted_loss": 0.21225541271269321,
+      "gradient_norm": 0.975348174571991
+    },
+    {
+      "epoch": 13,
+      "weighted_loss": 0.18486589938402176,
+      "gradient_norm": 0.887856662273407
+    },
+    {
+      "epoch": 14,
+      "weighted_loss": 0.16063957288861275,
+      "gradient_norm": 0.806566059589386
+    },
+    {
+      "epoch": 15,
+      "weighted_loss": 0.13895696587860584,
+      "gradient_norm": 0.7300481796264648
+    },
+    {
+      "epoch": 16,
+      "weighted_loss": 0.11940095201134682,
+      "gradient_norm": 0.6554029583930969
+    },
+    {
+      "epoch": 17,
+      "weighted_loss": 0.10197686310857534,
+      "gradient_norm": 0.5831944942474365
+    },
+    {
+      "epoch": 18,
+      "weighted_loss": 0.08682057354599237,
+      "gradient_norm": 0.5158531069755554
+    },
+    {
+      "epoch": 19,
+      "weighted_loss": 0.0738856652751565,
+      "gradient_norm": 0.4550505578517914
+    },
+    {
+      "epoch": 20,
+      "weighted_loss": 0.0629928233101964,
+      "gradient_norm": 0.4012819230556488
+    }
+  ],
+  "masked_async_modalities": [
+    {
+      "sample_id": "c85c263a02a14296ad822456ab13192d",
+      "modality": "thermal"
+    },
+    {
+      "sample_id": "ec2f669e532e4fb292516a68d6438c4c",
+      "modality": "thermal"
+    }
+  ],
+  "weights_updated": true,
+  "changed_tensor_count": 87,
+  "checkpoint_reload_ok": true,
+  "checkpoint_sha256": "a5f68cb954c0339fa6b0cf41a4b82ba39c1f9d09e292ba24659c01a31a707930",
+  "parameters": 243607,
+  "device": "cuda",
+  "elapsed_s": 6.459985778999908,
+  "limitations": [
+    "Training-set fit only, not generalization or task success.",
+    "No independent validation/test scenes; absent action classes, aerial and target supervision.",
+    "Hidden state reset for each isolated snapshot; no sequence training.",
+    "No motor, ROS, safety clearance or board benchmark."
+  ]
+}

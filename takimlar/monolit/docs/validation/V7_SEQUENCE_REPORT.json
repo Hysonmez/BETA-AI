@@ -1,0 +1,985 @@
+{
+  "dataset_sha256": "f51ea6b77652e2789588444821d3e9c6d5c3b00807f6a4bdce1430e4aa091549",
+  "split_counts": {
+    "train": {
+      "EXPLORE": 17,
+      "VERIFY": 2,
+      "APPROACH": 2,
+      "REPORT": 3,
+      "STOP": 1
+    },
+    "val": {
+      "EXPLORE": 1,
+      "VERIFY": 0,
+      "APPROACH": 0,
+      "REPORT": 0,
+      "STOP": 0
+    },
+    "test": {
+      "EXPLORE": 3,
+      "VERIFY": 0,
+      "APPROACH": 0,
+      "REPORT": 0,
+      "STOP": 0
+    }
+  },
+  "scene_splits": {
+    "train": [
+      "rescue_disaster_30x30_v4"
+    ],
+    "val": [
+      "sahra_eval_courtyard"
+    ],
+    "test": [
+      "sahra_eval_switchback"
+    ]
+  },
+  "sequences": {
+    "train": [
+      {
+        "episode": "episode_019",
+        "actions": [
+          "EXPLORE",
+          "EXPLORE"
+        ],
+        "ids": [
+          "c85c263a02a14296ad822456ab13192d",
+          "ec2f669e532e4fb292516a68d6438c4c"
+        ]
+      },
+      {
+        "episode": "episode_020",
+        "actions": [
+          "VERIFY"
+        ],
+        "ids": [
+          "67a0a629be644975a256b4a7f74c6968"
+        ]
+      },
+      {
+        "episode": "episode_023",
+        "actions": [
+          "EXPLORE"
+        ],
+        "ids": [
+          "8aa07c1ff8094b5e9f3fec8081c34667"
+        ]
+      },
+      {
+        "episode": "episode_024",
+        "actions": [
+          "EXPLORE"
+        ],
+        "ids": [
+          "da9a1711d77b484e87ac0cd0b31664ab"
+        ]
+      },
+      {
+        "episode": "episode_026",
+        "actions": [
+          "REPORT"
+        ],
+        "ids": [
+          "cda4781274b8437da8daa8875f0caf01"
+        ]
+      },
+      {
+        "episode": "episode_029",
+        "actions": [
+          "STOP"
+        ],
+        "ids": [
+          "4ac95173294640a1a4d180bf0b9ba889"
+        ]
+      },
+      {
+        "episode": "episode_030",
+        "actions": [
+          "REPORT"
+        ],
+        "ids": [
+          "e0aabad65d9b4440988c7e29dbf8690f"
+        ]
+      },
+      {
+        "episode": "episode_038",
+        "actions": [
+          "EXPLORE"
+        ],
+        "ids": [
+          "5511bc4a23944b829217a5e08242e39b"
+        ]
+      },
+      {
+        "episode": "episode_039",
+        "actions": [
+          "EXPLORE"
+        ],
+        "ids": [
+          "eb7edae02bba4d25bce75fb5aae9ca07"
+        ]
+      },
+      {
+        "episode": "episode_041",
+        "actions": [
+          "EXPLORE"
+        ],
+        "ids": [
+          "d4e0db8b2c0349b0a36350e0a3a0459f"
+        ]
+      },
+      {
+        "episode": "episode_042",
+        "actions": [
+          "EXPLORE"
+        ],
+        "ids": [
+          "3eec522c341c49f1b551f236a438f209"
+        ]
+      },
+      {
+        "episode": "episode_043",
+        "actions": [
+          "APPROACH"
+        ],
+        "ids": [
+          "d60f3f332b114b21bda2cf63e5561eb7"
+        ]
+      },
+      {
+        "episode": "episode_044",
+        "actions": [
+          "EXPLORE"
+        ],
+        "ids": [
+          "059341b242a04cc8b40bee36066f9912"
+        ]
+      },
+      {
+        "episode": "episode_044",
+        "actions": [
+          "EXPLORE"
+        ],
+        "ids": [
+          "5e431dbd21e443c0952493e6b960ba9e"
+        ]
+      },
+      {
+        "episode": "episode_045",
+        "actions": [
+          "EXPLORE"
+        ],
+        "ids": [
+          "a5da1ea076ab4249ab53d8d073048232"
+        ]
+      },
+      {
+        "episode": "episode_055",
+        "actions": [
+          "VERIFY",
+          "APPROACH",
+          "REPORT"
+        ],
+        "ids": [
+          "84e4e421b73c4923a6f2aa14fa906316",
+          "1e463edae42d4d0caaef6a5572499c2b",
+          "d0db587199a84153ae2560a7e1f03505"
+        ]
+      },
+      {
+        "episode": "episode_062",
+        "actions": [
+          "EXPLORE"
+        ],
+        "ids": [
+          "174d9bb55f7142c8990cbaaa8694936a"
+        ]
+      },
+      {
+        "episode": "episode_062",
+        "actions": [
+          "EXPLORE",
+          "EXPLORE"
+        ],
+        "ids": [
+          "30759e8382cb4fe1b7291d88920ed3a0",
+          "1e2bf6f77fee4a679c2b639ceed9cd1f"
+        ]
+      },
+      {
+        "episode": "episode_065",
+        "actions": [
+          "EXPLORE"
+        ],
+        "ids": [
+          "9faf2ecb19f24594bed89bc842ad1c0b"
+        ]
+      },
+      {
+        "episode": "episode_067",
+        "actions": [
+          "EXPLORE"
+        ],
+        "ids": [
+          "287abf8e52564f779e50dd665da0311d"
+        ]
+      },
+      {
+        "episode": "episode_070",
+        "actions": [
+          "EXPLORE"
+        ],
+        "ids": [
+          "bf92c3fe07bf4c93ba2e73bba007a2ca"
+        ]
+      }
+    ],
+    "val": [
+      {
+        "episode": "episode_033",
+        "actions": [
+          "EXPLORE"
+        ],
+        "ids": [
+          "54a46d8b002241b48e535e01b80f980b"
+        ]
+      }
+    ],
+    "test": [
+      {
+        "episode": "episode_034",
+        "actions": [
+          "EXPLORE"
+        ],
+        "ids": [
+          "4511eedc79fb45289ad077747ccfc2f3"
+        ]
+      },
+      {
+        "episode": "episode_035",
+        "actions": [
+          "EXPLORE"
+        ],
+        "ids": [
+          "d1e6f74895bb493f9d22c8a15360f418"
+        ]
+      },
+      {
+        "episode": "episode_036",
+        "actions": [
+          "EXPLORE"
+        ],
+        "ids": [
+          "1cef8063f0fb4498ba80a915542b744e"
+        ]
+      }
+    ]
+  },
+  "masked_rows": [
+    {
+      "id": "c85c263a02a14296ad822456ab13192d",
+      "masked": [
+        "thermal"
+      ]
+    },
+    {
+      "id": "ec2f669e532e4fb292516a68d6438c4c",
+      "masked": [
+        "thermal"
+      ]
+    },
+    {
+      "id": "4ac95173294640a1a4d180bf0b9ba889",
+      "masked": [
+        "thermal"
+      ]
+    },
+    {
+      "id": "e0aabad65d9b4440988c7e29dbf8690f",
+      "masked": [
+        "thermal",
+        "depth"
+      ]
+    },
+    {
+      "id": "54a46d8b002241b48e535e01b80f980b",
+      "masked": [
+        "thermal",
+        "depth"
+      ]
+    },
+    {
+      "id": "4511eedc79fb45289ad077747ccfc2f3",
+      "masked": [
+        "thermal",
+        "depth"
+      ]
+    },
+    {
+      "id": "eb7edae02bba4d25bce75fb5aae9ca07",
+      "masked": [
+        "thermal",
+        "depth"
+      ]
+    },
+    {
+      "id": "1e463edae42d4d0caaef6a5572499c2b",
+      "masked": [
+        "thermal"
+      ]
+    },
+    {
+      "id": "059341b242a04cc8b40bee36066f9912",
+      "masked": [
+        "thermal",
+        "depth"
+      ]
+    },
+    {
+      "id": "a5da1ea076ab4249ab53d8d073048232",
+      "masked": [
+        "thermal",
+        "depth"
+      ]
+    },
+    {
+      "id": "174d9bb55f7142c8990cbaaa8694936a",
+      "masked": [
+        "thermal"
+      ]
+    },
+    {
+      "id": "30759e8382cb4fe1b7291d88920ed3a0",
+      "masked": [
+        "thermal",
+        "depth"
+      ]
+    },
+    {
+      "id": "287abf8e52564f779e50dd665da0311d",
+      "masked": [
+        "thermal"
+      ]
+    }
+  ],
+  "aerial_rgb_rows": 3,
+  "target_rows": 7,
+  "runtime": {
+    "ground": {
+      "name": "v4_kara_320",
+      "path": "/home/esra/fusion_v3_dev/runtime_shadow/ARZU_PERCEPTION_RUNTIME_V2/models/v4_kara_320.onnx",
+      "sha256": "97d2df64994ed0bdf582e24367a82efa93c35b7b93f2fbe4144a4d095f9c83f5",
+      "providers": [
+        "CPUExecutionProvider"
+      ],
+      "load_ms": 91.81,
+      "warmup_ms": 55.45
+    }
+  },
+  "runtime_files": {
+    "perception_runtime.py": "2bb984976bb5c9aaac131abd67b4250027db799f69cabedeeaa56b21884ded76",
+    "config.json": "a3a2c7ba6f0875e1e452774686c5e7d837844f765b4ee429f41b1e390270e987",
+    "npcompat.py": "5568ccbde310b91f6108594124b56634e259bda1be8c4f9a40d42ead7a518bde",
+    "edge_pipeline.py": "3b7f25067e738904039519a1b62dfbcc98323e14dee5369d1717b180b33bc6ac"
+  },
+  "motion_authorized": false,
+  "deployment_ready": false,
+  "target_supervised": false,
+  "registration_validated": false,
+  "limitations": [
+    "Sparse decision events, not continuous sensor sequence. Same episode may change instruction; only prior completed action links within 2s of completion.",
+    "Aerial RGB prior-only <=100ms; no aerial thermal/depth, TF or association.",
+    "Map pose masked; target tokens are sensor proposals without map coordinates.",
+    "Held-out scenes contain EXPLORE only; no held-out accuracy for other actions. Detector pretraining overlap unknown.",
+    "New random initialization; no old checkpoint or retrospective/synthetic rows; no target-label loss."
+  ],
+  "status": "V7_SEQUENCE_DIAGNOSTIC_COMPLETE",
+  "history": [
+    1.6279018241912127,
+    1.5432268865406513,
+    1.4711758401244879,
+    1.3998622819781303,
+    1.327257721684873,
+    1.2559071239084005,
+    1.1843185517936945,
+    1.113212201744318,
+    1.0468424959108233,
+    0.9886482050642371,
+    0.9374970402568579,
+    0.890587211586535,
+    0.8455747235566378,
+    0.8021190790459514,
+    0.7600618237629533,
+    0.7191554103046656,
+    0.6793678123503923,
+    0.6410009320825338,
+    0.6041217469610274,
+    0.5683704256080091,
+    0.5337288207374513,
+    0.5005354071035981,
+    0.4691393878310919,
+    0.4390571415424347,
+    0.4101965054869652,
+    0.3824128941632807,
+    0.3555866735987365,
+    0.3300949037075043,
+    0.3062584833241999,
+    0.2839732556603849
+  ],
+  "recurrent_weight_updated": true,
+  "train": {
+    "count": 25,
+    "accuracy": 1.0,
+    "per_class": {
+      "EXPLORE": {
+        "count": 17,
+        "correct": 17
+      },
+      "VERIFY": {
+        "count": 2,
+        "correct": 2
+      },
+      "APPROACH": {
+        "count": 2,
+        "correct": 2
+      },
+      "REPORT": {
+        "count": 3,
+        "correct": 3
+      },
+      "STOP": {
+        "count": 1,
+        "correct": 1
+      }
+    },
+    "rows": [
+      {
+        "id": "c85c263a02a14296ad822456ab13192d",
+        "episode": "episode_019",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true,
+        "reset": true
+      },
+      {
+        "id": "ec2f669e532e4fb292516a68d6438c4c",
+        "episode": "episode_019",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true,
+        "reset": false
+      },
+      {
+        "id": "67a0a629be644975a256b4a7f74c6968",
+        "episode": "episode_020",
+        "expected": "VERIFY",
+        "predicted": "VERIFY",
+        "correct": true,
+        "reset": true
+      },
+      {
+        "id": "8aa07c1ff8094b5e9f3fec8081c34667",
+        "episode": "episode_023",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true,
+        "reset": true
+      },
+      {
+        "id": "da9a1711d77b484e87ac0cd0b31664ab",
+        "episode": "episode_024",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true,
+        "reset": true
+      },
+      {
+        "id": "cda4781274b8437da8daa8875f0caf01",
+        "episode": "episode_026",
+        "expected": "REPORT",
+        "predicted": "REPORT",
+        "correct": true,
+        "reset": true
+      },
+      {
+        "id": "4ac95173294640a1a4d180bf0b9ba889",
+        "episode": "episode_029",
+        "expected": "STOP",
+        "predicted": "STOP",
+        "correct": true,
+        "reset": true
+      },
+      {
+        "id": "e0aabad65d9b4440988c7e29dbf8690f",
+        "episode": "episode_030",
+        "expected": "REPORT",
+        "predicted": "REPORT",
+        "correct": true,
+        "reset": true
+      },
+      {
+        "id": "5511bc4a23944b829217a5e08242e39b",
+        "episode": "episode_038",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true,
+        "reset": true
+      },
+      {
+        "id": "eb7edae02bba4d25bce75fb5aae9ca07",
+        "episode": "episode_039",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true,
+        "reset": true
+      },
+      {
+        "id": "d4e0db8b2c0349b0a36350e0a3a0459f",
+        "episode": "episode_041",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true,
+        "reset": true
+      },
+      {
+        "id": "3eec522c341c49f1b551f236a438f209",
+        "episode": "episode_042",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true,
+        "reset": true
+      },
+      {
+        "id": "d60f3f332b114b21bda2cf63e5561eb7",
+        "episode": "episode_043",
+        "expected": "APPROACH",
+        "predicted": "APPROACH",
+        "correct": true,
+        "reset": true
+      },
+      {
+        "id": "059341b242a04cc8b40bee36066f9912",
+        "episode": "episode_044",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true,
+        "reset": true
+      },
+      {
+        "id": "5e431dbd21e443c0952493e6b960ba9e",
+        "episode": "episode_044",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true,
+        "reset": true
+      },
+      {
+        "id": "a5da1ea076ab4249ab53d8d073048232",
+        "episode": "episode_045",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true,
+        "reset": true
+      },
+      {
+        "id": "84e4e421b73c4923a6f2aa14fa906316",
+        "episode": "episode_055",
+        "expected": "VERIFY",
+        "predicted": "VERIFY",
+        "correct": true,
+        "reset": true
+      },
+      {
+        "id": "1e463edae42d4d0caaef6a5572499c2b",
+        "episode": "episode_055",
+        "expected": "APPROACH",
+        "predicted": "APPROACH",
+        "correct": true,
+        "reset": false
+      },
+      {
+        "id": "d0db587199a84153ae2560a7e1f03505",
+        "episode": "episode_055",
+        "expected": "REPORT",
+        "predicted": "REPORT",
+        "correct": true,
+        "reset": false
+      },
+      {
+        "id": "174d9bb55f7142c8990cbaaa8694936a",
+        "episode": "episode_062",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true,
+        "reset": true
+      },
+      {
+        "id": "30759e8382cb4fe1b7291d88920ed3a0",
+        "episode": "episode_062",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true,
+        "reset": true
+      },
+      {
+        "id": "1e2bf6f77fee4a679c2b639ceed9cd1f",
+        "episode": "episode_062",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true,
+        "reset": false
+      },
+      {
+        "id": "9faf2ecb19f24594bed89bc842ad1c0b",
+        "episode": "episode_065",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true,
+        "reset": true
+      },
+      {
+        "id": "287abf8e52564f779e50dd665da0311d",
+        "episode": "episode_067",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true,
+        "reset": true
+      },
+      {
+        "id": "bf92c3fe07bf4c93ba2e73bba007a2ca",
+        "episode": "episode_070",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true,
+        "reset": true
+      }
+    ]
+  },
+  "val": {
+    "count": 1,
+    "accuracy": 1.0,
+    "per_class": {
+      "EXPLORE": {
+        "count": 1,
+        "correct": 1
+      },
+      "VERIFY": {
+        "count": 0,
+        "correct": 0
+      },
+      "APPROACH": {
+        "count": 0,
+        "correct": 0
+      },
+      "REPORT": {
+        "count": 0,
+        "correct": 0
+      },
+      "STOP": {
+        "count": 0,
+        "correct": 0
+      }
+    },
+    "rows": [
+      {
+        "id": "54a46d8b002241b48e535e01b80f980b",
+        "episode": "episode_033",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true,
+        "reset": true
+      }
+    ]
+  },
+  "test": {
+    "count": 3,
+    "accuracy": 1.0,
+    "per_class": {
+      "EXPLORE": {
+        "count": 3,
+        "correct": 3
+      },
+      "VERIFY": {
+        "count": 0,
+        "correct": 0
+      },
+      "APPROACH": {
+        "count": 0,
+        "correct": 0
+      },
+      "REPORT": {
+        "count": 0,
+        "correct": 0
+      },
+      "STOP": {
+        "count": 0,
+        "correct": 0
+      }
+    },
+    "rows": [
+      {
+        "id": "4511eedc79fb45289ad077747ccfc2f3",
+        "episode": "episode_034",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true,
+        "reset": true
+      },
+      {
+        "id": "d1e6f74895bb493f9d22c8a15360f418",
+        "episode": "episode_035",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true,
+        "reset": true
+      },
+      {
+        "id": "1cef8063f0fb4498ba80a915542b744e",
+        "episode": "episode_036",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true,
+        "reset": true
+      }
+    ]
+  },
+  "train_cold_ablation": {
+    "count": 25,
+    "accuracy": 1.0,
+    "per_class": {
+      "EXPLORE": {
+        "count": 17,
+        "correct": 17
+      },
+      "VERIFY": {
+        "count": 2,
+        "correct": 2
+      },
+      "APPROACH": {
+        "count": 2,
+        "correct": 2
+      },
+      "REPORT": {
+        "count": 3,
+        "correct": 3
+      },
+      "STOP": {
+        "count": 1,
+        "correct": 1
+      }
+    },
+    "rows": [
+      {
+        "id": "c85c263a02a14296ad822456ab13192d",
+        "episode": "episode_019",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true,
+        "reset": true
+      },
+      {
+        "id": "ec2f669e532e4fb292516a68d6438c4c",
+        "episode": "episode_019",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true,
+        "reset": false
+      },
+      {
+        "id": "67a0a629be644975a256b4a7f74c6968",
+        "episode": "episode_020",
+        "expected": "VERIFY",
+        "predicted": "VERIFY",
+        "correct": true,
+        "reset": true
+      },
+      {
+        "id": "8aa07c1ff8094b5e9f3fec8081c34667",
+        "episode": "episode_023",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true,
+        "reset": true
+      },
+      {
+        "id": "da9a1711d77b484e87ac0cd0b31664ab",
+        "episode": "episode_024",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true,
+        "reset": true
+      },
+      {
+        "id": "cda4781274b8437da8daa8875f0caf01",
+        "episode": "episode_026",
+        "expected": "REPORT",
+        "predicted": "REPORT",
+        "correct": true,
+        "reset": true
+      },
+      {
+        "id": "4ac95173294640a1a4d180bf0b9ba889",
+        "episode": "episode_029",
+        "expected": "STOP",
+        "predicted": "STOP",
+        "correct": true,
+        "reset": true
+      },
+      {
+        "id": "e0aabad65d9b4440988c7e29dbf8690f",
+        "episode": "episode_030",
+        "expected": "REPORT",
+        "predicted": "REPORT",
+        "correct": true,
+        "reset": true
+      },
+      {
+        "id": "5511bc4a23944b829217a5e08242e39b",
+        "episode": "episode_038",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true,
+        "reset": true
+      },
+      {
+        "id": "eb7edae02bba4d25bce75fb5aae9ca07",
+        "episode": "episode_039",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true,
+        "reset": true
+      },
+      {
+        "id": "d4e0db8b2c0349b0a36350e0a3a0459f",
+        "episode": "episode_041",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true,
+        "reset": true
+      },
+      {
+        "id": "3eec522c341c49f1b551f236a438f209",
+        "episode": "episode_042",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true,
+        "reset": true
+      },
+      {
+        "id": "d60f3f332b114b21bda2cf63e5561eb7",
+        "episode": "episode_043",
+        "expected": "APPROACH",
+        "predicted": "APPROACH",
+        "correct": true,
+        "reset": true
+      },
+      {
+        "id": "059341b242a04cc8b40bee36066f9912",
+        "episode": "episode_044",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true,
+        "reset": true
+      },
+      {
+        "id": "5e431dbd21e443c0952493e6b960ba9e",
+        "episode": "episode_044",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true,
+        "reset": true
+      },
+      {
+        "id": "a5da1ea076ab4249ab53d8d073048232",
+        "episode": "episode_045",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true,
+        "reset": true
+      },
+      {
+        "id": "84e4e421b73c4923a6f2aa14fa906316",
+        "episode": "episode_055",
+        "expected": "VERIFY",
+        "predicted": "VERIFY",
+        "correct": true,
+        "reset": true
+      },
+      {
+        "id": "1e463edae42d4d0caaef6a5572499c2b",
+        "episode": "episode_055",
+        "expected": "APPROACH",
+        "predicted": "APPROACH",
+        "correct": true,
+        "reset": false
+      },
+      {
+        "id": "d0db587199a84153ae2560a7e1f03505",
+        "episode": "episode_055",
+        "expected": "REPORT",
+        "predicted": "REPORT",
+        "correct": true,
+        "reset": false
+      },
+      {
+        "id": "174d9bb55f7142c8990cbaaa8694936a",
+        "episode": "episode_062",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true,
+        "reset": true
+      },
+      {
+        "id": "30759e8382cb4fe1b7291d88920ed3a0",
+        "episode": "episode_062",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true,
+        "reset": true
+      },
+      {
+        "id": "1e2bf6f77fee4a679c2b639ceed9cd1f",
+        "episode": "episode_062",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true,
+        "reset": false
+      },
+      {
+        "id": "9faf2ecb19f24594bed89bc842ad1c0b",
+        "episode": "episode_065",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true,
+        "reset": true
+      },
+      {
+        "id": "287abf8e52564f779e50dd665da0311d",
+        "episode": "episode_067",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true,
+        "reset": true
+      },
+      {
+        "id": "bf92c3fe07bf4c93ba2e73bba007a2ca",
+        "episode": "episode_070",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true,
+        "reset": true
+      }
+    ]
+  },
+  "temporal_sequence_supervised": true,
+  "actions": [
+    "EXPLORE",
+    "VERIFY",
+    "APPROACH",
+    "REPORT",
+    "STOP"
+  ],
+  "architecture": "RescueTemporalPolicyV1",
+  "checkpoint_sha256": "4fa7b635b8dbcb37054d38ef564c586cdee1f88b37fea2f3d59d857aedb540b2",
+  "checkpoint_reload_ok": true
+}

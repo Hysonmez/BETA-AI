@@ -1,0 +1,226 @@
+{
+  "architecture": "RescueTemporalPolicyV1",
+  "actions": [
+    "EXPLORE",
+    "VERIFY",
+    "APPROACH",
+    "REPORT",
+    "STOP"
+  ],
+  "status": "EXPANDED_DIAGNOSTIC_TRAIN_COMPLETE",
+  "deployment_ready": false,
+  "motion_authorized": false,
+  "target_supervised": false,
+  "temporal_sequence_supervised": false,
+  "retrospective_opt_in": true,
+  "official_approved_new_samples": 0,
+  "sahra_sha256": "56cc2829a120b995402ee1649528c7542334344d1e6b2f52f4aaff46931ec498",
+  "candidate_manifest_sha256": "9ea691bcb0203d56c6a1a888f209b5eb619f41240774d3390cc55af041ea8b5a",
+  "samples": 9,
+  "class_counts": {
+    "EXPLORE": 5,
+    "VERIFY": 2,
+    "APPROACH": 1,
+    "REPORT": 1,
+    "STOP": 0
+  },
+  "target_conditioned_rows": 3,
+  "independent_validation_samples": 0,
+  "independent_test_samples": 0,
+  "majority_baseline": 0.5555555555555556,
+  "masked_async_modalities": [
+    [
+      "c85c263a02a14296ad822456ab13192d",
+      "thermal"
+    ],
+    [
+      "ec2f669e532e4fb292516a68d6438c4c",
+      "thermal"
+    ]
+  ],
+  "device": "cuda",
+  "history": [
+    1.092513084411621,
+    0.9669135473668575,
+    0.9022122249007225,
+    0.84109927713871,
+    0.7797422856092453,
+    0.7284416817128658,
+    0.6870985683053732,
+    0.652838870882988,
+    0.6243142355233431,
+    0.5992942452430725,
+    0.5767017481848598,
+    0.5566711211577058,
+    0.5391944563016295,
+    0.5239007249474525,
+    0.5102431504055858,
+    0.4977655131369829,
+    0.4862200655043125,
+    0.47528323577716947,
+    0.4645265843719244,
+    0.4534814804792404,
+    0.44167309324257076,
+    0.4283204341772944,
+    0.4123343266546726,
+    0.3918140442110598,
+    0.36454215878620744,
+    0.33004750160034746,
+    0.32990783429704607,
+    0.26305674703326076,
+    0.24246919935103506,
+    0.22786690830253065
+  ],
+  "initial_train": {
+    "accuracy": 0.0,
+    "rows": [
+      {
+        "id": "c85c263a02a14296ad822456ab13192d",
+        "source": "sahra_original",
+        "expected": "EXPLORE",
+        "predicted": "REPORT",
+        "correct": false
+      },
+      {
+        "id": "ec2f669e532e4fb292516a68d6438c4c",
+        "source": "sahra_original",
+        "expected": "EXPLORE",
+        "predicted": "REPORT",
+        "correct": false
+      },
+      {
+        "id": "67a0a629be644975a256b4a7f74c6968",
+        "source": "sahra_original",
+        "expected": "VERIFY",
+        "predicted": "REPORT",
+        "correct": false
+      },
+      {
+        "id": "8aa07c1ff8094b5e9f3fec8081c34667",
+        "source": "sahra_original",
+        "expected": "EXPLORE",
+        "predicted": "STOP",
+        "correct": false
+      },
+      {
+        "id": "da9a1711d77b484e87ac0cd0b31664ab",
+        "source": "sahra_original",
+        "expected": "EXPLORE",
+        "predicted": "REPORT",
+        "correct": false
+      },
+      {
+        "id": "explore_001",
+        "source": "retrospective_scoped",
+        "expected": "EXPLORE",
+        "predicted": "STOP",
+        "correct": false
+      },
+      {
+        "id": "fixture_before",
+        "source": "retrospective_scoped",
+        "expected": "VERIFY",
+        "predicted": "STOP",
+        "correct": false,
+        "target_mask_ablation_logit_max_delta": 0.004181802272796631
+      },
+      {
+        "id": "fixture_after",
+        "source": "retrospective_scoped",
+        "expected": "APPROACH",
+        "predicted": "STOP",
+        "correct": false,
+        "target_mask_ablation_logit_max_delta": 0.0039133429527282715
+      },
+      {
+        "id": "fixture_post",
+        "source": "retrospective_scoped",
+        "expected": "REPORT",
+        "predicted": "STOP",
+        "correct": false,
+        "target_mask_ablation_logit_max_delta": 0.003919333219528198
+      }
+    ]
+  },
+  "final_train": {
+    "accuracy": 1.0,
+    "rows": [
+      {
+        "id": "c85c263a02a14296ad822456ab13192d",
+        "source": "sahra_original",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true
+      },
+      {
+        "id": "ec2f669e532e4fb292516a68d6438c4c",
+        "source": "sahra_original",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true
+      },
+      {
+        "id": "67a0a629be644975a256b4a7f74c6968",
+        "source": "sahra_original",
+        "expected": "VERIFY",
+        "predicted": "VERIFY",
+        "correct": true
+      },
+      {
+        "id": "8aa07c1ff8094b5e9f3fec8081c34667",
+        "source": "sahra_original",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true
+      },
+      {
+        "id": "da9a1711d77b484e87ac0cd0b31664ab",
+        "source": "sahra_original",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true
+      },
+      {
+        "id": "explore_001",
+        "source": "retrospective_scoped",
+        "expected": "EXPLORE",
+        "predicted": "EXPLORE",
+        "correct": true
+      },
+      {
+        "id": "fixture_before",
+        "source": "retrospective_scoped",
+        "expected": "VERIFY",
+        "predicted": "VERIFY",
+        "correct": true,
+        "target_mask_ablation_logit_max_delta": 0.08157896995544434
+      },
+      {
+        "id": "fixture_after",
+        "source": "retrospective_scoped",
+        "expected": "APPROACH",
+        "predicted": "APPROACH",
+        "correct": true,
+        "target_mask_ablation_logit_max_delta": 0.1346738338470459
+      },
+      {
+        "id": "fixture_post",
+        "source": "retrospective_scoped",
+        "expected": "REPORT",
+        "predicted": "REPORT",
+        "correct": true,
+        "target_mask_ablation_logit_max_delta": 0.19338440895080566
+      }
+    ]
+  },
+  "elapsed_s": 8.4300783639992,
+  "limitations": [
+    "train-only diagnostic, no generalization evidence",
+    "three retrospective fixture labels share one episode and common reconstructed task text",
+    "APPROACH is bounded experimental standoff; REPORT provisional surface only",
+    "STOP not trained; all aerial masked; no target label or dense temporal sequence supervision",
+    "ablation delta shows sensitivity only, not benefit"
+  ],
+  "checkpoint_reload_ok": true,
+  "checkpoint_sha256": "e72e0fa38c04482c3e96e444a0500bd74787015b6dce15a3de4ba82384924aa2"
+}
