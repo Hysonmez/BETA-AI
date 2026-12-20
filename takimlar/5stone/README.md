@@ -119,6 +119,7 @@ Proje bu yarışma için geliştirilmiştir.
 - **Takım:** 5STONE
 - **Takım Kaptanı:** yunopo42
 - **Üyeler:** yunopo42, umut-talha-berberoglu, mehmetalialkan, OnurBayram01, omrfaruuukkk
+- **T3 Gemstone Forum hesapları (aynı sırayla):** [yunopo42](https://community.t3gemstone.org/u/yunopo42), [UmutTalha](https://community.t3gemstone.org/u/UmutTalha), [Mehmet_Ali_ALKAN](https://community.t3gemstone.org/u/Mehmet_Ali_ALKAN), [John_Wick](https://community.t3gemstone.org/u/John_Wick), [omrfaruuukk](https://community.t3gemstone.org/u/omrfaruuukk)
 - **Danışman:** yok (üniversite takımı)
 - **Model ve test verisi lisansı:** `model/` içindeki model dosyaları ve `test-seti/` içindeki görüntü ve maskeler MIT kapsamında **değildir**: UAVid'den türetildikleri için CC BY-NC-SA 4.0 ile, yalnızca ticari olmayan kullanım içindir. Ayrıntı: `model/LISANS.md`, `test-seti/lisans.md`.
 - **Lisans:** Bu repodaki çalışmalar referans repodaki lisans koşullarına tabidir; [LICENSE](LICENSE) dosyasına bakın.
