@@ -1,0 +1,10 @@
+# Ek Python paketleri, sürümleriyle (paket==sürüm). Referans ortamda hazır gelen paketleri yazmanıza gerek yoktur.
+# Jüri Heyeti projeyi kurarken bu dosyayı `pip install -r requirements.txt` ile kurar; komutu README'deki kurulum adımlarına da yazın.
+# Örnek:
+# numpy==1.26.4
+# opencv-python-headless==4.10.0.84
+
+# GemVision: pip ile ek paket gerekmez (referans kart imajında doğrulanmıştır).
+# numpy ve TIDL destekli onnxruntime referans imajda hazır gelir. onnxruntime bu dosyaya eklenmemelidir;
+# pip sürümü TIDL desteği olmayan paketi kurarak hızlandırıcı desteğini devre dışı bırakır.
+# OpenCV sistem paketi olarak apt.txt'de sürümüyle belirtilmiştir. Pillow gerekmez.

@@ -1,0 +1,9 @@
+# Varsa sistem paketleri: her satırda bir paket, sürümüyle (paket=sürüm). # ile başlayan satırlar yok sayılır.
+# Sürümü kartta `apt-cache policy paket` komutuyla görebilirsiniz. Gerekmiyorsa dosyayı boş bırakın.
+# Örnek:
+# zbar-tools=0.23.92-4build2
+
+# GemVision: sürümler referans kart imajında (t3-gem-o1-edgeai 11.0, Ubuntu 22.04) doğrulanmıştır.
+# Görüntü işlemleri yalnızca OpenCV ile yapılır; Pillow gerekmez ve bu nedenle listede yer almaz.
+# OpenCV referans imajda kurulu gelir; tekrarlanabilirlik için sürümü burada sabitlenmiştir.
+python3-opencv=4.5.4+dfsg-9ubuntu4
