@@ -53,7 +53,7 @@ Yarışmanın takip için resmi bir biçimi yok, bu yüzden CVAT'ın "MOT 1.1" b
 
 ## Gizlilik
 
-Depo herkese açık olduğu için resimlerde **plakalar** ve **yayaların yüzleri** bulanıklaştırıldı. Bulanıklaştırma sadece resimlere yapıldı; etiketler değişmedi. Plakalar otomatik bir plaka bulucu ile bulundu ve örnekler gözle kontrol edildi.
+Depo herkese açık olduğu için resimlerde **plakalar** ve **yayaların yüzleri** bulanıklaştırıldı. Bulanıklaştırma sadece resimlere yapıldı; etiketler değişmedi. Plakalar otomatik bir plaka bulucu ile bulundu ve örnekler gözle kontrol edildi. Otomatik aramanın kaçırdığı iki yer sonradan ayrıca bulanıklaştırıldı: reklam panosundaki bir kişinin yüzü (klip1, klip2) ve bir otobüsün ön plakası (klip2). Bunun için `bulaniklastir.py` ve `bulaniklastir_alanlar.json` kullanıldı.
 
 ## Puan nasıl hesaplanıyor
 
