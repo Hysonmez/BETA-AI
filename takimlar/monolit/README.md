@@ -343,3 +343,17 @@ veya sistemin gerçek zamanlı performansını temsil etmez.
 Teknik performans metrikleri, hızlandırılmış video
 üzerinden değil, özgün deney ve sistem kayıtlarından
 elde edilmiştir.
+
+
+## Takım Üyeleri ve T3 Gemstone Topluluk Profilleri
+
+| Ad Soyad | Görev | T3 Gemstone Profili |
+|---|---|---|
+| Esra Zariç | Takım Üyesi | [Profil](https://community.t3gemstone.org/u/essra.zrc/summary) |
+| Koray Demir | Takım Üyesi | [Profil](https://community.t3gemstone.org/u/koraydemir5/summary) |
+| Sahra Nur Tuna | Takım Üyesi | [Profil](https://community.t3gemstone.org/u/sahranur_tuna/summary) |
+| Sevde | Takım Üyesi | Profil bağlantısı bekleniyor |
+| Kerem Gençer | Akademik Danışman | [Profil](https://community.t3gemstone.org/u/kerem_gencer/summary) |
+
+**Yarışma Topluluk Sayfası:**
+[T3 Gemstone Challenge](https://community.t3gemstone.org/c/challange/100)
