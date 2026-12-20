@@ -123,7 +123,7 @@ Proje bu yarışma için sıfırdan geliştirilmiştir. Bu yarışma süresinde 
 - **Takım:** ALTAI
 - **Takım Kaptanı:** hasanclkk
 - **Üyeler:** hasanclkk, taha-coban, iremcakmk
-- **Danışman:** yok
+- **Danışman:** Rabia Kıratlı (github profili: Rk1coder)
 - **Lisans:** Bu repodaki çalışmalar referans repodaki lisans koşullarına tabidir; [LICENSE](LICENSE) dosyasına bakın.
 - **Üçüncü taraf model, veri seti ve kütüphaneler:**
   - *Concrete Crack Segmentation Dataset*, Ç. F. Özgenel, Mendeley Data, 2019, DOI: [10.17632/jwsn7tfbrp.1](https://doi.org/10.17632/jwsn7tfbrp.1), CC BY 4.0. İlgili yayın: Özgenel, Ç.F., Gönenç Sorguç, A. "Performance Comparison of Pretrained Convolutional Neural Networks on Crack Detection in Buildings", ISARC 2018.
