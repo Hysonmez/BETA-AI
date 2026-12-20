@@ -118,7 +118,7 @@ Her iki test de piksel düzeyindeki örtüşmeyi ölçüyor. Akıntı altında o
 
 ## Demo videosu
 
-**YouTube** · <!--O:video-->[HATGÖZ canlı demosunu izle](https://www.youtube.com/watch?v=BA1Gyap4HdQ)<!--/O-->
+**YouTube** · <!--O:video-->[HATGÖZ canlı demosunu izle](https://youtu.be/tSKLLTb2vf8)<!--/O-->
 
 | Deniz tabanındaki boru | Canlı denemede kullandığımız metal hortum |
 |---|---|
