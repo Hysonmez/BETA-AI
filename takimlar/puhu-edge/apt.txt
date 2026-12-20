@@ -1,0 +1,1 @@
+# Ek paket yok. Kamera denetimleri doğrudan V4L2 üzerinden yapılır.

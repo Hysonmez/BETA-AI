@@ -1,0 +1,15 @@
+__pycache__/
+model/artifacts/
+*.pt
+*.pth
+*.onnx
+!model/gain_net.onnx
+!model/detector.onnx
+!model/gecegor.onnx
+*.engine
+*.trt
+*.hef
+*.tflite
+.env
+.env.*
+sonuc.json
