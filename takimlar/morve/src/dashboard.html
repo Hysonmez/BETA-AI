@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ThermoSense • MORVE</title>
+<style>
+*{box-sizing:border-box} :root{--ink:#102d38;--teal:#007566;--orange:#ad5019;--pale:#f2f6f6;--dim:#506973;--line:#dbe5e6}
+body{margin:0;background:var(--pale);color:var(--ink);font:15px/1.45 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1140px,94%);margin:auto;padding:22px 0 28px}
+header,nav,.flex,.legend,.timebar,.topline{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{margin-bottom:20px}.brand{display:flex;align-items:center;gap:11px}
+.brand svg{width:40px;height:40px}.name{font-size:20px;letter-spacing:-.6px;font-weight:700}
+.brand small{font-weight:700;color:var(--teal);letter-spacing:2.2px;font-size:10px;display:block;line-height:12px}
+.tag{font-size:13px;border:1px solid #c1d4d6;color:#385965;padding:5px 12px;background:white;border-radius:24px;font-weight:600}
+.tag[data-live=true]{color:#07624b;background:#d9f7e8;border-color:#aadfc7}
+#clock{color:var(--dim);font-family:Consolas,monospace;font-weight:600}
+.hero{background:#0d323c;color:#fff;border-radius:18px;padding:22px 28px 25px}
+.hero small{font-size:14px;color:#c1d8da}.hero h1{font-size:18px;margin:0;font-weight:600;letter-spacing:-.2px}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);margin-top:22px}
+.cols>div{padding-left:8%;border-left:1px solid #345660}.cols>div:first-child{border:0;padding:0}
+.big{font-size:clamp(30px,4.7vw,55px);line-height:1.3;letter-spacing:-2px;font-weight:600}
+.big i{font-size:.50em;font-weight:400;margin-left:6px;letter-spacing:-.4px;font-style:normal;color:#a9c4c7}
+#current{color:#80f2d4}#forecast{color:#ffd198}.hint{color:#bfced2;font-size:13px}
+nav{gap:3px;background:#06232c;border:1px solid #35545c;padding:4px;border-radius:10px}
+button{cursor:pointer;border:0;font:inherit;font-weight:600;border-radius:7px;padding:6px 16px}
+nav button{color:#cadee0;background:transparent;font-size:13px}
+nav button[aria-pressed="true"]{background:#eef9f7;color:var(--ink)}
+button:hover{filter:brightness(.93)}button:focus-visible,input:focus-visible{outline:3px solid #f1a657}
+.panel,.tiles{margin-top:15px;background:white;border:1px solid var(--line);border-radius:16px}
+.panel{padding:18px 25px 14px}.panel h2{margin:0;font-size:17px;letter-spacing:-.25px}
+.legend{font-size:13px;gap:17px;color:var(--dim)}
+.legend b{width:21px;display:inline-block;border-top:3px solid var(--teal);margin-right:7px;vertical-align:middle}
+.legend .future{border-color:var(--orange);border-top-style:dashed}
+#chart{width:100%;display:block;height:clamp(213px,30vh,312px);overflow:visible}
+#chart text{fill:var(--dim);font:12px "Segoe UI",Arial,sans-serif}
+.timebar{padding-top:10px;border-top:1px solid #e8eeee;font-size:13px;color:var(--dim)}
+.timebar[hidden]{display:none} #toggle{min-width:96px;background:#e0f3ee;color:#006858}
+input{flex:1;min-width:90px;accent-color:var(--teal)} .tiles{display:grid;grid-template-columns:repeat(4,1fr);padding:17px 5px}
+.tile{padding:1px 10%;border-left:1px solid var(--line)}.tile:first-child{border:0}
+.tile small,.tile span{color:var(--dim);font-size:13px}
+.tile b{display:block;font-size:26px;letter-spacing:-1px;font-weight:600}
+footer{font-size:13px;color:var(--dim);margin:14px 3px;display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
+#note{max-width:780px}
+@media(max-width:740px){
+main{padding-top:14px}.hero,.panel{padding:16px}.hero h1{font-size:16px}.hero small{font-size:12px}
+.big{font-size:clamp(23px,5.4vw,36px);letter-spacing:-1px}.hint{font-size:11px}
+.cols>div{padding-left:6%}.tiles{grid-template-columns:1fr 1fr;row-gap:14px}
+.tile:nth-child(3){border:0}.tile b{font-size:22px}.name{font-size:18px}.tag{font-size:11px}
+}
+@media(max-width:535px){
+.cols{grid-template-columns:1fr 1fr;row-gap:14px;margin-top:15px}
+.cols>div:nth-child(3){grid-column:1/-1;padding:10px 0 0;border-left:0;border-top:1px solid #345660;display:flex;flex-wrap:wrap;align-items:center;gap:0 15px}
+.cols>div:nth-child(3) .hint{width:100%}.big{font-size:30px}.legend{font-size:12px}
+header{gap:8px;margin-bottom:12px}.panel h2{font-size:16px}
+#clock{font-size:12px}.timebar{gap:6px}#toggle{min-width:76px;padding:6px 8px}
+}
+</style></head>
+<body><main>
+<header>
+<div class="brand"><svg viewBox="0 0 42 42" aria-hidden="true"><rect x="1" y="1" width="40" height="40" rx="12" fill="#006f61"/><path d="M6 23h7l4-12 6 20 4-12 3 4h6" stroke="#b0ffe7" stroke-width="2.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<div><small>MORVE</small><div class="name">ThermoSense</div></div></div>
+<div class="flex"><span class="tag" id="status">Veri bekleniyor</span><span id="clock">—</span></div></header>
+<section class="hero"><div class="topline"><h1>En yüksek SoC sıcaklığı</h1><nav aria-label="Tahmin ufku"><button data-h="10">10 sn</button><button data-h="30" aria-pressed="true">30 sn</button><button data-h="60">60 sn</button></nav></div>
+<div class="cols">
+<div><small>Ölçülen</small><div class="big" id="current">—</div><div class="hint" id="warm">Üç termal bölge</div></div>
+<div><small id="when">30 sn sonrası</small><div class="big" id="forecast">—</div><div class="hint" id="model">Tahmin bekleniyor</div></div>
+<div><small>Gerçekleşen mutlak hata</small><div class="big" id="error">—</div><div class="hint" id="prior">Önceki tahmin bekleniyor</div></div>
+</div></section>
+<section class="panel"><div class="topline"><h2>Sıcaklık seyri</h2><div class="legend"><span><b></b>Gerçek sıcaklık</span><span><b class="future"></b>Hedef anındaki tahmin</span></div></div>
+<svg id="chart" role="img" aria-label="En yüksek sıcaklık ve hedef zamanı gelmiş tahminler"></svg>
+<div id="controls" class="timebar" hidden><button id="toggle">Oynat</button><input type="range" id="scrub" aria-label="Kayıt saniyesi" min="0" max="59" value="59"><span id="position"></span></div></section>
+<div class="tiles">
+<div class="tile"><small>Fan devri</small><b id="fan">—</b><span>devir / dakika</span></div>
+<div class="tile"><small>Bağıl nem</small><b id="humidity">—</b><span>HDC2010</span></div>
+<div class="tile"><small>Kart sıcaklığı</small><b id="hdc">—</b><span>HDC2010</span></div>
+<div class="tile"><small>İşlemci yükü</small><b id="cpu">—</b><span id="cpuLabel">Son 1 saniye</span></div>
+</div>
+<footer><span id="note"></span><span>Gemstone O1 &nbsp; · &nbsp; 1 Hz</span></footer>
+</main><script>
+const embedded=/*DATA*/null;
+const el=id=>document.getElementById(id);
+let feed=embedded, pos=embedded?embedded.rows.length-1:0, h=30, timer;
+const fmt=(n,d=2,s='')=>Number.isFinite(n)?n.toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d})+s:'—';
+const text=(id,v)=>el(id).textContent=v;
+const temp=(id,n)=>{text(id,fmt(n,3));if(Number.isFinite(n)){let u=document.createElement('i');u.textContent='°C';el(id).append(u)}};
+const label={last:'Son değer',ma5:'HO 5',ma11:'HO 11',trend:'Doğrusal eğilim',gb:'Gradient Boosting',ridge:'Ridge',mlp:'MLP'};
+function graph(rows){
+ const svg=el('chart'), W=Math.max(260,svg.clientWidth),H=svg.clientHeight,L=47,R=W-14,B=H-30,T=24;
+ const points=rows.flatMap(r=>[r.max_C,r.resolved?.[h]?.prediction]).filter(Number.isFinite);
+ if(!points.length){svg.innerHTML='';return}
+ let low=Math.floor((Math.min(...points)-.12)*2)/2,high=Math.ceil((Math.max(...points)+.12)*2)/2;
+ let a=rows[0].t,b=Math.max(a+1,rows.at(-1).t);
+ const x=i=>L+(R-L)*(i-a)/(b-a), y=v=>B-(B-T)*(v-low)/(high-low);
+ let s='';
+ for(let i=0;i<=4;i++){
+  let v=low+(high-low)*i/4;
+  s+='<path d="M'+L+' '+y(v)+' H'+R+'" stroke="#dfebec"/><text x="'+(L-9)+'" y="'+(y(v)+4)+'" text-anchor="end">'+fmt(v,2)+'</text>';
+ }
+ let step=W>650?6:3;
+ for(let i=0;i<=step;i++){
+  let t=Math.round(a+(b-a)*i/step);
+  s+='<text text-anchor="middle" x="'+x(t)+'" y="'+(H-6)+'">'+t+' s</text>';
+ }
+ for(let ref of [false,true]){
+  let line='',last=null;const col=ref?'#ad5019':'#007566';
+  for(let row of rows){
+   let v=ref?row.resolved?.[h]?.prediction:row.max_C;
+   if(!Number.isFinite(v)){last=null;continue}
+   line+=(last!==null&&row.t===last+1?' L':' M')+x(row.t)+' '+y(v);last=row.t;
+  }
+  s+='<path d="'+line+'" fill="none" stroke="'+col+'" stroke-width="2.7" stroke-linejoin="round" '+(ref?'stroke-dasharray="7 5"':'')+'/>';
+  let v=ref?rows.at(-1).resolved?.[h]?.prediction:rows.at(-1).max_C;
+  if(Number.isFinite(v))s+='<circle cx="'+x(last)+'" cy="'+y(v)+'" r="4.5" fill="'+col+'" stroke="white" stroke-width="1.5"/>';
+ }
+ svg.innerHTML=s;
+}
+function draw(){
+ if(!feed?.rows?.length)return;
+ const rows=feed.rows.slice(Math.max(0,pos-119),pos+1),r=rows.at(-1),old=r.resolved?.[h];
+ const age=Date.now()-r.ns/1e6, stale=!feed.replay&&age>4800, watching=!feed.replay&&!stale&&!feed.ended;
+ el('status').dataset.live=watching;
+ text('status',feed.replay?'Kayıttan oynatma':feed.ended?'Kayıt bitti':stale?(age<12000?'Aktarım bekleniyor':'Akış durdu'):'Canlı • O1');
+ text('clock',feed.replay?'t + '+r.t+' sn':new Date(r.ns/1e6).toLocaleTimeString('tr-TR',{timeZone:'Europe/Istanbul'})+' TSİ');
+ temp('current',r.max_C);temp('forecast',r.pred?.[h]);temp('error',old?.abs_error);
+ text('warm',Number.isFinite(r.max_C)?'En sıcak bölge  •  '+[0,1,2].filter(i=>r['soc_main'+i]===r.max_C).map(i=>'main'+i).join(' / '):'Eksik kanal');
+ text('when',h+' sn sonrası');
+ const [kind,mode]=(feed.models?.[h]||'').split('_');
+ text('model',(label[kind]||'Kayıt modu')+(mode==='all'?' · Altı kanal':mode==='temp'?' · SoC':''));
+ text('prior',old?h+' sn önceki tahmin  '+fmt(old.prediction,3,' °C'):feed.stage==='capture'?'Model çalıştırılmıyor':'Henüz eşleşen hedef yok');
+ text('fan',fmt(r.fan1,0));text('humidity',fmt(r.hdc2010_rh,2,' %'));text('hdc',fmt(r.hdc2010_temp,2,' °C'));text('cpu',fmt(r.cpu_pct,1,' %'));
+ text('cpuLabel',Number.isFinite(r.cpu_pct)?'Son 1 saniye':feed.replay?'Bu kayıtta ölçülmedi':'Ölçüm bekleniyor');
+ el('controls').hidden=!feed.replay;
+ text('position',r.t+' / '+feed.rows.at(-1).t+' sn');
+ text('note',feed.replay?'Arşiv • '+feed.rows.length+' saniye. '+(feed.stage==='pilot_baseline'?'Gerçek O1 ölçümleriyle basit referans gösterimi.':'Önceden kaydedilmiş ölçümler.')+(h===60&&feed.rows.length<71?' Bu ufukta hata ölçmek için kayıt kısa.':''):feed.ended?'O1 kaydı tamamlandı. Son ölçümler gösteriliyor.':stale?'Görüntülenen son ölçümün saatini kontrol edin.':feed.stage==='capture'?'Sensör kaydı sürüyor. Tahminler model yüklendiğinde görünür.':'Hata, daha önce üretilmiş tahminle şimdiki ölçümden hesaplanır.');
+ graph(rows);
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{h=+b.dataset.h;document.querySelectorAll('nav button').forEach(c=>c.setAttribute('aria-pressed',String(+c.dataset.h===h)));draw()});
+function stop(){clearInterval(timer);timer=null;text('toggle','Oynat')}
+el('scrub').oninput=e=>{stop();pos=+e.target.value;draw()};
+el('toggle').onclick=()=>{
+ if(timer){stop();return}
+ if(pos===feed.rows.length-1)pos=0;
+ text('toggle','Durdur');el('scrub').value=pos;draw();
+ timer=setInterval(()=>{pos++;el('scrub').value=pos;draw();if(pos>=feed.rows.length-1)stop()},1000);
+};
+window.addEventListener('resize',draw);
+if(embedded){el('scrub').max=pos;el('scrub').value=pos;draw()}else{
+ async function update(){try{let response=await fetch('/samples',{cache:'no-store'});feed=await response.json();pos=feed.rows.length-1;draw()}catch(e){text('status','Akışa ulaşılamıyor');el('status').dataset.live=false}finally{setTimeout(update,1000)}}
+ update();
+}
+</script></body></html>
