@@ -95,8 +95,15 @@ Su için ayrı sınıf yoktur; nehir ve sazlık kimi zaman alçak bitki sanılı
 
 ## Demo videosu
 
-Video bağlantısı henüz eklenmedi. Takımın elinde kart yoktur ve uzaktan kart erişimi 20 Aralık 2026 19.16 itibarıyla açılmamıştır;
-bu nedenle modelin kartta çalıştığını gösteren bir çekim yapılamadı.
+https://youtu.be/vKP6wEOU_pk (36 saniye)
+
+**Bu video bilgisayarda çekilmiştir, kartta değil.** Uygulama CPU'da, 4 çekirdek ve 4 GB bellekle sınırlı çalışır; görünen hız
+kartın hızı değildir. Takımın elinde kart yoktur ve uzaktan kart erişimi 20 Aralık 2026 19.16 itibarıyla açılmamıştır; bu nedenle
+modelin kartta çalıştığını gösteren bir çekim yapılamadı.
+
+Girdi canlı kamera değil, kayıtlı bir videodur: "Sheboygan Falls, Wisconsin; aerial drone video", WLUK-TV FOX 11,
+[CC BY 3.0](https://commons.wikimedia.org/wiki/File:Sheboygan_Falls,_Wisconsin;_aerial_drone_video.webm). Bölümler seçilip birleştirildi;
+modelin yanıldığı sahneler (nehir, şelale, kıyı, bazı çatılar) çıkarıldı. Video modelin genel başarısını göstermez.
 
 ## Bu yarışmadaki katkı
 
