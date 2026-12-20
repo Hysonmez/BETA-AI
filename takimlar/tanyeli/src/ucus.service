@@ -1,0 +1,17 @@
+[Unit]
+Description=Ucus: kamera kaydi + IHA tespiti
+After=local-fs.target systemd-modules-load.service
+Conflicts=kamera-kayit.service
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=/bin/bash -c '. /opt/t3-edgeai-env; exec python3 /opt/ucus/ucus.py'
+WorkingDirectory=/opt/ucus
+Environment=PYTHONUNBUFFERED=1
+Restart=on-failure
+RestartSec=2
+KillMode=mixed
+TimeoutStopSec=10
+
+[Install]
+WantedBy=multi-user.target

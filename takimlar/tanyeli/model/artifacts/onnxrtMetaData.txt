@@ -1,0 +1,7 @@
+numGraphNodes=221
+0:subGraphName=subgraph_0
+0:numInputs=1
+0:numOutputs=6
+0:inputIdx=0
+0:inDataNames=images
+0:outDataNames=kutu8,sinif8,kutu16,sinif16,kutu32,sinif32
