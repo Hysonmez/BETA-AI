@@ -214,7 +214,9 @@ modeline uyar, engel uymaz. Döngü her karede kartın dört farklı biriminden 
 | Öğrenme kapalı (aynı model, w = w0) | 0,8421 |
 | **Çalışırken öğrenen (78 R5F güncellemesi)** | **0,8499 (+0,0078)** |
 
-PC benzetimindeki kazanç (+0,0082) kartta da birebir tuttu.
+PC benzetimindeki kazanç (+0,0082) kartta da birebir tuttu. PC benzetiminde hiperparametreler pioneer_360'ta seçildi,
+sınama fr1_floor'da yapıldı: **fr1_floor mIoU 0,8387 → 0,8433**, test-seti karelerinde 0,8354 → 0,8436. Tehlikeli hata
+%3,1 → %3,5. Model zaten iyiyse (pioneer_360, 0,997) değişiklik olmuyor.
 
 **Sınırlar:** Kazanç şimdilik küçük. Tehlikeli hata (engelin zemin sanılması) kartta %3,7'den %5,2'ye çıkıyor, çünkü
 öğrenen başlık daha çok kaçırılan zemini geri kazanıyor. Öğrenme açıkken uygulama 27 FPS yerine 16 FPS çalışıyor. Bu yüzden
