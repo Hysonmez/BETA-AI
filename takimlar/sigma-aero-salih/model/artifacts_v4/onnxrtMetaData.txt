@@ -1,0 +1,13 @@
+numGraphNodes=95
+0:subGraphName=subgraph_0
+0:numInputs=1
+0:numOutputs=6
+0:inputIdx=0
+0:inDataNames=input
+0:outDataNames=/curve_heads.0/Conv_output_0,/curve_heads.1/Conv_output_0,/curve_heads.2/Conv_output_0,/curve_heads.3/Conv_output_0,/curve_heads.4/Conv_output_0,/curve_heads.5/Conv_output_0
+1:subGraphName=subgraph_1
+1:numInputs=2
+1:numOutputs=1
+1:inputIdx=0,36
+1:inDataNames=input,/Clip_output_0
+1:outDataNames=/Add_6_output_0
