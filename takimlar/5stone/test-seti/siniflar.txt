@@ -1,0 +1,7 @@
+arka_plan
+bina
+yol
+agac
+alcak_bitki
+arac
+insan
