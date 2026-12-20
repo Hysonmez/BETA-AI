@@ -12,7 +12,9 @@ Arama-kurtarma, afet sonrası hasar tespiti ve trafik gözlemi gibi görevlerde 
 - Raspberry Pi Kamera V2 (Sony IMX219), MIPI CSI0; görüntü kartın ISP'sinden (tiovxisp) geçer. USB UVC kamera da desteklenir.
 - Sonuç görüntüsü tarayıcıdan izlenir (MJPEG, `http://<kart-ip>:8080/`).
 
-![Düzenek](docs/duzenek.jpg) *(eklenecek)*
+![Kartta canlı çalışma](docs/kart_canli_calisma.jpg)
+
+*Kartta canlı çalışma (T3 uzaktan erişim kartı o1-08, hassas kip, 2× C7x): turuncu taşıt, yeşil insan; sağ üstte kartın adı ve saati, altta "Nasıl çalışıyor?" paneli. Görüntü eğitimde görülmemiş bir TEKNOFEST örnek videosundan.*
 
 ## Sistem düzeni: hızlandırıcıların kullanımı
 
@@ -215,7 +217,9 @@ Eğitim boyunca doğrulama mAP@0.5 (YOLOX değerlendiricisi, 2.314 doğrulama g�
 
 ## Demo videosu
 
-*(YouTube bağlantısı eklenecek.)*
+**https://youtu.be/fcw7Xtq9qv4** (1 dk 25 sn, kesintisiz)
+
+T3 uzaktan erişim kartında (o1-08) canlı çalışma: bağlantı ve kart bilgisi terminalde, yayında sağ üstte kartın adı ve ilerleyen saati görünür. Kullanılan görüntünün eğitim verisinde olmadığı videonun başında gösterilir: her saniyeden bir kare eğitim + doğrulama setindeki 51.062 görüntüyle dHash ile karşılaştırıldı, en yakın uzaklık 68 bit (test seti kuralımız > 36 bit). Demo düzeni betikleri bilgisayar tarafındadır: klip hazırlama ve sızıntı denetimi, kart kurulumu, port yönlendirmesiyle canlı yayın.
 
 ## Bu yarışmadaki katkı
 
