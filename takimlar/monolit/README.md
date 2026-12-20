@@ -317,3 +317,29 @@ genellenmemektedir.
 
 Resmi O1 benchmark, TIDL hizlandirmasi ve
 fiziksel sensor dogrulamasi tamamlanmamistir.
+
+
+## Proje Demonstrasyon Videosu
+
+**Proje:** Tehlikeli Ortamlarda VLA Destekli Keşif ve Kurtarma
+
+**Takım:** MONOLIT
+
+[YouTube – Proje Demonstrasyon Videosu](https://youtu.be/ykvqpQxiqk8)
+
+[![MONOLIT Demo](https://img.youtube.com/vi/ykvqpQxiqk8/0.jpg)](https://youtu.be/ykvqpQxiqk8)
+
+### Video Hızlandırma Açıklaması
+
+Gazebo simülasyon ortamında kara robotunun düşük
+hareket hızı nedeniyle görev süreci uzun sürmektedir.
+Yarışmanın video süre sınırına uyum sağlamak amacıyla
+demo videosunun oynatma hızı artırılmıştır.
+
+Video hızlandırması yalnızca sunum amaçlıdır.
+Robotun gerçek hareket hızını, VLA çıkarım gecikmesini
+veya sistemin gerçek zamanlı performansını temsil etmez.
+
+Teknik performans metrikleri, hızlandırılmış video
+üzerinden değil, özgün deney ve sistem kayıtlarından
+elde edilmiştir.
