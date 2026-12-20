@@ -1,0 +1,1 @@
+arsiv_sha256=b18bd76b525fae10c7f93474644abff99156061cbeb3570f219b9fcdfd828515 (bir önceki aktarım arşivi; cpu_q8_pcb1-4.onnx dosyaları teslimdekilerle bayt bayt aynı)

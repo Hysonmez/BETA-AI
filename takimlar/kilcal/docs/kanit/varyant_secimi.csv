@@ -1,0 +1,10 @@
+# TIDL derleme varyantının seçimi (kart o1-08, 18.12.2026 19:14-20:33; hepsi olcum/calistir.py, 240 görüntü, internetsiz).
+# Önceden yazılan seçim ölçütü (18.12 19:32, ilk 60'lık sonuçlardan sonra, varyantlar derlenmeden önce): her PCB'de TIDL haritası ile aynı ağın CPU FP32 haritası arasındaki korelasyon >= 0,95 (etiketsiz; korelasyon_tidl16_fp32.csv).
+# Bu ölçüt test etiketlerini kullanmaz, ama test-seti/'nin ilk 10 görüntüsü/PCB üzerinde ölçüldü; 240 AUROC'lar da görüldü. Bu yüzden README'de 'hafif iyimser olabilir' notu var.
+# Sonuç: en yüksek test AUROC'unu veren c (0,9889) değil, ölçütü dört PCB'de sağlayan d (0,9881) seçildi. Seçilen düzen PCB başına aynı ağın CPU FP32 sonucunu aşmıyor (son satır, PC).
+kosu,duzen,kor_pcb1,kor_pcb2,kor_pcb3,kor_pcb4,olcut_saglandi,goruntu_AUROC_ort,AUROC_pcb1,AUROC_pcb2,AUROC_pcb3,AUROC_pcb4,calistirma_sn,secildi
+a,4 PCB varsayilan olcek (tam TIDL),0.999,0.735,0.10,0.911,hayir,0.9428,0.9867,0.9944,0.8022,0.9878,231.6,hayir
+b,a + PCB3 ogrencisi Arm CPU'da,0.999,0.735,1.0 (CPU),0.911,hayir,0.9889,0.9867,0.9944,0.9867,0.9878,585.1,hayir
+c,a + PCB3 ogrencisi kanal basina olcek (qst4),0.999,0.735,0.9998,0.911,hayir,0.9889,0.9867,0.9944,0.9867,0.9878,237.1,hayir
+d,a + PCB2-4 ogrencisi kanal basina olcek (qst4),0.999,0.9999,0.9998,0.9998,evet,0.9881,0.9867,0.9867,0.9867,0.9922,246.6,evet (teslim)
+fp32_ref,ayni ag CPU FP32 (PC; pc_referans/tidl16_grafi_cpu_fp32_pc_ozet.json),1,1,1,1,-,0.9889,0.9889,0.9878,0.9867,0.9922,-,-

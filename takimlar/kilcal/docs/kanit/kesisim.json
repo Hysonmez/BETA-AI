@@ -1,0 +1,61 @@
+{
+ "yontem": "Eğitim / doğrulama / test-seti kesişim denetimi (dosya adı + SHA256), makinece okunur çıktı.",
+ "kategoriler": {
+  "pcb1": {
+   "egitim_tum": 904,
+   "egitim_normal": 904,
+   "dogrulama": 90,
+   "test_seti": 60,
+   "kesisim_egitim_testseti_ad": 0,
+   "kesisim_egitim_testseti_sha256": 0,
+   "kesisim_dogrulama_testseti_ad": 0,
+   "kesisim_dogrulama_testseti_sha256": 0,
+   "kesisim_egitim_testseti_islenmis_sha256": 0
+  },
+  "pcb2": {
+   "egitim_tum": 901,
+   "egitim_normal": 901,
+   "dogrulama": 90,
+   "test_seti": 60,
+   "kesisim_egitim_testseti_ad": 0,
+   "kesisim_egitim_testseti_sha256": 0,
+   "kesisim_dogrulama_testseti_ad": 0,
+   "kesisim_dogrulama_testseti_sha256": 0,
+   "kesisim_egitim_testseti_islenmis_sha256": 0
+  },
+  "pcb3": {
+   "egitim_tum": 905,
+   "egitim_normal": 905,
+   "dogrulama": 90,
+   "test_seti": 60,
+   "kesisim_egitim_testseti_ad": 0,
+   "kesisim_egitim_testseti_sha256": 0,
+   "kesisim_dogrulama_testseti_ad": 0,
+   "kesisim_dogrulama_testseti_sha256": 0,
+   "kesisim_egitim_testseti_islenmis_sha256": 0
+  },
+  "pcb4": {
+   "egitim_tum": 904,
+   "egitim_normal": 904,
+   "dogrulama": 90,
+   "test_seti": 60,
+   "kesisim_egitim_testseti_ad": 0,
+   "kesisim_egitim_testseti_sha256": 0,
+   "kesisim_dogrulama_testseti_ad": 0,
+   "kesisim_dogrulama_testseti_sha256": 0,
+   "kesisim_egitim_testseti_islenmis_sha256": 0
+  }
+ },
+ "toplam": {
+  "egitim_tum": 3614,
+  "dogrulama": 360,
+  "test_seti": 240,
+  "kesisim_egitim_testseti_ad": 0,
+  "kesisim_egitim_testseti_sha256": 0,
+  "kesisim_dogrulama_testseti_ad": 0,
+  "kesisim_dogrulama_testseti_sha256": 0,
+  "testseti_visa_test_bolumunden": 1,
+  "kesisim_egitim_testseti_islenmis_sha256": 0
+ },
+ "kesisim_hepsi_sifir": true
+}

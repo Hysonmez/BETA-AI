@@ -1,0 +1,1 @@
+arsiv_sha256=37b451595b5f229429694ae5c6e9093a2fb28a3e2658eebfdd254fa5cb4d08b0 (takım klasörünün kartlara aktarılan arşivi; içindeki model/tidl16_pcbN.tar = HF dosyaları)

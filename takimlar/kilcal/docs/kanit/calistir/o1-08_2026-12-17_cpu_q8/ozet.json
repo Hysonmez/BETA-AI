@@ -1,0 +1,62 @@
+{
+  "ortam": {
+    "baslangic": "2026-12-17T23:09:02+03:00",
+    "bitis": "2026-12-17T23:30:42+03:00",
+    "makine": "o1-08",
+    "mimari": "aarch64",
+    "cekirdek": "6.12.24-ti",
+    "isletim_sistemi": "Ubuntu 22.04.5 LTS",
+    "python": "3.10.12",
+    "root": true,
+    "edgeai_paketleri": {
+      "t3-gem-o1-edgeai": "11.0-3~ubuntu22.04",
+      "t3-edgeai-dev": null,
+      "arm-tidl-j722s": "11.0.0-2~ubuntu22.04",
+      "t3-onnxruntime": "1.15.0-3~ubuntu22.04"
+    },
+    "edgeai_ortami": "/opt/t3-edgeai-env",
+    "olcum_commit": null,
+    "internetsiz": true,
+    "zaman_asimi_sn": 1800,
+    "kurulum_zaman_asimi_sn": 3600
+  },
+  "takimlar": [
+    {
+      "takim": "efficientad-pcb",
+      "durum": "basarili",
+      "hata": null,
+      "commit": null,
+      "commit_disi_degisiklik": null,
+      "baslangic": "2026-12-17T23:09:02+03:00",
+      "kurulum_sn": 13.53,
+      "calistirma_sn": 1285.49,
+      "sonuc": {
+        "metrik_adi": "goruntu_AUROC (kategori ortalamasi)",
+        "metrik_degeri": 0.9797,
+        "fps": 0.191,
+        "gecikme_ort_ms": 5244.71,
+        "gecikme_p95_ms": 6707.04,
+        "ornek_sayisi": 240,
+        "ek_metrikler": {
+          "goruntu_AUROC_havuz": 0.9751,
+          "piksel_AUROC": 0.9919,
+          "AUPRO_0.3": 0.9186,
+          "goruntu_AUROC_pcb1": 0.9856,
+          "piksel_AUROC_pcb1": 0.9991,
+          "goruntu_AUROC_pcb2": 0.9878,
+          "piksel_AUROC_pcb2": 0.9867,
+          "goruntu_AUROC_pcb3": 0.9767,
+          "piksel_AUROC_pcb3": 0.9939,
+          "goruntu_AUROC_pcb4": 0.9689,
+          "piksel_AUROC_pcb4": 0.9881,
+          "kusurlu_oran": 0.5,
+          "islenen_oran": 1.0,
+          "tidl": 0,
+          "ag_gecikme_ort_ms": 5244.69,
+          "toplam_sure_sn": 1284.0
+        }
+      },
+      "bitis": "2026-12-17T23:30:42+03:00"
+    }
+  ]
+}

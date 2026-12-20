@@ -1,0 +1,58 @@
+# Video provası, kart o1-02, 19.12.2026 14:17: kart/hızlandırıcı durumu, HDC2010, eğitimde ve test-seti/'nde OLMAYAN 8 VisA karesinde canlı çıkarım.
+# Bağımsız kare seçimi: tohum 20261219, VisA PCB1-4 test bölümünden test-seti/'ne alınmamış 562 kareden; ad + SHA256 kesişimi kartta yeniden hesaplandı.
+# (TIDL çalışma zamanı günlük satırları ve terminal ısı haritası blokları süzüldü; 5/5 bölümü calistir/o1-02_2026-12-19_tidl16/ koşusudur.)
+PCB kusur tespiti · EfficientAD-S · T3-GEM-O1 üzerinde canlı çalışma   19.12.2026 14:17:05
+
+━━ 1/5  Kart ve hızlandırıcı 
+  makine: o1-02   T3 Gemstone O1 Obsidian
+  Linux 6.12.24-ti aarch64   Ubuntu 22.04.5 LTS
+  Edge AI paketi: t3-gem-o1-edgeai 11.0-3~ubuntu22.04
+  C7x/MMA 7e000000.dsp: running
+  C7x/MMA 7e200000.dsp: running
+  R5F 79000000.r5f: offline
+  R5F 78400000.r5f: running
+  onnxruntime 1.15.0 ['TIDLExecutionProvider', 'TIDLCompilationProvider', 'CPUExecutionProvider']
+
+━━ 2/5  Kart sensörü (HDC2010, I2C) 
+  kaynak: hdc2010:sicaklik_c, hdc2010:nem_yuzde
+  14:17:12  sıcaklık 39.07 °C   nem %14.6
+  14:17:13  sıcaklık 39.05 °C   nem %14.6
+  14:17:14  sıcaklık 39.03 °C   nem %14.6
+
+━━ 3/5  Canlı görüntüler: ne eğitimde ne test-seti/'nde (kartta denetim) 
+  $ python3 video/bagimsiz.py video/akis video/visa_1cls_pcb.csv video/egitim_sha256.txt $TAKIM/test-seti
+  8 görüntü: VisA PCB1-4 test bölümü, test-seti/'ne alınmamış 562 kareden tohum 20261219 ile rastgele (elle seçilmedi)
+  VisA test bölümünde: 8/8   ad kesişimi: eğitim 0 · test-seti/ 0
+  SHA256 kesişimi: ham ↔ eğitim (3614) 0 · jpg ↔ test-seti/ (240, kartta hesaplandı) 0 · kayıt dışı jpg 0
+  bu 8 görüntü ne eğitimde ne test-seti/'nde; SHA kesişimi 0
+  VisA resmî bölüm (PCB1-4): eğitim 3614 görüntü, test 802 görüntü
+  test-seti: 240 görüntü  ->  VisA test bölümünde: 240/240
+  eğitim bölümüyle kesişim: 0
+  eğitim kodu: YALNIZ split=train satırlarını görür
+
+━━ 4/5  Canlı çıkarım: bu 8 bağımsız kare kartta işlenir (model: tidl16) 
+  girdi: kart diskindeki VisA görüntü dosyaları (kamera değil); HDC2010 kart sensörü canlı okunuyor
+  8 PCB görüntüsü sırayla modele verilir; skor ≥ eşik → KUSURLU; gercek = VisA maskesindeki etiket; sonuç ne çıkarsa
+  eşik (pcb1-4) 0.409 / 0.620 / 0.418 / 0.311: VisA eğitim bölümünden ayrılmış, ağın görmediği 90 normal kare/PCB, ort+3σ; test seti kullanılmadı
+açıldı: model/tidl16_pcb1
+açıldı: model/tidl16_pcb2
+açıldı: model/tidl16_pcb3
+açıldı: model/tidl16_pcb4
+kaynak: klasör /opt/demo/video/akis/goruntuler (8 görüntü) | model türü: tidl16 | sensörler: hdc2010:sicaklik_c, hdc2010:nem_yuzde
+kare | ad | kategori | skor | esik | karar | ms | ortam
+[pcb1] model tidl16_pcb1/efficientad_s.onnx (TIDL), eşik 0.4089
+    0 | pcb1_b01 | pcb1 |  0.2265 |  0.4089 | NORMAL  |  1123.7 ms | sicaklik_c=38.85 nem_yuzde=14.8 | gercek=NORMAL
+    1 | pcb1_b02 | pcb1 |  0.6044 |  0.4089 | KUSURLU |   959.0 ms | sicaklik_c=38.83 nem_yuzde=14.86 | gercek=KUSURLU
+[pcb2] model tidl16_pcb2/efficientad_s.onnx (TIDL), eşik 0.62
+    2 | pcb2_b01 | pcb2 |  0.1224 |  0.6200 | NORMAL  |  1086.5 ms | sicaklik_c=38.82 nem_yuzde=14.9 | gercek=NORMAL
+    3 | pcb2_b02 | pcb2 |  1.2349 |  0.6200 | KUSURLU |   952.0 ms | sicaklik_c=38.83 nem_yuzde=14.9 | gercek=KUSURLU
+[pcb3] model tidl16_pcb3/efficientad_s.onnx (TIDL), eşik 0.4177
+    4 | pcb3_b01 | pcb3 |  0.1801 |  0.4177 | NORMAL  |  1133.6 ms | sicaklik_c=38.83 nem_yuzde=14.94 | gercek=NORMAL
+    5 | pcb3_b02 | pcb3 |  0.8354 |  0.4177 | KUSURLU |   965.6 ms | sicaklik_c=38.81 nem_yuzde=14.89 | gercek=KUSURLU
+[pcb4] model tidl16_pcb4/efficientad_s.onnx (TIDL), eşik 0.3113
+    6 | pcb4_b01 | pcb4 |  1.7568 |  0.3113 | KUSURLU |  1120.5 ms | sicaklik_c=38.81 nem_yuzde=14.95 | gercek=KUSURLU
+    7 | pcb4_b02 | pcb4 |  0.1252 |  0.3113 | NORMAL  |   946.1 ms | sicaklik_c=38.81 nem_yuzde=14.94 | gercek=NORMAL
+özet: {"kare": 8, "ort_ms": 1035.9, "p95_ms": 1130.1, "NORMAL": 4, "KUSURLU": 4, "dogruluk": 1.0, "etiketli": 8}
+  ısı haritası (kırmızı = kusur olasılığı yüksek): pcb1_b02_KUSURLU pcb2_b02_KUSURLU pcb1_b01_NORMAL 
+
+━━ 5/5  Jüri değerlendirmesi: olcum/calistir.py → degerlendir.sh, test-seti/ 240 görüntü, internetsiz 

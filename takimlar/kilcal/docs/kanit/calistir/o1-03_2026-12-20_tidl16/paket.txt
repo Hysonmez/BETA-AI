@@ -1,0 +1,1 @@
+paket: yayımlanan takım klasörü (son kod); tidl16 tar dosyaları model/indir.txt ile HF'den indirildi

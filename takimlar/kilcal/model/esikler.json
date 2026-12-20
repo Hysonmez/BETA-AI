@@ -1,0 +1,229 @@
+{
+ "_aciklama": "Canlı mod (canli.py) NORMAL/KUSURLU eşikleri. Test setinden BAĞIMSIZ (2026-12-18): kategori başına VisA eğitim bölümünün EfficientAD doğrulama ayrımındaki 90 normal karenin görüntü skoru (harita en büyüğü) dağılımından eşik = ort + 3 std (src/esik_hesapla.py --normal-klasor; seçim ve kesişim kanıtı training/degerlendir/dogrulama_sec.py). Test seti etiketleri eşik seçiminde kullanılmadı; 'test_dogrulugu_bilgi' yalnız rapor. Jüri metriği (sonuc.json, AUROC) eşiksizdir, bu dosyadan etkilenmez.",
+ "tidl16": {
+  "pcb1": {
+   "esik": 0.4089,
+   "alt": 0.1435,
+   "ust": 0.4907,
+   "yontem": "normal (ort+3std)",
+   "kaynak": "VisA PCBn eğitim bölümü (split=train, normal) EfficientAD doğrulama ayrımı: %10, tohum 0, PCB başına 90 kare; ağ bunlarla eğitilmedi (yalnız harita kantil normalizasyonu), test-seti ile kesişim 0 (ad + SHA256); ön işlem test-seti ile aynı (512 px, JPEG q92)",
+   "normal_ort": 0.166,
+   "normal_std": 0.081,
+   "normal_p99": 0.3862,
+   "normal_max": 0.4661,
+   "test_dogrulugu_bilgi": {
+    "dogruluk": 0.9167,
+    "normal_dogru": "27/30",
+    "kusurlu_dogru": "28/30",
+    "not": "yalnız rapor; eşik seçiminde kullanılmadı"
+   },
+   "n": 90,
+   "not": "PC onnxruntime CPU, teslim paketinin aynı ONNX parçaları (model/tidl16_pcbN, kenar_bant 6); kartta TIDL haritası CPU ile kor >= 0,999"
+  },
+  "pcb2": {
+   "esik": 0.62,
+   "alt": 0.1618,
+   "ust": 0.744,
+   "yontem": "normal (ort+3std)",
+   "kaynak": "VisA PCBn eğitim bölümü (split=train, normal) EfficientAD doğrulama ayrımı: %10, tohum 0, PCB başına 90 kare; ağ bunlarla eğitilmedi (yalnız harita kantil normalizasyonu), test-seti ile kesişim 0 (ad + SHA256); ön işlem test-seti ile aynı (512 px, JPEG q92)",
+   "normal_ort": 0.1948,
+   "normal_std": 0.1417,
+   "normal_p99": 0.8667,
+   "normal_max": 1.1205,
+   "test_dogrulugu_bilgi": {
+    "dogruluk": 0.8833,
+    "normal_dogru": "30/30",
+    "kusurlu_dogru": "23/30",
+    "not": "yalnız rapor; eşik seçiminde kullanılmadı"
+   },
+   "n": 90,
+   "not": "PC onnxruntime CPU, teslim paketinin aynı ONNX parçaları (model/tidl16_pcbN, kenar_bant 6); kartta TIDL haritası CPU ile kor >= 0,999"
+  },
+  "pcb3": {
+   "esik": 0.4177,
+   "alt": 0.1787,
+   "ust": 0.5013,
+   "yontem": "normal (ort+3std)",
+   "kaynak": "VisA PCBn eğitim bölümü (split=train, normal) EfficientAD doğrulama ayrımı: %10, tohum 0, PCB başına 90 kare; ağ bunlarla eğitilmedi (yalnız harita kantil normalizasyonu), test-seti ile kesişim 0 (ad + SHA256); ön işlem test-seti ile aynı (512 px, JPEG q92)",
+   "normal_ort": 0.194,
+   "normal_std": 0.0746,
+   "normal_p99": 0.4161,
+   "normal_max": 0.5597,
+   "test_dogrulugu_bilgi": {
+    "dogruluk": 0.9,
+    "normal_dogru": "29/30",
+    "kusurlu_dogru": "25/30",
+    "not": "yalnız rapor; eşik seçiminde kullanılmadı"
+   },
+   "n": 90,
+   "not": "PC onnxruntime CPU, teslim paketinin aynı ONNX parçaları (model/tidl16_pcbN, kenar_bant 6); kartta TIDL haritası CPU ile kor >= 0,999"
+  },
+  "pcb4": {
+   "esik": 0.3113,
+   "alt": 0.0932,
+   "ust": 0.3736,
+   "yontem": "normal (ort+3std)",
+   "kaynak": "VisA PCBn eğitim bölümü (split=train, normal) EfficientAD doğrulama ayrımı: %10, tohum 0, PCB başına 90 kare; ağ bunlarla eğitilmedi (yalnız harita kantil normalizasyonu), test-seti ile kesişim 0 (ad + SHA256); ön işlem test-seti ile aynı (512 px, JPEG q92)",
+   "normal_ort": 0.1155,
+   "normal_std": 0.0653,
+   "normal_p99": 0.3676,
+   "normal_max": 0.4279,
+   "test_dogrulugu_bilgi": {
+    "dogruluk": 0.9333,
+    "normal_dogru": "27/30",
+    "kusurlu_dogru": "29/30",
+    "not": "yalnız rapor; eşik seçiminde kullanılmadı"
+   },
+   "n": 90,
+   "not": "PC onnxruntime CPU, teslim paketinin aynı ONNX parçaları (model/tidl16_pcbN, kenar_bant 6); kartta TIDL haritası CPU ile kor >= 0,999"
+  }
+ },
+ "cpu_q8": {
+  "pcb1": {
+   "esik": 0.4766,
+   "alt": 0.2092,
+   "ust": 0.5719,
+   "yontem": "normal (ort+3std)",
+   "kaynak": "VisA PCBn eğitim bölümü (split=train, normal) EfficientAD doğrulama ayrımı: %10, tohum 0, PCB başına 90 kare; ağ bunlarla eğitilmedi (yalnız harita kantil normalizasyonu), test-seti ile kesişim 0 (ad + SHA256); ön işlem test-seti ile aynı (512 px, JPEG q92)",
+   "normal_ort": 0.232,
+   "normal_std": 0.0815,
+   "normal_p99": 0.4462,
+   "normal_max": 0.4967,
+   "test_dogrulugu_bilgi": {
+    "dogruluk": 0.9,
+    "normal_dogru": "27/30",
+    "kusurlu_dogru": "27/30",
+    "not": "yalnız rapor; eşik seçiminde kullanılmadı"
+   },
+   "n": 90
+  },
+  "pcb2": {
+   "esik": 0.8063,
+   "alt": 0.2303,
+   "ust": 0.9675,
+   "yontem": "normal (ort+3std)",
+   "kaynak": "VisA PCBn eğitim bölümü (split=train, normal) EfficientAD doğrulama ayrımı: %10, tohum 0, PCB başına 90 kare; ağ bunlarla eğitilmedi (yalnız harita kantil normalizasyonu), test-seti ile kesişim 0 (ad + SHA256); ön işlem test-seti ile aynı (512 px, JPEG q92)",
+   "normal_ort": 0.2756,
+   "normal_std": 0.1769,
+   "normal_p99": 1.1129,
+   "normal_max": 1.1638,
+   "test_dogrulugu_bilgi": {
+    "dogruluk": 0.8667,
+    "normal_dogru": "30/30",
+    "kusurlu_dogru": "22/30",
+    "not": "yalnız rapor; eşik seçiminde kullanılmadı"
+   },
+   "n": 90
+  },
+  "pcb3": {
+   "esik": 0.416,
+   "alt": 0.1843,
+   "ust": 0.4992,
+   "yontem": "normal (ort+3std)",
+   "kaynak": "VisA PCBn eğitim bölümü (split=train, normal) EfficientAD doğrulama ayrımı: %10, tohum 0, PCB başına 90 kare; ağ bunlarla eğitilmedi (yalnız harita kantil normalizasyonu), test-seti ile kesişim 0 (ad + SHA256); ön işlem test-seti ile aynı (512 px, JPEG q92)",
+   "normal_ort": 0.1975,
+   "normal_std": 0.0728,
+   "normal_p99": 0.4137,
+   "normal_max": 0.5185,
+   "test_dogrulugu_bilgi": {
+    "dogruluk": 0.9167,
+    "normal_dogru": "29/30",
+    "kusurlu_dogru": "26/30",
+    "not": "yalnız rapor; eşik seçiminde kullanılmadı"
+   },
+   "n": 90
+  },
+  "pcb4": {
+   "esik": 0.4659,
+   "alt": 0.2484,
+   "ust": 0.559,
+   "yontem": "normal (ort+3std)",
+   "kaynak": "VisA PCBn eğitim bölümü (split=train, normal) EfficientAD doğrulama ayrımı: %10, tohum 0, PCB başına 90 kare; ağ bunlarla eğitilmedi (yalnız harita kantil normalizasyonu), test-seti ile kesişim 0 (ad + SHA256); ön işlem test-seti ile aynı (512 px, JPEG q92)",
+   "normal_ort": 0.2532,
+   "normal_std": 0.0709,
+   "normal_p99": 0.4236,
+   "normal_max": 0.5048,
+   "test_dogrulugu_bilgi": {
+    "dogruluk": 0.9,
+    "normal_dogru": "26/30",
+    "kusurlu_dogru": "28/30",
+    "not": "yalnız rapor; eşik seçiminde kullanılmadı"
+   },
+   "n": 90
+  }
+ },
+ "cpu_tam": {
+  "pcb1": {
+   "esik": 0.4241,
+   "alt": 0.1482,
+   "ust": 0.5089,
+   "yontem": "normal (ort+3std)",
+   "kaynak": "VisA PCBn eğitim bölümü (split=train, normal) EfficientAD doğrulama ayrımı: %10, tohum 0, PCB başına 90 kare; ağ bunlarla eğitilmedi (yalnız harita kantil normalizasyonu), test-seti ile kesişim 0 (ad + SHA256); ön işlem test-seti ile aynı (512 px, JPEG q92)",
+   "normal_ort": 0.1737,
+   "normal_std": 0.0835,
+   "normal_p99": 0.3862,
+   "normal_max": 0.4661,
+   "test_dogrulugu_bilgi": {
+    "dogruluk": 0.9167,
+    "normal_dogru": "27/30",
+    "kusurlu_dogru": "28/30",
+    "not": "yalnız rapor; eşik seçiminde kullanılmadı"
+   },
+   "n": 90
+  },
+  "pcb2": {
+   "esik": 0.7579,
+   "alt": 0.1738,
+   "ust": 0.9095,
+   "yontem": "normal (ort+3std)",
+   "kaynak": "VisA PCBn eğitim bölümü (split=train, normal) EfficientAD doğrulama ayrımı: %10, tohum 0, PCB başına 90 kare; ağ bunlarla eğitilmedi (yalnız harita kantil normalizasyonu), test-seti ile kesişim 0 (ad + SHA256); ön işlem test-seti ile aynı (512 px, JPEG q92)",
+   "normal_ort": 0.228,
+   "normal_std": 0.1766,
+   "normal_p99": 1.1205,
+   "normal_max": 1.121,
+   "test_dogrulugu_bilgi": {
+    "dogruluk": 0.8833,
+    "normal_dogru": "30/30",
+    "kusurlu_dogru": "23/30",
+    "not": "yalnız rapor; eşik seçiminde kullanılmadı"
+   },
+   "n": 90
+  },
+  "pcb3": {
+   "esik": 0.4177,
+   "alt": 0.1787,
+   "ust": 0.5013,
+   "yontem": "normal (ort+3std)",
+   "kaynak": "VisA PCBn eğitim bölümü (split=train, normal) EfficientAD doğrulama ayrımı: %10, tohum 0, PCB başına 90 kare; ağ bunlarla eğitilmedi (yalnız harita kantil normalizasyonu), test-seti ile kesişim 0 (ad + SHA256); ön işlem test-seti ile aynı (512 px, JPEG q92)",
+   "normal_ort": 0.194,
+   "normal_std": 0.0746,
+   "normal_p99": 0.4162,
+   "normal_max": 0.5597,
+   "test_dogrulugu_bilgi": {
+    "dogruluk": 0.9,
+    "normal_dogru": "29/30",
+    "kusurlu_dogru": "25/30",
+    "not": "yalnız rapor; eşik seçiminde kullanılmadı"
+   },
+   "n": 90
+  },
+  "pcb4": {
+   "esik": 0.3741,
+   "alt": 0.1058,
+   "ust": 0.4489,
+   "yontem": "normal (ort+3std)",
+   "kaynak": "VisA PCBn eğitim bölümü (split=train, normal) EfficientAD doğrulama ayrımı: %10, tohum 0, PCB başına 90 kare; ağ bunlarla eğitilmedi (yalnız harita kantil normalizasyonu), test-seti ile kesişim 0 (ad + SHA256); ön işlem test-seti ile aynı (512 px, JPEG q92)",
+   "normal_ort": 0.1382,
+   "normal_std": 0.0786,
+   "normal_p99": 0.4286,
+   "normal_max": 0.4345,
+   "test_dogrulugu_bilgi": {
+    "dogruluk": 0.9333,
+    "normal_dogru": "26/30",
+    "kusurlu_dogru": "30/30",
+    "not": "yalnız rapor; eşik seçiminde kullanılmadı"
+   },
+   "n": 90
+  }
+ }
+}

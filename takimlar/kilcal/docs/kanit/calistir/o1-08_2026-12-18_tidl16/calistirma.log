@@ -1,0 +1,147 @@
+
+$ unshare --net sh -c 'ip link set lo up && exec "$@"' sh bash degerlendir.sh
+[pcb1] tidl16_pcb1/efficientad_s.onnx (TIDL), 60 görüntü
+[pcb1] görüntü AUROC 0.9867, piksel AUROC 0.9992, n=60
+[pcb2] tidl16_pcb2/efficientad_s.onnx (TIDL), 60 görüntü
+[pcb2] görüntü AUROC 0.9867, piksel AUROC 0.9947, n=60
+libtidl_onnxrt_EP loaded 0xaaaaf9c7f0d0 
+Final number of subgraphs created are : 4, - Offloaded Nodes - 6, Total Nodes - 11 
+APP: Init ... !!!
+ 16235.879192 s: MEM: Init ... !!!
+ 16235.879249 s: MEM: Initialized DMA HEAP (fd=5) !!!
+ 16235.879546 s: MEM: Init ... Done !!!
+ 16235.879566 s: IPC: Init ... !!!
+ 16235.886962 s: IPC: Init ... Done !!!
+REMOTE_SERVICE: Init ... !!!
+REMOTE_SERVICE: Init ... Done !!!
+ 16235.895988 s: GTC Frequency = 200 MHz
+APP: Init ... Done !!!
+ 16235.896135 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_ERROR
+ 16235.896142 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_WARNING
+ 16235.896147 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_INFO
+ 16235.897789 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-0 
+ 16235.898004 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-1 
+ 16235.898166 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-2 
+ 16235.898306 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-3 
+ 16235.898314 s:  VX_ZONE_INFO: [tivxInitLocal:202] Initialization Done !!!
+ 16235.898328 s:  VX_ZONE_INFO: Globally Disabled VX_ZONE_INFO
+libtidl_onnxrt_EP loaded 0xaaaaf9c7f0d0 
+Final number of subgraphs created are : 4, - Offloaded Nodes - 6, Total Nodes - 11 
+APP: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... Done !!!
+ 16290.338103 s: IPC: Deinit ... !!!
+ 16290.339224 s: IPC: DeInit ... Done !!!
+ 16290.339250 s: MEM: Deinit ... !!!
+ 16290.339259 s: DDR_SHARED_MEM: Alloc's: 56 alloc's of 118336032 bytes 
+ 16290.339264 s: DDR_SHARED_MEM: Free's : 56 free's  of 118336032 bytes 
+ 16290.339268 s: DDR_SHARED_MEM: Open's : 0 allocs  of 0 bytes 
+ 16290.339282 s: MEM: Deinit ... Done !!!
+APP: Deinit ... Done !!!
+libtidl_onnxrt_EP loaded 0xaaaaf9c7f0d0 
+Final number of subgraphs created are : 4, - Offloaded Nodes - 6, Total Nodes - 11 
+APP: Init ... !!!
+ 16295.974882 s: MEM: Init ... !!!
+ 16295.974959 s: MEM: Initialized DMA HEAP (fd=5) !!!
+ 16295.975140 s: MEM: Init ... Done !!!
+ 16295.975147 s: IPC: Init ... !!!
+ 16295.982344 s: IPC: Init ... Done !!!
+REMOTE_SERVICE: Init ... !!!
+REMOTE_SERVICE: Init ... Done !!!
+ 16295.990534 s: GTC Frequency = 200 MHz
+APP: Init ... Done !!!
+ 16295.990561 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_ERROR
+ 16295.990567 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_WARNING
+ 16295.990571 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_INFO
+ 16295.991179 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-0 
+ 16295.991503 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-1 
+ 16295.991722 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-2 
+ 16295.991916 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-3 
+ 16295.991924 s:  VX_ZONE_INFO: [tivxInitLocal:202] Initialization Done !!!
+ 16295.991930 s:  VX_ZONE_INFO: Globally Disabled VX_ZONE_INFO
+libtidl_onnxrt_EP loaded 0xaaaaf9c7f0d0 
+Final number of subgraphs created are : 4, - Offloaded Nodes - 6, Total Nodes - 11 
+APP: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... Done !!!
+ 16350.232698 s: IPC: Deinit ... !!!
+ 16350.233767 s: IPC: DeInit ... Done !!!
+ 16350.233786 s: MEM: Deinit ... !!!
+ 16350.233791 s: DDR_SHARED_MEM: Alloc's: 56 alloc's of 118339288 bytes 
+ 16350.233796 s: DDR_SHARED_MEM: Free's : 56 free's  of 118339288 bytes 
+ 16350.233800 s: DDR_SHARED_MEM: Open's : 0 allocs  of 0 bytes 
+ 16350.233813 s: MEM: Deinit ... Done !!!
+APP: Deinit ... Done !!!
+libtidl_onnxrt_EP loaded 0xaaaaf9c7f0d0 
+Final number of subgraphs created are : 4, - Offloaded Nodes - 6, Total Nodes - 11 
+APP: Init ... !!!
+ 16352.443563 s: MEM: Init ... !!!
+ 16352.443640 s: MEM: Initialized DMA HEAP (fd=5) !!!
+ 16352.443839 s: MEM: Init ... Done !!!
+ 16352.443845 s: IPC: Init ... !!!
+ 16352.451141 s: IPC: Init ... Done !!!
+REMOTE_SERVICE: Init ... !!!
+REMOTE_SERVICE: Init ... Done !!!
+ 16352.458116 s: GTC Frequency = 200 MHz
+APP: Init ... Done !!!
+ 16352.458146 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_ERROR
+ 16352.458151 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_WARNIN[pcb3] tidl16_pcb3/efficientad_s.onnx (TIDL), 60 görüntü
+[pcb3] görüntü AUROC 0.9867, piksel AUROC 0.9937, n=60
+[pcb4] tidl16_pcb4/efficientad_s.onnx (TIDL), 60 görüntü
+[pcb4] görüntü AUROC 0.9922, piksel AUROC 0.9903, n=60
+{"metrik_adi": "goruntu_AUROC (kategori ortalamasi)", "metrik_degeri": 0.9881, "fps": 1.128, "gecikme_ort_ms": 886.82, "gecikme_p95_ms": 1092.91, "ornek_sayisi": 240, "ek_metrikler": {"goruntu_AUROC_havuz": 0.9883, "piksel_AUROC": 0.9945, "AUPRO_0.3": 0.9448, "goruntu_AUROC_pcb1": 0.9867, "piksel_AUROC_pcb1": 0.9992, "goruntu_AUROC_pcb2": 0.9867, "piksel_AUROC_pcb2": 0.9947, "goruntu_AUROC_pcb3": 0.9867, "piksel_AUROC_pcb3": 0.9937, "goruntu_AUROC_pcb4": 0.9922, "piksel_AUROC_pcb4": 0.9903, "kusurlu_oran": 0.5, "islenen_oran": 1.0, "tidl": 1, "ag_gecikme_ort_ms": 857.79, "toplam_sure_sn": 238.0}, "model_turu": "tidl16", "calisma": "TIDL"}
+G
+ 16352.458538 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_INFO
+ 16352.459203 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-0 
+ 16352.460244 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-1 
+ 16352.460501 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-2 
+ 16352.460717 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-3 
+ 16352.460726 s:  VX_ZONE_INFO: [tivxInitLocal:202] Initialization Done !!!
+ 16352.460732 s:  VX_ZONE_INFO: Globally Disabled VX_ZONE_INFO
+libtidl_onnxrt_EP loaded 0xaaaaf9c7f0d0 
+Final number of subgraphs created are : 4, - Offloaded Nodes - 6, Total Nodes - 11 
+APP: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... Done !!!
+ 16409.534159 s: IPC: Deinit ... !!!
+ 16409.535374 s: IPC: DeInit ... Done !!!
+ 16409.535394 s: MEM: Deinit ... !!!
+ 16409.535399 s: DDR_SHARED_MEM: Alloc's: 56 alloc's of 118339288 bytes 
+ 16409.535404 s: DDR_SHARED_MEM: Free's : 56 free's  of 118339288 bytes 
+ 16409.535408 s: DDR_SHARED_MEM: Open's : 0 allocs  of 0 bytes 
+ 16409.535420 s: MEM: Deinit ... Done !!!
+APP: Deinit ... Done !!!
+libtidl_onnxrt_EP loaded 0xaaaaf9c7f0d0 
+Final number of subgraphs created are : 4, - Offloaded Nodes - 6, Total Nodes - 11 
+APP: Init ... !!!
+ 16411.708067 s: MEM: Init ... !!!
+ 16411.708144 s: MEM: Initialized DMA HEAP (fd=5) !!!
+ 16411.708331 s: MEM: Init ... Done !!!
+ 16411.708338 s: IPC: Init ... !!!
+ 16411.715277 s: IPC: Init ... Done !!!
+REMOTE_SERVICE: Init ... !!!
+REMOTE_SERVICE: Init ... Done !!!
+ 16411.722527 s: GTC Frequency = 200 MHz
+APP: Init ... Done !!!
+ 16411.722556 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_ERROR
+ 16411.722562 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_WARNING
+ 16411.722566 s:  VX_ZONE_INFO: Globally Enabled VX_ZONE_INFO
+ 16411.723267 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-0 
+ 16411.723673 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-1 
+ 16411.723993 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-2 
+ 16411.724216 s:  VX_ZONE_INFO: [tivxPlatformCreateTargetId:169] Added target MPU-3 
+ 16411.724224 s:  VX_ZONE_INFO: [tivxInitLocal:202] Initialization Done !!!
+ 16411.724231 s:  VX_ZONE_INFO: Globally Disabled VX_ZONE_INFO
+libtidl_onnxrt_EP loaded 0xaaaaf9c7f0d0 
+Final number of subgraphs created are : 4, - Offloaded Nodes - 6, Total Nodes - 11 
+APP: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... !!!
+REMOTE_SERVICE: Deinit ... Done !!!
+ 16471.252559 s: IPC: Deinit ... !!!
+ 16471.253813 s: IPC: DeInit ... Done !!!
+ 16471.253832 s: MEM: Deinit ... !!!
+ 16471.253837 s: DDR_SHARED_MEM: Alloc's: 56 alloc's of 118339288 bytes 
+ 16471.253842 s: DDR_SHARED_MEM: Free's : 56 free's  of 118339288 bytes 
+ 16471.253846 s: DDR_SHARED_MEM: Open's : 0 allocs  of 0 bytes 
+ 16471.253859 s: MEM: Deinit ... Done !!!
+APP: Deinit ... Done !!!

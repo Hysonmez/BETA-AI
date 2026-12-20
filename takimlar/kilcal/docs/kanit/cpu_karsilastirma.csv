@@ -1,0 +1,8 @@
+# Hızlandırıcı (tidl16) ile yalnız CPU yollarının karşılaştırması; aynı 240 görüntülük test-seti/. kaynak sütunu: kart = O1'de olcum/calistir.py; PC = x86 PC'de olcum/calistir.py; kestirim = kartta ölçülen görüntü başı süre x 240.
+# tidl16 satırı: calistir/o1-03_2026-12-19_tidl16 (diğer iki kart için kart_kosulari.csv). cpu_q8: calistir/o1-08_2026-12-17_cpu_q8 (tekrar: o1-08_2026-12-18_cpu_q8, 5192 ms / 1273 s, doğruluk birebir).
+# cpu_tam doğruluk: pc_referans/cpu_tam_pc_sonuc.json (PC). cpu_tam süre: pc_referans/cpu_tam_kart_pcb1_60_durum.json (kart, PCB1 60 görüntü, 8664 ms/görüntü) -> 240 x 8,66 s = ~2080 s (1800 s sınırını aşar; bu yüzden kartta 240 koşulmadı).
+# Hız katı (README '~5,2x'): 240 görüntü çalışma süresi ortalamaları, cpu_q8 2 koşu (1285,49 + 1273,19)/2 = 1279,3 s ÷ tidl16 3 kart (239,94 + 256,92 + 241,83)/3 = 246,2 s = 5,20x. Aynı kartta (o1-08, 18.12) 1273,19 / 239,94 = 5,31x; görüntü başı gecikmeyle 5,5-5,9x.
+yol,yurutucu,goruntu_AUROC_ort,piksel_AUROC,AUPRO_0.3,gecikme_ort_ms,gecikme_p95_ms,calistirma_240_sn,dogruluk_kaynagi,sure_kaynagi
+tidl16,C7x+Arm,0.9881,0.9945,0.9448,944.69,1154.07,256.92,kart,kart
+cpu_q8,Arm (INT8 ONNX),0.9797,0.9919,0.9186,5244.71,6707.04,1285.49,kart,kart
+cpu_tam,Arm (FP32 ONNX),0.9814,0.9928,0.9354,8664.38,9209.75,~2080,PC,kestirim (kart PCB1 60 görüntü)

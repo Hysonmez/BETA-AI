@@ -1,0 +1,28 @@
+{
+  "metrik_adi": "goruntu_AUROC (kategori ortalamasi)",
+  "metrik_degeri": 0.9881,
+  "fps": 1.131,
+  "gecikme_ort_ms": 883.94,
+  "gecikme_p95_ms": 1059.85,
+  "ornek_sayisi": 240,
+  "ek_metrikler": {
+    "goruntu_AUROC_havuz": 0.9883,
+    "piksel_AUROC": 0.9945,
+    "AUPRO_0.3": 0.9448,
+    "goruntu_AUROC_pcb1": 0.9867,
+    "piksel_AUROC_pcb1": 0.9992,
+    "goruntu_AUROC_pcb2": 0.9867,
+    "piksel_AUROC_pcb2": 0.9947,
+    "goruntu_AUROC_pcb3": 0.9867,
+    "piksel_AUROC_pcb3": 0.9937,
+    "goruntu_AUROC_pcb4": 0.9922,
+    "piksel_AUROC_pcb4": 0.9903,
+    "kusurlu_oran": 0.5,
+    "islenen_oran": 1.0,
+    "tidl": 1,
+    "ag_gecikme_ort_ms": 857.09,
+    "toplam_sure_sn": 239.3
+  },
+  "model_turu": "tidl16",
+  "calisma": "TIDL"
+}

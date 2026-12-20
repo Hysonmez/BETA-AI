@@ -1,0 +1,6 @@
+# Bit genişliği seçimi: PCB1, PC'de TI TIDL emülatörü (edgeai-tidl-tools 11_00_06, aynı ONNX), 17.12.2026.
+# harita_kor: TIDL haritası ile FP32 haritası Pearson korelasyonu (görüntü ortalaması / en kötü görüntü); skor_kor: görüntü skorlarının korelasyonu.
+# Kaynak betik: training/pc/emu_kiyas.py (emülatör ile FP32 kıyası). 8 bit, 16 kalibrasyon karesiyle derlendi. 32 bit artefakt kartta oturum açmadı (kayıt dışı).
+bit,pcb,n_goruntu,harita_kor_ort,harita_kor_min,skor_kor,goruntu_AUROC_fp32,goruntu_AUROC_tidl
+16,pcb1,20,0.9980,0.9958,0.9994,0.98,0.98
+8,pcb1,kayitta_yok,-0.42,-0.63,0.861,1.0,0.67
