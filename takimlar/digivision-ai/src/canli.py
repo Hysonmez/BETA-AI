@@ -186,7 +186,17 @@ def bilgi_ciz(kare, fps, hizl_ms, arka, sayim, anlik, kip='canli'):
     cv2.rectangle(kare, (0, 0), (430, 70), (0, 0, 0), -1)
     for i, t in enumerate(s):
         cv2.putText(kare, t, (8, 20 + 22 * i), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 255, 255), 1, cv2.LINE_AA)
+    # Sağ üst: kartın adı ve kartın saati (her karede ilerler): görüntünün o an kartta üretildiğini gösterir.
+    W = kare.shape[1]
+    sag = [f'CANLI  {KART_ADI}', time.strftime('%d.%m.%Y %H:%M:%S')]
+    cv2.rectangle(kare, (W - 300, 0), (W, 52), (0, 0, 0), -1)
+    cv2.circle(kare, (W - 284, 16), 6, (0, 0, 255), -1)
+    for i, t in enumerate(sag):
+        cv2.putText(kare, t, (W - 270, 21 + 22 * i), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 255, 255), 1, cv2.LINE_AA)
     return kare
+
+
+KART_ADI = os.uname().nodename
 
 
 def main():
