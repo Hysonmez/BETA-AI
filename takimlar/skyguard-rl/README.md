@@ -1,6 +1,6 @@
 # SkyGuard-RL · Uçta İHA ve Kuş Tespiti
 
-T3 Gemstone O1 üzerinde, kamera görüntüsünde ve video dosyalarında İHA (drone) ve kuşları tespit edip takip eden YOLOv8n tabanlı bir sistem. Teslim edilen sürümde model kartın CPU'sunda çalışır (yaklaşık 1 kare/sn). Derlenmiş TIDL dosyaları repodadır, ancak kartta C7x üzerinde açılamadı; ayrıntı **Sonuçlar** bölümündedir.
+T3 Gemstone O1 üzerinde, kamera görüntüsünde ve video dosyalarında İHA (drone) ve kuşları tespit edip takip eden YOLOv8n tabanlı bir sistem. Model kartın C7x hızlandırıcısında TIDL ile 8 bit çalışır: test setinde 33,6 kare/sn, model süresi 12,4 ms. Ayrıntılar **Sonuçlar** bölümündedir.
 
 ## Problem ve kullanım senaryosu
 
@@ -34,7 +34,8 @@ Kurulum tamamlandıktan sonra uygulama internet bağlantısı olmadan çalışma
 
 ```bash
 # Kurulum: ek paket gerekmez (numpy, OpenCV ve TIDL'li onnxruntime Edge AI paketiyle gelir).
-# Model ve derlenmiş TIDL dosyaları repodadır (model/).
+# Model ve derlenmiş TIDL dosyaları repodadır (model/). Root olmadan çalıştırılırsa
+# TIDL açılamaz ve kod kendiliğinden CPU'ya geçer.
 git clone https://github.com/dilaOzby/challenge-01.git && cd challenge-01
 
 # Canlı uygulama (root gerekir: TIDL hızlandırıcısı)
@@ -51,21 +52,21 @@ python3 takimlar/skyguard-rl/src/skyguard/canli.py --kaynak kus.mp4 --hizli --oz
 sudo python3 olcum/calistir.py --takim skyguard-rl
 ```
 
-Modeli yeniden eğitmek ve derlemek için: `training/SkyGuard_Egitim.ipynb` (Google Colab, T4 GPU).
+Modeli yeniden eğitmek ve derlemek için: `training/SkyGuard_Egitim.ipynb` (Google Colab, T4 GPU). Not: Repodaki betikler önceki SiLU'lu modeli üretir. Teslim edilen ReLU'lu modelin eğitim değişikliği ve derleme ayarları (`c7x_firmware_version 11_00_00_00`, `add_data_convert_ops` kapalı) bu betiklere henüz eklenmedi.
 
 ## Model
 
-- **Mimari:** YOLOv8n (3,0 M parametre), giriş 640×640 RGB. Tespit başlığının son evrişimlerinden kesilmiştir: model 3 ölçek × (64 kanallı DFL kutu çıktısı + 2 kanallı sınıf çıktısı) = 6 tensör üretir.
-- **Model biçimi:** ONNX (opset 11) + TIDL derlenmiş dosyaları (`model/artifacts/`)
+- **Mimari:** YOLOv8n (3,0 M parametre), bütün etkinleştirmeleri ReLU (özgün SiLU yerine, bkz. Sonuçlar › Hızlandırıcı), giriş 416×416 RGB. Tespit başlığının son evrişimlerinden kesilmiştir: model 3 ölçek × (64 kanallı DFL kutu çıktısı + 2 kanallı sınıf çıktısı) = 6 tensör üretir.
+- **Model biçimi:** ONNX + TIDL derlenmiş dosyaları (`model/artifacts/`)
 - **Model dosyaları:** `model/` altında (`skyguard_yolov8n_kesik.onnx`, `artifacts/`, `siniflar.txt`, `model_bilgi.json`)
 - **Görev türü:** Nesne tespiti, 2 sınıf: `drone`, `bird`
 - **Başarım metriği ve gerekçesi:** **mAP@0.5.** Görevin iki ayrı başarısızlık türü vardır: İHA'yı kaçırmak (güvenlik açığı) ve kuşu İHA sanmak (yanlış alarm). mAP, her sınıf için kesinlik-geri çağırma eğrisinin tamamını özetler; böylece tek bir skor eşiğine bağlı kalmadan iki hatayı birlikte ölçer ve sınıf ortalaması sayesinde az örnekli sınıfı ezdirmez. Gökyüzündeki hedefler çoğu zaman birkaç düzine piksel büyüklüğündedir; bu boyutta kutu sınırlarındaki birkaç piksellik etiket belirsizliği yüksek IoU eşiklerini anlamsız biçimde cezalandırır, bu nedenle ana metrik IoU 0,5'tir. Ek olarak mAP@0.5:0.95, 0,25 eşiğindeki kesinlik/geri çağırma ve sınıf bazlı AP de `sonuc.json`'a yazılır.
 - **Eğitim verisi:** "YOLO-based Segmented Dataset for Drone vs. Bird Detection for Deep and Machine Learning Algorithms" (Srivastav, Shandilya, Datta, Yemets, Nagar; Mendeley Data, DOI 10.17632/6ghdz52pd7, CC BY 4.0). 42 farklı drone ve kuş videosundan çıkarılmış 20.925 görüntü (640×640 JPEG), YOLO biçiminde kutu etiketleri; train (18.323) / valid (1.740) / test (889) bölümleri. Veri setinin etiket dosyalarında iki sorun vardır ve `training/veri_hazirla.py` ile düzeltilmiştir: (1) kuş görüntülerinin büyük çoğunluğu da `0` sınıf numarasıyla etiketlenmiştir; sınıf, veri setinin dosya adı düzeninden (`B…` = kuş, `D…` = drone) alınır; (2) satırların yaklaşık %45'i kutu değil segmentasyon çokgenidir; çokgenler onları kapsayan kutuya çevrilir. Arşivdeki iki kopyadan büyük olanı (18.323 eğitim görüntüsü) kullanılır. Sonuç: eğitimde 23.710 kuş ve 35.227 drone kutusu.
 - **Test verisi:** `test-seti/`, veri setinin eğitim ve doğrulamada hiç kullanılmayan **test** bölümünden sınıf dengeli seçilmiş 300 görüntüdür (`training/test_seti_hazirla.py`, tohum 42). Biçim: Test Seti Biçimleri › Nesne tespiti (YOLO etiketleri). Veri seti video karelerinden oluştuğu için test bölümü eğitimle benzer sahneler içerebilir; bu nedenle modelin genelleme yeteneği ayrıca eğitimde hiç görülmemiş yeni videolar ve canlı kamera ile demo videosunda gösterilir.
 - **Eğitim süreci:** Google Colab Pro, NVIDIA A100. COCO ön-eğitimli `yolov8n.pt` ağırlıklarından ince ayar; 640×640, 100 epoch, batch 64, kosinüs öğrenme hızı, mozaik artırımı (son 10 epoch kapalı), erken durdurma (sabır 25), tohum 0. Betikler: `training/SkyGuard_Egitim.ipynb`, `training/veri_hazirla.py`.
-- **Hızlandırıcıya derleme:** TI edgeai-tidl-tools 11_00_xx_00 (kartın Edge AI SDK 11.0 sürümüyle aynı), `TIDLCompilationProvider` ile 8 bit nicemleme; eğitim setinden rastgele 32 kalibrasyon karesi, 5 kalibrasyon yinelemesi, `accuracy_level=1`. Model önce `training/onnx_kes.py` ile kesilir ve TIDL'e uygun hale getirilir: SPPF'deki 5×5 adım 1 MaxPool'lar (C7x'te desteklenmiyor) art arda iki 3×3 MaxPool'a, C2f bloklarındaki Split düğümleri (TIDL 11.0 içe aktarıcısında `tidl_optimizeNet` hatası veriyor) eşdeğer Slice düğümlerine çevrilir ve graf yeniden çıkarılıp tüm ara tensör boyutları çıkarsanır. Bu düzenlemeler sayısal olarak birebir eşdeğerdir; kesik modelin kesilmemiş modelle aynı kutu ve skorları verdiği betikte doğrulanır. Derleme: `training/tidl_derle.py`.
+- **Hızlandırıcıya derleme:** TI edgeai-tidl-tools 11_00_00_00 (kartın Edge AI SDK 11.0 sürümüyle aynı), `TIDLCompilationProvider` ile 8 bit nicemleme, `c7x_firmware_version 11_00_00_00`, `add_data_convert_ops` kapalı; eğitim setinden 40 kalibrasyon karesi, `accuracy_level=1`. Model önce `training/onnx_kes.py` ile kesilir ve TIDL'e uygun hale getirilir: SPPF'deki 5×5 adım 1 MaxPool'lar (C7x'te desteklenmiyor) art arda iki 3×3 MaxPool'a, C2f bloklarındaki Split düğümleri (TIDL 11.0 içe aktarıcısında `tidl_optimizeNet` hatası veriyor) eşdeğer Slice düğümlerine çevrilir ve graf yeniden çıkarılıp tüm ara tensör boyutları çıkarsanır. Bu düzenlemeler sayısal olarak birebir eşdeğerdir; kesik modelin kesilmemiş modelle aynı kutu ve skorları verdiği betikte doğrulanır. Derleme: `training/tidl_derle.py`.
 - **Hızlandırıcıda / CPU'da çalışan kısım:**
-  - **TIDL (C7x DSP + MMA), 8 bit:** Omurga (Conv + SiLU, C2f blokları, Split/Concat), SPPF (MaxPool), boyun (Resize/Upsample, Concat) ve tespit başlığının bütün evrişimleri, yani modelin işlem yükünün tamamına yakını tek bir TIDL alt grafiği olarak.
+  - **TIDL (C7x DSP + MMA), 8 bit:** Omurga (Conv + ReLU, C2f blokları, Slice/Concat), SPPF (MaxPool), boyun (Resize, Concat) ve tespit başlığının bütün evrişimleri. Kesik ağın 155 düğümünün tamamı tek bir TIDL alt grafiği olarak C7x'te çalışır (kartta doğrulandı).
   - **CPU (Arm Cortex-A53), NumPy/OpenCV:** Letterbox ile yeniden boyutlandırma ve normalizasyon, DFL kod çözümü (16 kutulu softmax + beklenen değer), çapa noktalarından kutu koordinatlarına dönüşüm, sigmoid, NMS (`cv2.dnn.NMSBoxes`), kutuların özgün görüntü boyutuna dönüştürülmesi ve canlı uygulamada takip ile hareket analizi.
   - **Gerekçe:** YOLOv8'in standart ONNX çıktısı kutu koordinatlarını (0–640) ve sınıf olasılıklarını (0–1) tek tensörde birleştirir. Bu tensör 8 bit nicemlendiğinde ölçek kutu koordinatlarına göre seçilir ve sınıf skorları neredeyse tamamen bozulur. Kesim noktası seçimi bu sorunu ortadan kaldırır ve hızlandırıcıyı parçalayan Reshape/Softmax/Transpose katmanlarını CPU'ya bırakır.
 - **Takip ve hareket temelli ayrım (`src/skyguard/takip.py`, CPU, eğitim gerektirmez):**
@@ -78,20 +79,36 @@ Modeli yeniden eğitmek ve derlemek için: `training/SkyGuard_Egitim.ipynb` (Goo
 
 ## Sonuçlar
 
-`olcum/calistir.py` ile `test-seti/` (300 görüntü) üzerinde T3 Gemstone O1'de elde edilen sonuçlar (`sonuc.json`):
+Teslim edilen `model/` ile `test-seti/` (300 görüntü) üzerinde T3 Gemstone O1'de alınan sonuçlar. Ölçümler `degerlendir.sh` ile aynı kod olan `src/skyguard/degerlendir.py` ile root olarak yapıldı. Yalnız CPU sütunu `--cpu` seçeneğiyle alındı.
 
-| | Değer |
-|---|---|
-| mAP@0.5 | 0,8687 (İHA 0,821, kuş 0,9164) |
-| mAP@0.5:0.95 | 0,5081 |
-| Kesinlik / geri çağırma (skor ≥ 0,25) | 0,8295 / 0,8002 |
-| FPS (ön + model + son işleme dahil) | 0,97 |
-| Gecikme ortalama / p95 (ms) | 1.026,66 / 1.510,76 |
-| `tidl_kullanildi` | 0.0 (CPU, float32) |
+| | **C7x (TIDL, 8 bit), teslim** | Aynı model, yalnız CPU (float32) | Önceki model: SiLU, 640, CPU |
+|---|---:|---:|---:|
+| mAP@0.5 | **0,8979** | 0,9102 | 0,8687 |
+| İHA / kuş AP@0.5 | 0,8438 / 0,9519 | 0,8562 / 0,9642 | 0,821 / 0,9164 |
+| mAP@0.5:0.95 | 0,5378 | 0,5456 | 0,5081 |
+| Kesinlik / geri çağırma (skor ≥ 0,25) | 0,8887 / 0,879 | 0,9027 / 0,9049 | 0,8295 / 0,8002 |
+| Model süresi (ort.) | **12,4 ms** | 372 ms | ~1.000 ms |
+| Uçtan uca gecikme ort. / p95 (ön + model + son işleme) | **29,8 / 34,8 ms** | 395 / 413 ms | 1.027 / 1.511 ms |
+| FPS | **33,6** | 2,53 | 0,97 |
+| `tidl_kullanildi` | 1.0 | 0.0 | 0.0 |
 
-Bu değerler teslim edilen `model/` ile `./degerlendir.sh` root olmadan çalıştırılarak alındı. Root ile yapılan çalıştırmada da TIDL açılmıyor ve aynı CPU yoluna geçiliyor. **TIDL durumu:** Derlenmiş TIDL dosyaları (`model/artifacts/`, edgeai-tidl-tools 11_00_00_00) kartta yükleniyor ve 212 düğümün tamamı tek alt grafikte hızlandırıcıya atanıyor. Ancak root olarak çalıştırıldığında C7x ağı yüklerken `TIVX_CMD_NODE_CREATE failed ... kernel com.ti.tidl` hatası veriyor. `Dedektor` bu durumda çökmeden CPU'ya geçiyor ve bunu `tidl_kullanildi = 0.0` olarak kaydediyor. `advanced_options:quantization_scale_type: 4` ile yapılan yeniden derleme, temiz açılışta aynı hatayı verdi. Aynı kartta TI'nin model_zoo modelleri ve takımın önceki RegNet modeli TIDL ile çalışıyor; sorun bu ağın derlemesine özgü ve teslim tarihine kadar çözülemedi.
+- **Hızlanma:** C7x modeli CPU'ya göre 30 kat, uçtan uca akışı 13 kat hızlandırıyor.
+- **Kalan süre:** Kalan yaklaşık 17 ms CPU'daki ön işleme (letterbox, normalizasyon) ile son işlemeden (DFL, NMS) geliyor.
+- **Nicemleme kaybı:** 8 bit nicemleme mAP@0.5'i 0,012 düşürüyor.
+- **Önceki model:** Önceki teslim adayı SiLU'lu 640 piksellik modeldi. C7x'te açılamadığı için yalnız CPU'da ölçüldü.
 
-Hızlandırıcılı (TIDL, 8 bit) ve yalnız CPU (float32) çalışmanın karşılaştırması `src/skyguard/degerlendir.py --cpu` ile alınır; Colab'daki CPU ve TIDL emülasyonu sonuçları `docs/colab_sonuc_cpu.json` ve `docs/colab_sonuc_tidl_emu.json` dosyalarındadır.
+Colab'daki CPU ve TIDL emülasyonu sonuçları (önceki model) `docs/colab_sonuc_cpu.json` ve `docs/colab_sonuc_tidl_emu.json` dosyalarındadır.
+
+### Hızlandırıcı
+
+- **SiLU'lu YOLOv8n C7x'te açılmadı.** Ağın 212 düğümünün tamamı tek alt grafikte hızlandırıcıya atanıyordu. Ancak root olarak oturum açılırken C7x ağı başlatamadı. ARM tarafında `TIVX_CMD_NODE_CREATE failed ... kernel com.ti.tidl` hatası, C7x uzak günlüğünde (`/opt/vx_app_arm_remote_log.out`) `tivxAlgiVisionCreate: Calling ialg.algInit failed with status = 6` hatası görüldü. Hata her seferinde tespit başlığının bir çıkış evrişiminde raporlandı. Kartta 8 bit olarak denenen dört SiLU derlemesi de temiz açılışta aynı hatayı verdi:
+  - ilk derleme,
+  - `quantization_scale_type: 4` ile derleme,
+  - `c7x_firmware_version 11_00_00_00` ile 416 piksellik derleme,
+  - ONNX Runtime graf eniyilemesi kapalı oturumla yeniden deneme.
+- **ReLU'lu yeniden eğitim sorunu çözdü.** Bütün etkinleştirmeleri ReLU olan YOLOv8n 416 piksel, 8 bit derlendi ve ilk denemede C7x'te açıldı. Aynı bulgu TSO Gökvatan takımının teslim belgesinde de geçiyor (referans repoda PR #21): SiLU'lu YOLOv8n 8 bitte C7x'i kilitliyordu, ReLU ile yeniden eğitilince çalıştı. Kesin nedeni TIDL tarafında ayrıca incelemedik.
+- **Çıktı sırası.** TIDL çıktıları ONNX'teki sırayla değil, alt grafiğin kendi sırasıyla döndürüyor. `Dedektor` bu yüzden çıktıları adlarına göre değil gerçek şekillerine göre (64 kanal kutu, 2 kanal sınıf, ızgara boyutu) eşler.
+- **Otomatik seçim.** `Dedektor` TIDL oturumunu ONNX Runtime graf eniyilemesi kapalı açar ve bir yoklama karesi çalıştırır. Oturum açılmazsa, çıkarım hata verirse ya da çıktıda sayı olmayan değer varsa CPU'ya geçer ve bunu `sonuc.json`'daki `tidl_kullanildi` alanına yazar. `degerlendir.sh` ve web arayüzü bu seçimi kendiliğinden kullanır.
 
 ## Demo videosu
 
@@ -101,7 +118,7 @@ Videoda kart, kamera düzeneği ve tarayıcıdaki canlı tespit görüntüsü ke
 
 ## Bu yarışmadaki katkı
 
-Proje bu yarışma için geliştirilmiştir. Bu süreçte veri setinin sınıf düzenine çevrilmesi, YOLOv8n ince ayarı, TIDL'e uygun kesim noktasının belirlenmesi ve sayısal doğrulaması, AM67A için 8 bit derleme, CPU tarafındaki DFL kod çözümü ve NMS'in Ultralytics'ten bağımsız olarak yazılması, mAP hesabı kamera/video kaynaklı canlı uygulama ve hareket temelli İHA/kuş ayrımı yapan takip katmanı geliştirilmiştir.
+Proje bu yarışma için geliştirilmiştir. Bu süreçte veri setinin sınıf düzenine çevrilmesi, YOLOv8n ince ayarı ve C7x'te çalışması için ReLU ile yeniden eğitilmesi, TIDL'e uygun kesim noktasının belirlenmesi ve sayısal doğrulaması, AM67A için 8 bit derleme, CPU tarafındaki DFL kod çözümü ve NMS'in Ultralytics'ten bağımsız olarak yazılması, mAP hesabı kamera/video kaynaklı canlı uygulama ve hareket temelli İHA/kuş ayrımı yapan takip katmanı geliştirilmiştir.
 
 ## Kullanılan yapay zekâ araçları
 
@@ -131,7 +148,11 @@ Takım klasöründe `./arayuz.sh` komutunu çalıştırın. Kart 0.0.0.0:8080 ad
 
 ### Kartta ölçülen performans
 
-Aşağıdaki ilk tablo ve video ölçümleri, teslim edilen modelden önceki **ilk hazır modelle** (`hazir1`) alındı ve tarihsel karşılaştırma için tutuluyor. Teslim edilen modelin sonuçları yukarıdaki **Sonuçlar** bölümündedir.
+**Teslim edilen model (C7x):** Arayüz root ile başlatıldığında (`sudo ./arayuz.sh`) çıkarım birimi TIDL olur. 1280 × 720 H.264 videoda, takip ve tarayıcı yayını açıkken arayüzün gösterdiği işleme hızı yaklaşık 14 kare/sn, model süresi 12,3 ms oldu (tek gözlem). Bu hızda sınırı model değil, CPU'daki video çözme, çizim ve JPEG kodlama belirler.
+
+Video dosyaları ayrı bir iş parçacığında önden çözülür. Böylece çözme ile çıkarım aynı anda yürür ve gerçek zamanı korumak için kare atlamak ucuzlar. H.265 dosyalar GStreamer `avdec_h265` (4 iş parçacığı) ile çözülür. Kartın Wave5 çözücüsü 10 bit H.265'i açamıyor; OpenCV'nin çözücüsü 1280 × 720 H.265'te 5,6 kare/sn verirken bu yol 13,8 kare/sn veriyor. H.264 dosyalar OpenCV ile yaklaşık 29 kare/sn çözülür.
+
+Aşağıdaki tablolar ve video ölçümleri önceki, CPU'da çalışan modellere aittir ve tarihsel karşılaştırma için tutuluyor.
 
 | CPU testi, ilk hazır model | Sonuç |
 |---|---:|
@@ -164,7 +185,7 @@ Aynı konumdaki iki sabit test görüntüsünü art arda gösteren bir klipte ta
 
 Yayın açıkken medyan model süresi 1.032 ms, takip süresi 0,53 ms. DFL kutu çözümü artık yalnız güven eşiğini geçen adaylara uygulanıyor. Son işleme medyanı 59,98 ms'den 3,93 ms'ye düştü. Aynı videodaki 16 karede, dört güven eşiğinde ve NMS'nin iki çalışma biçiminde kutular ile skorlar eşleşti.
 
-`Test28.mov` H.265 Main 10 biçiminde. Kartta Wave5 ile denenen doğrudan GStreamer okuması bu dosyayı açamadı. Yazılım çözümü ayrı ölçümde yaklaşık 180 ms/kare sürdü. Karttaki H.264 örnek video Wave5 ile açıldı. 640 × 640 model CPU üzerinde çalışıyor; TIDL durumu için **Sonuçlar** bölümüne bakın.
+`Test28.mov` H.265 Main 10 biçiminde. Kartta Wave5 ile denenen doğrudan GStreamer okuması bu dosyayı açamadı. Yazılım çözümü ayrı ölçümde yaklaşık 180 ms/kare sürdü. Karttaki H.264 örnek video Wave5 ile açıldı. Bu bölümdeki ölçümler 640 × 640 SiLU modelin CPU'da çalıştığı döneme aittir.
 
 ### Sınamalar
 

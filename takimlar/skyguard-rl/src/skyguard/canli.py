@@ -18,6 +18,7 @@ dikey iniş-çıkış) birleşimidir. Bkz. takip.py.
 from __future__ import annotations
 
 import argparse
+from collections import deque
 import os
 import sys
 import threading
@@ -58,16 +59,33 @@ def gst_imx219(w: int, h: int) -> str:
         "videoconvert ! video/x-raw,format=BGR ! appsink drop=true max-buffers=1 sync=false")
 
 
+def gst_dosya_h265(yol: str) -> str:
+    """H.265 dosyası için çok iş parçacıklı yazılım çözücü (Wave5 10 bit H.265'i açamıyor;
+    OpenCV'nin FFmpeg çözücüsü kartta ~5 kare/sn, bu boru ~15 kare/sn). videoflip telefon
+    videolarındaki dönüş bilgisini uygular."""
+    return (f"filesrc location={yol} ! qtdemux ! h265parse ! avdec_h265 max-threads=4 ! "
+            "videoflip method=automatic ! videoconvert n-threads=2 ! video/x-raw,format=BGR ! "
+            "appsink sync=false")
+
+
+def _dortlu_kod(cap) -> str:
+    v = int(cap.get(cv2.CAP_PROP_FOURCC))
+    return "".join(chr((v >> 8 * i) & 0xFF) for i in range(4)).strip("\x00 ").lower()
+
+
 class Kaynak:
-    """Kamera için son kareyi tutan iş parçacığı; video dosyası için sıralı okuma."""
+    """Kamera için son kareyi tutan iş parçacığı. Video dosyası için kareleri önden çözen
+    iş parçacığı: çözme ile çıkarım aynı anda yürür, sıra korunur."""
+
+    ON_TAMPON = 8
 
     def __init__(self, tanim: str, w: int, h: int, dongu: bool):
         self.dosya = os.path.isfile(tanim)
         self.dongu = dongu
         self.tanim = tanim
+        self.cozucu = "kamera"
         if self.dosya:
-            self.cap = cv2.VideoCapture(tanim)
-            self.fps = self.cap.get(cv2.CAP_PROP_FPS) or 30.0
+            self.cap = self._dosya_ac(tanim)
         else:
             self.cap = self._kamera_ac(tanim, w, h)
             self.fps = 30.0
@@ -76,8 +94,29 @@ class Kaynak:
         self.kare = None
         self.kilit = threading.Lock()
         self.calisiyor = True
-        if not self.dosya:
-            threading.Thread(target=self._dongu, daemon=True).start()
+        if self.dosya:
+            self._kuyruk: deque = deque()
+            self._kosul = threading.Condition()
+            self._bitti = False
+            self._is = threading.Thread(target=self._dosya_dongu, daemon=True)
+        else:
+            self._is = threading.Thread(target=self._dongu, daemon=True)
+        self._is.start()
+
+    def _dosya_ac(self, yol: str):
+        cap = cv2.VideoCapture(yol, cv2.CAP_FFMPEG)
+        if not cap.isOpened():
+            cap = cv2.VideoCapture(yol)
+        self.fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
+        self.cozucu = "ffmpeg"
+        if cap.isOpened() and _dortlu_kod(cap) in ("hev1", "hvc1", "hevc", "h265"):
+            g = cv2.VideoCapture(gst_dosya_h265(yol), cv2.CAP_GSTREAMER)
+            if g.isOpened():
+                cap.release()
+                self.cozucu = "gstreamer-h265"
+                return g
+            g.release()
+        return cap
 
     @staticmethod
     def _kamera_ac(tanim: str, w: int, h: int):
@@ -93,29 +132,86 @@ class Kaynak:
         cap.set(cv2.CAP_PROP_FRAME_HEIGHT, h)
         return cap
 
+    # cap nesnesine yalnız okuma iş parçacığı dokunur: başka iş parçacığından release()
+    # okuma sürerken çağrılırsa GStreamer çöküyor. kapat() iş parçacığının bitmesini bekler.
     def _dongu(self):
-        while self.calisiyor:
-            ok, kare = self.cap.read()
-            if ok:
-                with self.kilit:
-                    self.kare = kare
-            else:
-                time.sleep(0.005)
+        try:
+            while self.calisiyor:
+                ok, kare = self.cap.read()
+                if ok:
+                    with self.kilit:
+                        self.kare = kare
+                else:
+                    time.sleep(0.005)
+        finally:
+            self.cap.release()
+
+    def _dosya_dongu(self):
+        try:
+            while self.calisiyor:
+                ok, kare = self.cap.read()
+                if not ok and self.dongu and self.calisiyor:
+                    self.cap.release()
+                    self.cap = self._dosya_ac(self.tanim)
+                    ok, kare = self.cap.read()
+                with self._kosul:
+                    if not ok:
+                        return
+                    while len(self._kuyruk) >= self.ON_TAMPON and self.calisiyor:
+                        self._kosul.wait(0.1)
+                    self._kuyruk.append(kare)
+                    self._kosul.notify_all()
+        finally:
+            with self._kosul:
+                self._bitti = True
+                self._kosul.notify_all()
+            self.cap.release()
 
     def oku(self):
+        """Dosya: sıradaki kare, bitince False. Kamera: son kare ya da None."""
         if self.dosya:
-            ok, kare = self.cap.read()
-            if not ok and self.dongu:
-                self.cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
-                ok, kare = self.cap.read()
-            return kare if ok else False
+            with self._kosul:
+                while not self._kuyruk and not self._bitti and self.calisiyor:
+                    self._kosul.wait(0.1)
+                if not self._kuyruk:
+                    return False
+                kare = self._kuyruk.popleft()
+                self._kosul.notify_all()
+                return kare
         with self.kilit:
             k, self.kare = self.kare, None
         return k
 
+    def son_hazir(self):
+        """Dosyada önden çözülmüş kareleri, sonuncusu hariç atar; yeni kare çözülmesini
+        beklemez. (son kare ya da None, atılan sayısı) döndürür."""
+        with self._kosul:
+            if not self._kuyruk:
+                return None, 0
+            atilan = len(self._kuyruk) - 1
+            kare = self._kuyruk[-1]
+            self._kuyruk.clear()
+            self._kosul.notify_all()
+            return kare, atilan
+
+    def atla(self, adet: int) -> int:
+        """Dosyada sıradaki en çok `adet` kareyi işlemeden atar (gerçek zamanı korumak için).
+        Atılan kare sayısını döndürür; video biterse daha az olabilir."""
+        atilan = 0
+        while atilan < adet:
+            if self.oku() is False:
+                break
+            atilan += 1
+        return atilan
+
     def kapat(self):
         self.calisiyor = False
-        self.cap.release()
+        if self.dosya:
+            with self._kosul:
+                self._kuyruk.clear()
+                self._kosul.notify_all()
+        if self._is is not threading.current_thread():
+            self._is.join(timeout=5)
 
 
 class Yayin:

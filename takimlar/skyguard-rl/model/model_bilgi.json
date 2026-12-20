@@ -1,6 +1,6 @@
 {
   "onnx": "skyguard_yolov8n_kesik.onnx",
-  "giris_boyutu": 640,
+  "giris_boyutu": 416,
   "siniflar": [
     "drone",
     "bird"
@@ -11,9 +11,8 @@
     "Concat",
     "Conv",
     "MaxPool",
-    "Mul",
+    "Relu",
     "Resize",
-    "Sigmoid",
     "Slice"
   ],
   "cikti_kutu": [

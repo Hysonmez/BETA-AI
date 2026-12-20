@@ -254,18 +254,18 @@ class Motor:
                 elif bekle < -1.0 / kaynak.fps:
                     # işleme videodan yavaş: gerçek zamanı korumak için geride kalan kareleri atla
                     # (takip zamanı kare numarasından alındığı için hareket analizi doğru kalır)
-                    atla = int(-bekle * kaynak.fps)
-                    for _ in range(atla):
-                        if self._dur.is_set():
-                            return
-                        if not kaynak.cap.grab():
-                            break
-                        n += 1
-                        self.olcum.atlanan_kare += 1
-                    if atla:
-                        kare = kaynak.cap.retrieve()[1]
-                        if kare is None:
-                            continue
+                    # Geride kalındı: yalnız önden çözülmüş hazır kareler atlanır (elimizdeki kare n
+                    # de atlananlardan sayılır). Atlamak için yeni kare çözmeyi beklemek, çözme
+                    # videodan yavaşsa (ör. 10 bit H.265) geride kaldıkça daha uzun donmaya yol açar.
+                    yeni, atilan = kaynak.son_hazir()
+                    if yeni is not None:
+                        n += atilan + 1
+                        self.olcum.atlanan_kare += atilan + 1
+                        kare = yeni
+                    # Çözücü videoya yetişemiyorsa saat kaydırılır: video donmak yerine çözme
+                    # hızında, kesintisiz ve biraz yavaş akar.
+                    if n / kaynak.fps - (time.perf_counter() - baslangic) < -0.5:
+                        baslangic = time.perf_counter() - n / kaynak.fps
             z: dict = {}
             tes = self.det.tespit_et(kare, esik=ay.esik, iou=ay.iou, zamanlar=z, sinif_bagimsiz=ay.takip)
             t_takip = time.perf_counter()

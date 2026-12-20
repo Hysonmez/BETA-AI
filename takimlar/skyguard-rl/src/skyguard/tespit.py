@@ -135,6 +135,15 @@ class Dedektor:
             return [s.strip() for s in yol.read_text(encoding="utf-8").splitlines() if s.strip()]
         return list(self.meta.get("siniflar", ["drone", "bird"]))
 
+    def _tidl_yokla(self, oturum) -> None:
+        """TIDL oturumunda bir boş kare çalıştırır; hata ya da sayı olmayan çıktı varsa
+        istisna atar, böylece çağıran CPU'ya geçer."""
+        giris = oturum.get_inputs()[0]
+        x = np.zeros((1, 3, self.boyut, self.boyut), dtype=np.float32)
+        for c in oturum.run(None, {giris.name: x}):
+            if not np.isfinite(np.asarray(c, dtype=np.float32)).all():
+                raise RuntimeError("TIDL yoklama çıktısında sayı olmayan değer var")
+
     def _oturum_ac(self, tidl: bool):
         import onnxruntime as ort
 
@@ -150,13 +159,21 @@ class Dedektor:
             # Bilgisayarda (x86) TIDL emülasyonu için araç yolu gerekir; kartta gerekmez.
             if platform.machine() == "x86_64" and os.environ.get("TIDL_TOOLS_PATH"):
                 secenek["tidl_tools_path"] = os.environ["TIDL_TOOLS_PATH"]
+            # TIDL oturumu ORT graf eniyilemesi kapalı açılmalı: eniyileme düğümleri birleştirip
+            # grafı derlemedekinden farklı hale getirince C7x'te düğüm oluşturma başarısız oluyor.
+            so_tidl = ort.SessionOptions()
+            so_tidl.log_severity_level = 3
+            so_tidl.graph_optimization_level = ort.GraphOptimizationLevel.ORT_DISABLE_ALL
             try:
                 oturum = ort.InferenceSession(
                     str(self.onnx_yolu), providers=["TIDLExecutionProvider", "CPUExecutionProvider"],
-                    provider_options=[secenek, {}], sess_options=so)
+                    provider_options=[secenek, {}], sess_options=so_tidl)
+                if "TIDLExecutionProvider" not in oturum.get_providers():
+                    raise RuntimeError("oturum TIDLExecutionProvider olmadan açıldı")
+                self._tidl_yokla(oturum)
                 self.saglayici = "TIDLExecutionProvider"
                 return oturum
-            except Exception as e:  # ör. root değilken /dev/mem açılamaz
+            except Exception as e:  # ör. root değilken /dev/mem açılamaz ya da C7x ağı reddetti
                 self.tidl_hata = str(e)
                 print(f"[UYARI] TIDL oturumu açılamadı ({e}); CPU ile çalışılıyor. "
                       "TIDL için root olarak çalıştırın.", flush=True)
@@ -188,6 +205,7 @@ class Dedektor:
                 "Beklenmeyen model çıktıları. Model training/onnx_kes.py ile kesilmiş olmalı: "
                 + ", ".join(f"{o.name}{o.shape}" for o in cikti))
         olcekler = sorted(kutu.keys(), reverse=True)  # büyük ızgara = stride 8
+        self._kutu_h, self._sinif_h = kutu, sinif
         self.kutu_adlari = [kutu[h] for h in olcekler]
         self.sinif_adlari = [sinif[h] for h in olcekler]
 
@@ -199,7 +217,18 @@ class Dedektor:
 
     def calistir(self, x: np.ndarray) -> dict[str, np.ndarray]:
         cikti = self.oturum.run(None, {self.giris_adi: x})
-        return dict(zip(self.cikti_adlari, cikti))
+        # TIDL EP çıktıları kendi alt grafik sırasıyla döndürebiliyor; bu yüzden her dizi
+        # adına göre değil gerçek şekline (kanal sayısı ve ızgara boyutu) göre eşlenir.
+        nc = len(self.siniflar)
+        sonuc = {}
+        for a in cikti:
+            ch, h = a.shape[1], a.shape[2]
+            ad = self._kutu_h.get(h) if ch == 4 * REG_MAX and nc != 4 * REG_MAX else \
+                self._sinif_h.get(h) if ch == nc else None
+            if ad is None or ad in sonuc:
+                raise RuntimeError(f"Beklenmeyen çıktı şekli: {a.shape}")
+            sonuc[ad] = a
+        return sonuc
 
     def son_isle(self, cikti: dict[str, np.ndarray], r: float, pad: tuple[int, int],
                  orj_boyut: tuple[int, int], esik: float, iou: float,

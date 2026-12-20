@@ -2,7 +2,7 @@
 
 | Dosya | İçerik |
 |---|---|
-| `skyguard_yolov8n_kesik.onnx` | Drone/kuş için ince ayar yapılmış YOLOv8n, tespit başlığından önce kesilmiş (6 çıktı) |
+| `skyguard_yolov8n_kesik.onnx` | Drone/kuş için eğitilmiş, etkinleştirmeleri ReLU olan YOLOv8n (giriş 416), tespit başlığından önce kesilmiş (6 çıktı) |
 | `artifacts/` | AM67A (J722S) TIDL hızlandırıcısı için derlenmiş dosyalar (Edge AI SDK 11.0, 8 bit) |
 | `siniflar.txt` | Sınıf sırası: `0 drone`, `1 bird` |
 | `model_bilgi.json` | Giriş boyutu, kesim noktaları, derleme ayarları |
