@@ -116,18 +116,28 @@ def main() -> int:
     norm = ozellik.normalizasyon_yukle(SRC / "normalizasyon.json")
     takim = SRC.parent
     art = takim / "model" / "tidl_artifacts"
-    cik = Cikarici(takim / "model" / "model.onnx", art if art.is_dir() else None, tidl=not a.cpu, cekirdek=1)
     cihaz = None
     if not a.dosya:
         cihaz = a.cihaz or canli.usb_kart()
         if not cihaz:
             raise SystemExit("no USB capture card found (arecord -l); pass --cihaz")
-    durum = Durum({"model": cik.meta.get("model_kimligi", "?"), "saglayici": cik.saglayici,
-                   "t_on": ayar["t_on"], "t_off": ayar["t_off"], "k": ayar["k"], "n": ayar["n"],
-                   "kapi": a.sessiz_esik if a.sessiz_esik > -200 else None,
-                   "kaynak": a.dosya.name if a.dosya else cihaz, "sr": a.sr})
-    sunucu = ThreadingHTTPServer(("127.0.0.1", a.port), isleyici(durum))
+    # bind the port BEFORE opening the TIDL session: a second copy must fail fast and hold nothing
+    durum = Durum({})
+    try:
+        sunucu = ThreadingHTTPServer(("127.0.0.1", a.port), isleyici(durum))
+    except OSError as h:
+        raise SystemExit(f"[ekran] port {a.port} busy ({h.strerror}): is canli_ekran.py already running?")
     sunucu.daemon_threads = True
+    try:
+        cik = Cikarici(takim / "model" / "model.onnx", art if art.is_dir() else None, tidl=not a.cpu, cekirdek=1)
+    except BaseException:
+        sunucu.server_close()
+        raise
+    durum.sabit.update({"model": cik.meta.get("model_kimligi", "?"), "saglayici": cik.saglayici,
+                        "t_on": ayar["t_on"], "t_off": ayar["t_off"], "k": ayar["k"], "n": ayar["n"],
+                        "kapi": a.sessiz_esik if a.sessiz_esik > -200 else None,
+                        "kaynak": a.dosya.name if a.dosya else cihaz, "sr": a.sr})
+    # requests wait in the listen backlog until here, so "page answers" means "model is loaded"
     threading.Thread(target=sunucu.serve_forever, daemon=True).start()
     print(f"[ekran] provider {cik.saglayici}, t_on {ayar['t_on']:.3f}, energy gate "
           f"{durum.sabit['kapi'] if durum.sabit['kapi'] is not None else 'off'}; page: http://127.0.0.1:{a.port}")
