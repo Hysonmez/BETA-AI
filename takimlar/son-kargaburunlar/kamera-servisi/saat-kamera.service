@@ -1,0 +1,15 @@
+[Unit]
+Description=Son KargaBurunlar - USB kameradan canli saat okuma (TIDL)
+After=network.target systemd-udev-settle.service
+
+[Service]
+Type=simple
+WorkingDirectory=TAKIM_KLASORU
+ExecStart=/bin/bash -c 'source /opt/t3-edgeai-env >/dev/null 2>&1; exec python3 -u src/kamera_uygulamasi.py --port 8080 --kayit KAYIT_KLASORU'
+Restart=always
+RestartSec=10
+KillSignal=SIGTERM
+TimeoutStopSec=15
+
+[Install]
+WantedBy=multi-user.target
