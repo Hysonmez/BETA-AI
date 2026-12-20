@@ -349,7 +349,7 @@ elde edilmiştir.
 
 | Ad Soyad | Görev | T3 Gemstone Profili |
 |---|---|---|
-| Esra Zariç | Takım Üyesi | [Profil](https://community.t3gemstone.org/u/essra.zrc/summary) |
+| Esra Zariç | Takım Kaptanı | [Profil](https://community.t3gemstone.org/u/essra.zrc/summary) |
 | Koray Demir | Takım Üyesi | [Profil](https://community.t3gemstone.org/u/koraydemir5/summary) |
 | Sahra Nur Tuna | Takım Üyesi | [Profil](https://community.t3gemstone.org/u/sahranur_tuna/summary) |
 | Sevde Nur Koç | Takım Üyesi | [Profil](https://community.t3gemstone.org/u/sevde_nur_koc/summary) |
