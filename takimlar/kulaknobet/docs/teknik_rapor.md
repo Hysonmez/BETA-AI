@@ -102,7 +102,7 @@ yalnızca `src/canli.py` ve `src/canli_ekran.py`'dedir; jüri değerlendirmesi (
 sonuçları değişmedi (kartta yeniden koşu: başarılı, F1 0,8316).
 
 **Demo videosu (https://youtu.be/Ki8L0yUZsTA):** karta yalnızca klavye, fare, ekran, güç ve Lark M2 alıcısı bağlı; kartta Wi-Fi yok;
-uygulama terminalden başlatıldı. Saç kurutma → alarm yok; telefondan (YouTube) çalınan drone sesi → alarm; gerçek
+uygulama terminalden başlatıldı. Saç kurutma → alarm yok; telefondan (YouTube) çalınan drone sesi de denendi; gerçek
 drone uçuşu → alarm; iniş → alarm kapanır.
 
 **3. aşama (`stage3_01`, kurulmadı):** oda kaydı cihaz başına ayrı kaynak (`oda_dji/_iphone/_lark`; hoparlör bölümü

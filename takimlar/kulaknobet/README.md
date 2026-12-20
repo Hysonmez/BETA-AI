@@ -32,8 +32,7 @@ Kapsam (dürüst): sistem radarın yerini almaz; ucuz, dağıtılabilir bir erke
   alındı: DJI kablosuz mikrofon (gürültü engelleme kapalı) ve iPhone 14 Pro (Sesli Notlar, Kayıpsız, Mono, "Kaydı
   İyileştir" kapalı); **model Lark mikrofonunu eğitimde hiç duymadı.** Amaç modelin belirli bir mikrofona bağlı
   olmaması (aşağıda "Mikrofondan bağımsızlık").
-- **Alarm çıkışı:** 40 pinli başlıktaki GPIO'ya bağlı LED/buzzer (pin numarası kart testlerinden sonra yazılacak) ve
-  ekranda canlı gösterge.
+- **Alarm çıkışı:** Alarm ekranda gösterilir (durum satırı).
 
 ## Kurulum ve çalıştırma
 
@@ -278,7 +277,7 @@ enerji kapısıyla büyük ölçüde giderildi (yukarıda). Hukuki not: kapalı 
 
 Karta yalnızca klavye, fare, ekran, güç ve Lark M2 kablosuz mikrofonun alıcısı bağlı; kartta Wi-Fi yok (internet
 kapalı). Uygulama terminalden başlatılıyor. Saç kurutma makinesi → alarm yok; telefondan (YouTube) çalınan drone
-sesi → alarm; gerçek drone uçuşu → alarm; drone inince alarm kapanıyor.
+sesi de denendi; gerçek drone uçuşu → alarm; drone inince alarm kapanıyor.
 
 Videoda kart üzerindeki tam ekran demo ekranı (`src/canli_ekran.py`) kullanıldı: büyük durum paneli (SESSİZ / DRONE
 ALARMI), drone olasılığı p ve t_on eşiği, giriş seviyesi ve enerji kapısı, son 30 saniyenin p grafiği (alarm ve kapı
@@ -302,7 +301,7 @@ Tüm kararlar ve sonuçlar takım tarafından gözden geçirilmiştir.
 
 - **Takım:** ATI-GEM (proje: KulakNöbet; klasör adı `takimlar/kulaknobet`)
 - **Takım Kaptanı:** MusaabAlt
-- **Üyeler:** MusaabAlt (diğer üyelerin GitHub kullanıcı adları eklenecek)
+- **Üyeler:** MusaabAlt (kaptan), 7abdullahsh
 - **Danışman:** yok
 - **Lisans:** Bu repodaki çalışmalar referans repodaki lisans koşullarına tabidir; [LICENSE](LICENSE) dosyasına bakın.
 - **Üçüncü taraf model, veri seti ve kütüphaneler:**
