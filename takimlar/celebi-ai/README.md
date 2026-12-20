@@ -31,7 +31,7 @@ aşamaya bölünmüştür: derin öğrenme modeli QR'ın yerini bulur, okuyucu y
   Kartımızda çalışan dosyaların aynısı [`src/kamera/`](src/kamera/) altındadır; [`kurulum.sh`](kurulum.sh) kurar.
 - **Çıktı:** Okunan QR içerikleri terminale yazılır; işlenmiş görüntü ağ üzerinden tarayıcıda izlenir (MJPEG, port 8080).
 
-![Düzenek: IMX477 kamera, şerit kabloyla kartın CSI0 konnektörüne bağlı](docs/duzenek.png)
+![Düzenek: IMX477 kamera, şerit kabloyla kartın CSI0 konnektörüne bağlı](docs/duzenek_yatay.png)
 
 ![Düzenek şeması: kameradan kartın içindeki işlem hattına ve dizüstü bilgisayara](docs/duzenek_sema.png)
 
@@ -215,9 +215,9 @@ sürücüsünün karta tanıtılmasında hata ayıklama. Model eğitimi, veri se
 ## Takım ve lisans
 
 - **Takım:** Çelebi_AI
-- **Takım Kaptanı:** (doldurulacak)
-- **Üyeler:** (doldurulacak)
-- **Danışman:** (doldurulacak)
+- **Takım Kaptanı:** baharkocgunduz
+- **Üyeler:** yok
+- **Danışman:** yok
 - **Lisans:** Bu repodaki çalışmalar referans repodaki lisans koşullarına tabidir; [LICENSE](LICENSE) dosyasına bakın.
 - **Üçüncü taraf model, veri seti ve kütüphaneler:**
   - [TI edgeai-tensorlab](https://github.com/TexasInstruments/edgeai-tensorlab) `r11.0` / edgeai-mmdetection
