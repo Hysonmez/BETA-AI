@@ -8,7 +8,7 @@ Enkaz alanında iletişim kesildiğinde hedef kararlarını yerel olarak üreteb
 
 ## Donanım düzeneği
 
-T3 Gemstone O1 Obsidian, AM67A, ARM64, SDK 11_00_00. Kayıtlı girdilerle CPU testi yapıldı. Gazebo'daki RGB, termal ve derinlik kameraları sanaldır. Karttan canlı sensör girdisi bu testte doğrulanmadı.
+T3 Gemstone O1 Obsidian, AM67A, ARM64, SDK 11_00_00. Kayıtlı girdilerle CPU testi yapıldı. Gazebo'daki RGB, termal ve derinlik kameraları sanaldır. Bu çevrimdışı ön testten ayrı olarak R79 canlı Gazebo-O1 entegrasyonu gerçekleştirilmiştir.
 
 Kart testinde model, doğrudan sensör bağlantısı yerine yerel NPZ dosyasındaki girdileri kullandı. Bilgisayardaki Gazebo oturumu karttan bağımsız çalıştı.
 
@@ -223,3 +223,47 @@ canlı sensör aktarımının doğrulandığı anlamına gelmez.
 - [Ablation çalışması](docs/validation/GEMSTONE_ABLATION_V3.json)
 
 <!-- TRAINING_EVIDENCE_END -->
+
+
+## O1 Canlı Gazebo-VLA Entegrasyonu — R79
+
+R79 deneyinde Gazebo simülasyonundan üretilen
+girdiler uzak Gemstone O1 kartındaki VLA
+çıkarım süreciyle entegre edilmiştir.
+
+| Parametre | Sonuç |
+|---|---:|
+| Kart | o1-09 |
+| Mimari | AArch64 |
+| ONNX Runtime | 1.20.1 |
+| Provider | CPUExecutionProvider |
+| Çıkarım sayısı | 35 |
+| CPU medyan gecikme | 129.89 ms |
+| CPU minimum gecikme | 128.67 ms |
+| CPU maksimum gecikme | 150.82 ms |
+| Toplam medyan gecikme | 238.43 ms |
+| Canlı VLA kararları | 7 |
+| Keşfedilen aday | 7 |
+| Simülasyonda doğrulanan aday | 7 |
+| Önceki görevden aktarılan kayıt | 0 |
+
+O1 bağlantısı, referans parity kontrolü ve canlı
+VERIFY kararları görev kayıtlarında belgelenmiştir.
+
+Model SHA256: `c504bc1adf775df5c444338e32d61fbc545ffe32f836eeaaf2cad724d7783427`
+
+Bu sonuçlar R79 deneyine ve yukarıdaki model
+kimliğine aittir. Diğer ONNX model sürümlerine
+doğrudan genellenemez.
+
+Fiziksel sensör doğrulaması, TIDL hızlandırması
+ve resmi yarışma benchmark ölçümü bu deneyin
+kapsamında doğrulanmamıştır.
+
+### O1 Deney Kanıtları
+
+- [Kart bilgileri](docs/o1_live/o1_board.json)
+- [Canlı çıkarım kayıtları](docs/o1_live/O1_LIVE_EVIDENCE.log)
+- [Performans metrikleri](docs/o1_live/O1_LIVE_METRICS.json)
+- [Görev sonuçları](docs/o1_live/result.json)
+- [VLA karar kayıtları](docs/o1_live/)
