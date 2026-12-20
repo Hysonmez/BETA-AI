@@ -1,0 +1,5 @@
+# onnxruntime bilinçli olarak yazılmadı: kartta TIDLExecutionProvider içeren t3-onnxruntime
+# hazır gelir; PyPI sürümü onu gölgeleyip NPU kullanımını kapatırdı. PC testi için:
+#   pip install onnxruntime
+numpy==1.26.4
+opencv-python-headless==4.8.1.78
