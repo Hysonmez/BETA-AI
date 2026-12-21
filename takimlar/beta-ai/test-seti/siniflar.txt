@@ -1,0 +1,4 @@
+temiz
+sicrama
+suruklenme
+gecikme

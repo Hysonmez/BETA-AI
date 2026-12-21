@@ -1,0 +1,1 @@
+# Ek Python paketi yok: numpy ve onnxruntime (TIDL destekli) referans ortamdaki t3-gem-o1-edgeai paketiyle gelir.

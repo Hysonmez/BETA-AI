@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>OxiGuard · GPS Spoofing Tespiti</title>
+<style>
+  :root { --bg:#0e1116; --pn:#161b22; --ln:#2a313c; --tx:#e6edf3; --mt:#8b949e; --ok:#3fb950; --bad:#f85149; --warn:#d29922; --acc:#f0883e; --blu:#58a6ff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--tx); font:14px/1.4 "Segoe UI",system-ui,sans-serif; }
+  header { display:flex; align-items:center; gap:16px; padding:10px 18px; border-bottom:1px solid var(--ln); }
+  header h1 { font-size:18px; margin:0; } header h1 b { color:var(--acc); }
+  .chip { padding:3px 10px; border:1px solid var(--ln); border-radius:999px; color:var(--mt); font-size:12px; }
+  .chip b { color:var(--tx); font-weight:600; }
+  main { display:grid; grid-template-columns: 1.25fr 1fr; grid-template-rows:minmax(0,1fr); gap:12px; overflow:hidden; padding:12px 18px; height:calc(100vh - 54px); }
+  .pn { background:var(--pn); border:1px solid var(--ln); border-radius:10px; padding:12px; position:relative; }
+  .pn h2 { margin:0 0 8px; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--mt); font-weight:600; }
+  main > section, .sag > div { min-height:0; overflow:hidden; }
+  #harita, #zaman { position:absolute; left:12px; right:12px; top:36px; bottom:12px; width:calc(100% - 24px); height:calc(100% - 48px); display:block; }
+  .sag { display:grid; grid-template-rows:auto auto 1fr auto; gap:12px; min-height:0; }
+  #durum { font-size:26px; font-weight:700; padding:16px; border-radius:10px; text-align:center; transition:background .2s; }
+  .ok { background:#12261a; color:var(--ok); border:1px solid #23863688; }
+  .bad { background:#3a1416; color:#ff7b72; border:1px solid #f8514988; }
+  .bar { display:grid; grid-template-columns:110px 1fr 54px; align-items:center; gap:8px; margin:6px 0; }
+  .bar div.t { height:14px; background:#0d1117; border-radius:4px; overflow:hidden; }
+  .bar div.t i { display:block; height:100%; width:0; transition:width .1s; }
+  .bar span:last-child { text-align:right; font-variant-numeric:tabular-nums; }
+  .alt { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  button { background:#21262d; color:var(--tx); border:1px solid var(--ln); border-radius:6px; padding:7px 12px; cursor:pointer; font:inherit; }
+  button:hover { border-color:var(--acc); }
+  .lj { position:absolute; right:12px; top:10px; font-size:12px; color:var(--mt); }
+  .lj i { display:inline-block; width:14px; height:3px; vertical-align:middle; margin:0 4px 0 10px; }
+  .sayi { font-variant-numeric:tabular-nums; }
+</style>
+</head>
+<body>
+<header>
+  <h1><b>OxiGuard</b> · GNSS Spoofing Tespiti</h1>
+  <span class="chip">Veri: <b>oxipilot SIM</b> (IMU 1 kHz · baro · GNSS 10 Hz)</span>
+  <span class="chip">Çıkarım: <b id="kart">—</b></span>
+  <span class="chip">Sağlayıcı: <b id="sag">—</b></span>
+  <span class="chip">Gecikme: <b id="gec" class="sayi">—</b></span>
+  <span class="chip">t = <b id="t" class="sayi">0.0</b> s</span>
+</header>
+<main>
+  <section class="pn">
+    <h2>Konum (kuzey-doğu, m)</h2>
+    <div class="lj"><i style="background:#e6edf3"></i>gerçek (sim) <i style="background:#f0883e"></i>GNSS'in bildirdiği</div>
+    <canvas id="harita"></canvas>
+  </section>
+  <section class="sag">
+    <div id="durum" class="ok">GNSS GÜVENİLİR</div>
+    <div class="pn">
+      <h2>Model çıktısı (T3-GEM-O1)</h2>
+      <div id="barlar"></div>
+      <div class="alt" style="margin-top:8px;color:var(--mt)">
+        <span>İrtifa <b id="irt" class="sayi" style="color:var(--tx)">—</b> m</span> ·
+        <span>Hız <b id="hiz" class="sayi" style="color:var(--tx)">—</b> m/s</span> ·
+        <span>Enjekte edilen: <b id="enj" style="color:var(--tx)">yok</b></span>
+      </div>
+    </div>
+    <div class="pn" style="min-height:0">
+      <h2>Spoofing olasılığı ve gerçek saldırı aralıkları</h2>
+      <canvas id="zaman"></canvas>
+    </div>
+    <div class="alt">
+      <span style="color:var(--mt)">Saldırı enjekte et:</span>
+      <button onclick="sal('suruklenme')">Yavaş sürükleme</button>
+      <button onclick="sal('sicrama')">Konum sıçraması</button>
+      <button onclick="sal('gecikme')">Meaconing (gecikme)</button>
+      <button onclick="sal('dur')">Durdur</button>
+    </div>
+  </section>
+</main>
+<script>
+const SINIF = ["temiz","sicrama","suruklenme","gecikme"];
+const AD = {temiz:"Temiz", sicrama:"Sıçrama", suruklenme:"Sürükleme", gecikme:"Meaconing"};
+const RENK = {temiz:"#3fb950", sicrama:"#f85149", suruklenme:"#f0883e", gecikme:"#bc8cff"};
+const barlar = document.getElementById("barlar");
+for (const s of SINIF) barlar.insertAdjacentHTML("beforeend",
+  `<div class="bar"><span>${AD[s]}</span><div class="t"><i id="b_${s}" style="background:${RENK[s]}"></i></div><span id="v_${s}" class="sayi">—</span></div>`);
+let O = [], n = 0;
+function sal(t){ fetch("/"+t,{method:"POST"}); }
+function boyut(c){ const r=c.getBoundingClientRect(); c.width=r.width*devicePixelRatio; c.height=r.height*devicePixelRatio; return c.getContext("2d"); }
+function harita(){
+  const c=document.getElementById("harita"), g=boyut(c), W=c.width, H=c.height;
+  g.fillStyle="#0d1117"; g.fillRect(0,0,W,H);
+  if(!O.length) return;
+  let xs=[],ys=[]; for(const o of O){ xs.push(o.ge,o.se); ys.push(o.gn,o.sn); }
+  let x0=Math.min(...xs)-15,x1=Math.max(...xs)+15,y0=Math.min(...ys)-15,y1=Math.max(...ys)+15;
+  const k=Math.min(W/(x1-x0),H/(y1-y0)), ox=(W-(x1-x0)*k)/2, oy=(H-(y1-y0)*k)/2;
+  const P=(e,n)=>[ox+(e-x0)*k, H-oy-(n-y0)*k];
+  g.strokeStyle="#21262d"; g.lineWidth=1; const adim=Math.pow(10,Math.floor(Math.log10((x1-x0)/4)));
+  for(let x=Math.ceil(x0/adim)*adim;x<x1;x+=adim){const[a]=P(x,0);g.beginPath();g.moveTo(a,0);g.lineTo(a,H);g.stroke();}
+  for(let y=Math.ceil(y0/adim)*adim;y<y1;y+=adim){const[,b]=P(0,y);g.beginPath();g.moveTo(0,b);g.lineTo(W,b);g.stroke();}
+  g.lineWidth=2.5*devicePixelRatio;
+  g.strokeStyle="#e6edf3"; g.beginPath(); O.forEach((o,i)=>{const[a,b]=P(o.ge,o.gn); i?g.lineTo(a,b):g.moveTo(a,b);}); g.stroke();
+  g.strokeStyle="#f0883e"; g.setLineDash([6*devicePixelRatio,4*devicePixelRatio]); g.beginPath(); O.forEach((o,i)=>{const[a,b]=P(o.se,o.sn); i?g.lineTo(a,b):g.moveTo(a,b);}); g.stroke(); g.setLineDash([]);
+  const s=O[O.length-1]; let [a,b]=P(s.ge,s.gn); g.fillStyle="#e6edf3"; g.beginPath(); g.arc(a,b,7*devicePixelRatio,0,7); g.fill();
+  [a,b]=P(s.se,s.sn); g.fillStyle="#f0883e"; g.beginPath(); g.arc(a,b,6*devicePixelRatio,0,7); g.fill();
+  g.fillStyle="#8b949e"; g.font=`${12*devicePixelRatio}px Segoe UI`; g.fillText(`ızgara ${adim} m`,10,H-10);
+}
+function zaman(){
+  const c=document.getElementById("zaman"), g=boyut(c), W=c.width, H=c.height;
+  g.fillStyle="#0d1117"; g.fillRect(0,0,W,H);
+  const T=Math.max(90,O.length?O[O.length-1].t:0), X=t=>t/T*W, Y=p=>H-8-(H-16)*p;
+  for(const o of O) if(o.etiket!=="temiz"){ g.fillStyle=RENK[o.etiket]+"33"; g.fillRect(X(o.t),0,Math.max(1,W/T*0.1+1),H); }
+  g.strokeStyle="#30363d"; g.beginPath(); g.moveTo(0,Y(0.5)); g.lineTo(W,Y(0.5)); g.stroke();
+  g.lineWidth=2*devicePixelRatio; g.strokeStyle="#ff7b72"; g.beginPath(); let ilk=true;
+  for(const o of O){ if(!o.olasilik) continue; const p=1-o.olasilik[0]; const[a,b]=[X(o.t),Y(p)]; ilk?g.moveTo(a,b):g.lineTo(a,b); ilk=false; } g.stroke();
+  g.fillStyle="#8b949e"; g.font=`${11*devicePixelRatio}px Segoe UI`; g.fillText("P(spoof)",6,14*devicePixelRatio); g.fillText(`${T.toFixed(0)} s`,W-40*devicePixelRatio,H-10);
+}
+async function dongu(){
+  try{
+    const r=await (await fetch("/veri?n="+n)).json(); O.push(...r.olaylar); n=r.n;
+    if(r.kart&&r.kart.kart){ document.getElementById("kart").textContent=r.kart.kart; document.getElementById("sag").textContent=r.kart.saglayici.replace("ExecutionProvider",""); }
+    document.getElementById("enj").textContent = r.saldiri ? AD[r.saldiri] : "yok";
+    const s=O[O.length-1];
+    if(s){
+      document.getElementById("t").textContent=s.t.toFixed(1);
+      document.getElementById("irt").textContent=s.irtifa.toFixed(1);
+      document.getElementById("hiz").textContent=s.hiz.toFixed(1);
+      if(s.gecikme_ms!=null) document.getElementById("gec").textContent=s.gecikme_ms.toFixed(2)+" ms";
+      if(s.olasilik){
+        SINIF.forEach((k,i)=>{ document.getElementById("b_"+k).style.width=(s.olasilik[i]*100)+"%"; document.getElementById("v_"+k).textContent=(s.olasilik[i]*100).toFixed(0)+"%"; });
+        const d=document.getElementById("durum");
+        if(s.karar==="temiz"){ d.className="ok"; d.textContent="GNSS GÜVENİLİR"; }
+        else { d.className="bad"; d.textContent="⚠ GNSS SPOOFING: "+AD[s.karar].toUpperCase(); }
+      } else { document.getElementById("durum").textContent="Pencere doluyor…"; }
+    }
+    harita(); zaman();
+  }catch(e){}
+  setTimeout(dongu,100);
+}
+dongu();
+</script>
+</body>
+</html>
