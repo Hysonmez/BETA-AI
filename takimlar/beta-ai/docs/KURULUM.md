@@ -48,37 +48,74 @@ python3 src/degerlendir.py --test-seti test-seti --sonuc sonuc.json
 
 `sonuc.json`: makro F1 (ana metrik), FPS, ortalama ve p95 gecikme, ikili spoof kesinlik/duyarlılık/F1, yanlış alarm oranı, sınıf başına F1 ve kullanılan sağlayıcı (TIDL ya da CPU).
 
-## 3. Canlı demo
+## 3. Canlı çalışma: kartın kendi IMU'su, oxipilot ve OxiDeck
 
-### Kartta
+Bu bölümde her şey kartta çalışır; PC yalnızca ekrandır.
+
+```
+ICM-20948 → R5F: oxipilot (embassy-k3) → RPMsg → k3-bridge (UDP 14550)
+          → A53: kart_servisi.py (UDP 14555) → OxiDeck (PC, UDP 14550) + panel (http :8090)
+```
+
+### 3.1 oxipilot'u R5F'te çalıştırmak
+
+oxipilot ve embassy-k3 ayrı repolardadır; OxiGuard onları değiştirmez, yalnızca MAVLink akışını okur.
+
+1. [oxipilot](https://github.com/abcmakine/oxipilot) deposundaki [T3-GEM-O1 tezgâh belgesine](https://github.com/abcmakine/oxipilot/blob/main/docs/bench/gemstone-o1.md) göre `embassy-k3-main-r5f0.elf` firmware'ini derleyin.
+2. Firmware'i karta kopyalayın ve MAIN R5F'te başlatın. Bunun için [embassy-k3](https://github.com/abcmakine/embassy-k3) deposundaki `tools/r5f-run` betiği kullanılır.
+3. oxipilot'un [`k3-bridge`](https://github.com/abcmakine/oxipilot/blob/main/docs/book/src/guides/k3-bridge.md) aracını kartta çalıştırın. Bu araç RPMsg'deki MAVLink akışını kartta UDP 14550'ye açar.
+4. Doğrulama: `k3-bridge` çalışırken R5F'ten saniyede ~26 `ATTITUDE` mesajı gelmelidir. Bunu `kart_servisi.py` panelinin üst şeridinde görürsünüz.
+
+### 3.2 OxiGuard kart servisi
 
 ```bash
 sudo su
 source /opt/t3-edgeai-env
 cd BETA-AI/takimlar/beta-ai
-python3 src/canli.py --port 15000
+python3 src/kart_servisi.py --oxideck <PC-ip>:14550 --politika karantina
 ```
 
-Servis UDP 15000'de 10 Hz sensör satırlarını bekler; her satırda son 6,4 s'lik pencereyle çıkarım yapar, kararı gönderene geri yollar ve saniyede bir konsola yazar:
+| Seçenek | Anlamı |
+|---|---|
+| `--oxideck HOST:PORT` | R5F'in MAVLink akışının ve OxiGuard mesajlarının gönderileceği yer istasyonu. Verilmezse yalnızca panel çalışır. |
+| `--politika` | Saldırı altında ne yapılacağı. Panelden de değiştirilebilir. Seçenekler: `uyar`, `karantina` (varsayılan), `althold`, `inis`. |
+| `--http 8090` | panel portu |
+| `--ucus DOSYA.npy` | Sim uçuşu modu: masadaki IMU yerine oxipilot SITL uçuş kaydını (ör. `demo/ucus_sitl_5000.npy`) 10 Hz ile oynatır. OxiDeck'te uçan araç görünür, yanıt komutları bu sim araca uygulanır (AltHold'a geçer ya da iner). Çıkarım yine kartta yapılır; R5F gerekmez. |
+| `--kayit DOSYA --sure S` | Çıkarım yapmadan S saniyelik sensör kaydı alır (eğitim verisi için). |
+
+Servisin konsol çıktısı, çıkarımın kartta yapıldığını gösterir. Her satırda sağlayıcı ve ölçülen süre yazar:
 
 ```
-t=  20.0s  karar=suruklenme  P(spoof)=0.99  çıkarım=2.61 ms  [CPUExecutionProvider]
+t=  41.0s saldiri=suruklenme P(spoof)=0.99 alarm=EVET suruklenme  cikarim=2.6 ms [CPUExecutionProvider]
+EYLEM: GNSS karantinaya alındı: sahte konum otopilota/yer istasyonuna geçirilmiyor
 ```
 
-### Yer istasyonu PC'sinde
+### 3.3 Panel ve OxiDeck (PC)
 
-Gerekenler: Python 3.10+, `numpy`, Ethernet ile karta erişim (örnekte kart `192.168.137.26`).
+- **Panel:** tarayıcıda `http://<kart-ip>:8090` adresini açın. Sayfayı kartın kendisi sunar. Panelde şunlar var:
+  - saldırı düğmeleri: yavaş sürükleme, 3B sürükleme, konum sıçraması, 3B sıçrama, durdur,
+  - sınıf olasılıkları ve P(spoof) zaman çizelgesi,
+  - GNSS alıcısının izi ile OxiGuard'ın geçirdiği konum,
+  - yanıt politikası seçimi, oxipilot'un modu ve yanıtları.
+- **OxiDeck:** [OxiDeck](https://github.com/abcmakine/oxideck)'i açın; UDP 14550'yi dinler. Önce kart servisini başlatın.
+  - Araç (oxipilot, sistem 1) bağlanır.
+  - OxiGuard'ın GNSS konumu haritada görünür.
+  - Alarm, kritik uyarı olarak düşer: `OxiGuard: GNSS SPOOFING (suruklenme)`.
+- PC'de Windows güvenlik duvarının UDP 14550'ye izin verdiğinden emin olun.
+
+### 3.4 Simülasyon uçuşuyla demo (isteğe bağlı)
+
+Kart masada durduğu için hareket hâlindeki bir aracı görmek isterseniz oxipilot simülasyon uçuşu kullanılabilir. Uçuş 10 Hz ile karta akıtılır; çıkarım yine kartta yapılır.
 
 ```bash
-git clone https://github.com/Hysonmez/BETA-AI.git
-cd BETA-AI/takimlar/beta-ai
+# kartta
+python3 src/canli.py --port 15000
+# PC'de
 pip install numpy
-python demo/arayuz.py --ucus <ucus.npy> --kart 192.168.137.26 --senaryo
+python demo/arayuz.py --ucus <ucus.npy> --kart <kart-ip> --senaryo     # http://127.0.0.1:8080
 ```
 
-Tarayıcıda `http://127.0.0.1:8080` açın. `--senaryo` ile saldırılar zaman çizelgesine göre otomatik başlar (14. s yavaş sürükleme, 40. s konum sıçraması, 60. s meaconing); vermezseniz arayüzdeki düğmelerle istediğiniz anda başlatırsınız.
-
-`ucus.npy` bir oxipilot simülasyon uçuşudur (bkz. 4. adım).
+`--senaryo` verilirse saldırılar zaman çizelgesine göre otomatik başlar: 14. s'de yavaş sürükleme, 40. s'de konum sıçraması, 60. s'de meaconing. `ucus.npy` dosyası 4. adımda üretilir.
 
 ## 4. Simülasyon uçuşları üretmek (oxipilot)
 
@@ -100,14 +137,19 @@ Her senaryo `sim-runner --scenario` ile uçurulur, giriş-tam log `logdec` ile C
 
 ```bash
 pip install torch onnx numpy
-python egit.py --ucuslar ucuslar --cikti ../model/oxiguard.onnx --adet 24000 --tur 10
-python test_seti_yaz.py --ucuslar ucuslar_test --cikti ../test-seti --adet 400
+# isteğe bağlı: kartın kendi sensör kaydı (eğitim için 900 s, test için ayrı 300 s)
+#   kartta: python3 src/kart_servisi.py --kayit kart_egitim/kart_1.npy --sure 900
+python egit.py --ucuslar ucuslar --kart kart_egitim --cikti ../model/oxiguard.onnx --adet 80000 --tur 30
+python test_seti_yaz.py --ucuslar ucuslar_test --kart kart_test --cikti ../test-seti --adet 400
+python akis_degerlendir.py --model ../model/oxiguard.onnx --ucuslar ucuslar_test --kart kart_test
 ```
 
 ## 6. Sorun giderme
 
 | Belirti | Çözüm |
 |---|---|
+| Panelde ATTITUDE 0 Hz | oxipilot R5F'te çalışmıyor ya da `k3-bridge` kapalı (3.1). |
+| OxiDeck'te araç görünmüyor | Kart servisini OxiDeck'ten önce başlatın; `--oxideck` adresini ve PC güvenlik duvarını (UDP 14550) denetleyin. |
 | Arayüzde "Pencere doluyor…" kalıyor | Kart servisi çalışmıyor ya da UDP 15000'e ulaşılamıyor: `ssh` ile kartta `canli.py`'nin açık olduğunu, PC güvenlik duvarının UDP'ye izin verdiğini denetleyin. |
 | `TIDLExecutionProvider` yok | `source /opt/t3-edgeai-env` yapılmamış ya da overlay etkin değil (1. adım). Çıkarım CPU ile yine çalışır. |
 | `ModuleNotFoundError: numpy` | Edge AI paketi kurulu değil; 1. adımdaki nota bakın. |

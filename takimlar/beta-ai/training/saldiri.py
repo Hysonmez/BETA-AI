@@ -20,6 +20,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from gnss_sim import sabit_gnss_dizisi  # noqa: E402
 from ozellik import PENCERE, S  # noqa: E402
 
 SINIFLAR = ["temiz", "sicrama", "suruklenme", "gecikme"]
@@ -32,14 +33,40 @@ def _yatay_yon(rng):
     return np.array([np.cos(a), np.sin(a), 0.0])
 
 
-def pencere_al(ucus: np.ndarray, sinif: int, rng: np.random.Generator, zor: float = 1.0):
+def _dikey_pay(rng) -> float:
+    """3B saldırılar: yaklaşık üçte birinde saldırı yönünün belirgin bir dikey payı olur."""
+    if rng.random() < 0.35:
+        return float(rng.choice([-1, 1]) * rng.uniform(0.3, 0.85))
+    return float(rng.uniform(-0.1, 0.1))
+
+
+def _yon_3b(rng):
+    d = _dikey_pay(rng)
+    y = _yatay_yon(rng) * np.sqrt(1 - d * d)
+    y[2] = d
+    return y
+
+
+def pencere_al(ucus: np.ndarray, sinif: int, rng: np.random.Generator, kart: bool = False):
     """Uçuştan bir pencere keser ve istenen saldırıyı uygular. (pencere, sinif) döner.
 
-    zor ∈ (0,1]: saldırı büyüklüklerinin alt sınırına yaklaşma oranı (1 = tam aralık).
+    kart=True: `ucus` T3-GEM-O1'in gerçek sensör kaydıdır (kart_servisi.py --kayit; araç masada
+    sabit). Kartta GNSS alıcısı olmadığı için GNSS sütunları her pencerede `gnss_sim` ile yeniden
+    üretilir; sabit bir araçta meaconing (gecikmeli kopya) temizden ayırt edilemez, bu alanda kullanılmaz.
     """
     gecikme_payi = 25  # meaconing için geçmiş
     bas = rng.integers(gecikme_payi, len(ucus) - PENCERE)
+    if not kart and rng.random() < 0.5:
+        # Dinamik bölge seçimi (kalkış, iniş, sert manevra): 8 aday başlangıçtan GNSS ivmesi en
+        # büyük olanı. Sınıftan bağımsız uygulanır; model "hareket = temiz" diye öğrenmesin diye.
+        adaylar = rng.integers(gecikme_payi, len(ucus) - PENCERE, 8)
+        v = ucus[:, VEL]
+        ivme = np.linalg.norm(np.diff(v, axis=0), axis=1)
+        bas = int(max(adaylar, key=lambda b: ivme[b:b + PENCERE].sum()))
     p = ucus[bas:bas + PENCERE].astype(np.float64).copy()
+    if kart:
+        assert sinif != 3
+        p[:, S["gnss_n_m"]:S["gnss_uydu"] + 1] = sabit_gnss_dizisi(PENCERE, rng)
     k = int(rng.integers(16, PENCERE - 8))      # saldırı başlangıcı
     tau = (np.arange(PENCERE) - k).clip(0) * 0.1  # saldırıdan beri geçen süre, s
     aktif = tau > 0
@@ -47,16 +74,13 @@ def pencere_al(ucus: np.ndarray, sinif: int, rng: np.random.Generator, zor: floa
 
     if sinif == 1:  # sıçrama
         buyukluk = np.exp(rng.uniform(np.log(4.0), np.log(400.0)))
-        yon = _yatay_yon(rng)
-        yon[2] = rng.uniform(-0.3, 0.3)
+        yon = _yon_3b(rng)
         p[k:, POS] += buyukluk * yon
         if rng.random() < 0.4:
             p[k:, VEL] += rng.uniform(0.5, 4.0) * _yatay_yon(rng)
     elif sinif == 2:  # sürükleme: tutarlı konum+hız
         ivme = np.exp(rng.uniform(np.log(0.15), np.log(2.0)))
-        yon = _yatay_yon(rng)
-        if rng.random() < 0.2:
-            yon = yon * 0.7 + np.array([0, 0, rng.choice([-0.7, 0.7])])
+        yon = _yon_3b(rng)
         p[:, VEL] += (ivme * tau)[:, None] * yon
         p[:, POS] += (0.5 * ivme * tau ** 2)[:, None] * yon
     elif sinif == 3:  # meaconing: gecikmeli kopya
@@ -85,12 +109,18 @@ def pencere_al(ucus: np.ndarray, sinif: int, rng: np.random.Generator, zor: floa
     return p.astype(np.float32), sinif
 
 
-def veri_seti(ucuslar: list[np.ndarray], adet: int, tohum: int):
+def veri_seti(ucuslar: list[np.ndarray], adet: int, tohum: int,
+              kart_kayitlari: list[np.ndarray] = (), kart_orani: float = 0.3):
+    """Dengeli veri seti. kart_kayitlari verilirse örneklerin ~kart_orani kadarı (meaconing hariç)
+    kartın gerçek sensör kayıtlarından gelir."""
     rng = np.random.default_rng(tohum)
     X, y = [], []
     for i in range(adet):
-        ucus = ucuslar[rng.integers(len(ucuslar))]
-        pencere, s = pencere_al(ucus, i % len(SINIFLAR), rng)
+        sinif = i % len(SINIFLAR)
+        kart = bool(kart_kayitlari) and sinif != 3 and rng.random() < kart_orani * 4 / 3
+        kaynak = kart_kayitlari if kart else ucuslar
+        ucus = kaynak[rng.integers(len(kaynak))]
+        pencere, s = pencere_al(ucus, sinif, rng, kart=kart)
         X.append(pencere)
         y.append(s)
     return X, np.array(y)

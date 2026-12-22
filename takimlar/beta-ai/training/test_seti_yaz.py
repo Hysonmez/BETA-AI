@@ -25,10 +25,12 @@ def main() -> None:
     p.add_argument("--cikti", type=Path, required=True)
     p.add_argument("--adet", type=int, default=400)
     p.add_argument("--tohum", type=int, default=20261220)
+    p.add_argument("--kart", type=Path, help="eğitimde kullanılmamış kart kaydı/kayıtları (*.npy)")
     a = p.parse_args()
     ucuslar = [np.load(f) for f in sorted(a.ucuslar.glob("*.npy"))]
     ucuslar = [u for u in ucuslar if len(u) > 200]
-    X, y = veri_seti(ucuslar, a.adet, a.tohum)
+    kart = [np.load(f) for f in sorted(a.kart.glob("*.npy"))] if a.kart else []
+    X, y = veri_seti(ucuslar, a.adet, a.tohum, kart, 0.3)
     ornekler = a.cikti / "ornekler"
     ornekler.mkdir(parents=True, exist_ok=True)
     (a.cikti / "siniflar.txt").write_text("\n".join(SINIFLAR) + "\n", encoding="utf-8")

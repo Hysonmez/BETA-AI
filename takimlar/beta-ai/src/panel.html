@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OxiGuard · T3-GEM-O1</title>
+<style>
+  :root { --bg:#0b0e13; --pn:#141922; --ln:#263040; --tx:#e6edf3; --mt:#8b949e; --ok:#3fb950; --bad:#f85149; --acc:#f0883e; --blu:#58a6ff; --mor:#bc8cff; }
+  * { box-sizing:border-box; }
+  html,body { height:100%; }
+  body { margin:0; background:var(--bg); color:var(--tx); font:14px/1.4 "Segoe UI",system-ui,sans-serif; display:flex; flex-direction:column; overflow:hidden; }
+  header { padding:10px 14px 8px; border-bottom:1px solid var(--ln); }
+  header h1 { font-size:19px; margin:0 0 6px; } header h1 b { color:var(--acc); }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .chip { padding:2px 9px; border:1px solid var(--ln); border-radius:999px; color:var(--mt); font-size:12px; white-space:nowrap; }
+  .chip b { color:var(--tx); font-weight:600; }
+  .chip.kart b { color:var(--ok); }
+  main { flex:1; min-height:0; display:grid; grid-template-rows:auto auto minmax(0,1fr) minmax(0,.8fr) auto; gap:10px; padding:10px 14px 12px; }
+  .pn { background:var(--pn); border:1px solid var(--ln); border-radius:10px; padding:10px 12px; position:relative; min-height:0; overflow:hidden; }
+  .pn h2 { margin:0 0 6px; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--mt); font-weight:600; }
+  canvas { position:absolute; left:10px; right:10px; top:30px; bottom:10px; width:calc(100% - 20px); height:calc(100% - 40px); display:block; }
+  #durum { font-size:24px; font-weight:700; padding:12px; border-radius:10px; text-align:center; }
+  #durum small { display:block; font-size:12px; font-weight:400; opacity:.85; }
+  .ok { background:#11251a; color:var(--ok); border:1px solid #23863688; }
+  .bad { background:#3a1215; color:#ff7b72; border:1px solid #f8514988; animation:yan 1s infinite; }
+  .bek { background:#1d2230; color:var(--mt); border:1px solid var(--ln); }
+  @keyframes yan { 50% { background:#53161b; } }
+  .bar { display:grid; grid-template-columns:92px 1fr 44px; align-items:center; gap:8px; margin:4px 0; font-size:13px; }
+  .bar .t { height:12px; background:#0d1117; border-radius:4px; overflow:hidden; }
+  .bar .t i { display:block; height:100%; width:0; transition:width .12s; }
+  .bar span:last-child { text-align:right; font-variant-numeric:tabular-nums; }
+  .alt { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  button { background:#1f2630; color:var(--tx); border:1px solid var(--ln); border-radius:6px; padding:7px 12px; cursor:pointer; font:inherit; }
+  button:hover { border-color:var(--acc); }
+  .lj { position:absolute; right:12px; top:8px; font-size:11px; color:var(--mt); }
+  .lj i { display:inline-block; width:12px; height:3px; vertical-align:middle; margin:0 3px 0 8px; }
+  .sayi { font-variant-numeric:tabular-nums; }
+  .ikili { display:grid; grid-template-columns:1fr 1.15fr; gap:10px; min-height:0; }
+  select { width:100%; background:#1f2630; color:var(--tx); border:1px solid var(--ln); border-radius:6px; padding:5px; font:inherit; font-size:13px; }
+  #eylem div { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #eylem .k { color:#ff7b72; } #eylem .y { color:#3fb950; } #eylem .c { color:#58a6ff; }
+</style>
+</head>
+<body>
+<header>
+  <h1><b>OxiGuard</b> · GNSS Spoofing Tespiti</h1>
+  <div class="chips">
+    <span class="chip kart">Çıkarım: <b id="kart">—</b></span>
+    <span class="chip">Sağlayıcı: <b id="sag">—</b></span>
+    <span class="chip">Model süresi: <b id="gec" class="sayi">—</b></span>
+    <span class="chip">Veri: <b id="kaynak">ICM-20948 → R5F oxipilot</b> <b id="hz" class="sayi">—</b></span>
+    <span class="chip">Yuvarlanma: <b id="roll" class="sayi">—</b></span>
+  </div>
+</header>
+<main>
+  <div id="durum" class="bek">Bağlanıyor…</div>
+  <div class="pn">
+    <h2>Model çıktısı · son pencere (6,4 s)</h2>
+    <div id="barlar"></div>
+  </div>
+  <div class="pn">
+    <h2>Spoofing olasılığı</h2>
+    <div class="lj"><i style="background:#ff7b72"></i>P(spoof) <i style="background:#e6edf3"></i>karar ortalaması <i style="background:#f0883e55;height:10px"></i>enjekte edilen saldırı</div>
+    <canvas id="zaman"></canvas>
+  </div>
+  <div class="ikili">
+    <div class="pn">
+      <h2>Konum (m) · <span style="color:#f0883e">alıcı</span> · <span style="color:#3fb950">OxiGuard çıkışı</span></h2>
+      <canvas id="harita"></canvas>
+    </div>
+    <div class="pn">
+      <h2>Saldırı altında yanıt</h2>
+      <select id="pol" onchange="sal('politika',{politika:this.value})">
+        <option value="uyar">1 · Yalnız uyar (OxiDeck kritik uyarı)</option>
+        <option value="karantina">2 · GNSS karantinası</option>
+        <option value="althold">3 · Karantina + AltHold</option>
+        <option value="inis">4 · Karantina + iniş</option>
+      </select>
+      <div style="margin:6px 0 4px;font-size:12px;color:var(--mt)">Araç: <b id="mod" style="color:var(--tx)">—</b> · GNSS çıkışı: <b id="kar" style="color:var(--tx)">—</b></div>
+      <div id="eylem" style="font-size:12px;line-height:1.45;font-family:Consolas,monospace;color:#c9d1d9"></div>
+    </div>
+  </div>
+  <div class="alt">
+    <span style="color:var(--mt)">Test saldırısı:</span>
+    <button onclick="sal('suruklenme',{ivme:0.5})">Yavaş sürükleme</button>
+    <button onclick="sal('suruklenme',{ivme:0.5,dikey:-0.6})">3B sürükleme (tırmanma)</button>
+    <button onclick="sal('sicrama',{ofset:60})">Konum sıçraması</button>
+    <button onclick="sal('sicrama',{ofset:40,dikey:-0.7})">3B sıçrama</button>
+    <button onclick="sal('dur')">Durdur</button>
+  </div>
+</main>
+<script>
+const SINIF=["temiz","sicrama","suruklenme","gecikme"];
+const AD={temiz:"Temiz",sicrama:"Sıçrama",suruklenme:"Sürükleme",gecikme:"Meaconing"};
+const RENK={temiz:"#3fb950",sicrama:"#f85149",suruklenme:"#f0883e",gecikme:"#bc8cff"};
+const barlar=document.getElementById("barlar");
+for(const s of SINIF) barlar.insertAdjacentHTML("beforeend",`<div class="bar"><span>${AD[s]}</span><div class="t"><i id="b_${s}" style="background:${RENK[s]}"></i></div><span id="v_${s}">—</span></div>`);
+let O=[], son=0, onceki=null;
+function sal(t,g){ fetch("/"+t,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(g||{})}); }
+function tuval(id){ const c=document.getElementById(id), r=c.getBoundingClientRect(); c.width=r.width*devicePixelRatio; c.height=r.height*devicePixelRatio; return [c.getContext("2d"),c.width,c.height]; }
+function zaman(){
+  const [g,W,H]=tuval("zaman"), d=devicePixelRatio; g.fillStyle="#0d1117"; g.fillRect(0,0,W,H);
+  if(!O.length) return;
+  const t1=O[O.length-1].t, t0=t1-90, X=t=>(t-t0)/90*W, Y=p=>H-6*d-(H-12*d)*p;
+  for(const o of O) if(o.saldiri!=="temiz"){ g.fillStyle=RENK[o.saldiri]+"40"; g.fillRect(X(o.t),0,W/900+1,H); }
+  g.strokeStyle="#30363d"; g.setLineDash([4*d,4*d]); g.beginPath(); g.moveTo(0,Y(.85)); g.lineTo(W,Y(.85)); g.stroke(); g.setLineDash([]);
+  const cizgi=(k,renk,kal)=>{ g.lineWidth=kal*d; g.strokeStyle=renk; g.beginPath(); let ilk=true; for(const o of O){ if(o[k]==null) continue; const a=X(o.t),b=Y(o[k]); ilk?g.moveTo(a,b):g.lineTo(a,b); ilk=false;} g.stroke(); };
+  cizgi("p","#ff7b7299",1.5); cizgi("ema","#e6edf3",2.2);
+  g.fillStyle="#8b949e"; g.font=`${11*d}px Segoe UI`; g.fillText("1",4*d,12*d); g.fillText("eşik",4*d,Y(.85)-4*d); g.fillText("son 90 s",W-56*d,H-6*d);
+}
+function harita(){
+  const [g,W,H]=tuval("harita"), d=devicePixelRatio; g.fillStyle="#0d1117"; g.fillRect(0,0,W,H);
+  const S=O.slice(-300); if(!S.length) return;
+  let m=10; for(const o of S) m=Math.max(m,Math.abs(o.n)*1.15,Math.abs(o.e)*1.15,Math.abs(o.on)*1.15,Math.abs(o.oe)*1.15);
+  const k=Math.min(W,H)/2/m, P=(n,e)=>[W/2+e*k,H/2-n*k];
+  g.strokeStyle="#21262d"; g.lineWidth=1; for(const r of [m/2,m]){ g.beginPath(); g.arc(W/2,H/2,r*k,0,7); g.stroke(); }
+  g.fillStyle="#e6edf3"; g.beginPath(); g.arc(W/2,H/2,5*d,0,7); g.fill();
+  const iz=(kn,ke,renk,kal,kesik)=>{ g.strokeStyle=renk; g.lineWidth=kal*d; g.setLineDash(kesik?[5*d,4*d]:[]); g.beginPath(); S.forEach((o,i)=>{const[a,b]=P(o[kn],o[ke]); i?g.lineTo(a,b):g.moveTo(a,b);}); g.stroke(); g.setLineDash([]);
+    const s=S[S.length-1], [a,b]=P(s[kn],s[ke]); g.fillStyle=renk; g.beginPath(); g.arc(a,b,5*d,0,7); g.fill(); };
+  iz("n","e","#f0883e",1.6,true); iz("on","oe","#3fb950",2.4,false);
+  g.fillStyle="#8b949e"; g.font=`${11*d}px Segoe UI`; g.fillText(`halka ${ (m).toFixed(0)} m · beyaz: gerçek konum`,6*d,H-6*d);
+}
+async function dongu(){
+  try{
+    let r=await (await fetch("/durum?n="+son)).json();
+    // servis yeniden başladıysa zaman sıfırlanır: geçmişi bırak, baştan al
+    if(r.son_t!==undefined && r.son_t<son){ O=[]; son=0; r=await (await fetch("/durum?n=0")).json(); }
+    O.push(...r.olaylar); if(O.length>900) O=O.slice(-900); if(O.length) son=O[O.length-1].t;
+    document.getElementById("kart").textContent=r.kart;
+    if(r.kaynak) document.getElementById("kaynak").textContent=r.kaynak;
+    document.getElementById("sag").textContent=r.saglayici.replace("ExecutionProvider","");
+    if(r.gecikme_ms!=null) document.getElementById("gec").textContent=r.gecikme_ms.toFixed(2)+" ms";
+    const now=performance.now(), att=r.r5f["30"]||0;
+    if(onceki){ document.getElementById("hz").textContent=((att-onceki[1])/((now-onceki[0])/1000)).toFixed(0)+" Hz"; }
+    onceki=[now,att];
+    document.getElementById("mod").textContent=r.mod+(r.silahli?" · armed":" · disarmed");
+    const ka=document.getElementById("kar"); ka.textContent=r.karantina?"KARANTİNADA (son güvenilir konum)":"alıcıdan geçiriliyor"; ka.style.color=r.karantina?"#ff7b72":"#3fb950";
+    const pol=document.getElementById("pol"); if(document.activeElement!==pol) pol.value=r.politika;
+    document.getElementById("eylem").innerHTML=r.eylemler.slice(-6).reverse().map(e=>{const c=/ALARM|karantinaya/.test(e.metin)?"k":/kalkt|kaldırıldı|döndü|KABUL/.test(e.metin)?"y":/komut|yanıt/.test(e.metin)?"c":""; return `<div class="${c}">${e.zaman} ${e.metin}</div>`;}).join("");
+    const s=O[O.length-1], du=document.getElementById("durum");
+    if(s){
+      document.getElementById("roll").textContent=s.roll.toFixed(1)+"°";
+      if(s.olasilik){
+        SINIF.forEach((k,i)=>{ document.getElementById("b_"+k).style.width=(s.olasilik[i]*100)+"%"; document.getElementById("v_"+k).textContent=(s.olasilik[i]*100).toFixed(0)+"%"; });
+        if(s.alarm){ du.className="bad"; du.innerHTML="⚠ GNSS SPOOFING: "+AD[s.tur].toUpperCase()+"<small>"+(r.karantina?"GNSS karantinada · OxiDeck'e kritik uyarı gönderildi":"OxiDeck'e kritik uyarı gönderildi")+"</small>"; }
+        else { du.className="ok"; du.innerHTML="GNSS GÜVENİLİR<small>GNSS hareketi IMU ve barometreyle tutarlı</small>"; }
+      } else { du.className="bek"; du.textContent="Pencere doluyor… ("+Math.min(64,O.length)+"/64)"; }
+    }
+    zaman(); harita();
+  }catch(e){ document.getElementById("durum").className="bek"; document.getElementById("durum").textContent="Kart servisine bağlanılamıyor"; }
+  setTimeout(dongu,150);
+}
+dongu();
+</script>
+</body>
+</html>

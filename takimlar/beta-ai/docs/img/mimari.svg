@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 430" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8b949e"/>
+    </marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#f85149"/>
+    </marker>
+  </defs>
+  <rect width="980" height="430" rx="14" fill="#0d1117"/>
+
+  <!-- kart çerçevesi -->
+  <rect x="20" y="20" width="940" height="285" rx="12" fill="#161b22" stroke="#f0883e" stroke-width="2"/>
+  <text x="40" y="48" fill="#f0883e" font-size="17" font-weight="700">T3-GEM-O1 (TI AM67A): yapay zekâ çıkarımının tamamı burada</text>
+
+  <!-- IMU -->
+  <rect x="40" y="80" width="150" height="80" rx="9" fill="#21262d" stroke="#30363d"/>
+  <text x="115" y="110" fill="#e6edf3" font-size="15" font-weight="600" text-anchor="middle">ICM-20948</text>
+  <text x="115" y="130" fill="#8b949e" font-size="12" text-anchor="middle">kart üstü IMU</text>
+  <text x="115" y="147" fill="#8b949e" font-size="12" text-anchor="middle">1 kHz, SPI</text>
+
+  <!-- R5F -->
+  <rect x="235" y="70" width="215" height="100" rx="9" fill="#21262d" stroke="#3fb950"/>
+  <text x="342" y="98" fill="#3fb950" font-size="13" font-weight="700" text-anchor="middle">MAIN R5F · gerçek zamanlı</text>
+  <text x="342" y="120" fill="#e6edf3" font-size="15" font-weight="600" text-anchor="middle">oxipilot</text>
+  <text x="342" y="139" fill="#8b949e" font-size="12" text-anchor="middle">embassy-k3 · no_std Rust</text>
+  <text x="342" y="156" fill="#8b949e" font-size="12" text-anchor="middle">tutum · hız · mod · MAVLink</text>
+
+  <!-- A53 -->
+  <rect x="520" y="62" width="420" height="225" rx="9" fill="#21262d" stroke="#58a6ff"/>
+  <text x="730" y="88" fill="#58a6ff" font-size="13" font-weight="700" text-anchor="middle">A53 · Linux · kart_servisi.py</text>
+  <rect x="540" y="102" width="180" height="52" rx="7" fill="#0d1117" stroke="#30363d"/>
+  <text x="630" y="124" fill="#e6edf3" font-size="13" text-anchor="middle">GNSS alıcısı + spoofer</text>
+  <text x="630" y="142" fill="#8b949e" font-size="11" text-anchor="middle">panelden 2B/3B saldırı</text>
+  <rect x="740" y="102" width="180" height="52" rx="7" fill="#0d1117" stroke="#30363d"/>
+  <text x="830" y="124" fill="#e6edf3" font-size="13" text-anchor="middle">öznitelikler (18×64)</text>
+  <text x="830" y="142" fill="#8b949e" font-size="11" text-anchor="middle">IMU ↔ GNSS çelişkisi</text>
+  <rect x="540" y="168" width="180" height="52" rx="7" fill="#0d1117" stroke="#d29922" stroke-width="2"/>
+  <text x="630" y="190" fill="#d29922" font-size="13" font-weight="700" text-anchor="middle">OxiGuard-CNN</text>
+  <text x="630" y="208" fill="#8b949e" font-size="11" text-anchor="middle">ONNX Runtime · TIDL hazır</text>
+  <rect x="740" y="168" width="180" height="52" rx="7" fill="#0d1117" stroke="#30363d"/>
+  <text x="830" y="190" fill="#e6edf3" font-size="13" text-anchor="middle">karar (histerezis)</text>
+  <text x="830" y="208" fill="#8b949e" font-size="11" text-anchor="middle">tür + alarm</text>
+  <rect x="540" y="232" width="380" height="42" rx="7" fill="#0d1117" stroke="#f85149"/>
+  <text x="730" y="258" fill="#f85149" font-size="13" font-weight="600" text-anchor="middle">yanıt: uyar · GNSS karantinası · AltHold · iniş</text>
+
+  <!-- oklar -->
+  <line x1="190" y1="120" x2="232" y2="120" stroke="#8b949e" stroke-width="2" marker-end="url(#o)"/>
+  <line x1="450" y1="110" x2="517" y2="110" stroke="#8b949e" stroke-width="2" marker-end="url(#o)"/>
+  <text x="484" y="102" fill="#8b949e" font-size="11" text-anchor="middle">RPMsg</text>
+  <line x1="720" y1="128" x2="737" y2="128" stroke="#8b949e" stroke-width="1.5" marker-end="url(#o)"/>
+  <path d="M830,154 L830,161 L630,161 L630,165" fill="none" stroke="#8b949e" stroke-width="1.5" marker-end="url(#o)"/>
+  <line x1="720" y1="194" x2="737" y2="194" stroke="#8b949e" stroke-width="1.5" marker-end="url(#o)"/>
+  <line x1="830" y1="220" x2="830" y2="229" stroke="#8b949e" stroke-width="1.5" marker-end="url(#o)"/>
+  <path d="M540,253 L342,253 L342,173" fill="none" stroke="#f85149" stroke-width="2" marker-end="url(#r)"/>
+  <text x="440" y="246" fill="#f85149" font-size="11" text-anchor="middle">DO_SET_MODE / NAV_LAND → ACK</text>
+
+  <!-- PC -->
+  <rect x="300" y="340" width="380" height="70" rx="10" fill="#161b22" stroke="#30363d" stroke-dasharray="6 4"/>
+  <text x="490" y="368" fill="#e6edf3" font-size="15" font-weight="600" text-anchor="middle">PC: yalnızca ekran</text>
+  <text x="490" y="390" fill="#8b949e" font-size="12" text-anchor="middle">OxiDeck yer istasyonu (MAVLink) · tarayıcıda OxiGuard paneli</text>
+  <line x1="730" y1="287" x2="620" y2="337" stroke="#8b949e" stroke-width="2" marker-end="url(#o)"/>
+  <text x="725" y="322" fill="#8b949e" font-size="11">Ethernet: uyarı, konum, olasılıklar</text>
+</svg>

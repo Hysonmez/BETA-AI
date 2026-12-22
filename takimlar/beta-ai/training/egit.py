@@ -56,22 +56,34 @@ def makro_f1(y, t, n):
 
 def main() -> None:
     p = argparse.ArgumentParser()
-    p.add_argument("--ucuslar", type=Path, required=True)
+    p.add_argument("--ucuslar", type=Path, nargs="+", required=True)
     p.add_argument("--cikti", type=Path, required=True)
     p.add_argument("--adet", type=int, default=60000)
     p.add_argument("--tur", type=int, default=30)
     p.add_argument("--tohum", type=int, default=42)
+    p.add_argument("--kart", type=Path, help="kartın gerçek sensör kayıtları (kart_servisi.py --kayit, *.npy)")
+    p.add_argument("--kart-orani", type=float, default=0.3)
     a = p.parse_args()
     torch.manual_seed(a.tohum)
 
-    dosyalar = sorted(a.ucuslar.glob("*.npy"))
+    dosyalar = sorted(f for d in a.ucuslar for f in d.glob("*.npy"))
     ucuslar = [np.load(f) for f in dosyalar]
     ucuslar = [u for u in ucuslar if len(u) > 200]
     kes = int(len(ucuslar) * 0.85)
     print(f"{len(ucuslar)} uçuş: {kes} eğitim, {len(ucuslar) - kes} doğrulama")
 
-    Xe, ye = veri_seti(ucuslar[:kes], a.adet, a.tohum)
-    Xd, yd = veri_seti(ucuslar[kes:], a.adet // 8, a.tohum + 1)
+    # Kart kayıtları zamanda bölünür: ilk %80 eğitim, son %20 doğrulama.
+    kart_e, kart_d = [], []
+    if a.kart:
+        for f in sorted(a.kart.glob("*.npy")):
+            k = np.load(f)
+            b = int(len(k) * 0.8)
+            kart_e.append(k[:b])
+            kart_d.append(k[b:])
+        print(f"{len(kart_e)} kart kaydı ({sum(map(len, kart_e)) / 10:.0f} s eğitim, "
+              f"{sum(map(len, kart_d)) / 10:.0f} s doğrulama)")
+    Xe, ye = veri_seti(ucuslar[:kes], a.adet, a.tohum, kart_e, a.kart_orani)
+    Xd, yd = veri_seti(ucuslar[kes:], a.adet // 8, a.tohum + 1, kart_d, a.kart_orani)
     Xe, Xd = torch.from_numpy(model_girdisi(Xe)), torch.from_numpy(model_girdisi(Xd))
     ye, yd = torch.from_numpy(ye), torch.from_numpy(yd)
 
