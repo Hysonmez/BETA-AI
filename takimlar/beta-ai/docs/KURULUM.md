@@ -125,7 +125,7 @@ cd oxipilot
 cargo build --release -p sim-runner -p logdec
 cd ../BETA-AI/takimlar/beta-ai/training
 pip install numpy
-python senaryo_uret.py --cikti senaryolar --adet 140 --tohum 1000      # eğitim uçuşları
+python senaryo_uret.py --cikti senaryolar --adet 300 --tohum 1000      # eğitim uçuşları
 python senaryo_uret.py --cikti senaryolar_test --adet 40 --tohum 5000  # test uçuşları (ayrı tohum)
 python ucuslari_topla.py --oxipilot ../../../../oxipilot --senaryolar senaryolar --cikti ucuslar
 python ucuslari_topla.py --oxipilot ../../../../oxipilot --senaryolar senaryolar_test --cikti ucuslar_test

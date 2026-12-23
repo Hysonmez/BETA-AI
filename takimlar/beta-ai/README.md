@@ -184,7 +184,7 @@ R5F'e yüklemek, OxiDeck, simülasyon demosu, modeli yeniden eğitmek ve sorun g
   | Softmax, karar katmanı, yanıt politikası | A53 CPU |
 
   Bu repodaki ölçümler **A53 CPU** üzerindedir, çünkü geliştirme kartımızda Edge AI paketi kurulu
-  değildi. Model ~90 bin parametreyle CPU'da da 10 Hz'in çok altında (~2,6 ms (yalnız model; öznitelik dahil 5,2 ms)) çalışır. TIDL
+  değildi. Model ~90 bin parametreyle CPU'da da 10 Hz'in gerektirdiği 100 ms'nin çok altında çalışır (yalnız model ~2,6 ms, öznitelik dahil 5,2 ms). TIDL
   artefaktları derlendiğinde aynı kod, değişiklik gerekmeden hızlandırıcıyı kullanır.
 - **Hazır model kullanıldıysa:** Kullanılmadı; model sıfırdan eğitildi.
 
@@ -246,7 +246,7 @@ Videoda kart, oxipilot simülatöründe (SITL) üretilmiş gerçek bir uçuş ka
 OxiDeck'te uçan bir araç görülür. Saldırı enjeksiyonu, model çıkarımı, karar ve yanıt **yine T3-GEM-O1
 üzerinde** çalışır. Yanıt komutları da bu sim araca uygulanır, araç gerçekten AltHold'a geçer ya da iner.
 OxiDeck'te gösterilen araç konumu, gerçek bir otopilot kestiricisi gibi GNSS hızıyla öngörülüp ölçümle
-düzeltilir; ham GNSS'in ~0.7 m'lik ölçüm gürültüsü izde zikzak bırakmaz. Modele giden veri değişmez. Videonun altındaki bant her aşamayı Türkçe açıklar.
+düzeltilir; ham GNSS'in ~0,7 m'lik ölçüm gürültüsü izde zikzak bırakmaz. Modele giden veri değişmez. Videonun altındaki bant her aşamayı Türkçe açıklar.
 
 Ekranda üç pencere var:
 - **Sol:** OxiDeck yer istasyonu. UDP ile karta bağlıdır; aracı, uçuş modunu ve OxiGuard uyarısını gösterir.

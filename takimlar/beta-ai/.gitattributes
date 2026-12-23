@@ -1,0 +1,7 @@
+# Betikler ve veriler kartta (Linux) calisir: satir sonlari her zaman LF
+* text=auto eol=lf
+*.sh text eol=lf
+*.onnx binary
+*.npy binary
+*.mp4 binary
+*.png binary
