@@ -1,7 +1,7 @@
 # OxiGuard: T3-GEM-O1 üzerinde GNSS spoofing tespiti ve otopilota yanıt
 
-> **Yapay zekâ yalnızca T3-GEM-O1 üzerinde çalışır.** Sensör verisi kartın kendi IMU'sundan (ICM-20948)
-> gelir ve kartın R5F çekirdeğindeki oxipilot uçuş kontrolcüsünden geçer. Model çıkarımı kartın A53
+> **Yapay zekâ yalnızca T3-GEM-O1 üzerinde çalışır.** Canlı kullanımda sensör verisi kartın kendi IMU'sundan
+> (ICM-20948) gelir ve kartın R5F çekirdeğindeki oxipilot uçuş kontrolcüsünden geçer. Model çıkarımı kartın A53
 > çekirdeklerinde ONNX Runtime ile yapılır. Karar kartta verilir ve uçuş kontrolcüsüne yine kartın içinden
 > iletilir. PC yalnızca ekrandır: Ethernet kablosu çekilse bile kart tespit etmeye ve yanıt vermeye devam
 > eder. Bulut ya da internet kullanılmaz.
@@ -10,6 +10,52 @@ IMU, tutum ve GNSS akışını birlikte okuyan küçük bir evrişimli sinir ağ
 (spoofing) gerçek zamanlı olarak tespit eder ve saldırının türünü söyler. Tespit bir uyarıyla kalmaz.
 OxiGuard sahte konumu karantinaya alır. Seçilen politikaya göre de otopilottan GNSS'siz bir moda geçmesini
 ya da inmesini ister.
+
+[![OxiGuard demosu: solda OxiDeck, sağ üstte kartın sunduğu panel, sağ altta kartın çıkarım logu](docs/img/demo_onizleme.gif)](docs/oxiguard_demo.mp4)
+
+**▶ [Demo videosunun tamamını izleyin](docs/oxiguard_demo.mp4)** (90 s, kesintisiz, Türkçe altyazılı).
+Yukarıdaki önizleme aynı videonun 5 kat hızlandırılmış hâlidir.
+
+### Videoda ne görüyorsunuz?
+
+**Yapay zekâ bu videoda da T3-GEM-O1 üzerinde çalışır.** Simülasyon yalnızca uçuş verisini sağlar; model
+simülatörde ya da PC'de çalışmaz.
+
+| Ne | Nerede |
+|---|---|
+| Uçuş verisi: oxipilot simülatöründe önceden üretilmiş IMU, tutum ve GNSS kaydı | Dosya kartta durur, kart 10 Hz ile oynatır |
+| Sahte GNSS sinyali (saldırı) | **T3-GEM-O1**, yazılımla eklenir |
+| Öznitelik çıkarımı ve **OxiGuard-CNN çıkarımı** (ONNX Runtime, ~2,6 ms) | **T3-GEM-O1**, A53 çekirdekleri |
+| Alarm kararı, GNSS karantinası, AltHold / iniş komutu | **T3-GEM-O1** |
+| Ekran: OxiDeck, tarayıcı ve SSH penceresi | PC: görüntüler, saldırıyı başlatma ve durdurma komutunu karta gönderir; çıkarım yapmaz |
+
+Videonun sağ altındaki pencere karta SSH ile bağlıdır: kartın çıkarım logu canlı akar ve her satırda ölçülen
+çıkarım süresi yazar.
+
+**Kart neden kadrajda yok?** Harici sensör kullanılmamıştır: karta bağlı kamera, GNSS alıcısı ya da başka bir
+çevre birimi yoktur. Video bu yüzden bir ekran kaydıdır; karta Ethernet üzerinden bağlı PC'nin ekranını
+gösterir. Canlı kullanımda sensör verisi kartın üzerindeki ICM-20948 IMU'dan gelir. Videoda ise hareket
+hâlindeki bir araç gösterilebilsin diye bunun yerine simülasyon uçuşu kullanılmıştır.
+
+**Bağlantı nasıl yapıldı?** Kart ile PC arasında tek bir Ethernet kablosu vardır:
+
+```
+ T3-GEM-O1 (kart_servisi.py --ucus)                    PC (ekran ve kumanda)
+   uçuş kaydı ─▶ saldırı ─▶ yapay zekâ ─▶ karar
+        ├── MAVLink 2 / UDP ────────── Ethernet ─────▶ OxiDeck: araç, uçuş modu, uyarı
+        ├── HTTP :8090 ─────────────── Ethernet ─────▶ tarayıcı: OxiGuard paneli
+        └── SSH ────────────────────── Ethernet ─────▶ terminal: kartın çıkarım logu
+```
+
+1. Kart, PC'ye Ethernet kablosuyla bağlanır ve ikisi aynı ağda IP adresi alır.
+2. Kartta `kart_servisi.py`, `--oxideck <PC-ip>:<port>` ile başlatılır; araç ve alarm mesajları bu adrese gider.
+3. PC'de OxiDeck aynı UDP portunu dinler, tarayıcıda `http://<kart-ip>:8090` açılır.
+
+Komutlar: [Kurulum ve çalıştırma](#kurulum-ve-çalıştırma). Saniye saniye akış: [Demo videosu](#demo-videosu).
+
+### Mimari
+
+Canlı kullanımda, kartın kendi IMU'su ve R5F'teki oxipilot ile:
 
 ![Mimari](docs/img/mimari.svg)
 
