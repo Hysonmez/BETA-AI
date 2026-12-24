@@ -1,5 +1,12 @@
 # OxiGuard: T3-GEM-O1 üzerinde GNSS spoofing tespiti ve otopilota yanıt
 
+OxiGuard, T3-GEM-O1'de çalışan yapay zekâ ile sahte GNSS sinyallerini yakalayan ve otopilota yanıt verdiren
+bir sistemdir. Altyapısını da ekip olarak biz geliştirdik: kartın R5F gerçek zamanlı çekirdeği için
+Rust/Embassy desteğini (**[embassy-k3](https://github.com/abcmakine/embassy-k3)**) ve bu çekirdekte çalışan
+kendi otopilotumuzu (**[oxipilot](https://github.com/abcmakine/oxipilot)**) sıfırdan yazdık. Uçuşu izlediğimiz
+yer istasyonu **[OxiDeck](https://github.com/abcmakine/oxideck)** da bize aittir. Ayrıntılar:
+[Bu yarışmadaki katkı](#bu-yarışmadaki-katkı).
+
 > **Yapay zekâ yalnızca T3-GEM-O1 üzerinde çalışır.** Canlı kullanımda sensör verisi kartın kendi IMU'sundan
 > (ICM-20948) gelir ve kartın R5F çekirdeğindeki oxipilot uçuş kontrolcüsünden geçer. Model çıkarımı kartın A53
 > çekirdeklerinde ONNX Runtime ile yapılır. Karar kartta verilir ve uçuş kontrolcüsüne yine kartın içinden
