@@ -1,0 +1,3 @@
+# Ek Python bagimliliklari (t3-onnxruntime ve numpy sistem ortamindan --system-site-packages ile gelir)
+opencv-python-headless==4.10.0.84
+Pillow==10.4.0

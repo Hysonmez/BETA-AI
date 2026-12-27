@@ -1,0 +1,6 @@
+bolt_nut
+washer
+wire_metal
+clamp_tool
+plastic_debris
+stone_fod
